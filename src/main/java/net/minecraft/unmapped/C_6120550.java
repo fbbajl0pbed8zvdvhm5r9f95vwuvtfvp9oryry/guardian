@@ -1,6 +1,5 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Direction;
 
 public class C_6120550 extends C_6128795 {
@@ -8,9 +7,8 @@ public class C_6120550 extends C_6128795 {
         super(c_2367458, bl, "EntityItemFrameDirectionFix", C_3580359.f_1648932, "minecraft:item_frame");
     }
 
-    public NbtCompound m_5772393(NbtCompound nbtCompound) {
-        nbtCompound.putByte("Facing", (byte)Direction.byIdHorizontal(nbtCompound.getByte("Facing")).getId());
-        return nbtCompound;
+    public C_8215692<?> m_5772393(C_8215692<?> c_8215692) {
+        return c_8215692.m_8354728("Facing", c_8215692.m_5470005((byte)Direction.byIdHorizontal(c_8215692.m_2926390("Facing")).getId()));
     }
 
     @Override

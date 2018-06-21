@@ -15,7 +15,6 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -53,7 +52,7 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
                         bufferBuilder,
                         false,
                         new Random(),
-                        MathHelper.hashCode(fallingBlockEntity.getStartPos())
+                        blockState.getSeed(fallingBlockEntity.getStartPos())
                     );
                 tesselator.end();
                 if (this.solidRender) {

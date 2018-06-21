@@ -1,21 +1,17 @@
 package net.minecraft.unmapped;
 
 import java.util.Optional;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtEnd;
-import net.minecraft.nbt.NbtLong;
-import net.minecraft.nbt.NbtNumber;
 
 public final class C_8469641 extends C_1104079.C_7194046<Long> {
     @Override
-    public C_3327223<NbtElement, Optional<Long>> m_8207017(NbtElement nbtElement) {
-        return nbtElement instanceof NbtNumber
-            ? C_3327223.m_4516495(new NbtEnd(), Optional.of(((NbtNumber)nbtElement).getLong()))
-            : C_3327223.m_4516495(nbtElement, Optional.empty());
+    public <T> C_3327223<T, Optional<Long>> m_8207017(C_8785082<T> c_8785082, T object) {
+        return c_8785082.m_9120380(object)
+            .map(number -> C_3327223.m_4516495(c_8785082.m_9182428(), Optional.of(number.longValue())))
+            .orElseGet(() -> C_3327223.m_4516495(object, Optional.empty()));
     }
 
-    public NbtElement m_7349089(NbtElement nbtElement, Long long_) {
-        return new NbtLong(long_);
+    public <T> T m_7349089(C_8785082<T> c_8785082, T object, Long long_) {
+        return c_8785082.m_7867403(long_);
     }
 
     @Override

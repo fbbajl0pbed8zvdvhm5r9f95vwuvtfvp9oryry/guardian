@@ -17,6 +17,7 @@ public class MusicManager implements Tickable {
     private final Minecraft minecraft;
     private SoundInstance currentMusic;
     private int timeUntilNextSong = 100;
+    private boolean loaded;
 
     public MusicManager(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -29,11 +30,14 @@ public class MusicManager implements Tickable {
             if (!music.getEvent().getLocation().equals(this.currentMusic.getLocation())) {
                 this.minecraft.getSoundManager().stop(this.currentMusic);
                 this.timeUntilNextSong = MathHelper.nextInt(this.random, 0, music.getMinWaitTime() / 2);
+                this.loaded = false;
             }
 
-            if (!this.minecraft.getSoundManager().isPlaying(this.currentMusic)) {
+            if (!this.loaded && !this.minecraft.getSoundManager().isPlaying(this.currentMusic)) {
                 this.currentMusic = null;
                 this.timeUntilNextSong = Math.min(MathHelper.nextInt(this.random, music.getMinWaitTime(), music.getMaxWaitTime()), this.timeUntilNextSong);
+            } else if (this.minecraft.getSoundManager().isPlaying(this.currentMusic)) {
+                this.loaded = false;
             }
         }
 
@@ -47,6 +51,7 @@ public class MusicManager implements Tickable {
         this.currentMusic = SimpleSoundInstance.of(music.getEvent());
         this.minecraft.getSoundManager().play(this.currentMusic);
         this.timeUntilNextSong = Integer.MAX_VALUE;
+        this.loaded = true;
     }
 
     public void stopPlaying() {
@@ -54,6 +59,7 @@ public class MusicManager implements Tickable {
             this.minecraft.getSoundManager().stop(this.currentMusic);
             this.currentMusic = null;
             this.timeUntilNextSong = 0;
+            this.loaded = false;
         }
     }
 

@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -95,11 +94,6 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void sendMessage(Text text) {
         Minecraft.getInstance().gui.getChat().addMessage(text);
-    }
-
-    @Override
-    public BlockPos getSourceBlockPos() {
-        return new BlockPos(this.x + 0.5, this.y + 0.5, this.z + 0.5);
     }
 }
 

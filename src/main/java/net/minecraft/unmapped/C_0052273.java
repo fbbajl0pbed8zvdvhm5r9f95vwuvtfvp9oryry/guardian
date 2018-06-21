@@ -10,7 +10,7 @@ final class C_0052273<A> extends C_5719646<A, A> {
     }
 
     @Override
-    A m_7879868(A object) {
+    A m_7879868(C_8785082<?> c_8785082, A object) {
         return object;
     }
 

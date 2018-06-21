@@ -237,17 +237,17 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return true;
-    }
-
-    @Override
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         if (direction == Direction.UP) {
             return FaceShape.BOWL;
         } else {
             return direction == Direction.DOWN ? FaceShape.UNDEFINED : FaceShape.SOLID;
         }
+    }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
     }
 }
 

@@ -8,7 +8,11 @@ public class FinalizeChunkTask extends ChunkTask {
         ProtoChunk protoChunk = protoChunks[protoChunks.length / 2];
         protoChunk.setStatus(ChunkStatus.FINALIZED);
         protoChunk.addHeightMaps(
-            HeightMap.Type.MOTION_BLOCKING, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, HeightMap.Type.LIGHT_BLOCKING, HeightMap.Type.OCEAN_FLOOR
+            HeightMap.Type.MOTION_BLOCKING,
+            HeightMap.Type.MOTION_BLOCKING_NO_LEAVES,
+            HeightMap.Type.LIGHT_BLOCKING,
+            HeightMap.Type.OCEAN_FLOOR,
+            HeightMap.Type.WORLD_SURFACE
         );
         return protoChunk;
     }

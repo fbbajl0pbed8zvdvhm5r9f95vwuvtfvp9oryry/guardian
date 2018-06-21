@@ -418,7 +418,7 @@ public class FishingBobberEntity extends Entity {
                 this.world.doEntityEvent(this, (byte)31);
                 i = this.hookedEntity instanceof ItemEntity ? 3 : 5;
             } else if (this.selfHitTimer > 0) {
-                LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
+                LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world).setPos(new BlockPos(this));
                 builder.setLuck(this.luck + this.owner.getLuck());
                 List<ItemStack> list = this.world
                     .getServer()

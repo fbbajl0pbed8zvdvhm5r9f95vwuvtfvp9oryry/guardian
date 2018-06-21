@@ -2,7 +2,6 @@ package net.minecraft.unmapped;
 
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
@@ -17,24 +16,18 @@ public class C_8280138 extends C_2182729 {
         return this.m_2540837(
             "EntityCustomNameToComponentFix",
             this.m_6724949().m_2073957(C_3580359.f_1648932),
-            c_2062529 -> c_2062529.m_9613191(C_3580359.m_4619061(), nbtCompound -> {
+            c_2062529 -> c_2062529.m_9613191(C_3580359.m_4619061(), c_8215692 -> {
                 Optional<String> optional = c_2062529.m_3064709(c_4742812);
-                return optional.isPresent() && Objects.equals(optional.get(), "minecraft:commandblock_minecart") ? nbtCompound : m_4475881(nbtCompound);
+                return optional.isPresent() && Objects.equals(optional.get(), "minecraft:commandblock_minecart") ? c_8215692 : m_4475881(c_8215692);
             })
         );
     }
 
-    public static NbtCompound m_4475881(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("CustomName", 8)) {
-            String string = nbtCompound.getString("CustomName");
-            if (string.isEmpty()) {
-                nbtCompound.remove("CustomName");
-            } else {
-                nbtCompound.putString("CustomName", Text.Serializer.toJson(new LiteralText(string)));
-            }
-        }
-
-        return nbtCompound;
+    public static C_8215692<?> m_4475881(C_8215692<?> c_8215692) {
+        String string = c_8215692.m_6577351("CustomName");
+        return string.isEmpty()
+            ? c_8215692.m_4282120("CustomName")
+            : c_8215692.m_8354728("CustomName", c_8215692.m_7591689(Text.Serializer.toJson(new LiteralText(string))));
     }
 }
 

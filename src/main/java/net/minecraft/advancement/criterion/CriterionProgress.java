@@ -7,17 +7,11 @@ import com.google.gson.JsonSyntaxException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.network.PacketByteBuf;
 
 public class CriterionProgress {
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z");
-    private final AdvancementProgress advancement;
     private Date obtained;
-
-    public CriterionProgress(AdvancementProgress advancementProgress) {
-        this.advancement = advancementProgress;
-    }
 
     public boolean isComplete() {
         return this.obtained != null;
@@ -51,8 +45,8 @@ public class CriterionProgress {
         return this.obtained != null ? new JsonPrimitive(DATE_FORMAT.format(this.obtained)) : JsonNull.INSTANCE;
     }
 
-    public static CriterionProgress deserialize(PacketByteBuf packetByteBuf, AdvancementProgress advancementProgress) {
-        CriterionProgress criterionProgress = new CriterionProgress(advancementProgress);
+    public static CriterionProgress deserialize(PacketByteBuf packetByteBuf) {
+        CriterionProgress criterionProgress = new CriterionProgress();
         if (packetByteBuf.readBoolean()) {
             criterionProgress.obtained = packetByteBuf.readDate();
         }
@@ -60,8 +54,8 @@ public class CriterionProgress {
         return criterionProgress;
     }
 
-    public static CriterionProgress fromJson(AdvancementProgress advancementProgress, String string) {
-        CriterionProgress criterionProgress = new CriterionProgress(advancementProgress);
+    public static CriterionProgress fromJson(String string) {
+        CriterionProgress criterionProgress = new CriterionProgress();
 
         try {
             criterionProgress.obtained = DATE_FORMAT.parse(string);

@@ -175,5 +175,10 @@ public class PistonHeadBlock extends FacingBlock {
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction == blockState.get(FACING) ? FaceShape.SOLID : FaceShape.UNDEFINED;
     }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
 }
 

@@ -1,11 +1,9 @@
 package net.minecraft.world.gen.carver;
 
-import com.google.common.collect.Sets;
 import java.util.BitSet;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -15,10 +13,6 @@ import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
 public class RavineWorldCarver extends AbstractWorldCarver<ProbabilityFeatureConfiguration> {
     private final float[] buffer = new float[1024];
-
-    public RavineWorldCarver() {
-        this.liquids = Sets.newHashSet(Fluids.WATER);
-    }
 
     public boolean isStartChunk(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
         return random.nextFloat() <= probabilityFeatureConfiguration.probability;

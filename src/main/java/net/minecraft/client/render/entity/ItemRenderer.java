@@ -4,7 +4,6 @@ import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -185,7 +184,7 @@ public class ItemRenderer implements ResourceReloadListener {
         return !item.hasProperties() ? bakedModel : this.resolveOverrides(bakedModel, itemStack, world, livingEntity);
     }
 
-    public BakedModel getInHandModel(ItemStack itemStack, @Nonnull World world, @Nonnull LivingEntity livingEntity) {
+    public BakedModel getInHandModel(ItemStack itemStack, World world, LivingEntity livingEntity) {
         Item item = itemStack.getItem();
         BakedModel bakedModel;
         if (item == Items.TRIDENT) {
@@ -202,8 +201,8 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     private BakedModel resolveOverrides(BakedModel bakedModel, ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-        Identifier identifier = bakedModel.getItemOverrides().resolve(itemStack, world, livingEntity);
-        return identifier == null ? bakedModel : this.modelShaper.getManager().getModel(new ModelIdentifier(identifier, "inventory"));
+        BakedModel bakedModel2 = bakedModel.getItemOverrides().resolve(bakedModel, itemStack, world, livingEntity);
+        return bakedModel2 == null ? this.modelShaper.getManager().getMissingModel() : bakedModel2;
     }
 
     public void renderItemInHand(ItemStack itemStack, LivingEntity livingEntity, ModelTransformations.Type type, boolean bl) {

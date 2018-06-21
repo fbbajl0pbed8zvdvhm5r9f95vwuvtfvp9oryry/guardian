@@ -7,10 +7,12 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class CoralPlantBlock extends Block {
     protected static final VoxelShape SHAPE = Block.block(2.0, 0.0, 2.0, 14.0, 15.0, 14.0);
@@ -27,14 +29,14 @@ public class CoralPlantBlock extends Block {
     @Nullable
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        BlockPos blockPos = blockPlaceContext.getPos();
-        BlockView blockView = blockPlaceContext.getWorld();
-        FluidState fluidState = blockView.getFluidState(blockPos);
+        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
+        return fluidState.getFluid().is(FluidTags.WATER) && fluidState.getLevel() == 8 ? super.getPlacementState(blockPlaceContext) : null;
+    }
+
+    @Override
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        return fluidState.getFluid() == Fluids.WATER
-                && Block.isFaceFull(blockView.getBlockState(blockPos2).getCollisionShape(blockView, blockPos2), Direction.UP)
-            ? super.getPlacementState(blockPlaceContext)
-            : null;
+        return Block.isFaceFull(worldView.getBlockState(blockPos2).getCollisionShape(worldView, blockPos2), Direction.UP);
     }
 
     @Override
@@ -52,7 +54,9 @@ public class CoralPlantBlock extends Block {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
-        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+        return direction == Direction.DOWN && !blockState.canSurvive(worldAccess, blockPos)
+            ? Blocks.AIR.defaultState()
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override

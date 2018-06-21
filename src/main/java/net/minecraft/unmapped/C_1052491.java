@@ -2,7 +2,6 @@ package net.minecraft.unmapped;
 
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.nbt.NbtElement;
 
 public final class C_1052491<A, B> extends C_9475358<C_0991312<Object, A, B>> {
     protected final C_9475358<A> f_4682252;
@@ -19,12 +18,12 @@ public final class C_1052491<A, B> extends C_9475358<C_0991312<Object, A, B>> {
     }
 
     @Override
-    public C_3327223<NbtElement, Optional<C_0991312<Object, A, B>>> m_8207017(NbtElement nbtElement) {
-        return C_3327223.m_4516495(nbtElement, Optional.empty());
+    public <T> C_3327223<T, Optional<C_0991312<Object, A, B>>> m_8207017(C_8785082<T> c_8785082, T object) {
+        return C_3327223.m_4516495(object, Optional.empty());
     }
 
-    public NbtElement m_7349089(NbtElement nbtElement, C_0991312<Object, A, B> c_0991312) {
-        return nbtElement;
+    public <T> T m_7349089(C_8785082<T> c_8785082, T object, C_0991312<Object, A, B> c_0991312) {
+        return object;
     }
 
     @Override

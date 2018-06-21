@@ -4,11 +4,10 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
+import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.math.Vector3f;
-import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Direction;
@@ -17,8 +16,7 @@ import net.minecraft.util.math.Direction;
 public class ItemModelGenerator {
     public static final List<String> LAYERS = Lists.newArrayList("layer0", "layer1", "layer2", "layer3", "layer4");
 
-    @Nullable
-    public BlockModel generate(TextureAtlas textureAtlas, BlockModel blockModel) {
+    public BlockModel generate(Function<Identifier, TextureAtlasSprite> function, BlockModel blockModel) {
         Map<String, String> map = Maps.newHashMap();
         List<BlockElement> list = Lists.newArrayList();
 
@@ -30,16 +28,14 @@ public class ItemModelGenerator {
 
             String string2 = blockModel.getTexture(string);
             map.put(string, string2);
-            TextureAtlasSprite textureAtlasSprite = textureAtlas.getSprite(new Identifier(string2).toString());
+            TextureAtlasSprite textureAtlasSprite = function.apply(new Identifier(string2));
             list.addAll(this.processFrames(i, string, textureAtlasSprite));
         }
 
-        if (list.isEmpty()) {
-            return null;
-        }
-
         map.put("particle", blockModel.hasTexture("particle") ? blockModel.getTexture("particle") : map.get("layer0"));
-        return new BlockModel(null, list, map, false, false, blockModel.getTransformations(), blockModel.getOverrides());
+        BlockModel blockModel2 = new BlockModel(null, list, map, false, false, blockModel.getTransformations(), blockModel.getOverrides());
+        blockModel2.name = blockModel.name;
+        return blockModel2;
     }
 
     private List<BlockElement> processFrames(int i, String string, TextureAtlasSprite textureAtlasSprite) {

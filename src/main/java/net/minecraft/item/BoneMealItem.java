@@ -61,7 +61,7 @@ public class BoneMealItem extends DyeItem {
         return false;
     }
 
-    private static boolean growUnderwaterPlant(ItemStack itemStack, World world, BlockPos blockPos) {
+    public static boolean growUnderwaterPlant(ItemStack itemStack, World world, BlockPos blockPos) {
         BlockState blockState = Blocks.SEA_GRASS.defaultState();
         if (!blockState.canSurvive(world, blockPos)) {
             return false;

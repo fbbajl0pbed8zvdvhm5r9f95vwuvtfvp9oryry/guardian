@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.carver;
 
-import com.google.common.collect.Sets;
+import com.google.common.collect.ImmutableSet;
 import java.util.BitSet;
 import java.util.Random;
 import net.minecraft.block.Blocks;
@@ -16,7 +16,7 @@ public class UnderwaterRavineWorldCarver extends RavineWorldCarver {
     private final float[] buffer = new float[1024];
 
     public UnderwaterRavineWorldCarver() {
-        this.replaceable = Sets.newHashSet(
+        this.replaceable = ImmutableSet.of(
             Blocks.STONE,
             Blocks.GRANITE,
             Blocks.DIORITE,

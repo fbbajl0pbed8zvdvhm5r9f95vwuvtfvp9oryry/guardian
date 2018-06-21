@@ -1,6 +1,6 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.nbt.NbtCompound;
+import java.util.Optional;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -10,18 +10,25 @@ public class C_6984930 extends C_2182729 {
         super(c_2367458, bl);
     }
 
-    private NbtCompound m_7776721(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("display", 10)) {
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("display");
-            if (nbtCompound2.contains("Name", 8)) {
-                nbtCompound2.putString("Name", Text.Serializer.toJson(new LiteralText(nbtCompound2.getString("Name"))));
-            } else if (nbtCompound2.contains("LocName", 8)) {
-                nbtCompound2.putString("Name", Text.Serializer.toJson(new TranslatableText(nbtCompound2.getString("LocName"))));
-                nbtCompound2.remove("LocName");
+    private C_8215692<?> m_7776721(C_8215692<?> c_8215692) {
+        Optional<? extends C_8215692<?>> optional = c_8215692.m_4434135("display");
+        if (optional.isPresent()) {
+            C_8215692<?> c_82156922 = (C_8215692<?>)optional.get();
+            Optional<String> optional2 = c_82156922.m_4434135("Name").flatMap(C_8215692::m_4405949);
+            if (optional2.isPresent()) {
+                c_82156922 = c_82156922.m_8354728("Name", c_82156922.m_7591689(Text.Serializer.toJson(new LiteralText(optional2.get()))));
+            } else {
+                Optional<String> optional3 = c_82156922.m_4434135("LocName").flatMap(C_8215692::m_4405949);
+                if (optional3.isPresent()) {
+                    c_82156922 = c_82156922.m_8354728("Name", c_82156922.m_7591689(Text.Serializer.toJson(new TranslatableText(optional3.get()))));
+                    c_82156922 = c_82156922.m_4282120("LocName");
+                }
             }
-        }
 
-        return nbtCompound;
+            return c_8215692.m_8354728("display", c_82156922);
+        } else {
+            return c_8215692;
+        }
     }
 
     @Override

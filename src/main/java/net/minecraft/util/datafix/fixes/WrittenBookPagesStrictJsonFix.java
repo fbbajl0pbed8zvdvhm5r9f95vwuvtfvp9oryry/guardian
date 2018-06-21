@@ -1,9 +1,6 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.google.gson.JsonParseException;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtString;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
@@ -12,63 +9,71 @@ import net.minecraft.unmapped.C_2367458;
 import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_4742812;
 import net.minecraft.unmapped.C_6383824;
+import net.minecraft.unmapped.C_8215692;
 import net.minecraft.unmapped.C_9475358;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.Utils;
 
 public class WrittenBookPagesStrictJsonFix extends C_2182729 {
     public WrittenBookPagesStrictJsonFix(C_2367458 c_2367458, boolean bl) {
         super(c_2367458, bl);
     }
 
-    public NbtCompound m_2839893(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("pages", 9)) {
-            NbtList nbtList = nbtCompound.getList("pages", 8);
+    public C_8215692<?> m_2839893(C_8215692<?> c_8215692) {
+        return Utils.m_3498235(
+            c_8215692.m_4434135("pages")
+                .flatMap(C_8215692::m_3199031)
+                .map(
+                    stream -> stream.map(
+                        c_8215692x -> {
+                            if (!c_8215692x.m_4405949().isPresent()) {
+                                return c_8215692x;
+                            }
 
-            for (int i = 0; i < nbtList.size(); i++) {
-                String string = nbtList.getString(i);
-                Text text = null;
-                if (!"null".equals(string) && !StringUtils.isStringEmpty(string)) {
-                    if (string.charAt(0) == '"' && string.charAt(string.length() - 1) == '"'
-                        || string.charAt(0) == '{' && string.charAt(string.length() - 1) == '}') {
-                        try {
-                            text = JsonUtils.fromJson(SignTextStrictJsonFix.GSON, string, Text.class, true);
-                            if (text == null) {
+                            String string = c_8215692x.m_4405949().get();
+                            Text text = null;
+                            if (!"null".equals(string) && !StringUtils.isStringEmpty(string)) {
+                                if (string.charAt(0) == '"' && string.charAt(string.length() - 1) == '"'
+                                    || string.charAt(0) == '{' && string.charAt(string.length() - 1) == '}') {
+                                    try {
+                                        text = JsonUtils.fromJson(SignTextStrictJsonFix.GSON, string, Text.class, true);
+                                        if (text == null) {
+                                            text = new LiteralText("");
+                                        }
+                                    } catch (JsonParseException var6) {
+                                    }
+
+                                    if (text == null) {
+                                        try {
+                                            text = Text.Serializer.fromJson(string);
+                                        } catch (JsonParseException var5) {
+                                        }
+                                    }
+
+                                    if (text == null) {
+                                        try {
+                                            text = Text.Serializer.fromJsonLenient(string);
+                                        } catch (JsonParseException var4) {
+                                        }
+                                    }
+
+                                    if (text == null) {
+                                        text = new LiteralText(string);
+                                    }
+                                } else {
+                                    text = new LiteralText(string);
+                                }
+                            } else {
                                 text = new LiteralText("");
                             }
-                        } catch (JsonParseException var9) {
+
+                            return c_8215692x.m_7591689(Text.Serializer.toJson(text));
                         }
-
-                        if (text == null) {
-                            try {
-                                text = Text.Serializer.fromJson(string);
-                            } catch (JsonParseException var8) {
-                            }
-                        }
-
-                        if (text == null) {
-                            try {
-                                text = Text.Serializer.fromJsonLenient(string);
-                            } catch (JsonParseException var7) {
-                            }
-                        }
-
-                        if (text == null) {
-                            text = new LiteralText(string);
-                        }
-                    } else {
-                        text = new LiteralText(string);
-                    }
-                } else {
-                    text = new LiteralText("");
-                }
-
-                nbtList.set(i, new NbtString(Text.Serializer.toJson(text)));
-            }
-
-            nbtCompound.put("pages", nbtList);
-        }
-
-        return nbtCompound;
+                    )
+                )
+                .map(c_8215692::m_9862181),
+            c_8215692
+        );
     }
 
     @Override

@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.carver;
 
-import com.google.common.collect.Sets;
+import com.google.common.collect.ImmutableSet;
 import java.util.BitSet;
 import java.util.Random;
 import net.minecraft.block.Blocks;
@@ -14,7 +14,7 @@ import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
 public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
     public UnderwaterCaveWorldCarver() {
-        this.replaceable = Sets.newHashSet(
+        this.replaceable = ImmutableSet.of(
             Blocks.STONE,
             Blocks.GRANITE,
             Blocks.DIORITE,

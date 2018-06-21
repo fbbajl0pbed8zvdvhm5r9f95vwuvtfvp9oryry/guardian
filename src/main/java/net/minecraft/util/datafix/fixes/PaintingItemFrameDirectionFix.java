@@ -1,11 +1,11 @@
 package net.minecraft.util.datafix.fixes;
 
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_2182729;
 import net.minecraft.unmapped.C_2367458;
 import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_4742812;
 import net.minecraft.unmapped.C_6383824;
+import net.minecraft.unmapped.C_8215692;
 import net.minecraft.unmapped.C_9475358;
 import net.minecraft.util.math.Direction;
 
@@ -14,27 +14,27 @@ public class PaintingItemFrameDirectionFix extends C_2182729 {
         super(c_2367458, bl);
     }
 
-    private NbtCompound m_8449944(NbtCompound nbtCompound, boolean bl, boolean bl2) {
-        if ((bl || bl2) && !nbtCompound.contains("Facing", 99)) {
+    private C_8215692<?> m_8449944(C_8215692<?> c_8215692, boolean bl, boolean bl2) {
+        if ((bl || bl2) && !c_8215692.m_4434135("Facing").flatMap(C_8215692::m_3169012).isPresent()) {
             Direction direction;
-            if (nbtCompound.contains("Direction", 99)) {
-                direction = Direction.byIdHorizontal(nbtCompound.getByte("Direction"));
-                nbtCompound.putInt("TileX", nbtCompound.getInt("TileX") + direction.getOffsetX());
-                nbtCompound.putInt("TileY", nbtCompound.getInt("TileY") + direction.getOffsetY());
-                nbtCompound.putInt("TileZ", nbtCompound.getInt("TileZ") + direction.getOffsetZ());
-                nbtCompound.remove("Direction");
-                if (bl2 && nbtCompound.contains("ItemRotation", 99)) {
-                    nbtCompound.putByte("ItemRotation", (byte)(nbtCompound.getByte("ItemRotation") * 2));
+            if (c_8215692.m_4434135("Direction").flatMap(C_8215692::m_3169012).isPresent()) {
+                direction = Direction.byIdHorizontal(c_8215692.m_2926390("Direction"));
+                c_8215692 = c_8215692.m_8354728("TileX", c_8215692.m_2000097(c_8215692.m_5130177("TileX") + direction.getOffsetX()));
+                c_8215692 = c_8215692.m_8354728("TileY", c_8215692.m_2000097(c_8215692.m_5130177("TileY") + direction.getOffsetY()));
+                c_8215692 = c_8215692.m_8354728("TileZ", c_8215692.m_2000097(c_8215692.m_5130177("TileZ") + direction.getOffsetZ()));
+                c_8215692 = c_8215692.m_4282120("Direction");
+                if (bl2 && c_8215692.m_4434135("ItemRotation").flatMap(C_8215692::m_3169012).isPresent()) {
+                    c_8215692 = c_8215692.m_8354728("ItemRotation", c_8215692.m_5470005((byte)(c_8215692.m_2926390("ItemRotation") * 2)));
                 }
             } else {
-                direction = Direction.byIdHorizontal(nbtCompound.getByte("Dir"));
-                nbtCompound.remove("Dir");
+                direction = Direction.byIdHorizontal(c_8215692.m_2926390("Dir"));
+                c_8215692 = c_8215692.m_4282120("Dir");
             }
 
-            nbtCompound.putByte("Facing", (byte)direction.getIdHorizontal());
+            c_8215692 = c_8215692.m_8354728("Facing", c_8215692.m_5470005((byte)direction.getIdHorizontal()));
         }
 
-        return nbtCompound;
+        return c_8215692;
     }
 
     @Override
@@ -48,14 +48,14 @@ public class PaintingItemFrameDirectionFix extends C_2182729 {
             "EntityPaintingFix",
             c_94753583,
             c_2062529 -> c_2062529.m_3081775(
-                c_4742812, c_9475358, c_2062529x -> c_2062529x.m_9613191(C_3580359.m_4619061(), nbtCompound -> this.m_8449944(nbtCompound, true, false))
+                c_4742812, c_9475358, c_2062529x -> c_2062529x.m_9613191(C_3580359.m_4619061(), c_8215692 -> this.m_8449944(c_8215692, true, false))
             )
         );
         C_6383824 c_63838242 = this.m_2540837(
             "EntityItemFrameFix",
             c_94753583,
             c_2062529 -> c_2062529.m_3081775(
-                c_47428122, c_94753582, c_2062529x -> c_2062529x.m_9613191(C_3580359.m_4619061(), nbtCompound -> this.m_8449944(nbtCompound, false, true))
+                c_47428122, c_94753582, c_2062529x -> c_2062529x.m_9613191(C_3580359.m_4619061(), c_8215692 -> this.m_8449944(c_8215692, false, true))
             )
         );
         return C_6383824.m_1918997(c_6383824, c_63838242);

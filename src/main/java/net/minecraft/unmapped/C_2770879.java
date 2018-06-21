@@ -2,7 +2,6 @@ package net.minecraft.unmapped;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
@@ -10,8 +9,8 @@ import org.apache.logging.log4j.Logger;
 
 public class C_2770879 {
     private static final Logger f_2360665 = LogManager.getLogger();
-    private static final NbtCompound[] f_4753005 = new NbtCompound[4095];
-    private static final Object2IntMap<NbtCompound> f_7457642 = Utils.make(
+    private static final C_8215692<?>[] f_4753005 = new C_8215692[4095];
+    private static final Object2IntMap<C_8215692<?>> f_7457642 = Utils.make(
         new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
     );
     private static final Object2IntMap<String> f_8861281 = Utils.make(
@@ -22,28 +21,28 @@ public class C_2770879 {
         f_4753005[i] = m_1514295(string);
 
         for (String string2 : strings) {
-            NbtCompound nbtCompound = m_1514295(string2);
-            String string3 = nbtCompound.getString("Name");
+            C_8215692<?> c_8215692 = m_1514295(string2);
+            String string3 = c_8215692.m_6577351("Name");
             f_8861281.putIfAbsent(string3, i);
-            f_7457642.put(nbtCompound, i);
+            f_7457642.put(c_8215692, i);
         }
     }
 
-    public static NbtCompound m_5749289(NbtCompound nbtCompound) {
-        int i = f_7457642.getInt(nbtCompound);
+    public static C_8215692<?> m_5749289(C_8215692<?> c_8215692) {
+        int i = f_7457642.getInt(c_8215692);
         if (i >= 0 && i < f_4753005.length) {
-            NbtCompound nbtCompound2 = f_4753005[i];
-            return nbtCompound2 == null ? nbtCompound : nbtCompound2;
+            C_8215692<?> c_82156922 = f_4753005[i];
+            return c_82156922 == null ? c_8215692 : c_82156922;
         } else {
-            return nbtCompound;
+            return c_8215692;
         }
     }
 
     public static String m_2852143(String string) {
         int i = f_8861281.getInt(string);
         if (i >= 0 && i < f_4753005.length) {
-            NbtCompound nbtCompound = f_4753005[i];
-            return nbtCompound == null ? string : nbtCompound.getString("Name");
+            C_8215692<?> c_8215692 = f_4753005[i];
+            return c_8215692 == null ? string : c_8215692.m_6577351("Name");
         } else {
             return string;
         }
@@ -51,29 +50,29 @@ public class C_2770879 {
 
     public static String m_4899528(int i) {
         if (i >= 0 && i < f_4753005.length) {
-            NbtCompound nbtCompound = f_4753005[i];
-            return nbtCompound == null ? "minecraft:air" : nbtCompound.getString("Name");
+            C_8215692<?> c_8215692 = f_4753005[i];
+            return c_8215692 == null ? "minecraft:air" : c_8215692.m_6577351("Name");
         } else {
             return "minecraft:air";
         }
     }
 
-    public static NbtCompound m_1514295(String string) {
+    public static C_8215692<?> m_1514295(String string) {
         try {
-            return SnbtParser.parse(string.replace('\'', '"'));
+            return new C_8215692<>(C_8785082.C_6083632.f_5425232, SnbtParser.parse(string.replace('\'', '"')));
         } catch (Exception exception) {
             f_2360665.error("Parsing {}", string, exception);
             throw new RuntimeException(exception);
         }
     }
 
-    public static NbtCompound m_4384087(int i) {
-        NbtCompound nbtCompound = null;
+    public static C_8215692<?> m_4384087(int i) {
+        C_8215692<?> c_8215692 = null;
         if (i > 0 && i < f_4753005.length) {
-            nbtCompound = f_4753005[i];
+            c_8215692 = f_4753005[i];
         }
 
-        return nbtCompound == null ? f_4753005[0] : nbtCompound;
+        return c_8215692 == null ? f_4753005[0] : c_8215692;
     }
 
     static {

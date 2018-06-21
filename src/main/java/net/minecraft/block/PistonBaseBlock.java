@@ -352,5 +352,10 @@ public class PistonBaseBlock extends FacingBlock {
     public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return 0;
     }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
 }
 

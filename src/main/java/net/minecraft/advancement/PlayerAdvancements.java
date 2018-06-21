@@ -6,10 +6,14 @@ import com.google.common.collect.Sets;
 import com.google.common.io.Files;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
+import com.google.gson.internal.Streams;
 import com.google.gson.reflect.TypeToken;
+import com.google.gson.stream.JsonReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
@@ -30,7 +34,9 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.JsonUtils;
+import net.minecraft.unmapped.C_8215692;
+import net.minecraft.unmapped.C_8785082;
+import net.minecraft.util.datafix.References;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -113,9 +119,16 @@ public class PlayerAdvancements {
 
     private void load() {
         if (this.file.isFile()) {
-            try {
-                String string = Files.toString(this.file, StandardCharsets.UTF_8);
-                Map<Identifier, AdvancementProgress> map = JsonUtils.fromJson(GSON, string, TYPE_TOKEN.getType());
+            try (JsonReader jsonReader = new JsonReader(new StringReader(Files.toString(this.file, StandardCharsets.UTF_8)))) {
+                jsonReader.setLenient(false);
+                C_8215692<JsonElement> c_8215692 = new C_8215692<>(C_8785082.C_9398919.f_8326969, Streams.parse(jsonReader));
+                if (!c_8215692.m_4434135("DataVersion").flatMap(C_8215692::m_3169012).isPresent()) {
+                    c_8215692 = c_8215692.m_8354728("DataVersion", c_8215692.m_2000097(1343));
+                }
+
+                c_8215692 = this.server.getDataFixerUpper().m_9769923(References.f_0090601, c_8215692);
+                c_8215692 = c_8215692.m_4282120("DataVersion");
+                Map<Identifier, AdvancementProgress> map = GSON.getAdapter(TYPE_TOKEN).fromJsonTree(c_8215692.m_5873097());
                 if (map == null) {
                     throw new JsonParseException("Found null for advancements");
                 }

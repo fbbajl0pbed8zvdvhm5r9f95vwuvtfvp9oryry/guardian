@@ -92,5 +92,10 @@ public class NbtDouble extends NbtNumber {
     public float getFloat() {
         return (float)this.value;
     }
+
+    @Override
+    public Number getNumber() {
+        return this.value;
+    }
 }
 

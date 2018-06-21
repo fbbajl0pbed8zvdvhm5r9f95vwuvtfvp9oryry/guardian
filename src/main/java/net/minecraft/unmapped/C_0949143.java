@@ -14,9 +14,9 @@ public class C_0949143 extends C_2182729 {
         return this.m_2540837(
             "BlockEntityCustomNameToComponentFix",
             this.m_6724949().m_2073957(C_3580359.f_2715054),
-            c_2062529 -> c_2062529.m_9613191(C_3580359.m_4619061(), nbtCompound -> {
+            c_2062529 -> c_2062529.m_9613191(C_3580359.m_4619061(), c_8215692 -> {
                 Optional<String> optional = c_2062529.m_3064709(c_4742812);
-                return optional.isPresent() && Objects.equals(optional.get(), "minecraft:command_block") ? nbtCompound : C_8280138.m_4475881(nbtCompound);
+                return optional.isPresent() && Objects.equals(optional.get(), "minecraft:command_block") ? c_8215692 : C_8280138.m_4475881(c_8215692);
             })
         );
     }

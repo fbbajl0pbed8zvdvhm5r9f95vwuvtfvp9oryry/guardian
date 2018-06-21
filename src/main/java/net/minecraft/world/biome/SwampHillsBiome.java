@@ -42,7 +42,7 @@ public final class SwampHillsBiome extends Biome {
                 .setScale(0.3F)
                 .setTemperature(0.8F)
                 .setDownfall(0.9F)
-                .setWaterColor(14745518)
+                .setWaterColor(6388580)
                 .setWaterFogColor(2302743)
                 .setParent("swampland")
         );

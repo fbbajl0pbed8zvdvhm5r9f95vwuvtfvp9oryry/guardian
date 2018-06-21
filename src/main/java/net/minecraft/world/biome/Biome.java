@@ -19,9 +19,9 @@ import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.resource.Identifier;
-import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_4371572;
@@ -426,7 +426,7 @@ public abstract class Biome {
         if (blockPos.getY() >= 0 && blockPos.getY() < 256 && worldView.getLight(LightType.BLOCK, blockPos) < 10) {
             BlockState blockState = worldView.getBlockState(blockPos);
             FluidState fluidState = worldView.getFluidState(blockPos);
-            if (fluidState.is(FluidTags.WATER) && blockState.getBlock() instanceof LiquidBlock) {
+            if (fluidState.getFluid() == Fluids.WATER && blockState.getBlock() instanceof LiquidBlock) {
                 if (!bl) {
                     return true;
                 }

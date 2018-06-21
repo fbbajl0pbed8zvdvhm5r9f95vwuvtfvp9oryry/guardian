@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import java.util.List;
-import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -57,7 +56,8 @@ public class EnchantedBookItem extends Item {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            if (Objects.equals(identifier, new Identifier(nbtCompound.getString("id")))) {
+            Identifier identifier2 = Identifier.parse(nbtCompound.getString("id"));
+            if (identifier2 != null && identifier2.equals(identifier)) {
                 if (nbtCompound.getInt("lvl") < enchantmentEntry.level) {
                     nbtCompound.putShort("lvl", (short)enchantmentEntry.level);
                 }

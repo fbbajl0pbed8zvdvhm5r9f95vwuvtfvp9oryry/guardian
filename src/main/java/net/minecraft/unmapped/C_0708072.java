@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableSet.Builder;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.IntFunction;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.datafix.optics.Optics;
 import net.minecraft.util.datafix.optics.profunctors.Cartesian;
 
@@ -110,15 +109,15 @@ public final class C_0708072 implements C_4932706 {
         }
 
         @Override
-        public C_3327223<NbtElement, Optional<C_3327223<String, A>>> m_8207017(NbtElement nbtElement) {
-            return this.f_9589889.m_8207017(nbtElement).m_2027688(optional -> optional.map(object -> C_3327223.m_4516495(this.f_4105597, (A)object)));
+        public <T> C_3327223<T, Optional<C_3327223<String, A>>> m_8207017(C_8785082<T> c_8785082, T object) {
+            return this.f_9589889.m_8207017(c_8785082, object).m_2027688(optional -> optional.map(objectx -> C_3327223.m_4516495(this.f_4105597, (A)objectx)));
         }
 
-        public NbtElement m_7349089(NbtElement nbtElement, C_3327223<String, A> c_3327223) {
+        public <T> T m_7349089(C_8785082<T> c_8785082, T object, C_3327223<String, A> c_3327223) {
             if (!Objects.equals(c_3327223.m_1278000(), this.f_4105597)) {
                 throw new IllegalStateException("Named type name doesn't match: expected: " + this.f_4105597 + ", got: " + c_3327223.m_1278000());
             } else {
-                return this.f_9589889.m_7349089(nbtElement, c_3327223.m_2074969());
+                return this.f_9589889.m_7349089(c_8785082, object, c_3327223.m_2074969());
             }
         }
 
@@ -152,8 +151,8 @@ public final class C_0708072 implements C_4932706 {
         }
 
         @Override
-        public Optional<C_3327223<String, A>> m_3233261() {
-            return this.f_9589889.m_3233261().map(object -> C_3327223.m_4516495(this.f_4105597, (A)object));
+        public Optional<C_3327223<String, A>> m_3233261(C_8785082<?> c_8785082) {
+            return this.f_9589889.m_3233261(c_8785082).map(object -> C_3327223.m_4516495(this.f_4105597, (A)object));
         }
 
         @Override

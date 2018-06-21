@@ -4,16 +4,16 @@ import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtEnd;
 import net.minecraft.unmapped.C_2062529;
 import net.minecraft.unmapped.C_2182729;
 import net.minecraft.unmapped.C_2367458;
 import net.minecraft.unmapped.C_3327223;
 import net.minecraft.unmapped.C_3580359;
+import net.minecraft.unmapped.C_4633796;
 import net.minecraft.unmapped.C_4742812;
 import net.minecraft.unmapped.C_6158535;
 import net.minecraft.unmapped.C_6383824;
+import net.minecraft.unmapped.C_8215692;
 import net.minecraft.unmapped.C_9475358;
 import net.minecraft.util.Utils;
 
@@ -35,10 +35,10 @@ public class EntityRidingToPassengersFix extends C_2182729 {
     private <OldEntityTree, NewEntityTree, Entity> C_6383824 m_9319900(
         C_2367458 c_2367458, C_2367458 c_23674582, C_9475358<OldEntityTree> c_9475358, C_9475358<NewEntityTree> c_94753582, C_9475358<Entity> c_94753583
     ) {
-        C_9475358<C_3327223<String, C_3327223<C_6158535<OldEntityTree, NbtEnd>, Entity>>> c_94753584 = C_3580359.m_5125751(
+        C_9475358<C_3327223<String, C_3327223<C_6158535<OldEntityTree, C_4633796>, Entity>>> c_94753584 = C_3580359.m_5125751(
             C_3580359.f_5351318.typeName(), C_3580359.m_3054816(C_3580359.m_6667790(C_3580359.m_6752539("Riding", c_9475358)), c_94753583)
         );
-        C_9475358<C_3327223<String, C_3327223<C_6158535<List<NewEntityTree>, NbtEnd>, Entity>>> c_94753585 = C_3580359.m_5125751(
+        C_9475358<C_3327223<String, C_3327223<C_6158535<List<NewEntityTree>, C_4633796>, Entity>>> c_94753585 = C_3580359.m_5125751(
             C_3580359.f_5351318.typeName(),
             C_3580359.m_3054816(C_3580359.m_6667790(C_3580359.m_6752539("Passengers", C_3580359.m_5294473(c_94753582))), c_94753583)
         );
@@ -52,8 +52,8 @@ public class EntityRidingToPassengersFix extends C_2182729 {
             throw new IllegalStateException("New entity type is not what was expected.");
         }
 
-        C_4742812<C_3327223<String, C_3327223<C_6158535<OldEntityTree, NbtEnd>, Entity>>> c_4742812 = C_3580359.m_5371591(c_94753584);
-        C_4742812<C_3327223<String, C_3327223<C_6158535<List<NewEntityTree>, NbtEnd>, Entity>>> c_47428122 = C_3580359.m_5371591(c_94753585);
+        C_4742812<C_3327223<String, C_3327223<C_6158535<OldEntityTree, C_4633796>, Entity>>> c_4742812 = C_3580359.m_5371591(c_94753584);
+        C_4742812<C_3327223<String, C_3327223<C_6158535<List<NewEntityTree>, C_4633796>, Entity>>> c_47428122 = C_3580359.m_5371591(c_94753585);
         C_4742812<NewEntityTree> c_47428123 = C_3580359.m_5371591(c_94753582);
         C_9475358<?> c_94753588 = c_2367458.m_2073957(C_3580359.f_4002796);
         C_9475358<?> c_94753589 = c_23674582.m_2073957(C_3580359.f_4002796);
@@ -62,15 +62,15 @@ public class EntityRidingToPassengersFix extends C_2182729 {
                 "EntityRidingToPassengerFix",
                 c_94753584,
                 c_94753585,
-                c_3327223 -> {
-                    Optional<C_3327223<String, C_3327223<C_6158535<List<NewEntityTree>, NbtEnd>, Entity>>> optional = Optional.empty();
-                    C_3327223<String, C_3327223<C_6158535<OldEntityTree, NbtEnd>, Entity>> c_33272232 = c_3327223;
+                c_8785082 -> c_3327223 -> {
+                    Optional<C_3327223<String, C_3327223<C_6158535<List<NewEntityTree>, C_4633796>, Entity>>> optional = Optional.empty();
+                    C_3327223<String, C_3327223<C_6158535<OldEntityTree, C_4633796>, Entity>> c_33272232 = c_3327223;
 
                     while (true) {
-                        C_6158535<List<NewEntityTree>, NbtEnd> c_6158535 = Utils.m_3498235(
+                        C_6158535<List<NewEntityTree>, C_4633796> c_6158535 = Utils.m_3498235(
                             optional.map(
                                 c_3327223x -> {
-                                    C_2062529<NewEntityTree> c_2062529 = c_94753582.m_2938451()
+                                    C_2062529<NewEntityTree> c_2062529 = c_94753582.m_2938451(c_8785082)
                                         .orElseThrow(() -> new IllegalStateException("Could not create new entity tree"));
                                     NewEntityTree object = c_2062529.m_1112527(c_47428122, c_3327223x)
                                         .m_3064709(c_47428123)
@@ -78,7 +78,7 @@ public class EntityRidingToPassengersFix extends C_2182729 {
                                     return C_6158535.m_2008699(ImmutableList.of(object));
                                 }
                             ),
-                            C_6158535.m_8444405(new NbtEnd())
+                            C_6158535.m_8444405(C_3580359.m_6335308())
                         );
                         optional = Optional.of(
                             C_3327223.m_4516495(C_3580359.f_5351318.typeName(), C_3327223.m_4516495(c_6158535, c_33272232.m_2074969().m_2074969()))
@@ -88,15 +88,15 @@ public class EntityRidingToPassengersFix extends C_2182729 {
                             return optional.orElseThrow(() -> new IllegalStateException("Should always have an entity tree here"));
                         }
 
-                        c_33272232 = new C_2062529<>(c_9475358, optional2.get())
+                        c_33272232 = new C_2062529<>(c_9475358, c_8785082, optional2.get())
                             .m_3064709(c_4742812)
                             .orElseThrow(() -> new IllegalStateException("Should always have an entity here"));
                     }
                 }
             ),
             this.m_0921830("player RootVehicle injecter", c_94753588, c_94753589, c_2062529 -> {
-                NbtElement nbtElement = c_2062529.m_0909115(new NbtEnd());
-                return c_94753589.m_9921340(nbtElement).m_2074969().orElseThrow(() -> new IllegalStateException("Could not parse new player type"));
+                C_8215692<?> c_8215692 = c_2062529.m_0909115();
+                return c_94753589.m_6462567(c_8215692).m_2074969().orElseThrow(() -> new IllegalStateException("Could not parse new player type"));
             })
         );
     }

@@ -12,10 +12,7 @@ public class ShulkerBoxColorFix extends C_6128795 {
 
     @Override
     protected C_2062529<?> m_1233574(C_2062529<?> c_2062529) {
-        return c_2062529.m_9613191(C_3580359.m_4619061(), nbtCompound -> {
-            nbtCompound.remove("Color");
-            return nbtCompound;
-        });
+        return c_2062529.m_9613191(C_3580359.m_4619061(), c_8215692 -> c_8215692.m_4282120("Color"));
     }
 }
 

@@ -1,7 +1,6 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
+import java.util.Optional;
 
 public class C_8448670 extends C_2182729 {
     public C_8448670(C_2367458 c_2367458, boolean bl) {
@@ -19,40 +18,40 @@ public class C_8448670 extends C_2182729 {
         );
     }
 
-    private NbtCompound m_4335130(NbtCompound nbtCompound) {
-        if (!nbtCompound.contains("Heightmaps", 10)) {
-            return nbtCompound;
+    private C_8215692<?> m_4335130(C_8215692<?> c_8215692) {
+        Optional<? extends C_8215692<?>> optional = c_8215692.m_4434135("Heightmaps");
+        if (!optional.isPresent()) {
+            return c_8215692;
         }
 
-        NbtCompound nbtCompound2 = nbtCompound.getCompound("Heightmaps");
-        if (nbtCompound2.contains("LIQUID", 12)) {
-            NbtList nbtList = nbtCompound2.getList("LIQUID", 12);
-            nbtCompound2.remove("LIQUID");
-            nbtCompound2.put("WORLD_SURFACE_WG", nbtList);
+        C_8215692<?> c_82156922 = (C_8215692<?>)optional.get();
+        Optional<? extends C_8215692<?>> optional2 = c_82156922.m_4434135("LIQUID");
+        if (optional2.isPresent()) {
+            c_82156922 = c_82156922.m_4282120("LIQUID");
+            c_82156922 = c_82156922.m_8354728("WORLD_SURFACE_WG", (C_8215692<?>)optional2.get());
         }
 
-        if (nbtCompound2.contains("SOLID", 12)) {
-            NbtList nbtList2 = nbtCompound2.getList("SOLID", 12);
-            nbtCompound2.remove("SOLID");
-            nbtCompound2.put("OCEAN_FLOOR_WG", nbtList2);
-            nbtCompound2.put("OCEAN_FLOOR", nbtList2);
+        Optional<? extends C_8215692<?>> optional3 = c_82156922.m_4434135("SOLID");
+        if (optional3.isPresent()) {
+            c_82156922 = c_82156922.m_4282120("SOLID");
+            c_82156922 = c_82156922.m_8354728("OCEAN_FLOOR_WG", (C_8215692<?>)optional3.get());
+            c_82156922 = c_82156922.m_8354728("OCEAN_FLOOR", (C_8215692<?>)optional3.get());
         }
 
-        if (nbtCompound2.contains("LIGHT", 12)) {
-            NbtList nbtList3 = nbtCompound2.getList("LIGHT", 12);
-            nbtCompound2.remove("LIGHT");
-            nbtCompound2.put("LIGHT_BLOCKING", nbtList3);
+        Optional<? extends C_8215692<?>> optional4 = c_82156922.m_4434135("LIGHT");
+        if (optional4.isPresent()) {
+            c_82156922 = c_82156922.m_4282120("LIGHT");
+            c_82156922 = c_82156922.m_8354728("LIGHT_BLOCKING", (C_8215692<?>)optional4.get());
         }
 
-        if (nbtCompound2.contains("RAIN", 12)) {
-            NbtList nbtList4 = nbtCompound2.getList("RAIN", 12);
-            nbtCompound2.remove("RAIN");
-            nbtCompound2.put("MOTION_BLOCKING", nbtList4);
-            nbtCompound2.put("MOTION_BLOCKING_NO_LEAVES", nbtList4);
+        Optional<? extends C_8215692<?>> optional5 = c_82156922.m_4434135("RAIN");
+        if (optional5.isPresent()) {
+            c_82156922 = c_82156922.m_4282120("RAIN");
+            c_82156922 = c_82156922.m_8354728("MOTION_BLOCKING", (C_8215692<?>)optional5.get());
+            c_82156922 = c_82156922.m_8354728("MOTION_BLOCKING_NO_LEAVES", (C_8215692<?>)optional5.get());
         }
 
-        nbtCompound.put("Heightmaps", nbtCompound2);
-        return nbtCompound;
+        return c_8215692.m_8354728("Heightmaps", c_82156922);
     }
 }
 

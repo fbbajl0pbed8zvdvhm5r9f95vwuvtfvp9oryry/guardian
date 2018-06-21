@@ -363,6 +363,10 @@ public class BlockPos extends Vec3i {
             return of(0, 0, 0);
         }
 
+        public static BlockPos.PooledMutable of(Entity entity) {
+            return of(entity.x, entity.y, entity.z);
+        }
+
         public static BlockPos.PooledMutable of(double d, double e, double f) {
             return of(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
         }
@@ -387,32 +391,17 @@ public class BlockPos extends Vec3i {
             return new BlockPos.PooledMutable(i, j, k);
         }
 
-        public void release() {
-            synchronized (POOL) {
-                if (POOL.size() < 100) {
-                    POOL.add(this);
-                }
-
-                this.released = true;
-            }
-        }
-
         public BlockPos.PooledMutable set(int i, int j, int k) {
-            if (this.released) {
-                BlockPos.LOGGER.error("PooledMutableBlockPosition modified after it was released.", new Throwable());
-                this.released = false;
-            }
-
             return (BlockPos.PooledMutable)super.set(i, j, k);
-        }
-
-        public BlockPos.PooledMutable set(double d, double e, double f) {
-            return (BlockPos.PooledMutable)super.set(d, e, f);
         }
 
         @Environment(EnvType.CLIENT)
         public BlockPos.PooledMutable set(Entity entity) {
             return (BlockPos.PooledMutable)super.set(entity);
+        }
+
+        public BlockPos.PooledMutable set(double d, double e, double f) {
+            return (BlockPos.PooledMutable)super.set(d, e, f);
         }
 
         public BlockPos.PooledMutable set(Vec3i vec3i) {
@@ -433,7 +422,13 @@ public class BlockPos extends Vec3i {
 
         @Override
         public void close() {
-            this.release();
+            synchronized (POOL) {
+                if (POOL.size() < 100) {
+                    POOL.add(this);
+                }
+
+                this.released = true;
+            }
         }
     }
 }

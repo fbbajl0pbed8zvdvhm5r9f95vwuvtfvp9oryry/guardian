@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
@@ -21,6 +23,7 @@ import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -96,7 +99,7 @@ public class DoorBlock extends Block {
         BlockPos blockPos2 = bl ? blockPos.up() : blockPos.down();
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == this && blockState2.get(HALF) != half) {
-            world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 19);
+            world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 35);
             world.doEvent(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
             if (!world.isClient && !playerEntity.isCreative()) {
                 if (bl) {
@@ -261,6 +264,12 @@ public class DoorBlock extends Block {
     @Override
     public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         return blockMirror == BlockMirror.NONE ? blockState : blockState.rotate(blockMirror.rotation(blockState.get(FACING))).next(HINGE);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public long getSeed(BlockState blockState, BlockPos blockPos) {
+        return MathHelper.hashCode(blockPos.getX(), blockPos.down(blockState.get(HALF) == Half.LOWER ? 0 : 1).getY(), blockPos.getZ());
     }
 
     @Override

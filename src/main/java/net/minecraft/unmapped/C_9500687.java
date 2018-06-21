@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import java.util.Objects;
 import java.util.function.Function;
 
 public abstract class C_9500687 extends C_2182729 {
@@ -12,12 +13,12 @@ public abstract class C_9500687 extends C_2182729 {
 
     @Override
     public C_6383824 m_2569017() {
-        C_4742812<C_3327223<String, String>> c_4742812 = C_3580359.m_8534045("id", C_3580359.m_5125751(C_3580359.f_6399317.typeName(), C_3580359.m_0433448()));
-        return this.m_2540837(
-            this.f_7144340,
-            this.m_6724949().m_2073957(C_3580359.f_3739301),
-            c_2062529 -> c_2062529.m_9613191(c_4742812, c_3327223 -> c_3327223.m_2027688(this::m_2076170))
-        );
+        C_9475358<C_3327223<String, String>> c_9475358 = C_3580359.m_5125751(C_3580359.f_6399317.typeName(), C_3580359.m_0433448());
+        if (!Objects.equals(this.m_6724949().m_2073957(C_3580359.f_6399317), c_9475358)) {
+            throw new IllegalStateException("item name type is not what was expected.");
+        } else {
+            return this.m_3175980(this.f_7144340, c_9475358, c_8785082 -> c_3327223 -> c_3327223.m_2027688(this::m_2076170));
+        }
     }
 
     protected abstract String m_2076170(String string);

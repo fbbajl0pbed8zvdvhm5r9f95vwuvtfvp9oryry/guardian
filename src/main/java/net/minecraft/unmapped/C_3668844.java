@@ -6,7 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.Utils;
 import org.apache.commons.lang3.math.NumberUtils;
 
 public class C_3668844 extends C_2182729 {
@@ -29,12 +29,14 @@ public class C_3668844 extends C_2182729 {
         );
     }
 
-    private NbtCompound m_0057160(NbtCompound nbtCompound) {
-        if (nbtCompound.getString("generatorName").equalsIgnoreCase("flat") && nbtCompound.contains("generatorOptions", 8)) {
-            nbtCompound.putString("generatorOptions", this.m_8528739(nbtCompound.getString("generatorOptions")));
+    private C_8215692<?> m_0057160(C_8215692<?> c_8215692) {
+        if (c_8215692.m_6577351("generatorName").equalsIgnoreCase("flat")) {
+            c_8215692.m_3332863(
+                "generatorOptions", c_8215692x -> Utils.m_3498235(c_8215692x.m_4405949().map(this::m_8528739).map(c_8215692x::m_7591689), c_8215692x)
+            );
         }
 
-        return nbtCompound;
+        return c_8215692;
     }
 
     @VisibleForTesting
@@ -76,7 +78,7 @@ public class C_3668844 extends C_2182729 {
                 int m = i == 3 ? C_0029341.m_6113505("minecraft:" + string4x) : NumberUtils.toInt(string4x, 0);
                 int n = l + 1;
                 int o = list2.size() > n ? NumberUtils.toInt(list2.get(n), 0) : 0;
-                return (jx == 1 ? "" : jx + "*") + C_2770879.m_4384087(m << 4 | o).getString("Name");
+                return (jx == 1 ? "" : jx + "*") + C_2770879.m_4384087(m << 4 | o).m_6577351("Name");
             }).collect(Collectors.joining(",")));
 
             while (iterator.hasNext()) {

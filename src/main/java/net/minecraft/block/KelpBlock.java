@@ -11,6 +11,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -37,18 +38,14 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
         return SHAPE;
     }
 
-    private static int m_1686746(Random random) {
-        return random.nextInt(22);
-    }
-
-    public static BlockState m_7228119(Random random) {
-        return Blocks.KELP.defaultState().set(AGE, m_1686746(random));
-    }
-
     @Nullable
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        return m_7228119(blockPlaceContext.getWorld().random);
+        return this.getPlacementState(blockPlaceContext.getWorld());
+    }
+
+    public BlockState getPlacementState(WorldAccess worldAccess) {
+        return this.defaultState().set(AGE, worldAccess.getRandom().nextInt(25));
     }
 
     @Override
@@ -71,31 +68,27 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
         if (!blockState.canSurvive(world, blockPos)) {
             world.breakBlock(blockPos, true);
         } else {
-            Block block = world.getBlockState(blockPos.up()).getBlock();
-            Block block2 = world.getBlockState(blockPos.up().up()).getBlock();
-            if (block == Blocks.WATER && block2 == Blocks.WATER) {
-                int i = blockState.get(AGE);
-                if (i < 25 && random.nextDouble() < 0.14) {
-                    world.setBlockState(blockPos.up(), this.defaultState().set(AGE, i + 1));
-                }
+            BlockPos blockPos2 = blockPos.up();
+            BlockState blockState2 = world.getBlockState(blockPos2);
+            if (blockState2.getBlock() == Blocks.WATER && blockState.get(AGE) < 25 && random.nextDouble() < 0.14) {
+                world.setBlockState(blockPos2, this.defaultState().next(AGE));
             }
         }
     }
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        Block block = worldView.getBlockState(blockPos).getBlock();
-        return this.m_2997518(blockPos, worldView)
-            && (block == Blocks.WATER || block == this || block == Blocks.KELP_PLANT)
-            && worldView.getFluidState(blockPos).getFluid() == Fluids.WATER;
+        FluidState fluidState = worldView.getFluidState(blockPos);
+        return this.m_2997518(worldView, blockPos) && fluidState.getFluid().is(FluidTags.WATER) && fluidState.getLevel() == 8;
     }
 
-    private boolean m_2997518(BlockPos blockPos, WorldView worldView) {
+    private boolean m_2997518(WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState = worldView.getBlockState(blockPos2);
         Block block = blockState.getBlock();
-        return (block == this || block == Blocks.KELP_PLANT || Block.isFaceFull(blockState.getCollisionShape(worldView, blockPos2), Direction.UP))
-            && block != Blocks.MAGMA;
+        return block == Blocks.MAGMA
+            ? false
+            : block == this || block == Blocks.KELP_PLANT || Block.isFaceFull(blockState.getCollisionShape(worldView, blockPos2), Direction.UP);
     }
 
     @Override
@@ -110,8 +103,8 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
             worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
-        if (blockState2.getBlock() == Blocks.KELP && direction == Direction.UP) {
-            worldAccess.setBlockState(blockPos, Blocks.KELP_PLANT.defaultState(), 2);
+        if (direction == Direction.UP && blockState2.getBlock() == this) {
+            return Blocks.KELP_PLANT.defaultState();
         }
 
         worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));

@@ -1,8 +1,7 @@
 package net.minecraft.world.gen.carver;
 
-import com.google.common.collect.Sets;
+import com.google.common.collect.ImmutableSet;
 import java.util.BitSet;
-import java.util.Collections;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -21,44 +20,39 @@ public abstract class AbstractWorldCarver<C extends Configuration> implements Wo
     protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultState();
     protected static final FluidState WATER = Fluids.WATER.defaultState();
     protected static final FluidState LAVA = Fluids.LAVA.defaultState();
-    protected Set<Block> replaceable = Sets.newIdentityHashSet();
-    protected Set<Fluid> liquids = Sets.newIdentityHashSet();
-
-    public AbstractWorldCarver() {
-        Collections.addAll(
-            this.replaceable,
-            Blocks.STONE,
-            Blocks.GRANITE,
-            Blocks.DIORITE,
-            Blocks.ANDESITE,
-            Blocks.DIRT,
-            Blocks.COARSE_DIRT,
-            Blocks.PODZOL,
-            Blocks.GRASS_BLOCK,
-            Blocks.HARDENED_CLAY,
-            Blocks.WHITE_TERRACOTTA,
-            Blocks.ORANGE_TERRACOTTA,
-            Blocks.MAGENTA_TERRACOTTA,
-            Blocks.LIGHT_BLUE_TERRACOTTA,
-            Blocks.YELLOW_TERRACOTTA,
-            Blocks.LIME_TERRACOTTA,
-            Blocks.PINK_TERRACOTTA,
-            Blocks.GRAY_TERRACOTTA,
-            Blocks.LIGHT_GRAY_TERRACOTTA,
-            Blocks.CYAN_TERRACOTTA,
-            Blocks.PURPLE_TERRACOTTA,
-            Blocks.BLUE_TERRACOTTA,
-            Blocks.BROWN_TERRACOTTA,
-            Blocks.GREEN_TERRACOTTA,
-            Blocks.RED_TERRACOTTA,
-            Blocks.BLACK_TERRACOTTA,
-            Blocks.SANDSTONE,
-            Blocks.RED_SANDSTONE,
-            Blocks.MYCELIUM,
-            Blocks.SNOW_LAYER,
-            Blocks.PACKED_ICE
-        );
-    }
+    protected Set<Block> replaceable = ImmutableSet.of(
+        Blocks.STONE,
+        Blocks.GRANITE,
+        Blocks.DIORITE,
+        Blocks.ANDESITE,
+        Blocks.DIRT,
+        Blocks.COARSE_DIRT,
+        Blocks.PODZOL,
+        Blocks.GRASS_BLOCK,
+        Blocks.HARDENED_CLAY,
+        Blocks.WHITE_TERRACOTTA,
+        Blocks.ORANGE_TERRACOTTA,
+        Blocks.MAGENTA_TERRACOTTA,
+        Blocks.LIGHT_BLUE_TERRACOTTA,
+        Blocks.YELLOW_TERRACOTTA,
+        Blocks.LIME_TERRACOTTA,
+        Blocks.PINK_TERRACOTTA,
+        Blocks.GRAY_TERRACOTTA,
+        Blocks.LIGHT_GRAY_TERRACOTTA,
+        Blocks.CYAN_TERRACOTTA,
+        Blocks.PURPLE_TERRACOTTA,
+        Blocks.BLUE_TERRACOTTA,
+        Blocks.BROWN_TERRACOTTA,
+        Blocks.GREEN_TERRACOTTA,
+        Blocks.RED_TERRACOTTA,
+        Blocks.BLACK_TERRACOTTA,
+        Blocks.SANDSTONE,
+        Blocks.RED_SANDSTONE,
+        Blocks.MYCELIUM,
+        Blocks.SNOW_LAYER,
+        Blocks.PACKED_ICE
+    );
+    protected Set<Fluid> liquids = ImmutableSet.of(Fluids.WATER);
 
     public int getRange() {
         return 4;

@@ -15,5 +15,7 @@ public abstract class NbtNumber implements NbtElement {
     public abstract double getDouble();
 
     public abstract float getFloat();
+
+    public abstract Number getNumber();
 }
 

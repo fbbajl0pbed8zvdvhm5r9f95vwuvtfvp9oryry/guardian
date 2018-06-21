@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import java.util.stream.Collectors;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Utils;
 
@@ -123,33 +124,37 @@ public class C_6267884 extends C_2182729 {
     @Override
     public C_6383824 m_2569017() {
         return this.m_2540837(
-            "OptionsKeyLwjgl3Fix", this.m_6724949().m_2073957(C_3580359.f_8066837), c_2062529 -> c_2062529.m_9613191(C_3580359.m_4619061(), nbtCompound -> {
-                for (String string : nbtCompound.getKeys()) {
-                    if (string.startsWith("key_")) {
-                        int i = Integer.parseInt(nbtCompound.getString(string));
+            "OptionsKeyLwjgl3Fix",
+            this.m_6724949().m_2073957(C_3580359.f_8066837),
+            c_2062529 -> c_2062529.m_9613191(
+                C_3580359.m_4619061(), c_8215692 -> c_8215692.m_6593643().map(map -> c_8215692.m_3926393(map.entrySet().stream().map(entry -> {
+                    if (entry.getKey().m_4405949().orElse("").startsWith("key_")) {
+                        int i = Integer.parseInt(entry.getValue().m_4405949().orElse(""));
                         if (i < 0) {
                             int j = i + 100;
-                            String string2;
+                            String string;
                             if (j == 0) {
-                                string2 = "key.mouse.left";
+                                string = "key.mouse.left";
                             } else if (j == 1) {
-                                string2 = "key.mouse.right";
+                                string = "key.mouse.right";
                             } else if (j == 2) {
-                                string2 = "key.mouse.middle";
+                                string = "key.mouse.middle";
                             } else {
-                                string2 = "key.mouse." + (j + 1);
+                                string = "key.mouse." + (j + 1);
                             }
 
-                            nbtCompound.putString(string, string2);
-                        } else if (f_9053278.containsKey(i)) {
-                            String string6 = f_9053278.get(i);
-                            nbtCompound.putString(string, string6);
+                            return C_3327223.m_4516495(entry.getKey(), entry.getValue().m_7591689(string));
+                        }
+
+                        if (f_9053278.containsKey(i)) {
+                            String string5 = f_9053278.get(i);
+                            return C_3327223.m_4516495(entry.getKey(), entry.getValue().m_7591689(string5));
                         }
                     }
-                }
 
-                return nbtCompound;
-            })
+                    return C_3327223.m_4516495(entry.getKey(), entry.getValue());
+                }).collect(Collectors.toMap(C_3327223::m_1278000, C_3327223::m_2074969)))).orElse(c_8215692)
+            )
         );
     }
 }

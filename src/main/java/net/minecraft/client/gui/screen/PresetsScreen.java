@@ -9,6 +9,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
@@ -74,6 +75,13 @@ public class PresetsScreen extends Screen {
             }
         });
         this.activateSelectButtonIfPresetSelected();
+    }
+
+    @Override
+    public void resize(Minecraft minecraft, int i, int j) {
+        String string = this.customPresetField.getText();
+        this.init(minecraft, i, j);
+        this.customPresetField.setText(string);
     }
 
     @Override
@@ -277,6 +285,7 @@ public class PresetsScreen extends Screen {
             this.selectedEntryIndex = i;
             PresetsScreen.this.activateSelectButtonIfPresetSelected();
             PresetsScreen.this.customPresetField.setText(PresetsScreen.PRESETS.get(PresetsScreen.this.listWidget.selectedEntryIndex).presetLayers);
+            PresetsScreen.this.customPresetField.setCursorToStart();
             return true;
         }
 

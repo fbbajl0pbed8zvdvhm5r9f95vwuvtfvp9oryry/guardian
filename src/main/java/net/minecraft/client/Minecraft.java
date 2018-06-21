@@ -198,7 +198,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private boolean crashed;
     private CrashReport crashReport;
     private boolean connectedToRealms;
-    private final TickTimer timer = new TickTimer(20.0F);
+    private final TickTimer timer = new TickTimer(20.0F, 0L);
     private final Snooper snooper = new Snooper("client", this, MinecraftServer.getTimeMillis());
     public ClientWorld world;
     public WorldRenderer worldRenderer;
@@ -240,7 +240,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private int useKeyCooldown;
     private String startupServerAddress;
     private int startupServerPort;
-    private long f_4803712 = getTime();
     private int joinPlayerCounter;
     public final FrameTimeLogger frameTimeLogger = new FrameTimeLogger();
     private long f_6616410 = System.nanoTime();
@@ -270,7 +269,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private volatile boolean running = true;
     public String fpsDebugInfo = "";
     public boolean smartCull = true;
-    private long f_3400305 = getTime();
+    private long f_3400305;
     private int fpsCounter;
     private final Tutorial tutorial;
     boolean focussed;
@@ -367,12 +366,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         RunArgs.Display display = this.display;
         if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
             display = new RunArgs.Display(
-                this.options.overrideWidth,
-                this.options.overrideHeight,
-                display.fullscreenWidth,
-                display.fullscreenHeight,
-                display.fullscreen,
-                display.checkGlErrors
+                this.options.overrideWidth, this.options.overrideHeight, display.fullscreenWidth, display.fullscreenHeight, display.fullscreen
             );
         }
 
@@ -457,7 +451,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             this.window.toggleFullscreen();
         }
 
-        GLFW.glfwSwapInterval(this.options.vsync ? 1 : 0);
+        this.window.toggleVsync();
         this.window.setDefaultGlErrorCallback();
         this.worldRenderer.loadEntityOutline();
     }
@@ -685,7 +679,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         }
 
         if (bl) {
-            this.timer.advance();
+            this.timer.advance(getTime());
             this.profiler.push("scheduledExecutables");
             synchronized (this.tasks) {
                 while (!this.tasks.isEmpty()) {
@@ -1166,7 +1160,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.profiler.swap("keyboard");
         this.keyboardHandler.tick();
         this.profiler.pop();
-        this.f_4803712 = getTime();
     }
 
     private void handleKeyBindings() {
@@ -1337,14 +1330,19 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
-        connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
+        connection.setListener(new ClientLoginNetworkHandler(connection, this, null, text -> {}));
         connection.send(new HandshakeC2SPacket(socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
 
     public void setWorld(@Nullable ClientWorld clientWorld) {
-        this.setWorld(clientWorld, new ProgressScreen());
+        ProgressScreen progressScreen = new ProgressScreen();
+        if (clientWorld != null) {
+            progressScreen.progressStartNoAbort(new TranslatableText("connect.joining"));
+        }
+
+        this.setWorld(clientWorld, progressScreen);
     }
 
     public void setWorld(@Nullable ClientWorld clientWorld, Screen screen) {
@@ -1416,7 +1414,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         }
 
         System.gc();
-        this.f_4803712 = 0L;
     }
 
     public void respawnPlayer(int i) {
@@ -2000,6 +1997,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
     public HotbarManager getHotbarManager() {
         return this.hotbarManager;
+    }
+
+    public ModelManager getModelManager() {
+        return this.modelManager;
     }
 }
 

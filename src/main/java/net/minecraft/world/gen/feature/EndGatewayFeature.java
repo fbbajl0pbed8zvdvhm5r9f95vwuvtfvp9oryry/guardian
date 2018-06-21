@@ -2,18 +2,21 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class EndGatewayFeature extends Feature<FeatureConfiguration> {
+public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        EndGatewayConfiguration endGatewayConfiguration
     ) {
         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-1, -2, -1), blockPos.add(1, 2, 1))) {
             boolean bl = mutable.getX() == blockPos.getX();
@@ -21,7 +24,15 @@ public class EndGatewayFeature extends Feature<FeatureConfiguration> {
             boolean bl3 = mutable.getZ() == blockPos.getZ();
             boolean bl4 = Math.abs(mutable.getY() - blockPos.getY()) == 2;
             if (bl && bl2 && bl3) {
-                this.setBlockState(worldAccess, new BlockPos(mutable), Blocks.END_GATEWAY.defaultState());
+                BlockPos blockPos2 = mutable.immutable();
+                this.setBlockState(worldAccess, blockPos2, Blocks.END_GATEWAY.defaultState());
+                if (endGatewayConfiguration.isExitExact()) {
+                    BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos2);
+                    if (blockEntity instanceof EndGatewayBlockEntity) {
+                        EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)blockEntity;
+                        endGatewayBlockEntity.setExitPos(TheEndDimension.SPAWN_POINT);
+                    }
+                }
             } else if (bl2) {
                 this.setBlockState(worldAccess, mutable, Blocks.AIR.defaultState());
             } else if (bl4 && bl && bl3) {

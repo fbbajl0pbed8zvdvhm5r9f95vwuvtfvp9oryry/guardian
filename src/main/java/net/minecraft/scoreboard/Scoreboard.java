@@ -342,14 +342,18 @@ public class Scoreboard {
 
     protected NbtList scoresToNbt() {
         NbtList nbtList = new NbtList();
-        this.scores.values().stream().map(Map::values).forEach(collection -> collection.forEach(scoreboardScore -> {
-            NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putString("Name", scoreboardScore.getOwner());
-            nbtCompound.putString("Objective", scoreboardScore.getObjective().getName());
-            nbtCompound.putInt("Score", scoreboardScore.get());
-            nbtCompound.putBoolean("Locked", scoreboardScore.isLocked());
-            nbtList.add(nbtCompound);
-        }));
+        this.scores
+            .values()
+            .stream()
+            .map(Map::values)
+            .forEach(collection -> collection.stream().filter(scoreboardScore -> scoreboardScore.getObjective() != null).forEach(scoreboardScore -> {
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putString("Name", scoreboardScore.getOwner());
+                nbtCompound.putString("Objective", scoreboardScore.getObjective().getName());
+                nbtCompound.putInt("Score", scoreboardScore.get());
+                nbtCompound.putBoolean("Locked", scoreboardScore.isLocked());
+                nbtList.add(nbtCompound);
+            }));
         return nbtList;
     }
 

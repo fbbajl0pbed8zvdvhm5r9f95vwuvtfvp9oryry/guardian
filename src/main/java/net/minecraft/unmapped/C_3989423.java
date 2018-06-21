@@ -8,14 +8,14 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
+import java.nio.ByteBuffer;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtEnd;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 import net.minecraft.util.Utils;
@@ -30,17 +30,17 @@ public class C_3989423 extends C_2182729 {
     private static final Logger f_3652835 = LogManager.getLogger();
     private static final BitSet f_0125876 = new BitSet(256);
     private static final BitSet f_9456355 = new BitSet(256);
-    private static final NbtCompound f_5725980 = C_2770879.m_1514295("{Name:'minecraft:pumpkin'}");
-    private static final NbtCompound f_7226661 = C_2770879.m_1514295("{Name:'minecraft:podzol',Properties:{snowy:'true'}}");
-    private static final NbtCompound f_3766515 = C_2770879.m_1514295("{Name:'minecraft:grass_block',Properties:{snowy:'true'}}");
-    private static final NbtCompound f_5195111 = C_2770879.m_1514295("{Name:'minecraft:mycelium',Properties:{snowy:'true'}}");
-    private static final NbtCompound f_3533525 = C_2770879.m_1514295("{Name:'minecraft:sunflower',Properties:{half:'upper'}}");
-    private static final NbtCompound f_3469903 = C_2770879.m_1514295("{Name:'minecraft:lilac',Properties:{half:'upper'}}");
-    private static final NbtCompound f_6634209 = C_2770879.m_1514295("{Name:'minecraft:tall_grass',Properties:{half:'upper'}}");
-    private static final NbtCompound f_3739666 = C_2770879.m_1514295("{Name:'minecraft:large_fern',Properties:{half:'upper'}}");
-    private static final NbtCompound f_5013141 = C_2770879.m_1514295("{Name:'minecraft:rose_bush',Properties:{half:'upper'}}");
-    private static final NbtCompound f_3950660 = C_2770879.m_1514295("{Name:'minecraft:peony',Properties:{half:'upper'}}");
-    private static final Map<String, NbtCompound> f_0775068 = Utils.make(Maps.newHashMap(), hashMap -> {
+    private static final C_8215692<?> f_5725980 = C_2770879.m_1514295("{Name:'minecraft:pumpkin'}");
+    private static final C_8215692<?> f_7226661 = C_2770879.m_1514295("{Name:'minecraft:podzol',Properties:{snowy:'true'}}");
+    private static final C_8215692<?> f_3766515 = C_2770879.m_1514295("{Name:'minecraft:grass_block',Properties:{snowy:'true'}}");
+    private static final C_8215692<?> f_5195111 = C_2770879.m_1514295("{Name:'minecraft:mycelium',Properties:{snowy:'true'}}");
+    private static final C_8215692<?> f_3533525 = C_2770879.m_1514295("{Name:'minecraft:sunflower',Properties:{half:'upper'}}");
+    private static final C_8215692<?> f_3469903 = C_2770879.m_1514295("{Name:'minecraft:lilac',Properties:{half:'upper'}}");
+    private static final C_8215692<?> f_6634209 = C_2770879.m_1514295("{Name:'minecraft:tall_grass',Properties:{half:'upper'}}");
+    private static final C_8215692<?> f_3739666 = C_2770879.m_1514295("{Name:'minecraft:large_fern',Properties:{half:'upper'}}");
+    private static final C_8215692<?> f_5013141 = C_2770879.m_1514295("{Name:'minecraft:rose_bush',Properties:{half:'upper'}}");
+    private static final C_8215692<?> f_3950660 = C_2770879.m_1514295("{Name:'minecraft:peony',Properties:{half:'upper'}}");
+    private static final Map<String, C_8215692<?>> f_0775068 = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("minecraft:air0", C_2770879.m_1514295("{Name:'minecraft:flower_pot'}"));
         hashMap.put("minecraft:red_flower0", C_2770879.m_1514295("{Name:'minecraft:potted_poppy'}"));
         hashMap.put("minecraft:red_flower1", C_2770879.m_1514295("{Name:'minecraft:potted_blue_orchid'}"));
@@ -64,7 +64,7 @@ public class C_3989423 extends C_2182729 {
         hashMap.put("minecraft:tallgrass2", C_2770879.m_1514295("{Name:'minecraft:potted_fern'}"));
         hashMap.put("minecraft:cactus0", C_2770879.m_4384087(2240));
     });
-    private static final Map<String, NbtCompound> f_1377908 = Utils.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<String, C_8215692<?>> f_1377908 = Utils.make(Maps.newHashMap(), hashMap -> {
         m_5526130(hashMap, 0, "skeleton", "skull");
         m_5526130(hashMap, 1, "wither_skeleton", "skull");
         m_5526130(hashMap, 2, "zombie", "head");
@@ -72,7 +72,7 @@ public class C_3989423 extends C_2182729 {
         m_5526130(hashMap, 4, "creeper", "head");
         m_5526130(hashMap, 5, "dragon", "head");
     });
-    private static final Map<String, NbtCompound> f_7795563 = Utils.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<String, C_8215692<?>> f_7795563 = Utils.make(Maps.newHashMap(), hashMap -> {
         m_2420153(hashMap, "oak_door", 1024);
         m_2420153(hashMap, "iron_door", 1136);
         m_2420153(hashMap, "spruce_door", 3088);
@@ -81,7 +81,7 @@ public class C_3989423 extends C_2182729 {
         m_2420153(hashMap, "acacia_door", 3136);
         m_2420153(hashMap, "dark_oak_door", 3152);
     });
-    private static final Map<String, NbtCompound> f_1375337 = Utils.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<String, C_8215692<?>> f_1375337 = Utils.make(Maps.newHashMap(), hashMap -> {
         for (int i = 0; i < 26; i++) {
             hashMap.put("true" + i, C_2770879.m_1514295("{Name:'minecraft:note_block',Properties:{powered:'true',note:'" + i + "'}}"));
             hashMap.put("false" + i, C_2770879.m_1514295("{Name:'minecraft:note_block',Properties:{powered:'false',note:'" + i + "'}}"));
@@ -105,27 +105,27 @@ public class C_3989423 extends C_2182729 {
         int2ObjectOpenHashMap.put(14, "red");
         int2ObjectOpenHashMap.put(15, "black");
     });
-    private static final Map<String, NbtCompound> f_4503343 = Utils.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<String, C_8215692<?>> f_4503343 = Utils.make(Maps.newHashMap(), hashMap -> {
         for (Entry<String> entry : f_4419747.int2ObjectEntrySet()) {
             if (!Objects.equals(entry.getValue(), "red")) {
                 m_4745097(hashMap, entry.getIntKey(), entry.getValue());
             }
         }
     });
-    private static final Map<String, NbtCompound> f_6613650 = Utils.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<String, C_8215692<?>> f_6613650 = Utils.make(Maps.newHashMap(), hashMap -> {
         for (Entry<String> entry : f_4419747.int2ObjectEntrySet()) {
             if (!Objects.equals(entry.getValue(), "white")) {
                 m_7073198(hashMap, 15 - entry.getIntKey(), entry.getValue());
             }
         }
     });
-    private static final NbtCompound f_0802177 = C_2770879.m_4384087(0);
+    private static final C_8215692<?> f_0802177 = C_2770879.m_4384087(0);
 
     public C_3989423(C_2367458 c_2367458, boolean bl) {
         super(c_2367458, bl);
     }
 
-    private static void m_5526130(Map<String, NbtCompound> map, int i, String string, String string2) {
+    private static void m_5526130(Map<String, C_8215692<?>> map, int i, String string, String string2) {
         map.put(i + "north", C_2770879.m_1514295("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'north'}}"));
         map.put(i + "east", C_2770879.m_1514295("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'east'}}"));
         map.put(i + "south", C_2770879.m_1514295("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'south'}}"));
@@ -136,7 +136,7 @@ public class C_3989423 extends C_2182729 {
         }
     }
 
-    private static void m_2420153(Map<String, NbtCompound> map, String string, int i) {
+    private static void m_2420153(Map<String, C_8215692<?>> map, String string, int i) {
         map.put(
             "minecraft:" + string + "eastlowerleftfalsefalse",
             C_2770879.m_1514295("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'false',powered:'false'}}")
@@ -359,7 +359,7 @@ public class C_3989423 extends C_2182729 {
         );
     }
 
-    private static void m_4745097(Map<String, NbtCompound> map, int i, String string) {
+    private static void m_4745097(Map<String, C_8215692<?>> map, int i, String string) {
         map.put("southfalsefoot" + i, C_2770879.m_1514295("{Name:'minecraft:" + string + "_bed',Properties:{facing:'south',occupied:'false',part:'foot'}}"));
         map.put("westfalsefoot" + i, C_2770879.m_1514295("{Name:'minecraft:" + string + "_bed',Properties:{facing:'west',occupied:'false',part:'foot'}}"));
         map.put("northfalsefoot" + i, C_2770879.m_1514295("{Name:'minecraft:" + string + "_bed',Properties:{facing:'north',occupied:'false',part:'foot'}}"));
@@ -374,7 +374,7 @@ public class C_3989423 extends C_2182729 {
         map.put("easttruehead" + i, C_2770879.m_1514295("{Name:'minecraft:" + string + "_bed',Properties:{facing:'east',occupied:'true',part:'head'}}"));
     }
 
-    private static void m_7073198(Map<String, NbtCompound> map, int i, String string) {
+    private static void m_7073198(Map<String, C_8215692<?>> map, int i, String string) {
         for (int j = 0; j < 16; j++) {
             map.put("" + j + "_" + i, C_2770879.m_1514295("{Name:'minecraft:" + string + "_banner',Properties:{rotation:'" + j + "'}}"));
         }
@@ -385,32 +385,28 @@ public class C_3989423 extends C_2182729 {
         map.put("east_" + i, C_2770879.m_1514295("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'east'}}"));
     }
 
-    public static String m_6852290(NbtCompound nbtCompound) {
-        return nbtCompound.getString("Name");
+    public static String m_6852290(C_8215692<?> c_8215692) {
+        return c_8215692.m_6577351("Name");
     }
 
-    public static String m_7752132(NbtCompound nbtCompound, String string) {
-        return nbtCompound.contains("Properties", 10) ? nbtCompound.getCompound("Properties").getString(string) : "";
+    public static String m_7752132(C_8215692<?> c_8215692, String string) {
+        return c_8215692.m_4434135("Properties").map(c_8215692x -> c_8215692x.m_6577351(string)).orElse("");
     }
 
-    public static int m_7278783(CrudeIncrementalIntIdentityHashMap<NbtCompound> crudeIncrementalIntIdentityHashMap, NbtCompound nbtCompound) {
-        int i = crudeIncrementalIntIdentityHashMap.getId(nbtCompound);
+    public static int m_7278783(CrudeIncrementalIntIdentityHashMap<C_8215692<?>> crudeIncrementalIntIdentityHashMap, C_8215692<?> c_8215692) {
+        int i = crudeIncrementalIntIdentityHashMap.getId(c_8215692);
         if (i == -1) {
-            i = crudeIncrementalIntIdentityHashMap.add(nbtCompound);
+            i = crudeIncrementalIntIdentityHashMap.add(c_8215692);
         }
 
         return i;
     }
 
-    private NbtCompound m_1359346(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("Level", 10)) {
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("Level");
-            if (nbtCompound2.contains("Sections", 9)) {
-                new C_3989423.C_1529436(nbtCompound2).m_7377858();
-            }
-        }
-
-        return nbtCompound;
+    private C_8215692<?> m_1359346(C_8215692<?> c_8215692) {
+        Optional<? extends C_8215692<?>> optional = c_8215692.m_4434135("Level");
+        return optional.isPresent() && optional.get().m_4434135("Sections").flatMap(C_8215692::m_3199031).isPresent()
+            ? c_8215692.m_8354728("Level", new C_3989423.C_1529436((C_8215692<?>)optional.get()).m_7377858())
+            : c_8215692;
     }
 
     @Override
@@ -421,7 +417,7 @@ public class C_3989423 extends C_2182729 {
             "ChunkPalettedStorageFix",
             c_9475358,
             c_94753582,
-            c_2062529 -> c_94753582.m_9921340(this.m_1359346((NbtCompound)c_2062529.m_0909115(new NbtEnd())))
+            c_2062529 -> c_94753582.m_6462567(this.m_1359346(c_2062529.m_0909115()))
                 .m_2074969()
                 .orElseThrow(() -> new IllegalStateException("Could not parse new chunk"))
         );
@@ -491,37 +487,38 @@ public class C_3989423 extends C_2182729 {
     }
 
     static class C_0726147 {
-        private final CrudeIncrementalIntIdentityHashMap<NbtCompound> f_6340048 = new CrudeIncrementalIntIdentityHashMap<>(32);
-        private final NbtList f_4518523 = new NbtList();
-        private final NbtCompound f_7024262;
+        private final CrudeIncrementalIntIdentityHashMap<C_8215692<?>> f_6340048 = new CrudeIncrementalIntIdentityHashMap<>(32);
+        private C_8215692<?> f_6914212;
+        private final C_8215692<?> f_6460588;
         private final boolean f_6215690;
         private final Int2ObjectMap<IntList> f_8027274 = new Int2ObjectLinkedOpenHashMap<>();
         private final IntList f_4370477 = new IntArrayList();
         public int f_5633266;
-        private final Set<NbtCompound> f_3260057 = Sets.newIdentityHashSet();
+        private final Set<C_8215692<?>> f_3260057 = Sets.newIdentityHashSet();
         private final int[] f_0694391 = new int[4096];
 
-        public C_0726147(NbtCompound nbtCompound) {
-            this.f_7024262 = nbtCompound;
-            this.f_5633266 = nbtCompound.getInt("Y");
-            this.f_6215690 = nbtCompound.contains("Blocks", 7);
+        public C_0726147(C_8215692<?> c_8215692) {
+            this.f_6914212 = new C_8215692<>(c_8215692.m_6161240());
+            this.f_6460588 = c_8215692;
+            this.f_5633266 = c_8215692.m_5130177("Y");
+            this.f_6215690 = c_8215692.m_4434135("Blocks").isPresent();
         }
 
-        public NbtCompound m_7305248(int i) {
+        public C_8215692<?> m_7305248(int i) {
             if (i >= 0 && i <= 4095) {
-                NbtCompound nbtCompound = this.f_6340048.get(this.f_0694391[i]);
-                return nbtCompound == null ? C_3989423.f_0802177 : nbtCompound;
+                C_8215692<?> c_8215692 = this.f_6340048.get(this.f_0694391[i]);
+                return c_8215692 == null ? C_3989423.f_0802177 : c_8215692;
             } else {
                 return C_3989423.f_0802177;
             }
         }
 
-        public void m_5063445(int i, NbtCompound nbtCompound) {
-            if (this.f_3260057.add(nbtCompound)) {
-                this.f_4518523.add("%%FILTER_ME%%".equals(C_3989423.m_6852290(nbtCompound)) ? C_3989423.f_0802177 : nbtCompound);
+        public void m_5063445(int i, C_8215692<?> c_8215692) {
+            if (this.f_3260057.add(c_8215692)) {
+                this.f_6914212 = this.f_6914212.m_8166869("%%FILTER_ME%%".equals(C_3989423.m_6852290(c_8215692)) ? C_3989423.f_0802177 : c_8215692);
             }
 
-            this.f_0694391[i] = C_3989423.m_7278783(this.f_6340048, nbtCompound);
+            this.f_0694391[i] = C_3989423.m_7278783(this.f_6340048, c_8215692);
         }
 
         public int m_5191919(int i) {
@@ -529,22 +526,26 @@ public class C_3989423 extends C_2182729 {
                 return i;
             }
 
-            byte[] bs = this.f_7024262.getByteArray("Blocks");
-            ChunkNibbleStorage chunkNibbleStorage = this.f_7024262.contains("Data", 7)
-                ? new ChunkNibbleStorage(this.f_7024262.getByteArray("Data"))
-                : new ChunkNibbleStorage();
-            ChunkNibbleStorage chunkNibbleStorage2 = this.f_7024262.contains("Add", 7)
-                ? new ChunkNibbleStorage(this.f_7024262.getByteArray("Add"))
-                : new ChunkNibbleStorage();
+            ByteBuffer byteBuffer = this.f_6460588.m_4434135("Blocks").flatMap(C_8215692::m_5543358).get();
+            ChunkNibbleStorage chunkNibbleStorage = this.f_6460588
+                .m_4434135("Data")
+                .flatMap(C_8215692::m_5543358)
+                .map(byteBufferx -> new ChunkNibbleStorage(Utils.m_6568177(byteBufferx)))
+                .orElseGet(ChunkNibbleStorage::new);
+            ChunkNibbleStorage chunkNibbleStorage2 = this.f_6460588
+                .m_4434135("Add")
+                .flatMap(C_8215692::m_5543358)
+                .map(byteBufferx -> new ChunkNibbleStorage(Utils.m_6568177(byteBufferx)))
+                .orElseGet(ChunkNibbleStorage::new);
             this.f_3260057.add(C_3989423.f_0802177);
             C_3989423.m_7278783(this.f_6340048, C_3989423.f_0802177);
-            this.f_4518523.add(C_3989423.f_0802177);
+            this.f_6914212 = this.f_6914212.m_8166869(C_3989423.f_0802177);
 
             for (int j = 0; j < 4096; j++) {
                 int k = j & 15;
                 int l = j >> 8 & 15;
                 int m = j >> 4 & 15;
-                int n = chunkNibbleStorage2.get(k, l, m) << 12 | (bs[j] & 255) << 4 | chunkNibbleStorage.get(k, l, m);
+                int n = chunkNibbleStorage2.get(k, l, m) << 12 | (byteBuffer.get(j) & 255) << 4 | chunkNibbleStorage.get(k, l, m);
                 if (C_3989423.f_9456355.get(n >> 4)) {
                     this.m_4093545(n >> 4, j);
                 }
@@ -574,114 +575,115 @@ public class C_3989423 extends C_2182729 {
             intList.add(j);
         }
 
-        public void m_2296864() {
-            if (this.f_6215690) {
-                this.f_7024262.put("Palette", this.f_4518523);
-                int i = Math.max(4, MathHelper.log2DeBruijn(this.f_3260057.size()));
-                BitStorage bitStorage = new BitStorage(i, 4096);
-
-                for (int j = 0; j < this.f_0694391.length; j++) {
-                    bitStorage.set(j, this.f_0694391[j]);
-                }
-
-                this.f_7024262.putLongArray("BlockStates", bitStorage.getRaw());
-                this.f_7024262.remove("Blocks");
-                this.f_7024262.remove("Data");
-                this.f_7024262.remove("Add");
+        public C_8215692<?> m_2296864() {
+            C_8215692<?> c_8215692 = this.f_6460588;
+            if (!this.f_6215690) {
+                return c_8215692;
             }
+
+            c_8215692 = c_8215692.m_8354728("Palette", this.f_6914212);
+            int i = Math.max(4, MathHelper.log2DeBruijn(this.f_3260057.size()));
+            BitStorage bitStorage = new BitStorage(i, 4096);
+
+            for (int j = 0; j < this.f_0694391.length; j++) {
+                bitStorage.set(j, this.f_0694391[j]);
+            }
+
+            c_8215692 = c_8215692.m_8354728("BlockStates", c_8215692.m_7180596(Arrays.stream(bitStorage.getRaw())));
+            c_8215692 = c_8215692.m_4282120("Blocks");
+            c_8215692 = c_8215692.m_4282120("Data");
+            return c_8215692.m_4282120("Add");
         }
     }
 
     static final class C_1529436 {
         private int f_4789041;
         private final C_3989423.C_0726147[] f_3609757 = new C_3989423.C_0726147[16];
-        private final NbtCompound f_7911123;
+        private final C_8215692<?> f_7911123;
         private final int f_7801225;
         private final int f_7835462;
-        private final Int2ObjectMap<NbtCompound> f_5141648 = new Int2ObjectLinkedOpenHashMap<>(16);
+        private final Int2ObjectMap<C_8215692<?>> f_5141648 = new Int2ObjectLinkedOpenHashMap<>(16);
 
-        public C_1529436(NbtCompound nbtCompound) {
-            this.f_7911123 = nbtCompound;
-            this.f_7801225 = nbtCompound.getInt("xPos") << 4;
-            this.f_7835462 = nbtCompound.getInt("zPos") << 4;
-            if (nbtCompound.contains("TileEntities", 9)) {
-                NbtList nbtList = nbtCompound.getList("TileEntities", 10);
+        public C_1529436(C_8215692<?> c_8215692) {
+            this.f_7911123 = c_8215692;
+            this.f_7801225 = c_8215692.m_5130177("xPos") << 4;
+            this.f_7835462 = c_8215692.m_5130177("zPos") << 4;
+            c_8215692.m_4434135("TileEntities")
+                .flatMap(C_8215692::m_3199031)
+                .ifPresent(
+                    stream -> stream.forEach(
+                        c_8215692x -> {
+                            int ix = c_8215692x.m_5130177("x") - this.f_7801225 & 15;
+                            int j = c_8215692x.m_5130177("y");
+                            int k = c_8215692x.m_5130177("z") - this.f_7835462 & 15;
+                            int l = j << 8 | k << 4 | ix;
+                            if (this.f_5141648.put(l, c_8215692x) != null) {
+                                C_3989423.f_3652835
+                                    .warn("In chunk: {}x{} found a duplicate block entity at position: [{}, {}, {}]", this.f_7801225, this.f_7835462, ix, j, k);
+                            }
+                        }
+                    )
+                );
+            c_8215692.m_4434135("Sections").flatMap(C_8215692::m_3199031).ifPresent(stream -> stream.forEach(c_8215692x -> {
+                C_3989423.C_0726147 c_0726147x = new C_3989423.C_0726147(c_8215692x);
+                this.f_4789041 = c_0726147x.m_5191919(this.f_4789041);
+                this.f_3609757[c_0726147x.f_5633266] = c_0726147x;
+            }));
 
-                for (int i = 0; i < nbtList.size(); i++) {
-                    NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                    int j = nbtCompound2.getInt("x") - this.f_7801225 & 15;
-                    int k = nbtCompound2.getInt("y");
-                    int l = nbtCompound2.getInt("z") - this.f_7835462 & 15;
-                    int m = k << 8 | l << 4 | j;
-                    if (this.f_5141648.put(m, nbtCompound2) != null) {
-                        C_3989423.f_3652835
-                            .warn("In chunk: {}x{} found a duplicate block entity at position: [{}, {}, {}]", this.f_7801225, this.f_7835462, j, k, l);
-                    }
-                }
-            }
-
-            NbtList nbtList2 = nbtCompound.getList("Sections", 10);
-
-            for (int n = 0; n < nbtList2.size(); n++) {
-                C_3989423.C_0726147 c_0726147 = new C_3989423.C_0726147(nbtList2.getCompound(n));
-                this.f_4789041 = c_0726147.m_5191919(this.f_4789041);
-                this.f_3609757[c_0726147.f_5633266] = c_0726147;
-            }
-
-            for (C_3989423.C_0726147 c_07261472 : this.f_3609757) {
-                if (c_07261472 != null) {
-                    for (java.util.Map.Entry<Integer, IntList> entry : c_07261472.f_8027274.entrySet()) {
-                        int o = c_07261472.f_5633266 << 12;
+            for (C_3989423.C_0726147 c_0726147 : this.f_3609757) {
+                if (c_0726147 != null) {
+                    for (java.util.Map.Entry<Integer, IntList> entry : c_0726147.f_8027274.entrySet()) {
+                        int i = c_0726147.f_5633266 << 12;
                         switch (entry.getKey()) {
                             case 2:
-                                for (int p : entry.getValue()) {
-                                    p |= o;
-                                    NbtCompound nbtCompound3 = this.m_2430017(p);
-                                    if ("minecraft:grass_block".equals(C_3989423.m_6852290(nbtCompound3))) {
-                                        String string = C_3989423.m_6852290(this.m_2430017(m_9268628(p, Direction.UP)));
+                                for (int j : entry.getValue()) {
+                                    j |= i;
+                                    C_8215692<?> c_82156922 = this.m_2430017(j);
+                                    if ("minecraft:grass_block".equals(C_3989423.m_6852290(c_82156922))) {
+                                        String string = C_3989423.m_6852290(this.m_2430017(m_9268628(j, Direction.UP)));
                                         if ("minecraft:snow".equals(string) || "minecraft:snow_layer".equals(string)) {
-                                            this.m_1619430(p, C_3989423.f_3766515);
+                                            this.m_1619430(j, C_3989423.f_3766515);
                                         }
                                     }
                                 }
                                 break;
                             case 3:
-                                for (int q : entry.getValue()) {
-                                    q |= o;
-                                    NbtCompound nbtCompound4 = this.m_2430017(q);
-                                    if ("minecraft:podzol".equals(C_3989423.m_6852290(nbtCompound4))) {
-                                        String string2 = C_3989423.m_6852290(this.m_2430017(m_9268628(q, Direction.UP)));
+                                for (int k : entry.getValue()) {
+                                    k |= i;
+                                    C_8215692<?> c_82156923 = this.m_2430017(k);
+                                    if ("minecraft:podzol".equals(C_3989423.m_6852290(c_82156923))) {
+                                        String string2 = C_3989423.m_6852290(this.m_2430017(m_9268628(k, Direction.UP)));
                                         if ("minecraft:snow".equals(string2) || "minecraft:snow_layer".equals(string2)) {
-                                            this.m_1619430(q, C_3989423.f_7226661);
+                                            this.m_1619430(k, C_3989423.f_7226661);
                                         }
                                     }
                                 }
                                 break;
                             case 25:
-                                for (int s : entry.getValue()) {
-                                    s |= o;
-                                    NbtCompound nbtCompound6 = this.m_6183420(s);
-                                    if (nbtCompound6 != null) {
-                                        String string4 = Boolean.toString(nbtCompound6.getBoolean("powered"))
-                                            + (byte)MathHelper.clamp(nbtCompound6.getByte("note"), 0, 24);
-                                        this.m_1619430(s, C_3989423.f_1375337.getOrDefault(string4, C_3989423.f_1375337.get("false0")));
+                                for (int m : entry.getValue()) {
+                                    m |= i;
+                                    C_8215692<?> c_82156925 = this.m_6183420(m);
+                                    if (c_82156925 != null) {
+                                        String string4 = Boolean.toString(c_82156925.m_1542783("powered"))
+                                            + (byte)MathHelper.clamp(c_82156925.m_2926390("note"), 0, 24);
+                                        this.m_1619430(m, C_3989423.f_1375337.getOrDefault(string4, C_3989423.f_1375337.get("false0")));
                                     }
                                 }
                                 break;
                             case 26:
-                                for (int t : entry.getValue()) {
-                                    t |= o;
-                                    NbtCompound nbtCompound7 = this.m_0083934(t);
-                                    NbtCompound nbtCompound8 = this.m_2430017(t);
-                                    if (nbtCompound7 != null) {
-                                        int u = nbtCompound7.getInt("color");
-                                        if (u != 14 && u >= 0 && u < 16) {
-                                            String string5 = C_3989423.m_7752132(nbtCompound8, "facing")
-                                                + C_3989423.m_7752132(nbtCompound8, "occupied")
-                                                + C_3989423.m_7752132(nbtCompound8, "part")
-                                                + u;
+                                for (int n : entry.getValue()) {
+                                    n |= i;
+                                    C_8215692<?> c_82156926 = this.m_0083934(n);
+                                    C_8215692<?> c_82156927 = this.m_2430017(n);
+                                    if (c_82156926 != null) {
+                                        int o = c_82156926.m_5130177("color");
+                                        if (o != 14 && o >= 0 && o < 16) {
+                                            String string5 = C_3989423.m_7752132(c_82156927, "facing")
+                                                + C_3989423.m_7752132(c_82156927, "occupied")
+                                                + C_3989423.m_7752132(c_82156927, "part")
+                                                + o;
                                             if (C_3989423.f_4503343.containsKey(string5)) {
-                                                this.m_1619430(t, C_3989423.f_4503343.get(string5));
+                                                this.m_1619430(n, C_3989423.f_4503343.get(string5));
                                             }
                                         }
                                     }
@@ -694,117 +696,117 @@ public class C_3989423 extends C_2182729 {
                             case 195:
                             case 196:
                             case 197:
-                                for (int ab : entry.getValue()) {
-                                    ab |= o;
-                                    NbtCompound nbtCompound14 = this.m_2430017(ab);
-                                    if (C_3989423.m_6852290(nbtCompound14).endsWith("_door")) {
-                                        NbtCompound nbtCompound15 = this.m_2430017(ab);
-                                        if ("lower".equals(C_3989423.m_7752132(nbtCompound15, "half"))) {
-                                            int bb = m_9268628(ab, Direction.UP);
-                                            NbtCompound nbtCompound16 = this.m_2430017(bb);
-                                            String string13 = C_3989423.m_6852290(nbtCompound15);
-                                            if (string13.equals(C_3989423.m_6852290(nbtCompound16))) {
-                                                String string14 = C_3989423.m_7752132(nbtCompound15, "facing");
-                                                String string15 = C_3989423.m_7752132(nbtCompound15, "open");
-                                                String string16 = C_3989423.m_7752132(nbtCompound16, "hinge");
-                                                String string17 = C_3989423.m_7752132(nbtCompound16, "powered");
-                                                this.m_1619430(ab, C_3989423.f_7795563.get(string13 + string14 + "lower" + string16 + string15 + string17));
-                                                this.m_1619430(bb, C_3989423.f_7795563.get(string13 + string14 + "upper" + string16 + string15 + string17));
+                                for (int u : entry.getValue()) {
+                                    u |= i;
+                                    C_8215692<?> c_821569213 = this.m_2430017(u);
+                                    if (C_3989423.m_6852290(c_821569213).endsWith("_door")) {
+                                        C_8215692<?> c_821569214 = this.m_2430017(u);
+                                        if ("lower".equals(C_3989423.m_7752132(c_821569214, "half"))) {
+                                            int v = m_9268628(u, Direction.UP);
+                                            C_8215692<?> c_821569215 = this.m_2430017(v);
+                                            String string13 = C_3989423.m_6852290(c_821569214);
+                                            if (string13.equals(C_3989423.m_6852290(c_821569215))) {
+                                                String string14 = C_3989423.m_7752132(c_821569214, "facing");
+                                                String string15 = C_3989423.m_7752132(c_821569214, "open");
+                                                String string16 = C_3989423.m_7752132(c_821569215, "hinge");
+                                                String string17 = C_3989423.m_7752132(c_821569215, "powered");
+                                                this.m_1619430(u, C_3989423.f_7795563.get(string13 + string14 + "lower" + string16 + string15 + string17));
+                                                this.m_1619430(v, C_3989423.f_7795563.get(string13 + string14 + "upper" + string16 + string15 + string17));
                                             }
                                         }
                                     }
                                 }
                                 break;
                             case 86:
-                                for (int x : entry.getValue()) {
-                                    x |= o;
-                                    NbtCompound nbtCompound11 = this.m_2430017(x);
-                                    if ("minecraft:carved_pumpkin".equals(C_3989423.m_6852290(nbtCompound11))) {
-                                        String string7 = C_3989423.m_6852290(this.m_2430017(m_9268628(x, Direction.DOWN)));
+                                for (int r : entry.getValue()) {
+                                    r |= i;
+                                    C_8215692<?> c_821569210 = this.m_2430017(r);
+                                    if ("minecraft:carved_pumpkin".equals(C_3989423.m_6852290(c_821569210))) {
+                                        String string7 = C_3989423.m_6852290(this.m_2430017(m_9268628(r, Direction.DOWN)));
                                         if ("minecraft:grass_block".equals(string7) || "minecraft:dirt".equals(string7)) {
-                                            this.m_1619430(x, C_3989423.f_5725980);
+                                            this.m_1619430(r, C_3989423.f_5725980);
                                         }
                                     }
                                 }
                                 break;
                             case 110:
-                                for (int r : entry.getValue()) {
-                                    r |= o;
-                                    NbtCompound nbtCompound5 = this.m_2430017(r);
-                                    if ("minecraft:mycelium".equals(C_3989423.m_6852290(nbtCompound5))) {
-                                        String string3 = C_3989423.m_6852290(this.m_2430017(m_9268628(r, Direction.UP)));
+                                for (int l : entry.getValue()) {
+                                    l |= i;
+                                    C_8215692<?> c_82156924 = this.m_2430017(l);
+                                    if ("minecraft:mycelium".equals(C_3989423.m_6852290(c_82156924))) {
+                                        String string3 = C_3989423.m_6852290(this.m_2430017(m_9268628(l, Direction.UP)));
                                         if ("minecraft:snow".equals(string3) || "minecraft:snow_layer".equals(string3)) {
-                                            this.m_1619430(r, C_3989423.f_5195111);
+                                            this.m_1619430(l, C_3989423.f_5195111);
                                         }
                                     }
                                 }
                                 break;
                             case 140:
-                                for (int y : entry.getValue()) {
-                                    y |= o;
-                                    NbtCompound nbtCompound12 = this.m_6183420(y);
-                                    if (nbtCompound12 != null) {
-                                        String string8 = nbtCompound12.getString("Item") + nbtCompound12.getInt("Data");
-                                        this.m_1619430(y, C_3989423.f_0775068.getOrDefault(string8, C_3989423.f_0775068.get("minecraft:air0")));
+                                for (int s : entry.getValue()) {
+                                    s |= i;
+                                    C_8215692<?> c_821569211 = this.m_6183420(s);
+                                    if (c_821569211 != null) {
+                                        String string8 = c_821569211.m_6577351("Item") + c_821569211.m_5130177("Data");
+                                        this.m_1619430(s, C_3989423.f_0775068.getOrDefault(string8, C_3989423.f_0775068.get("minecraft:air0")));
                                     }
                                 }
                                 break;
                             case 144:
-                                for (int z : entry.getValue()) {
-                                    z |= o;
-                                    NbtCompound nbtCompound13 = this.m_0083934(z);
-                                    if (nbtCompound13 != null) {
-                                        String string9 = String.valueOf(nbtCompound13.getByte("SkullType"));
-                                        String string10 = C_3989423.m_7752132(this.m_2430017(z), "facing");
+                                for (int t : entry.getValue()) {
+                                    t |= i;
+                                    C_8215692<?> c_821569212 = this.m_0083934(t);
+                                    if (c_821569212 != null) {
+                                        String string9 = String.valueOf(c_821569212.m_2926390("SkullType"));
+                                        String string10 = C_3989423.m_7752132(this.m_2430017(t), "facing");
                                         String string12;
                                         if (!"up".equals(string10) && !"down".equals(string10)) {
                                             string12 = string9 + string10;
                                         } else {
-                                            string12 = string9 + String.valueOf(nbtCompound13.getInt("Rot"));
+                                            string12 = string9 + String.valueOf(c_821569212.m_5130177("Rot"));
                                         }
 
-                                        nbtCompound13.remove("SkullType");
-                                        nbtCompound13.remove("facing");
-                                        nbtCompound13.remove("Rot");
-                                        this.m_1619430(z, C_3989423.f_1377908.getOrDefault(string12, C_3989423.f_1377908.get("0north")));
+                                        c_821569212.m_4282120("SkullType");
+                                        c_821569212.m_4282120("facing");
+                                        c_821569212.m_4282120("Rot");
+                                        this.m_1619430(t, C_3989423.f_1377908.getOrDefault(string12, C_3989423.f_1377908.get("0north")));
                                     }
                                 }
                                 break;
                             case 175:
-                                for (int cb : entry.getValue()) {
-                                    cb |= o;
-                                    NbtCompound nbtCompound17 = this.m_2430017(cb);
-                                    if ("upper".equals(C_3989423.m_7752132(nbtCompound17, "half"))) {
-                                        NbtCompound nbtCompound18 = this.m_2430017(m_9268628(cb, Direction.DOWN));
-                                        String string18 = C_3989423.m_6852290(nbtCompound18);
+                                for (int w : entry.getValue()) {
+                                    w |= i;
+                                    C_8215692<?> c_821569216 = this.m_2430017(w);
+                                    if ("upper".equals(C_3989423.m_7752132(c_821569216, "half"))) {
+                                        C_8215692<?> c_821569217 = this.m_2430017(m_9268628(w, Direction.DOWN));
+                                        String string18 = C_3989423.m_6852290(c_821569217);
                                         if ("minecraft:sunflower".equals(string18)) {
-                                            this.m_1619430(cb, C_3989423.f_3533525);
+                                            this.m_1619430(w, C_3989423.f_3533525);
                                         } else if ("minecraft:lilac".equals(string18)) {
-                                            this.m_1619430(cb, C_3989423.f_3469903);
+                                            this.m_1619430(w, C_3989423.f_3469903);
                                         } else if ("minecraft:tall_grass".equals(string18)) {
-                                            this.m_1619430(cb, C_3989423.f_6634209);
+                                            this.m_1619430(w, C_3989423.f_6634209);
                                         } else if ("minecraft:large_fern".equals(string18)) {
-                                            this.m_1619430(cb, C_3989423.f_3739666);
+                                            this.m_1619430(w, C_3989423.f_3739666);
                                         } else if ("minecraft:rose_bush".equals(string18)) {
-                                            this.m_1619430(cb, C_3989423.f_5013141);
+                                            this.m_1619430(w, C_3989423.f_5013141);
                                         } else if ("minecraft:peony".equals(string18)) {
-                                            this.m_1619430(cb, C_3989423.f_3950660);
+                                            this.m_1619430(w, C_3989423.f_3950660);
                                         }
                                     }
                                 }
                                 break;
                             case 176:
                             case 177:
-                                for (int v : entry.getValue()) {
-                                    v |= o;
-                                    NbtCompound nbtCompound9 = this.m_0083934(v);
-                                    NbtCompound nbtCompound10 = this.m_2430017(v);
-                                    if (nbtCompound9 != null) {
-                                        int w = nbtCompound9.getInt("Base");
-                                        if (w != 15 && w >= 0 && w < 16) {
-                                            String string6 = C_3989423.m_7752132(nbtCompound10, entry.getKey() == 176 ? "rotation" : "facing") + "_" + w;
+                                for (int p : entry.getValue()) {
+                                    p |= i;
+                                    C_8215692<?> c_82156928 = this.m_0083934(p);
+                                    C_8215692<?> c_82156929 = this.m_2430017(p);
+                                    if (c_82156928 != null) {
+                                        int q = c_82156928.m_5130177("Base");
+                                        if (q != 15 && q >= 0 && q < 16) {
+                                            String string6 = C_3989423.m_7752132(c_82156929, entry.getKey() == 176 ? "rotation" : "facing") + "_" + q;
                                             if (C_3989423.f_6613650.containsKey(string6)) {
-                                                this.m_1619430(v, C_3989423.f_6613650.get(string6));
+                                                this.m_1619430(p, C_3989423.f_6613650.get(string6));
                                             }
                                         }
                                     }
@@ -816,12 +818,12 @@ public class C_3989423 extends C_2182729 {
         }
 
         @Nullable
-        private NbtCompound m_0083934(int i) {
+        private C_8215692<?> m_0083934(int i) {
             return this.f_5141648.get(i);
         }
 
         @Nullable
-        private NbtCompound m_6183420(int i) {
+        private C_8215692<?> m_6183420(int i) {
             return this.f_5141648.remove(i);
         }
 
@@ -841,11 +843,11 @@ public class C_3989423 extends C_2182729 {
             }
         }
 
-        private void m_1619430(int i, NbtCompound nbtCompound) {
+        private void m_1619430(int i, C_8215692<?> c_8215692) {
             if (i >= 0 && i <= 65535) {
                 C_3989423.C_0726147 c_0726147 = this.m_2215708(i);
                 if (c_0726147 != null) {
-                    c_0726147.m_5063445(i & 4095, nbtCompound);
+                    c_0726147.m_5063445(i & 4095, c_8215692);
                 }
             }
         }
@@ -856,7 +858,7 @@ public class C_3989423 extends C_2182729 {
             return j < this.f_3609757.length ? this.f_3609757[j] : null;
         }
 
-        public NbtCompound m_2430017(int i) {
+        public C_8215692<?> m_2430017(int i) {
             if (i >= 0 && i <= 65535) {
                 C_3989423.C_0726147 c_0726147 = this.m_2215708(i);
                 return c_0726147 == null ? C_3989423.f_0802177 : c_0726147.m_7305248(i & 4095);
@@ -865,26 +867,30 @@ public class C_3989423 extends C_2182729 {
             }
         }
 
-        public void m_7377858() {
-            if (this.f_7911123.contains("TileEntities", 9)) {
-                NbtList nbtList = new NbtList();
-                this.f_5141648.values().forEach(nbtList::add);
-                this.f_7911123.put("TileEntities", nbtList);
+        public C_8215692<?> m_7377858() {
+            C_8215692<?> c_8215692 = this.f_7911123;
+            if (this.f_5141648.isEmpty()) {
+                c_8215692 = c_8215692.m_4282120("TileEntities");
+            } else {
+                c_8215692 = c_8215692.m_8354728("TileEntities", c_8215692.m_9862181(this.f_5141648.values().stream()));
             }
 
-            NbtCompound nbtCompound = new NbtCompound();
+            C_8215692<?> c_82156922 = new C_8215692<>(c_8215692.m_6161240());
+            C_8215692<?> c_82156923 = new C_8215692<>(c_8215692.m_6161240());
 
             for (C_3989423.C_0726147 c_0726147 : this.f_3609757) {
                 if (c_0726147 != null) {
-                    c_0726147.m_2296864();
-                    nbtCompound.putIntArray(String.valueOf(c_0726147.f_5633266), c_0726147.f_4370477.toIntArray());
+                    c_82156923 = c_82156923.m_8166869(c_0726147.m_2296864());
+                    c_82156922 = c_82156922.m_8354728(
+                        String.valueOf(c_0726147.f_5633266), c_82156922.m_6517917(Arrays.stream(c_0726147.f_4370477.toIntArray()))
+                    );
                 }
             }
 
-            NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound2.putByte("Sides", (byte)this.f_4789041);
-            nbtCompound2.put("Indices", nbtCompound);
-            this.f_7911123.put("UpgradeData", nbtCompound2);
+            C_8215692<?> c_82156924 = new C_8215692<>(c_8215692.m_6161240());
+            c_82156924 = c_82156924.m_8354728("Sides", c_82156924.m_5470005((byte)this.f_4789041));
+            c_82156924 = c_82156924.m_8354728("Indices", c_82156922);
+            return c_8215692.m_8354728("UpgradeData", c_82156924).m_8354728("Sections", c_82156923);
         }
     }
 }

@@ -1,7 +1,6 @@
 package net.minecraft.util.datafix.fixes;
 
 import java.util.Optional;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_2062529;
 import net.minecraft.unmapped.C_2182729;
 import net.minecraft.unmapped.C_2367458;
@@ -9,6 +8,7 @@ import net.minecraft.unmapped.C_3327223;
 import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_4742812;
 import net.minecraft.unmapped.C_6383824;
+import net.minecraft.unmapped.C_8215692;
 import net.minecraft.unmapped.C_9475358;
 
 public class WaterPotionFix extends C_2182729 {
@@ -33,12 +33,12 @@ public class WaterPotionFix extends C_2182729 {
                         || "minecraft:lingering_potion".equals(string)
                         || "minecraft:tipped_arrow".equals(string)) {
                         C_2062529<?> c_20625292 = c_2062529.m_2355268(c_47428122);
-                        NbtCompound nbtCompound = c_20625292.m_9099615(C_3580359.m_4619061());
-                        if (!nbtCompound.contains("Potion", 8)) {
-                            nbtCompound.putString("Potion", "minecraft:water");
+                        C_8215692<?> c_8215692 = c_20625292.m_9099615(C_3580359.m_4619061());
+                        if (!c_8215692.m_4434135("Potion").flatMap(C_8215692::m_4405949).isPresent()) {
+                            c_8215692 = c_8215692.m_8354728("Potion", c_8215692.m_7591689("minecraft:water"));
                         }
 
-                        return c_2062529.m_2792316(c_47428122, c_20625292.m_1112527(C_3580359.m_4619061(), nbtCompound));
+                        return c_2062529.m_2792316(c_47428122, c_20625292.m_1112527(C_3580359.m_4619061(), c_8215692));
                     }
                 }
 

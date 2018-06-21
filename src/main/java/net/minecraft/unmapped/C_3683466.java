@@ -2,16 +2,17 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.datafix.NamespacedSchema;
 import net.minecraft.util.datafix.fixes.ItemBlockEntityTagFix;
 
 public class C_3683466 extends NamespacedSchema {
-    protected static final Function<NbtElement, NbtElement> f_0742895 = nbtElement -> C_1585647.m_3020681(
-        nbtElement, ItemBlockEntityTagFix.OLD_IDS, "minecraft:armor_stand"
-    );
+    protected static final C_4294117.C_6992832 f_0742895 = new C_4294117.C_6992832() {
+        @Override
+        public <T> T m_7934524(C_8785082<T> c_8785082, T object) {
+            return C_1585647.m_3020681(new C_8215692<>(c_8785082, object), ItemBlockEntityTagFix.OLD_IDS, "minecraft:armor_stand");
+        }
+    };
 
     public C_3683466(int i, C_2367458 c_2367458) {
         super(i, c_2367458);
@@ -215,28 +216,25 @@ public class C_3683466 extends NamespacedSchema {
         c_2367458.m_7997887(
             true,
             C_3580359.f_3739301,
-            () -> {
-                C_4932706 c_4932706 = C_3580359.f_6399317.m_5264018(c_2367458);
-                return C_3580359.m_3073695(
-                    C_3580359.m_5084778(
-                        "id",
-                        c_4932706,
-                        "tag",
-                        C_3580359.m_1135012(
-                            "EntityTag",
-                            C_3580359.f_5351318.m_5264018(c_2367458),
-                            "BlockEntityTag",
-                            C_3580359.f_2715054.m_5264018(c_2367458),
-                            "CanDestroy",
-                            C_3580359.m_7051433(C_3580359.f_8006064.m_5264018(c_2367458)),
-                            "CanPlaceOn",
-                            C_3580359.m_7051433(C_3580359.f_8006064.m_5264018(c_2367458))
-                        )
-                    ),
-                    f_0742895,
-                    Function.identity()
-                );
-            }
+            () -> C_3580359.m_3073695(
+                C_3580359.m_5084778(
+                    "id",
+                    C_3580359.f_6399317.m_5264018(c_2367458),
+                    "tag",
+                    C_3580359.m_1135012(
+                        "EntityTag",
+                        C_3580359.f_5351318.m_5264018(c_2367458),
+                        "BlockEntityTag",
+                        C_3580359.f_2715054.m_5264018(c_2367458),
+                        "CanDestroy",
+                        C_3580359.m_7051433(C_3580359.f_8006064.m_5264018(c_2367458)),
+                        "CanPlaceOn",
+                        C_3580359.m_7051433(C_3580359.f_8006064.m_5264018(c_2367458))
+                    )
+                ),
+                f_0742895,
+                C_4294117.C_6992832.f_9483541
+            )
         );
     }
 }

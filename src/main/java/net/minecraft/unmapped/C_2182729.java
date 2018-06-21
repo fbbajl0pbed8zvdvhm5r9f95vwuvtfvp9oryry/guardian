@@ -21,21 +21,23 @@ public abstract class C_2182729 {
         this.f_5567193 = bl;
     }
 
-    protected <A> C_6383824 m_3175980(String string, C_9475358<A> c_9475358, C_7644056<A, A> c_7644056) {
-        return this.m_4159597(string, c_9475358, c_9475358, c_7644056, new BitSet());
+    protected <A> C_6383824 m_3175980(String string, C_9475358<A> c_9475358, Function<C_8785082<?>, C_7644056<A, A>> function) {
+        return this.m_4159597(string, c_9475358, c_9475358, function, new BitSet());
     }
 
     protected <A, B> C_6383824 m_6175591(String string, C_9475358<A> c_9475358, C_9475358<B> c_94753582) {
-        return this.m_4159597(string, c_9475358, c_94753582, Optics.m_9536761((Function<A, B>)Function.identity()), new BitSet());
+        return this.m_4159597(string, c_9475358, c_94753582, c_8785082 -> Optics.m_9536761((Function<A, B>)Function.identity()), new BitSet());
     }
 
-    protected <A, B> C_6383824 m_8592687(String string, C_9475358<A> c_9475358, C_9475358<B> c_94753582, C_7644056<A, B> c_7644056) {
-        return this.m_4159597(string, c_9475358, c_94753582, c_7644056, new BitSet());
+    protected <A, B> C_6383824 m_8592687(String string, C_9475358<A> c_9475358, C_9475358<B> c_94753582, Function<C_8785082<?>, C_7644056<A, B>> function) {
+        return this.m_4159597(string, c_9475358, c_94753582, function, new BitSet());
     }
 
-    protected <A, B> C_6383824 m_4159597(String string, C_9475358<A> c_9475358, C_9475358<B> c_94753582, C_7644056<A, B> c_7644056, BitSet bitSet) {
+    protected <A, B> C_6383824 m_4159597(
+        String string, C_9475358<A> c_9475358, C_9475358<B> c_94753582, Function<C_8785082<?>, C_7644056<A, B>> function, BitSet bitSet
+    ) {
         return this.m_7807769(
-            c_9475358, C_6024409.m_3473324(C_2344460.m_3366523(string, c_9475358, c_94753582, new C_2182729.C_5174909<>(string, c_7644056)), bitSet)
+            c_9475358, C_6024409.m_3473324(C_2344460.m_3366523(string, c_9475358, c_94753582, new C_2182729.C_5174909<>(string, function)), bitSet)
         );
     }
 
@@ -60,8 +62,8 @@ public abstract class C_2182729 {
     public static <A, B> C_6024409<A, B> m_0799798(
         String string, C_9475358<A> c_9475358, C_9475358<B> c_94753582, Function<C_2062529<?>, C_2062529<?>> function, BitSet bitSet
     ) {
-        return C_6024409.m_3473324(C_2344460.m_3366523(string, c_9475358, c_94753582, new C_2182729.C_5174909<>(string, object -> {
-            C_2062529<?> c_2062529 = function.apply(new C_2062529<>(c_9475358, object));
+        return C_6024409.m_3473324(C_2344460.m_3366523(string, c_9475358, c_94753582, new C_2182729.C_5174909<>(string, c_8785082 -> object -> {
+            C_2062529<?> c_2062529 = function.apply(new C_2062529<>(c_9475358, c_8785082, object));
             if (!c_94753582.m_4705506(c_2062529.f_8939958, true)) {
                 throw new IllegalStateException(String.format("Dynamic type check failed: %s not equal to %s", c_94753582, c_2062529.f_8939958));
             } else {
@@ -100,18 +102,17 @@ public abstract class C_2182729 {
         return this.f_1026263;
     }
 
-    static final class C_5174909<A, B> implements C_7644056<A, B> {
+    static final class C_5174909<A, B> implements Function<C_8785082<?>, C_7644056<A, B>> {
         private final String f_4414272;
-        private final Function<A, B> f_4313517;
+        private final Function<C_8785082<?>, C_7644056<A, B>> f_4313517;
 
-        public C_5174909(String string, C_7644056<A, B> c_7644056) {
+        public C_5174909(String string, Function<C_8785082<?>, C_7644056<A, B>> function) {
             this.f_4414272 = string;
-            this.f_4313517 = c_7644056;
+            this.f_4313517 = function;
         }
 
-        @Override
-        public B apply(A object) {
-            return this.f_4313517.apply(object);
+        public C_7644056<A, B> apply(C_8785082<?> c_8785082) {
+            return this.f_4313517.apply(c_8785082);
         }
 
         @Override

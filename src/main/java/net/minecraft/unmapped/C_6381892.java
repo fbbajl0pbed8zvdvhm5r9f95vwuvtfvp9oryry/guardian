@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import net.minecraft.util.datafix.optics.Optics;
 
 final class C_6381892<A, B> extends C_7869828<B> {
@@ -16,8 +17,8 @@ final class C_6381892<A, B> extends C_7869828<B> {
     }
 
     @Override
-    public B m_7134918() {
-        return Optics.m_1666121(this.f_9216886.m_7134918()).apply(this.f_4171541.m_7134918());
+    public Function<C_8785082<?>, B> m_7392724() {
+        return c_8785082 -> Optics.m_1666121(this.f_9216886.m_7392724().apply(c_8785082)).apply(this.f_4171541.m_7392724().apply(c_8785082));
     }
 
     @Override

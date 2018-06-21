@@ -56,12 +56,16 @@ public final class Window implements AutoCloseable {
     private int guiScaledHeight;
     private double guiScale;
     private String errorSection = "";
-    private final boolean f_2462924 = true;
     private boolean dirty;
     private double lastDrawTime = Double.MIN_VALUE;
 
     public Window(Minecraft minecraft, ScreenManager screenManager, RunArgs.Display display, String string) {
         this.screenManager = screenManager;
+        int i = GLFW.glfwGetError();
+        if (i != 0) {
+            throw new IllegalStateException(String.format("GLFW error before initialization: 0x%X", i));
+        }
+
         this.setBootGlErrorCallback();
         this.setGlErrorSection("Pre startup");
         this.minecraft = minecraft;
@@ -82,7 +86,7 @@ public final class Window implements AutoCloseable {
         this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
         this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 1.13-pre2", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 1.13-pre3", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
         minecraft.focussed = true;
         this.findBestMonitor();
         GLFW.glfwMakeContextCurrent(this.window);
@@ -197,6 +201,10 @@ public final class Window implements AutoCloseable {
 
     void setDefaultGlErrorCallback() {
         GLFW.glfwSetErrorCallback(this.defaultErrorCallback).free();
+    }
+
+    public void toggleVsync() {
+        GLFW.glfwSwapInterval(this.minecraft.options.vsync ? 1 : 0);
     }
 
     @Override
@@ -355,6 +363,7 @@ public final class Window implements AutoCloseable {
         try {
             this.setMode();
             this.resizeDisplay();
+            this.toggleVsync();
             this.updateDisplay(false);
         } catch (Exception exception) {
             LOGGER.error("Couldn't toggle fullscreen", exception);

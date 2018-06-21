@@ -18,9 +18,6 @@ public class CustomPayloadC2SPacket implements Packet<ServerPlayPacketHandler> {
     public CustomPayloadC2SPacket(String string, PacketByteBuf packetByteBuf) {
         this.channel = string;
         this.data = packetByteBuf;
-        if (packetByteBuf.writerIndex() > 32767) {
-            throw new IllegalArgumentException("Payload may not be larger than 32767 bytes");
-        }
     }
 
     @Override

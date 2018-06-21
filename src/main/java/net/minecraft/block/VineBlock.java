@@ -330,6 +330,7 @@ public class VineBlock extends Block {
     ) {
         if (!world.isClient && itemStack.getItem() == Items.SHEARS) {
             playerEntity.incrementStat(Stats.MINED.get(this));
+            playerEntity.addFatigue(0.005F);
             dropItem(world, blockPos, new ItemStack(Blocks.VINE));
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);

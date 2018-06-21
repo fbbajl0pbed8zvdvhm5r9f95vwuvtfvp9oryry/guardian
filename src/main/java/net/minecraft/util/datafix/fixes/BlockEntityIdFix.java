@@ -49,7 +49,7 @@ public class BlockEntityIdFix extends C_2182729 {
         C_9100291.C_1267420<String> c_12674202 = (C_9100291.C_1267420<String>)this.m_5723448().m_9798566(C_3580359.f_2715054);
         return C_6383824.m_1918997(
             this.m_6175591("item stack block entity name hook converter", c_9475358, c_94753582),
-            this.m_8592687("BlockEntityIdFix", c_1267420, c_12674202, c_3327223 -> c_3327223.m_6189214(string -> IDS.getOrDefault(string, string)))
+            this.m_8592687("BlockEntityIdFix", c_1267420, c_12674202, c_8785082 -> c_3327223 -> c_3327223.m_6189214(string -> IDS.getOrDefault(string, string)))
         );
     }
 }

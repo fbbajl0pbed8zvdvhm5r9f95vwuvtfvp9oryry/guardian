@@ -206,8 +206,7 @@ public class OverworldDimension extends Dimension {
             return null;
         }
 
-        if (worldChunk.getHeight(HeightMap.Type.WORLD_SURFACE_WORLDGEN, i & 15, j & 15)
-            > worldChunk.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, i & 15, j & 15)) {
+        if (worldChunk.getHeight(HeightMap.Type.WORLD_SURFACE, i & 15, j & 15) > worldChunk.getHeight(HeightMap.Type.OCEAN_FLOOR, i & 15, j & 15)) {
             return null;
         }
 

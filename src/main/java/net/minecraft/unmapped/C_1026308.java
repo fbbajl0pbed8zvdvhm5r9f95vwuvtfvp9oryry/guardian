@@ -1,7 +1,6 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
-import net.minecraft.nbt.NbtCompound;
 
 public class C_1026308 extends C_2182729 {
     private static final ImmutableMap<String, C_3327223<String, ImmutableMap<String, String>>> f_0011283 = ImmutableMap.<String, C_3327223<String, ImmutableMap<String, String>>>builder()
@@ -126,24 +125,22 @@ public class C_1026308 extends C_2182729 {
             c_9475358,
             c_2062529 -> c_2062529.m_4467880(
                 c_4742812,
-                c_20625292 -> c_20625292.m_9613191(
-                    C_3580359.m_4619061(), nbtCompound -> this.m_7038924(c_2062529.m_9099615(C_3580359.m_4619061()), nbtCompound)
-                )
+                c_20625292 -> c_20625292.m_9613191(C_3580359.m_4619061(), c_8215692 -> this.m_7038924(c_2062529.m_9099615(C_3580359.m_4619061()), c_8215692))
             )
         );
     }
 
-    private NbtCompound m_7038924(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
-        String string = nbtCompound.getString("id");
+    private C_8215692<?> m_7038924(C_8215692<?> c_8215692, C_8215692<?> c_82156922) {
+        String string = c_8215692.m_6577351("id");
         if (f_0011283.containsKey(string)) {
             C_3327223<String, ImmutableMap<String, String>> c_3327223 = f_0011283.get(string);
-            if (c_3327223.m_1278000().equals(nbtCompound2.getString("id"))) {
-                String string2 = nbtCompound2.getString("Template");
-                nbtCompound2.putString("Template", c_3327223.m_2074969().getOrDefault(string2, string2));
+            if (c_3327223.m_1278000().equals(c_82156922.m_6577351("id"))) {
+                String string2 = c_82156922.m_6577351("Template");
+                c_82156922 = c_82156922.m_8354728("Template", c_82156922.m_7591689(c_3327223.m_2074969().getOrDefault(string2, string2)));
             }
         }
 
-        return nbtCompound2;
+        return c_82156922;
     }
 }
 

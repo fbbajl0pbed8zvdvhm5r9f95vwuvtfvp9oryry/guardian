@@ -87,5 +87,10 @@ public class NbtInt extends NbtNumber {
     public float getFloat() {
         return this.value;
     }
+
+    @Override
+    public Number getNumber() {
+        return this.value;
+    }
 }
 

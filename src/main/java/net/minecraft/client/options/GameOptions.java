@@ -44,7 +44,6 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class GameOptions {
@@ -382,7 +381,7 @@ public class GameOptions {
 
         if (option == GameOptions.Option.ENABLE_VSYNC) {
             this.vsync = !this.vsync;
-            GLFW.glfwSwapInterval(this.vsync ? 1 : 0);
+            this.minecraft.window.toggleVsync();
         }
 
         if (option == GameOptions.Option.USE_VBO) {
@@ -960,7 +959,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1502");
+            printWriter.println("version:1503");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0) / 40.0);

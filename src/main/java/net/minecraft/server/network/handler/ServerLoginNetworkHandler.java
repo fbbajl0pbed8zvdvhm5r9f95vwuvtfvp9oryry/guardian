@@ -18,6 +18,7 @@ import javax.crypto.SecretKey;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.Connection;
 import net.minecraft.network.encryption.EncryptionUtils;
+import net.minecraft.network.packet.c2s.login.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.login.KeyC2SPacket;
 import net.minecraft.network.packet.s2c.login.CompressionThresholdS2CPacket;
@@ -197,6 +198,11 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
         thread.start();
     }
 
+    @Override
+    public void handleCustomPayload(CustomPayloadC2SPacket customPayloadC2SPacket) {
+        this.disconnect(new TranslatableText("multiplayer.disconnect.unexpected_query_response"));
+    }
+
     protected GameProfile createFakeProfile(GameProfile gameProfile) {
         UUID uUID = PlayerEntity.getUuidForOffline(gameProfile.getName());
         return new GameProfile(uUID, gameProfile.getName());
@@ -206,6 +212,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
         HELLO,
         KEY,
         AUTHENTICATING,
+        f_4504752,
         READY_TO_ACCEPT,
         DELAY_ACCEPT,
         ACCEPTED;

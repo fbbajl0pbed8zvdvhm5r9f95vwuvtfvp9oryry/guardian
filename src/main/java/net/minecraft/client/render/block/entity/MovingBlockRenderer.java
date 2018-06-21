@@ -18,7 +18,6 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -77,9 +76,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
     private boolean renderBlock(BlockPos blockPos, BlockState blockState, BufferBuilder bufferBuilder, World world, boolean bl) {
         return this.blockRenderDispatcher
             .getModelRenderer()
-            .render(
-                world, this.blockRenderDispatcher.getModel(blockState), blockState, blockPos, bufferBuilder, bl, new Random(), MathHelper.hashCode(blockPos)
-            );
+            .render(world, this.blockRenderDispatcher.getModel(blockState), blockState, blockPos, bufferBuilder, bl, new Random(), blockState.getSeed(blockPos));
     }
 }
 

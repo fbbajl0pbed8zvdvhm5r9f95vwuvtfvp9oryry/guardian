@@ -162,5 +162,10 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
 }
 

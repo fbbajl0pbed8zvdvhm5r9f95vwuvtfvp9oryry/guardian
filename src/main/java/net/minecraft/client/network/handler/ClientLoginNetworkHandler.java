@@ -5,10 +5,9 @@ import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
-import io.netty.util.concurrent.Future;
-import io.netty.util.concurrent.GenericFutureListener;
 import java.math.BigInteger;
 import java.security.PublicKey;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
@@ -19,8 +18,10 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.network.Connection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.encryption.EncryptionUtils;
+import net.minecraft.network.packet.c2s.login.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.login.KeyC2SPacket;
 import net.minecraft.network.packet.s2c.login.CompressionThresholdS2CPacket;
+import net.minecraft.network.packet.s2c.login.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.login.HelloS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginFailS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
@@ -28,6 +29,7 @@ import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreenProxy;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.HttpUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -37,50 +39,52 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     private final Minecraft minecraft;
     @Nullable
     private final Screen screen;
+    private final Consumer<Text> statusListener;
     private final Connection connection;
     private GameProfile profile;
 
-    public ClientLoginNetworkHandler(Connection connection, Minecraft minecraft, @Nullable Screen screen) {
+    public ClientLoginNetworkHandler(Connection connection, Minecraft minecraft, @Nullable Screen screen, Consumer<Text> consumer) {
         this.connection = connection;
         this.minecraft = minecraft;
         this.screen = screen;
+        this.statusListener = consumer;
     }
 
     @Override
     public void handleHello(HelloS2CPacket helloS2CPacket) {
-        final SecretKey secretKey = EncryptionUtils.generateSecretKey();
-        String string = helloS2CPacket.getServerKey();
+        SecretKey secretKey = EncryptionUtils.generateSecretKey();
         PublicKey publicKey = helloS2CPacket.getPublicKey();
-        String string2 = new BigInteger(EncryptionUtils.digest(string, publicKey, secretKey)).toString(16);
-        if (this.minecraft.getCurrentServerEntry() != null && this.minecraft.getCurrentServerEntry().isLocal()) {
-            try {
-                this.getSessionService().joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), string2);
-            } catch (AuthenticationException authenticationException) {
-                LOGGER.warn("Couldn't connect to auth servers but will continue to join LAN");
-            }
-        } else {
-            try {
-                this.getSessionService().joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), string2);
-            } catch (AuthenticationUnavailableException authenticationUnavailableException) {
-                this.connection
-                    .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.serversUnavailable")));
-                return;
-            } catch (InvalidCredentialsException invalidCredentialsException) {
-                this.connection
-                    .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.invalidSession")));
-                return;
-            } catch (AuthenticationException authenticationException2) {
-                this.connection.disconnect(new TranslatableText("disconnect.loginFailedInfo", authenticationException2.getMessage()));
-                return;
-            }
-        }
+        String string = new BigInteger(EncryptionUtils.digest(helloS2CPacket.getServerKey(), publicKey, secretKey)).toString(16);
+        KeyC2SPacket keyC2SPacket = new KeyC2SPacket(secretKey, publicKey, helloS2CPacket.getNonce());
+        this.statusListener.accept(new TranslatableText("connect.authorizing"));
+        HttpUtil.DOWNLOAD_THREAD_FACTORY.submit(() -> {
+            Text text = this.authenticateServer(string);
+            if (text != null) {
+                if (this.minecraft.getCurrentServerEntry() == null || !this.minecraft.getCurrentServerEntry().isLocal()) {
+                    this.connection.disconnect(text);
+                    return;
+                }
 
-        this.connection.send(new KeyC2SPacket(secretKey, publicKey, helloS2CPacket.getNonce()), new GenericFutureListener<Future<? super Void>>() {
-            @Override
-            public void operationComplete(Future<? super Void> future) throws Exception {
-                ClientLoginNetworkHandler.this.connection.setupEncryption(secretKey);
+                LOGGER.warn(text.getString());
             }
+
+            this.statusListener.accept(new TranslatableText("connect.encrypting"));
+            this.connection.send(keyC2SPacket, future -> this.connection.setupEncryption(secretKey));
         });
+    }
+
+    @Nullable
+    private Text authenticateServer(String string) {
+        try {
+            this.getSessionService().joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), string);
+            return null;
+        } catch (AuthenticationUnavailableException authenticationUnavailableException) {
+            return new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.serversUnavailable"));
+        } catch (InvalidCredentialsException invalidCredentialsException) {
+            return new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.invalidSession"));
+        } catch (AuthenticationException authenticationException) {
+            return new TranslatableText("disconnect.loginFailedInfo", authenticationException.getMessage());
+        }
     }
 
     private MinecraftSessionService getSessionService() {
@@ -89,6 +93,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
 
     @Override
     public void handleLoginSuccess(LoginSuccessS2CPacket loginSuccessS2CPacket) {
+        this.statusListener.accept(new TranslatableText("connect.joining"));
         this.profile = loginSuccessS2CPacket.getProfile();
         this.connection.setProtocol(NetworkProtocol.PLAY);
         this.connection.setListener(new ClientPlayNetworkHandler(this.minecraft, this.screen, this.connection, this.profile));
@@ -113,6 +118,12 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
         if (!this.connection.isLocal()) {
             this.connection.setCompressionThreshold(compressionThresholdS2CPacket.getCompressionThreshold());
         }
+    }
+
+    @Override
+    public void handleCustomPayload(CustomPayloadS2CPacket customPayloadS2CPacket) {
+        this.statusListener.accept(new TranslatableText("connect.negotiating"));
+        this.connection.send(new CustomPayloadC2SPacket(customPayloadS2CPacket.getId(), null));
     }
 }
 

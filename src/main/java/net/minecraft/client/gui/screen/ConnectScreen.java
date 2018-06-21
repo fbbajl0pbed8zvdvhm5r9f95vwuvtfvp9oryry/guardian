@@ -16,6 +16,7 @@ import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.apache.logging.log4j.LogManager;
@@ -28,6 +29,7 @@ public class ConnectScreen extends Screen {
     private Connection connection;
     private boolean aborted;
     private final Screen parent;
+    private Text f_5736980 = new TranslatableText("connect.connecting");
 
     public ConnectScreen(Screen screen, Minecraft minecraft, ServerListEntry serverListEntry) {
         this.minecraft = minecraft;
@@ -60,7 +62,14 @@ public class ConnectScreen extends Screen {
                     inetAddress = InetAddress.getByName(string);
                     ConnectScreen.this.connection = Connection.connect(inetAddress, i, ConnectScreen.this.minecraft.options.shouldUseNativeTransport());
                     ConnectScreen.this.connection
-                        .setListener(new ClientLoginNetworkHandler(ConnectScreen.this.connection, ConnectScreen.this.minecraft, ConnectScreen.this.parent));
+                        .setListener(
+                            new ClientLoginNetworkHandler(
+                                ConnectScreen.this.connection,
+                                ConnectScreen.this.minecraft,
+                                ConnectScreen.this.parent,
+                                text -> ConnectScreen.this.m_0979523(text)
+                            )
+                        );
                     ConnectScreen.this.connection.send(new HandshakeC2SPacket(string, i, NetworkProtocol.LOGIN));
                     ConnectScreen.this.connection.send(new HelloC2SPacket(ConnectScreen.this.minecraft.getSession().getProfile()));
                 } catch (UnknownHostException unknownHostException) {
@@ -98,6 +107,10 @@ public class ConnectScreen extends Screen {
         thread.start();
     }
 
+    private void m_0979523(Text text) {
+        this.f_5736980 = text;
+    }
+
     @Override
     public void tick() {
         if (this.connection != null) {
@@ -132,12 +145,7 @@ public class ConnectScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        if (this.connection == null) {
-            this.drawCenteredString(this.textRenderer, I18n.translate("connect.connecting"), this.width / 2, this.height / 2 - 50, 16777215);
-        } else {
-            this.drawCenteredString(this.textRenderer, I18n.translate("connect.authorizing"), this.width / 2, this.height / 2 - 50, 16777215);
-        }
-
+        this.drawCenteredString(this.textRenderer, this.f_5736980.getFormattedString(), this.width / 2, this.height / 2 - 50, 16777215);
         super.render(i, j, f);
     }
 }

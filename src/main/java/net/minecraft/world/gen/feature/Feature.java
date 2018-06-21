@@ -124,7 +124,7 @@ public abstract class Feature<C extends Configuration> {
     public static final Feature<FeatureConfiguration> END_PILLAR = new EndPillarFeature();
     public static final Feature<FeatureConfiguration> END_ISLAND = new EndIslandFeature();
     public static final Feature<FeatureConfiguration> CHORUS_PLANT = new ChorusPlantFeature();
-    public static final Feature<FeatureConfiguration> END_GATEWAY = new EndGatewayFeature();
+    public static final Feature<EndGatewayConfiguration> END_GATEWAY = new EndGatewayFeature();
     public static final Feature<SeaGrassConfiguration> SEA_GRASS = new SeaGrassFeature();
     public static final Feature<FeatureConfiguration> KELP = new KelpFeature();
     public static final Feature<FeatureConfiguration> CORAL_TREE = new CoralTreeFeature();

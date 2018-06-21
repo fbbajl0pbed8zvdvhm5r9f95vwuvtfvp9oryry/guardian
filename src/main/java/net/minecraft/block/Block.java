@@ -167,17 +167,13 @@ public class Block implements ItemLike {
 
     @Deprecated
     public void updateNeighborShapes(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, int i) {
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-
-        try {
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (Direction direction : Direction.values()) {
                 pooledMutable.set(blockPos).move(direction);
                 BlockState blockState2 = worldAccess.getBlockState(pooledMutable);
                 BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);
                 updateOrBreak(blockState2, blockState3, worldAccess, pooledMutable, i);
             }
-        } finally {
-            pooledMutable.release();
         }
     }
 
@@ -201,10 +197,10 @@ public class Block implements ItemLike {
         if (blockState2 != blockState) {
             if (blockState2.isAir()) {
                 if (!worldAccess.isClient()) {
-                    worldAccess.breakBlock(blockPos, true);
+                    worldAccess.breakBlock(blockPos, (i & 32) == 0);
                 }
             } else {
-                worldAccess.setBlockState(blockPos, blockState2, i);
+                worldAccess.setBlockState(blockPos, blockState2, i & -33);
             }
         }
     }
@@ -298,7 +294,7 @@ public class Block implements ItemLike {
 
     @Deprecated
     public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return !this.material.blocksMovement();
+        return !isShapeFullBlock(this.getCollisionShape(blockState, blockView, blockPos));
     }
 
     @Deprecated
@@ -308,7 +304,7 @@ public class Block implements ItemLike {
 
     @Deprecated
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return this.material.isReplaceable();
+        return this.material.isReplaceable() && blockPlaceContext.getItem().getItem() != this.asItem();
     }
 
     @Deprecated
@@ -581,10 +577,6 @@ public class Block implements ItemLike {
     public void startMining(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity) {
     }
 
-    public Vec3d applyMaterialDrag(WorldView worldView, BlockPos blockPos, Entity entity, Vec3d vec3d) {
-        return vec3d;
-    }
-
     @Deprecated
     public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return 0;
@@ -637,17 +629,17 @@ public class Block implements ItemLike {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
-    @Environment(EnvType.CLIENT)
-    public Text getName() {
-        return new TranslatableText(this.getTranslationKey());
-    }
-
     public String getTranslationKey() {
         if (this.key == null) {
             this.key = Utils.makeTranslationKey("block", REGISTRY.getKey(this));
         }
 
         return this.key;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
     }
 
     @Deprecated
@@ -660,14 +652,14 @@ public class Block implements ItemLike {
         return this.material.getPistonMoveBehavior();
     }
 
-    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
-        entity.takeFallDamage(f, 1.0F);
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState) {
         return blockState.blocksAmbientLight() ? 0.2F : 1.0F;
+    }
+
+    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
+        entity.takeFallDamage(f, 1.0F);
     }
 
     public void beforeCollision(BlockView blockView, Entity entity) {
@@ -689,6 +681,12 @@ public class Block implements ItemLike {
 
     public float getSlipperiness() {
         return this.slipperiness;
+    }
+
+    @Deprecated
+    @Environment(EnvType.CLIENT)
+    public long getSeed(BlockState blockState, BlockPos blockPos) {
+        return MathHelper.hashCode(blockPos);
     }
 
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
@@ -764,12 +762,12 @@ public class Block implements ItemLike {
         return "Block{" + REGISTRY.getKey(this) + "}";
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, @Nullable BlockView blockView, List<Text> list, TooltipFlag tooltipFlag) {
-    }
-
     public static boolean isStone(Block block) {
         return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void addHoverText(ItemStack itemStack, @Nullable BlockView blockView, List<Text> list, TooltipFlag tooltipFlag) {
     }
 
     public static boolean isDirt(Block block) {
@@ -1786,8 +1784,9 @@ public class Block implements ItemLike {
             "black_concrete_powder",
             new ConcretePowderBlock(block65, Block.Properties.of(Material.SAND, DyeColor.BLACK).strength(0.5F).sounds(BlockSounds.SAND))
         );
-        register("kelp_plant", new KelpPlantBlock(Block.Properties.of(Material.WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS)));
-        register("kelp", new KelpBlock(Block.Properties.of(Material.WATER_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS)));
+        KelpBlock kelpBlock = new KelpBlock(Block.Properties.of(Material.WATER_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
+        register("kelp", kelpBlock);
+        register("kelp_plant", new KelpPlantBlock(kelpBlock, Block.Properties.of(Material.WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS)));
         register("dried_kelp_block", new Block(Block.Properties.of(Material.GRASS, MapColor.BROWN).strength(0.5F, 2.5F).sounds(BlockSounds.GRASS)));
         register(
             "turtle_egg", new TurtleEggBlock(Block.Properties.of(Material.EGG, MapColor.LIGHT_GRAY).strength(0.5F).sounds(BlockSounds.METAL).ticksRandomly())

@@ -73,16 +73,11 @@ public class Variant {
     public static class Serializer implements JsonDeserializer<Variant> {
         public Variant deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
-            String string = this.deserializePath(jsonObject);
+            Identifier identifier = this.deserializePath(jsonObject);
             ModelRotation modelRotation = this.deserializeRotation(jsonObject);
             boolean bl = this.deserializeUvLock(jsonObject);
             int i = this.deserializeWeight(jsonObject);
-            return new Variant(this.getLocation(string), modelRotation, bl, i);
-        }
-
-        private Identifier getLocation(String string) {
-            Identifier identifier = new Identifier(string);
-            return new Identifier(identifier.getNamespace(), "block/" + identifier.getPath());
+            return new Variant(identifier, modelRotation, bl, i);
         }
 
         private boolean deserializeUvLock(JsonObject jsonObject) {
@@ -100,8 +95,8 @@ public class Variant {
             }
         }
 
-        protected String deserializePath(JsonObject jsonObject) {
-            return JsonUtils.getString(jsonObject, "model");
+        protected Identifier deserializePath(JsonObject jsonObject) {
+            return new Identifier(JsonUtils.getString(jsonObject, "model"));
         }
 
         protected int deserializeWeight(JsonObject jsonObject) {

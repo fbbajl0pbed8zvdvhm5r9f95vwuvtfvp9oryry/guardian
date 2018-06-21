@@ -3,7 +3,6 @@ package net.minecraft.unmapped;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.IntFunction;
-import net.minecraft.nbt.NbtElement;
 
 public final class C_4765516 implements C_4932706 {
     private final String f_8331566;
@@ -94,13 +93,13 @@ public final class C_4765516 implements C_4932706 {
         }
 
         @Override
-        public C_3327223<NbtElement, Optional<A>> m_8207017(NbtElement nbtElement) {
-            return this.f_4618311 != this.f_8484141 ? C_3327223.m_4516495(nbtElement, Optional.empty()) : this.f_1031575.m_8207017(nbtElement);
+        public <T> C_3327223<T, Optional<A>> m_8207017(C_8785082<T> c_8785082, T object) {
+            return this.f_4618311 != this.f_8484141 ? C_3327223.m_4516495(object, Optional.empty()) : this.f_1031575.m_8207017(c_8785082, object);
         }
 
         @Override
-        public NbtElement m_7349089(NbtElement nbtElement, A object) {
-            return this.f_1031575.m_7349089(nbtElement, object);
+        public <T> T m_7349089(C_8785082<T> c_8785082, T object, A object2) {
+            return this.f_1031575.m_7349089(c_8785082, object, object2);
         }
 
         public static <A, B> C_6024409<A, ?> m_4015979(C_4765516.C_7696650<A> c_7696650, C_6024409<A, B> c_6024409) {
@@ -137,8 +136,8 @@ public final class C_4765516 implements C_4932706 {
         }
 
         @Override
-        public Optional<A> m_3233261() {
-            return this.f_4618311 == this.f_8484141 ? this.f_1031575.m_3233261() : Optional.empty();
+        public Optional<A> m_3233261(C_8785082<?> c_8785082) {
+            return this.f_4618311 == this.f_8484141 ? this.f_1031575.m_3233261(c_8785082) : Optional.empty();
         }
 
         @Override

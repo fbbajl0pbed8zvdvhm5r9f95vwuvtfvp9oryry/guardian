@@ -1,17 +1,13 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.IntFunction;
-import net.minecraft.nbt.NbtCollection;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtEnd;
-import net.minecraft.nbt.NbtList;
+import java.util.stream.Collectors;
 import net.minecraft.util.datafix.optics.ListTraversal;
 import net.minecraft.util.datafix.optics.Optic;
 import net.minecraft.util.datafix.optics.profunctors.TraversalP;
@@ -98,7 +94,7 @@ public final class C_7470289 implements C_4932706 {
         }
 
         @Override
-        public Optional<List<A>> m_3233261() {
+        public Optional<List<A>> m_3233261(C_8785082<?> c_8785082) {
             return Optional.of(ImmutableList.of());
         }
 
@@ -119,34 +115,22 @@ public final class C_7470289 implements C_4932706 {
         }
 
         @Override
-        public C_3327223<NbtElement, Optional<List<A>>> m_8207017(NbtElement nbtElement) {
-            if (nbtElement instanceof NbtCollection) {
-                NbtCollection<?> nbtCollection = (NbtCollection<?>)nbtElement;
-                List<A> list = Lists.newArrayList();
-
-                for (NbtElement nbtElement2 : nbtCollection) {
-                    C_3327223<NbtElement, Optional<A>> c_3327223 = this.f_8196265.m_8207017(nbtElement2);
-                    if (!c_3327223.m_2074969().isPresent()) {
-                        return C_3327223.m_4516495(nbtElement, Optional.empty());
+        public <T> C_3327223<T, Optional<List<A>>> m_8207017(C_8785082<T> c_8785082, T object) {
+            return c_8785082.m_9106712(object)
+                .map(
+                    stream -> {
+                        List<Optional<A>> list = stream.<Optional<A>>map(objectxx -> this.f_8196265.m_8207017(c_8785082, (T)objectxx).m_2074969())
+                            .collect(Collectors.toList());
+                        return list.stream().anyMatch(optional -> !optional.isPresent())
+                            ? C_3327223.m_4516495(object, Optional.empty())
+                            : C_3327223.m_4516495(c_8785082.m_9182428(), Optional.of(list.stream().map(Optional::get).collect(Collectors.toList())));
                     }
-
-                    list.add(c_3327223.m_2074969().get());
-                }
-
-                return C_3327223.m_4516495(new NbtEnd(), Optional.of(list));
-            } else {
-                return C_3327223.m_4516495(nbtElement, Optional.empty());
-            }
+                )
+                .orElseGet(() -> C_3327223.m_4516495(object, Optional.empty()));
         }
 
-        public NbtElement m_7349089(NbtElement nbtElement, List<A> list) {
-            NbtList nbtList = new NbtList();
-
-            for (A object : list) {
-                nbtList.add(this.f_8196265.m_7349089(new NbtEnd(), object));
-            }
-
-            return nbtList;
+        public <T> T m_7349089(C_8785082<T> c_8785082, T object, List<A> list) {
+            return c_8785082.m_4799619(list.stream().map(objectx -> this.f_8196265.m_7349089(c_8785082, c_8785082.m_9182428(), (A)objectx)));
         }
 
         @Override

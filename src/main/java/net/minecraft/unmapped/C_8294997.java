@@ -3,7 +3,6 @@ package net.minecraft.unmapped;
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 import java.util.Objects;
-import net.minecraft.nbt.NbtCompound;
 
 public class C_8294997 extends C_5079365 {
     public static final Map<String, String> f_4782304 = ImmutableMap.<String, String>builder()
@@ -20,8 +19,8 @@ public class C_8294997 extends C_5079365 {
     }
 
     @Override
-    protected String m_1505701(String string, NbtCompound nbtCompound) {
-        return Objects.equals("minecraft:puffer_fish", string) ? "minecraft:pufferfish" : string;
+    protected C_3327223<String, C_8215692<?>> m_1505701(String string, C_8215692<?> c_8215692) {
+        return C_3327223.m_4516495(Objects.equals("minecraft:puffer_fish", string) ? "minecraft:pufferfish" : string, c_8215692);
     }
 }
 

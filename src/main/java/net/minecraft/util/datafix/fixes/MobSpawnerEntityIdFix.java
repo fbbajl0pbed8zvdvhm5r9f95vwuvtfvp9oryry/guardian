@@ -1,15 +1,14 @@
 package net.minecraft.util.datafix.fixes;
 
 import java.util.Optional;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
+import java.util.stream.Stream;
 import net.minecraft.unmapped.C_2062529;
 import net.minecraft.unmapped.C_2182729;
 import net.minecraft.unmapped.C_2367458;
 import net.minecraft.unmapped.C_3327223;
 import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_6383824;
+import net.minecraft.unmapped.C_8215692;
 import net.minecraft.unmapped.C_9475358;
 
 public class MobSpawnerEntityIdFix extends C_2182729 {
@@ -17,44 +16,42 @@ public class MobSpawnerEntityIdFix extends C_2182729 {
         super(c_2367458, bl);
     }
 
-    private NbtCompound m_7571232(NbtCompound nbtCompound) {
-        if (!"MobSpawner".equals(nbtCompound.getString("id"))) {
-            return nbtCompound;
+    private C_8215692<?> m_7571232(C_8215692<?> c_8215692) {
+        if (!"MobSpawner".equals(c_8215692.m_6577351("id"))) {
+            return c_8215692;
         }
 
-        if (nbtCompound.contains("EntityId", 8)) {
-            String string = nbtCompound.getString("EntityId");
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("SpawnData");
-            nbtCompound2.putString("id", string.isEmpty() ? "Pig" : string);
-            nbtCompound.put("SpawnData", nbtCompound2);
-            nbtCompound.remove("EntityId");
+        Optional<String> optional = c_8215692.m_4434135("EntityId").flatMap(C_8215692::m_4405949);
+        if (optional.isPresent()) {
+            C_8215692<?> c_82156922 = c_8215692.m_9719591("SpawnData");
+            c_82156922 = c_82156922.m_8354728("id", c_82156922.m_7591689(optional.get().isEmpty() ? "Pig" : optional.get()));
+            c_8215692 = c_8215692.m_8354728("SpawnData", c_82156922);
+            c_8215692 = c_8215692.m_4282120("EntityId");
         }
 
-        if (nbtCompound.contains("SpawnPotentials", 9)) {
-            NbtList nbtList = nbtCompound.getList("SpawnPotentials", 10);
-
-            for (int i = 0; i < nbtList.size(); i++) {
-                NbtCompound nbtCompound3 = nbtList.getCompound(i);
-                if (nbtCompound3.contains("Type", 8)) {
-                    NbtCompound nbtCompound4 = nbtCompound3.getCompound("Properties");
-                    nbtCompound4.putString("id", nbtCompound3.getString("Type"));
-                    nbtCompound3.put("Entity", nbtCompound4);
-                    nbtCompound3.remove("Type");
-                    nbtCompound3.remove("Properties");
+        Optional<? extends Stream<? extends C_8215692<?>>> optional2 = c_8215692.m_4434135("SpawnPotentials").flatMap(C_8215692::m_3199031);
+        if (optional2.isPresent()) {
+            c_8215692 = c_8215692.m_8354728("SpawnPotentials", c_8215692.m_9862181(optional2.get().map(c_8215692x -> {
+                Optional<String> optionalx = c_8215692x.m_4434135("Type").flatMap(C_8215692::m_4405949);
+                if (optionalx.isPresent()) {
+                    C_8215692<?> c_82156922 = c_8215692x.m_9719591("Properties").m_8354728("id", c_8215692x.m_7591689(optionalx.get()));
+                    return c_8215692x.m_8354728("Entity", c_82156922).m_4282120("Type").m_4282120("Properties");
+                } else {
+                    return c_8215692x;
                 }
-            }
+            })));
         }
 
-        return nbtCompound;
+        return c_8215692;
     }
 
     @Override
     public C_6383824 m_2569017() {
         C_9475358<?> c_9475358 = this.m_5723448().m_2073957(C_3580359.f_4822976);
         return this.m_0921830("MobSpawnerEntityIdentifiersFix", this.m_6724949().m_2073957(C_3580359.f_4822976), c_9475358, c_2062529 -> {
-            NbtCompound nbtCompound = c_2062529.m_9099615(C_3580359.m_4619061());
-            nbtCompound.putString("id", "MobSpawner");
-            C_3327223<NbtElement, ? extends Optional<? extends C_2062529<?>>> c_3327223 = c_9475358.m_9921340(this.m_7571232(nbtCompound));
+            C_8215692<?> c_8215692 = c_2062529.m_9099615(C_3580359.m_4619061());
+            c_8215692 = c_8215692.m_8354728("id", c_8215692.m_7591689("MobSpawner"));
+            C_3327223<?, ? extends Optional<? extends C_2062529<?>>> c_3327223 = c_9475358.m_6462567(this.m_7571232(c_8215692));
             return !c_3327223.m_2074969().isPresent() ? c_2062529 : c_3327223.m_2074969().get();
         });
     }

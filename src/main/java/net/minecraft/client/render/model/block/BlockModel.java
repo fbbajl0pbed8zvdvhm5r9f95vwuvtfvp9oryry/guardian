@@ -17,20 +17,33 @@ import java.lang.reflect.Type;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.Map.Entry;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
+import net.minecraft.client.resource.model.BakedModel;
+import net.minecraft.client.resource.model.BakedQuad;
+import net.minecraft.client.resource.model.BasicBakedModel;
+import net.minecraft.client.resource.model.BuiltInModel;
+import net.minecraft.client.resource.model.ModelBakery;
+import net.minecraft.client.resource.model.ModelRotation;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.math.Direction;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class BlockModel {
+public class BlockModel implements Model {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final ItemModelGenerator ITEM_MODEL_GENERATOR = new ItemModelGenerator();
+    private static final FaceBakery FACE_BAKERY = new FaceBakery();
     @VisibleForTesting
     static final Gson GSON = new GsonBuilder()
         .registerTypeAdapter(BlockModel.class, new BlockModel.Serializer())
@@ -50,9 +63,9 @@ public class BlockModel {
     @VisibleForTesting
     protected final Map<String, String> textures;
     @VisibleForTesting
-    protected BlockModel parent;
+    BlockModel parent;
     @VisibleForTesting
-    protected Identifier parentLocation;
+    Identifier parentLocation;
 
     public static BlockModel fromJson(Reader reader) {
         return JsonUtils.fromJson(GSON, reader, BlockModel.class, false);
@@ -100,12 +113,28 @@ public class BlockModel {
         return this.parentLocation == null || this.parent != null && this.parent.isComplete();
     }
 
-    public void findParent(Map<Identifier, BlockModel> map) {
+    private void validateParent(Function<Identifier, Model> function) {
         if (this.parentLocation != null) {
-            this.parent = map.get(this.parentLocation);
+            Model model = function.apply(this.parentLocation);
+            if (model != null) {
+                if (!(model instanceof BlockModel)) {
+                    throw new IllegalStateException("BlockModel parent has to be a block model.");
+                }
+
+                this.parent = (BlockModel)model;
+            }
         }
     }
 
+    public List<ItemOverride> getOverrides() {
+        return this.overrides;
+    }
+
+    private ItemOverrides getItemOverrides(BlockModel blockModel, Function<Identifier, Model> function, Function<Identifier, TextureAtlasSprite> function2) {
+        return this.overrides.isEmpty() ? ItemOverrides.EMPTY : new ItemOverrides(blockModel, function, function2, this.overrides);
+    }
+
+    @Override
     public Collection<Identifier> getOverrideModels() {
         Set<Identifier> set = Sets.newHashSet();
 
@@ -113,15 +142,117 @@ public class BlockModel {
             set.add(itemOverride.getModel());
         }
 
+        if (this.parentLocation != null) {
+            set.add(this.parentLocation);
+        }
+
         return set;
     }
 
-    protected List<ItemOverride> getOverrides() {
-        return this.overrides;
+    @Override
+    public Collection<Identifier> getOverrideModels(Function<Identifier, Model> function, Set<String> set) {
+        if (!this.isComplete()) {
+            Set<BlockModel> set2 = Sets.newLinkedHashSet();
+            BlockModel blockModel = this;
+
+            do {
+                set2.add(blockModel);
+                blockModel.validateParent(function);
+                if (set2.contains(blockModel.parent)) {
+                    LOGGER.warn(
+                        "Found 'parent' loop while loading model '{}' in chain: {} -> {}",
+                        blockModel.name,
+                        set2.stream().map(blockModelx -> blockModelx.name).collect(Collectors.joining(" -> ")),
+                        blockModel.parent.name
+                    );
+                    blockModel.parentLocation = ModelBakery.MISSING;
+                    blockModel.validateParent(function);
+                }
+
+                blockModel = blockModel.parent;
+            } while (!blockModel.isComplete());
+        }
+
+        Set<Identifier> set3 = Sets.newHashSet(new Identifier(this.getTexture("particle")));
+
+        for (BlockElement blockElement : this.getElements()) {
+            for (BlockElementFace blockElementFace : blockElement.faces.values()) {
+                String string = this.getTexture(blockElementFace.texture);
+                if (Objects.equals(string, MissingTextureAtlasSprite.getInstance().getName().toString())) {
+                    set.add(String.format("%s in %s", blockElementFace.texture, this.name));
+                }
+
+                set3.add(new Identifier(string));
+            }
+        }
+
+        this.overrides.forEach(itemOverride -> {
+            Model model = function.apply(itemOverride.getModel());
+            if (!Objects.equals(model, this)) {
+                set3.addAll(model.getOverrideModels(function, set));
+            }
+        });
+        if (this.getRoot() == ModelBakery.GENERATION_MARKER) {
+            ItemModelGenerator.LAYERS.forEach(stringx -> set3.add(new Identifier(this.getTexture(stringx))));
+        }
+
+        return set3;
     }
 
-    public ItemOverrides getItemOverrides() {
-        return this.overrides.isEmpty() ? ItemOverrides.EMPTY : new ItemOverrides(this.overrides);
+    @Override
+    public BakedModel bake(Function<Identifier, Model> function, Function<Identifier, TextureAtlasSprite> function2, ModelRotation modelRotation, boolean bl) {
+        return this.bake(this, function, function2, modelRotation, bl);
+    }
+
+    private BakedModel bake(
+        BlockModel blockModel,
+        Function<Identifier, Model> function,
+        Function<Identifier, TextureAtlasSprite> function2,
+        ModelRotation modelRotation,
+        boolean bl
+    ) {
+        BlockModel blockModel2 = this.getRoot();
+        if (blockModel2 == ModelBakery.GENERATION_MARKER) {
+            return ITEM_MODEL_GENERATOR.generate(function2, this).bake(blockModel, function, function2, modelRotation, bl);
+        }
+
+        if (blockModel2 == ModelBakery.BLOCK_ENTITY_MARKER) {
+            return new BuiltInModel(this.getTransformations(), this.getItemOverrides(blockModel, function, function2));
+        }
+
+        TextureAtlasSprite textureAtlasSprite = function2.apply(new Identifier(this.getTexture("particle")));
+        BasicBakedModel.Builder builder = new BasicBakedModel.Builder(this, this.getItemOverrides(blockModel, function, function2))
+            .particleIcon(textureAtlasSprite);
+
+        for (BlockElement blockElement : this.getElements()) {
+            for (Direction direction : blockElement.faces.keySet()) {
+                BlockElementFace blockElementFace = blockElement.faces.get(direction);
+                TextureAtlasSprite textureAtlasSprite2 = function2.apply(new Identifier(this.getTexture(blockElementFace.texture)));
+                if (blockElementFace.cullFace == null) {
+                    builder.unculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelRotation, bl));
+                } else {
+                    builder.culledFace(
+                        modelRotation.clockwise(blockElementFace.cullFace),
+                        bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelRotation, bl)
+                    );
+                }
+            }
+        }
+
+        return builder.build();
+    }
+
+    private static BakedQuad bakeFace(
+        BlockElement blockElement,
+        BlockElementFace blockElementFace,
+        TextureAtlasSprite textureAtlasSprite,
+        Direction direction,
+        ModelRotation modelRotation,
+        boolean bl
+    ) {
+        return FACE_BAKERY.bakeQuad(
+            blockElement.from, blockElement.to, blockElementFace, textureAtlasSprite, direction, modelRotation, blockElement.rotation, bl, blockElement.shade
+        );
     }
 
     public boolean hasTexture(String string) {
@@ -163,11 +294,6 @@ public class BlockModel {
         return string.charAt(0) == '#';
     }
 
-    @Nullable
-    public Identifier getParentLocation() {
-        return this.parentLocation;
-    }
-
     public BlockModel getRoot() {
         return this.hasParent() ? this.parent.getRoot() : this;
     }
@@ -195,34 +321,6 @@ public class BlockModel {
 
     private ModelTransformation getTransformation(ModelTransformations.Type type) {
         return this.parent != null && !this.transformations.has(type) ? this.parent.getTransformation(type) : this.transformations.get(type);
-    }
-
-    public static void checkHierarchy(Map<Identifier, BlockModel> map) {
-        Set<BlockModel> set = Sets.newHashSet();
-
-        for (BlockModel blockModel : map.values()) {
-            if (!set.contains(blockModel)) {
-                blockModel.m_8180826(set, Sets.newHashSet());
-            }
-        }
-    }
-
-    private void m_8180826(Set<BlockModel> set, Set<BlockModel> set2) {
-        if (set2.contains(this)) {
-            throw new BlockModel.InvalidHierarchyException();
-        }
-
-        if (this.parent != null && !set.contains(this.parent)) {
-            set2.add(this);
-            this.parent.m_8180826(set, set2);
-            set2.remove(this);
-        }
-
-        set.add(this);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class InvalidHierarchyException extends RuntimeException {
     }
 
     @Environment(EnvType.CLIENT)

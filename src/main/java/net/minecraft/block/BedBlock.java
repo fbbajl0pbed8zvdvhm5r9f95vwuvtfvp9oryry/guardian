@@ -28,6 +28,7 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -179,18 +180,18 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         BedPart bedPart = blockState.get(PART);
+        boolean bl = bedPart == BedPart.HEAD;
         BlockPos blockPos2 = blockPos.offset(getConnectedDirection(bedPart, blockState.get(FACING)));
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == this && blockState2.get(PART) != bedPart) {
-            if (bedPart == BedPart.HEAD) {
-                this.beforeMinedByPlayer(world, blockPos2, blockState2, playerEntity);
-                return;
-            }
-
-            world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 3);
+            world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 35);
             world.doEvent(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
             if (!world.isClient && !playerEntity.isCreative()) {
-                blockState2.dropItems(world, blockPos2, 0);
+                if (bl) {
+                    blockState.dropItems(world, blockPos, 0);
+                } else {
+                    blockState2.dropItems(world, blockPos2, 0);
+                }
             }
         }
 
@@ -299,9 +300,21 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
     }
 
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public long getSeed(BlockState blockState, BlockPos blockPos) {
+        BlockPos blockPos2 = blockPos.offset(blockState.get(FACING), blockState.get(PART) == BedPart.HEAD ? 0 : 1);
+        return MathHelper.hashCode(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());
     }
 }
 

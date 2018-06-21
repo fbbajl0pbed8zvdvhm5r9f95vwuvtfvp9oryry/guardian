@@ -2,19 +2,17 @@ package net.minecraft.unmapped;
 
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.function.IntFunction;
-import net.minecraft.nbt.NbtElement;
 
 public final class C_4294117 implements C_4932706 {
     private final C_4932706 f_6775896;
-    private final Function<NbtElement, NbtElement> f_3758718;
-    private final Function<NbtElement, NbtElement> f_1836197;
+    private final C_4294117.C_6992832 f_3758718;
+    private final C_4294117.C_6992832 f_1836197;
 
-    public C_4294117(C_4932706 c_4932706, Function<NbtElement, NbtElement> function, Function<NbtElement, NbtElement> function2) {
+    public C_4294117(C_4932706 c_4932706, C_4294117.C_6992832 c_6992832, C_4294117.C_6992832 c_69928322) {
         this.f_6775896 = c_4932706;
-        this.f_3758718 = function;
-        this.f_1836197 = function2;
+        this.f_3758718 = c_6992832;
+        this.f_1836197 = c_69928322;
     }
 
     @Override
@@ -70,25 +68,36 @@ public final class C_4294117 implements C_4932706 {
         return "Hook[" + this.f_6775896 + ", " + this.f_3758718 + ", " + this.f_1836197 + "]";
     }
 
+    public interface C_6992832 {
+        C_4294117.C_6992832 f_9483541 = new C_4294117.C_6992832() {
+            @Override
+            public <T> T m_7934524(C_8785082<T> c_8785082, T object) {
+                return object;
+            }
+        };
+
+        <T> T m_7934524(C_8785082<T> c_8785082, T object);
+    }
+
     public static final class C_9454067<A> extends C_9475358<A> {
         private final C_9475358<A> f_6843882;
-        private final Function<NbtElement, NbtElement> f_1024043;
-        private final Function<NbtElement, NbtElement> f_8314765;
+        private final C_4294117.C_6992832 f_1024043;
+        private final C_4294117.C_6992832 f_8314765;
 
-        public C_9454067(C_9475358<A> c_9475358, Function<NbtElement, NbtElement> function, Function<NbtElement, NbtElement> function2) {
+        public C_9454067(C_9475358<A> c_9475358, C_4294117.C_6992832 c_6992832, C_4294117.C_6992832 c_69928322) {
             this.f_6843882 = c_9475358;
-            this.f_1024043 = function;
-            this.f_8314765 = function2;
+            this.f_1024043 = c_6992832;
+            this.f_8314765 = c_69928322;
         }
 
         @Override
-        public C_3327223<NbtElement, Optional<A>> m_8207017(NbtElement nbtElement) {
-            return this.f_6843882.m_8207017(this.f_1024043.apply(nbtElement));
+        public <T> C_3327223<T, Optional<A>> m_8207017(C_8785082<T> c_8785082, T object) {
+            return this.f_6843882.m_8207017(c_8785082, this.f_1024043.m_7934524(c_8785082, object));
         }
 
         @Override
-        public NbtElement m_7349089(NbtElement nbtElement, A object) {
-            return this.f_8314765.apply(this.f_6843882.m_7349089(nbtElement, object));
+        public <T> T m_7349089(C_8785082<T> c_8785082, T object, A object2) {
+            return this.f_8314765.m_7934524(c_8785082, this.f_6843882.m_7349089(c_8785082, object, object2));
         }
 
         @Override
@@ -117,8 +126,8 @@ public final class C_4294117 implements C_4932706 {
         }
 
         @Override
-        public Optional<A> m_3233261() {
-            return this.f_6843882.m_3233261();
+        public Optional<A> m_3233261(C_8785082<?> c_8785082) {
+            return this.f_6843882.m_3233261(c_8785082);
         }
 
         @Override
@@ -143,12 +152,12 @@ public final class C_4294117 implements C_4932706 {
         }
 
         protected static <A, B, FT, FR> C_5119210<A, B, FT, FR> m_2239102(
-            C_5119210<A, B, FT, FR> c_5119210, Function<NbtElement, NbtElement> function, Function<NbtElement, NbtElement> function2
+            C_5119210<A, B, FT, FR> c_5119210, C_4294117.C_6992832 c_6992832, C_4294117.C_6992832 c_69928322
         ) {
             return new C_5119210<>(
                 c_5119210.m_1043375(),
-                C_3580359.m_4264755(c_5119210.m_7823528(), function, function2),
-                C_3580359.m_4264755(c_5119210.m_4240683(), function, function2),
+                C_3580359.m_4264755(c_5119210.m_7823528(), c_6992832, c_69928322),
+                C_3580359.m_4264755(c_5119210.m_4240683(), c_6992832, c_69928322),
                 c_5119210.m_2183758(),
                 c_5119210.m_1702592(),
                 c_5119210.m_6143692()

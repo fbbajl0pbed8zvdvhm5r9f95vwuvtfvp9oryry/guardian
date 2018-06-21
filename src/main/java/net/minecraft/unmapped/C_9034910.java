@@ -1,9 +1,12 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtEnd;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtShort;
+import java.nio.ByteBuffer;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.ProtoChunk;
@@ -30,10 +33,10 @@ public class C_9034910 extends C_2182729 {
                 c_4742812,
                 c_94753584,
                 c_2062529x -> {
-                    NbtList nbtList = c_2062529x.m_9067389(c_47428122).map(c_2062529xx -> (NbtList)c_2062529xx.m_0909115(new NbtEnd())).orElseGet(NbtList::new);
-                    return c_94753584.m_9921340(
-                            c_2062529x.m_9613191(C_3580359.m_4619061(), nbtCompound -> this.m_7496976(nbtCompound, nbtList)).m_0909115(new NbtEnd())
-                        )
+                    Optional<? extends Stream<? extends C_8215692<?>>> optional = c_2062529x.m_9067389(c_47428122)
+                        .map(C_2062529::m_0909115)
+                        .flatMap(C_8215692::m_3199031);
+                    return c_94753584.m_6462567(c_2062529x.m_9613191(C_3580359.m_4619061(), c_8215692 -> this.m_7496976(c_8215692, optional)).m_0909115())
                         .m_2074969()
                         .orElseThrow(() -> new IllegalStateException("Could not read the new chunk"));
                 }
@@ -41,49 +44,45 @@ public class C_9034910 extends C_2182729 {
         );
     }
 
-    private NbtCompound m_7496976(NbtCompound nbtCompound, NbtList nbtList) {
+    private C_8215692<?> m_7496976(C_8215692<?> c_8215692, Optional<? extends Stream<? extends C_8215692<?>>> optional) {
         ChunkStatus chunkStatus = ChunkStatus.EMPTY;
-        if (nbtCompound.getBoolean("TerrainPopulated") && (!nbtCompound.contains("LightPopulated", 99) || nbtCompound.getBoolean("LightPopulated"))) {
+        if (c_8215692.m_1542783("TerrainPopulated")
+            && (!c_8215692.m_4434135("LightPopulated").flatMap(C_8215692::m_3169012).isPresent() || c_8215692.m_1542783("LightPopulated"))) {
             chunkStatus = ChunkStatus.MOBS_SPAWNED;
         }
 
-        nbtCompound.putString("Status", chunkStatus.getKey());
-        nbtCompound.putBoolean("hasLegacyStructureData", true);
+        c_8215692 = c_8215692.m_8354728("Status", c_8215692.m_7591689(chunkStatus.getKey()));
+        c_8215692 = c_8215692.m_8354728("hasLegacyStructureData", c_8215692.m_9505200(true));
         if (chunkStatus != ChunkStatus.EMPTY) {
-            if (nbtCompound.contains("Biomes", 7)) {
-                byte[] bs = nbtCompound.getByteArray("Biomes");
+            Optional<ByteBuffer> optional2 = c_8215692.m_4434135("Biomes").flatMap(C_8215692::m_5543358);
+            if (optional2.isPresent()) {
+                ByteBuffer byteBuffer = optional2.get();
                 int[] is = new int[256];
 
                 for (int i = 0; i < is.length; i++) {
-                    if (i < bs.length) {
-                        is[i] = bs[i] & 255;
+                    if (i < byteBuffer.capacity()) {
+                        is[i] = byteBuffer.get(i) & 255;
                     }
                 }
 
-                nbtCompound.putIntArray("Biomes", is);
+                c_8215692 = c_8215692.m_8354728("Biomes", c_8215692.m_6517917(Arrays.stream(is)));
             }
 
-            NbtList nbtList2 = new NbtList();
-
-            for (int j = 0; j < 16; j++) {
-                nbtList2.add(new NbtList());
-            }
-
-            if (!nbtList.isEmpty()) {
-                for (int k = 0; k < nbtList.size(); k++) {
-                    NbtCompound nbtCompound2 = nbtList.getCompound(k);
-                    int l = nbtCompound2.getInt("x");
-                    int m = nbtCompound2.getInt("y");
-                    int n = nbtCompound2.getInt("z");
-                    short s = ProtoChunk.packBlockPos(new BlockPos(l, m, n));
-                    nbtList2.getList(m >> 4).add(new NbtShort(s));
-                }
-
-                nbtCompound.put("ToBeTicked", nbtList2);
+            C_8215692<?> c_82156922 = c_8215692;
+            List<C_8215692<?>> list = IntStream.range(0, 16).mapToObj(ix -> c_82156922.m_9862181(Stream.empty())).collect(Collectors.toList());
+            if (optional.isPresent()) {
+                optional.get().forEach(c_82156922x -> {
+                    int ix = c_82156922x.m_5130177("x");
+                    int j = c_82156922x.m_5130177("y");
+                    int k = c_82156922x.m_5130177("z");
+                    short s = ProtoChunk.packBlockPos(new BlockPos(ix, j, k));
+                    list.set(j >> 4, list.get(j >> 4).m_8166869(c_82156922.m_5370300(s)));
+                });
+                c_8215692 = c_8215692.m_8354728("ToBeTicked", c_8215692.m_9862181(list.stream()));
             }
         }
 
-        return nbtCompound;
+        return c_8215692;
     }
 }
 

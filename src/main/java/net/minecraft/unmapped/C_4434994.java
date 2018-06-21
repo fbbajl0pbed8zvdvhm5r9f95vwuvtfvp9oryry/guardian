@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Utils;
 
 public class C_4434994 extends C_2182729 {
@@ -405,8 +404,8 @@ public class C_4434994 extends C_2182729 {
             }
 
             C_2062529<?> c_20625292 = c_2062529;
-            NbtCompound nbtCompound = c_2062529.m_9099615(C_3580359.m_4619061());
-            int i = nbtCompound.getInt("Damage");
+            C_8215692<?> c_8215692 = c_2062529.m_9099615(C_3580359.m_4619061());
+            int i = c_8215692.m_5130177("Damage");
             String string = m_9043352(optional.get().m_2074969(), i);
             if (string != null) {
                 c_20625292 = c_20625292.m_1112527(c_4742812, C_3327223.m_4516495(C_3580359.f_6399317.typeName(), string));
@@ -414,13 +413,12 @@ public class C_4434994 extends C_2182729 {
 
             if (f_1470466.contains(optional.get().m_2074969())) {
                 C_2062529<?> c_20625293 = c_2062529.m_2355268(c_47428122);
-                NbtCompound nbtCompound2 = c_20625293.m_9099615(C_3580359.m_4619061());
-                nbtCompound2.putInt("Damage", i);
-                c_20625292 = c_20625292.m_2792316(c_47428122, c_20625293.m_1112527(C_3580359.m_4619061(), nbtCompound2));
+                C_8215692<?> c_82156922 = c_20625293.m_9099615(C_3580359.m_4619061());
+                c_82156922 = c_82156922.m_8354728("Damage", c_82156922.m_2000097(i));
+                c_20625292 = c_20625292.m_2792316(c_47428122, c_20625293.m_1112527(C_3580359.m_4619061(), c_82156922));
             }
 
-            nbtCompound.remove("Damage");
-            return c_20625292.m_1112527(C_3580359.m_4619061(), nbtCompound);
+            return c_20625292.m_1112527(C_3580359.m_4619061(), c_8215692.m_4282120("Damage"));
         });
     }
 

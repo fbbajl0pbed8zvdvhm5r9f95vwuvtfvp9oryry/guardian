@@ -155,7 +155,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.shake--;
         }
 
-        if (this.isInWaterOrRain()) {
+        if (this.isTouchingWaterOrRain()) {
             this.extinguish();
         }
 

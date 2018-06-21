@@ -1,10 +1,13 @@
 package net.minecraft.util.datafix;
 
-import net.minecraft.nbt.NbtList;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.unmapped.C_2182729;
 import net.minecraft.unmapped.C_2367458;
 import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_6383824;
+import net.minecraft.unmapped.C_8215692;
 
 public class RedundantChanceNbtFix extends C_2182729 {
     public RedundantChanceNbtFix(C_2367458 c_2367458, boolean bl) {
@@ -18,26 +21,21 @@ public class RedundantChanceNbtFix extends C_2182729 {
             this.m_6724949().m_2073957(C_3580359.f_1648932),
             c_2062529 -> c_2062529.m_9613191(
                 C_3580359.m_4619061(),
-                nbtCompound -> {
-                    if (nbtCompound.contains("HandDropChances", 9)) {
-                        NbtList nbtList = nbtCompound.getList("HandDropChances", 5);
-                        if (nbtList.size() == 2 && nbtList.getFloat(0) == 0.0F && nbtList.getFloat(1) == 0.0F) {
-                            nbtCompound.remove("HandDropChances");
-                        }
+                c_8215692 -> {
+                    C_8215692<?> c_82156922 = c_8215692;
+                    if (Objects.equals(
+                        c_8215692.m_4434135("HandDropChances"), Optional.of(c_8215692.m_9862181(Stream.generate(() -> c_82156922.m_5076417(0.0F)).limit(2L)))
+                    )) {
+                        c_8215692 = c_8215692.m_4282120("HandDropChances");
                     }
 
-                    if (nbtCompound.contains("ArmorDropChances", 9)) {
-                        NbtList nbtList2 = nbtCompound.getList("ArmorDropChances", 5);
-                        if (nbtList2.size() == 4
-                            && nbtList2.getFloat(0) == 0.0F
-                            && nbtList2.getFloat(1) == 0.0F
-                            && nbtList2.getFloat(2) == 0.0F
-                            && nbtList2.getFloat(3) == 0.0F) {
-                            nbtCompound.remove("ArmorDropChances");
-                        }
+                    if (Objects.equals(
+                        c_8215692.m_4434135("ArmorDropChances"), Optional.of(c_8215692.m_9862181(Stream.generate(() -> c_82156922.m_5076417(0.0F)).limit(4L)))
+                    )) {
+                        c_8215692 = c_8215692.m_4282120("ArmorDropChances");
                     }
 
-                    return nbtCompound;
+                    return c_8215692;
                 }
             )
         );

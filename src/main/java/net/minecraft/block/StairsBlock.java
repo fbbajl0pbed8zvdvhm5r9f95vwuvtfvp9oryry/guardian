@@ -22,7 +22,6 @@ import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
@@ -172,11 +171,6 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     @Override
     public int getTickRate(WorldView worldView) {
         return this.baseBlock.getTickRate(worldView);
-    }
-
-    @Override
-    public Vec3d applyMaterialDrag(WorldView worldView, BlockPos blockPos, Entity entity, Vec3d vec3d) {
-        return this.baseBlock.applyMaterialDrag(worldView, blockPos, entity, vec3d);
     }
 
     @Override
@@ -385,6 +379,11 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
         } else {
             return false;
         }
+    }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
     }
 }
 

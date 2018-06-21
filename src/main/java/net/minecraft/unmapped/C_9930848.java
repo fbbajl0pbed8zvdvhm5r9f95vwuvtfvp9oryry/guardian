@@ -2,7 +2,6 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 
@@ -233,20 +232,30 @@ public class C_9930848 extends NamespacedSchema {
     @Override
     public void m_7004238(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
         c_2367458.m_7997887(false, C_3580359.f_5912040, C_3580359::m_7046980);
+        c_2367458.m_7997887(false, C_3580359.f_3790358, () -> C_3580359.m_7181426(C_3580359.m_0433448()));
         c_2367458.m_7997887(
             false,
             C_3580359.f_4002796,
-            () -> C_3580359.m_7005062(
+            () -> C_3580359.m_9948429(
                 "RootVehicle",
                 C_3580359.m_6105835("Entity", C_3580359.f_5351318.m_5264018(c_2367458)),
                 "Inventory",
                 C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)),
                 "EnderItems",
                 C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)),
-                "ShoulderEntityLeft",
-                C_3580359.f_5351318.m_5264018(c_2367458),
-                "ShoulderEntityRight",
-                C_3580359.f_5351318.m_5264018(c_2367458)
+                C_3580359.m_3030383(
+                    "ShoulderEntityLeft",
+                    C_3580359.f_5351318.m_5264018(c_2367458),
+                    "ShoulderEntityRight",
+                    C_3580359.f_5351318.m_5264018(c_2367458),
+                    "recipeBook",
+                    C_3580359.m_5084778(
+                        "recipes",
+                        C_3580359.m_7051433(C_3580359.f_3790358.m_5264018(c_2367458)),
+                        "toBeDisplayed",
+                        C_3580359.m_7051433(C_3580359.f_3790358.m_5264018(c_2367458))
+                    )
+                )
             )
         );
         c_2367458.m_7997887(
@@ -293,7 +302,7 @@ public class C_9930848 extends NamespacedSchema {
                     )
                 ),
                 C_3683466.f_0742895,
-                Function.identity()
+                C_4294117.C_6992832.f_9483541
             )
         );
         c_2367458.m_7997887(false, C_3580359.f_4901355, () -> C_3580359.m_5990017(C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458))));
@@ -313,7 +322,36 @@ public class C_9930848 extends NamespacedSchema {
         c_2367458.m_7997887(false, C_3580359.f_8006064, () -> C_3580359.m_7181426(C_3580359.m_0433448()));
         c_2367458.m_7997887(false, C_3580359.f_6399317, () -> C_3580359.m_7181426(C_3580359.m_0433448()));
         c_2367458.m_7997887(false, C_3580359.f_5092771, C_3580359::m_7046980);
-        c_2367458.m_7997887(false, C_3580359.f_1489295, C_3580359::m_7046980);
+        Supplier<C_4932706> supplier = () -> C_3580359.m_6716858(C_3580359.f_6399317.m_5264018(c_2367458), C_3580359.m_7181426(C_3580359.m_2631574()));
+        c_2367458.m_7997887(
+            false,
+            C_3580359.f_1489295,
+            () -> C_3580359.m_6105835(
+                "stats",
+                C_3580359.m_9844912(
+                    "minecraft:mined",
+                    C_3580359.m_6716858(C_3580359.f_8006064.m_5264018(c_2367458), C_3580359.m_7181426(C_3580359.m_2631574())),
+                    "minecraft:crafted",
+                    supplier.get(),
+                    "minecraft:used",
+                    supplier.get(),
+                    "minecraft:broken",
+                    supplier.get(),
+                    "minecraft:picked_up",
+                    supplier.get(),
+                    C_3580359.m_1135012(
+                        "minecraft:dropped",
+                        supplier.get(),
+                        "minecraft:killed",
+                        C_3580359.m_6716858(C_3580359.m_7181426(C_3580359.m_0433448()), C_3580359.m_7181426(C_3580359.m_2631574())),
+                        "minecraft:killed_by",
+                        C_3580359.m_6716858(C_3580359.m_7181426(C_3580359.m_0433448()), C_3580359.m_7181426(C_3580359.m_2631574())),
+                        "minecraft:custom",
+                        C_3580359.m_6716858(C_3580359.m_7181426(C_3580359.m_0433448()), C_3580359.m_7181426(C_3580359.m_2631574()))
+                    )
+                )
+            )
+        );
         c_2367458.m_7997887(
             false,
             C_3580359.f_7140573,
@@ -348,6 +386,7 @@ public class C_9930848 extends NamespacedSchema {
                 C_3580359.f_5351318.m_5264018(c_2367458)
             )
         );
+        c_2367458.m_7997887(false, C_3580359.f_6547190, C_3580359::m_7046980);
     }
 }
 

@@ -3,10 +3,7 @@ package net.minecraft.unmapped;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -49,7 +46,12 @@ public class C_1585647 extends C_2367458 {
         hashMap.put("minecraft:end_gateway", "EndGateway");
         hashMap.put("minecraft:shield", "Banner");
     });
-    protected static final Function<NbtElement, NbtElement> f_3205031 = nbtElement -> m_3020681(nbtElement, f_2556913, "ArmorStand");
+    protected static final C_4294117.C_6992832 f_3205031 = new C_4294117.C_6992832() {
+        @Override
+        public <T> T m_7934524(C_8785082<T> c_8785082, T object) {
+            return C_1585647.m_3020681(new C_8215692<>(c_8785082, object), C_1585647.f_2556913, "ArmorStand");
+        }
+    };
 
     public C_1585647(int i, C_2367458 c_2367458) {
         super(i, c_2367458);
@@ -297,7 +299,7 @@ public class C_1585647 extends C_2367458 {
                     )
                 ),
                 f_3205031,
-                Function.identity()
+                C_4294117.C_6992832.f_9483541
             )
         );
         c_2367458.m_7997887(false, C_3580359.f_8066837, C_3580359::m_7046980);
@@ -315,37 +317,20 @@ public class C_1585647 extends C_2367458 {
         c_2367458.m_7997887(true, C_3580359.f_4822976, C_3580359::m_7046980);
     }
 
-    protected static NbtElement m_3020681(NbtElement nbtElement, Map<String, String> map, String string) {
-        if (nbtElement instanceof NbtCompound) {
-            NbtCompound nbtCompound = (NbtCompound)nbtElement;
-            if (!nbtCompound.contains("tag", 10)) {
-                return nbtCompound;
+    protected static <T> T m_3020681(C_8215692<T> c_8215692, Map<String, String> map, String string) {
+        return c_8215692.m_3332863("tag", c_82156922 -> c_82156922.m_3332863("BlockEntityTag", c_82156922x -> {
+            String stringxx = c_8215692.m_6577351("id");
+            String string2 = map.get(m_3583339(stringxx));
+            if (string2 == null) {
+                f_3108957.warn("Unable to resolve BlockEntity for ItemStack: {}", stringxx);
+                return c_82156922x;
+            } else {
+                return c_82156922x.m_8354728("id", c_8215692.m_7591689(string2));
             }
-
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("tag");
-            if (nbtCompound2.contains("BlockEntityTag", 10)) {
-                NbtCompound nbtCompound3 = nbtCompound2.getCompound("BlockEntityTag");
-                String string2 = nbtCompound.getString("id");
-                String string3 = map.get(m_3583339(string2));
-                if (string3 == null) {
-                    f_3108957.warn("Unable to resolve BlockEntity for ItemStack: {}", string2);
-                } else {
-                    nbtCompound3.putString("id", string3);
-                }
-            }
-
-            if (nbtCompound2.contains("EntityTag", 10)) {
-                NbtCompound nbtCompound4 = nbtCompound2.getCompound("EntityTag");
-                String string4 = nbtCompound.getString("id");
-                if (Objects.equals(m_3583339(string4), "minecraft:armor_stand")) {
-                    nbtCompound4.putString("id", string);
-                }
-            }
-
-            return nbtCompound;
-        } else {
-            return nbtElement;
-        }
+        }).m_3332863("EntityTag", c_82156922x -> {
+            String string2 = c_8215692.m_6577351("id");
+            return Objects.equals(m_3583339(string2), "minecraft:armor_stand") ? c_82156922x.m_8354728("id", c_8215692.m_7591689(string)) : c_82156922x;
+        })).m_5873097();
     }
 }
 

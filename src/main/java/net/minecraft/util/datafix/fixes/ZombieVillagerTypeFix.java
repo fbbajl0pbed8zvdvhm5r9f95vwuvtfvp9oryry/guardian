@@ -1,11 +1,11 @@
 package net.minecraft.util.datafix.fixes;
 
 import java.util.Random;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_2062529;
 import net.minecraft.unmapped.C_2367458;
 import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_6128795;
+import net.minecraft.unmapped.C_8215692;
 
 public class ZombieVillagerTypeFix extends C_6128795 {
     private static final Random RANDOM = new Random();
@@ -14,28 +14,21 @@ public class ZombieVillagerTypeFix extends C_6128795 {
         super(c_2367458, bl, "EntityZombieVillagerTypeFix", C_3580359.f_1648932, "Zombie");
     }
 
-    public NbtCompound m_2498905(NbtCompound nbtCompound) {
-        if (nbtCompound.getBoolean("IsVillager")) {
-            if (!nbtCompound.contains("ZombieType", 99)) {
-                int i = -1;
-                if (nbtCompound.contains("VillagerProfession", 99)) {
-                    try {
-                        i = this.convertProfessionToType(nbtCompound.getInt("VillagerProfession"));
-                    } catch (RuntimeException var4) {
-                    }
-                }
-
+    public C_8215692<?> m_2498905(C_8215692<?> c_8215692) {
+        if (c_8215692.m_1542783("IsVillager")) {
+            if (!c_8215692.m_4434135("ZombieType").isPresent()) {
+                int i = this.convertProfessionToType(c_8215692.m_7804424("VillagerProfession", -1));
                 if (i == -1) {
                     i = this.convertProfessionToType(RANDOM.nextInt(6));
                 }
 
-                nbtCompound.putInt("ZombieType", i);
+                c_8215692 = c_8215692.m_8354728("ZombieType", c_8215692.m_2000097(i));
             }
 
-            nbtCompound.remove("IsVillager");
+            c_8215692 = c_8215692.m_4282120("IsVillager");
         }
 
-        return nbtCompound;
+        return c_8215692;
     }
 
     private int convertProfessionToType(int i) {

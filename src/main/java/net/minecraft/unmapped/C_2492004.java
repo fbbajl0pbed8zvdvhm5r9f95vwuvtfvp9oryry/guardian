@@ -2,8 +2,7 @@ package net.minecraft.unmapped;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
+import java.util.Optional;
 import net.minecraft.util.Utils;
 
 public class C_2492004 extends C_2182729 {
@@ -59,29 +58,31 @@ public class C_2492004 extends C_2182729 {
         );
     }
 
-    private NbtCompound m_5379706(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("ench", 9)) {
-            NbtList nbtList = nbtCompound.getList("ench", 10);
-
-            for (int i = 0; i < nbtList.size(); i++) {
-                NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                nbtCompound2.putString("id", f_3158130.getOrDefault(nbtCompound2.getInt("id"), "null"));
-            }
-
-            nbtCompound.remove("ench");
-            nbtCompound.put("Enchantments", nbtList);
+    private C_8215692<?> m_5379706(C_8215692<?> c_8215692) {
+        Optional<C_8215692<?>> optional = c_8215692.m_4434135("ench")
+            .flatMap(C_8215692::m_3199031)
+            .map(
+                stream -> stream.map(c_8215692x -> c_8215692x.m_8354728("id", c_8215692x.m_7591689(f_3158130.getOrDefault(c_8215692x.m_5130177("id"), "null"))))
+            )
+            .map(c_8215692::m_9862181);
+        if (optional.isPresent()) {
+            c_8215692 = c_8215692.m_4282120("ench").m_8354728("Enchantments", optional.get());
         }
 
-        if (nbtCompound.contains("StoredEnchantments", 9)) {
-            NbtList nbtList2 = nbtCompound.getList("StoredEnchantments", 10);
-
-            for (int j = 0; j < nbtList2.size(); j++) {
-                NbtCompound nbtCompound3 = nbtList2.getCompound(j);
-                nbtCompound3.putString("id", f_3158130.getOrDefault(nbtCompound3.getInt("id"), "null"));
-            }
-        }
-
-        return nbtCompound;
+        c_8215692.m_3332863(
+            "StoredEnchantments",
+            c_8215692x -> Utils.m_3498235(
+                c_8215692x.m_3199031()
+                    .map(
+                        stream -> stream.map(
+                            c_8215692xx -> c_8215692xx.m_8354728("id", c_8215692xx.m_7591689(f_3158130.getOrDefault(c_8215692xx.m_5130177("id"), "null")))
+                        )
+                    )
+                    .map(c_8215692x::m_9862181),
+                c_8215692x
+            )
+        );
+        return c_8215692;
     }
 }
 

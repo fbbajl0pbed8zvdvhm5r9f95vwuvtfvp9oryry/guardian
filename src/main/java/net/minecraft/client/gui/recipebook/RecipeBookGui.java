@@ -76,11 +76,13 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.contents.clear();
         this.minecraft.player.inventory.fill(this.contents);
         this.menu.populateRecipeFinder(this.contents);
+        String string = this.searchField != null ? this.searchField.getText() : "";
         this.searchField = new TextFieldWidget(0, this.minecraft.textRenderer, i + 25, j + 14, 80, this.minecraft.textRenderer.fontHeight + 5);
         this.searchField.setMaxLength(50);
         this.searchField.setHasBorder(false);
         this.searchField.setVisible(true);
         this.searchField.setEditableColor(16777215);
+        this.searchField.setText(string);
         this.page.init(this.minecraft, i, j);
         this.page.addListener(this);
         this.filterButton = new ToggleButton(0, i + 110, j + 12, 26, 16, this.recipeBook.isFilteringCraftable(this.menu));
@@ -91,7 +93,18 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
             this.tabButtons.add(new RecipeBookTabButton(0, recipeBookGroup));
         }
 
-        this.selectedTabButton = this.tabButtons.get(0);
+        if (this.selectedTabButton != null) {
+            this.selectedTabButton = this.tabButtons
+                .stream()
+                .filter(recipeBookTabButton -> recipeBookTabButton.getTab().equals(this.selectedTabButton.getTab()))
+                .findFirst()
+                .orElse(null);
+        }
+
+        if (this.selectedTabButton == null) {
+            this.selectedTabButton = this.tabButtons.get(0);
+        }
+
         this.selectedTabButton.setToggled(true);
         this.updateCollections(false);
         this.updateTabs();
@@ -102,6 +115,8 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     }
 
     public void removed() {
+        this.searchField = null;
+        this.selectedTabButton = null;
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 

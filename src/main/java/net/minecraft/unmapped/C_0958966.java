@@ -5,7 +5,6 @@ import com.google.common.reflect.TypeToken;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.IntFunction;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.optics.Optic;
 import net.minecraft.util.datafix.optics.Optics;
@@ -164,18 +163,19 @@ public final class C_0958966 implements C_4932706 {
         }
 
         @Override
-        public C_3327223<NbtElement, Optional<C_6158535<F, G>>> m_8207017(NbtElement nbtElement) {
-            NbtElement nbtElement2 = nbtElement.copy();
-            C_3327223<NbtElement, Optional<C_6158535<F, G>>> c_3327223 = this.f_2668680
-                .m_8207017(nbtElement)
+        public <T> C_3327223<T, Optional<C_6158535<F, G>>> m_8207017(C_8785082<T> c_8785082, T object) {
+            C_3327223<T, Optional<C_6158535<F, G>>> c_3327223 = this.f_2668680
+                .m_8207017(c_8785082, object)
                 .m_2027688(optional -> optional.map(C_6158535::m_2008699));
             return c_3327223.m_2074969().isPresent()
                 ? c_3327223
-                : this.f_7874074.m_8207017(nbtElement2).m_2027688(optional -> optional.map(C_6158535::m_8444405));
+                : this.f_7874074.m_8207017(c_8785082, object).m_2027688(optional -> optional.map(C_6158535::m_8444405));
         }
 
-        public NbtElement m_7349089(NbtElement nbtElement, C_6158535<F, G> c_6158535) {
-            return c_6158535.m_5023407(object -> this.f_2668680.m_7349089(nbtElement, (F)object), object -> this.f_7874074.m_7349089(nbtElement, (G)object));
+        public <T> T m_7349089(C_8785082<T> c_8785082, T object, C_6158535<F, G> c_6158535) {
+            return c_6158535.m_5023407(
+                object2 -> this.f_2668680.m_7349089(c_8785082, object, (F)object2), object2 -> this.f_7874074.m_7349089(c_8785082, object, (G)object2)
+            );
         }
 
         @Override
@@ -204,8 +204,10 @@ public final class C_0958966 implements C_4932706 {
         }
 
         @Override
-        public Optional<C_6158535<F, G>> m_3233261() {
-            return Utils.m_6928282(this.f_7874074.m_3233261().map(C_6158535::m_8444405), () -> this.f_2668680.m_3233261().map(C_6158535::m_2008699));
+        public Optional<C_6158535<F, G>> m_3233261(C_8785082<?> c_8785082) {
+            return Utils.m_6928282(
+                this.f_7874074.m_3233261(c_8785082).map(C_6158535::m_8444405), () -> this.f_2668680.m_3233261(c_8785082).map(C_6158535::m_2008699)
+            );
         }
 
         private static <A, B, LS, RS, LT, RT> C_5119210<C_6158535<LS, RS>, C_6158535<LT, RT>, A, B> m_2524898(

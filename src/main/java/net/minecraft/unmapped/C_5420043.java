@@ -1,18 +1,12 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.nbt.NbtCompound;
-
 public class C_5420043 extends C_6128795 {
     public C_5420043(C_2367458 c_2367458, boolean bl) {
         super(c_2367458, bl, "EntityWolfColorFix", C_3580359.f_1648932, "minecraft:wolf");
     }
 
-    public NbtCompound m_4092322(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("CollarColor", 99)) {
-            nbtCompound.putByte("CollarColor", (byte)(15 - nbtCompound.getInt("CollarColor")));
-        }
-
-        return nbtCompound;
+    public C_8215692<?> m_4092322(C_8215692<?> c_8215692) {
+        return c_8215692.m_3332863("CollarColor", c_8215692x -> c_8215692x.m_5470005((byte)(15 - c_8215692x.m_2261361(0).intValue())));
     }
 
     @Override

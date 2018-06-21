@@ -1,6 +1,5 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.fixes.ItemIdFix;
 
 public class C_9548373 extends C_6128795 {
@@ -13,20 +12,20 @@ public class C_9548373 extends C_6128795 {
         C_9475358<?> c_9475358 = this.m_6724949().m_4560934("minecraft:jukebox");
         C_9475358<?> c_94753582 = c_9475358.m_7960740("RecordItem");
         C_4742812<?> c_4742812 = C_3580359.m_8534045("RecordItem", c_94753582);
-        NbtCompound nbtCompound = c_2062529.m_9099615(C_3580359.m_4619061());
-        int i = nbtCompound.getInt("Record");
+        C_8215692<?> c_8215692 = c_2062529.m_9099615(C_3580359.m_4619061());
+        int i = c_8215692.m_5130177("Record");
         if (i > 0) {
-            nbtCompound.remove("Record");
+            c_8215692.m_4282120("Record");
             String string = C_4434994.m_9043352(ItemIdFix.m_5214377(i), 0);
             if (string != null) {
-                NbtCompound nbtCompound2 = new NbtCompound();
-                nbtCompound2.putString("id", string);
-                nbtCompound2.putByte("Count", (byte)1);
+                C_8215692<?> c_82156922 = new C_8215692<>(c_2062529.m_1031470());
+                c_82156922 = c_82156922.m_8354728("id", c_82156922.m_7591689(string));
+                c_82156922 = c_82156922.m_8354728("Count", c_82156922.m_5470005((byte)1));
                 return c_2062529.m_2792316(
                         c_4742812,
-                        c_94753582.m_9921340(nbtCompound2).m_2074969().orElseThrow(() -> new IllegalStateException("Could not create record item stack."))
+                        c_94753582.m_6462567(c_82156922).m_2074969().orElseThrow(() -> new IllegalStateException("Could not create record item stack."))
                     )
-                    .m_1112527(C_3580359.m_4619061(), nbtCompound);
+                    .m_1112527(C_3580359.m_4619061(), c_8215692);
             }
         }
 

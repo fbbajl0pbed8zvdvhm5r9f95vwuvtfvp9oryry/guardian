@@ -115,6 +115,11 @@ public class AnvilBlock extends FallingBlock {
         builder.add(FACING);
     }
 
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
+
     public static class MenuProvider implements net.minecraft.inventory.menu.MenuProvider {
         private final World world;
         private final BlockPos pos;

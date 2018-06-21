@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtElement;
 import org.apache.commons.lang3.ObjectUtils;
 
 public final class C_9978253 implements C_4932706 {
@@ -103,13 +102,13 @@ public final class C_9978253 implements C_4932706 {
         }
 
         @Override
-        public C_3327223<NbtElement, Optional<A>> m_8207017(NbtElement nbtElement) {
-            return this.m_2831821().m_8207017(nbtElement);
+        public <T> C_3327223<T, Optional<A>> m_8207017(C_8785082<T> c_8785082, T object) {
+            return this.m_2831821().m_8207017(c_8785082, object);
         }
 
         @Override
-        public NbtElement m_7349089(NbtElement nbtElement, A object) {
-            return this.m_2831821().m_7349089(nbtElement, object);
+        public <T> T m_7349089(C_8785082<T> c_8785082, T object, A object2) {
+            return this.m_2831821().m_7349089(c_8785082, object, object2);
         }
 
         @Override
@@ -145,8 +144,8 @@ public final class C_9978253 implements C_4932706 {
         }
 
         @Override
-        public Optional<A> m_3233261() {
-            return this.m_2831821().m_3233261();
+        public Optional<A> m_3233261(C_8785082<?> c_8785082) {
+            return this.m_2831821().m_3233261(c_8785082);
         }
 
         @Override

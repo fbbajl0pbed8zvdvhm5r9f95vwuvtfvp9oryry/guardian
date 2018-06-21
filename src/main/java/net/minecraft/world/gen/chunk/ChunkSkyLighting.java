@@ -18,10 +18,11 @@ public class ChunkSkyLighting extends ChunkLighting {
     public void lightChunk(WorldGenRegion worldGenRegion, ChunkAccess chunkAccess) {
         int i = chunkAccess.getPos().getMinBlockPosX();
         int j = chunkAccess.getPos().getMinBlockPosZ();
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-        BlockPos.PooledMutable pooledMutable2 = BlockPos.PooledMutable.origin();
 
-        try {
+        try (
+            BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
+            BlockPos.PooledMutable pooledMutable2 = BlockPos.PooledMutable.origin();
+        ) {
             for (int k = 0; k < 16; k++) {
                 for (int l = 0; l < 16; l++) {
                     int m = chunkAccess.getHeight(HeightMap.Type.LIGHT_BLOCKING, k, l) + 1;
@@ -52,9 +53,6 @@ public class ChunkSkyLighting extends ChunkLighting {
             }
 
             this.m_9337904(worldGenRegion, chunkAccess.getPos());
-        } finally {
-            pooledMutable.release();
-            pooledMutable2.release();
         }
     }
 }

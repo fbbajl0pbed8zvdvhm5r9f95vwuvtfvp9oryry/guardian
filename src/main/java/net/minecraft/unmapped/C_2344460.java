@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import net.minecraft.util.Utils;
 
 public final class C_2344460<A, B> implements C_0991312<Object, A, B> {
@@ -72,8 +73,10 @@ public final class C_2344460<A, B> implements C_0991312<Object, A, B> {
         return new C_2344460<>(c_9475358, c_94753582, c_7869828);
     }
 
-    public static <A, B> C_2344460<A, B> m_3366523(String string, C_9475358<A> c_9475358, C_9475358<B> c_94753582, C_7644056<A, B> c_7644056) {
-        return new C_2344460<>(c_9475358, c_94753582, C_9972680.m_0236570(string, c_7644056));
+    public static <A, B> C_2344460<A, B> m_3366523(
+        String string, C_9475358<A> c_9475358, C_9475358<B> c_94753582, Function<C_8785082<?>, C_7644056<A, B>> function
+    ) {
+        return new C_2344460<>(c_9475358, c_94753582, C_9972680.m_0236570(string, function));
     }
 
     public <C> C_2344460<C, B> m_1025983(C_2344460<C, A> c_2344460) {

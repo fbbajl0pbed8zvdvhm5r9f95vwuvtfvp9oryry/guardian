@@ -93,9 +93,17 @@ public class ImposterProtoChunk extends ProtoChunk {
     public void setHeightMap(HeightMap.Type type, long[] ls) {
     }
 
+    private HeightMap.Type getHeightMap(HeightMap.Type type) {
+        if (type == HeightMap.Type.WORLD_SURFACE_WORLDGEN) {
+            return HeightMap.Type.WORLD_SURFACE;
+        } else {
+            return type == HeightMap.Type.OCEAN_FLOOR_WORLDGEN ? HeightMap.Type.OCEAN_FLOOR : type;
+        }
+    }
+
     @Override
     public int getHeight(HeightMap.Type type, int i, int j) {
-        return this.delegate.getHeight(type, i, j);
+        return this.delegate.getHeight(this.getHeightMap(type), i, j);
     }
 
     @Override
@@ -170,6 +178,7 @@ public class ImposterProtoChunk extends ProtoChunk {
 
     @Override
     public void setLight(LightType lightType, boolean bl, BlockPos blockPos, int i) {
+        this.delegate.setLight(lightType, bl, blockPos, i);
     }
 
     @Override

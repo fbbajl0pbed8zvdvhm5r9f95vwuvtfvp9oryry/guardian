@@ -16,8 +16,8 @@ final class C_3623414<A, B, C> extends C_5719646<A, C> {
     }
 
     @Override
-    public C m_7879868(A object) {
-        return Optics.m_1666121(this.f_8700902.m_7134918()).apply(Optics.m_1666121(this.f_9930783.m_7134918()).apply(object));
+    public C m_7879868(C_8785082<?> c_8785082, A object) {
+        return Optics.m_1666121(this.f_8700902.m_7392724().apply(c_8785082)).apply(Optics.m_1666121(this.f_9930783.m_7392724().apply(c_8785082)).apply(object));
     }
 
     @Override

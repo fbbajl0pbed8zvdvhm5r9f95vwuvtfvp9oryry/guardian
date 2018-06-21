@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -83,8 +84,7 @@ public class StructureManager implements ResourceReloadListener {
             return null;
         }
 
-        Path path = this.generatedDir.resolve(identifier.getNamespace()).resolve("structures").resolve(identifier.getPath() + ".nbt");
-        m_0743765(path);
+        Path path = this.getAndValidateLoccation(identifier, ".nbt");
 
         try (InputStream inputStream = new FileInputStream(path.toFile())) {
             return this.loadStructure(inputStream);
@@ -113,8 +113,7 @@ public class StructureManager implements ResourceReloadListener {
             return false;
         }
 
-        Path path = this.generatedDir.resolve(identifier.getNamespace()).resolve("structures").resolve(identifier.getPath() + ".nbt");
-        m_0743765(path);
+        Path path = this.getAndValidateLoccation(identifier, ".nbt");
         Path path2 = path.getParent();
         if (path2 == null) {
             return false;
@@ -137,9 +136,26 @@ public class StructureManager implements ResourceReloadListener {
         }
     }
 
-    private static void m_0743765(Path path) {
-        if (!Utils.m_2280274(path)) {
-            throw new IdentifierException("Invalid resource path: " + path);
+    private Path getLocation(Identifier identifier, String string) {
+        try {
+            Path path = this.generatedDir.resolve(identifier.getNamespace());
+            Path path2 = path.resolve("structures");
+            return Utils.m_9790122(path2, identifier.getPath(), string);
+        } catch (InvalidPathException invalidPathException) {
+            throw new IdentifierException("Invalid resource path: " + identifier, invalidPathException);
+        }
+    }
+
+    private Path getAndValidateLoccation(Identifier identifier, String string) {
+        if (identifier.getPath().contains("//")) {
+            throw new IdentifierException("Invalid resource path: " + identifier);
+        } else {
+            Path path = this.getLocation(identifier, string);
+            if (path.startsWith(this.generatedDir) && Utils.isNormalized(path) && Utils.isLegalPath(path)) {
+                return path;
+            } else {
+                throw new IdentifierException("Invalid resource path: " + path);
+            }
         }
     }
 

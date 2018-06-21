@@ -50,8 +50,13 @@ public class TradeOffers extends ArrayList<TradeOffer> {
     }
 
     private boolean acceptsPayment(ItemStack itemStack, ItemStack itemStack2) {
-        return ItemStack.matchesItem(itemStack, itemStack2)
-            && (!itemStack2.hasNbt() || itemStack.hasNbt() && NbtUtils.matches(itemStack2.getNbt(), itemStack.getNbt(), false));
+        ItemStack itemStack3 = itemStack.copy();
+        if (itemStack3.getItem().isDamageable()) {
+            itemStack3.setDamage(itemStack3.getDamage());
+        }
+
+        return ItemStack.matchesItem(itemStack3, itemStack2)
+            && (!itemStack2.hasNbt() || itemStack3.hasNbt() && NbtUtils.matches(itemStack2.getNbt(), itemStack3.getNbt(), false));
     }
 
     public void serialize(PacketByteBuf packetByteBuf) {

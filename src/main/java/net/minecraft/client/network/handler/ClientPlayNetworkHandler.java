@@ -1787,103 +1787,96 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleCustomPayload(CustomPayloadS2CPacket customPayloadS2CPacket) {
         PacketUtils.ensureOnSameThread(customPayloadS2CPacket, this, this.minecraft);
-        String string = customPayloadS2CPacket.getChannel();
+        Identifier identifier = customPayloadS2CPacket.getChannel();
         PacketByteBuf packetByteBuf = null;
 
         try {
             packetByteBuf = customPayloadS2CPacket.getData();
-            switch (string) {
-                case "MC|TrList":
-                    try {
-                        int i = packetByteBuf.readInt();
-                        Screen screen = this.minecraft.screen;
-                        if (screen instanceof VillagerScreen && i == this.minecraft.player.menu.networkId) {
-                            Trader trader = ((VillagerScreen)screen).getTrader();
-                            TradeOffers tradeOffers = TradeOffers.deserialize(packetByteBuf);
-                            trader.setOffers(tradeOffers);
-                        }
-                    } catch (IOException iOException) {
-                        LOGGER.error("Couldn't load trade info", iOException);
+            if (CustomPayloadS2CPacket.TRADER_LIST.equals(identifier)) {
+                try {
+                    int i = packetByteBuf.readInt();
+                    Screen screen = this.minecraft.screen;
+                    if (screen instanceof VillagerScreen && i == this.minecraft.player.menu.networkId) {
+                        Trader trader = ((VillagerScreen)screen).getTrader();
+                        TradeOffers tradeOffers = TradeOffers.deserialize(packetByteBuf);
+                        trader.setOffers(tradeOffers);
                     }
-                    break;
-                case "MC|Brand":
-                    this.minecraft.player.setServerBrand(packetByteBuf.readString(32767));
-                    break;
-                case "MC|BOpen":
-                    InteractionHand interactionHand = packetByteBuf.readEnum(InteractionHand.class);
-                    ItemStack itemStack = interactionHand == InteractionHand.OFF_HAND
-                        ? this.minecraft.player.getItemInOffHand()
-                        : this.minecraft.player.getItemInMainHand();
-                    if (itemStack.getItem() == Items.WRITTEN_BOOK) {
-                        this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false));
-                    }
-                    break;
-                case "MC|DebugPath":
-                    int j = packetByteBuf.readInt();
-                    float f = packetByteBuf.readFloat();
-                    Path path = Path.fromPacket(packetByteBuf);
-                    this.minecraft.debugRenderer.pathfindingRenderer.addPath(j, path, f);
-                    break;
-                case "MC|DebugNeighborsUpdate":
-                    long l = packetByteBuf.readVarLong();
-                    BlockPos blockPos = packetByteBuf.readBlockPos();
-                    ((BlockUpdateRenderer)this.minecraft.debugRenderer.blockUpdateRenderer).addUpdate(l, blockPos);
-                    break;
-                case "MC|DebugCaves":
-                    BlockPos blockPos2 = packetByteBuf.readBlockPos();
-                    int k = packetByteBuf.readInt();
-                    List<BlockPos> list = Lists.newArrayList();
-                    List<Float> list2 = Lists.newArrayList();
+                } catch (IOException iOException) {
+                    LOGGER.error("Couldn't load trade info", iOException);
+                }
+            } else if (CustomPayloadS2CPacket.BRAND.equals(identifier)) {
+                this.minecraft.player.setServerBrand(packetByteBuf.readString(32767));
+            } else if (CustomPayloadS2CPacket.BOOK_OPEN.equals(identifier)) {
+                InteractionHand interactionHand = packetByteBuf.readEnum(InteractionHand.class);
+                ItemStack itemStack = interactionHand == InteractionHand.OFF_HAND
+                    ? this.minecraft.player.getItemInOffHand()
+                    : this.minecraft.player.getItemInMainHand();
+                if (itemStack.getItem() == Items.WRITTEN_BOOK) {
+                    this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false));
+                }
+            } else if (CustomPayloadS2CPacket.DEBUG_PATH.equals(identifier)) {
+                int j = packetByteBuf.readInt();
+                float f = packetByteBuf.readFloat();
+                Path path = Path.fromPacket(packetByteBuf);
+                this.minecraft.debugRenderer.pathfindingRenderer.addPath(j, path, f);
+            } else if (CustomPayloadS2CPacket.DEBUG_NEIGHBORS_UPDATE.equals(identifier)) {
+                long l = packetByteBuf.readVarLong();
+                BlockPos blockPos = packetByteBuf.readBlockPos();
+                ((BlockUpdateRenderer)this.minecraft.debugRenderer.blockUpdateRenderer).addUpdate(l, blockPos);
+            } else if (CustomPayloadS2CPacket.DEBUG_CAVES.equals(identifier)) {
+                BlockPos blockPos2 = packetByteBuf.readBlockPos();
+                int k = packetByteBuf.readInt();
+                List<BlockPos> list = Lists.newArrayList();
+                List<Float> list2 = Lists.newArrayList();
 
-                    for (int m = 0; m < k; m++) {
-                        list.add(packetByteBuf.readBlockPos());
-                        list2.add(packetByteBuf.readFloat());
-                    }
+                for (int m = 0; m < k; m++) {
+                    list.add(packetByteBuf.readBlockPos());
+                    list2.add(packetByteBuf.readFloat());
+                }
 
-                    this.minecraft.debugRenderer.caveRenderer.add(blockPos2, list, list2);
-                    break;
-                case "MC|DebugStructures":
-                    int n = packetByteBuf.readInt();
-                    StructureBox structureBox = new StructureBox(
-                        packetByteBuf.readInt(),
-                        packetByteBuf.readInt(),
-                        packetByteBuf.readInt(),
-                        packetByteBuf.readInt(),
-                        packetByteBuf.readInt(),
-                        packetByteBuf.readInt()
+                this.minecraft.debugRenderer.caveRenderer.add(blockPos2, list, list2);
+            } else if (CustomPayloadS2CPacket.DEBUG_STRUCTURES.equals(identifier)) {
+                int n = packetByteBuf.readInt();
+                StructureBox structureBox = new StructureBox(
+                    packetByteBuf.readInt(),
+                    packetByteBuf.readInt(),
+                    packetByteBuf.readInt(),
+                    packetByteBuf.readInt(),
+                    packetByteBuf.readInt(),
+                    packetByteBuf.readInt()
+                );
+                int o = packetByteBuf.readInt();
+                List<StructureBox> list3 = Lists.newArrayList();
+                List<Boolean> list4 = Lists.newArrayList();
+
+                for (int p = 0; p < o; p++) {
+                    list3.add(
+                        new StructureBox(
+                            packetByteBuf.readInt(),
+                            packetByteBuf.readInt(),
+                            packetByteBuf.readInt(),
+                            packetByteBuf.readInt(),
+                            packetByteBuf.readInt(),
+                            packetByteBuf.readInt()
+                        )
                     );
-                    int o = packetByteBuf.readInt();
-                    List<StructureBox> list3 = Lists.newArrayList();
-                    List<Boolean> list4 = Lists.newArrayList();
+                    list4.add(packetByteBuf.readBoolean());
+                }
 
-                    for (int p = 0; p < o; p++) {
-                        list3.add(
-                            new StructureBox(
-                                packetByteBuf.readInt(),
-                                packetByteBuf.readInt(),
-                                packetByteBuf.readInt(),
-                                packetByteBuf.readInt(),
-                                packetByteBuf.readInt(),
-                                packetByteBuf.readInt()
-                            )
-                        );
-                        list4.add(packetByteBuf.readBoolean());
-                    }
-
-                    this.minecraft.debugRenderer.structureRenderer.add(structureBox, list3, list4, n);
-                    break;
-                case "MC|DebugWorldGenAttempt":
-                    ((WorldGenAttemptRenderer)this.minecraft.debugRenderer.worldGenAttemptRenderer)
-                        .add(
-                            packetByteBuf.readBlockPos(),
-                            packetByteBuf.readFloat(),
-                            packetByteBuf.readFloat(),
-                            packetByteBuf.readFloat(),
-                            packetByteBuf.readFloat(),
-                            packetByteBuf.readFloat()
-                        );
-                default:
-                    LOGGER.warn("Unknown custom packed identifier: {}", string);
+                this.minecraft.debugRenderer.structureRenderer.add(structureBox, list3, list4, n);
+            } else if (CustomPayloadS2CPacket.DEBUG_WORLDGEN_ATTEMPT.equals(identifier)) {
+                ((WorldGenAttemptRenderer)this.minecraft.debugRenderer.worldGenAttemptRenderer)
+                    .add(
+                        packetByteBuf.readBlockPos(),
+                        packetByteBuf.readFloat(),
+                        packetByteBuf.readFloat(),
+                        packetByteBuf.readFloat(),
+                        packetByteBuf.readFloat(),
+                        packetByteBuf.readFloat()
+                    );
+                LOGGER.warn("Unknown custom packed identifier: {}", identifier);
+            } else {
+                LOGGER.warn("Unknown custom packed identifier: {}", identifier);
             }
         } finally {
             if (packetByteBuf != null) {

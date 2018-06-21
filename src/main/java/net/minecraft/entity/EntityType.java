@@ -347,14 +347,11 @@ public class EntityType<T extends Entity> {
             mobEntity.playAmbientSound();
         }
 
-        if (text != null) {
-            if (entity instanceof LivingEntity) {
-                entity.setCustomName(text);
-            }
-
-            m_5553313(world, playerEntity, entity, nbtCompound);
+        if (text != null && entity instanceof LivingEntity) {
+            entity.setCustomName(text);
         }
 
+        m_5553313(world, playerEntity, entity, nbtCompound);
         world.addEntity(entity);
         return entity;
     }
@@ -370,20 +367,18 @@ public class EntityType<T extends Entity> {
     }
 
     public static void m_5553313(World world, @Nullable PlayerEntity playerEntity, @Nullable Entity entity, @Nullable NbtCompound nbtCompound) {
-        MinecraftServer minecraftServer = world.getServer();
-        if (minecraftServer != null && entity != null) {
-            if (nbtCompound != null && nbtCompound.contains("EntityTag", 10)) {
-                if (!world.isClient
-                    && entity.requireOpForPlacingWithNbt()
-                    && (playerEntity == null || !minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile()))) {
-                    return;
+        if (nbtCompound != null && nbtCompound.contains("EntityTag", 10)) {
+            MinecraftServer minecraftServer = world.getServer();
+            if (minecraftServer != null && entity != null) {
+                if (world.isClient
+                    || !entity.requireOpForPlacingWithNbt()
+                    || playerEntity != null && minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile())) {
+                    NbtCompound nbtCompound2 = entity.writeNbtWithoutId(new NbtCompound());
+                    UUID uUID = entity.getUuid();
+                    nbtCompound2.merge(nbtCompound.getCompound("EntityTag"));
+                    entity.setUuid(uUID);
+                    entity.readNbt(nbtCompound2);
                 }
-
-                NbtCompound nbtCompound2 = entity.writeNbtWithoutId(new NbtCompound());
-                UUID uUID = entity.getUuid();
-                nbtCompound2.merge(nbtCompound.getCompound("EntityTag"));
-                entity.setUuid(uUID);
-                entity.readNbt(nbtCompound2);
             }
         }
     }
@@ -467,7 +462,7 @@ public class EntityType<T extends Entity> {
             C_9475358<?> c_9475358 = null;
             if (this.serializable) {
                 try {
-                    c_9475358 = DataFixes.m_8155768(DataFixes.m_4176846(1502)).m_4010981(string);
+                    c_9475358 = DataFixes.m_8155768(DataFixes.m_4176846(1503)).m_4010981(string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

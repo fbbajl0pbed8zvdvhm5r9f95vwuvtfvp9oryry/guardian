@@ -43,7 +43,7 @@ public class MagmaBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        this.m_2745789(world, blockPos);
+        BubbleColumnBlock.growColumn(world, blockPos.up(), true);
     }
 
     @Override
@@ -55,10 +55,6 @@ public class MagmaBlock extends Block {
         }
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
-    }
-
-    private void m_2745789(World world, BlockPos blockPos) {
-        BubbleColumnBlock.growColumn(world, blockPos);
     }
 
     @Override

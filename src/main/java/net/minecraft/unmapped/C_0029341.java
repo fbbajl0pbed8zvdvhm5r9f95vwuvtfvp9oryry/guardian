@@ -2,8 +2,7 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtEnd;
+import java.util.Optional;
 import net.minecraft.util.Utils;
 
 public class C_0029341 extends C_2182729 {
@@ -273,74 +272,79 @@ public class C_0029341 extends C_2182729 {
         return integer == null ? 0 : integer;
     }
 
-    private NbtCompound m_4289616(NbtCompound nbtCompound) {
-        String string = nbtCompound.getString("id");
+    private <T> C_8215692<T> m_4289616(C_8215692<T> c_8215692) {
+        String string = c_8215692.m_6577351("id");
         if ("minecraft:falling_block".equals(string)) {
+            Optional<String> optional = c_8215692.m_4434135("Block").flatMap(C_8215692::m_4405949);
             int i;
-            if (nbtCompound.contains("Block", 8)) {
-                i = m_6113505(nbtCompound.getString("Block"));
-                nbtCompound.remove("Block");
-            } else if (nbtCompound.contains("TileID", 99)) {
-                i = nbtCompound.getInt("TileID");
-                nbtCompound.remove("TileID");
+            if (optional.isPresent()) {
+                i = m_6113505(optional.get());
+                c_8215692 = c_8215692.m_4282120("Block");
             } else {
-                i = nbtCompound.getByte("Tile") & 255;
-                nbtCompound.remove("Tile");
-            }
-
-            int l = nbtCompound.getByte("Data") & 15;
-            nbtCompound.remove("Data");
-            nbtCompound.put("BlockState", C_2770879.m_4384087(i << 4 | l));
-        } else if ("minecraft:enderman".equals(string)) {
-            int m;
-            if (nbtCompound.contains("carried", 8)) {
-                m = m_6113505(nbtCompound.getString("carried"));
-            } else {
-                m = nbtCompound.getShort("carried");
-            }
-
-            nbtCompound.remove("carried");
-            int o = nbtCompound.getShort("carriedData") & 15;
-            nbtCompound.remove("carriedData");
-            nbtCompound.put("carriedBlockState", C_2770879.m_4384087(m << 4 | o));
-        } else if (!"minecraft:arrow".equals(string) && !"minecraft:spectral_arrow".equals(string)) {
-            if ((
-                    "minecraft:commandblock_minecart".equals(string)
-                        || "minecraft:minecart".equals(string)
-                        || "minecraft:chest_minecart".equals(string)
-                        || "minecraft:furnace_minecart".equals(string)
-                        || "minecraft:tnt_minecart".equals(string)
-                        || "minecraft:hopper_minecart".equals(string)
-                        || "minecraft:spawner_minecart".equals(string)
-                )
-                && nbtCompound.getBoolean("CustomDisplayTile")) {
-                int s;
-                if (nbtCompound.contains("DisplayTile", 8)) {
-                    s = m_6113505(nbtCompound.getString("DisplayTile"));
+                Optional<Number> optional2 = c_8215692.m_4434135("TileID").flatMap(C_8215692::m_3169012);
+                if (optional2.isPresent()) {
+                    i = optional2.get().intValue();
+                    c_8215692 = c_8215692.m_4282120("TileID");
                 } else {
-                    s = nbtCompound.getInt("DisplayTile");
+                    i = c_8215692.m_2926390("Tile") & 255;
+                    c_8215692 = c_8215692.m_4282120("Tile");
                 }
-
-                nbtCompound.remove("DisplayTile");
-                int u = nbtCompound.getInt("DisplayData") & 15;
-                nbtCompound.remove("DisplayData");
-                nbtCompound.put("DisplayState", C_2770879.m_4384087(s << 4 | u));
             }
-        } else {
-            int p;
-            if (nbtCompound.contains("inTile", 8)) {
-                p = m_6113505(nbtCompound.getString("inTile"));
+
+            int l = c_8215692.m_2926390("Data") & 15;
+            c_8215692 = c_8215692.m_4282120("Data");
+            c_8215692 = c_8215692.m_8354728("BlockState", C_2770879.m_4384087(i << 4 | l));
+        } else if ("minecraft:enderman".equals(string)) {
+            Optional<String> optional3 = c_8215692.m_4434135("carried").flatMap(C_8215692::m_4405949);
+            int m;
+            if (optional3.isPresent()) {
+                m = m_6113505(optional3.get());
             } else {
-                p = nbtCompound.getByte("inTile") & 255;
+                m = c_8215692.m_3866912("carried");
             }
 
-            nbtCompound.remove("inTile");
-            int r = nbtCompound.getByte("inData") & 15;
-            nbtCompound.remove("inData");
-            nbtCompound.put("inBlockState", C_2770879.m_4384087(p << 4 | r));
+            c_8215692 = c_8215692.m_4282120("carried");
+            int o = c_8215692.m_3866912("carriedData") & 15;
+            c_8215692 = c_8215692.m_4282120("carriedData");
+            c_8215692 = c_8215692.m_8354728("carriedBlockState", C_2770879.m_4384087(m << 4 | o));
+        } else if ("minecraft:arrow".equals(string) || "minecraft:spectral_arrow".equals(string)) {
+            Optional<String> optional4 = c_8215692.m_4434135("inTile").flatMap(C_8215692::m_4405949);
+            int p;
+            if (optional4.isPresent()) {
+                p = m_6113505(optional4.get());
+            } else {
+                p = c_8215692.m_2926390("inTile") & 255;
+            }
+
+            c_8215692 = c_8215692.m_4282120("inTile");
+            int r = c_8215692.m_2926390("inData") & 15;
+            c_8215692 = c_8215692.m_4282120("inData");
+            c_8215692 = c_8215692.m_8354728("inBlockState", C_2770879.m_4384087(p << 4 | r));
+        } else if ((
+                "minecraft:commandblock_minecart".equals(string)
+                    || "minecraft:minecart".equals(string)
+                    || "minecraft:chest_minecart".equals(string)
+                    || "minecraft:furnace_minecart".equals(string)
+                    || "minecraft:tnt_minecart".equals(string)
+                    || "minecraft:hopper_minecart".equals(string)
+                    || "minecraft:spawner_minecart".equals(string)
+            )
+            && c_8215692.m_1542783("CustomDisplayTile")) {
+            Optional<String> optional5 = c_8215692.m_4434135("DisplayTile").flatMap(C_8215692::m_4405949);
+            int s;
+            if (optional5.isPresent()) {
+                s = m_6113505(optional5.get());
+            } else {
+                s = c_8215692.m_5130177("DisplayTile");
+            }
+
+            c_8215692 = c_8215692.m_4282120("DisplayTile");
+            int u = c_8215692.m_5130177("DisplayData") & 15;
+            c_8215692 = c_8215692.m_4282120("DisplayData");
+            c_8215692 = c_8215692.m_8354728("DisplayState", C_2770879.m_4384087(s << 4 | u));
         }
 
-        return nbtCompound;
+        return c_8215692;
     }
 
     @Override
@@ -351,7 +355,7 @@ public class C_0029341 extends C_2182729 {
             "EntityBlockStateFix",
             c_9475358,
             c_94753582,
-            c_2062529 -> c_94753582.m_9921340(this.m_4289616((NbtCompound)c_2062529.m_0909115(new NbtEnd())))
+            c_2062529 -> c_94753582.m_6462567(this.m_4289616(c_2062529.m_0909115()))
                 .m_2074969()
                 .orElseThrow(() -> new IllegalStateException("Could not parse new entity"))
         );

@@ -576,17 +576,14 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
             FluidState fluidState = this.getFluidState(blockPos);
             if (!bl || !blockState.getCollisionShape(this, blockPos).isEmpty()) {
                 boolean bl3 = blockState.getBlock().canRayTrace(blockState);
-                switch (rayTraceFluidContext) {
-                    case SOURCE_ONLY:
-                        bl3 = bl3 || fluidState.isSource();
-                        break;
-                    case ALWAYS:
-                        bl3 = bl3 || !fluidState.isEmpty();
-                }
+                boolean bl4 = rayTraceFluidContext.predicate.test(fluidState);
+                if (bl3 || bl4) {
+                    HitResult hitResult = null;
+                    if (bl3) {
+                        hitResult = Block.rayTrace(blockState, this, blockPos, vec3d, vec3d2);
+                    }
 
-                if (bl3) {
-                    HitResult hitResult = Block.rayTrace(blockState, this, blockPos, vec3d, vec3d2);
-                    if (hitResult == null && !fluidState.isEmpty()) {
+                    if (hitResult == null && bl4) {
                         hitResult = VoxelShapes.m_2116308(VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidState.getHeight(), 1.0), vec3d, vec3d2, blockPos);
                     }
 
@@ -608,9 +605,9 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                     return bl2 ? hitResult2 : null;
                 }
 
-                boolean bl4 = true;
                 boolean bl5 = true;
                 boolean bl6 = true;
+                boolean bl7 = true;
                 double g = 999.0;
                 double h = 999.0;
                 double p = 999.0;
@@ -619,7 +616,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 } else if (i < l) {
                     g = l + 0.0;
                 } else {
-                    bl4 = false;
+                    bl5 = false;
                 }
 
                 if (j > m) {
@@ -627,7 +624,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 } else if (j < m) {
                     h = m + 0.0;
                 } else {
-                    bl5 = false;
+                    bl6 = false;
                 }
 
                 if (k > n) {
@@ -635,7 +632,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 } else if (k < n) {
                     p = n + 0.0;
                 } else {
-                    bl6 = false;
+                    bl7 = false;
                 }
 
                 double q = 999.0;
@@ -644,15 +641,15 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 double t = vec3d2.x - d;
                 double u = vec3d2.y - e;
                 double v = vec3d2.z - f;
-                if (bl4) {
+                if (bl5) {
                     q = (g - d) / t;
                 }
 
-                if (bl5) {
+                if (bl6) {
                     r = (h - e) / u;
                 }
 
-                if (bl6) {
+                if (bl7) {
                     s = (p - f) / v;
                 }
 
@@ -693,26 +690,23 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 BlockState blockState2 = this.getBlockState(blockPos);
                 FluidState fluidState2 = this.getFluidState(blockPos);
                 if (!bl || blockState2.getMaterial() == Material.PORTAL || !blockState2.getCollisionShape(this, blockPos).isEmpty()) {
-                    boolean bl7 = blockState2.getBlock().canRayTrace(blockState2);
-                    switch (rayTraceFluidContext) {
-                        case SOURCE_ONLY:
-                            bl7 = bl7 || fluidState2.isSource();
-                            break;
-                        case ALWAYS:
-                            bl7 = bl7 || !fluidState2.isEmpty();
-                    }
+                    boolean bl8 = blockState2.getBlock().canRayTrace(blockState2);
+                    boolean bl9 = rayTraceFluidContext.predicate.test(fluidState2);
+                    if (!bl8 && !bl9) {
+                        hitResult2 = new HitResult(HitResult.Type.MISS, new Vec3d(d, e, f), direction, blockPos);
+                    } else {
+                        HitResult hitResult3 = null;
+                        if (bl8) {
+                            hitResult3 = Block.rayTrace(blockState2, this, blockPos, vec3d, vec3d2);
+                        }
 
-                    if (bl7) {
-                        HitResult hitResult3 = Block.rayTrace(blockState2, this, blockPos, vec3d, vec3d2);
-                        if (hitResult3 == null && !fluidState2.isEmpty()) {
+                        if (hitResult3 == null && bl9) {
                             hitResult3 = VoxelShapes.m_2116308(VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidState2.getHeight(), 1.0), vec3d, vec3d2, blockPos);
                         }
 
                         if (hitResult3 != null) {
                             return hitResult3;
                         }
-                    } else {
-                        hitResult2 = new HitResult(HitResult.Type.MISS, new Vec3d(d, e, f), direction, blockPos);
                     }
                 }
             }
@@ -1257,21 +1251,20 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         int l = MathHelper.ceil(box.maxY);
         int m = MathHelper.floor(box.minZ);
         int n = MathHelper.ceil(box.maxZ);
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        for (int o = i; o < j; o++) {
-            for (int p = k; p < l; p++) {
-                for (int q = m; q < n; q++) {
-                    BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
-                    if (!blockState.isAir()) {
-                        pooledMutable.release();
-                        return true;
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+            for (int o = i; o < j; o++) {
+                for (int p = k; p < l; p++) {
+                    for (int q = m; q < n; q++) {
+                        BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
+                        if (!blockState.isAir()) {
+                            return true;
+                        }
                     }
                 }
             }
         }
 
-        pooledMutable.release();
         return false;
     }
 
@@ -1283,21 +1276,18 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         int m = MathHelper.floor(box.minZ);
         int n = MathHelper.ceil(box.maxZ);
         if (this.isAreaLoaded(i, k, m, j, l, n, true)) {
-            BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-
-            for (int o = i; o < j; o++) {
-                for (int p = k; p < l; p++) {
-                    for (int q = m; q < n; q++) {
-                        Block block = this.getBlockState(pooledMutable.set(o, p, q)).getBlock();
-                        if (block == Blocks.FIRE || block == Blocks.LAVA) {
-                            pooledMutable.release();
-                            return true;
+            try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+                for (int o = i; o < j; o++) {
+                    for (int p = k; p < l; p++) {
+                        for (int q = m; q < n; q++) {
+                            Block block = this.getBlockState(pooledMutable.set(o, p, q)).getBlock();
+                            if (block == Blocks.FIRE || block == Blocks.LAVA) {
+                                return true;
+                            }
                         }
                     }
                 }
             }
-
-            pooledMutable.release();
         }
 
         return false;
@@ -1312,22 +1302,18 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         int m = MathHelper.floor(box.minZ);
         int n = MathHelper.ceil(box.maxZ);
         if (this.isAreaLoaded(i, k, m, j, l, n, true)) {
-            BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-
-            for (int o = i; o < j; o++) {
-                for (int p = k; p < l; p++) {
-                    for (int q = m; q < n; q++) {
-                        BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
-                        Block block2 = blockState.getBlock();
-                        if (block2 == block) {
-                            pooledMutable.release();
-                            return blockState;
+            try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+                for (int o = i; o < j; o++) {
+                    for (int p = k; p < l; p++) {
+                        for (int q = m; q < n; q++) {
+                            BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
+                            if (blockState.getBlock() == block) {
+                                return blockState;
+                            }
                         }
                     }
                 }
             }
-
-            pooledMutable.release();
         }
 
         return null;
@@ -1346,25 +1332,25 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
 
         boolean bl = false;
         Vec3d vec3d = Vec3d.ZERO;
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        for (int o = i; o < j; o++) {
-            for (int p = k; p < l; p++) {
-                for (int q = m; q < n; q++) {
-                    pooledMutable.set(o, p, q);
-                    FluidState fluidState = this.getFluidState(pooledMutable);
-                    if (fluidState.is(tag)) {
-                        double d = p + fluidState.getHeight();
-                        if (l >= d) {
-                            bl = true;
-                            vec3d = this.getBlockState(pooledMutable).getBlock().applyMaterialDrag(this, pooledMutable, entity, vec3d);
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+            for (int o = i; o < j; o++) {
+                for (int p = k; p < l; p++) {
+                    for (int q = m; q < n; q++) {
+                        pooledMutable.set(o, p, q);
+                        FluidState fluidState = this.getFluidState(pooledMutable);
+                        if (fluidState.is(tag)) {
+                            double d = p + fluidState.getHeight();
+                            if (l >= d) {
+                                bl = true;
+                                vec3d = vec3d.add(fluidState.getFlow(this, pooledMutable));
+                            }
                         }
                     }
                 }
             }
         }
 
-        pooledMutable.release();
         if (vec3d.length() > 0.0 && entity.hasLiquidCollision()) {
             vec3d = vec3d.normalize();
             double e = 0.014;
@@ -1384,20 +1370,19 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         int m = MathHelper.floor(box.minZ);
         int n = MathHelper.ceil(box.maxZ);
         MaterialPredicate materialPredicate = MaterialPredicate.of(material);
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        for (int o = i; o < j; o++) {
-            for (int p = k; p < l; p++) {
-                for (int q = m; q < n; q++) {
-                    if (materialPredicate.test(this.getBlockState(pooledMutable.set(o, p, q)))) {
-                        pooledMutable.release();
-                        return true;
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+            for (int o = i; o < j; o++) {
+                for (int p = k; p < l; p++) {
+                    for (int q = m; q < n; q++) {
+                        if (materialPredicate.test(this.getBlockState(pooledMutable.set(o, p, q)))) {
+                            return true;
+                        }
                     }
                 }
             }
         }
 
-        pooledMutable.release();
         return false;
     }
 
@@ -1692,9 +1677,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
             return i;
         }
 
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-
-        try {
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (Direction direction : DIRECTIONS) {
                 pooledMutable.set(blockPos).move(direction);
                 int k = this.getLight(lightType, pooledMutable) - j;
@@ -1706,8 +1689,6 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                     return i;
                 }
             }
-        } finally {
-            pooledMutable.release();
         }
 
         return i;
@@ -1746,21 +1727,19 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                         int w = MathHelper.abs(r - n);
                         int x = MathHelper.abs(s - o);
                         if (v + w + x < 17) {
-                            BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-
-                            for (Direction direction : Direction.values()) {
-                                int y = q + direction.getOffsetX();
-                                int z = r + direction.getOffsetY();
-                                int ab = s + direction.getOffsetZ();
-                                pooledMutable.set(y, z, ab);
-                                int bb = Math.max(1, this.getBlockState(pooledMutable).getOpacity(this, pooledMutable));
-                                u = this.getLight(lightType, pooledMutable);
-                                if (u == t - bb && j < this.lightPropagation.length) {
-                                    this.lightPropagation[j++] = y - m + 32 | z - n + 32 << 6 | ab - o + 32 << 12 | t - bb << 18;
+                            try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+                                for (Direction direction : DIRECTIONS) {
+                                    int y = q + direction.getOffsetX();
+                                    int z = r + direction.getOffsetY();
+                                    int ab = s + direction.getOffsetZ();
+                                    pooledMutable.set(y, z, ab);
+                                    int bb = Math.max(1, this.getBlockState(pooledMutable).getOpacity(this, pooledMutable));
+                                    u = this.getLight(lightType, pooledMutable);
+                                    if (u == t - bb && j < this.lightPropagation.length) {
+                                        this.lightPropagation[j++] = y - m + 32 | z - n + 32 << 6 | ab - o + 32 << 12 | t - bb << 18;
+                                    }
                                 }
                             }
-
-                            pooledMutable.release();
                         }
                     }
                 }
@@ -2029,7 +2008,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     public int getNeighborSignal(BlockPos blockPos) {
         int i = 0;
 
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : DIRECTIONS) {
             int j = this.getSignal(blockPos.offset(direction), direction);
             if (j >= 15) {
                 return 15;

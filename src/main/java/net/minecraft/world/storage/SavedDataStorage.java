@@ -43,7 +43,7 @@ public class SavedDataStorage {
                 File file = this.storage.getDataFile(string);
                 if (file != null && file.exists()) {
                     savedData = function.apply(string);
-                    savedData.readNbt(this.fixData(string, 1502).getCompound("data"));
+                    savedData.readNbt(this.fixData(string, 1503).getCompound("data"));
                     this.savedDataById.put(string, savedData);
                     this.savedData.add(savedData);
                 }
@@ -58,15 +58,11 @@ public class SavedDataStorage {
     public NbtCompound fixData(String string, int i) throws IOException {
         File file = this.storage.getDataFile(string);
 
-        NbtCompound nbtCompound;
         try (FileInputStream fileInputStream = new FileInputStream(file)) {
-            nbtCompound = NbtIo.readCompressed(fileInputStream);
-            if (!nbtCompound.contains("DataVersion", 99)) {
-                nbtCompound.putInt("DataVersion", 1343);
-            }
+            NbtCompound nbtCompound = NbtIo.readCompressed(fileInputStream);
+            int j = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : 1343;
+            return this.storage.getDataFixer().m_5605169(References.f_7725569, nbtCompound, j, i);
         }
-
-        return this.storage.getDataFixer().m_4743218(References.f_7725569, nbtCompound, i);
     }
 
     public void set(String string, SavedData savedData) {
@@ -95,7 +91,7 @@ public class SavedDataStorage {
                 if (file != null) {
                     NbtCompound nbtCompound = new NbtCompound();
                     nbtCompound.put("data", savedData.writeNbt(new NbtCompound()));
-                    nbtCompound.putInt("DataVersion", 1502);
+                    nbtCompound.putInt("DataVersion", 1503);
                     FileOutputStream fileOutputStream = new FileOutputStream(file);
                     NbtIo.writeCompressed(nbtCompound, fileOutputStream);
                     fileOutputStream.close();

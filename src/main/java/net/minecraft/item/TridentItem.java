@@ -66,7 +66,7 @@ public class TridentItem extends Item {
             int j = this.getUseDuration(itemStack) - i;
             if (j >= 10) {
                 int k = EnchantmentHelper.getRiptideLevel(itemStack);
-                if (k <= 0 || playerEntity.isInWaterOrRain()) {
+                if (k <= 0 || playerEntity.isTouchingWaterOrRain()) {
                     if (!world.isClient) {
                         itemStack.takeDamageAndBreak(1, playerEntity);
                         if (k == 0) {
@@ -125,7 +125,7 @@ public class TridentItem extends Item {
             return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
 
-        if (EnchantmentHelper.getRiptideLevel(itemStack) > 0 && !playerEntity.isInWaterOrRain()) {
+        if (EnchantmentHelper.getRiptideLevel(itemStack) > 0 && !playerEntity.isTouchingWaterOrRain()) {
             return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
 

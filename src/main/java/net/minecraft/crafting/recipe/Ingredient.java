@@ -42,6 +42,7 @@ public final class Ingredient implements Predicate<ItemStack> {
 
     @Environment(EnvType.CLIENT)
     public ItemStack[] getItems() {
+        this.dissolve();
         return this.items;
     }
 

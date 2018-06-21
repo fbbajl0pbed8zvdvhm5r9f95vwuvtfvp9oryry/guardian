@@ -37,6 +37,10 @@ public class Identifier implements Comparable<Identifier> {
         this(splitIdentifier(string, ':'));
     }
 
+    public Identifier(String string, String string2) {
+        this(new String[]{string, string2});
+    }
+
     public static Identifier split(String string, char c) {
         return new Identifier(splitIdentifier(string, c));
     }
@@ -48,10 +52,6 @@ public class Identifier implements Comparable<Identifier> {
         } catch (IdentifierException identifierException) {
             return null;
         }
-    }
-
-    public Identifier(String string, String string2) {
-        this(new String[]{string, string2});
     }
 
     protected static String[] splitIdentifier(String string, char c) {

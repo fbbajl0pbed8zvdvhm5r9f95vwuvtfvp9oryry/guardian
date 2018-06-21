@@ -12,13 +12,13 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.Direction;
@@ -26,6 +26,7 @@ import net.minecraft.util.math.Direction8;
 import net.minecraft.util.math.MathHelper;
 
 public class C_0841880 extends C_2182729 {
+    private static final Direction[] f_4590730 = Direction.values();
     private static final Object2IntMap<String> f_2372058 = Utils.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
         object2IntOpenHashMap.put("minecraft:acacia_leaves", 0);
         object2IntOpenHashMap.put("minecraft:birch_leaves", 1);
@@ -54,7 +55,6 @@ public class C_0841880 extends C_2182729 {
         "minecraft:stripped_oak_log",
         "minecraft:stripped_spruce_log"
     );
-    public static final Direction[] f_4590730 = Direction.values();
 
     public C_0841880(C_2367458 c_2367458, boolean bl) {
         super(c_2367458, bl);
@@ -148,33 +148,26 @@ public class C_0841880 extends C_2182729 {
 
                             return c_2062529xx.m_4467880(
                                 c_47428123,
-                                c_2062529xxx -> int2ObjectMap.get(c_2062529xxx.m_9099615(C_3580359.m_4619061()).getInt("Y")).m_2842302(c_2062529xxx)
+                                c_2062529xxx -> int2ObjectMap.get(c_2062529xxx.m_9099615(C_3580359.m_4619061()).m_5130177("Y")).m_2842302(c_2062529xxx)
                             );
                         }
                     );
                     if (is[0] != 0) {
-                        c_20625292 = c_20625292.m_9613191(C_3580359.m_4619061(), nbtCompound -> {
-                            NbtCompound nbtCompound2 = nbtCompound.getCompound("UpgradeData");
-                            nbtCompound2.putByte("Sides", (byte)(nbtCompound2.getByte("Sides") | is[0]));
-                            nbtCompound.put("UpgradeData", nbtCompound2);
-                            return nbtCompound;
-                        });
+                        c_20625292 = c_20625292.m_9613191(
+                            C_3580359.m_4619061(),
+                            c_8215692 -> {
+                                C_8215692<?> c_82156922 = c_8215692.m_9719591("UpgradeData");
+                                return c_8215692.m_8354728(
+                                    "UpgradeData", c_82156922.m_8354728("Sides", c_8215692.m_5470005((byte)(c_82156922.m_2926390("Sides") | is[0])))
+                                );
+                            }
+                        );
                     }
 
                     return c_20625292;
                 }
             )
         );
-    }
-
-    private static NbtCompound m_6202865(String string, boolean bl, int i) {
-        NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.putString("persistent", bl ? "true" : "false");
-        nbtCompound.putString("distance", Integer.toString(i));
-        NbtCompound nbtCompound2 = new NbtCompound();
-        nbtCompound2.put("Properties", nbtCompound);
-        nbtCompound2.putString("Name", string);
-        return nbtCompound2;
     }
 
     private static int m_2369680(int i, int j, int k) {
@@ -194,9 +187,9 @@ public class C_0841880 extends C_2182729 {
     }
 
     final class C_8681366 {
-        final C_9475358<C_3327223<String, NbtCompound>> f_4370019 = C_3580359.m_5125751(C_3580359.f_5092771.typeName(), C_3580359.m_3300846());
-        private final C_4742812<List<C_3327223<String, NbtCompound>>> f_4848387 = C_3580359.m_8534045("Palette", C_3580359.m_5294473(this.f_4370019));
-        private final List<NbtCompound> f_0500925;
+        final C_9475358<C_3327223<String, C_8215692<?>>> f_4370019 = C_3580359.m_5125751(C_3580359.f_5092771.typeName(), C_3580359.m_3300846());
+        private final C_4742812<List<C_3327223<String, C_8215692<?>>>> f_4848387 = C_3580359.m_8534045("Palette", C_3580359.m_5294473(this.f_4370019));
+        private final List<C_8215692<?>> f_0500925;
         @Nullable
         private BitStorage f_1784820;
         private final IntSet f_9807099;
@@ -212,17 +205,20 @@ public class C_0841880 extends C_2182729 {
             this.f_9807099 = new IntOpenHashSet();
             this.f_7532958 = new IntOpenHashSet();
             this.f_9829770 = new Int2IntOpenHashMap();
-            Optional<List<C_3327223<String, NbtCompound>>> optional = c_2062529.m_3064709(this.f_4848387);
+            Optional<List<C_3327223<String, C_8215692<?>>>> optional = c_2062529.m_3064709(this.f_4848387);
             this.f_0500925 = optional.<List>map(list -> list.stream().map(C_3327223::m_2074969).collect(Collectors.toList())).orElse(ImmutableList.of());
 
             for (int i = 0; i < this.f_0500925.size(); i++) {
-                NbtCompound nbtCompound = this.f_0500925.get(i);
-                String string = nbtCompound.getString("Name");
+                C_8215692<?> c_8215692 = this.f_0500925.get(i);
+                String string = c_8215692.m_6577351("Name");
                 if (C_0841880.f_2372058.containsKey(string)) {
-                    boolean bl = Objects.equals(nbtCompound.getCompound("Properties").getString("decayable"), "false");
+                    boolean bl = Objects.equals(
+                        c_8215692.m_4434135("Properties").flatMap(c_8215692x -> c_8215692x.m_4434135("decayable")).flatMap(C_8215692::m_4405949).orElse(""),
+                        "false"
+                    );
                     this.f_9807099.add(i);
                     this.f_9829770.put(this.m_7869950(string, bl, 7), i);
-                    this.f_0500925.set(i, C_0841880.m_6202865(string, bl, 7));
+                    this.f_0500925.set(i, this.m_7556216(c_8215692.m_6161240(), string, bl, 7));
                 }
 
                 if (C_0841880.f_5225435.contains(string)) {
@@ -230,31 +226,36 @@ public class C_0841880 extends C_2182729 {
                 }
             }
 
-            NbtCompound nbtCompound2 = c_2062529.m_9099615(C_3580359.m_4619061());
+            C_8215692<?> c_82156922 = c_2062529.m_9099615(C_3580359.m_4619061());
             if (this.f_9807099.isEmpty() && this.f_7532958.isEmpty()) {
                 this.f_1784820 = null;
             } else {
-                long[] ls = nbtCompound2.getLongArray("BlockStates");
+                long[] ls = c_82156922.m_4434135("BlockStates").flatMap(C_8215692::m_0238463).get().toArray();
                 int j = Math.max(4, MathHelper.log2DeBruijn(this.f_0500925.size()));
                 this.f_1784820 = new BitStorage(j, 4096, ls);
             }
 
-            this.f_4588397 = nbtCompound2.getInt("Y");
+            this.f_4588397 = c_82156922.m_5130177("Y");
+        }
+
+        private C_8215692<?> m_7556216(C_8785082<?> c_8785082, String string, boolean bl, int i) {
+            C_8215692<?> c_8215692 = new C_8215692<>(c_8785082);
+            c_8215692 = c_8215692.m_8354728("persistent", c_8215692.m_7591689(bl ? "true" : "false"));
+            c_8215692 = c_8215692.m_8354728("distance", c_8215692.m_7591689(Integer.toString(i)));
+            C_8215692<?> c_82156922 = new C_8215692<>(c_8785082);
+            c_82156922 = c_82156922.m_8354728("Properties", c_8215692);
+            return c_82156922.m_8354728("Name", c_82156922.m_7591689(string));
         }
 
         private C_2062529<?> m_2842302(C_2062529<?> c_2062529) {
             return this.m_7502354()
                 ? c_2062529
-                : c_2062529.m_9613191(C_3580359.m_4619061(), nbtCompound -> {
-                        nbtCompound.putLongArray("BlockStates", this.f_1784820.getRaw());
-                        return nbtCompound;
-                    })
+                : c_2062529.m_9613191(
+                        C_3580359.m_4619061(), c_8215692 -> c_8215692.m_8354728("BlockStates", c_8215692.m_7180596(Arrays.stream(this.f_1784820.getRaw())))
+                    )
                     .m_1112527(
                         this.f_4848387,
-                        this.f_0500925
-                            .stream()
-                            .map(nbtCompound -> C_3327223.m_4516495(C_3580359.f_5092771.typeName(), nbtCompound))
-                            .collect(Collectors.toList())
+                        this.f_0500925.stream().map(c_8215692 -> C_3327223.m_4516495(C_3580359.f_5092771.typeName(), c_8215692)).collect(Collectors.toList())
                     );
         }
 
@@ -275,19 +276,30 @@ public class C_0841880 extends C_2182729 {
         }
 
         private int m_0766642(int i) {
-            return this.m_3748482(i) ? 0 : Integer.parseInt(this.f_0500925.get(i).getCompound("Properties").getString("distance"));
+            return this.m_3748482(i)
+                ? 0
+                : Integer.parseInt(
+                    this.f_0500925
+                        .get(i)
+                        .m_4434135("Properties")
+                        .flatMap(c_8215692 -> c_8215692.m_4434135("distance"))
+                        .flatMap(C_8215692::m_4405949)
+                        .orElse("")
+                );
         }
 
         private void m_2632353(int i, int j, int k) {
-            NbtCompound nbtCompound = this.f_0500925.get(j);
-            String string = nbtCompound.getString("Name");
-            boolean bl = Objects.equals(nbtCompound.getCompound("Properties").getString("persistent"), "true");
+            C_8215692<?> c_8215692 = this.f_0500925.get(j);
+            String string = c_8215692.m_6577351("Name");
+            boolean bl = Objects.equals(
+                c_8215692.m_4434135("Properties").flatMap(c_8215692x -> c_8215692x.m_4434135("persistent")).flatMap(C_8215692::m_4405949).orElse(""), "true"
+            );
             int l = this.m_7869950(string, bl, k);
             if (!this.f_9829770.containsKey(l)) {
                 int m = this.f_0500925.size();
                 this.f_9807099.add(m);
                 this.f_9829770.put(l, m);
-                this.f_0500925.add(C_0841880.m_6202865(string, bl, k));
+                this.f_0500925.add(this.m_7556216(c_8215692.m_6161240(), string, bl, k));
             }
 
             int n = this.f_9829770.get(l);

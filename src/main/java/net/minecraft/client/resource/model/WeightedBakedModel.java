@@ -64,17 +64,21 @@ public class WeightedBakedModel implements BakedModel {
     public static class Builder {
         private final List<WeightedBakedModel.ModelEntry> entries = Lists.newArrayList();
 
-        public WeightedBakedModel.Builder add(BakedModel bakedModel, int i) {
-            this.entries.add(new WeightedBakedModel.ModelEntry(bakedModel, i));
+        public WeightedBakedModel.Builder add(@Nullable BakedModel bakedModel, int i) {
+            if (bakedModel != null) {
+                this.entries.add(new WeightedBakedModel.ModelEntry(bakedModel, i));
+            }
+
             return this;
         }
 
-        public WeightedBakedModel build() {
-            return new WeightedBakedModel(this.entries);
-        }
-
+        @Nullable
         public BakedModel first() {
-            return this.entries.get(0).model;
+            if (this.entries.isEmpty()) {
+                return null;
+            } else {
+                return this.entries.size() == 1 ? this.entries.get(0).model : new WeightedBakedModel(this.entries);
+            }
         }
     }
 

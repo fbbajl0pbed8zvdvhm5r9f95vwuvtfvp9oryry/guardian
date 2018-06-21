@@ -7,12 +7,22 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
+import net.minecraft.client.resource.model.BakedModel;
+import net.minecraft.client.resource.model.ModelRotation;
+import net.minecraft.client.resource.model.WeightedBakedModel;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class MultiVariant {
+public class MultiVariant implements Model {
     private final List<Variant> variants;
 
     public MultiVariant(List<Variant> list) {
@@ -38,6 +48,38 @@ public class MultiVariant {
     @Override
     public int hashCode() {
         return this.variants.hashCode();
+    }
+
+    @Override
+    public Collection<Identifier> getOverrideModels() {
+        return this.getVariants().stream().map(Variant::getLocation).collect(Collectors.toSet());
+    }
+
+    @Override
+    public Collection<Identifier> getOverrideModels(Function<Identifier, Model> function, Set<String> set) {
+        return this.getVariants()
+            .stream()
+            .map(Variant::getLocation)
+            .distinct()
+            .flatMap(identifier -> function.apply(identifier).getOverrideModels(function, set).stream())
+            .collect(Collectors.toSet());
+    }
+
+    @Nullable
+    @Override
+    public BakedModel bake(Function<Identifier, Model> function, Function<Identifier, TextureAtlasSprite> function2, ModelRotation modelRotation, boolean bl) {
+        if (this.getVariants().isEmpty()) {
+            return null;
+        }
+
+        WeightedBakedModel.Builder builder = new WeightedBakedModel.Builder();
+
+        for (Variant variant : this.getVariants()) {
+            BakedModel bakedModel = function.apply(variant.getLocation()).bake(function, function2, variant.getRotation(), variant.isUvLocked());
+            builder.add(bakedModel, variant.getWeight());
+        }
+
+        return builder.first();
     }
 
     @Environment(EnvType.CLIENT)

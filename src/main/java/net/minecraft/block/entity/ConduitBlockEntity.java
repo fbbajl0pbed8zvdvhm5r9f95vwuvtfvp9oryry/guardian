@@ -159,7 +159,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         List<PlayerEntity> list = this.world.getEntitiesOfType(PlayerEntity.class, box);
         if (!list.isEmpty()) {
             for (PlayerEntity playerEntity : list) {
-                if (this.pos.distanceTo(new BlockPos(playerEntity)) <= j && playerEntity.isInWaterOrRain()) {
+                if (this.pos.distanceTo(new BlockPos(playerEntity)) <= j && playerEntity.isTouchingWaterOrRain()) {
                     playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.CONDUIT_POWER, 260, 0, true, true));
                 }
             }
@@ -177,7 +177,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         } else if (this.target == null) {
             List<LivingEntity> list = this.world
                 .getEntitiesOfType(
-                    LivingEntity.class, this.getEffectArea(), livingEntityx -> livingEntityx instanceof Monster && livingEntityx.isInWaterOrRain()
+                    LivingEntity.class, this.getEffectArea(), livingEntityx -> livingEntityx instanceof Monster && livingEntityx.isTouchingWaterOrRain()
                 );
             if (!list.isEmpty()) {
                 this.target = list.get(this.world.random.nextInt(list.size()));

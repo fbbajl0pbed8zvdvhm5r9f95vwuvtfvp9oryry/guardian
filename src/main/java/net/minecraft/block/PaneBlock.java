@@ -140,5 +140,10 @@ public class PaneBlock extends Block implements Bucketable, LiquidBlockContainer
             return false;
         }
     }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
 }
 

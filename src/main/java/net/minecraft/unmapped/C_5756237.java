@@ -23,7 +23,7 @@ public class C_5756237 extends C_2182729 {
         }
 
         C_9100291.C_1267420<K> c_12674203 = (C_9100291.C_1267420<K>)c_12674202;
-        return this.m_8592687(string, c_1267420, c_12674203, c_3327223 -> {
+        return this.m_8592687(string, c_1267420, c_12674203, c_8785082 -> c_3327223 -> {
             if (!c_12674203.m_6137768(c_3327223.m_1278000())) {
                 throw new IllegalArgumentException(String.format("Unknown type %s in %s ", c_3327223.m_1278000(), this.f_9862018));
             } else {

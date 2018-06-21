@@ -8,7 +8,6 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
@@ -16,6 +15,7 @@ import net.minecraft.unmapped.C_2062529;
 import net.minecraft.unmapped.C_2367458;
 import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_6128795;
+import net.minecraft.unmapped.C_8215692;
 import net.minecraft.util.JsonUtils;
 
 public class SignTextStrictJsonFix extends C_6128795 {
@@ -49,8 +49,8 @@ public class SignTextStrictJsonFix extends C_6128795 {
         super(c_2367458, bl, "BlockEntitySignTextStrictJsonFix", C_3580359.f_2715054, "Sign");
     }
 
-    private void fixLine(NbtCompound nbtCompound, String string) {
-        String string2 = nbtCompound.getString(string);
+    private C_8215692<?> fixLine(C_8215692<?> c_8215692, String string) {
+        String string2 = c_8215692.m_6577351(string);
         Text text = null;
         if (!"null".equals(string2) && !StringUtils.isStringEmpty(string2)) {
             if (string2.charAt(0) == '"' && string2.charAt(string2.length() - 1) == '"'
@@ -87,17 +87,16 @@ public class SignTextStrictJsonFix extends C_6128795 {
             text = new LiteralText("");
         }
 
-        nbtCompound.putString(string, Text.Serializer.toJson(text));
+        return c_8215692.m_8354728(string, c_8215692.m_7591689(Text.Serializer.toJson(text)));
     }
 
     @Override
     protected C_2062529<?> m_1233574(C_2062529<?> c_2062529) {
-        return c_2062529.m_9613191(C_3580359.m_4619061(), nbtCompound -> {
-            this.fixLine(nbtCompound, "Text1");
-            this.fixLine(nbtCompound, "Text2");
-            this.fixLine(nbtCompound, "Text3");
-            this.fixLine(nbtCompound, "Text4");
-            return nbtCompound;
+        return c_2062529.m_9613191(C_3580359.m_4619061(), c_8215692 -> {
+            c_8215692 = this.fixLine(c_8215692, "Text1");
+            c_8215692 = this.fixLine(c_8215692, "Text2");
+            c_8215692 = this.fixLine(c_8215692, "Text3");
+            return this.fixLine(c_8215692, "Text4");
         });
     }
 }

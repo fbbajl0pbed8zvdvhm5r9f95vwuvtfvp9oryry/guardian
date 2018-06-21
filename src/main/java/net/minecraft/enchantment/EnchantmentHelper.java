@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Random;
 import java.util.Map.Entry;
 import net.minecraft.entity.Entity;
@@ -41,7 +40,8 @@ public class EnchantmentHelper {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            if (Objects.equals(identifier, new Identifier(nbtCompound.getString("id")))) {
+            Identifier identifier2 = Identifier.parse(nbtCompound.getString("id"));
+            if (identifier2 != null && identifier2.equals(identifier)) {
                 return nbtCompound.getInt("lvl");
             }
         }
