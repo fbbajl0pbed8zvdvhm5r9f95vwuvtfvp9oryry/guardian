@@ -16,6 +16,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Lootable;
 import net.minecraft.world.World;
@@ -222,7 +223,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
                 random = new Random(this.lootSeed);
             }
 
-            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
+            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world).setPos(new BlockPos(this));
             if (playerEntity != null) {
                 builder.setLuck(playerEntity.getLuck());
             }

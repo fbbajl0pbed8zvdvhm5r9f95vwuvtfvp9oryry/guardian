@@ -220,5 +220,10 @@ public class HopperBlock extends BlockWithBlockEntity {
             ((HopperBlockEntity)blockEntity).onEntityCollision(entity);
         }
     }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
 }
 

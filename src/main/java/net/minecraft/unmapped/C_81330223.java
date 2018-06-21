@@ -1,17 +1,15 @@
 package net.minecraft.unmapped;
 
 import java.util.Optional;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtEnd;
 
-public final class C_81330223 extends C_87730211.C_70949897<NbtEnd> {
+public final class C_81330223 extends C_87730211.C_70949897<C_45786599> {
     @Override
-    public C_16692459<NbtElement, Optional<NbtEnd>> m_84768565(NbtElement nbtElement) {
-        return C_16692459.m_80240729(nbtElement, Optional.of(new NbtEnd()));
+    public <T> C_16692459<T, Optional<C_45786599>> m_84768565(C_30519644<T> c_30519644, T object) {
+        return C_16692459.m_80240729(object, this.m_96014641(c_30519644));
     }
 
-    public NbtElement m_43168092(NbtElement nbtElement, NbtEnd nbtEnd) {
-        return nbtElement;
+    public <T> T m_43168092(C_30519644<T> c_30519644, T object, C_45786599 c_45786599) {
+        return object;
     }
 
     @Override
@@ -20,8 +18,8 @@ public final class C_81330223 extends C_87730211.C_70949897<NbtEnd> {
     }
 
     @Override
-    public Optional<NbtEnd> m_96014641() {
-        return Optional.of(new NbtEnd());
+    public Optional<C_45786599> m_96014641(C_30519644<?> c_30519644) {
+        return Optional.of(C_45786599.INSTANCE);
     }
 }
 

@@ -1019,24 +1019,35 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     double h = this.random.nextDouble();
                     double m = this.random.nextDouble();
                     BlockState blockState = worldView.getBlockState(blockPos3);
+                    FluidState fluidState = worldView.getFluidState(blockPos2);
                     VoxelShape voxelShape = blockState.getCollisionShape(worldView, blockPos3);
-                    double n = voxelShape.getStartingCoord(Direction.Axis.Y, h, m);
-                    double o = voxelShape.getEndingCoord(Direction.Axis.Y, h, m);
-                    if (o > Double.MIN_VALUE) {
-                        if (worldView.getFluidState(blockPos2).is(FluidTags.LAVA) || blockState.getBlock() == Blocks.MAGMA) {
-                            this.minecraft
-                                .world
-                                .addParticle(ParticleTypes.SMOKE, blockPos2.getX() + h, blockPos2.getY() + 0.1F - n, blockPos2.getZ() + m, 0.0, 0.0, 0.0);
-                        } else if (!voxelShape.isEmpty()) {
+                    double n = voxelShape.getEndingCoord(Direction.Axis.Y, h, m);
+                    double o = fluidState.getHeight();
+                    double p;
+                    double q;
+                    if (n >= o) {
+                        p = n;
+                        q = voxelShape.getStartingCoord(Direction.Axis.Y, h, m);
+                    } else {
+                        p = 0.0;
+                        q = 0.0;
+                    }
+
+                    if (p > -Double.MAX_VALUE) {
+                        if (!fluidState.is(FluidTags.LAVA) && blockState.getBlock() != Blocks.MAGMA) {
                             if (this.random.nextInt(++j) == 0) {
                                 d = blockPos3.getX() + h;
-                                e = blockPos3.getY() + 0.1F + o - 1.0;
+                                e = blockPos3.getY() + 0.1F + p - 1.0;
                                 g = blockPos3.getZ() + m;
                             }
 
                             this.minecraft
                                 .world
-                                .addParticle(ParticleTypes.RAIN, blockPos3.getX() + h, blockPos3.getY() + 0.1F + o, blockPos3.getZ() + m, 0.0, 0.0, 0.0);
+                                .addParticle(ParticleTypes.RAIN, blockPos3.getX() + h, blockPos3.getY() + 0.1F + p, blockPos3.getZ() + m, 0.0, 0.0, 0.0);
+                        } else {
+                            this.minecraft
+                                .world
+                                .addParticle(ParticleTypes.SMOKE, blockPos2.getX() + h, blockPos2.getY() + 0.1F - q, blockPos2.getZ() + m, 0.0, 0.0, 0.0);
                         }
                     }
                 }

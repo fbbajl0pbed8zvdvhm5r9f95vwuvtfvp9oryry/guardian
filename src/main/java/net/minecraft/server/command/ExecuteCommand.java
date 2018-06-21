@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.ResultConsumer;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -14,6 +15,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BiPredicate;
+import java.util.function.BinaryOperator;
 import java.util.function.IntFunction;
 import net.minecraft.advancement.criterion.NumberPredicate;
 import net.minecraft.block.Blocks;
@@ -57,6 +59,10 @@ public class ExecuteCommand {
     private static final Dynamic2CommandExceptionType TOO_MANY_BLOCKS_EXCEPTION = new Dynamic2CommandExceptionType(
         (object, object2) -> new TranslatableText("commands.execute.blocks.toobig", object, object2)
     );
+    private static final BinaryOperator<ResultConsumer<CommandSourceStack>> CALLBACK_CHAINER = (resultConsumer, resultConsumer2) -> (commandContext, bl, i) -> {
+        resultConsumer.onCommandComplete(commandContext, bl, i);
+        resultConsumer2.onCommandComplete(commandContext, bl, i);
+    };
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register(
@@ -232,7 +238,7 @@ public class ExecuteCommand {
                         .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                         .then(
                             CommandManager.argument("objective", ObjectiveArgument.objective())
-                                .fork(
+                                .redirect(
                                     literalCommandNode,
                                     commandContext -> storeValue(
                                         commandContext.getSource(),
@@ -253,14 +259,14 @@ public class ExecuteCommand {
                         .suggests(BossbarCommand.BOSSBAR_SUGGESTIONS)
                         .then(
                             CommandManager.literal("value")
-                                .fork(
+                                .redirect(
                                     literalCommandNode,
                                     commandContext -> storeValue(commandContext.getSource(), BossbarCommand.getBossbar(commandContext), true, bl)
                                 )
                         )
                         .then(
                             CommandManager.literal("max")
-                                .fork(
+                                .redirect(
                                     literalCommandNode,
                                     commandContext -> storeValue(commandContext.getSource(), BossbarCommand.getBossbar(commandContext), false, bl)
                                 )
@@ -376,32 +382,28 @@ public class ExecuteCommand {
         return literalArgumentBuilder;
     }
 
-    private static Collection<CommandSourceStack> storeValue(
+    private static CommandSourceStack storeValue(
         CommandSourceStack commandSourceStack, Collection<String> collection, ScoreboardObjective scoreboardObjective, boolean bl
     ) {
         Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
-        List<CommandSourceStack> list = Lists.newArrayList();
-        list.add(commandSourceStack.withCallback((commandContext, bl2, i) -> {
+        return commandSourceStack.withCallback((commandContext, bl2, i) -> {
             for (String string : collection) {
                 ScoreboardScore scoreboardScore = scoreboard.getScore(string, scoreboardObjective);
                 int j = bl ? i : (bl2 ? 1 : 0);
                 scoreboardScore.set(j);
             }
-        }));
-        return list;
+        }, CALLBACK_CHAINER);
     }
 
-    private static Collection<CommandSourceStack> storeValue(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, boolean bl, boolean bl2) {
-        List<CommandSourceStack> list = Lists.newArrayList();
-        list.add(commandSourceStack.withCallback((commandContext, bl3, i) -> {
+    private static CommandSourceStack storeValue(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, boolean bl, boolean bl2) {
+        return commandSourceStack.withCallback((commandContext, bl3, i) -> {
             int j = bl2 ? i : (bl3 ? 1 : 0);
             if (bl) {
                 customBossEvent.setValue(j);
             } else {
                 customBossEvent.setMaxValue(j);
             }
-        }));
-        return list;
+        }, CALLBACK_CHAINER);
     }
 
     private static CommandSourceStack storeData(
@@ -415,7 +417,7 @@ public class ExecuteCommand {
                 dataAccess.setData(nbtCompound);
             } catch (CommandSyntaxException var9) {
             }
-        });
+        }, CALLBACK_CHAINER);
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> addConditionals(

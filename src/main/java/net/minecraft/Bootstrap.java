@@ -327,12 +327,10 @@ public class Bootstrap {
                 this.success = true;
                 World world = iBlockSource.getWorld();
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
-                if (BoneMealItem.growPlant(itemStack, world, blockPos)) {
-                    if (!world.isClient) {
-                        world.doEvent(2005, blockPos, 0);
-                    }
-                } else {
+                if (!BoneMealItem.growUnderwaterPlant(itemStack, world, blockPos) && !BoneMealItem.growPlant(itemStack, world, blockPos)) {
                     this.success = false;
+                } else if (!world.isClient) {
+                    world.doEvent(2005, blockPos, 0);
                 }
 
                 return itemStack;

@@ -37,42 +37,42 @@ public abstract class FlowingFluid extends Fluid {
     public Vec3d getFlow(WorldView worldView, BlockPos blockPos, FluidState fluidState) {
         double d = 0.0;
         double e = 0.0;
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            pooledMutable.set(blockPos).move(direction);
-            float f = worldView.getFluidState(pooledMutable).getHeight();
-            float g = 0.0F;
-            if (f == 0.0F) {
-                if (!worldView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
-                    f = worldView.getFluidState(pooledMutable.down()).getHeight();
-                    if (f > 0.0F) {
-                        g = f - fluidState.getHeight();
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                pooledMutable.set(blockPos).move(direction);
+                float f = worldView.getFluidState(pooledMutable).getHeight();
+                float g = 0.0F;
+                if (f == 0.0F) {
+                    if (!worldView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
+                        f = worldView.getFluidState(pooledMutable.down()).getHeight();
+                        if (f > 0.0F) {
+                            g = f - fluidState.getHeight();
+                        }
+                    }
+                } else if (f > 0.0F) {
+                    g = fluidState.getHeight() - f;
+                }
+
+                if (g != 0.0F) {
+                    d += direction.getOffsetX() * g;
+                    e += direction.getOffsetZ() * g;
+                }
+            }
+
+            Vec3d vec3d = new Vec3d(d, 0.0, e);
+            if (fluidState.get(FALLING)) {
+                for (Direction direction2 : Direction.Plane.HORIZONTAL) {
+                    pooledMutable.set(blockPos).move(direction2);
+                    if (this.isSolidFace(worldView, pooledMutable, direction2) || this.isSolidFace(worldView, pooledMutable.up(), direction2)) {
+                        vec3d = vec3d.normalize().add(0.0, -6.0, 0.0);
+                        break;
                     }
                 }
-            } else if (f > 0.0F) {
-                g = fluidState.getHeight() - f;
             }
 
-            if (g != 0.0F) {
-                d += direction.getOffsetX() * g;
-                e += direction.getOffsetZ() * g;
-            }
+            return vec3d.normalize();
         }
-
-        Vec3d vec3d = new Vec3d(d, 0.0, e);
-        if (fluidState.get(FALLING)) {
-            for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-                pooledMutable.set(blockPos).move(direction2);
-                if (this.isSolidFace(worldView, pooledMutable, direction2) || this.isSolidFace(worldView, pooledMutable.up(), direction2)) {
-                    vec3d = vec3d.normalize().add(0.0, -6.0, 0.0);
-                    break;
-                }
-            }
-        }
-
-        pooledMutable.release();
-        return vec3d.normalize();
     }
 
     protected boolean isSolidFace(BlockView blockView, BlockPos blockPos, Direction direction) {

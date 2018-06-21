@@ -13,6 +13,7 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.property.StructureBlockMode;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -211,6 +212,7 @@ public class StructureBlockScreen extends Screen {
                 StructureBlockScreen.this.updateRotationButtons();
             }
         });
+        this.textFields.clear();
         this.nameField = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 152, 40, 300, 20) {
             @Override
             public boolean charTyped(char c, int i) {
@@ -273,6 +275,31 @@ public class StructureBlockScreen extends Screen {
         this.toggleBoundingBox();
         this.nameField.setFocused(true);
         this.setFocused(this.nameField);
+    }
+
+    @Override
+    public void resize(Minecraft minecraft, int i, int j) {
+        String string = this.nameField.getText();
+        String string2 = this.posXField.getText();
+        String string3 = this.posYField.getText();
+        String string4 = this.posZField.getText();
+        String string5 = this.sizeXField.getText();
+        String string6 = this.sizeYField.getText();
+        String string7 = this.sizeZField.getText();
+        String string8 = this.integrityField.getText();
+        String string9 = this.seedField.getText();
+        String string10 = this.dataField.getText();
+        this.init(minecraft, i, j);
+        this.nameField.setText(string);
+        this.posXField.setText(string2);
+        this.posYField.setText(string3);
+        this.posZField.setText(string4);
+        this.sizeXField.setText(string5);
+        this.sizeYField.setText(string6);
+        this.sizeZField.setText(string7);
+        this.integrityField.setText(string8);
+        this.seedField.setText(string9);
+        this.dataField.setText(string10);
     }
 
     @Override

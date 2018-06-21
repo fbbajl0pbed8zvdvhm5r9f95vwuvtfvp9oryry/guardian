@@ -1,11 +1,10 @@
 package net.minecraft.util.datafix.fixes;
 
 import java.util.Objects;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtEnd;
 import net.minecraft.unmapped.C_16692459;
 import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
+import net.minecraft.unmapped.C_22499196;
 import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_41040413;
 import net.minecraft.unmapped.C_50967849;
@@ -22,9 +21,9 @@ public class HorseSplitFix extends C_41040413 {
 
     @Override
     protected C_16692459<String, C_32811432<?>> m_77350499(String string, C_32811432<?> c_32811432) {
-        NbtCompound nbtCompound = c_32811432.m_13619890(C_17592268.m_72489512());
+        C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
         if (Objects.equals("EntityHorse", string)) {
-            int i = nbtCompound.getInt("Type");
+            int i = c_22499196.m_62446335("Type");
             String string2;
             switch (i) {
                 case 0:
@@ -44,13 +43,11 @@ public class HorseSplitFix extends C_41040413 {
                     string2 = "SkeletonHorse";
             }
 
-            nbtCompound.remove("Type");
+            c_22499196.m_02104771("Type");
             C_50967849<?> c_50967849 = this.m_25473915().m_86566201(C_17592268.f_06849254).m_49908730().get(string2);
             return C_16692459.m_80240729(
                 string2,
-                c_50967849.m_85950793(c_32811432.m_48961936(new NbtEnd()))
-                    .m_43755248()
-                    .orElseThrow(() -> new IllegalStateException("Could not parse the new horse"))
+                c_50967849.m_50411663(c_32811432.m_48961936()).m_43755248().orElseThrow(() -> new IllegalStateException("Could not parse the new horse"))
             );
         } else {
             return C_16692459.m_80240729(string, c_32811432);

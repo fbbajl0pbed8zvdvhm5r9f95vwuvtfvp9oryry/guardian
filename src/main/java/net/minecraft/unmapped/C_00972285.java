@@ -1,21 +1,17 @@
 package net.minecraft.unmapped;
 
 import java.util.Optional;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtEnd;
-import net.minecraft.nbt.NbtInt;
-import net.minecraft.nbt.NbtNumber;
 
 public final class C_00972285 extends C_87730211.C_70949897<Boolean> {
     @Override
-    public C_16692459<NbtElement, Optional<Boolean>> m_84768565(NbtElement nbtElement) {
-        return nbtElement instanceof NbtNumber
-            ? C_16692459.m_80240729(new NbtEnd(), Optional.of(((NbtNumber)nbtElement).getInt() != 0))
-            : C_16692459.m_80240729(nbtElement, Optional.empty());
+    public <T> C_16692459<T, Optional<Boolean>> m_84768565(C_30519644<T> c_30519644, T object) {
+        return c_30519644.m_98194468(object)
+            .map(number -> C_16692459.m_80240729(c_30519644.m_91957396(), Optional.of(number.intValue() != 0)))
+            .orElseGet(() -> C_16692459.m_80240729(object, Optional.empty()));
     }
 
-    public NbtElement m_89240508(NbtElement nbtElement, Boolean boolean_) {
-        return new NbtInt(boolean_ ? 1 : 0);
+    public <T> T m_89240508(C_30519644<T> c_30519644, T object, Boolean boolean_) {
+        return c_30519644.m_36707132(boolean_);
     }
 
     @Override

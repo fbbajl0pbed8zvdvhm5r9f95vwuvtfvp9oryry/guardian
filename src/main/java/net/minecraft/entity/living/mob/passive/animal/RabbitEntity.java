@@ -47,9 +47,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.DesertBiome;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class RabbitEntity extends AnimalEntity {
@@ -371,11 +371,21 @@ public class RabbitEntity extends AnimalEntity {
         int i = this.random.nextInt(100);
         if (biome.getPrecipitation() == Biome.Precipitation.SNOW) {
             return i < 80 ? 1 : 3;
-        } else if (biome instanceof DesertBiome) {
+        } else if (biome.getBiomeCategory() == Biome.BiomeCategory.DESERT) {
             return 4;
         } else {
             return i < 50 ? 0 : (i < 90 ? 5 : 2);
         }
+    }
+
+    @Override
+    public boolean m_73413713(WorldAccess worldAccess) {
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.getShape().minY);
+        int k = MathHelper.floor(this.z);
+        BlockPos blockPos = new BlockPos(i, j, k);
+        Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
+        return block != Blocks.GRASS && block != Blocks.SNOW_LAYER && block != Blocks.SAND ? super.m_73413713(worldAccess) : true;
     }
 
     private boolean isHungry() {

@@ -10,16 +10,17 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public class SeaGrassBlock extends PlantBlock implements Fertilizable, LiquidBlockContainer {
     protected static final VoxelShape SHAPE = Block.block(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
@@ -38,13 +39,11 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable, LiquidBlo
         return Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.UP) && blockState.getBlock() != Blocks.MAGMA;
     }
 
+    @Nullable
     @Override
-    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
-        Block block = worldView.getBlockState(blockPos).getBlock();
-        return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2)
-            && (block == Blocks.WATER || block == this)
-            && worldView.getFluidState(blockPos).getFluid() == Fluids.WATER;
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
+        return fluidState.getFluid().is(FluidTags.WATER) && fluidState.getLevel() == 8 ? super.getPlacementState(blockPlaceContext) : null;
     }
 
     @Override
@@ -65,6 +64,7 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable, LiquidBlo
     ) {
         if (!world.isClient && itemStack.getItem() == Items.SHEARS) {
             playerEntity.incrementStat(Stats.MINED.get(this));
+            playerEntity.addFatigue(0.005F);
             dropItem(world, blockPos, new ItemStack(this));
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);

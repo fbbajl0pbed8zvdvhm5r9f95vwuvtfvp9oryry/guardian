@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 import net.minecraft.util.datafix.optics.Optics;
 
@@ -33,8 +34,9 @@ final class C_28483790<A, B> extends C_40598989<C_33132821<Object, A, B>> {
         );
     }
 
-    public C_33132821<Object, A, B> m_75627086() {
-        return Optics.m_57778263(
+    @Override
+    public Function<C_30519644<?>, C_33132821<Object, A, B>> m_09478259() {
+        return c_30519644 -> Optics.m_57778263(
             object -> {
                 C_07618270 c_07618270 = this.f_36229688.m_29931214();
                 IntFunction<C_14068168<?, ?>> intFunction = f_14188297.computeIfAbsent(
@@ -46,7 +48,7 @@ final class C_28483790<A, B> extends C_40598989<C_33132821<Object, A, B>> {
                 C_14068168<?, ?> c_14068168 = f_15313805.computeIfAbsent(
                     C_16692459.m_80240729(intFunction, this.f_05404287), c_16692459 -> c_16692459.m_91473050().apply(c_16692459.m_43755248())
                 );
-                C_33132821 c_33132821 = this.m_84895935(this.f_34396612, c_14068168).m_03897081().m_36091956();
+                C_33132821 c_33132821 = this.m_84895935(this.f_34396612, c_14068168).m_03897081().m_09478259().apply(c_30519644);
                 return Optics.<A, B>m_12628033(c_33132821).apply(object);
             }
         );

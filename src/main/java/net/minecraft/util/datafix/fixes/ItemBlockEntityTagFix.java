@@ -3,13 +3,14 @@ package net.minecraft.util.datafix.fixes;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.unmapped.C_00455740;
 import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
+import net.minecraft.unmapped.C_22499196;
+import net.minecraft.unmapped.C_30519644;
 import net.minecraft.unmapped.C_50967849;
+import net.minecraft.unmapped.C_55799772;
 import net.minecraft.unmapped.C_69176614;
 import net.minecraft.util.Utils;
 
@@ -87,7 +88,12 @@ public class ItemBlockEntityTagFix extends C_16776919 {
         hashMap.put("minecraft:sign", "minecraft:sign");
         hashMap.put("minecraft:shield", "minecraft:banner");
     });
-    protected static final Function<NbtElement, NbtElement> NEW_IDS = nbtElement -> C_69176614.m_47229947(nbtElement, OLD_IDS, "ArmorStand");
+    protected static final C_55799772.C_22111894 NEW_IDS = new C_55799772.C_22111894() {
+        @Override
+        public <T> T m_38705633(C_30519644<T> c_30519644, T object) {
+            return C_69176614.m_47229947(new C_22499196<>(c_30519644, object), ItemBlockEntityTagFix.OLD_IDS, "ArmorStand");
+        }
+    };
 
     public ItemBlockEntityTagFix(int i, C_16776919 c_16776919) {
         super(i, c_16776919);
@@ -163,7 +169,7 @@ public class ItemBlockEntityTagFix extends C_16776919 {
                     )
                 ),
                 NEW_IDS,
-                Function.identity()
+                C_55799772.C_22111894.f_88010124
             )
         );
     }

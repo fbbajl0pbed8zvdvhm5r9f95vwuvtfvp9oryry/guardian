@@ -2,7 +2,6 @@ package net.minecraft.unmapped;
 
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.nbt.NbtCompound;
 
 public class C_07669841 extends C_78351241 {
     public C_07669841(C_16776919 c_16776919, boolean bl) {
@@ -19,11 +18,11 @@ public class C_07669841 extends C_78351241 {
         return this.m_72574737("ItemInstanceMapIdFix", c_50967849, c_32811432 -> {
             Optional<C_16692459<String, String>> optional = c_32811432.m_76937684(c_82644596);
             if (optional.isPresent() && Objects.equals(optional.get().m_43755248(), "minecraft:filled_map")) {
-                NbtCompound nbtCompound = c_32811432.m_13619890(C_17592268.m_72489512());
+                C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
                 C_32811432<?> c_328114322 = c_32811432.m_30808008(c_826445962);
-                NbtCompound nbtCompound2 = c_328114322.m_13619890(C_17592268.m_72489512());
-                nbtCompound2.putInt("map", nbtCompound.getInt("Damage"));
-                return c_32811432.m_95699255(c_826445962, c_328114322.m_57521111(C_17592268.m_72489512(), nbtCompound2));
+                C_22499196<?> c_224991962 = c_328114322.m_13619890(C_17592268.m_72489512());
+                c_224991962 = c_224991962.m_19569765("map", c_224991962.m_74323788(c_22499196.m_62446335("Damage")));
+                return c_32811432.m_95699255(c_826445962, c_328114322.m_57521111(C_17592268.m_72489512(), c_224991962));
             } else {
                 return c_32811432;
             }

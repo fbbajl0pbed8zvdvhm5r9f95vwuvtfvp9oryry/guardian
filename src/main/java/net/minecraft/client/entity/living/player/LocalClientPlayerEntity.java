@@ -482,11 +482,6 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public BlockPos getSourceBlockPos() {
-        return new BlockPos(this.x + 0.5, this.y + 0.5, this.z + 0.5);
-    }
-
-    @Override
     public void playSound(SoundEvent soundEvent, float f, float g) {
         this.world.playSound(this.x, this.y, this.z, soundEvent, this.getSoundCategory(), f, g, false);
     }

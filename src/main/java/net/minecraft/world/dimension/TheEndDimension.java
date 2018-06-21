@@ -18,6 +18,7 @@ import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
 
 public class TheEndDimension extends Dimension {
+    public static final BlockPos SPAWN_POINT = new BlockPos(100, 50, 0);
     private DragonFight dragonFight;
 
     @Override
@@ -96,7 +97,7 @@ public class TheEndDimension extends Dimension {
 
     @Override
     public BlockPos getForcedSpawnPoint() {
-        return new BlockPos(100, 50, 0);
+        return SPAWN_POINT;
     }
 
     @Nullable

@@ -30,16 +30,13 @@ public class HeightMap {
 
     public void populate() {
         int i = this.chunk.getHighestSectionOffset() + 16;
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        try {
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (int j = 0; j < 16; j++) {
                 for (int k = 0; k < 16; k++) {
                     this.set(j, k, this.update(pooledMutable, j, k, this.isOpaque, i));
                 }
             }
-        } finally {
-            pooledMutable.release();
         }
     }
 
@@ -114,7 +111,8 @@ public class HeightMap {
             BlockTagPredicate.of(BlockTags.LEAVES),
             NotMotionBlockingNotLiquidPredicate.getInstance()
         ),
-        OCEAN_FLOOR("OCEAN_FLOOR", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance());
+        OCEAN_FLOOR("OCEAN_FLOOR", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance()),
+        WORLD_SURFACE("WORLD_SURFACE", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR));
 
         private final Predicate<BlockState>[] isOpaque;
         private final String id;

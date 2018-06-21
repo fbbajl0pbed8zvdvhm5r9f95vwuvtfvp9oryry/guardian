@@ -324,5 +324,10 @@ public interface BlockState extends State<BlockState> {
     default boolean ticksRandomly() {
         return this.getBlock().ticksRandomly(this);
     }
+
+    @Environment(EnvType.CLIENT)
+    default long getSeed(BlockPos blockPos) {
+        return this.getBlock().getSeed(this, blockPos);
+    }
 }
 

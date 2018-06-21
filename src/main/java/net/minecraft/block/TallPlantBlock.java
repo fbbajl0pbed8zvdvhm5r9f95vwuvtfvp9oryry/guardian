@@ -42,6 +42,7 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     ) {
         if (!world.isClient && itemStack.getItem() == Items.SHEARS) {
             playerEntity.incrementStat(Stats.MINED.get(this));
+            playerEntity.addFatigue(0.005F);
             dropItem(world, blockPos, new ItemStack(this));
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);

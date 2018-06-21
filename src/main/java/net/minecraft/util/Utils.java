@@ -7,7 +7,10 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.ByteBuffer;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
 import java.security.PrivilegedExceptionAction;
@@ -21,12 +24,12 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.resource.Identifier;
 import net.minecraft.state.property.Property;
 import org.apache.commons.io.IOUtils;
@@ -35,6 +38,9 @@ import org.apache.logging.log4j.Logger;
 
 public class Utils {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final Pattern ILLEGAL_PATHS = Pattern.compile(
+        ".*\\.|(?:CON|PRN|AUX|NUL|COM1|COM2|COM3|COM4|COM5|COM6|COM7|COM8|COM9|LPT1|LPT2|LPT3|LPT4|LPT5|LPT6|LPT7|LPT8|LPT9)(?:\\..*)?", 2
+    );
 
     public static <K, V> Collector<Entry<? extends K, ? extends V>, ?, Map<K, V>> mapCollector() {
         return Collectors.toMap(Entry::getKey, Entry::getValue);
@@ -65,26 +71,29 @@ public class Utils {
         }
     }
 
-    public static boolean m_80862244(Path path) {
+    public static boolean isNormalized(Path path) {
         Path path2 = path.normalize();
-        if (!path2.equals(path)) {
-            return false;
-        }
+        return path2.equals(path);
+    }
 
-        for (Path path3 : path2) {
-            String string = path3.toString().toUpperCase(Locale.ROOT);
-            if ("..".equals(string)) {
+    public static boolean isLegalPath(Path path) {
+        for (Path path2 : path) {
+            if (ILLEGAL_PATHS.matcher(path2.toString()).matches()) {
                 return false;
-            }
-
-            for (String string2 : SharedConstants.f_46771145) {
-                if (string.equals(string2) || string.startsWith(string2 + ".")) {
-                    return false;
-                }
             }
         }
 
         return true;
+    }
+
+    public static Path m_60216741(Path path, String string, String string2) {
+        String string3 = string + string2;
+        Path path2 = Paths.get(string3);
+        if (path2.endsWith(string2)) {
+            throw new InvalidPathException(string3, "empty resource name");
+        } else {
+            return path.resolve(path2);
+        }
     }
 
     @Nullable
@@ -163,6 +172,18 @@ public class Utils {
 
     public static <U> Optional<U> m_86228526(Optional<? extends U> optional, Supplier<? extends Optional<? extends U>> supplier) {
         return optional.isPresent() ? optional.map(object -> (U)object) : supplier.get().map(object -> (U)object);
+    }
+
+    public static byte[] m_46264011(ByteBuffer byteBuffer) {
+        byte[] bs;
+        if (byteBuffer.hasArray()) {
+            bs = byteBuffer.array();
+        } else {
+            bs = new byte[byteBuffer.capacity()];
+            byteBuffer.get(bs, 0, bs.length);
+        }
+
+        return bs;
     }
 
     public enum OperatingSystem {

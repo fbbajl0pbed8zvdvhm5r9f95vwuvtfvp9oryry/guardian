@@ -21,6 +21,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.loot.LootContext;
 
 public class AdvancementRewards {
@@ -39,7 +40,10 @@ public class AdvancementRewards {
 
     public void grant(ServerPlayerEntity serverPlayerEntity) {
         serverPlayerEntity.increaseXp(this.xp);
-        LootContext lootContext = new LootContext.Builder(serverPlayerEntity.getServerWorld()).setThisEntity(serverPlayerEntity).build();
+        LootContext lootContext = new LootContext.Builder(serverPlayerEntity.getServerWorld())
+            .setThisEntity(serverPlayerEntity)
+            .setPos(new BlockPos(serverPlayerEntity))
+            .build();
         boolean bl = false;
 
         for (Identifier identifier : this.loot) {

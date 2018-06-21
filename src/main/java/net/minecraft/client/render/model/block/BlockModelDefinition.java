@@ -2,7 +2,6 @@ package net.minecraft.client.render.model.block;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -15,28 +14,22 @@ import java.io.Reader;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.state.StateDefinition;
 import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelDefinition {
-    @VisibleForTesting
-    static final Gson GSON = new GsonBuilder()
-        .registerTypeAdapter(BlockModelDefinition.class, new BlockModelDefinition.Serializer())
-        .registerTypeAdapter(Variant.class, new Variant.Serializer())
-        .registerTypeAdapter(MultiVariant.class, new MultiVariant.Serializer())
-        .registerTypeAdapter(MultiPart.class, new MultiPart.Serializer())
-        .registerTypeAdapter(Selector.class, new Selector.Serializer())
-        .create();
-    private final Map<String, MultiVariant> variants = Maps.newHashMap();
+    private final Map<String, MultiVariant> variants = Maps.newLinkedHashMap();
     private MultiPart multiPart;
 
-    public static BlockModelDefinition fromJson(Reader reader) {
-        return JsonUtils.fromJson(GSON, reader, BlockModelDefinition.class);
+    public static BlockModelDefinition fromJson(BlockModelDefinition.Context context, Reader reader) {
+        return JsonUtils.fromJson(context.gson, reader, BlockModelDefinition.class);
     }
 
     public BlockModelDefinition(Map<String, MultiVariant> map, MultiPart multiPart) {
@@ -61,19 +54,6 @@ public class BlockModelDefinition {
         }
     }
 
-    public boolean hasVariant(String string) {
-        return this.variants.get(string) != null;
-    }
-
-    public MultiVariant getVariant(String string) {
-        MultiVariant multiVariant = this.variants.get(string);
-        if (multiVariant == null) {
-            throw new BlockModelDefinition.NoSuchVariantException();
-        } else {
-            return multiVariant;
-        }
-    }
-
     @Override
     public boolean equals(Object object) {
         if (this == object) {
@@ -95,13 +75,8 @@ public class BlockModelDefinition {
         return 31 * this.variants.hashCode() + (this.hasMultiPart() ? this.multiPart.hashCode() : 0);
     }
 
-    public Set<MultiVariant> getMultiVariants() {
-        Set<MultiVariant> set = Sets.newHashSet(this.variants.values());
-        if (this.hasMultiPart()) {
-            set.addAll(this.multiPart.getMultiVariants());
-        }
-
-        return set;
+    public Map<String, MultiVariant> getMultiVariants() {
+        return this.variants;
     }
 
     public boolean hasMultiPart() {
@@ -113,8 +88,23 @@ public class BlockModelDefinition {
     }
 
     @Environment(EnvType.CLIENT)
-    public class NoSuchVariantException extends RuntimeException {
-        protected NoSuchVariantException() {
+    public static final class Context {
+        @VisibleForTesting
+        final Gson gson = new GsonBuilder()
+            .registerTypeAdapter(BlockModelDefinition.class, new BlockModelDefinition.Serializer())
+            .registerTypeAdapter(Variant.class, new Variant.Serializer())
+            .registerTypeAdapter(MultiVariant.class, new MultiVariant.Serializer())
+            .registerTypeAdapter(MultiPart.class, new MultiPart.Serializer(this))
+            .registerTypeAdapter(Selector.class, new Selector.Serializer())
+            .create();
+        private StateDefinition<Block, BlockState> definition;
+
+        public StateDefinition<Block, BlockState> getDefinition() {
+            return this.definition;
+        }
+
+        public void setDefinition(StateDefinition<Block, BlockState> stateDefinition) {
+            this.definition = stateDefinition;
         }
     }
 

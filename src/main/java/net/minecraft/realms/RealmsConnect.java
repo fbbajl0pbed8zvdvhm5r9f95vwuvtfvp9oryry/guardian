@@ -45,7 +45,9 @@ public class RealmsConnect {
 
                         RealmsConnect.this.f_38654614
                             .setListener(
-                                new ClientLoginNetworkHandler(RealmsConnect.this.f_38654614, Minecraft.getInstance(), RealmsConnect.this.parent.getWrapped())
+                                new ClientLoginNetworkHandler(
+                                    RealmsConnect.this.f_38654614, Minecraft.getInstance(), RealmsConnect.this.parent.getWrapped(), text -> {}
+                                )
                             );
                         if (RealmsConnect.this.f_67914025) {
                             return;

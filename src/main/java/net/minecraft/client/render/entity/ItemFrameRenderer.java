@@ -10,7 +10,6 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.item.FilledMapItem;
@@ -23,9 +22,9 @@ import net.minecraft.world.map.SavedMapData;
 @Environment(EnvType.CLIENT)
 public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
     private static final Identifier MAP_BACKGROUND_LOCATION = new Identifier("textures/map/map_background.png");
+    private static final ModelIdentifier NORMAL_ITEM_FRAME_LOCATION = new ModelIdentifier("item_frame", "map=false");
+    private static final ModelIdentifier MAP_ITEM_FRAME_LOCATION = new ModelIdentifier("item_frame", "map=true");
     private final Minecraft minecraft = Minecraft.getInstance();
-    private final ModelIdentifier NORMAL_ITEM_FRAME_LOCATION = new ModelIdentifier("item_frame", "normal");
-    private final ModelIdentifier MAP_ITEM_FRAME_LOCATION = new ModelIdentifier("item_frame", "map");
     private final ItemRenderer itemRenderer;
 
     public ItemFrameRenderer(EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer) {
@@ -45,13 +44,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
         this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         BlockRenderDispatcher blockRenderDispatcher = this.minecraft.getBlockRenderDispatcher();
         ModelManager modelManager = blockRenderDispatcher.getModelShaper().getManager();
-        BakedModel bakedModel;
-        if (itemFrameEntity.getDisplayItem().getItem() == Items.FILLED_MAP) {
-            bakedModel = modelManager.getModel(this.MAP_ITEM_FRAME_LOCATION);
-        } else {
-            bakedModel = modelManager.getModel(this.NORMAL_ITEM_FRAME_LOCATION);
-        }
-
+        ModelIdentifier modelIdentifier = itemFrameEntity.getDisplayItem().getItem() == Items.FILLED_MAP ? MAP_ITEM_FRAME_LOCATION : NORMAL_ITEM_FRAME_LOCATION;
         GlStateManager.pushMatrix();
         GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
         if (this.solidRender) {
@@ -59,7 +52,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(itemFrameEntity));
         }
 
-        blockRenderDispatcher.getModelRenderer().render(bakedModel, 1.0F, 1.0F, 1.0F, 1.0F);
+        blockRenderDispatcher.getModelRenderer().render(modelManager.getModel(modelIdentifier), 1.0F, 1.0F, 1.0F, 1.0F);
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
             GlStateManager.disableColorMaterial();

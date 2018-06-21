@@ -2,10 +2,10 @@ package net.minecraft.util.datafix.fixes;
 
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_16692459;
 import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
+import net.minecraft.unmapped.C_22499196;
 import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_43273078;
 import net.minecraft.unmapped.C_50967849;
@@ -56,11 +56,11 @@ public class ShulkerBoxFix extends C_78351241 {
                         Optional<? extends C_32811432<?>> optional3 = c_328114322.m_17268687(c_826445963);
                         if (optional3.isPresent()) {
                             C_32811432<?> c_328114323 = (C_32811432<?>)optional3.get();
-                            NbtCompound nbtCompound = c_328114323.m_13619890(C_17592268.m_72489512());
-                            int i = nbtCompound.getInt("Color");
-                            nbtCompound.remove("Color");
+                            C_22499196<?> c_22499196 = c_328114323.m_13619890(C_17592268.m_72489512());
+                            int i = c_22499196.m_62446335("Color");
+                            c_22499196.m_02104771("Color");
                             return c_32811432.m_95699255(
-                                    c_826445962, c_328114322.m_95699255(c_826445963, c_328114323.m_57521111(C_17592268.m_72489512(), nbtCompound))
+                                    c_826445962, c_328114322.m_95699255(c_826445963, c_328114323.m_57521111(C_17592268.m_72489512(), c_22499196))
                                 )
                                 .m_57521111(c_82644596, C_16692459.m_80240729(C_17592268.f_88183208.m_39296074(), IDS[i % 16]));
                         }

@@ -10,6 +10,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BinaryOperator;
 import javax.annotation.Nullable;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.AnchorArgument;
@@ -173,6 +174,11 @@ public class CommandSourceStack implements SuggestionProvider {
                 resultConsumer,
                 this.anchor
             );
+    }
+
+    public CommandSourceStack withCallback(ResultConsumer<CommandSourceStack> resultConsumer, BinaryOperator<ResultConsumer<CommandSourceStack>> binaryOperator) {
+        ResultConsumer<CommandSourceStack> resultConsumer2 = binaryOperator.apply(this.callback, resultConsumer);
+        return this.withCallback(resultConsumer2);
     }
 
     public CommandSourceStack silent() {

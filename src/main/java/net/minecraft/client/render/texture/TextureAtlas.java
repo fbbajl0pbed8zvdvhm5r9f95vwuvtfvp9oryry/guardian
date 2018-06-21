@@ -207,14 +207,6 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
         this.maxMipLevel = i;
     }
 
-    public void m_88278636() {
-        for (TextureAtlasSprite textureAtlasSprite : this.stitchedSprites.values()) {
-            if (!textureAtlasSprite.isAnimated()) {
-                textureAtlasSprite.clear();
-            }
-        }
-    }
-
     public TextureAtlasSprite getSprite(Identifier identifier) {
         TextureAtlasSprite textureAtlasSprite = this.stitchedSprites.get(identifier);
         return textureAtlasSprite == null ? this.missingSprite : textureAtlasSprite;

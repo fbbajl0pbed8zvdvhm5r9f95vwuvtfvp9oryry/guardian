@@ -6,6 +6,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.feature.EndGatewayConfiguration;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.structure.EndCityConfiguration;
@@ -29,7 +30,7 @@ public class EndHighlandsBiome extends Biome {
         this.addStructure(Feature.END_CITY, new EndCityConfiguration());
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.END_GATEWAY, Configuration.NONE, END_GATEWAY_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.END_GATEWAY, new EndGatewayConfiguration(true), END_GATEWAY_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,

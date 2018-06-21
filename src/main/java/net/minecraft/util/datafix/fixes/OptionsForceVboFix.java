@@ -15,10 +15,7 @@ public class OptionsForceVboFix extends C_78351241 {
         return this.m_72574737(
             "OptionsForceVBOFix",
             this.m_72622138().m_12844247(C_17592268.f_45007476),
-            c_32811432 -> c_32811432.m_21880976(C_17592268.m_72489512(), nbtCompound -> {
-                nbtCompound.putString("useVbo", "true");
-                return nbtCompound;
-            })
+            c_32811432 -> c_32811432.m_21880976(C_17592268.m_72489512(), c_22499196 -> c_22499196.m_19569765("useVbo", c_22499196.m_87124683("true")))
         );
     }
 }

@@ -361,23 +361,23 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     public PathBlockingType checkDangers(BlockView blockView, int i, int j, int k, PathBlockingType pathBlockingType) {
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
         if (pathBlockingType == PathBlockingType.WALKABLE) {
-            for (int l = -1; l <= 1; l++) {
-                for (int m = -1; m <= 1; m++) {
-                    if (l != 0 || m != 0) {
-                        Block block = blockView.getBlockState(pooledMutable.set(l + i, j, m + k)).getBlock();
-                        if (block == Blocks.CACTUS) {
-                            pathBlockingType = PathBlockingType.DANGER_CACTUS;
-                        } else if (block == Blocks.FIRE) {
-                            pathBlockingType = PathBlockingType.DANGER_FIRE;
+            try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+                for (int l = -1; l <= 1; l++) {
+                    for (int m = -1; m <= 1; m++) {
+                        if (l != 0 || m != 0) {
+                            Block block = blockView.getBlockState(pooledMutable.set(l + i, j, m + k)).getBlock();
+                            if (block == Blocks.CACTUS) {
+                                pathBlockingType = PathBlockingType.DANGER_CACTUS;
+                            } else if (block == Blocks.FIRE) {
+                                pathBlockingType = PathBlockingType.DANGER_FIRE;
+                            }
                         }
                     }
                 }
             }
         }
 
-        pooledMutable.release();
         return pathBlockingType;
     }
 

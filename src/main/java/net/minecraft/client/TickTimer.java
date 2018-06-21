@@ -11,13 +11,12 @@ public class TickTimer {
     private long lastTickTime;
     private final float mspt;
 
-    public TickTimer(float f) {
+    public TickTimer(float f, long l) {
         this.mspt = 1000.0F / f;
-        this.lastTickTime = Minecraft.getTime();
+        this.lastTickTime = l;
     }
 
-    public void advance() {
-        long l = Minecraft.getTime();
+    public void advance(long l) {
         this.tickDelta = (float)(l - this.lastTickTime) / this.mspt;
         this.lastTickTime = l;
         this.partialTick = this.partialTick + this.tickDelta;

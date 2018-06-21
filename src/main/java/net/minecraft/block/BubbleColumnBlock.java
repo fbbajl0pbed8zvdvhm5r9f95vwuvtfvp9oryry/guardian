@@ -76,13 +76,12 @@ public class BubbleColumnBlock extends Block implements Bucketable {
 
     @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        blockState.set(DRAG, getDrag(world, blockPos.down()));
-        growColumn(world, blockPos);
+        growColumn(world, blockPos.up(), getDrag(world, blockPos.down()));
     }
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        growColumn(world, blockPos);
+        growColumn(world, blockPos.up(), getDrag(world, blockPos));
     }
 
     @Override
@@ -90,13 +89,9 @@ public class BubbleColumnBlock extends Block implements Bucketable {
         return Fluids.WATER.asSource(false);
     }
 
-    public static boolean growColumn(WorldAccess worldAccess, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.up();
-        if (canExistIn(worldAccess, blockPos2)) {
-            worldAccess.setBlockState(blockPos2, Blocks.BUBBLE_COLUMN.defaultState().set(DRAG, getDrag(worldAccess, blockPos)), 2);
-            return true;
-        } else {
-            return false;
+    public static void growColumn(WorldAccess worldAccess, BlockPos blockPos, boolean bl) {
+        if (canExistIn(worldAccess, blockPos)) {
+            worldAccess.setBlockState(blockPos, Blocks.BUBBLE_COLUMN.defaultState().set(DRAG, bl), 2);
         }
     }
 
@@ -105,12 +100,9 @@ public class BubbleColumnBlock extends Block implements Bucketable {
     }
 
     private static boolean getDrag(BlockView blockView, BlockPos blockPos) {
-        Block block = blockView.getBlockState(blockPos).getBlock();
-        if (block == Blocks.SOUL_SAND) {
-            return false;
-        } else {
-            return block == Blocks.BUBBLE_COLUMN ? blockView.getBlockState(blockPos).get(DRAG) : true;
-        }
+        BlockState blockState = blockView.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        return block == Blocks.BUBBLE_COLUMN ? blockState.get(DRAG) : block != Blocks.SOUL_SAND;
     }
 
     @Override
@@ -164,9 +156,7 @@ public class BubbleColumnBlock extends Block implements Bucketable {
             return Blocks.WATER.defaultState();
         }
 
-        BlockPos blockPos3 = blockPos.up();
-        BlockState blockState3 = worldAccess.getBlockState(blockPos3);
-        if (blockState3.getBlock() != Blocks.BUBBLE_COLUMN && canExistIn(worldAccess, blockPos3)) {
+        if (direction == Direction.UP && blockState2.getBlock() != Blocks.BUBBLE_COLUMN && canExistIn(worldAccess, blockPos2)) {
             worldAccess.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(worldAccess));
         }
 
@@ -176,14 +166,8 @@ public class BubbleColumnBlock extends Block implements Bucketable {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
-        Block block = worldView.getBlockState(blockPos2).getBlock();
+        Block block = worldView.getBlockState(blockPos.down()).getBlock();
         return block == Blocks.BUBBLE_COLUMN || block == Blocks.MAGMA || block == Blocks.SOUL_SAND;
-    }
-
-    @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return true;
     }
 
     @Override

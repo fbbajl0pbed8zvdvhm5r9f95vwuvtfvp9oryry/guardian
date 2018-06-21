@@ -24,9 +24,7 @@ public class FrostedIceBlock extends IceBlock {
         if ((random.nextInt(3) == 0 || this.hasFewerNeighborsThan(world, blockPos))
             && world.getRawBrightness(blockPos) > 11 - blockState.get(AGE) - blockState.getOpacity(world, blockPos)
             && this.melt(blockState, world, blockPos)) {
-            BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-
-            try {
+            try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
                 for (Direction direction : Direction.values()) {
                     pooledMutable.set(blockPos).move(direction);
                     BlockState blockState2 = world.getBlockState(pooledMutable);
@@ -34,8 +32,6 @@ public class FrostedIceBlock extends IceBlock {
                         world.getBlockTicks().scheduleTick(pooledMutable, this, MathHelper.nextInt(random, 20, 40));
                     }
                 }
-            } finally {
-                pooledMutable.release();
             }
         } else {
             world.getBlockTicks().scheduleTick(blockPos, this, MathHelper.nextInt(random, 20, 40));
@@ -54,9 +50,7 @@ public class FrostedIceBlock extends IceBlock {
     }
 
     private boolean hasFewerNeighborsThan(BlockView blockView, BlockPos blockPos) {
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-
-        try {
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             int i = 0;
 
             for (Direction direction : Direction.values()) {
@@ -65,8 +59,6 @@ public class FrostedIceBlock extends IceBlock {
                     return false;
                 }
             }
-        } finally {
-            pooledMutable.release();
         }
 
         return true;

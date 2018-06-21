@@ -118,9 +118,8 @@ public interface WorldView extends BlockView {
         WorldBorder worldBorder = this.getWorldBorder();
         VoxelShape voxelShape3 = VoxelShapes.empty();
         VoxelSet voxelSet = new BitSetVoxelSet(j - i, l - k, n - m);
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        try {
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (int o = i; o < j; o++) {
                 VoxelShape voxelShape4 = VoxelShapes.empty();
 
@@ -172,8 +171,6 @@ public interface WorldView extends BlockView {
 
                 voxelShape3 = VoxelShapes.joinUnoptimized(voxelShape3, voxelShape4, BooleanOp.OR);
             }
-        } finally {
-            pooledMutable.release();
         }
 
         if (bl) {
@@ -276,21 +273,20 @@ public interface WorldView extends BlockView {
         int l = MathHelper.ceil(box.maxY);
         int m = MathHelper.floor(box.minZ);
         int n = MathHelper.ceil(box.maxZ);
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        for (int o = i; o < j; o++) {
-            for (int p = k; p < l; p++) {
-                for (int q = m; q < n; q++) {
-                    BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
-                    if (blockState.getMaterial().isLiquid()) {
-                        pooledMutable.release();
-                        return true;
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+            for (int o = i; o < j; o++) {
+                for (int p = k; p < l; p++) {
+                    for (int q = m; q < n; q++) {
+                        BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
+                        if (blockState.getMaterial().isLiquid()) {
+                            return true;
+                        }
                     }
                 }
             }
         }
 
-        pooledMutable.release();
         return false;
     }
 

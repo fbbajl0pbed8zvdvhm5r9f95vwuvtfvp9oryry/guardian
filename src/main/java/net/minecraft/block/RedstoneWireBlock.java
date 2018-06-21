@@ -131,9 +131,7 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     public void updateIndirectNeighborShapes(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, int i) {
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-
-        try {
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 ConnectionSide connectionSide = blockState.get(CONNECTION_PROPERTIES.get(direction));
                 if (connectionSide != ConnectionSide.NONE) {
@@ -150,8 +148,6 @@ public class RedstoneWireBlock extends Block {
                     updateOrBreak(blockState4, blockState5, worldAccess, pooledMutable, i);
                 }
             }
-        } finally {
-            pooledMutable.release();
         }
     }
 

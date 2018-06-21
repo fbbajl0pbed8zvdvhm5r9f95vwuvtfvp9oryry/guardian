@@ -1,7 +1,6 @@
 package net.minecraft.unmapped;
 
 import java.util.Objects;
-import net.minecraft.nbt.NbtCompound;
 
 public class C_98469557 extends C_57468525 {
     public C_98469557(C_16776919 c_16776919, boolean bl) {
@@ -14,8 +13,8 @@ public class C_98469557 extends C_57468525 {
     }
 
     @Override
-    protected String m_24876418(String string, NbtCompound nbtCompound) {
-        return Objects.equals(string, "TippedArrow") ? "Arrow" : string;
+    protected C_16692459<String, C_22499196<?>> m_24876418(String string, C_22499196<?> c_22499196) {
+        return C_16692459.m_80240729(Objects.equals(string, "TippedArrow") ? "Arrow" : string, c_22499196);
     }
 }
 

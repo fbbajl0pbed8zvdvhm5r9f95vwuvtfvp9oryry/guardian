@@ -44,10 +44,9 @@ public abstract class WaterMobEntity extends PathFinderMobEntity implements Spaw
         return 1 + this.world.random.nextInt(3);
     }
 
-    protected void tickBreathAboveWater() {
-        int i = this.getBreath();
+    protected void tickBreathAboveWater(int i) {
         if (this.isAlive() && !this.isInWaterOrInBubbleColumn()) {
-            this.setBreath(--i);
+            this.setBreath(i - 1);
             if (this.getBreath() == -20) {
                 this.setBreath(0);
                 this.takeDamage(DamageSource.DROWN, 2.0F);
@@ -59,8 +58,9 @@ public abstract class WaterMobEntity extends PathFinderMobEntity implements Spaw
 
     @Override
     public void baseTick() {
+        int i = this.getBreath();
         super.baseTick();
-        this.tickBreathAboveWater();
+        this.tickBreathAboveWater(i);
     }
 
     @Override

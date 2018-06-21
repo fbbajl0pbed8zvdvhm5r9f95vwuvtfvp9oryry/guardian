@@ -146,6 +146,7 @@ public class ProtoChunk implements ChunkAccess {
                 this.populateHeightMap(HeightMap.Type.MOTION_BLOCKING).update(i & 15, j, k & 15, blockState);
                 this.populateHeightMap(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES).update(i & 15, j, k & 15, blockState);
                 this.populateHeightMap(HeightMap.Type.OCEAN_FLOOR).update(i & 15, j, k & 15, blockState);
+                this.populateHeightMap(HeightMap.Type.WORLD_SURFACE).update(i & 15, j, k & 15, blockState);
             }
 
             return blockState2;

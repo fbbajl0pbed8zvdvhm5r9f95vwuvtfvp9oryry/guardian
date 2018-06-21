@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Half;
@@ -14,6 +16,7 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -85,10 +88,14 @@ public class BushBlock extends PlantBlock {
         BlockPos blockPos2 = bl ? blockPos.up() : blockPos.down();
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == this && blockState2.get(HALF) != half) {
-            world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 19);
+            world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 35);
             world.doEvent(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
             if (!world.isClient && !playerEntity.isCreative()) {
-                this.dropItems(bl ? blockState : blockState2, world, bl ? blockPos : blockPos2, playerEntity.getItemInMainHand());
+                if (bl) {
+                    this.dropItems(blockState, world, blockPos, playerEntity.getItemInMainHand());
+                } else {
+                    this.dropItems(blockState2, world, blockPos2, playerEntity.getItemInMainHand());
+                }
             }
         }
 
@@ -112,6 +119,12 @@ public class BushBlock extends PlantBlock {
     @Override
     public Block.OffsetType getOffsetType() {
         return Block.OffsetType.XZ;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public long getSeed(BlockState blockState, BlockPos blockPos) {
+        return MathHelper.hashCode(blockPos.getX(), blockPos.down(blockState.get(HALF) == Half.LOWER ? 0 : 1).getY(), blockPos.getZ());
     }
 }
 

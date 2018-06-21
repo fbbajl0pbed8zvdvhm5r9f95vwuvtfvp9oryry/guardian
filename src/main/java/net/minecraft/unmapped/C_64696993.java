@@ -1,6 +1,6 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.nbt.NbtCompound;
+import java.util.Optional;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -10,18 +10,25 @@ public class C_64696993 extends C_78351241 {
         super(c_16776919, bl);
     }
 
-    private NbtCompound m_67619037(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("display", 10)) {
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("display");
-            if (nbtCompound2.contains("Name", 8)) {
-                nbtCompound2.putString("Name", Text.Serializer.toJson(new LiteralText(nbtCompound2.getString("Name"))));
-            } else if (nbtCompound2.contains("LocName", 8)) {
-                nbtCompound2.putString("Name", Text.Serializer.toJson(new TranslatableText(nbtCompound2.getString("LocName"))));
-                nbtCompound2.remove("LocName");
+    private C_22499196<?> m_67619037(C_22499196<?> c_22499196) {
+        Optional<? extends C_22499196<?>> optional = c_22499196.m_58132698("display");
+        if (optional.isPresent()) {
+            C_22499196<?> c_224991962 = (C_22499196<?>)optional.get();
+            Optional<String> optional2 = c_224991962.m_58132698("Name").flatMap(C_22499196::m_14072185);
+            if (optional2.isPresent()) {
+                c_224991962 = c_224991962.m_19569765("Name", c_224991962.m_87124683(Text.Serializer.toJson(new LiteralText(optional2.get()))));
+            } else {
+                Optional<String> optional3 = c_224991962.m_58132698("LocName").flatMap(C_22499196::m_14072185);
+                if (optional3.isPresent()) {
+                    c_224991962 = c_224991962.m_19569765("Name", c_224991962.m_87124683(Text.Serializer.toJson(new TranslatableText(optional3.get()))));
+                    c_224991962 = c_224991962.m_02104771("LocName");
+                }
             }
-        }
 
-        return nbtCompound;
+            return c_22499196.m_19569765("display", c_224991962);
+        } else {
+            return c_22499196;
+        }
     }
 
     @Override

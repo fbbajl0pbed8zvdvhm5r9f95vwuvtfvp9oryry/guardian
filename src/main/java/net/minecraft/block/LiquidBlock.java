@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,7 +9,6 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.FlowingFluid;
 import net.minecraft.fluid.Fluid;
@@ -22,7 +23,6 @@ import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -30,8 +30,8 @@ import net.minecraft.world.WorldView;
 
 public class LiquidBlock extends Block implements Bucketable {
     public static final IntegerProperty LEVEL = net.minecraft.state.property.Properties.LEVEL_15;
-    public static final VoxelShape FULL_LIQUID_SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 0.8888889F, 16.0);
     protected final FlowingFluid liquid;
+    private final Map<BlockState, VoxelShape> shapes = Maps.newIdentityHashMap();
 
     protected LiquidBlock(FlowingFluid flowingFluid, Block.Properties properties) {
         super(properties);
@@ -78,7 +78,10 @@ public class LiquidBlock extends Block implements Bucketable {
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         FluidState fluidState = blockView.getFluidState(blockPos.up());
-        return fluidState.getFluid().is(this.liquid) ? VoxelShapes.block() : FULL_LIQUID_SHAPE;
+        return fluidState.getFluid().is(this.liquid) ? VoxelShapes.block() : this.shapes.computeIfAbsent(blockState, blockStatex -> {
+            FluidState fluidStatex = blockStatex.getFluidState();
+            return VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidStatex.getHeight(), 1.0);
+        });
     }
 
     @Override
@@ -89,12 +92,6 @@ public class LiquidBlock extends Block implements Bucketable {
     @Override
     public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
-    }
-
-    @Override
-    public Vec3d applyMaterialDrag(WorldView worldView, BlockPos blockPos, Entity entity, Vec3d vec3d) {
-        FluidState fluidState = worldView.getFluidState(blockPos);
-        return vec3d.add(fluidState.getFlow(worldView, blockPos));
     }
 
     @Override

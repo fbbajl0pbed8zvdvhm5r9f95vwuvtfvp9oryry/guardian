@@ -289,6 +289,7 @@ public class JsonUtils {
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
     public static <T> T fromJson(Gson gson, String string, Type type, boolean bl) {
         return fromJson(gson, new StringReader(string), type, bl);
     }
@@ -304,6 +305,7 @@ public class JsonUtils {
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
     public static <T> T fromJson(Gson gson, String string, Type type) {
         return fromJson(gson, string, type, false);
     }

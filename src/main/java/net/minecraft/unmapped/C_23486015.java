@@ -1,28 +1,29 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.util.Utils;
 
 public class C_23486015 extends C_44893374 {
     public C_23486015(C_16776919 c_16776919, boolean bl) {
         super(c_16776919, bl, "BlockEntityBannerColorFix", C_17592268.f_52617100, "minecraft:banner");
     }
 
-    public NbtCompound m_67329639(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("Base", 99)) {
-            nbtCompound.putInt("Base", 15 - nbtCompound.getInt("Base"));
-        }
-
-        if (nbtCompound.contains("Patterns", 9)) {
-            NbtList nbtList = nbtCompound.getList("Patterns", 10);
-
-            for (int i = 0; i < nbtList.size(); i++) {
-                NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                nbtCompound2.putInt("Color", 15 - nbtCompound2.getInt("Color"));
-            }
-        }
-
-        return nbtCompound;
+    public C_22499196<?> m_67329639(C_22499196<?> c_22499196) {
+        c_22499196 = c_22499196.m_11142215("Base", c_22499196x -> c_22499196x.m_74323788(15 - c_22499196x.m_88698080(0).intValue()));
+        return c_22499196.m_11142215(
+            "Patterns",
+            c_22499196x -> Utils.m_35906685(
+                c_22499196x.m_65668453()
+                    .map(
+                        stream -> stream.map(
+                            c_22499196xx -> c_22499196xx.m_11142215(
+                                "Color", c_22499196xxx -> c_22499196xxx.m_74323788(15 - c_22499196xxx.m_88698080(0).intValue())
+                            )
+                        )
+                    )
+                    .map(c_22499196x::m_24652055),
+                c_22499196x
+            )
+        );
     }
 
     @Override

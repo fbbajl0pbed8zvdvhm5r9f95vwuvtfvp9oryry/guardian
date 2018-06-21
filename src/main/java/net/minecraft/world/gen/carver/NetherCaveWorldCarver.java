@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.carver;
 
-import com.google.common.collect.Sets;
+import com.google.common.collect.ImmutableSet;
 import java.util.BitSet;
 import java.util.Random;
 import net.minecraft.block.Blocks;
@@ -13,7 +13,7 @@ import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
 public class NetherCaveWorldCarver extends CaveWorldCarver {
     public NetherCaveWorldCarver() {
-        this.replaceable = Sets.newHashSet(
+        this.replaceable = ImmutableSet.of(
             Blocks.STONE,
             Blocks.GRANITE,
             Blocks.DIORITE,
@@ -24,7 +24,7 @@ public class NetherCaveWorldCarver extends CaveWorldCarver {
             Blocks.GRASS_BLOCK,
             Blocks.NETHERRACK
         );
-        this.liquids = Sets.newHashSet(Fluids.WATER);
+        this.liquids = ImmutableSet.of(Fluids.LAVA, Fluids.WATER);
     }
 
     @Override
@@ -98,7 +98,7 @@ public class NetherCaveWorldCarver extends CaveWorldCarver {
                                 if (!bitSet.get(bb)) {
                                     bitSet.set(bb);
                                     if (this.canReplace(worldAccess.getBlockState(new BlockPos(u, z, x)))) {
-                                        if (z <= 11) {
+                                        if (z <= 31) {
                                             worldAccess.setBlockState(new BlockPos(u, z, x), LAVA.getLegacyBlockState(), 2);
                                         } else {
                                             worldAccess.setBlockState(new BlockPos(u, z, x), CAVE_AIR, 2);

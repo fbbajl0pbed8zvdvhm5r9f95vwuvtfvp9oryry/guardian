@@ -1,24 +1,25 @@
 package net.minecraft.unmapped;
 
 import java.util.Objects;
+import java.util.function.Function;
 
 final class C_07947477<A, B> extends C_01534351<A, B> {
     private final String f_74566089;
-    protected final C_84040674<A, B> f_33200452;
+    protected final Function<C_30519644<?>, C_84040674<A, B>> f_33200452;
 
-    C_07947477(String string, C_84040674<A, B> c_84040674) {
+    C_07947477(String string, Function<C_30519644<?>, C_84040674<A, B>> function) {
         this.f_74566089 = string;
-        this.f_33200452 = c_84040674;
+        this.f_33200452 = function;
     }
 
     @Override
-    public B m_86291040(A object) {
-        return this.f_33200452.apply(object);
+    public B m_86291040(C_30519644<?> c_30519644, A object) {
+        return this.f_33200452.apply(c_30519644).apply(object);
     }
 
     @Override
-    public C_84040674<A, B> m_92289826() {
-        return this.f_33200452;
+    public Function<C_30519644<?>, C_33132821<Object, A, B>> m_09478259() {
+        return this.f_33200452::apply;
     }
 
     @Override

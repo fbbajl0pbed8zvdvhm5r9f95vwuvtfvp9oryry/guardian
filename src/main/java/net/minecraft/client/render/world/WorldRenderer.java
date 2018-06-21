@@ -551,26 +551,27 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.world.profiler.swap("entities");
             List<Entity> list2 = Lists.newArrayList();
             List<Entity> list3 = Lists.newArrayList();
-            BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-            for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
-                WorldChunk worldChunk = this.world.getChunk(renderChunkInfo.chunk.getOrigin());
-                TypeInstanceMultiMap<Entity> typeInstanceMultiMap = worldChunk.getEntities()[renderChunkInfo.chunk.getOrigin().getY() / 16];
-                if (!typeInstanceMultiMap.isEmpty()) {
-                    for (Entity entity4 : typeInstanceMultiMap) {
-                        boolean bl = this.entityRenderDispatcher.shouldRender(entity4, culler, d, e, g) || entity4.isPassenger(this.minecraft.player);
-                        if (bl) {
-                            boolean bl2 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
-                            if ((entity4 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl2)
-                                && (!(entity4.y >= 0.0) || !(entity4.y < 256.0) || this.world.isChunkLoaded(pooledMutable.set(entity4)))) {
-                                this.renderedEntityCount++;
-                                this.entityRenderDispatcher.render(entity4, f, false);
-                                if (this.shouldRenderEntity(entity4, entity2, culler)) {
-                                    list2.add(entity4);
-                                }
+            try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+                for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
+                    WorldChunk worldChunk = this.world.getChunk(renderChunkInfo.chunk.getOrigin());
+                    TypeInstanceMultiMap<Entity> typeInstanceMultiMap = worldChunk.getEntities()[renderChunkInfo.chunk.getOrigin().getY() / 16];
+                    if (!typeInstanceMultiMap.isEmpty()) {
+                        for (Entity entity4 : typeInstanceMultiMap) {
+                            boolean bl = this.entityRenderDispatcher.shouldRender(entity4, culler, d, e, g) || entity4.isPassenger(this.minecraft.player);
+                            if (bl) {
+                                boolean bl2 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
+                                if ((entity4 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl2)
+                                    && (!(entity4.y >= 0.0) || !(entity4.y < 256.0) || this.world.isChunkLoaded(pooledMutable.set(entity4)))) {
+                                    this.renderedEntityCount++;
+                                    this.entityRenderDispatcher.render(entity4, f, false);
+                                    if (this.shouldRenderEntity(entity4, entity2, culler)) {
+                                        list2.add(entity4);
+                                    }
 
-                                if (this.entityRenderDispatcher.shouldRenderSecondPass(entity4)) {
-                                    list3.add(entity4);
+                                    if (this.entityRenderDispatcher.shouldRenderSecondPass(entity4)) {
+                                        list3.add(entity4);
+                                    }
                                 }
                             }
                         }
@@ -578,7 +579,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 }
             }
 
-            pooledMutable.release();
             if (!list3.isEmpty()) {
                 for (Entity entity5 : list3) {
                     this.entityRenderDispatcher.renderSecondPass(entity5, f);

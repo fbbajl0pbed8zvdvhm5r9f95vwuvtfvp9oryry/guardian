@@ -45,7 +45,7 @@ public class Main {
         OptionSpec<Integer> optionSpec7 = optionParser.accepts("proxyPort").withRequiredArg().defaultsTo("8080").ofType(Integer.class);
         OptionSpec<String> optionSpec8 = optionParser.accepts("proxyUser").withRequiredArg();
         OptionSpec<String> optionSpec9 = optionParser.accepts("proxyPass").withRequiredArg();
-        OptionSpec<String> optionSpec10 = optionParser.accepts("username").withRequiredArg().defaultsTo("Player" + Minecraft.getTime() % 1000L);
+        OptionSpec<String> optionSpec10 = optionParser.accepts("username").withRequiredArg().defaultsTo("Player" + System.currentTimeMillis() % 1000L);
         OptionSpec<String> optionSpec11 = optionParser.accepts("uuid").withRequiredArg();
         OptionSpec<String> optionSpec12 = optionParser.accepts("accessToken").withRequiredArg().required();
         OptionSpec<String> optionSpec13 = optionParser.accepts("version").withRequiredArg().required();
@@ -70,7 +70,7 @@ public class Main {
         if (string != null) {
             try {
                 proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, parseOption(optionSet, optionSpec7)));
-            } catch (Exception var53) {
+            } catch (Exception var52) {
             }
         }
 
@@ -90,8 +90,7 @@ public class Main {
         Optional<Integer> optional = Optional.ofNullable(parseOption(optionSet, optionSpec16));
         Optional<Integer> optional2 = Optional.ofNullable(parseOption(optionSet, optionSpec17));
         boolean bl = optionSet.has("fullscreen");
-        boolean bl2 = optionSet.has("checkGlErrors");
-        boolean bl3 = optionSet.has("demo");
+        boolean bl2 = optionSet.has("demo");
         String string4 = parseOption(optionSet, optionSpec13);
         Gson gson = new GsonBuilder().registerTypeAdapter(PropertyMap.class, new Serializer()).create();
         PropertyMap propertyMap = JsonUtils.fromJson(gson, parseOption(optionSet, optionSpec18), PropertyMap.class);
@@ -107,9 +106,9 @@ public class Main {
         Session session = new Session(optionSpec10.value(optionSet), string6, optionSpec12.value(optionSet), optionSpec21.value(optionSet));
         RunArgs runArgs = new RunArgs(
             new RunArgs.User(session, propertyMap, propertyMap2, proxy),
-            new RunArgs.Display(i, j, optional, optional2, bl, bl2),
+            new RunArgs.Display(i, j, optional, optional2, bl),
             new RunArgs.Directories(file, file3, file2, string7),
-            new RunArgs.Game(bl3, string4, string5),
+            new RunArgs.Game(bl2, string4, string5),
             new RunArgs.Server(string8, integer)
         );
         Thread thread = new Thread("Client Shutdown Thread") {

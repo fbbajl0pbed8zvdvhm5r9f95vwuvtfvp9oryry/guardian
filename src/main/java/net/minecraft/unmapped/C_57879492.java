@@ -15,9 +15,6 @@ import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 import net.minecraft.SharedConstants;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtEnd;
 import net.minecraft.util.datafix.optics.Affine;
 import net.minecraft.util.datafix.optics.Lens;
 import net.minecraft.util.datafix.optics.Optic;
@@ -187,46 +184,47 @@ public final class C_57879492<K> implements C_00455740 {
         }
 
         @Override
-        public C_16692459<NbtElement, Optional<C_16692459<K, ?>>> m_84768565(NbtElement nbtElement) {
-            if (nbtElement instanceof NbtCompound) {
-                NbtCompound nbtCompound = (NbtCompound)nbtElement;
-                if (nbtCompound.contains(this.f_82886366, 8)) {
-                    Optional<K> optional = this.f_97282063.m_84768565(nbtCompound.get(this.f_82886366)).m_43755248();
-                    if (optional.isPresent() && this.f_29279558.containsKey(optional.get())) {
+        public <T> C_16692459<T, Optional<C_16692459<K, ?>>> m_84768565(C_30519644<T> c_30519644, T object) {
+            Optional<Map<T, T>> optional = c_30519644.m_39398547(object);
+            if (optional.isPresent()) {
+                Map<T, T> map = optional.get();
+                T object2 = c_30519644.m_67888972(this.f_82886366);
+                if (map.containsKey(object2)) {
+                    Optional<K> optional2 = this.f_97282063.m_84768565(c_30519644, map.get(object2)).m_43755248();
+                    if (optional2.isPresent() && this.f_29279558.containsKey(optional2.get())) {
                         return this.f_29279558
-                            .get(optional.get())
-                            .m_84768565(nbtElement)
-                            .m_12029887(optional2 -> optional2.map(object -> C_16692459.m_80240729(optional.get(), object)));
+                            .get(optional2.get())
+                            .m_84768565(c_30519644, object)
+                            .m_12029887(optional2x -> optional2x.map(objectx -> C_16692459.m_80240729(optional2.get(), objectx)));
                     }
 
                     if (SharedConstants.isDevelopment) {
-                        throw new IllegalArgumentException("Unsupported key: " + optional.get() + " in " + this);
+                        throw new IllegalArgumentException("Unsupported key: " + optional2.get() + " in " + this);
                     }
 
-                    C_57879492.f_71906421.warn("Unsupported key: {} in {}", optional.get(), this);
-                    return C_16692459.m_80240729(nbtElement, Optional.empty());
+                    C_57879492.f_71906421.warn("Unsupported key: {} in {}", optional2.get(), this);
+                    return C_16692459.m_80240729(object, Optional.empty());
                 }
             }
 
-            return C_16692459.m_80240729(nbtElement, Optional.empty());
+            return C_16692459.m_80240729(object, Optional.empty());
         }
 
-        public NbtElement m_65022081(NbtElement nbtElement, C_16692459<K, ?> c_16692459) {
+        public <T> T m_65022081(C_30519644<T> c_30519644, T object, C_16692459<K, ?> c_16692459) {
             if (!this.f_29279558.containsKey(c_16692459.m_91473050())) {
                 throw new IllegalArgumentException("Unsupported key: " + c_16692459.m_91473050() + " in " + this);
             }
 
             C_50967849<?> c_50967849 = this.f_29279558.get(c_16692459.m_91473050());
-            return this.m_20045013(c_50967849, c_16692459.m_91473050(), c_16692459.m_43755248(), nbtElement);
+            return this.m_20045013(c_30519644, c_50967849, c_16692459.m_91473050(), c_16692459.m_43755248(), object);
         }
 
-        private <A> NbtElement m_20045013(C_50967849<A> c_50967849, K object, Object object2, NbtElement nbtElement) {
-            NbtElement nbtElement2 = c_50967849.m_45288681(nbtElement, (A)object2);
-            if (nbtElement2 instanceof NbtCompound) {
-                ((NbtCompound)nbtElement2).put(this.f_82886366, this.f_97282063.m_45288681(new NbtEnd(), object));
-            }
-
-            return nbtElement2;
+        private <T, A> T m_20045013(C_30519644<T> c_30519644, C_50967849<A> c_50967849, K object, Object object2, T object3) {
+            return c_30519644.m_17616074(
+                c_50967849.m_45288681(c_30519644, object3, (A)object2),
+                c_30519644.m_67888972(this.f_82886366),
+                this.f_97282063.m_45288681(c_30519644, c_30519644.m_91957396(), object)
+            );
         }
 
         @Override
@@ -241,19 +239,21 @@ public final class C_57879492<K> implements C_00455740 {
         }
 
         @Override
-        public Optional<C_16692459<K, ?>> m_96014641() {
+        public Optional<C_16692459<K, ?>> m_96014641(C_30519644<?> c_30519644) {
             return this.f_29279558
                 .entrySet()
                 .stream()
-                .map(entry -> entry.getValue().m_96014641().map(object -> C_16692459.m_80240729(entry.getKey(), object)))
+                .map(entry -> entry.getValue().m_96014641(c_30519644).map(object -> C_16692459.m_80240729(entry.getKey(), object)))
                 .filter(Optional::isPresent)
                 .findFirst()
                 .flatMap(Function.identity())
                 .map(c_16692459 -> (C_16692459<K, ?>)c_16692459);
         }
 
-        public Optional<C_32811432<C_16692459<K, ?>>> m_02252145(K object, Object object2) {
-            return !this.f_29279558.containsKey(object) ? Optional.empty() : Optional.of(new C_32811432<>(this, C_16692459.m_80240729(object, object2)));
+        public Optional<C_32811432<C_16692459<K, ?>>> m_02252145(C_30519644<?> c_30519644, K object, Object object2) {
+            return !this.f_29279558.containsKey(object)
+                ? Optional.empty()
+                : Optional.of(new C_32811432<>(this, c_30519644, C_16692459.m_80240729(object, object2)));
         }
 
         @Override
@@ -471,20 +471,22 @@ public final class C_57879492<K> implements C_00455740 {
             return this.f_29279558;
         }
 
-        static final class C_04297015<K> implements C_84040674<C_16692459<K, ?>, C_16692459<K, ?>> {
+        static final class C_04297015<K> implements Function<C_30519644<?>, C_84040674<C_16692459<K, ?>, C_16692459<K, ?>>> {
             private final Map<K, ? extends C_14068168<?, ?>> f_76045919;
 
             public C_04297015(Map<K, ? extends C_14068168<?, ?>> map) {
                 this.f_76045919 = map;
             }
 
-            public C_16692459<K, ?> apply(C_16692459<K, ?> c_16692459) {
-                C_14068168<?, ?> c_14068168 = (C_14068168<?, ?>)this.f_76045919.get(c_16692459.m_91473050());
-                return c_14068168 == null ? c_16692459 : this.m_09369500(c_16692459, c_14068168);
+            public C_84040674<C_16692459<K, ?>, C_16692459<K, ?>> apply(C_30519644<?> c_30519644) {
+                return c_16692459 -> {
+                    C_14068168<?, ?> c_14068168 = (C_14068168<?, ?>)this.f_76045919.get(c_16692459.m_91473050());
+                    return c_14068168 == null ? c_16692459 : this.m_09369500(c_30519644, c_16692459, c_14068168);
+                };
             }
 
-            private <A, B> C_16692459<K, B> m_09369500(C_16692459<K, ?> c_16692459, C_14068168<A, B> c_14068168) {
-                return c_16692459.m_12029887(object -> Optics.m_12628033(c_14068168.m_17381176().m_03897081().m_36091956()).apply((A)object));
+            private <A, B> C_16692459<K, B> m_09369500(C_30519644<?> c_30519644, C_16692459<K, ?> c_16692459, C_14068168<A, B> c_14068168) {
+                return c_16692459.m_12029887(object -> Optics.m_12628033(c_14068168.m_17381176().m_03897081().m_09478259().apply(c_30519644)).apply((A)object));
             }
 
             @Override

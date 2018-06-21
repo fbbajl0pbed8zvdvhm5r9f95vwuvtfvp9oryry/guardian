@@ -1530,66 +1530,68 @@ public abstract class LivingEntity extends Entity {
                         }
                     } else {
                         float w = 0.91F;
-                        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this.x, this.getShape().minY - 1.0, this.z);
-                        if (this.onGround) {
-                            w = this.world.getBlockState(pooledMutable).getBlock().getSlipperiness() * 0.91F;
-                        }
 
-                        float x = 0.16277137F / (w * w * w);
-                        float y;
-                        if (this.onGround) {
-                            y = this.getSpeed() * x;
-                        } else {
-                            y = this.flyingSpeed;
-                        }
-
-                        this.updateVelocity(f, g, h, y);
-                        w = 0.91F;
-                        if (this.onGround) {
-                            w = this.world.getBlockState(pooledMutable.set(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.91F;
-                        }
-
-                        if (this.isClimbing()) {
-                            float ab = 0.15F;
-                            this.velocityX = MathHelper.clamp(this.velocityX, -0.15F, 0.15F);
-                            this.velocityZ = MathHelper.clamp(this.velocityZ, -0.15F, 0.15F);
-                            this.fallDistance = 0.0F;
-                            if (this.velocityY < -0.15) {
-                                this.velocityY = -0.15;
+                        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this.x, this.getShape().minY - 1.0, this.z)) {
+                            if (this.onGround) {
+                                w = this.world.getBlockState(pooledMutable).getBlock().getSlipperiness() * 0.91F;
                             }
 
-                            boolean bl = this.isSneaking() && this instanceof PlayerEntity;
-                            if (bl && this.velocityY < 0.0) {
-                                this.velocityY = 0.0;
-                            }
-                        }
-
-                        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-                        if (this.collidingHorizontally && this.isClimbing()) {
-                            this.velocityY = 0.2;
-                        }
-
-                        if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
-                            this.velocityY = this.velocityY
-                                + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY) * 0.2;
-                            this.fallDistance = 0.0F;
-                        } else {
-                            pooledMutable.set(this.x, 0.0, this.z);
-                            if (!this.world.isClient || this.world.isChunkLoaded(pooledMutable) && this.world.getChunk(pooledMutable).isLoaded()) {
-                                if (!this.isNoGravity()) {
-                                    this.velocityY -= d;
-                                }
-                            } else if (this.y > 0.0) {
-                                this.velocityY = -0.1;
+                            float x = 0.16277137F / (w * w * w);
+                            float y;
+                            if (this.onGround) {
+                                y = this.getSpeed() * x;
                             } else {
-                                this.velocityY = 0.0;
+                                y = this.flyingSpeed;
                             }
-                        }
 
-                        this.velocityY *= 0.98F;
-                        this.velocityX *= w;
-                        this.velocityZ *= w;
-                        pooledMutable.release();
+                            this.updateVelocity(f, g, h, y);
+                            w = 0.91F;
+                            if (this.onGround) {
+                                w = this.world.getBlockState(pooledMutable.set(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness()
+                                    * 0.91F;
+                            }
+
+                            if (this.isClimbing()) {
+                                float ab = 0.15F;
+                                this.velocityX = MathHelper.clamp(this.velocityX, -0.15F, 0.15F);
+                                this.velocityZ = MathHelper.clamp(this.velocityZ, -0.15F, 0.15F);
+                                this.fallDistance = 0.0F;
+                                if (this.velocityY < -0.15) {
+                                    this.velocityY = -0.15;
+                                }
+
+                                boolean bl = this.isSneaking() && this instanceof PlayerEntity;
+                                if (bl && this.velocityY < 0.0) {
+                                    this.velocityY = 0.0;
+                                }
+                            }
+
+                            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+                            if (this.collidingHorizontally && this.isClimbing()) {
+                                this.velocityY = 0.2;
+                            }
+
+                            if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
+                                this.velocityY = this.velocityY
+                                    + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY) * 0.2;
+                                this.fallDistance = 0.0F;
+                            } else {
+                                pooledMutable.set(this.x, 0.0, this.z);
+                                if (!this.world.isClient || this.world.isChunkLoaded(pooledMutable) && this.world.getChunk(pooledMutable).isLoaded()) {
+                                    if (!this.isNoGravity()) {
+                                        this.velocityY -= d;
+                                    }
+                                } else if (this.y > 0.0) {
+                                    this.velocityY = -0.1;
+                                } else {
+                                    this.velocityY = 0.0;
+                                }
+                            }
+
+                            this.velocityY *= 0.98F;
+                            this.velocityX *= w;
+                            this.velocityZ *= w;
+                        }
                     }
                 } else {
                     double l = this.y;

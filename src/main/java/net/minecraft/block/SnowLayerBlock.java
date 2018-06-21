@@ -109,6 +109,7 @@ public class SnowLayerBlock extends Block {
 
         world.removeBlock(blockPos);
         playerEntity.incrementStat(Stats.MINED.get(this));
+        playerEntity.addFatigue(0.005F);
     }
 
     @Override

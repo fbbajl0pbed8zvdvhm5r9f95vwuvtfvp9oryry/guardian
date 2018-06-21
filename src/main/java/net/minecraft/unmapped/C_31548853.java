@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableSet.Builder;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.IntFunction;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.datafix.optics.Optics;
 import net.minecraft.util.datafix.optics.profunctors.Cartesian;
 
@@ -110,15 +109,17 @@ public final class C_31548853 implements C_00455740 {
         }
 
         @Override
-        public C_16692459<NbtElement, Optional<C_16692459<String, A>>> m_84768565(NbtElement nbtElement) {
-            return this.f_22643891.m_84768565(nbtElement).m_12029887(optional -> optional.map(object -> C_16692459.m_80240729(this.f_28662835, (A)object)));
+        public <T> C_16692459<T, Optional<C_16692459<String, A>>> m_84768565(C_30519644<T> c_30519644, T object) {
+            return this.f_22643891
+                .m_84768565(c_30519644, object)
+                .m_12029887(optional -> optional.map(objectx -> C_16692459.m_80240729(this.f_28662835, (A)objectx)));
         }
 
-        public NbtElement m_34915299(NbtElement nbtElement, C_16692459<String, A> c_16692459) {
+        public <T> T m_34915299(C_30519644<T> c_30519644, T object, C_16692459<String, A> c_16692459) {
             if (!Objects.equals(c_16692459.m_91473050(), this.f_28662835)) {
                 throw new IllegalStateException("Named type name doesn't match: expected: " + this.f_28662835 + ", got: " + c_16692459.m_91473050());
             } else {
-                return this.f_22643891.m_45288681(nbtElement, c_16692459.m_43755248());
+                return this.f_22643891.m_45288681(c_30519644, object, c_16692459.m_43755248());
             }
         }
 
@@ -152,8 +153,8 @@ public final class C_31548853 implements C_00455740 {
         }
 
         @Override
-        public Optional<C_16692459<String, A>> m_96014641() {
-            return this.f_22643891.m_96014641().map(object -> C_16692459.m_80240729(this.f_28662835, (A)object));
+        public Optional<C_16692459<String, A>> m_96014641(C_30519644<?> c_30519644) {
+            return this.f_22643891.m_96014641(c_30519644).map(object -> C_16692459.m_80240729(this.f_28662835, (A)object));
         }
 
         @Override

@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.BubbleColumnBlock;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
@@ -76,29 +75,6 @@ public abstract class WaterFluid extends FlowingFluid {
                 0.0,
                 0.0
             );
-        }
-
-        BlockState blockState = world.getBlockState(blockPos.down());
-        if (blockState.getBlock() == Blocks.BUBBLE_COLUMN) {
-            boolean bl = blockState.get(BubbleColumnBlock.DRAG);
-            if (bl) {
-                world.addGlobalParticle(ParticleTypes.CURRENT_DOWN, blockPos.getX() + 0.5, blockPos.getY() + 0.8, blockPos.getZ(), 0.0, 0.0, 0.0);
-            } else {
-                double d = blockPos.getX() + random.nextFloat();
-                double e = blockPos.getY() + 1.05;
-                double f = blockPos.getZ() + random.nextFloat();
-                world.addGlobalParticle(ParticleTypes.BUBBLE_POP, d, e, f, 0.0, 0.0, 0.0);
-                world.playSound(
-                    d,
-                    e,
-                    f,
-                    SoundEvents.BLOCK_BUBBLE_COLUMN_BUBBLE_POP,
-                    SoundCategory.BLOCKS,
-                    0.2F + random.nextFloat() * 0.2F,
-                    0.9F + random.nextFloat() * 0.15F,
-                    false
-                );
-            }
         }
     }
 

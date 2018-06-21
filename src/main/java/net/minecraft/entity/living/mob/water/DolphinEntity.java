@@ -86,7 +86,7 @@ public class DolphinEntity extends WaterMobEntity {
     }
 
     @Override
-    protected void tickBreathAboveWater() {
+    protected void tickBreathAboveWater(int i) {
     }
 
     public void setTreasurePos(BlockPos blockPos) {

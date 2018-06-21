@@ -13,7 +13,8 @@ public enum References implements C_17592268.C_73437414, Schema {
     OPTIONS("options"),
     STRUCTURE("structure"),
     STATS("stats"),
-    SAVED_DATA("saved_data");
+    SAVED_DATA("saved_data"),
+    ADVANCEMENTS("advancements");
 
     private final String f_69291074;
 

@@ -1,7 +1,6 @@
 package net.minecraft.unmapped;
 
 import java.util.Map;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class C_60660911 extends C_16776919 {
@@ -32,7 +31,7 @@ public class C_60660911 extends C_16776919 {
                     )
                 ),
                 C_69176614.f_80846155,
-                Function.identity()
+                C_55799772.C_22111894.f_88010124
             )
         );
     }

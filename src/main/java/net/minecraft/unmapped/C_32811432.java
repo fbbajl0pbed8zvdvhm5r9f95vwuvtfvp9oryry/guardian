@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.optics.Forget;
 import net.minecraft.util.datafix.optics.ForgetOpt;
@@ -17,10 +16,12 @@ import net.minecraft.util.datafix.optics.profunctors.TraversalP;
 
 public final class C_32811432<A> {
     protected final C_50967849<A> f_57686392;
+    protected final C_30519644<?> f_88161313;
     protected final A f_18342237;
 
-    public C_32811432(C_50967849<A> c_50967849, A object) {
+    public C_32811432(C_50967849<A> c_50967849, C_30519644<?> c_30519644, A object) {
         this.f_57686392 = c_50967849;
+        this.f_88161313 = c_30519644;
         this.f_18342237 = object;
     }
 
@@ -42,6 +43,7 @@ public final class C_32811432<A> {
         C_77493202<A, ?, FT, FT> c_77493202 = c_82644596.m_94884925(this.f_57686392, false).m_35073090();
         return new C_32811432<>(
             c_77493202.m_15019532(),
+            this.f_88161313,
             Forget.m_75860467(c_77493202.m_94272939(new TypeToken<Forget.Instance.Mu<FT>>() {}, new Forget.Instance(), Optics.m_40445910(Function.identity())))
                 .m_76089865(this.f_18342237)
         );
@@ -56,7 +58,7 @@ public final class C_32811432<A> {
     }
 
     public <FT> FT m_44889027(C_82644596<FT> c_82644596) {
-        return Utils.m_86228526(this.m_76937684(c_82644596), c_82644596.m_45374451()::m_96014641)
+        return Utils.<FT>m_86228526(this.m_76937684(c_82644596), () -> c_82644596.m_45374451().m_96014641(this.f_88161313))
             .orElseThrow(() -> new IllegalStateException("Could not create default value for type: " + c_82644596.m_45374451()));
     }
 
@@ -66,20 +68,20 @@ public final class C_32811432<A> {
                 c_77493202.m_94272939(new TypeToken<ForgetOpt.Instance.Mu<FT>>() {}, new ForgetOpt.Instance(), Optics.m_53968379(Optional::of))
             )
             .m_21066361(this.f_18342237)
-            .map(object -> new C_32811432<>(c_77493202.m_15019532(), (FT)object));
+            .map(object -> new C_32811432<>(c_77493202.m_15019532(), this.f_88161313, (FT)object));
     }
 
     public <FT> C_32811432<FT> m_30808008(C_82644596<FT> c_82644596) {
-        return Utils.m_86228526(this.m_17268687(c_82644596), c_82644596.m_45374451()::m_02018918)
+        return Utils.<C_32811432<FT>>m_86228526(this.m_17268687(c_82644596), () -> c_82644596.m_45374451().m_02018918(this.f_88161313))
             .orElseThrow(() -> new IllegalStateException("Could not create default value for type: " + c_82644596.m_45374451()));
     }
 
     public <FT> C_32811432<?> m_57521111(C_82644596<FT> c_82644596, FT object) {
-        return this.m_95699255(c_82644596, new C_32811432<>(c_82644596.m_45374451(), object));
+        return this.m_95699255(c_82644596, new C_32811432<>(c_82644596.m_45374451(), this.f_88161313, object));
     }
 
     public <FT, FR> C_32811432<?> m_33421235(C_82644596<FT> c_82644596, C_50967849<FR> c_50967849, FR object) {
-        return this.m_95699255(c_82644596, new C_32811432<>(c_50967849, object));
+        return this.m_95699255(c_82644596, new C_32811432<>(c_50967849, this.f_88161313, object));
     }
 
     public <FT, FR> C_32811432<?> m_95699255(C_82644596<FT> c_82644596, C_32811432<FR> c_32811432) {
@@ -96,7 +98,7 @@ public final class C_32811432<A> {
                 )
             )
             .m_59949156(this.f_18342237, c_32811432.f_18342237);
-        return new C_32811432<>(c_77493202.m_21889140(), object);
+        return new C_32811432<>(c_77493202.m_21889140(), this.f_88161313, object);
     }
 
     public <FT> C_32811432<?> m_93288156(C_82644596<FT> c_82644596, Function<C_32811432<?>, C_32811432<?>> function) {
@@ -108,7 +110,7 @@ public final class C_32811432<A> {
         return this.m_02891931(
             c_77493202,
             object -> {
-                C_32811432<?> c_32811432 = function.apply(new C_32811432<>(c_82644596.m_45374451(), object));
+                C_32811432<?> c_32811432 = function.apply(new C_32811432<>(c_82644596.m_45374451(), this.f_88161313, object));
                 return c_77493202.m_51780637()
                     .m_98045820(c_32811432)
                     .orElseThrow(() -> new IllegalArgumentException("Function didn't update to the expected type"));
@@ -130,12 +132,15 @@ public final class C_32811432<A> {
         B object = C_80017835.m_78900723(
             traversal.<Object>m_23089869(C_80017835.C_27519589.INSTANCE, objectx -> C_80017835.m_07062978(function.apply((FT)objectx))).apply(this.f_18342237)
         );
-        return new C_32811432<>(c_77493202.m_21889140(), object);
+        return new C_32811432<>(c_77493202.m_21889140(), this.f_88161313, object);
     }
 
     public <FT> List<C_32811432<FT>> m_67383198(C_82644596<FT> c_82644596) {
         C_77493202<A, ?, FT, ?> c_77493202 = c_82644596.m_80423992(this.f_57686392, c_82644596.m_45374451(), false).m_35073090();
-        return this.m_27403390(c_77493202).stream().map(object -> new C_32811432<>(c_82644596.m_45374451(), (FT)object)).collect(Collectors.toList());
+        return this.m_27403390(c_77493202)
+            .stream()
+            .map(object -> new C_32811432<>(c_82644596.m_45374451(), this.f_88161313, (FT)object))
+            .collect(Collectors.toList());
     }
 
     public <FT> List<FT> m_27403390(C_77493202<A, ?, FT, ?> c_77493202) {
@@ -152,12 +157,16 @@ public final class C_32811432<A> {
         return this.f_57686392;
     }
 
+    public C_30519644<?> m_50879930() {
+        return this.f_88161313;
+    }
+
     public A m_90848313() {
         return this.f_18342237;
     }
 
-    public NbtElement m_48961936(NbtElement nbtElement) {
-        return this.f_57686392.m_45288681(nbtElement, this.f_18342237);
+    public C_22499196<?> m_48961936() {
+        return this.f_57686392.m_54958678(this.f_88161313, this.f_18342237);
     }
 }
 

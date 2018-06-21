@@ -25,6 +25,7 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.feature.EndGatewayConfiguration;
 import net.minecraft.world.gen.feature.EndIslandFeature;
 import net.minecraft.world.gen.feature.Feature;
 import org.apache.logging.log4j.LogManager;
@@ -258,7 +259,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
                 (ChunkGenerator<? extends ChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
                 new Random(),
                 blockPos,
-                Configuration.NONE
+                new EndGatewayConfiguration(false)
             );
         BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
         if (blockEntity instanceof EndGatewayBlockEntity) {

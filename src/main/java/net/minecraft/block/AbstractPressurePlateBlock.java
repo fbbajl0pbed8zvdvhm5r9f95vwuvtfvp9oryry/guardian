@@ -38,11 +38,6 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return true;
-    }
-
-    @Override
     public boolean canRespawnIn() {
         return true;
     }

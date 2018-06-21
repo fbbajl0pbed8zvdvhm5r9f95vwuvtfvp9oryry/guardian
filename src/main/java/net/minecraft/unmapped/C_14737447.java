@@ -1,6 +1,7 @@
 package net.minecraft.unmapped;
 
 import java.util.Objects;
+import java.util.function.Function;
 import net.minecraft.util.datafix.optics.Optic;
 
 public abstract class C_14737447 {
@@ -16,8 +17,8 @@ public abstract class C_14737447 {
         }
     }
 
-    public static <A, B> C_40598989<C_33132821<Object, A, B>> m_17945705(String string, C_84040674<A, B> c_84040674) {
-        return new C_07947477<>(string, c_84040674);
+    public static <A, B> C_40598989<C_33132821<Object, A, B>> m_17945705(String string, Function<C_30519644<?>, C_84040674<A, B>> function) {
+        return new C_07947477<>(string, function);
     }
 
     public static <A, B> C_40598989<B> m_11802624(C_40598989<C_33132821<Object, A, B>> c_40598989, C_40598989<A> c_405989892, C_50967849<A> c_50967849) {

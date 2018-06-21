@@ -26,7 +26,7 @@ public class HorseModel extends Model {
         this.textureWidth = 64;
         this.textureHeight = 64;
         this.mainBody = new ModelPart(this, 0, 32);
-        this.mainBody.addBox(-5.0F, -8.0F, -17.0F, 10, 10, 22);
+        this.mainBody.addBox(-5.0F, -8.0F, -17.0F, 10, 10, 22, 0.05F);
         this.mainBody.setPos(0.0F, 11.0F, 5.0F);
         this.head = new ModelPart(this, 0, 35);
         this.head.addBox(-2.05F, -6.0F, -2.0F, 4, 12, 7);
@@ -133,9 +133,9 @@ public class HorseModel extends Model {
         if (bl) {
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            float m = 0.5F + l * l * 0.5F;
+            float m = l + 0.1F * l;
             GlStateManager.scalef(m, m, m);
-            GlStateManager.translatef(0.0F, 1.8F * (1.0F - m), 0.2F * (1.0F - m));
+            GlStateManager.translatef(0.0F, 2.25F * (1.0F - m), 0.1F * (1.4F - m));
         }
 
         this.head.render(k);

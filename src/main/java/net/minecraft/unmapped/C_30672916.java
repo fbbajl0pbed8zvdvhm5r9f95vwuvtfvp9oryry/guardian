@@ -5,7 +5,6 @@ import com.google.common.reflect.TypeToken;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.IntFunction;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.optics.Optic;
 import net.minecraft.util.datafix.optics.Optics;
@@ -163,10 +162,10 @@ public final class C_30672916 implements C_00455740 {
         }
 
         @Override
-        public C_16692459<NbtElement, Optional<C_16692459<F, G>>> m_84768565(NbtElement nbtElement) {
-            C_16692459<NbtElement, Optional<F>> c_16692459 = this.f_77003882.m_84768565(nbtElement);
+        public <T> C_16692459<T, Optional<C_16692459<F, G>>> m_84768565(C_30519644<T> c_30519644, T object) {
+            C_16692459<T, Optional<F>> c_16692459 = this.f_77003882.m_84768565(c_30519644, object);
             if (c_16692459.m_43755248().isPresent()) {
-                C_16692459<NbtElement, Optional<G>> c_166924592 = this.f_44660264.m_84768565(c_16692459.m_91473050());
+                C_16692459<T, Optional<G>> c_166924592 = this.f_44660264.m_84768565(c_30519644, c_16692459.m_91473050());
                 if (c_166924592.m_43755248().isPresent()) {
                     return C_16692459.m_80240729(
                         c_166924592.m_91473050(), Optional.of(C_16692459.m_80240729(c_16692459.m_43755248().get(), c_166924592.m_43755248().get()))
@@ -174,11 +173,11 @@ public final class C_30672916 implements C_00455740 {
                 }
             }
 
-            return C_16692459.m_80240729(nbtElement, Optional.empty());
+            return C_16692459.m_80240729(object, Optional.empty());
         }
 
-        public NbtElement m_62221106(NbtElement nbtElement, C_16692459<F, G> c_16692459) {
-            return this.f_44660264.m_45288681(this.f_77003882.m_45288681(nbtElement, c_16692459.m_91473050()), c_16692459.m_43755248());
+        public <T> T m_62221106(C_30519644<T> c_30519644, T object, C_16692459<F, G> c_16692459) {
+            return this.f_44660264.m_45288681(c_30519644, this.f_77003882.m_45288681(c_30519644, object, c_16692459.m_91473050()), c_16692459.m_43755248());
         }
 
         @Override
@@ -207,8 +206,10 @@ public final class C_30672916 implements C_00455740 {
         }
 
         @Override
-        public Optional<C_16692459<F, G>> m_96014641() {
-            return this.f_77003882.m_96014641().flatMap(object -> this.f_44660264.m_96014641().map(object2 -> C_16692459.m_80240729((F)object, (G)object2)));
+        public Optional<C_16692459<F, G>> m_96014641(C_30519644<?> c_30519644) {
+            return this.f_77003882
+                .m_96014641(c_30519644)
+                .flatMap(object -> this.f_44660264.m_96014641(c_30519644).map(object2 -> C_16692459.m_80240729((F)object, (G)object2)));
         }
 
         @Override

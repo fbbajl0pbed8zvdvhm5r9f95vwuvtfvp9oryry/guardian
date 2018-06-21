@@ -2,12 +2,8 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtEnd;
 import net.minecraft.util.datafix.References;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.tuple.Triple;
@@ -21,6 +17,7 @@ public interface C_17592268 {
     C_17592268.C_73437414 f_12525506 = References.STRUCTURE;
     C_17592268.C_73437414 f_35772802 = References.STATS;
     C_17592268.C_73437414 f_73426393 = References.SAVED_DATA;
+    C_17592268.C_73437414 f_50974670 = References.ADVANCEMENTS;
     C_17592268.C_73437414 f_52617100 = () -> "block_entity";
     C_17592268.C_73437414 f_31537164 = () -> "item_stack";
     C_17592268.C_73437414 f_38658452 = () -> "block_state";
@@ -30,6 +27,7 @@ public interface C_17592268 {
     C_17592268.C_73437414 f_88183208 = () -> "item_name";
     C_17592268.C_73437414 f_72103131 = () -> "untagged_spawner";
     C_17592268.C_73437414 f_68183984 = () -> "structure_feature";
+    C_17592268.C_73437414 f_20257033 = () -> "recipe";
 
     static C_50967849<Integer> m_79412863() {
         return C_17592268.C_41936118.f_32587409;
@@ -47,7 +45,7 @@ public interface C_17592268 {
         return m_55339833(C_17592268.C_41936118.f_00919511);
     }
 
-    static C_50967849<NbtEnd> m_08603580() {
+    static C_50967849<C_45786599> m_08603580() {
         return C_17592268.C_41936118.f_00919511;
     }
 
@@ -55,7 +53,7 @@ public interface C_17592268 {
         return m_55339833(C_17592268.C_41936118.f_73751600);
     }
 
-    static C_50967849<NbtCompound> m_30097819() {
+    static C_50967849<C_22499196<?>> m_30097819() {
         return C_17592268.C_41936118.f_73751600;
     }
 
@@ -64,23 +62,27 @@ public interface C_17592268 {
     }
 
     static C_00455740 m_46942576(C_00455740 c_00455740) {
-        return m_91284186(new C_72705255(c_00455740), m_49224253());
+        return m_52305011(m_55339833(m_63249335()), c_00455740);
     }
 
-    static <A> C_72705255.C_67469142<A> m_48117320(C_50967849<A> c_50967849) {
-        return new C_72705255.C_67469142<>(c_50967849);
+    static C_00455740 m_52305011(C_00455740 c_00455740, C_00455740 c_004557402) {
+        return m_91284186(new C_72705255(c_00455740, c_004557402), m_49224253());
+    }
+
+    static <K, V> C_72705255.C_67469142<K, V> m_48117320(C_50967849<K> c_50967849, C_50967849<V> c_509678492) {
+        return new C_72705255.C_67469142<>(c_50967849, c_509678492);
     }
 
     static C_00455740 m_55339833(C_50967849<?> c_50967849) {
         return new C_87730211(c_50967849);
     }
 
-    static C_00455740 m_85802030(C_00455740 c_00455740, Function<NbtElement, NbtElement> function, Function<NbtElement, NbtElement> function2) {
-        return new C_55799772(c_00455740, function, function2);
+    static C_00455740 m_85802030(C_00455740 c_00455740, C_55799772.C_22111894 c_22111894, C_55799772.C_22111894 c_221118942) {
+        return new C_55799772(c_00455740, c_22111894, c_221118942);
     }
 
-    static <A> C_50967849<A> m_43123515(C_50967849<A> c_50967849, Function<NbtElement, NbtElement> function, Function<NbtElement, NbtElement> function2) {
-        return new C_55799772.C_83849700<>(c_50967849, function, function2);
+    static <A> C_50967849<A> m_43123515(C_50967849<A> c_50967849, C_55799772.C_22111894 c_22111894, C_55799772.C_22111894 c_221118942) {
+        return new C_55799772.C_83849700<>(c_50967849, c_22111894, c_221118942);
     }
 
     static C_00455740 m_99867739(C_00455740 c_00455740) {
@@ -176,7 +178,7 @@ public interface C_17592268 {
         return new C_43223198<>(c_50967849, c_509678492);
     }
 
-    static <A> C_50967849<C_24124181<A, NbtEnd>> m_37123352(C_50967849<A> c_50967849) {
+    static <A> C_50967849<C_24124181<A, C_45786599>> m_37123352(C_50967849<A> c_50967849) {
         return m_06571352(c_50967849, m_08603580());
     }
 
@@ -257,7 +259,30 @@ public interface C_17592268 {
         );
     }
 
-    static C_82644596<NbtCompound> m_72489512() {
+    static C_00455740 m_26034755(
+        String string,
+        C_00455740 c_00455740,
+        String string2,
+        C_00455740 c_004557402,
+        String string3,
+        C_00455740 c_004557403,
+        String string4,
+        C_00455740 c_004557404,
+        String string5,
+        C_00455740 c_004557405,
+        C_00455740 c_004557406
+    ) {
+        return m_56633386(
+            m_85463520(m_75956667(string, c_00455740)),
+            m_85463520(m_75956667(string2, c_004557402)),
+            m_85463520(m_75956667(string3, c_004557403)),
+            m_85463520(m_75956667(string4, c_004557404)),
+            m_85463520(m_75956667(string5, c_004557405)),
+            c_004557406
+        );
+    }
+
+    static C_82644596<C_22499196<?>> m_72489512() {
         return C_17592268.C_41936118.f_48619076;
     }
 
@@ -273,6 +298,10 @@ public interface C_17592268 {
         return new C_31014624<>(string, c_50967849);
     }
 
+    static C_45786599 m_39209405() {
+        return null;
+    }
+
     final class C_41936118 {
         private static final C_50967849<Boolean> f_57954290 = new C_00972285();
         private static final C_50967849<Integer> f_32587409 = new C_59021931();
@@ -283,9 +312,9 @@ public interface C_17592268 {
         private static final C_50967849<Double> f_68218059 = new C_45468796();
         private static final C_50967849<String> f_42428923 = new C_40883618();
         private static final C_50967849<String> f_12356948 = new C_83910743();
-        private static final C_50967849<NbtEnd> f_00919511 = new C_81330223();
-        private static final C_50967849<NbtCompound> f_73751600 = new C_21553505();
-        private static final C_82644596<NbtCompound> f_48619076 = C_17592268.m_30097819().m_83153719();
+        private static final C_50967849<C_45786599> f_00919511 = new C_81330223();
+        private static final C_50967849<C_22499196<?>> f_73751600 = new C_21553505();
+        private static final C_82644596<C_22499196<?>> f_48619076 = C_17592268.m_30097819().m_83153719();
         private static final Map<Triple<String, C_50967849<?>, Map<?, C_50967849<?>>>, C_50967849<? extends C_16692459<?, ?>>> f_28180828 = Maps.newHashMap();
     }
 

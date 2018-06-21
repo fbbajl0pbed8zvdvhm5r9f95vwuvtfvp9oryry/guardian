@@ -29,7 +29,7 @@ public class SoulSandBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        BubbleColumnBlock.growColumn(world, blockPos);
+        BubbleColumnBlock.growColumn(world, blockPos.up(), false);
     }
 
     @Override
@@ -45,6 +45,11 @@ public class SoulSandBlock extends Block {
     @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
+    }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.scoreboard;
 
 import java.util.Comparator;
+import javax.annotation.Nullable;
 
 public class ScoreboardScore {
     public static final Comparator<ScoreboardScore> COMPARATOR = new Comparator<ScoreboardScore>() {
@@ -13,6 +14,7 @@ public class ScoreboardScore {
         }
     };
     private final Scoreboard scoreboard;
+    @Nullable
     private final ScoreboardObjective objective;
     private final String owner;
     private int score;
@@ -56,6 +58,7 @@ public class ScoreboardScore {
         }
     }
 
+    @Nullable
     public ScoreboardObjective getObjective() {
         return this.objective;
     }

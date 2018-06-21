@@ -1,6 +1,7 @@
 package net.minecraft.unmapped;
 
 import java.util.Objects;
+import java.util.function.Function;
 import net.minecraft.util.datafix.optics.Optic;
 
 final class C_86525213<P, Proof, S, T, A, B> extends C_40598989<C_33132821<Object, C_33132821<P, A, B>, C_33132821<P, S, T>>> {
@@ -19,8 +20,9 @@ final class C_86525213<P, Proof, S, T, A, B> extends C_40598989<C_33132821<Objec
         return "Optic[" + this.f_58021877 + "]";
     }
 
-    public C_33132821<Object, C_33132821<P, A, B>, C_33132821<P, S, T>> m_80471389() {
-        return this.f_79740560;
+    @Override
+    public Function<C_30519644<?>, C_33132821<Object, C_33132821<P, A, B>, C_33132821<P, S, T>>> m_09478259() {
+        return c_30519644 -> this.f_79740560;
     }
 
     @Override

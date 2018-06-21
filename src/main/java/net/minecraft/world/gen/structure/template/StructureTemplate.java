@@ -501,8 +501,7 @@ public class StructureTemplate {
 
         nbtCompound.put("entities", nbtList5);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
-        nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1502);
+        nbtCompound.putInt("DataVersion", 1503);
         return nbtCompound;
     }
 
@@ -511,7 +510,6 @@ public class StructureTemplate {
         this.entities.clear();
         NbtList nbtList = nbtCompound.getList("size", 3);
         this.size = new BlockPos(nbtList.getInt(0), nbtList.getInt(1), nbtList.getInt(2));
-        this.author = nbtCompound.getString("author");
         NbtList nbtList2 = nbtCompound.getList("blocks", 10);
         if (nbtCompound.contains("palettes", 9)) {
             NbtList nbtList3 = nbtCompound.getList("palettes", 9);

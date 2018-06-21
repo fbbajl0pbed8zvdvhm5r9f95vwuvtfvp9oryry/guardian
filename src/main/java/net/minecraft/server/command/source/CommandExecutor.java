@@ -110,6 +110,7 @@ public abstract class CommandExecutor implements CommandSource {
             return true;
         }
 
+        this.successCount = 0;
         MinecraftServer minecraftServer = this.getWorld().getServer();
         if (minecraftServer != null
             && minecraftServer.hasGameDirectory()
@@ -117,7 +118,12 @@ public abstract class CommandExecutor implements CommandSource {
             && !StringUtils.isStringEmpty(this.command)) {
             try {
                 this.lastOutput = null;
-                this.successCount = minecraftServer.getCommandHandler().run(this.createCommandSourceStack(), this.command);
+                CommandSourceStack commandSourceStack = this.createCommandSourceStack().withCallback((commandContext, bl, i) -> {
+                    if (bl) {
+                        this.successCount++;
+                    }
+                });
+                minecraftServer.getCommandHandler().run(commandSourceStack, this.command);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Executing command block");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Command to be executed");
@@ -133,8 +139,6 @@ public abstract class CommandExecutor implements CommandSource {
                 });
                 throw new CrashException(crashReport);
             }
-        } else {
-            this.successCount = 0;
         }
 
         if (this.updateLastExecution) {

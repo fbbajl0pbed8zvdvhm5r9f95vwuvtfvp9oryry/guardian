@@ -2,11 +2,11 @@ package net.minecraft.util.datafix.fixes;
 
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
+import java.util.stream.Stream;
 import net.minecraft.unmapped.C_16692459;
 import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
+import net.minecraft.unmapped.C_22499196;
 import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_43273078;
 import net.minecraft.unmapped.C_50967849;
@@ -32,36 +32,40 @@ public class BannerColorFix extends C_78351241 {
             c_32811432 -> {
                 Optional<C_16692459<String, String>> optional = c_32811432.m_76937684(c_82644596);
                 if (optional.isPresent() && Objects.equals(optional.get().m_43755248(), "minecraft:banner")) {
-                    NbtCompound nbtCompound = c_32811432.m_13619890(C_17592268.m_72489512());
+                    C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
                     Optional<? extends C_32811432<?>> optional2 = c_32811432.m_17268687(c_826445962);
                     if (optional2.isPresent()) {
                         C_32811432<?> c_328114322 = (C_32811432<?>)optional2.get();
                         Optional<? extends C_32811432<?>> optional3 = c_328114322.m_17268687(c_826445963);
                         if (optional3.isPresent()) {
                             C_32811432<?> c_328114323 = (C_32811432<?>)optional3.get();
-                            NbtCompound nbtCompound2 = c_328114322.m_13619890(C_17592268.m_72489512());
-                            NbtCompound nbtCompound3 = c_328114323.m_44889027(C_17592268.m_72489512());
-                            if (nbtCompound3.contains("Base", 99)) {
-                                nbtCompound.putShort("Damage", (short)(nbtCompound3.getShort("Base") & 15));
-                                if (nbtCompound2.contains("display", 10)) {
-                                    NbtCompound nbtCompound4 = nbtCompound2.getCompound("display");
-                                    if (nbtCompound4.contains("Lore", 9)) {
-                                        NbtList nbtList = nbtCompound4.getList("Lore", 8);
-                                        if (nbtList.size() == 1 && "(+NBT)".equals(nbtList.getString(0))) {
-                                            return c_32811432.m_57521111(C_17592268.m_72489512(), nbtCompound);
-                                        }
+                            C_22499196<?> c_224991962 = c_328114322.m_13619890(C_17592268.m_72489512());
+                            C_22499196<?> c_224991963 = c_328114323.m_44889027(C_17592268.m_72489512());
+                            if (c_224991963.m_58132698("Base").flatMap(C_22499196::m_12658505).isPresent()) {
+                                c_22499196 = c_22499196.m_19569765("Damage", c_22499196.m_03445762((short)(c_224991963.m_39280561("Base") & 15)));
+                                Optional<? extends C_22499196<?>> optional4 = c_224991962.m_58132698("display");
+                                if (optional4.isPresent()) {
+                                    C_22499196<?> c_224991964 = (C_22499196<?>)optional4.get();
+                                    if (Objects.equals(
+                                        c_224991964,
+                                        c_224991964.m_09841679()
+                                            .m_63018850(c_224991964.m_87124683("Lore"), c_224991964.m_24652055(Stream.of(c_224991964.m_87124683("(+NBT"))))
+                                    )) {
+                                        return c_32811432.m_57521111(C_17592268.m_72489512(), c_22499196);
                                     }
                                 }
 
-                                nbtCompound3.remove("Base");
-                                return c_32811432.m_57521111(C_17592268.m_72489512(), nbtCompound)
-                                    .m_95699255(c_826445962, c_328114322.m_95699255(c_826445963, c_328114323.m_57521111(C_17592268.m_72489512(), nbtCompound3)));
+                                c_224991963.m_02104771("Base");
+                                return c_32811432.m_57521111(C_17592268.m_72489512(), c_22499196)
+                                    .m_95699255(c_826445962, c_328114322.m_95699255(c_826445963, c_328114323.m_57521111(C_17592268.m_72489512(), c_224991963)));
                             }
                         }
                     }
-                }
 
-                return c_32811432;
+                    return c_32811432.m_57521111(C_17592268.m_72489512(), c_22499196);
+                } else {
+                    return c_32811432;
+                }
             }
         );
     }

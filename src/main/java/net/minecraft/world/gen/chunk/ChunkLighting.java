@@ -66,9 +66,7 @@ public abstract class ChunkLighting implements Lighting {
     }
 
     protected void m_61059285(WorldAccess worldAccess, ChunkPos chunkPos) {
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-
-        try {
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             while (!this.queue.isEmpty()) {
                 int i = this.queue.dequeueInt();
                 int j = this.m_77681212(i);
@@ -94,8 +92,6 @@ public abstract class ChunkLighting implements Lighting {
                     }
                 }
             }
-        } finally {
-            pooledMutable.release();
         }
     }
 

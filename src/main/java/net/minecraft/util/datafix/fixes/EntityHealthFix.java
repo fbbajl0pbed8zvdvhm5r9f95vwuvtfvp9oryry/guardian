@@ -1,10 +1,11 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.google.common.collect.Sets;
+import java.util.Optional;
 import java.util.Set;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
+import net.minecraft.unmapped.C_22499196;
 import net.minecraft.unmapped.C_43273078;
 import net.minecraft.unmapped.C_78351241;
 
@@ -50,21 +51,22 @@ public class EntityHealthFix extends C_78351241 {
         super(c_16776919, bl);
     }
 
-    public NbtCompound m_82094121(NbtCompound nbtCompound) {
+    public C_22499196<?> m_82094121(C_22499196<?> c_22499196) {
+        Optional<Number> optional = c_22499196.m_58132698("HealF").flatMap(C_22499196::m_12658505);
+        Optional<Number> optional2 = c_22499196.m_58132698("Health").flatMap(C_22499196::m_12658505);
         float f;
-        if (nbtCompound.contains("HealF", 99)) {
-            f = nbtCompound.getFloat("HealF");
-            nbtCompound.remove("HealF");
+        if (optional.isPresent()) {
+            f = optional.get().floatValue();
+            c_22499196 = c_22499196.m_02104771("HealF");
         } else {
-            if (!nbtCompound.contains("Health", 99)) {
-                return nbtCompound;
+            if (!optional2.isPresent()) {
+                return c_22499196;
             }
 
-            f = nbtCompound.getFloat("Health");
+            f = optional2.get().floatValue();
         }
 
-        nbtCompound.putFloat("Health", f);
-        return nbtCompound;
+        return c_22499196.m_19569765("Health", c_22499196.m_10304392(f));
     }
 
     @Override

@@ -426,10 +426,9 @@ public class BoatEntity extends Entity {
         int l = MathHelper.ceil(box.maxY - this.fallVelocity);
         int m = MathHelper.floor(box.minZ);
         int n = MathHelper.ceil(box.maxZ);
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        try {
-            label84:
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+            label132:
             for (int o = k; o < l; o++) {
                 float f = 0.0F;
 
@@ -442,7 +441,7 @@ public class BoatEntity extends Entity {
                         }
 
                         if (f >= 1.0F) {
-                            continue label84;
+                            continue label132;
                         }
                     }
                 }
@@ -453,8 +452,6 @@ public class BoatEntity extends Entity {
             }
 
             return l + 1;
-        } finally {
-            pooledMutable.release();
         }
     }
 
@@ -470,9 +467,8 @@ public class BoatEntity extends Entity {
         VoxelShape voxelShape = VoxelShapes.block(box2);
         float f = 0.0F;
         int o = 0;
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        try {
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (int p = i; p < j; p++) {
                 for (int q = m; q < n; q++) {
                     int r = (p != i && p != j - 1 ? 0 : 1) + (q != m && q != n - 1 ? 0 : 1);
@@ -491,8 +487,6 @@ public class BoatEntity extends Entity {
                     }
                 }
             }
-        } finally {
-            pooledMutable.release();
         }
 
         return f / o;
@@ -508,9 +502,8 @@ public class BoatEntity extends Entity {
         int n = MathHelper.ceil(box.maxZ);
         boolean bl = false;
         this.waterLevel = Double.MIN_VALUE;
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        try {
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (int o = i; o < j; o++) {
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
@@ -524,8 +517,6 @@ public class BoatEntity extends Entity {
                     }
                 }
             }
-        } finally {
-            pooledMutable.release();
         }
 
         return bl;
@@ -542,9 +533,8 @@ public class BoatEntity extends Entity {
         int m = MathHelper.floor(box.minZ);
         int n = MathHelper.ceil(box.maxZ);
         boolean bl = false;
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        try {
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (int o = i; o < j; o++) {
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
@@ -560,8 +550,6 @@ public class BoatEntity extends Entity {
                     }
                 }
             }
-        } finally {
-            pooledMutable.release();
         }
 
         return bl ? BoatEntity.Status.UNDER_WATER : null;

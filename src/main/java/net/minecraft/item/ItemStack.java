@@ -434,7 +434,12 @@ public final class ItemStack {
         NbtCompound nbtCompound = this.getNbt("display");
         if (nbtCompound != null && nbtCompound.contains("Name", 8)) {
             try {
-                return Text.Serializer.fromJson(nbtCompound.getString("Name"));
+                Text text = Text.Serializer.fromJson(nbtCompound.getString("Name"));
+                if (text != null) {
+                    return text;
+                }
+
+                nbtCompound.remove("Name");
             } catch (JsonParseException jsonParseException) {
                 nbtCompound.remove("Name");
             }

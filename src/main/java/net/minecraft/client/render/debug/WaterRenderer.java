@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
@@ -63,7 +62,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
             FluidState fluidState2 = worldView.getFluidState(blockPos3);
             if (fluidState2.is(FluidTags.WATER)) {
                 DebugRenderer.renderText(
-                    Fluid.REGISTRY.getKey(fluidState2.getFluid()).toString(),
+                    String.valueOf(fluidState2.getLevel()),
                     blockPos3.getX() + 0.5,
                     blockPos3.getY() + fluidState2.getHeight(),
                     blockPos3.getZ() + 0.5,

@@ -15,5 +15,11 @@ public class C_67935498 extends NamespacedSchema {
         c_16776919.m_79700567(map, "minecraft:bed");
         return map;
     }
+
+    @Override
+    protected void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
+        super.m_08817192(c_16776919, map, map2);
+        c_16776919.m_36778807(false, C_17592268.f_50974670, C_17592268::m_49224253);
+    }
 }
 

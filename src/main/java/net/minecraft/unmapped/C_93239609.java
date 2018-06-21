@@ -2,8 +2,7 @@ package net.minecraft.unmapped;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
+import java.util.Optional;
 import net.minecraft.util.Utils;
 
 public class C_93239609 extends C_78351241 {
@@ -59,29 +58,35 @@ public class C_93239609 extends C_78351241 {
         );
     }
 
-    private NbtCompound m_75123376(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("ench", 9)) {
-            NbtList nbtList = nbtCompound.getList("ench", 10);
-
-            for (int i = 0; i < nbtList.size(); i++) {
-                NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                nbtCompound2.putString("id", f_12567086.getOrDefault(nbtCompound2.getInt("id"), "null"));
-            }
-
-            nbtCompound.remove("ench");
-            nbtCompound.put("Enchantments", nbtList);
+    private C_22499196<?> m_75123376(C_22499196<?> c_22499196) {
+        Optional<C_22499196<?>> optional = c_22499196.m_58132698("ench")
+            .flatMap(C_22499196::m_65668453)
+            .map(
+                stream -> stream.map(
+                    c_22499196x -> c_22499196x.m_19569765("id", c_22499196x.m_87124683(f_12567086.getOrDefault(c_22499196x.m_62446335("id"), "null")))
+                )
+            )
+            .map(c_22499196::m_24652055);
+        if (optional.isPresent()) {
+            c_22499196 = c_22499196.m_02104771("ench").m_19569765("Enchantments", optional.get());
         }
 
-        if (nbtCompound.contains("StoredEnchantments", 9)) {
-            NbtList nbtList2 = nbtCompound.getList("StoredEnchantments", 10);
-
-            for (int j = 0; j < nbtList2.size(); j++) {
-                NbtCompound nbtCompound3 = nbtList2.getCompound(j);
-                nbtCompound3.putString("id", f_12567086.getOrDefault(nbtCompound3.getInt("id"), "null"));
-            }
-        }
-
-        return nbtCompound;
+        c_22499196.m_11142215(
+            "StoredEnchantments",
+            c_22499196x -> Utils.m_35906685(
+                c_22499196x.m_65668453()
+                    .map(
+                        stream -> stream.map(
+                            c_22499196xx -> c_22499196xx.m_19569765(
+                                "id", c_22499196xx.m_87124683(f_12567086.getOrDefault(c_22499196xx.m_62446335("id"), "null"))
+                            )
+                        )
+                    )
+                    .map(c_22499196x::m_24652055),
+                c_22499196x
+            )
+        );
+        return c_22499196;
     }
 }
 

@@ -21,21 +21,25 @@ public abstract class C_78351241 {
         this.f_76582128 = bl;
     }
 
-    protected <A> C_43273078 m_97858982(String string, C_50967849<A> c_50967849, C_84040674<A, A> c_84040674) {
-        return this.m_10652719(string, c_50967849, c_50967849, c_84040674, new BitSet());
+    protected <A> C_43273078 m_97858982(String string, C_50967849<A> c_50967849, Function<C_30519644<?>, C_84040674<A, A>> function) {
+        return this.m_10652719(string, c_50967849, c_50967849, function, new BitSet());
     }
 
     protected <A, B> C_43273078 m_88144890(String string, C_50967849<A> c_50967849, C_50967849<B> c_509678492) {
-        return this.m_10652719(string, c_50967849, c_509678492, Optics.m_57778263((Function<A, B>)Function.identity()), new BitSet());
+        return this.m_10652719(string, c_50967849, c_509678492, c_30519644 -> Optics.m_57778263((Function<A, B>)Function.identity()), new BitSet());
     }
 
-    protected <A, B> C_43273078 m_18511858(String string, C_50967849<A> c_50967849, C_50967849<B> c_509678492, C_84040674<A, B> c_84040674) {
-        return this.m_10652719(string, c_50967849, c_509678492, c_84040674, new BitSet());
+    protected <A, B> C_43273078 m_18511858(
+        String string, C_50967849<A> c_50967849, C_50967849<B> c_509678492, Function<C_30519644<?>, C_84040674<A, B>> function
+    ) {
+        return this.m_10652719(string, c_50967849, c_509678492, function, new BitSet());
     }
 
-    protected <A, B> C_43273078 m_10652719(String string, C_50967849<A> c_50967849, C_50967849<B> c_509678492, C_84040674<A, B> c_84040674, BitSet bitSet) {
+    protected <A, B> C_43273078 m_10652719(
+        String string, C_50967849<A> c_50967849, C_50967849<B> c_509678492, Function<C_30519644<?>, C_84040674<A, B>> function, BitSet bitSet
+    ) {
         return this.m_33620887(
-            c_50967849, C_14068168.m_93682829(C_78771397.m_43793311(string, c_50967849, c_509678492, new C_78351241.C_10036783<>(string, c_84040674)), bitSet)
+            c_50967849, C_14068168.m_93682829(C_78771397.m_43793311(string, c_50967849, c_509678492, new C_78351241.C_10036783<>(string, function)), bitSet)
         );
     }
 
@@ -60,8 +64,8 @@ public abstract class C_78351241 {
     public static <A, B> C_14068168<A, B> m_57916956(
         String string, C_50967849<A> c_50967849, C_50967849<B> c_509678492, Function<C_32811432<?>, C_32811432<?>> function, BitSet bitSet
     ) {
-        return C_14068168.m_93682829(C_78771397.m_43793311(string, c_50967849, c_509678492, new C_78351241.C_10036783<>(string, object -> {
-            C_32811432<?> c_32811432 = function.apply(new C_32811432<>(c_50967849, object));
+        return C_14068168.m_93682829(C_78771397.m_43793311(string, c_50967849, c_509678492, new C_78351241.C_10036783<>(string, c_30519644 -> object -> {
+            C_32811432<?> c_32811432 = function.apply(new C_32811432<>(c_50967849, c_30519644, object));
             if (!c_509678492.m_26727293(c_32811432.f_57686392, true)) {
                 throw new IllegalStateException(String.format("Dynamic type check failed: %s not equal to %s", c_509678492, c_32811432.f_57686392));
             } else {
@@ -100,18 +104,17 @@ public abstract class C_78351241 {
         return this.f_46732824;
     }
 
-    static final class C_10036783<A, B> implements C_84040674<A, B> {
+    static final class C_10036783<A, B> implements Function<C_30519644<?>, C_84040674<A, B>> {
         private final String f_20370367;
-        private final Function<A, B> f_50200296;
+        private final Function<C_30519644<?>, C_84040674<A, B>> f_50200296;
 
-        public C_10036783(String string, C_84040674<A, B> c_84040674) {
+        public C_10036783(String string, Function<C_30519644<?>, C_84040674<A, B>> function) {
             this.f_20370367 = string;
-            this.f_50200296 = c_84040674;
+            this.f_50200296 = function;
         }
 
-        @Override
-        public B apply(A object) {
-            return this.f_50200296.apply(object);
+        public C_84040674<A, B> apply(C_30519644<?> c_30519644) {
+            return this.f_50200296.apply(c_30519644);
         }
 
         @Override

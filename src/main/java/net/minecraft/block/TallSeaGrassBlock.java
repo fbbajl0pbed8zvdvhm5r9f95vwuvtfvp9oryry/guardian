@@ -1,15 +1,18 @@
 package net.minecraft.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Half;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -45,15 +48,28 @@ public class TallSeaGrassBlock extends DoublePlantBlock implements LiquidBlockCo
         return new ItemStack(Blocks.SEA_GRASS);
     }
 
+    @Nullable
+    @Override
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        BlockState blockState = super.getPlacementState(blockPlaceContext);
+        if (blockState != null) {
+            FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos().up());
+            if (fluidState.getFluid().is(FluidTags.WATER) && fluidState.getLevel() == 8) {
+                return blockState;
+            }
+        }
+
+        return null;
+    }
+
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         if (blockState.get(HALF) == Half.UPPER) {
             BlockState blockState2 = worldView.getBlockState(blockPos.down());
             return blockState2.getBlock() == this && blockState2.get(HALF) == Half.LOWER;
         } else {
-            BlockPos blockPos2 = blockPos.down();
-            Block block = worldView.getBlockState(blockPos).getBlock();
-            return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2) && (block == Blocks.WATER || block == this);
+            FluidState fluidState = worldView.getFluidState(blockPos);
+            return super.canBePlaced(blockState, worldView, blockPos) && fluidState.getFluid().is(FluidTags.WATER) && fluidState.getLevel() == 8;
         }
     }
 

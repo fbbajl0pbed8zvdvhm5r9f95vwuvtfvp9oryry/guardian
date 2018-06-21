@@ -1,11 +1,11 @@
 package net.minecraft.unmapped;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Map.Entry;
 import java.util.function.IntFunction;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtEnd;
+import java.util.stream.Collectors;
 
 public final class C_26575934 implements C_00455740 {
     private final String f_71226047;
@@ -92,28 +92,34 @@ public final class C_26575934 implements C_00455740 {
         }
 
         @Override
-        public C_16692459<NbtElement, Optional<A>> m_84768565(NbtElement nbtElement) {
-            if (nbtElement instanceof NbtCompound) {
-                NbtCompound nbtCompound = (NbtCompound)nbtElement;
-                if (nbtCompound.contains(this.f_14808157)) {
-                    NbtElement nbtElement2 = nbtCompound.get(this.f_14808157);
-                    Optional<A> optional = this.f_77584652.m_84768565(nbtElement2).m_43755248();
-                    if (optional.isPresent()) {
-                        NbtCompound nbtCompound2 = nbtCompound.copy();
-                        nbtCompound2.remove(this.f_14808157);
-                        return C_16692459.m_80240729(nbtCompound2, optional);
-                    }
+        public <T> C_16692459<T, Optional<A>> m_84768565(C_30519644<T> c_30519644, T object) {
+            Optional<Map<T, T>> optional = c_30519644.m_39398547(object);
+            T object2 = c_30519644.m_67888972(this.f_14808157);
+            if (optional.isPresent() && optional.get().containsKey(object2)) {
+                T object3 = optional.get().get(object2);
+                Optional<A> optional2 = this.f_77584652.m_84768565(c_30519644, object3).m_43755248();
+                if (optional2.isPresent()) {
+                    return C_16692459.m_80240729(
+                        c_30519644.m_82865882(
+                            optional.get()
+                                .entrySet()
+                                .stream()
+                                .filter(entry -> !Objects.equals(entry.getKey(), object2))
+                                .collect(Collectors.toMap(Entry::getKey, Entry::getValue))
+                        ),
+                        optional2
+                    );
                 }
             }
 
-            return C_16692459.m_80240729(nbtElement, Optional.empty());
+            return C_16692459.m_80240729(object, Optional.empty());
         }
 
         @Override
-        public NbtElement m_45288681(NbtElement nbtElement, A object) {
-            NbtCompound nbtCompound = nbtElement instanceof NbtCompound ? (NbtCompound)nbtElement : new NbtCompound();
-            nbtCompound.put(this.f_14808157, this.f_77584652.m_45288681(new NbtEnd(), object));
-            return nbtCompound;
+        public <T> T m_45288681(C_30519644<T> c_30519644, T object, A object2) {
+            return c_30519644.m_17616074(
+                object, c_30519644.m_67888972(this.f_14808157), this.f_77584652.m_45288681(c_30519644, c_30519644.m_91957396(), object2)
+            );
         }
 
         @Override
@@ -144,8 +150,8 @@ public final class C_26575934 implements C_00455740 {
         }
 
         @Override
-        public Optional<A> m_96014641() {
-            return this.f_77584652.m_96014641();
+        public Optional<A> m_96014641(C_30519644<?> c_30519644) {
+            return this.f_77584652.m_96014641(c_30519644);
         }
 
         @Override

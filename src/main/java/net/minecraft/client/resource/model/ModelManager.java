@@ -23,27 +23,19 @@ public class ModelManager implements ResourceReloadListener {
 
     @Override
     public void reload(ResourceManager resourceManager) {
-        ModelBakery modelBakery = new ModelBakery(resourceManager, this.blocksAtlas, this.modelShaper);
+        ModelBakery modelBakery = new ModelBakery(resourceManager, this.blocksAtlas);
         this.registry = modelBakery.getBakedModels();
         this.missing = this.registry.get(ModelBakery.MISSING);
         this.modelShaper.rebuildCache();
     }
 
     public BakedModel getModel(ModelIdentifier modelIdentifier) {
-        if (modelIdentifier == null) {
-            return this.missing;
-        }
-
         BakedModel bakedModel = this.registry.get(modelIdentifier);
         return bakedModel == null ? this.missing : bakedModel;
     }
 
     public BakedModel getMissingModel() {
         return this.missing;
-    }
-
-    public TextureAtlas getBlocksAtlas() {
-        return this.blocksAtlas;
     }
 
     public BlockModelShaper getModelShaper() {

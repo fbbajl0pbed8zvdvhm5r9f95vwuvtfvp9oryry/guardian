@@ -100,7 +100,9 @@ public class WorldChunk implements ChunkAccess {
         this.upgradeData = upgradeData;
 
         for (HeightMap.Type type : HeightMap.Type.values()) {
-            this.heightMaps.put(type, new HeightMap(this, type));
+            if (type.getUsage() == HeightMap.Usage.LIVE_WORLD) {
+                this.heightMaps.put(type, new HeightMap(this, type));
+            }
         }
 
         for (int k = 0; k < this.entities.length; k++) {
@@ -436,6 +438,7 @@ public class WorldChunk implements ChunkAccess {
         this.heightMaps.get(HeightMap.Type.MOTION_BLOCKING).update(i, j, k, blockState);
         this.heightMaps.get(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES).update(i, j, k, blockState);
         this.heightMaps.get(HeightMap.Type.OCEAN_FLOOR).update(i, j, k, blockState);
+        this.heightMaps.get(HeightMap.Type.WORLD_SURFACE).update(i, j, k, blockState);
         if (!this.world.isClient) {
             blockState2.onRemoved(this.world, blockPos, blockState);
         } else if (block2 != block && block2 instanceof BlockEntityProvider) {
@@ -596,7 +599,7 @@ public class WorldChunk implements ChunkAccess {
     }
 
     public void setHeightMap(HeightMap.Type type, long[] ls) {
-        this.heightMaps.computeIfAbsent(type, typex -> new HeightMap(this, typex)).setRawData(ls);
+        this.heightMaps.get(type).setRawData(ls);
     }
 
     public void removeEntity(Entity entity) {

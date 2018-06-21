@@ -44,6 +44,7 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
+import net.minecraft.world.gen.feature.EndGatewayConfiguration;
 import net.minecraft.world.gen.feature.EndPillarFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
@@ -354,7 +355,7 @@ public class DragonFight {
                 (ChunkGenerator<? extends ChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
                 new Random(),
                 blockPos,
-                Configuration.NONE
+                new EndGatewayConfiguration(false)
             );
     }
 

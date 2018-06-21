@@ -2,7 +2,6 @@ package net.minecraft.unmapped;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
@@ -10,8 +9,8 @@ import org.apache.logging.log4j.Logger;
 
 public class C_80754635 {
     private static final Logger f_50906489 = LogManager.getLogger();
-    private static final NbtCompound[] f_50521423 = new NbtCompound[4095];
-    private static final Object2IntMap<NbtCompound> f_34904805 = Utils.make(
+    private static final C_22499196<?>[] f_50521423 = new C_22499196[4095];
+    private static final Object2IntMap<C_22499196<?>> f_34904805 = Utils.make(
         new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
     );
     private static final Object2IntMap<String> f_82447267 = Utils.make(
@@ -22,28 +21,28 @@ public class C_80754635 {
         f_50521423[i] = m_67974766(string);
 
         for (String string2 : strings) {
-            NbtCompound nbtCompound = m_67974766(string2);
-            String string3 = nbtCompound.getString("Name");
+            C_22499196<?> c_22499196 = m_67974766(string2);
+            String string3 = c_22499196.m_54032749("Name");
             f_82447267.putIfAbsent(string3, i);
-            f_34904805.put(nbtCompound, i);
+            f_34904805.put(c_22499196, i);
         }
     }
 
-    public static NbtCompound m_11299400(NbtCompound nbtCompound) {
-        int i = f_34904805.getInt(nbtCompound);
+    public static C_22499196<?> m_11299400(C_22499196<?> c_22499196) {
+        int i = f_34904805.getInt(c_22499196);
         if (i >= 0 && i < f_50521423.length) {
-            NbtCompound nbtCompound2 = f_50521423[i];
-            return nbtCompound2 == null ? nbtCompound : nbtCompound2;
+            C_22499196<?> c_224991962 = f_50521423[i];
+            return c_224991962 == null ? c_22499196 : c_224991962;
         } else {
-            return nbtCompound;
+            return c_22499196;
         }
     }
 
     public static String m_50565347(String string) {
         int i = f_82447267.getInt(string);
         if (i >= 0 && i < f_50521423.length) {
-            NbtCompound nbtCompound = f_50521423[i];
-            return nbtCompound == null ? string : nbtCompound.getString("Name");
+            C_22499196<?> c_22499196 = f_50521423[i];
+            return c_22499196 == null ? string : c_22499196.m_54032749("Name");
         } else {
             return string;
         }
@@ -51,29 +50,29 @@ public class C_80754635 {
 
     public static String m_22769154(int i) {
         if (i >= 0 && i < f_50521423.length) {
-            NbtCompound nbtCompound = f_50521423[i];
-            return nbtCompound == null ? "minecraft:air" : nbtCompound.getString("Name");
+            C_22499196<?> c_22499196 = f_50521423[i];
+            return c_22499196 == null ? "minecraft:air" : c_22499196.m_54032749("Name");
         } else {
             return "minecraft:air";
         }
     }
 
-    public static NbtCompound m_67974766(String string) {
+    public static C_22499196<?> m_67974766(String string) {
         try {
-            return SnbtParser.parse(string.replace('\'', '"'));
+            return new C_22499196<>(C_30519644.C_65810824.INSTANCE, SnbtParser.parse(string.replace('\'', '"')));
         } catch (Exception exception) {
             f_50906489.error("Parsing {}", string, exception);
             throw new RuntimeException(exception);
         }
     }
 
-    public static NbtCompound m_46884624(int i) {
-        NbtCompound nbtCompound = null;
+    public static C_22499196<?> m_46884624(int i) {
+        C_22499196<?> c_22499196 = null;
         if (i > 0 && i < f_50521423.length) {
-            nbtCompound = f_50521423[i];
+            c_22499196 = f_50521423[i];
         }
 
-        return nbtCompound == null ? f_50521423[0] : nbtCompound;
+        return c_22499196 == null ? f_50521423[0] : c_22499196;
     }
 
     static {

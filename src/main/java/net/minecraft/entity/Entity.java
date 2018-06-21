@@ -810,33 +810,33 @@ public abstract class Entity implements Nameable, CommandSource {
 
     protected void checkBlockCollisions() {
         Box box = this.getShape();
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(box.minX + 0.001, box.minY + 0.001, box.minZ + 0.001);
-        BlockPos.PooledMutable pooledMutable2 = BlockPos.PooledMutable.of(box.maxX - 0.001, box.maxY - 0.001, box.maxZ - 0.001);
-        BlockPos.PooledMutable pooledMutable3 = BlockPos.PooledMutable.origin();
-        if (this.world.isAreaLoaded(pooledMutable, pooledMutable2)) {
-            for (int i = pooledMutable.getX(); i <= pooledMutable2.getX(); i++) {
-                for (int j = pooledMutable.getY(); j <= pooledMutable2.getY(); j++) {
-                    for (int k = pooledMutable.getZ(); k <= pooledMutable2.getZ(); k++) {
-                        pooledMutable3.set(i, j, k);
-                        BlockState blockState = this.world.getBlockState(pooledMutable3);
 
-                        try {
-                            blockState.onEntityCollision(this.world, pooledMutable3, this);
-                            this.onBlockCollision(blockState);
-                        } catch (Throwable throwable) {
-                            CrashReport crashReport = CrashReport.of(throwable, "Colliding entity with block");
-                            CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
-                            CrashReportCategory.addBlockDetails(crashReportCategory, pooledMutable3, blockState);
-                            throw new CrashException(crashReport);
+        try (
+            BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(box.minX + 0.001, box.minY + 0.001, box.minZ + 0.001);
+            BlockPos.PooledMutable pooledMutable2 = BlockPos.PooledMutable.of(box.maxX - 0.001, box.maxY - 0.001, box.maxZ - 0.001);
+            BlockPos.PooledMutable pooledMutable3 = BlockPos.PooledMutable.origin();
+        ) {
+            if (this.world.isAreaLoaded(pooledMutable, pooledMutable2)) {
+                for (int i = pooledMutable.getX(); i <= pooledMutable2.getX(); i++) {
+                    for (int j = pooledMutable.getY(); j <= pooledMutable2.getY(); j++) {
+                        for (int k = pooledMutable.getZ(); k <= pooledMutable2.getZ(); k++) {
+                            pooledMutable3.set(i, j, k);
+                            BlockState blockState = this.world.getBlockState(pooledMutable3);
+
+                            try {
+                                blockState.onEntityCollision(this.world, pooledMutable3, this);
+                                this.onBlockCollision(blockState);
+                            } catch (Throwable throwable) {
+                                CrashReport crashReport = CrashReport.of(throwable, "Colliding entity with block");
+                                CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
+                                CrashReportCategory.addBlockDetails(crashReportCategory, pooledMutable3, blockState);
+                                throw new CrashException(crashReport);
+                            }
                         }
                     }
                 }
             }
         }
-
-        pooledMutable.release();
-        pooledMutable2.release();
-        pooledMutable3.release();
     }
 
     protected void onBlockCollision(BlockState blockState) {
@@ -924,43 +924,30 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    public boolean isInWaterOrRain() {
-        if (this.inWater) {
-            return true;
-        } else {
-            BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this.x, this.y, this.z);
-            if (!this.world.isRaining(pooledMutable) && !this.world.isRaining(pooledMutable.set(this.x, this.y + this.height, this.z))) {
-                pooledMutable.release();
-                return false;
-            } else {
-                pooledMutable.release();
-                return true;
-            }
+    public boolean isInWater() {
+        return this.inWater;
+    }
+
+    private boolean isInWaterOrRain() {
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this)) {
+            return this.world.isRaining(pooledMutable) || this.world.isRaining(pooledMutable.set(this.x, this.y + this.height, this.z));
         }
+    }
+
+    private boolean isInsideBubbleColumn() {
+        return this.world.getBlockState(new BlockPos(this)).getBlock() == Blocks.BUBBLE_COLUMN;
+    }
+
+    public boolean isTouchingWaterOrRain() {
+        return this.isInWater() || this.isInWaterOrRain();
     }
 
     public boolean isWetOrInBubbleColumn() {
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this.x, this.y, this.z);
-        if (this.world.getBlockState(pooledMutable).getBlock() == Blocks.BUBBLE_COLUMN) {
-            pooledMutable.release();
-            return true;
-        } else {
-            return this.isInWaterOrRain();
-        }
+        return this.isInWater() || this.isInWaterOrRain() || this.isInsideBubbleColumn();
     }
 
     public boolean isInWaterOrInBubbleColumn() {
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this.x, this.y, this.z);
-        if (this.world.getBlockState(pooledMutable).getBlock() == Blocks.BUBBLE_COLUMN) {
-            pooledMutable.release();
-            return true;
-        } else {
-            return this.isInWater();
-        }
-    }
-
-    public boolean isInWater() {
-        return this.inWater;
+        return this.isInWater() || this.isInsideBubbleColumn();
     }
 
     public boolean isSubmergedInWater() {
@@ -1577,22 +1564,20 @@ public abstract class Entity implements Nameable, CommandSource {
             return false;
         }
 
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-
-        for (int i = 0; i < 8; i++) {
-            int j = MathHelper.floor(this.y + ((i >> 0) % 2 - 0.5F) * 0.1F + this.getEyeHeight());
-            int k = MathHelper.floor(this.x + ((i >> 1) % 2 - 0.5F) * this.width * 0.8F);
-            int l = MathHelper.floor(this.z + ((i >> 2) % 2 - 0.5F) * this.width * 0.8F);
-            if (pooledMutable.getX() != k || pooledMutable.getY() != j || pooledMutable.getZ() != l) {
-                pooledMutable.set(k, j, l);
-                if (this.world.getBlockState(pooledMutable).isViewBlocking()) {
-                    pooledMutable.release();
-                    return true;
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+            for (int i = 0; i < 8; i++) {
+                int j = MathHelper.floor(this.y + ((i >> 0) % 2 - 0.5F) * 0.1F + this.getEyeHeight());
+                int k = MathHelper.floor(this.x + ((i >> 1) % 2 - 0.5F) * this.width * 0.8F);
+                int l = MathHelper.floor(this.z + ((i >> 2) % 2 - 0.5F) * this.width * 0.8F);
+                if (pooledMutable.getX() != k || pooledMutable.getY() != j || pooledMutable.getZ() != l) {
+                    pooledMutable.set(k, j, l);
+                    if (this.world.getBlockState(pooledMutable).isViewBlocking()) {
+                        return true;
+                    }
                 }
             }
         }
 
-        pooledMutable.release();
         return false;
     }
 
@@ -2354,7 +2339,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public BlockPos getSourceBlockPos() {
-        return new BlockPos(this.x, this.y + 0.5, this.z);
+        return new BlockPos(this);
     }
 
     public Vec3d getSourcePos() {

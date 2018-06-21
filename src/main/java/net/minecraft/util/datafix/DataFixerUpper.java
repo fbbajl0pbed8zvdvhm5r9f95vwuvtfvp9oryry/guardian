@@ -8,9 +8,8 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.unmapped.C_15250604;
+import net.minecraft.unmapped.C_22499196;
 import net.minecraft.unmapped.C_43273078;
 import net.minecraft.unmapped.C_50967849;
 import net.minecraft.unmapped.C_78351241;
@@ -30,22 +29,24 @@ public class DataFixerUpper implements C_15250604 {
     }
 
     @Override
-    public NbtCompound m_33998567(Schema schema, NbtCompound nbtCompound, int i, int j) {
+    public <T> C_22499196<T> m_33998567(Schema schema, C_22499196<T> c_22499196, int i, int j) {
         try {
             if (i < j) {
                 C_50967849<?> c_50967849 = schema.m_52853153(i);
-                Optional<NbtElement> optional = c_50967849.m_86989404(schema.m_52853153(j), this.m_36651090(i, j), DataFixes.f_66045656, nbtCompound);
-                if (optional.isPresent() && optional.get() instanceof NbtCompound) {
-                    return (NbtCompound)optional.get();
+                Optional<T> optional = c_50967849.m_86989404(
+                    c_22499196.m_46858893(), schema.m_52853153(j), this.m_36651090(i, j), DataFixes.f_66045656, c_22499196.m_42157289()
+                );
+                if (!optional.isPresent()) {
+                    throw new IllegalStateException("Could not parse for fixing " + c_50967849);
                 }
 
-                throw new IllegalStateException("Could not parse for fixing " + c_50967849);
+                return new C_22499196<>(c_22499196.m_46858893(), optional.get());
             }
         } catch (Throwable throwable) {
             LOGGER.error("Something went wrong upgrading!", throwable);
         }
 
-        return nbtCompound;
+        return c_22499196;
     }
 
     private int m_74693412(int i) {

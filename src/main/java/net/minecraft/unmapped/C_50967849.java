@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.optics.Optics;
 import org.apache.commons.lang3.tuple.Triple;
@@ -65,28 +64,45 @@ public abstract class C_50967849<A> implements C_79245188<Object, A> {
         return Optional.empty();
     }
 
-    public abstract C_16692459<NbtElement, Optional<A>> m_84768565(NbtElement nbtElement);
-
-    public abstract NbtElement m_45288681(NbtElement nbtElement, A object);
-
-    public C_16692459<NbtElement, Optional<C_32811432<A>>> m_85950793(NbtElement nbtElement) {
-        return this.m_84768565(nbtElement).m_12029887(optional -> optional.map(object -> new C_32811432<>(this, (A)object)));
+    public final <T> C_16692459<C_22499196<T>, Optional<A>> m_80657699(C_22499196<T> c_22499196) {
+        return this.m_84768565(c_22499196.m_46858893(), c_22499196.m_42157289()).m_27341386(object -> new C_22499196<>(c_22499196.m_46858893(), (T)object));
     }
 
-    public Optional<NbtElement> m_86989404(C_50967849<?> c_50967849, C_43273078 c_43273078, C_09727929 c_09727929, NbtElement nbtElement) {
-        C_16692459<NbtElement, Optional<A>> c_16692459 = this.m_84768565(nbtElement);
+    public abstract <T> C_16692459<T, Optional<A>> m_84768565(C_30519644<T> c_30519644, T object);
+
+    public abstract <T> T m_45288681(C_30519644<T> c_30519644, T object, A object2);
+
+    public final <T> T m_68919540(C_30519644<T> c_30519644, A object) {
+        return this.m_45288681(c_30519644, c_30519644.m_91957396(), object);
+    }
+
+    public final <T> C_22499196<T> m_54958678(C_30519644<T> c_30519644, A object) {
+        return new C_22499196<>(c_30519644, this.m_68919540(c_30519644, object));
+    }
+
+    public <T> C_16692459<T, Optional<C_32811432<A>>> m_50411663(C_22499196<T> c_22499196) {
+        return this.m_85950793(c_22499196.m_46858893(), c_22499196.m_42157289());
+    }
+
+    public <T> C_16692459<T, Optional<C_32811432<A>>> m_85950793(C_30519644<T> c_30519644, T object) {
+        return this.m_84768565(c_30519644, object).m_12029887(optional -> optional.map(objectx -> new C_32811432<>(this, c_30519644, (A)objectx)));
+    }
+
+    public <T> Optional<T> m_86989404(C_30519644<T> c_30519644, C_50967849<?> c_50967849, C_43273078 c_43273078, C_09727929 c_09727929, T object) {
+        C_16692459<T, Optional<A>> c_16692459 = this.m_84768565(c_30519644, object);
         return c_16692459.m_43755248()
             .flatMap(
-                object -> this.m_69103296(c_43273078, c_09727929)
-                    .map(c_14068168 -> this.m_12011021(c_50967849, c_16692459.m_91473050(), (A)object, c_14068168.m_17381176()))
+                objectx -> this.m_69103296(c_43273078, c_09727929)
+                    .map(c_14068168 -> this.m_12011021(c_30519644, c_50967849, c_16692459.m_91473050(), (A)objectx, c_14068168.m_17381176()))
             );
     }
 
-    public <B> NbtElement m_12011021(C_50967849<?> c_50967849, NbtElement nbtElement, A object, C_78771397<A, B> c_78771397) {
+    public <T, B> T m_12011021(C_30519644<T> c_30519644, C_50967849<?> c_50967849, T object, A object2, C_78771397<A, B> c_78771397) {
         if (!c_50967849.m_26727293(c_78771397.m_55360476(), true)) {
             throw new IllegalStateException("Rewritten type doesn't match.");
         } else {
-            return c_78771397.m_55360476().m_45288681(nbtElement, Optics.m_12628033(c_78771397.m_03897081().m_19435465()).apply(object));
+            return c_78771397.m_55360476()
+                .m_45288681(c_30519644, object, Optics.m_12628033(c_78771397.m_03897081().m_19435465().apply(c_30519644)).apply(object2));
         }
     }
 
@@ -117,12 +133,12 @@ public abstract class C_50967849<A> implements C_79245188<Object, A> {
         return new C_54323813<>(string, this.m_14105428(string));
     }
 
-    public Optional<A> m_96014641() {
+    public Optional<A> m_96014641(C_30519644<?> c_30519644) {
         return Optional.empty();
     }
 
-    public Optional<C_32811432<A>> m_02018918() {
-        return this.m_96014641().map(object -> new C_32811432<>(this, (A)object));
+    public Optional<C_32811432<A>> m_02018918(C_30519644<?> c_30519644) {
+        return this.m_96014641(c_30519644).map(object -> new C_32811432<>(this, c_30519644, (A)object));
     }
 
     public <FT, FR> C_24124181<C_77493202<A, ?, FT, FR>, C_50967849.C_15783759> m_86691783(

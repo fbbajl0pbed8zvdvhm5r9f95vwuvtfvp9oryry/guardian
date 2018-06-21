@@ -750,7 +750,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
             packetByteBuf.writeInt(this.menuId);
             tradeOffers.serialize(packetByteBuf);
-            this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|TrList", packetByteBuf));
+            this.networkHandler.sendPacket(new CustomPayloadS2CPacket(CustomPayloadS2CPacket.TRADER_LIST, packetByteBuf));
         }
     }
 
@@ -776,7 +776,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         if (item == Items.WRITTEN_BOOK) {
             PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
             packetByteBuf.writeEnum(interactionHand);
-            this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|BOpen", packetByteBuf));
+            this.networkHandler.sendPacket(new CustomPayloadS2CPacket(CustomPayloadS2CPacket.BOOK_OPEN, packetByteBuf));
         }
     }
 
@@ -1081,11 +1081,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     public void sendResourcePack(String string, String string2) {
         this.networkHandler.sendPacket(new ResourcePackS2CPacket(string, string2));
-    }
-
-    @Override
-    public BlockPos getSourceBlockPos() {
-        return new BlockPos(this.x, this.y + 0.5, this.z);
     }
 
     @Override

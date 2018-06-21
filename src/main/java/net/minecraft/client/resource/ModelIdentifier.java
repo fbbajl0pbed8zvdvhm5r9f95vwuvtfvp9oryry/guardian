@@ -4,7 +4,6 @@ import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
-import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class ModelIdentifier extends Identifier {
@@ -12,7 +11,7 @@ public class ModelIdentifier extends Identifier {
 
     protected ModelIdentifier(String[] strings) {
         super(strings);
-        this.variant = StringUtils.isEmpty(strings[2]) ? "normal" : strings[2].toLowerCase(Locale.ROOT);
+        this.variant = strings[2].toLowerCase(Locale.ROOT);
     }
 
     public ModelIdentifier(String string) {
@@ -24,11 +23,11 @@ public class ModelIdentifier extends Identifier {
     }
 
     public ModelIdentifier(String string, String string2) {
-        this(splitModelIdentifier(string + '#' + (string2 == null ? "normal" : string2)));
+        this(splitModelIdentifier(string + '#' + string2));
     }
 
     protected static String[] splitModelIdentifier(String string) {
-        String[] strings = new String[]{null, string, null};
+        String[] strings = new String[]{null, string, ""};
         int i = string.indexOf(35);
         String string2 = string;
         if (i >= 0) {

@@ -53,15 +53,13 @@ public class RunArgs {
         public final Optional<Integer> fullscreenWidth;
         public final Optional<Integer> fullscreenHeight;
         public final boolean fullscreen;
-        public final boolean checkGlErrors;
 
-        public Display(int i, int j, Optional<Integer> optional, Optional<Integer> optional2, boolean bl, boolean bl2) {
+        public Display(int i, int j, Optional<Integer> optional, Optional<Integer> optional2, boolean bl) {
             this.width = i;
             this.height = j;
             this.fullscreenWidth = optional;
             this.fullscreenHeight = optional2;
             this.fullscreen = bl;
-            this.checkGlErrors = bl2;
         }
     }
 

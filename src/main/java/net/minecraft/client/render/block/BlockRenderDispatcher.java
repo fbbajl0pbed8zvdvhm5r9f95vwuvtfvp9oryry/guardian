@@ -17,7 +17,6 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockLightView;
 
 @Environment(EnvType.CLIENT)
@@ -41,7 +40,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     public void renderMiningProgress(BlockState blockState, BlockPos blockPos, TextureAtlasSprite textureAtlasSprite, BlockLightView blockLightView) {
         if (blockState.getRenderType() == RenderType.MODEL) {
             BakedModel bakedModel = this.modelShaper.getModel(blockState);
-            long l = MathHelper.hashCode(blockPos);
+            long l = blockState.getSeed(blockPos);
             BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, this.random, l).build();
             this.modelRenderer.render(blockLightView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true, this.random, l);
         }
@@ -57,7 +56,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
             switch (renderType) {
                 case MODEL:
                     return this.modelRenderer
-                        .render(blockLightView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true, random, MathHelper.hashCode(blockPos));
+                        .render(blockLightView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true, random, blockState.getSeed(blockPos));
                 case ENTITYBLOCK_ANIMATED:
                     return false;
                 default:

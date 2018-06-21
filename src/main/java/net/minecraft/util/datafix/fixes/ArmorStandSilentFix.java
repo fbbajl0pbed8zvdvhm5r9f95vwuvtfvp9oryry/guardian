@@ -1,8 +1,8 @@
 package net.minecraft.util.datafix.fixes;
 
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
+import net.minecraft.unmapped.C_22499196;
 import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_44893374;
 
@@ -11,12 +11,8 @@ public class ArmorStandSilentFix extends C_44893374 {
         super(c_16776919, bl, "EntityArmorStandSilentFix", C_17592268.f_06849254, "ArmorStand");
     }
 
-    public NbtCompound m_77103405(NbtCompound nbtCompound) {
-        if (nbtCompound.getBoolean("Silent") && !nbtCompound.getBoolean("Marker")) {
-            nbtCompound.remove("Silent");
-        }
-
-        return nbtCompound;
+    public C_22499196<?> m_77103405(C_22499196<?> c_22499196) {
+        return c_22499196.m_01521526("Silent") && !c_22499196.m_01521526("Marker") ? c_22499196.m_02104771("Silent") : c_22499196;
     }
 
     @Override
