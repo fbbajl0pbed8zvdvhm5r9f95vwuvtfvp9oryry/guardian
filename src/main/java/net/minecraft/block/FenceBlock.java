@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
@@ -37,7 +38,7 @@ public class FenceBlock extends PaneBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
     }
 

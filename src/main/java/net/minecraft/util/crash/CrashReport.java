@@ -37,57 +37,45 @@ public class CrashReport {
     }
 
     private void fillSystemDetails() {
-        this.systemDetails.add("Minecraft Version", new CrashReportDetail<String>() {
-            public String call() {
-                return "1.13-pre3";
-            }
+        this.systemDetails.add("Minecraft Version", () -> "1.13-pre4");
+        this.systemDetails
+            .add(
+                "Operating System",
+                () -> System.getProperty("os.name") + " (" + System.getProperty("os.arch") + ") version " + System.getProperty("os.version")
+            );
+        this.systemDetails.add("Java Version", () -> System.getProperty("java.version") + ", " + System.getProperty("java.vendor"));
+        this.systemDetails
+            .add(
+                "Java VM Version",
+                () -> System.getProperty("java.vm.name") + " (" + System.getProperty("java.vm.info") + "), " + System.getProperty("java.vm.vendor")
+            );
+        this.systemDetails.add("Memory", () -> {
+            Runtime runtime = Runtime.getRuntime();
+            long l = runtime.maxMemory();
+            long m = runtime.totalMemory();
+            long n = runtime.freeMemory();
+            long o = l / 1024L / 1024L;
+            long p = m / 1024L / 1024L;
+            long q = n / 1024L / 1024L;
+            return n + " bytes (" + q + " MB) / " + m + " bytes (" + p + " MB) up to " + l + " bytes (" + o + " MB)";
         });
-        this.systemDetails.add("Operating System", new CrashReportDetail<String>() {
-            public String call() {
-                return System.getProperty("os.name") + " (" + System.getProperty("os.arch") + ") version " + System.getProperty("os.version");
-            }
-        });
-        this.systemDetails.add("Java Version", new CrashReportDetail<String>() {
-            public String call() {
-                return System.getProperty("java.version") + ", " + System.getProperty("java.vendor");
-            }
-        });
-        this.systemDetails.add("Java VM Version", new CrashReportDetail<String>() {
-            public String call() {
-                return System.getProperty("java.vm.name") + " (" + System.getProperty("java.vm.info") + "), " + System.getProperty("java.vm.vendor");
-            }
-        });
-        this.systemDetails.add("Memory", new CrashReportDetail<String>() {
-            public String call() {
-                Runtime runtime = Runtime.getRuntime();
-                long l = runtime.maxMemory();
-                long m = runtime.totalMemory();
-                long n = runtime.freeMemory();
-                long o = l / 1024L / 1024L;
-                long p = m / 1024L / 1024L;
-                long q = n / 1024L / 1024L;
-                return n + " bytes (" + q + " MB) / " + m + " bytes (" + p + " MB) up to " + l + " bytes (" + o + " MB)";
-            }
-        });
-        this.systemDetails.add("JVM Flags", new CrashReportDetail<String>() {
-            public String call() {
-                RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
-                List<String> list = runtimeMXBean.getInputArguments();
-                int i = 0;
-                StringBuilder stringBuilder = new StringBuilder();
+        this.systemDetails.add("JVM Flags", () -> {
+            RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
+            List<String> list = runtimeMXBean.getInputArguments();
+            int i = 0;
+            StringBuilder stringBuilder = new StringBuilder();
 
-                for (String string : list) {
-                    if (string.startsWith("-X")) {
-                        if (i++ > 0) {
-                            stringBuilder.append(" ");
-                        }
-
-                        stringBuilder.append(string);
+            for (String string : list) {
+                if (string.startsWith("-X")) {
+                    if (i++ > 0) {
+                        stringBuilder.append(" ");
                     }
-                }
 
-                return String.format("%d total; %s", i, stringBuilder.toString());
+                    stringBuilder.append(string);
+                }
             }
+
+            return String.format("%d total; %s", i, stringBuilder.toString());
         });
     }
 

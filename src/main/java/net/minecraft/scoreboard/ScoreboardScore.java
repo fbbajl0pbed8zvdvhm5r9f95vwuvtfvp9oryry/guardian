@@ -4,13 +4,11 @@ import java.util.Comparator;
 import javax.annotation.Nullable;
 
 public class ScoreboardScore {
-    public static final Comparator<ScoreboardScore> COMPARATOR = new Comparator<ScoreboardScore>() {
-        public int compare(ScoreboardScore scoreboardScore, ScoreboardScore scoreboardScore2) {
-            if (scoreboardScore.get() > scoreboardScore2.get()) {
-                return 1;
-            } else {
-                return scoreboardScore.get() < scoreboardScore2.get() ? -1 : scoreboardScore2.getOwner().compareToIgnoreCase(scoreboardScore.getOwner());
-            }
+    public static final Comparator<ScoreboardScore> COMPARATOR = (scoreboardScore, scoreboardScore2) -> {
+        if (scoreboardScore.get() > scoreboardScore2.get()) {
+            return 1;
+        } else {
+            return scoreboardScore.get() < scoreboardScore2.get() ? -1 : scoreboardScore2.getOwner().compareToIgnoreCase(scoreboardScore.getOwner());
         }
     };
     private final Scoreboard scoreboard;

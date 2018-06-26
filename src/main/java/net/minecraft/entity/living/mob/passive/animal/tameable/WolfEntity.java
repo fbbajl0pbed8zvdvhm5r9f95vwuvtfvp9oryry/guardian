@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
 import java.util.UUID;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -93,11 +92,13 @@ public class WolfEntity extends TameableEntity {
         this.targetSelector.addGoal(1, new AttackWithOwnerGoal(this));
         this.targetSelector.addGoal(2, new OwnerHurtGoal(this));
         this.targetSelector.addGoal(3, new RevengeGoal(this, true));
-        this.targetSelector.addGoal(4, new UntamedActiveTargetGoal<>(this, AnimalEntity.class, false, new Predicate<Entity>() {
-            public boolean test(@Nullable Entity entity) {
-                return entity instanceof SheepEntity || entity instanceof RabbitEntity;
-            }
-        }));
+        this.targetSelector
+            .addGoal(
+                4,
+                new UntamedActiveTargetGoal<>(
+                    this, AnimalEntity.class, false, animalEntity -> animalEntity instanceof SheepEntity || animalEntity instanceof RabbitEntity
+                )
+            );
         this.targetSelector.addGoal(4, new UntamedActiveTargetGoal<>(this, TurtleEntity.class, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER));
         this.targetSelector.addGoal(5, new ActiveTargetGoal<>(this, AbstractSkeletonEntity.class, false));
     }

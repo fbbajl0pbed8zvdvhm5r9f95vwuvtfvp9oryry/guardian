@@ -18,8 +18,6 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.ServerSocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.timeout.ReadTimeoutHandler;
-import io.netty.util.concurrent.Future;
-import io.netty.util.concurrent.GenericFutureListener;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.SocketAddress;
@@ -44,7 +42,6 @@ import net.minecraft.util.LazySupplier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -151,7 +148,7 @@ public class ConnectionListener {
             Iterator<Connection> iterator = this.connections.iterator();
 
             while (iterator.hasNext()) {
-                final Connection connection = iterator.next();
+                Connection connection = iterator.next();
                 if (!connection.isConnecting()) {
                     if (connection.isConnected()) {
                         try {
@@ -160,22 +157,13 @@ public class ConnectionListener {
                             if (connection.isLocal()) {
                                 CrashReport crashReport = CrashReport.of(exception, "Ticking memory connection");
                                 CrashReportCategory crashReportCategory = crashReport.addCategory("Ticking connection");
-                                crashReportCategory.add("Connection", new CrashReportDetail<String>() {
-                                    public String call() throws Exception {
-                                        return connection.toString();
-                                    }
-                                });
+                                crashReportCategory.add("Connection", connection::toString);
                                 throw new CrashException(crashReport);
                             }
 
                             LOGGER.warn("Failed to handle packet for {}", connection.getAddress(), exception);
-                            final LiteralText literalText = new LiteralText("Internal server error");
-                            connection.send(new DisconnectS2CPacket(literalText), new GenericFutureListener<Future<? super Void>>() {
-                                @Override
-                                public void operationComplete(Future<? super Void> future) throws Exception {
-                                    connection.disconnect(literalText);
-                                }
-                            });
+                            LiteralText literalText = new LiteralText("Internal server error");
+                            connection.send(new DisconnectS2CPacket(literalText), future -> connection.disconnect(literalText));
                             connection.disableAutoRead();
                         }
                     } else {

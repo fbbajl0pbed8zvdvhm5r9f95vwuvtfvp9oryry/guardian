@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.DispenserBlock;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.ItemTags;
@@ -18,13 +17,10 @@ import net.minecraft.world.World;
 public class ShieldItem extends Item {
     public ShieldItem(Item.Properties properties) {
         super(properties);
-        this.addProperty(new Identifier("blocking"), new ItemProperty() {
-            @Environment(EnvType.CLIENT)
-            @Override
-            public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-                return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getItemInUse() == itemStack ? 1.0F : 0.0F;
-            }
-        });
+        this.addProperty(
+            new Identifier("blocking"),
+            (itemStack, world, livingEntity) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getItemInUse() == itemStack ? 1.0F : 0.0F
+        );
         DispenserBlock.registerDispenseBehavior(this, ArmorItem.DISPENSE_BEHAVIOR);
     }
 

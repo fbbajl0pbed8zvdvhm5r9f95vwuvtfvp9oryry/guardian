@@ -1,8 +1,6 @@
 package net.minecraft.item;
 
 import java.util.List;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -27,11 +25,11 @@ public class GlassBottleItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         List<AreaEffectCloudEntity> list = world.getEntitiesOfType(
-            AreaEffectCloudEntity.class, playerEntity.getShape().expand(2.0), new Predicate<AreaEffectCloudEntity>() {
-                public boolean test(@Nullable AreaEffectCloudEntity areaEffectCloudEntity) {
-                    return areaEffectCloudEntity != null && areaEffectCloudEntity.isAlive() && areaEffectCloudEntity.getOwner() instanceof EnderDragonEntity;
-                }
-            }
+            AreaEffectCloudEntity.class,
+            playerEntity.getShape().expand(2.0),
+            areaEffectCloudEntity -> areaEffectCloudEntity != null
+                && areaEffectCloudEntity.isAlive()
+                && areaEffectCloudEntity.getOwner() instanceof EnderDragonEntity
         );
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!list.isEmpty()) {

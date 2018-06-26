@@ -89,17 +89,17 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderC
 
                     m = n;
                     if (q >= l - 1) {
-                        chunkAccess.setBlockState(mutable, blockState6);
+                        chunkAccess.setBlockState(mutable, blockState6, false);
                     } else if (q < l - 7 - n) {
                         blockState6 = Blocks.AIR.defaultState();
                         blockState7 = blockState;
-                        chunkAccess.setBlockState(mutable, blockState5);
+                        chunkAccess.setBlockState(mutable, blockState5, false);
                     } else {
-                        chunkAccess.setBlockState(mutable, blockState7);
+                        chunkAccess.setBlockState(mutable, blockState7, false);
                     }
                 } else if (m > 0) {
                     m--;
-                    chunkAccess.setBlockState(mutable, blockState7);
+                    chunkAccess.setBlockState(mutable, blockState7, false);
                     if (m == 0 && blockState7.getBlock() == Blocks.SAND && n > 1) {
                         m = random.nextInt(4) + Math.max(0, q - 63);
                         blockState7 = blockState7.getBlock() == Blocks.RED_SAND ? Blocks.RED_SANDSTONE.defaultState() : Blocks.SANDSTONE.defaultState();

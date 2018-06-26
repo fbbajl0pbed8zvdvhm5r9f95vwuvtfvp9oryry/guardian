@@ -6,9 +6,9 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
+import net.minecraft.network.packet.c2s.play.CommandBlockC2SPacket;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class CommandBlockScreen extends CommandBlockMinecartScreen {
@@ -100,14 +100,14 @@ public class CommandBlockScreen extends CommandBlockMinecartScreen {
     }
 
     @Override
-    protected void syncSettingsToServer(CommandExecutor commandExecutor, PacketByteBuf packetByteBuf) {
-        commandExecutor.writeInfo(packetByteBuf);
-        packetByteBuf.writeString(this.input.getText());
-        packetByteBuf.writeBoolean(commandExecutor.trackOutput());
-        packetByteBuf.writeString(this.mode.name());
-        packetByteBuf.writeBoolean(this.conditional);
-        packetByteBuf.writeBoolean(this.auto);
-        this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AutoCmd", packetByteBuf));
+    protected void syncSettingsToServer(CommandExecutor commandExecutor) {
+        this.minecraft
+            .getNetworkHandler()
+            .sendPacket(
+                new CommandBlockC2SPacket(
+                    new BlockPos(commandExecutor.getPos()), this.input.getText(), this.mode, commandExecutor.trackOutput(), this.conditional, this.auto
+                )
+            );
     }
 
     private void updateModeButton() {

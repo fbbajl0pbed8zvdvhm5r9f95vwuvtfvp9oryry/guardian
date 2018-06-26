@@ -13,16 +13,14 @@ public class BrewingRecipes {
     private static final List<BrewingRecipes.Recipe<Potion>> POTION_RECIPES = Lists.newArrayList();
     private static final List<BrewingRecipes.Recipe<Item>> BOTTLE_RECIPES = Lists.newArrayList();
     private static final List<Ingredient> BOTTLE_ITEMS = Lists.newArrayList();
-    private static final Predicate<ItemStack> BOTTLE_ITEM_PREDICATE = new Predicate<ItemStack>() {
-        public boolean test(ItemStack itemStack) {
-            for (Ingredient ingredient : BrewingRecipes.BOTTLE_ITEMS) {
-                if (ingredient.test(itemStack)) {
-                    return true;
-                }
+    private static final Predicate<ItemStack> BOTTLE_ITEM_PREDICATE = itemStack -> {
+        for (Ingredient ingredient : BOTTLE_ITEMS) {
+            if (ingredient.test(itemStack)) {
+                return true;
             }
-
-            return false;
         }
+
+        return false;
     };
 
     public static boolean isIngredient(ItemStack itemStack) {

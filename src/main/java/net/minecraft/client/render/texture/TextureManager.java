@@ -16,7 +16,6 @@ import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -68,13 +67,9 @@ public class TextureManager implements Tickable, ResourceReloadListener {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Registering texture");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Resource location being registered");
-            final Texture texture2 = texture;
+            Texture texture2 = texture;
             crashReportCategory.add("Resource location", identifier);
-            crashReportCategory.add("Texture object class", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return texture2.getClass().getName();
-                }
-            });
+            crashReportCategory.add("Texture object class", () -> texture2.getClass().getName());
             throw new CrashException(crashReport);
         }
 

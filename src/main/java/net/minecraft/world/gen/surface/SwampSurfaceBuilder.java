@@ -32,9 +32,9 @@ public class SwampSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderCon
                 mutable.set(n, p, o);
                 if (!chunkAccess.getBlockState(mutable).isAir()) {
                     if (p == 62 && chunkAccess.getBlockState(mutable).getBlock() != blockState2.getBlock()) {
-                        chunkAccess.setBlockState(mutable, blockState2);
+                        chunkAccess.setBlockState(mutable, blockState2, false);
                         if (e < 0.12) {
-                            chunkAccess.setBlockState(mutable.move(0, 1, 0), Blocks.LILY_PAD.defaultState());
+                            chunkAccess.setBlockState(mutable.move(0, 1, 0), Blocks.LILY_PAD.defaultState(), false);
                         }
                     }
                     break;

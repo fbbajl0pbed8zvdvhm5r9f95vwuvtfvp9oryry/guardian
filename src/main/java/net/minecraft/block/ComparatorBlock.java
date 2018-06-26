@@ -2,14 +2,12 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.ComparatorBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.ComparatorMode;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
@@ -84,15 +82,11 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     @Nullable
-    private ItemFrameEntity getItemFrame(World world, final Direction direction, BlockPos blockPos) {
+    private ItemFrameEntity getItemFrame(World world, Direction direction, BlockPos blockPos) {
         List<ItemFrameEntity> list = world.getEntitiesOfType(
             ItemFrameEntity.class,
             new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1),
-            new Predicate<Entity>() {
-                public boolean test(@Nullable Entity entity) {
-                    return entity != null && entity.getHorizontalFacing() == direction;
-                }
-            }
+            itemFrameEntity -> itemFrameEntity != null && itemFrameEntity.getHorizontalFacing() == direction
         );
         return list.size() == 1 ? list.get(0) : null;
     }

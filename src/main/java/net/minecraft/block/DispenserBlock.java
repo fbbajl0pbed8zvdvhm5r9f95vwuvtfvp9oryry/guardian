@@ -143,7 +143,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState.getBlock() != blockState2.getBlock()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof DispenserBlockEntity) {
@@ -151,7 +151,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
                 world.updateNeighborComparators(blockPos, this);
             }
 
-            super.onRemoved(blockState, world, blockPos, blockState2);
+            super.onRemoved(blockState, world, blockPos, blockState2, bl);
         }
     }
 

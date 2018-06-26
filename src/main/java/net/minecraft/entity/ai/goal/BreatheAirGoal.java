@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.MoverType;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -70,7 +71,8 @@ public class BreatheAirGoal extends Goal {
 
     private boolean givesAir(WorldView worldView, BlockPos blockPos) {
         BlockState blockState = worldView.getBlockState(blockPos);
-        return (worldView.getFluidState(blockPos).isEmpty() || blockState.getBlock() == Blocks.BUBBLE_COLUMN) && blockState.canWalkThrough(worldView, blockPos);
+        return (worldView.getFluidState(blockPos).isEmpty() || blockState.getBlock() == Blocks.BUBBLE_COLUMN)
+            && blockState.canWalkThrough(worldView, blockPos, EntityNavigationType.LAND);
     }
 }
 

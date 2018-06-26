@@ -146,13 +146,8 @@ public class ChunkRenderWorker implements Runnable {
                 );
             }
 
-            final ListenableFuture<List<Object>> listenableFuture = Futures.allAsList(list);
-            chunkCompileTask.registerCancelListener(new Runnable() {
-                @Override
-                public void run() {
-                    listenableFuture.cancel(false);
-                }
-            });
+            ListenableFuture<List<Object>> listenableFuture = Futures.allAsList(list);
+            chunkCompileTask.registerCancelListener(() -> listenableFuture.cancel(false));
             Futures.addCallback(
                 listenableFuture,
                 new FutureCallback<List<Object>>() {

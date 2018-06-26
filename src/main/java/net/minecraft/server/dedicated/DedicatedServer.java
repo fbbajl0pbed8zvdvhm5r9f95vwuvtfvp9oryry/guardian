@@ -37,7 +37,6 @@ import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.BlockPos;
@@ -120,7 +119,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version 1.13-pre3");
+        LOGGER.info("Starting minecraft server version 1.13-pre4");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -333,17 +332,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public CrashReport populateCrashReport(CrashReport crashReport) {
         crashReport = super.populateCrashReport(crashReport);
-        crashReport.getSystemDetails().add("Is Modded", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                String string = DedicatedServer.this.getServerModName();
-                return !"vanilla".equals(string) ? "Definitely; Server brand changed to '" + string + "'" : "Unknown (can't tell)";
-            }
+        crashReport.getSystemDetails().add("Is Modded", () -> {
+            String string = this.getServerModName();
+            return !"vanilla".equals(string) ? "Definitely; Server brand changed to '" + string + "'" : "Unknown (can't tell)";
         });
-        crashReport.getSystemDetails().add("Type", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return "Dedicated Server (map_server.txt)";
-            }
-        });
+        crashReport.getSystemDetails().add("Type", () -> "Dedicated Server (map_server.txt)");
         return crashReport;
     }
 

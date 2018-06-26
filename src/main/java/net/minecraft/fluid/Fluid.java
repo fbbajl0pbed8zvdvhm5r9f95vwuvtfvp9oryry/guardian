@@ -85,6 +85,8 @@ public abstract class Fluid {
         return false;
     }
 
+    protected abstract float getBlastResistance();
+
     public abstract float getHeight(FluidState fluidState);
 
     protected abstract BlockState getLegacyBlockState(FluidState fluidState);

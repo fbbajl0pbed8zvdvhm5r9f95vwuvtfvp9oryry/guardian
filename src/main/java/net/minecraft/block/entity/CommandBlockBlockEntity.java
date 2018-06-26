@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import io.netty.buffer.ByteBuf;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -42,16 +41,10 @@ public class CommandBlockBlockEntity extends BlockEntity {
 
         @Environment(EnvType.CLIENT)
         @Override
-        public int getType() {
-            return 0;
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
-        public void writeInfo(ByteBuf byteBuf) {
-            byteBuf.writeInt(CommandBlockBlockEntity.this.pos.getX());
-            byteBuf.writeInt(CommandBlockBlockEntity.this.pos.getY());
-            byteBuf.writeInt(CommandBlockBlockEntity.this.pos.getZ());
+        public Vec3d getPos() {
+            return new Vec3d(
+                CommandBlockBlockEntity.this.pos.getX() + 0.5, CommandBlockBlockEntity.this.pos.getY() + 0.5, CommandBlockBlockEntity.this.pos.getZ() + 0.5
+            );
         }
 
         @Override

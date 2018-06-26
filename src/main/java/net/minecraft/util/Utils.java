@@ -13,7 +13,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
-import java.security.PrivilegedExceptionAction;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -209,13 +208,9 @@ public class Utils {
         }
 
         @Environment(EnvType.CLIENT)
-        public void openUrl(final URL uRL) {
+        public void openUrl(URL uRL) {
             try {
-                Process process = AccessController.doPrivileged(new PrivilegedExceptionAction<Process>() {
-                    public Process run() throws Exception {
-                        return Runtime.getRuntime().exec(OperatingSystem.this.getOpenUrlArgs(uRL));
-                    }
-                });
+                Process process = AccessController.doPrivileged(() -> Runtime.getRuntime().exec(this.getOpenUrlArgs(uRL)));
 
                 for (String string : IOUtils.readLines(process.getErrorStream())) {
                     Utils.LOGGER.error(string);

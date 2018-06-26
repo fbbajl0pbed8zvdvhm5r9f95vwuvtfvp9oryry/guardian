@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
@@ -28,11 +27,8 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     private BlockPattern snowGolemPattern;
     private BlockPattern ironGolemBodyPattern;
     private BlockPattern ironGolemPattern;
-    private static final Predicate<BlockState> IS_GOLEM_BLOCK = new Predicate<BlockState>() {
-        public boolean test(@Nullable BlockState blockState) {
-            return blockState != null && (blockState.getBlock() == Blocks.CARVED_PUMPKIN || blockState.getBlock() == Blocks.LIT_PUMPKIN);
-        }
-    };
+    private static final Predicate<BlockState> IS_GOLEM_BLOCK = blockState -> blockState != null
+        && (blockState.getBlock() == Blocks.CARVED_PUMPKIN || blockState.getBlock() == Blocks.LIT_PUMPKIN);
 
     protected CarvedPumpkinBlock(Block.Properties properties) {
         super(properties);

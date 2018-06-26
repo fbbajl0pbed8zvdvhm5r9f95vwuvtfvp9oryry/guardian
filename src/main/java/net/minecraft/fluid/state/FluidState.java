@@ -89,5 +89,9 @@ public interface FluidState extends State<FluidState> {
     default BlockLayer getRenderLayer() {
         return this.getFluid().getRenderLayer();
     }
+
+    default float getBlastResistance() {
+        return this.getFluid().getBlastResistance();
+    }
 }
 

@@ -3,7 +3,6 @@ package net.minecraft.client.network;
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -11,7 +10,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
-import net.minecraft.client.resource.skin.SkinManager;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
@@ -98,23 +96,20 @@ public class PlayerInfo {
         synchronized (this) {
             if (!this.waitingForTextures) {
                 this.waitingForTextures = true;
-                Minecraft.getInstance().getSkinManager().register(this.profile, new SkinManager.SkinTextureCallback() {
-                    @Override
-                    public void textureAvailable(Type type, Identifier identifier, MinecraftProfileTexture minecraftProfileTexture) {
-                        switch (type) {
-                            case SKIN:
-                                PlayerInfo.this.TEXTURE_TYPES.put(Type.SKIN, identifier);
-                                PlayerInfo.this.modelType = minecraftProfileTexture.getMetadata("model");
-                                if (PlayerInfo.this.modelType == null) {
-                                    PlayerInfo.this.modelType = "default";
-                                }
-                                break;
-                            case CAPE:
-                                PlayerInfo.this.TEXTURE_TYPES.put(Type.CAPE, identifier);
-                                break;
-                            case ELYTRA:
-                                PlayerInfo.this.TEXTURE_TYPES.put(Type.ELYTRA, identifier);
-                        }
+                Minecraft.getInstance().getSkinManager().register(this.profile, (type, identifier, minecraftProfileTexture) -> {
+                    switch (type) {
+                        case SKIN:
+                            this.TEXTURE_TYPES.put(Type.SKIN, identifier);
+                            this.modelType = minecraftProfileTexture.getMetadata("model");
+                            if (this.modelType == null) {
+                                this.modelType = "default";
+                            }
+                            break;
+                        case CAPE:
+                            this.TEXTURE_TYPES.put(Type.CAPE, identifier);
+                            break;
+                        case ELYTRA:
+                            this.TEXTURE_TYPES.put(Type.ELYTRA, identifier);
                     }
                 }, true);
             }

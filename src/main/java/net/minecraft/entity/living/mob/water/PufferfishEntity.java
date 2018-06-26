@@ -30,13 +30,11 @@ public class PufferfishEntity extends FishEntity {
     private static final DataAttribute<Integer> PUFF_STATE = SyncedData.registerSerializer(PufferfishEntity.class, DataSerializers.INTEGER);
     private int f_73618368;
     private int f_09480562;
-    private static final Predicate<LivingEntity> TRIGGERS_DAMAGE = new Predicate<LivingEntity>() {
-        public boolean test(@Nullable LivingEntity livingEntity) {
-            if (livingEntity == null) {
-                return false;
-            } else {
-                return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).isSpectator() ? false : livingEntity.getMobType() != MobType.WATER;
-            }
+    private static final Predicate<LivingEntity> TRIGGERS_DAMAGE = livingEntity -> {
+        if (livingEntity == null) {
+            return false;
+        } else {
+            return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).isSpectator() ? false : livingEntity.getMobType() != MobType.WATER;
         }
     };
     private float width = -1.0F;

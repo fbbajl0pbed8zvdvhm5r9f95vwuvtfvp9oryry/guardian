@@ -31,6 +31,9 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
     public static final SimpleCommandExceptionType PLAYER_NOT_FOUND_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("argument.entity.notfound.player")
     );
+    public static final SimpleCommandExceptionType SELECTOR_NOT_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(
+        new TranslatableText("argument.entity.selector.not_allowed")
+    );
     private final boolean single;
     private final boolean players;
 
@@ -60,11 +63,11 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         }
     }
 
-    public static Collection<? extends Entity> getOptionalEntities(CommandContext<CommandSourceStack> commandContext, String string) {
+    public static Collection<? extends Entity> getOptionalEntities(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         return commandContext.getArgument(string, EntitySelector.class).findEntities(commandContext.getSource());
     }
 
-    public static Collection<ServerPlayerEntity> getOptionalPlayers(CommandContext<CommandSourceStack> commandContext, String string) {
+    public static Collection<ServerPlayerEntity> getOptionalPlayers(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         return commandContext.getArgument(string, EntitySelector.class).findPlayers(commandContext.getSource());
     }
 
@@ -114,18 +117,16 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         if (commandContext.getSource() instanceof SuggestionProvider) {
             StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
             stringReader.setCursor(suggestionsBuilder.getStart());
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
+            SuggestionProvider suggestionProvider = (SuggestionProvider)commandContext.getSource();
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, suggestionProvider.hasPermissions(2));
 
             try {
                 entitySelectorParser.parse();
-            } catch (CommandSyntaxException var6) {
+            } catch (CommandSyntaxException var7) {
             }
 
             return entitySelectorParser.addSuggestions(
-                suggestionsBuilder,
-                suggestionsBuilderx -> SuggestionProvider.suggestMatching(
-                    ((SuggestionProvider)commandContext.getSource()).getPlayerNames(), suggestionsBuilderx
-                )
+                suggestionsBuilder, suggestionsBuilderx -> SuggestionProvider.suggestMatching(suggestionProvider.getPlayerNames(), suggestionsBuilderx)
             );
         } else {
             return Suggestions.empty();

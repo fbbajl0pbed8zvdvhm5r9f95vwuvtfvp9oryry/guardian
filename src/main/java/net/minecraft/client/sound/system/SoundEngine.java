@@ -97,47 +97,44 @@ public class SoundEngine {
     private synchronized void start() {
         if (!this.started) {
             try {
-                Thread thread = new Thread(new Runnable() {
-                    @Override
-                    public void run() {
-                        SoundSystemConfig.setLogger(new SoundSystemLogger() {
-                            @Override
-                            public void message(String string, int i) {
-                                if (!string.isEmpty()) {
-                                    SoundEngine.LOGGER.info(string);
-                                }
+                Thread thread = new Thread(() -> {
+                    SoundSystemConfig.setLogger(new SoundSystemLogger() {
+                        @Override
+                        public void message(String string, int i) {
+                            if (!string.isEmpty()) {
+                                SoundEngine.LOGGER.info(string);
                             }
-
-                            @Override
-                            public void importantMessage(String string, int i) {
-                                if (string.startsWith("Author:")) {
-                                    SoundEngine.LOGGER.info("SoundSystem " + string);
-                                } else if (!string.isEmpty()) {
-                                    SoundEngine.LOGGER.warn(string);
-                                }
-                            }
-
-                            @Override
-                            public void errorMessage(String string, String string2, int i) {
-                                if (!string2.isEmpty()) {
-                                    SoundEngine.LOGGER.error("Error in class '{}'", string);
-                                    SoundEngine.LOGGER.error(string2);
-                                }
-                            }
-                        });
-                        SoundEngine.this.system = SoundEngine.this.new System();
-                        SoundEngine.this.started = true;
-                        SoundEngine.this.system.setMasterVolume(SoundEngine.this.options.getSoundCategoryVolume(SoundCategory.MASTER));
-                        Iterator<Sound> iterator = SoundEngine.this.preloadQueue.iterator();
-
-                        while (iterator.hasNext()) {
-                            Sound sound = iterator.next();
-                            SoundEngine.this.doPreloadSound(sound);
-                            iterator.remove();
                         }
 
-                        SoundEngine.LOGGER.info(SoundEngine.MARKER, "Sound engine started");
+                        @Override
+                        public void importantMessage(String string, int i) {
+                            if (string.startsWith("Author:")) {
+                                SoundEngine.LOGGER.info("SoundSystem " + string);
+                            } else if (!string.isEmpty()) {
+                                SoundEngine.LOGGER.warn(string);
+                            }
+                        }
+
+                        @Override
+                        public void errorMessage(String string, String string2, int i) {
+                            if (!string2.isEmpty()) {
+                                SoundEngine.LOGGER.error("Error in class '{}'", string);
+                                SoundEngine.LOGGER.error(string2);
+                            }
+                        }
+                    });
+                    this.system = new SoundEngine.System();
+                    this.started = true;
+                    this.system.setMasterVolume(this.options.getSoundCategoryVolume(SoundCategory.MASTER));
+                    Iterator<Sound> iterator = this.preloadQueue.iterator();
+
+                    while (iterator.hasNext()) {
+                        Sound sound = iterator.next();
+                        this.doPreloadSound(sound);
+                        iterator.remove();
                     }
+
+                    LOGGER.info(MARKER, "Sound engine started");
                 }, "Sound Library Loader");
                 thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
                 thread.start();
@@ -223,6 +220,11 @@ public class SoundEngine {
             Entry<String, SoundInstance> entry = iterator.next();
             String string2 = entry.getKey();
             SoundInstance soundInstance = entry.getValue();
+            float f = this.options.getSoundCategoryVolume(soundInstance.getCategory());
+            if (f <= 0.0F) {
+                this.stop(soundInstance);
+            }
+
             if (!this.system.playing(string2)) {
                 int i = this.soundBuffer.get(string2);
                 if (i <= this.ticks) {
@@ -238,7 +240,7 @@ public class SoundEngine {
 
                     try {
                         this.channelsByCategory.remove(soundInstance.getCategory(), string2);
-                    } catch (RuntimeException var8) {
+                    } catch (RuntimeException var9) {
                     }
 
                     if (soundInstance instanceof TickableSoundInstance) {

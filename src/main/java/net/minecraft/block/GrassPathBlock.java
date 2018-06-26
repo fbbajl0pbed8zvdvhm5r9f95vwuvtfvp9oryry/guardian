@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemLike;
 import net.minecraft.util.math.BlockPos;
@@ -66,7 +67,7 @@ public class GrassPathBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
     }
 }

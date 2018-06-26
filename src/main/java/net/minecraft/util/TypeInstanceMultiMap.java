@@ -94,18 +94,15 @@ public class TypeInstanceMultiMap<T> extends AbstractSet<T> {
         return Iterators.contains(this.find(object.getClass()).iterator(), object);
     }
 
-    public <S> Iterable<S> find(final Class<S> class_) {
-        return new Iterable<S>() {
-            @Override
-            public Iterator<S> iterator() {
-                List<T> list = TypeInstanceMultiMap.this.delegate.get(TypeInstanceMultiMap.this.findOrThrow(class_));
-                if (list == null) {
-                    return Collections.emptyIterator();
-                }
-
-                Iterator<T> iterator = list.iterator();
-                return Iterators.filter(iterator, class_);
+    public <S> Iterable<S> find(Class<S> class_) {
+        return () -> {
+            List<T> list = this.delegate.get(this.findOrThrow(class_));
+            if (list == null) {
+                return Collections.emptyIterator();
             }
+
+            Iterator<T> iterator = list.iterator();
+            return Iterators.filter(iterator, class_);
         };
     }
 

@@ -108,13 +108,8 @@ public class ChunkRenderDispatcher {
         renderChunk.getTaskLock().lock();
 
         try {
-            final ChunkCompileTask chunkCompileTask = renderChunk.startCompile();
-            chunkCompileTask.registerCancelListener(new Runnable() {
-                @Override
-                public void run() {
-                    ChunkRenderDispatcher.this.pendingTasks.remove(chunkCompileTask);
-                }
-            });
+            ChunkCompileTask chunkCompileTask = renderChunk.startCompile();
+            chunkCompileTask.registerCancelListener(() -> this.pendingTasks.remove(chunkCompileTask));
             boolean bl = this.pendingTasks.offer(chunkCompileTask);
             if (!bl) {
                 chunkCompileTask.cancel();
@@ -175,14 +170,9 @@ public class ChunkRenderDispatcher {
         renderChunk.getTaskLock().lock();
 
         try {
-            final ChunkCompileTask chunkCompileTask = renderChunk.startResortTransparency();
+            ChunkCompileTask chunkCompileTask = renderChunk.startResortTransparency();
             if (chunkCompileTask != null) {
-                chunkCompileTask.registerCancelListener(new Runnable() {
-                    @Override
-                    public void run() {
-                        ChunkRenderDispatcher.this.pendingTasks.remove(chunkCompileTask);
-                    }
-                });
+                chunkCompileTask.registerCancelListener(() -> this.pendingTasks.remove(chunkCompileTask));
                 return this.pendingTasks.offer(chunkCompileTask);
             } else {
                 return true;
@@ -192,9 +182,7 @@ public class ChunkRenderDispatcher {
         }
     }
 
-    public ListenableFuture<Object> upload(
-        final BlockLayer blockLayer, final BufferBuilder bufferBuilder, final RenderChunk renderChunk, final CompiledChunk compiledChunk, final double d
-    ) {
+    public ListenableFuture<Object> upload(BlockLayer blockLayer, BufferBuilder bufferBuilder, RenderChunk renderChunk, CompiledChunk compiledChunk, double d) {
         if (Minecraft.getInstance().isOnSameThread()) {
             if (GLX.useVbo()) {
                 this.uploadBuffer(bufferBuilder, renderChunk.getBuffer(blockLayer.ordinal()));
@@ -205,12 +193,9 @@ public class ChunkRenderDispatcher {
             bufferBuilder.offset(0.0, 0.0, 0.0);
             return Futures.immediateFuture(null);
         } else {
-            ListenableFutureTask<Object> listenableFutureTask = ListenableFutureTask.create(new Runnable() {
-                @Override
-                public void run() {
-                    ChunkRenderDispatcher.this.upload(blockLayer, bufferBuilder, renderChunk, compiledChunk, d);
-                }
-            }, null);
+            ListenableFutureTask<Object> listenableFutureTask = ListenableFutureTask.create(
+                () -> this.upload(blockLayer, bufferBuilder, renderChunk, compiledChunk, d), null
+            );
             synchronized (this.pendingUploads) {
                 this.pendingUploads.add(new ChunkRenderDispatcher.PendingUpload(listenableFutureTask, d));
                 return listenableFutureTask;

@@ -65,11 +65,9 @@ public class TurtleEntity extends AnimalEntity {
     private static final DataAttribute<Boolean> LAND_BOUND = SyncedData.registerSerializer(TurtleEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> ACTIVELY_TRAVELING = SyncedData.registerSerializer(TurtleEntity.class, DataSerializers.BOOLEAN);
     private int sandDiggingCounter;
-    public static final Predicate<Entity> BABY_TURTLE_ON_LAND_FILTER = new Predicate<Entity>() {
-        public boolean test(@Nullable Entity entity) {
-            return !(entity instanceof LivingEntity) ? false : ((LivingEntity)entity).isBaby() && !entity.isInWater();
-        }
-    };
+    public static final Predicate<Entity> BABY_TURTLE_ON_LAND_FILTER = entity -> !(entity instanceof LivingEntity)
+        ? false
+        : ((LivingEntity)entity).isBaby() && !entity.isInWater();
 
     public TurtleEntity(World world) {
         super(EntityType.TURTLE, world);

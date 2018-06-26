@@ -74,8 +74,7 @@ public abstract class Scheduler<K, T extends Task<K, T>, R> {
 
     protected abstract Scheduler.Tasks getTasks(K object);
 
-    public void close() throws InterruptedException, ExecutionException {
-        this.prevBatch.get();
+    public void close() throws InterruptedException {
         this.scheduler.shutdown();
         this.scheduler.awaitTermination(1L, TimeUnit.DAYS);
         this.worker.shutdown();

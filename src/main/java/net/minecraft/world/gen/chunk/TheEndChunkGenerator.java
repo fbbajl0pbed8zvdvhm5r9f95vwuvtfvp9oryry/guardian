@@ -92,7 +92,7 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
                                 int gb = bb + o * 8;
                                 int hb = v + q * 4;
                                 int ib = fb + p * 8;
-                                chunkAccess.setBlockState(mutable.set(gb, hb, ib), blockState);
+                                chunkAccess.setBlockState(mutable.set(gb, hb, ib), blockState, false);
                                 db += eb;
                             }
 

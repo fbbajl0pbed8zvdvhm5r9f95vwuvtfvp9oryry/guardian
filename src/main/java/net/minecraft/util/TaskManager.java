@@ -1,7 +1,6 @@
 package net.minecraft.util;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -15,7 +14,7 @@ public class TaskManager<K, T extends Task<K, T>, R> {
         this.scheduler = scheduler;
     }
 
-    public void close() throws InterruptedException, ExecutionException {
+    public void close() throws InterruptedException {
         this.scheduler.close();
     }
 

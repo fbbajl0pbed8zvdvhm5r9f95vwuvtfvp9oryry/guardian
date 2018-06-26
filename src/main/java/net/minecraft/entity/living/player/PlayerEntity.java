@@ -31,6 +31,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -773,7 +774,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1503);
+        nbtCompound.putInt("DataVersion", 1504);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1482,7 +1483,8 @@ public abstract class PlayerEntity extends LivingEntity {
         BlockPos blockPos2 = blockPos.up();
         if (this.abilities.flying) {
             this.setSwimming(false);
-        } else if (!this.isSwimming() || this.doesNotSuffocate(blockPos) && this.world.getBlockState(blockPos2).canWalkThrough(this.world, blockPos2)) {
+        } else if (!this.isSwimming()
+            || this.doesNotSuffocate(blockPos) && this.world.getBlockState(blockPos2).canWalkThrough(this.world, blockPos2, EntityNavigationType.WATER)) {
             super.updateSwimming();
         }
     }

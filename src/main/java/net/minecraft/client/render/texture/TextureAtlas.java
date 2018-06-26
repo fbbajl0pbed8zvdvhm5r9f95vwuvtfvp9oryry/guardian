@@ -18,7 +18,6 @@ import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -131,7 +130,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
         }
     }
 
-    private boolean loadSprite(ResourceManager resourceManager, final TextureAtlasSprite textureAtlasSprite) {
+    private boolean loadSprite(ResourceManager resourceManager, TextureAtlasSprite textureAtlasSprite) {
         Identifier identifier = this.getResourceId(textureAtlasSprite.getName());
         Resource resource = null;
 
@@ -154,21 +153,9 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Applying mipmap");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Sprite being mipmapped");
-            crashReportCategory.add("Sprite name", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return textureAtlasSprite.getName().toString();
-                }
-            });
-            crashReportCategory.add("Sprite size", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return textureAtlasSprite.getWidth() + " x " + textureAtlasSprite.getHeight();
-                }
-            });
-            crashReportCategory.add("Sprite frames", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return textureAtlasSprite.getFrameCount() + " frames";
-                }
-            });
+            crashReportCategory.add("Sprite name", () -> textureAtlasSprite.getName().toString());
+            crashReportCategory.add("Sprite size", () -> textureAtlasSprite.getWidth() + " x " + textureAtlasSprite.getHeight());
+            crashReportCategory.add("Sprite frames", () -> textureAtlasSprite.getFrameCount() + " frames");
             crashReportCategory.add("Mipmap levels", this.maxMipLevel);
             throw new CrashException(crashReport);
         }

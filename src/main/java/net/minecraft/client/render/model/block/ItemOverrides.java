@@ -34,6 +34,7 @@ public class ItemOverrides {
             Model model = function.apply(itemOverride.getModel());
             return Objects.equals(model, blockModel) ? null : model.bake(function, function2, ModelRotation.X0_Y0, false);
         }).collect(Collectors.toList());
+        Collections.reverse(this.overrideModels);
 
         for (int i = list.size() - 1; i >= 0; i--) {
             this.overrides.add(list.get(i));

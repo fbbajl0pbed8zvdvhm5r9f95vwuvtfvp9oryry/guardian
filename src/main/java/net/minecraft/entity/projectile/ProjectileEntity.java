@@ -80,43 +80,47 @@ public abstract class ProjectileEntity extends Entity {
                 this.setOnFireFor(1);
             }
 
-            this.inAirTicks++;
-            HitResult hitResult = ProjectileUtils.getHitResult(this, true, this.inAirTicks >= 25, this.shooter);
-            if (hitResult != null) {
-                this.onHit(hitResult);
-            }
-
-            this.x = this.x + this.velocityX;
-            this.y = this.y + this.velocityY;
-            this.z = this.z + this.velocityZ;
-            ProjectileUtils.rotateTowardsMovement(this, 0.2F);
-            float f = this.getDrag();
-            if (this.isInWater()) {
-                for (int i = 0; i < 4; i++) {
-                    float g = 0.25F;
-                    this.world
-                        .addParticle(
-                            ParticleTypes.BUBBLE,
-                            this.x - this.velocityX * 0.25,
-                            this.y - this.velocityY * 0.25,
-                            this.z - this.velocityZ * 0.25,
-                            this.velocityX,
-                            this.velocityY,
-                            this.velocityZ
-                        );
+            if (this.inAirTicks < 1 && this.world.getBlockState(new BlockPos(this)).blocksAmbientLight()) {
+                this.remove();
+            } else {
+                this.inAirTicks++;
+                HitResult hitResult = ProjectileUtils.getHitResult(this, true, this.inAirTicks >= 25, this.shooter);
+                if (hitResult != null) {
+                    this.onHit(hitResult);
                 }
 
-                f = 0.8F;
-            }
+                this.x = this.x + this.velocityX;
+                this.y = this.y + this.velocityY;
+                this.z = this.z + this.velocityZ;
+                ProjectileUtils.rotateTowardsMovement(this, 0.2F);
+                float f = this.getDrag();
+                if (this.isInWater()) {
+                    for (int i = 0; i < 4; i++) {
+                        float g = 0.25F;
+                        this.world
+                            .addParticle(
+                                ParticleTypes.BUBBLE,
+                                this.x - this.velocityX * 0.25,
+                                this.y - this.velocityY * 0.25,
+                                this.z - this.velocityZ * 0.25,
+                                this.velocityX,
+                                this.velocityY,
+                                this.velocityZ
+                            );
+                    }
 
-            this.velocityX = this.velocityX + this.accelerationX;
-            this.velocityY = this.velocityY + this.accelerationY;
-            this.velocityZ = this.velocityZ + this.accelerationZ;
-            this.velocityX *= f;
-            this.velocityY *= f;
-            this.velocityZ *= f;
-            this.world.addParticle(this.getParticleType(), this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
-            this.setPosition(this.x, this.y, this.z);
+                    f = 0.8F;
+                }
+
+                this.velocityX = this.velocityX + this.accelerationX;
+                this.velocityY = this.velocityY + this.accelerationY;
+                this.velocityZ = this.velocityZ + this.accelerationZ;
+                this.velocityX *= f;
+                this.velocityY *= f;
+                this.velocityZ *= f;
+                this.world.addParticle(this.getParticleType(), this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
+                this.setPosition(this.x, this.y, this.z);
+            }
         } else {
             this.remove();
         }

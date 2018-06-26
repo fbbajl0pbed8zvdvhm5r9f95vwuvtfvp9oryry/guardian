@@ -20,7 +20,7 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
         return new MessageArgument();
     }
 
-    public static Text getMessage(CommandContext<CommandSourceStack> commandContext, String string) {
+    public static Text getMessage(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         return commandContext.getArgument(string, MessageArgument.Message.class)
             .toText(commandContext.getSource(), commandContext.getSource().hasPermissions(2));
     }
@@ -43,7 +43,7 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
             this.parts = parts;
         }
 
-        public Text toText(CommandSourceStack commandSourceStack, boolean bl) {
+        public Text toText(CommandSourceStack commandSourceStack, boolean bl) throws CommandSyntaxException {
             if (this.parts.length != 0 && bl) {
                 LiteralText literalText = new LiteralText(this.text.substring(0, this.parts[0].getStart()));
                 int i = this.parts[0].getStart();
@@ -134,7 +134,7 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
         }
 
         @Nullable
-        public Text getText(CommandSourceStack commandSourceStack) {
+        public Text getText(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
             return EntitySelector.joinNames(this.selector.findEntities(commandSourceStack));
         }
     }

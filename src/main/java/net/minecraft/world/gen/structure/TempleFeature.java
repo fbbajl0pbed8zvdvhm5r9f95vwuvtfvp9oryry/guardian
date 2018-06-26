@@ -13,8 +13,8 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
     protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         int k = this.getSpacing(chunkGenerator);
         int l = this.m_64104604();
-        int m = i < 0 ? i - k - 1 : i;
-        int n = j < 0 ? j - k - 1 : j;
+        int m = i < 0 ? i - k + 1 : i;
+        int n = j < 0 ? j - k + 1 : j;
         int o = m / k;
         int p = n / k;
         ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), o, p, this.getRandomSalt());

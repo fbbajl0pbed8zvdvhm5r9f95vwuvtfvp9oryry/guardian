@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob;
 
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -36,6 +35,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.village.Village;
 
@@ -64,11 +64,18 @@ public class IronGolemEntity extends GolemEntity {
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new TrackIronGolemTargetGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, MobEntity.class, 10, false, true, new Predicate<MobEntity>() {
-            public boolean test(@Nullable MobEntity mobEntity) {
-                return mobEntity != null && Monster.VISIBLE_MONSTER_FILTER.test(mobEntity) && !(mobEntity instanceof CreeperEntity);
-            }
-        }));
+        this.targetSelector
+            .addGoal(
+                3,
+                new ActiveTargetGoal<>(
+                    this,
+                    MobEntity.class,
+                    10,
+                    false,
+                    true,
+                    mobEntity -> mobEntity != null && Monster.VISIBLE_MONSTER_FILTER.test(mobEntity) && !(mobEntity instanceof CreeperEntity)
+                )
+            );
     }
 
     @Override
@@ -260,6 +267,11 @@ public class IronGolemEntity extends GolemEntity {
         }
 
         super.die(damageSource);
+    }
+
+    @Override
+    public boolean isUnobstructed(WorldView worldView) {
+        return worldView.hasNoCollisions(this, this.getShape()) && worldView.isUnobstructed(this, this.getShape());
     }
 }
 

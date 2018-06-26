@@ -23,7 +23,7 @@ import org.apache.logging.log4j.LogManager;
 
 public interface ChunkAccess extends BlockView {
     @Nullable
-    BlockState setBlockState(BlockPos blockPos, BlockState blockState);
+    BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl);
 
     void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity);
 

@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -29,6 +30,7 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluids;
@@ -45,6 +47,7 @@ import net.minecraft.item.TooltipFlag;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -64,6 +67,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
+import org.apache.commons.lang3.tuple.Triple;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -85,6 +89,19 @@ public class Block implements ItemLike {
     protected final boolean hasCollision;
     private final boolean dynamicShape;
     private String key;
+    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Triple<BlockState, BlockState, Direction>>> OCCLUSION_CACHE = ThreadLocal.withInitial(
+        () -> {
+            Object2ByteLinkedOpenHashMap<Triple<BlockState, BlockState, Direction>> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Triple<BlockState, BlockState, Direction>>(
+                200
+            ) {
+                @Override
+                protected void rehash(int i) {
+                }
+            };
+            object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
+            return object2ByteLinkedOpenHashMap;
+        }
+    );
 
     public static int serialize(@Nullable BlockState blockState) {
         if (blockState == null) {
@@ -293,8 +310,17 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return !isShapeFullBlock(this.getCollisionShape(blockState, blockView, blockPos));
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        switch (entityNavigationType) {
+            case LAND:
+                return !isShapeFullBlock(this.getCollisionShape(blockState, blockView, blockPos));
+            case WATER:
+                return blockView.getFluidState(blockPos).is(FluidTags.WATER);
+            case AIR:
+                return !isShapeFullBlock(this.getCollisionShape(blockState, blockView, blockPos));
+            default:
+                return false;
+        }
     }
 
     @Deprecated
@@ -349,10 +375,25 @@ public class Block implements ItemLike {
         BlockState blockState2 = blockView.getBlockState(blockPos2);
         if (blockState.shouldNotRender(blockState2, direction)) {
             return false;
-        } else if (blockState2.hasAmbientOcclusion()) {
+        }
+
+        if (blockState2.hasAmbientOcclusion()) {
+            Triple<BlockState, BlockState, Direction> triple = Triple.of(blockState, blockState2, direction);
+            Object2ByteLinkedOpenHashMap<Triple<BlockState, BlockState, Direction>> object2ByteLinkedOpenHashMap = OCCLUSION_CACHE.get();
+            byte b = object2ByteLinkedOpenHashMap.getByte(triple);
+            if (b != 127) {
+                return b != 0;
+            }
+
             VoxelShape voxelShape = blockState.getOcclusionShape(blockView, blockPos);
             VoxelShape voxelShape2 = blockState2.getOcclusionShape(blockView, blockPos2);
-            return !VoxelShapes.isSideCovered(voxelShape, voxelShape2, direction);
+            boolean bl = !VoxelShapes.isSideCovered(voxelShape, voxelShape2, direction);
+            if (object2ByteLinkedOpenHashMap.size() == 200) {
+                object2ByteLinkedOpenHashMap.removeFirstByte();
+            }
+
+            object2ByteLinkedOpenHashMap.put(triple, (byte)(bl ? 1 : 0));
+            return bl;
         } else {
             return true;
         }
@@ -460,7 +501,7 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
     }
 
     public int getBaseDropCount(BlockState blockState, Random random) {
@@ -520,7 +561,7 @@ public class Block implements ItemLike {
         }
     }
 
-    public float getBlastResistance(Entity entity) {
+    public float getBlastResistance() {
         return this.blastResistance;
     }
 

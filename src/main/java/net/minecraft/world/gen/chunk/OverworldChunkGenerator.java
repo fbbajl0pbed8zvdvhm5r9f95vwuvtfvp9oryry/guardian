@@ -138,9 +138,9 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
                             for (int hb = 0; hb < 4; hb++) {
                                 mutable.set(k * 4 + db, s * 8 + x, n * 4 + hb);
                                 if ((fb += gb) > 0.0) {
-                                    chunkAccess.setBlockState(mutable, this.defaultBlock);
+                                    chunkAccess.setBlockState(mutable, this.defaultBlock, false);
                                 } else if (s * 8 + x < this.settings.getSeaLevel()) {
-                                    chunkAccess.setBlockState(mutable, this.defaultLiquid);
+                                    chunkAccess.setBlockState(mutable, this.defaultLiquid, false);
                                 }
                             }
 

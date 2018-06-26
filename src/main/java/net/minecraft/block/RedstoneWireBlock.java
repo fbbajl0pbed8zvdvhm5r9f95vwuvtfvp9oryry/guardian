@@ -290,9 +290,9 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        if (blockState.getBlock() != blockState2.getBlock()) {
-            super.onRemoved(blockState, world, blockPos, blockState2);
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (!bl && blockState.getBlock() != blockState2.getBlock()) {
+            super.onRemoved(blockState, world, blockPos, blockState2, bl);
             if (!world.isClient) {
                 for (Direction direction : Direction.values()) {
                     world.updateNeighbors(blockPos.offset(direction), this);

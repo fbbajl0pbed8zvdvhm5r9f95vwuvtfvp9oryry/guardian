@@ -114,15 +114,17 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        super.onRemoved(blockState, world, blockPos, blockState2);
-        if (blockState.get(this.getShapeProperty()).isAscending()) {
-            world.updateNeighbors(blockPos.up(), this);
-        }
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (!bl) {
+            super.onRemoved(blockState, world, blockPos, blockState2, bl);
+            if (blockState.get(this.getShapeProperty()).isAscending()) {
+                world.updateNeighbors(blockPos.up(), this);
+            }
 
-        if (this.alwaysStraight) {
-            world.updateNeighbors(blockPos, this);
-            world.updateNeighbors(blockPos.down(), this);
+            if (this.alwaysStraight) {
+                world.updateNeighbors(blockPos, this);
+                world.updateNeighbors(blockPos.down(), this);
+            }
         }
     }
 

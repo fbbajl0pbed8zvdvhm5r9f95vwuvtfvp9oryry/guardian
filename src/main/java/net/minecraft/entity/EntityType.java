@@ -320,10 +320,10 @@ public class EntityType<T extends Entity> {
     }
 
     @Nullable
-    public Entity m_17763122(
+    public T m_17763122(
         World world, @Nullable NbtCompound nbtCompound, @Nullable Text text, @Nullable PlayerEntity playerEntity, BlockPos blockPos, boolean bl, boolean bl2
     ) {
-        Entity entity = this.create(world);
+        T entity = this.create(world);
         if (entity == null) {
             return null;
         }
@@ -462,7 +462,7 @@ public class EntityType<T extends Entity> {
             C_50967849<?> c_50967849 = null;
             if (this.serializable) {
                 try {
-                    c_50967849 = DataFixes.m_90405696(DataFixes.m_82267464(1503)).m_44483849(string);
+                    c_50967849 = DataFixes.m_90405696(DataFixes.m_82267464(1504)).m_44483849(string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

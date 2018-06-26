@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
-import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
@@ -16,9 +15,8 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.packet.c2s.play.BeaconC2SPacket;
 import net.minecraft.network.packet.c2s.play.CloseInventoryMenuC2SPacket;
-import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.resource.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -221,11 +219,9 @@ public class BeaconScreen extends InventoryMenuScreen {
 
         @Override
         public void click(double d, double e) {
-            String string = "MC|Beacon";
-            PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
-            packetByteBuf.writeInt(BeaconScreen.this.inventory.getData(1));
-            packetByteBuf.writeInt(BeaconScreen.this.inventory.getData(2));
-            BeaconScreen.this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|Beacon", packetByteBuf));
+            BeaconScreen.this.minecraft
+                .getNetworkHandler()
+                .sendPacket(new BeaconC2SPacket(BeaconScreen.this.inventory.getData(1), BeaconScreen.this.inventory.getData(1)));
             BeaconScreen.this.minecraft.player.networkHandler.sendPacket(new CloseInventoryMenuC2SPacket(BeaconScreen.this.minecraft.player.menu.networkId));
             BeaconScreen.this.minecraft.openScreen(null);
         }

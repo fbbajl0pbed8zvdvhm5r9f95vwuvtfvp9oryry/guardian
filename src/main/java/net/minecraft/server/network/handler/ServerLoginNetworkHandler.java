@@ -2,8 +2,6 @@ package net.minecraft.server.network.handler;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
-import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelFutureListener;
 import java.math.BigInteger;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -97,12 +95,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
                 this.connection
                     .send(
                         new CompressionThresholdS2CPacket(this.server.getNetworkCompressionThreshold()),
-                        new ChannelFutureListener() {
-                            public void operationComplete(ChannelFuture channelFuture) throws Exception {
-                                ServerLoginNetworkHandler.this.connection
-                                    .setCompressionThreshold(ServerLoginNetworkHandler.this.server.getNetworkCompressionThreshold());
-                            }
-                        }
+                        channelFuture -> this.connection.setCompressionThreshold(this.server.getNetworkCompressionThreshold())
                     );
             }
 

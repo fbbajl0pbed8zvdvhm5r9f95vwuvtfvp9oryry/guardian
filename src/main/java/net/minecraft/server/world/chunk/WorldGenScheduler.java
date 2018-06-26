@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.Long2ObjectCache;
 import net.minecraft.util.Scheduler;
+import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -63,6 +64,8 @@ public class WorldGenScheduler extends Scheduler<ChunkPos, ChunkStatus, ProtoChu
     private ProtoChunk loadProtoChunk(int i, int j) {
         try {
             return this.storage.loadProtoChunk(this.world, i, j, chunkAccess -> {});
+        } catch (CrashException crashException) {
+            throw crashException;
         } catch (Exception exception) {
             LOGGER.error("Couldn't load protochunk", exception);
             return null;

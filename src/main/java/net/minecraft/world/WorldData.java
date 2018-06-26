@@ -16,7 +16,6 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
@@ -75,7 +74,7 @@ public class WorldData {
 
     protected WorldData() {
         this.dataFixer = null;
-        this.playerDataVersion = 1503;
+        this.playerDataVersion = 1504;
         this.setGeneratorOptions(new JsonObject());
     }
 
@@ -234,7 +233,7 @@ public class WorldData {
 
     public WorldData(WorldSettings worldSettings, String string) {
         this.dataFixer = null;
-        this.playerDataVersion = 1503;
+        this.playerDataVersion = 1504;
         this.setSettings(worldSettings);
         this.name = string;
         this.difficulty = DEFAULT_DIFFICULTY;
@@ -264,11 +263,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "1.13-pre3");
-        nbtCompound3.putInt("Id", 1503);
+        nbtCompound3.putString("Name", "1.13-pre4");
+        nbtCompound3.putInt("Id", 1504);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1503);
+        nbtCompound.putInt("DataVersion", 1504);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -377,7 +376,7 @@ public class WorldData {
 
     private void upgradePlayerData() {
         if (!this.upgradedPlayerData && this.playerData != null) {
-            if (this.playerDataVersion < 1503) {
+            if (this.playerDataVersion < 1504) {
                 if (this.dataFixer == null) {
                     throw new NullPointerException("Fixer Upper not set inside LevelData, and the player tag is not upgraded.");
                 }
@@ -640,90 +639,50 @@ public class WorldData {
     }
 
     public void populateCrashReport(CrashReportCategory crashReportCategory) {
-        crashReportCategory.add("Level seed", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return String.valueOf(WorldData.this.getSeed());
-            }
-        });
+        crashReportCategory.add("Level seed", () -> String.valueOf(this.getSeed()));
         crashReportCategory.add(
             "Level generator",
-            new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return String.format(
-                        "ID %02d - %s, ver %d. Features enabled: %b",
-                        WorldData.this.generatorType.getId(),
-                        WorldData.this.generatorType.getKey(),
-                        WorldData.this.generatorType.getVersion(),
-                        WorldData.this.allowStructures
-                    );
-                }
-            }
+            () -> String.format(
+                "ID %02d - %s, ver %d. Features enabled: %b",
+                this.generatorType.getId(),
+                this.generatorType.getKey(),
+                this.generatorType.getVersion(),
+                this.allowStructures
+            )
         );
-        crashReportCategory.add("Level generator options", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return WorldData.this.generatorOptions.toString();
-            }
-        });
-        crashReportCategory.add("Level spawn location", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return CrashReportCategory.formatPosition(WorldData.this.spawnX, WorldData.this.spawnY, WorldData.this.spawnZ);
-            }
-        });
-        crashReportCategory.add("Level time", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return String.format("%d game time, %d day time", WorldData.this.time, WorldData.this.timeOfDay);
-            }
-        });
-        crashReportCategory.add("Level dimension", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return String.valueOf(WorldData.this.dimension);
-            }
-        });
-        crashReportCategory.add("Level storage version", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                String string = "Unknown?";
+        crashReportCategory.add("Level generator options", () -> this.generatorOptions.toString());
+        crashReportCategory.add("Level spawn location", () -> CrashReportCategory.formatPosition(this.spawnX, this.spawnY, this.spawnZ));
+        crashReportCategory.add("Level time", () -> String.format("%d game time, %d day time", this.time, this.timeOfDay));
+        crashReportCategory.add("Level dimension", () -> String.valueOf(this.dimension));
+        crashReportCategory.add("Level storage version", () -> {
+            String string = "Unknown?";
 
-                try {
-                    switch (WorldData.this.version) {
-                        case 19132:
-                            string = "McRegion";
-                            break;
-                        case 19133:
-                            string = "Anvil";
-                    }
-                } catch (Throwable var3) {
+            try {
+                switch (this.version) {
+                    case 19132:
+                        string = "McRegion";
+                        break;
+                    case 19133:
+                        string = "Anvil";
                 }
-
-                return String.format("0x%05X - %s", WorldData.this.version, string);
+            } catch (Throwable var3) {
             }
+
+            return String.format("0x%05X - %s", this.version, string);
         });
         crashReportCategory.add(
             "Level weather",
-            new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return String.format(
-                        "Rain time: %d (now: %b), thunder time: %d (now: %b)",
-                        WorldData.this.rainTime,
-                        WorldData.this.raining,
-                        WorldData.this.thunderTime,
-                        WorldData.this.thundering
-                    );
-                }
-            }
+            () -> String.format("Rain time: %d (now: %b), thunder time: %d (now: %b)", this.rainTime, this.raining, this.thunderTime, this.thundering)
         );
         crashReportCategory.add(
             "Level game mode",
-            new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return String.format(
-                        "Game mode: %s (ID %d). Hardcore: %b. Cheats: %b",
-                        WorldData.this.defaultGameMode.getKey(),
-                        WorldData.this.defaultGameMode.getId(),
-                        WorldData.this.hardcore,
-                        WorldData.this.allowCommands
-                    );
-                }
-            }
+            () -> String.format(
+                "Game mode: %s (ID %d). Hardcore: %b. Cheats: %b",
+                this.defaultGameMode.getKey(),
+                this.defaultGameMode.getId(),
+                this.hardcore,
+                this.allowCommands
+            )
         );
     }
 

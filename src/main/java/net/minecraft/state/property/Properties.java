@@ -1,7 +1,5 @@
 package net.minecraft.state.property;
 
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.state.property.AttachFace;
 import net.minecraft.block.state.property.BedPart;
 import net.minecraft.block.state.property.ChestType;
@@ -67,14 +65,10 @@ public class Properties {
     public static final EnumProperty<RailShape> RAIL_SHAPE_STRAIGHT = EnumProperty.of(
         "shape",
         RailShape.class,
-        new Predicate<RailShape>() {
-            public boolean test(@Nullable RailShape railShape) {
-                return railShape != RailShape.NORTH_EAST
-                    && railShape != RailShape.NORTH_WEST
-                    && railShape != RailShape.SOUTH_EAST
-                    && railShape != RailShape.SOUTH_WEST;
-            }
-        }
+        railShape -> railShape != RailShape.NORTH_EAST
+            && railShape != RailShape.NORTH_WEST
+            && railShape != RailShape.SOUTH_EAST
+            && railShape != RailShape.SOUTH_WEST
     );
     public static final IntegerProperty AGE_2 = IntegerProperty.of("age", 0, 2);
     public static final IntegerProperty AGE_3 = IntegerProperty.of("age", 0, 3);

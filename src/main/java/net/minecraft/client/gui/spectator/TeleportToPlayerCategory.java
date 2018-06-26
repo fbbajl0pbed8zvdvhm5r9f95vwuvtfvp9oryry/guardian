@@ -4,7 +4,6 @@ import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Ordering;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,11 +16,9 @@ import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class TeleportToPlayerCategory implements SpectatorMenuCategory, SpectatorMenuItem {
-    private static final Ordering<PlayerInfo> PLAYER_ORDERING = Ordering.from(new Comparator<PlayerInfo>() {
-        public int compare(PlayerInfo playerInfo, PlayerInfo playerInfo2) {
-            return ComparisonChain.start().compare(playerInfo.getProfile().getId(), playerInfo2.getProfile().getId()).result();
-        }
-    });
+    private static final Ordering<PlayerInfo> PLAYER_ORDERING = Ordering.from(
+        (playerInfo, playerInfo2) -> ComparisonChain.start().compare(playerInfo.getProfile().getId(), playerInfo2.getProfile().getId()).result()
+    );
     private final List<SpectatorMenuItem> items = Lists.newArrayList();
 
     public TeleportToPlayerCategory() {

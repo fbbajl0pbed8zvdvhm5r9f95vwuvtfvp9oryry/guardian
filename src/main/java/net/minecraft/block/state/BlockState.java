@@ -15,6 +15,7 @@ import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
@@ -251,8 +252,8 @@ public interface BlockState extends State<BlockState> {
         this.getBlock().onAdded(this, world, blockPos, blockState);
     }
 
-    default void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        this.getBlock().onRemoved(this, world, blockPos, blockState);
+    default void onRemoved(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+        this.getBlock().onRemoved(this, world, blockPos, blockState, bl);
     }
 
     default void tick(World world, BlockPos blockPos, Random random) {
@@ -297,8 +298,8 @@ public interface BlockState extends State<BlockState> {
         return this.getBlock().updateShape(this, direction, blockState, worldAccess, blockPos, blockPos2);
     }
 
-    default boolean canWalkThrough(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().canWalkThrough(this, blockView, blockPos);
+    default boolean canWalkThrough(BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        return this.getBlock().canWalkThrough(this, blockView, blockPos, entityNavigationType);
     }
 
     default boolean canBeReplaced(BlockPlaceContext blockPlaceContext) {

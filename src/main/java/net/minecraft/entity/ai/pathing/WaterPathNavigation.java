@@ -52,6 +52,7 @@ public class WaterPathNavigation extends PathNavigation {
                 }
             }
 
+            this.sendPathFindingPacket();
             if (!this.isDone()) {
                 Vec3d vec3d2 = this.path.getCurrentPos(this.mob);
                 this.mob.getMovementControl().update(vec3d2.x, vec3d2.y, vec3d2.z, this.speed);
@@ -75,7 +76,7 @@ public class WaterPathNavigation extends PathNavigation {
             Vec3d vec3d2 = this.path.getCurrentPos();
             if (MathHelper.abs((float)(this.mob.x - (vec3d2.x + 0.5))) < f
                 && MathHelper.abs((float)(this.mob.z - (vec3d2.z + 0.5))) < f
-                && Math.abs(this.mob.y - vec3d2.y) < f) {
+                && Math.abs(this.mob.y - vec3d2.y) < f * 2.0F) {
                 this.path.advance();
             }
 
@@ -88,6 +89,38 @@ public class WaterPathNavigation extends PathNavigation {
             }
 
             this.doStuckCheck(vec3d);
+        }
+    }
+
+    @Override
+    protected void doStuckCheck(Vec3d vec3d) {
+        if (this.ticks - this.lastStuckCheckTime > 100) {
+            if (vec3d.squaredDistanceTo(this.lastStuckCheckPos) < 2.25) {
+                this.stop();
+            }
+
+            this.lastStuckCheckTime = this.ticks;
+            this.lastStuckCheckPos = vec3d;
+        }
+
+        if (this.path != null && !this.path.isDone()) {
+            Vec3d vec3d2 = this.path.getCurrentPos();
+            if (vec3d2.equals(this.timeoutCacheNode)) {
+                this.timeoutTimer = this.timeoutTimer + (System.currentTimeMillis() - this.lastTimeoutCheck);
+            } else {
+                this.timeoutCacheNode = vec3d2;
+                double d = vec3d.distanceTo(this.timeoutCacheNode);
+                this.timeoutLimit = this.mob.getSpeed() > 0.0F ? d / this.mob.getSpeed() * 100.0 : 0.0;
+            }
+
+            if (this.timeoutLimit > 0.0 && this.timeoutTimer > this.timeoutLimit * 2.0) {
+                this.timeoutCacheNode = Vec3d.ZERO;
+                this.timeoutTimer = 0L;
+                this.timeoutLimit = 0.0;
+                this.stop();
+            }
+
+            this.lastTimeoutCheck = System.currentTimeMillis();
         }
     }
 

@@ -24,10 +24,6 @@ public interface C_09727929 {
         return Utils.m_35906685(this.m_62062588(c_78771397), c_78771397);
     }
 
-    static C_09727929 m_32098352(C_09727929 c_09727929, Supplier<C_09727929> supplier) {
-        return m_10737447(ImmutableList.of(() -> c_09727929, supplier));
-    }
-
     static C_09727929 m_10737447(List<Supplier<C_09727929>> list) {
         return new C_09727929.C_42946362(list);
     }
@@ -49,10 +45,10 @@ public interface C_09727929 {
     }
 
     static C_09727929 m_46376026(C_09727929 c_09727929) {
-        return m_57312181(m_32098352(c_09727929, () -> m_46376026(c_09727929)), C_09727929.C_18841072.INSTANCE);
+        return new C_09727929.C_82443403(c_09727929);
     }
 
-    class C_06186634 implements C_09727929 {
+    final class C_06186634 implements C_09727929 {
         private final C_09727929 f_02713403;
 
         public C_06186634(C_09727929 c_09727929) {
@@ -183,19 +179,6 @@ public interface C_09727929 {
             C_40598989<? extends C_33132821<Object, ?, ?>> c_40598989,
             C_40598989<? extends C_33132821<Object, ?, ?>> c_405989892
         );
-    }
-
-    enum C_18841072 implements C_09727929, Supplier<C_09727929> {
-        INSTANCE;
-
-        @Override
-        public <A> Optional<C_40598989<A>> m_37700665(C_50967849<A> c_50967849, C_40598989<A> c_40598989) {
-            return Optional.of(c_40598989);
-        }
-
-        public C_09727929 get() {
-            return this;
-        }
     }
 
     enum C_23280831 implements C_09727929.C_08884112 {
@@ -493,6 +476,47 @@ public interface C_09727929 {
         @Override
         public int hashCode() {
             return Objects.hash(this.f_88166246, this.f_82610816);
+        }
+    }
+
+    final class C_82443403 implements C_09727929 {
+        private final C_09727929 f_05845966;
+
+        public C_82443403(C_09727929 c_09727929) {
+            this.f_05845966 = c_09727929;
+        }
+
+        @Override
+        public <A> Optional<? extends C_40598989<A>> m_37700665(C_50967849<A> c_50967849, C_40598989<A> c_40598989) {
+            Optional<? extends C_40598989<A>> optional = Optional.of(c_40598989);
+
+            while (true) {
+                Optional<? extends C_40598989<A>> optional2 = optional.flatMap(
+                    c_40598989x -> this.f_05845966.m_37700665(c_50967849, c_40598989x).map(c_40598989xx -> c_40598989xx)
+                );
+                if (!optional2.isPresent()) {
+                    return optional;
+                }
+
+                optional = optional2;
+            }
+        }
+
+        @Override
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            } else if (object != null && this.getClass() == object.getClass()) {
+                C_09727929.C_82443403 c_82443403 = (C_09727929.C_82443403)object;
+                return Objects.equals(this.f_05845966, c_82443403.f_05845966);
+            } else {
+                return false;
+            }
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(this.f_05845966);
         }
     }
 

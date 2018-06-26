@@ -9,30 +9,10 @@ import net.minecraft.world.biome.Biome;
 
 @Environment(EnvType.CLIENT)
 public class BiomeColors {
-    private static final BiomeColors.ColorProvider GRASS = new BiomeColors.ColorProvider() {
-        @Override
-        public int getColor(Biome biome, BlockPos blockPos) {
-            return biome.getGrassColor(blockPos);
-        }
-    };
-    private static final BiomeColors.ColorProvider FOLIAGE = new BiomeColors.ColorProvider() {
-        @Override
-        public int getColor(Biome biome, BlockPos blockPos) {
-            return biome.getFoliageColor(blockPos);
-        }
-    };
-    private static final BiomeColors.ColorProvider WATER = new BiomeColors.ColorProvider() {
-        @Override
-        public int getColor(Biome biome, BlockPos blockPos) {
-            return biome.getWaterColor();
-        }
-    };
-    private static final BiomeColors.ColorProvider WATER_FOG = new BiomeColors.ColorProvider() {
-        @Override
-        public int getColor(Biome biome, BlockPos blockPos) {
-            return biome.getWaterFogColor();
-        }
-    };
+    private static final BiomeColors.ColorProvider GRASS = Biome::getGrassColor;
+    private static final BiomeColors.ColorProvider FOLIAGE = Biome::getFoliageColor;
+    private static final BiomeColors.ColorProvider WATER = (biome, blockPos) -> biome.getWaterColor();
+    private static final BiomeColors.ColorProvider WATER_FOG = (biome, blockPos) -> biome.getWaterFogColor();
 
     private static int getColor(WorldView worldView, BlockPos blockPos, BiomeColors.ColorProvider colorProvider) {
         int i = 0;

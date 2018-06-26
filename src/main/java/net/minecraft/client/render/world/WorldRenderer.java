@@ -81,7 +81,6 @@ import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -1941,9 +1940,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     @Override
-    public void addParticle(
-        ParticleOptions particleOptions, boolean bl, boolean bl2, final double d, final double e, final double f, double g, double h, double i
-    ) {
+    public void addParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
         try {
             this.tryAddParticle(particleOptions, bl, bl2, d, e, f, g, h, i);
         } catch (Throwable throwable) {
@@ -1951,11 +1948,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being added");
             crashReportCategory.add("ID", particleOptions.getType().getKey());
             crashReportCategory.add("Parameters", particleOptions.writeToString());
-            crashReportCategory.add("Position", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return CrashReportCategory.formatPosition(d, e, f);
-                }
-            });
+            crashReportCategory.add("Position", () -> CrashReportCategory.formatPosition(d, e, f));
             throw new CrashException(crashReport);
         }
     }

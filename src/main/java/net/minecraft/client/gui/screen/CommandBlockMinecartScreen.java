@@ -13,7 +13,6 @@ import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
-import io.netty.buffer.Unpooled;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -27,7 +26,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.command.SuggestionProvider;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TextUtils;
@@ -134,8 +132,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
     protected void updateCommandOutput() {
         CommandExecutor commandExecutor = this.getCommandExecutor();
-        PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
-        this.syncSettingsToServer(commandExecutor, packetByteBuf);
+        this.syncSettingsToServer(commandExecutor);
         if (!commandExecutor.trackOutput()) {
             commandExecutor.setLastOutput(null);
         }
@@ -148,7 +145,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
-    protected abstract void syncSettingsToServer(CommandExecutor commandExecutor, PacketByteBuf packetByteBuf);
+    protected abstract void syncSettingsToServer(CommandExecutor commandExecutor);
 
     protected void m_16214988() {
         this.getCommandExecutor().setTrackOutput(this.trackOutput);

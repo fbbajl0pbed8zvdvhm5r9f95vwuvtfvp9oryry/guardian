@@ -99,7 +99,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
 
         nbtCompound = this.dfu.m_91122869(References.CHUNK, nbtCompound, Math.max(1493, k));
-        if (k < 1503) {
+        if (k < 1504) {
             nbtCompound.getCompound("Level").putBoolean("shouldSave", true);
         }
 
@@ -200,7 +200,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1503);
+            nbtCompound.putInt("DataVersion", 1504);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
@@ -89,7 +90,7 @@ public class DragonEggBlock extends FallingBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
     }
 }

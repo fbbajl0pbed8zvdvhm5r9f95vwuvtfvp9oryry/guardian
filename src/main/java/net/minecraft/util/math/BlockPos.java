@@ -2,7 +2,6 @@ package net.minecraft.util.math;
 
 import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.Lists;
-import java.util.Iterator;
 import java.util.List;
 import javax.annotation.concurrent.Immutable;
 import net.fabricmc.api.EnvType;
@@ -163,43 +162,38 @@ public class BlockPos extends Vec3i {
         );
     }
 
-    public static Iterable<BlockPos> iterateRegion(final int i, final int j, final int k, final int l, final int m, final int n) {
-        return new Iterable<BlockPos>() {
-            @Override
-            public Iterator<BlockPos> iterator() {
-                return new AbstractIterator<BlockPos>() {
-                    private boolean start = true;
-                    private int x;
-                    private int y;
-                    private int z;
+    public static Iterable<BlockPos> iterateRegion(int i, int j, int k, int l, int m, int n) {
+        return () -> new AbstractIterator<BlockPos>() {
+            private boolean first = true;
+            private int currX;
+            private int currY;
+            private int currZ;
 
-                    protected BlockPos computeNext() {
-                        if (this.start) {
-                            this.start = false;
-                            this.x = i;
-                            this.y = j;
-                            this.z = k;
-                            return new BlockPos(i, j, k);
-                        }
+            protected BlockPos computeNext() {
+                if (this.first) {
+                    this.first = false;
+                    this.currX = i;
+                    this.currY = j;
+                    this.currZ = k;
+                    return new BlockPos(i, j, k);
+                }
 
-                        if (this.x == l && this.y == m && this.z == n) {
-                            return this.endOfData();
-                        }
+                if (this.currX == l && this.currY == m && this.currZ == n) {
+                    return this.endOfData();
+                }
 
-                        if (this.x < l) {
-                            this.x++;
-                        } else if (this.y < m) {
-                            this.x = i;
-                            this.y++;
-                        } else if (this.z < n) {
-                            this.x = i;
-                            this.y = j;
-                            this.z++;
-                        }
+                if (this.currX < l) {
+                    this.currX++;
+                } else if (this.currY < m) {
+                    this.currX = i;
+                    this.currY++;
+                } else if (this.currZ < n) {
+                    this.currX = i;
+                    this.currY = j;
+                    this.currZ++;
+                }
 
-                        return new BlockPos(this.x, this.y, this.z);
-                    }
-                };
+                return new BlockPos(this.currX, this.currY, this.currZ);
             }
         };
     }
@@ -219,37 +213,32 @@ public class BlockPos extends Vec3i {
         );
     }
 
-    public static Iterable<BlockPos.Mutable> iterateRegionMutable(final int i, final int j, final int k, final int l, final int m, final int n) {
-        return new Iterable<BlockPos.Mutable>() {
-            @Override
-            public Iterator<BlockPos.Mutable> iterator() {
-                return new AbstractIterator<BlockPos.Mutable>() {
-                    private BlockPos.Mutable pos;
+    public static Iterable<BlockPos.Mutable> iterateRegionMutable(int i, int j, int k, int l, int m, int n) {
+        return () -> new AbstractIterator<BlockPos.Mutable>() {
+            private BlockPos.Mutable curr;
 
-                    protected BlockPos.Mutable computeNext() {
-                        if (this.pos == null) {
-                            this.pos = new BlockPos.Mutable(i, j, k);
-                            return this.pos;
-                        }
+            protected BlockPos.Mutable computeNext() {
+                if (this.curr == null) {
+                    this.curr = new BlockPos.Mutable(i, j, k);
+                    return this.curr;
+                }
 
-                        if (this.pos.posX == l && this.pos.posY == m && this.pos.posZ == n) {
-                            return this.endOfData();
-                        }
+                if (this.curr.posX == l && this.curr.posY == m && this.curr.posZ == n) {
+                    return this.endOfData();
+                }
 
-                        if (this.pos.posX < l) {
-                            this.pos.posX++;
-                        } else if (this.pos.posY < m) {
-                            this.pos.posX = i;
-                            this.pos.posY++;
-                        } else if (this.pos.posZ < n) {
-                            this.pos.posX = i;
-                            this.pos.posY = j;
-                            this.pos.posZ++;
-                        }
+                if (this.curr.posX < l) {
+                    this.curr.posX++;
+                } else if (this.curr.posY < m) {
+                    this.curr.posX = i;
+                    this.curr.posY++;
+                } else if (this.curr.posZ < n) {
+                    this.curr.posX = i;
+                    this.curr.posY = j;
+                    this.curr.posZ++;
+                }
 
-                        return this.pos;
-                    }
-                };
+                return this.curr;
             }
         };
     }
@@ -369,11 +358,6 @@ public class BlockPos extends Vec3i {
 
         public static BlockPos.PooledMutable of(double d, double e, double f) {
             return of(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
-        }
-
-        @Environment(EnvType.CLIENT)
-        public static BlockPos.PooledMutable of(Vec3i vec3i) {
-            return of(vec3i.getX(), vec3i.getY(), vec3i.getZ());
         }
 
         public static BlockPos.PooledMutable of(int i, int j, int k) {

@@ -8,6 +8,7 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemLike;
@@ -45,8 +46,17 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.get(LAYERS) < 5;
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        switch (entityNavigationType) {
+            case LAND:
+                return blockState.get(LAYERS) < 5;
+            case WATER:
+                return false;
+            case AIR:
+                return false;
+            default:
+                return false;
+        }
     }
 
     @Override

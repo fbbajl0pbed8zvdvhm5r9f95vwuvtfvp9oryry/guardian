@@ -211,7 +211,7 @@ public class WorldGenRegion implements WorldAccess {
     @Override
     public boolean setBlockState(BlockPos blockPos, BlockState blockState, int i) {
         ChunkAccess chunkAccess = this.getChunk(blockPos);
-        BlockState blockState2 = chunkAccess.setBlockState(blockPos, blockState);
+        BlockState blockState2 = chunkAccess.setBlockState(blockPos, blockState, false);
         Block block = blockState.getBlock();
         if (block.hasBlockEntity()) {
             if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.WORLD_CHUNK) {

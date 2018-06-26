@@ -51,7 +51,6 @@ import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
-import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.DemoScreen;
@@ -285,7 +284,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private boolean started;
     private final Map<UUID, PlayerInfo> onlinePlayers = Maps.newHashMap();
     private final ClientAdvancements advancements;
-    private final ClientSuggestionProvider suggestionProvider = new ClientSuggestionProvider(this);
+    private final ClientSuggestionProvider suggestionProvider;
     private TagManager tags = new TagManager();
     private final Random random = new Random();
     private CommandDispatcher<SuggestionProvider> commands = new CommandDispatcher<>();
@@ -297,6 +296,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         this.connection = connection;
         this.profile = gameProfile;
         this.advancements = new ClientAdvancements(minecraft);
+        this.suggestionProvider = new ClientSuggestionProvider(this, minecraft);
     }
 
     public ClientSuggestionProvider getSuggestionProvider() {
@@ -330,7 +330,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         this.minecraft.player.setReducedDebugInfo(loginS2CPacket.getReducedDebugInfo());
         this.minecraft.interactionManager.setGameMode(loginS2CPacket.getGameMode());
         this.minecraft.options.syncClientSettings();
-        this.connection.send(new CustomPayloadC2SPacket("MC|Brand", new PacketByteBuf(Unpooled.buffer()).writeString(ClientBrandRetriever.getClientModName())));
+        this.connection
+            .send(
+                new CustomPayloadC2SPacket(
+                    CustomPayloadC2SPacket.BRAND, new PacketByteBuf(Unpooled.buffer()).writeString(ClientBrandRetriever.getClientModName())
+                )
+            );
     }
 
     @Override
@@ -1645,8 +1650,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleResourcePack(ResourcePackS2CPacket resourcePackS2CPacket) {
-        final String string = resourcePackS2CPacket.getUrl();
-        final String string2 = resourcePackS2CPacket.getHash();
+        String string = resourcePackS2CPacket.getUrl();
+        String string2 = resourcePackS2CPacket.getHash();
         if (this.checkServerResourcePackUri(string)) {
             if (string.startsWith("level://")) {
                 try {
@@ -1672,48 +1677,38 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 } else {
                     this.minecraft
                         .executeTask(
-                            new Runnable() {
-                                @Override
-                                public void run() {
-                                    ClientPlayNetworkHandler.this.minecraft
-                                        .openScreen(
-                                            new ConfirmScreen(
-                                                new ConfirmationListener() {
-                                                    @Override
-                                                    public void confirmResult(boolean bl, int i) {
-                                                        ClientPlayNetworkHandler.this.minecraft = Minecraft.getInstance();
-                                                        ServerListEntry serverListEntryx = ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry();
-                                                        if (bl) {
-                                                            if (serverListEntryx != null) {
-                                                                serverListEntryx.setResourcePackStatus(ServerListEntry.ResourcePackStatus.ENABLED);
-                                                            }
+                            () -> this.minecraft
+                                .openScreen(
+                                    new ConfirmScreen(
+                                        (bl, i) -> {
+                                            this.minecraft = Minecraft.getInstance();
+                                            ServerListEntry serverListEntryx = this.minecraft.getCurrentServerEntry();
+                                            if (bl) {
+                                                if (serverListEntryx != null) {
+                                                    serverListEntryx.setResourcePackStatus(ServerListEntry.ResourcePackStatus.ENABLED);
+                                                }
 
-                                                            ClientPlayNetworkHandler.this.connection
-                                                                .send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.ACCEPTED));
-                                                            Futures.addCallback(
-                                                                ClientPlayNetworkHandler.this.minecraft.getResourcePacks().downloadServerPack(string, string2),
-                                                                ClientPlayNetworkHandler.this.createServerResourcePackDownloadCallback()
-                                                            );
-                                                        } else {
-                                                            if (serverListEntryx != null) {
-                                                                serverListEntryx.setResourcePackStatus(ServerListEntry.ResourcePackStatus.DISABLED);
-                                                            }
+                                                this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.ACCEPTED));
+                                                Futures.addCallback(
+                                                    this.minecraft.getResourcePacks().downloadServerPack(string, string2),
+                                                    this.createServerResourcePackDownloadCallback()
+                                                );
+                                            } else {
+                                                if (serverListEntryx != null) {
+                                                    serverListEntryx.setResourcePackStatus(ServerListEntry.ResourcePackStatus.DISABLED);
+                                                }
 
-                                                            ClientPlayNetworkHandler.this.connection
-                                                                .send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.DECLINED));
-                                                        }
+                                                this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.DECLINED));
+                                            }
 
-                                                        ServerList.update(serverListEntryx);
-                                                        ClientPlayNetworkHandler.this.minecraft.openScreen(null);
-                                                    }
-                                                },
-                                                I18n.translate("multiplayer.texturePrompt.line1"),
-                                                I18n.translate("multiplayer.texturePrompt.line2"),
-                                                0
-                                            )
-                                        );
-                                }
-                            }
+                                            ServerList.update(serverListEntryx);
+                                            this.minecraft.openScreen(null);
+                                        },
+                                        I18n.translate("multiplayer.texturePrompt.line1"),
+                                        I18n.translate("multiplayer.texturePrompt.line2"),
+                                        0
+                                    )
+                                )
                         );
                 }
             }

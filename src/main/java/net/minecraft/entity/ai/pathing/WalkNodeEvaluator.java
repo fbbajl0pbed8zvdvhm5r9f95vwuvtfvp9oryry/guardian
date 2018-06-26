@@ -54,7 +54,11 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             BlockPos blockPos = new BlockPos(this.mob);
 
             while (
-                (this.world.getBlockState(blockPos).isAir() || this.world.getBlockState(blockPos).canWalkThrough(this.world, blockPos)) && blockPos.getY() > 0
+                (
+                        this.world.getBlockState(blockPos).isAir()
+                            || this.world.getBlockState(blockPos).canWalkThrough(this.world, blockPos, EntityNavigationType.LAND)
+                    )
+                    && blockPos.getY() > 0
             ) {
                 blockPos = blockPos.down();
             }
@@ -425,7 +429,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             } else if (fluidState.is(FluidTags.LAVA)) {
                 return PathBlockingType.LAVA;
             } else {
-                return blockState.canWalkThrough(blockView, blockPos) ? PathBlockingType.OPEN : PathBlockingType.BLOCKED;
+                return blockState.canWalkThrough(blockView, blockPos, EntityNavigationType.LAND) ? PathBlockingType.OPEN : PathBlockingType.BLOCKED;
             }
         } else {
             return PathBlockingType.FENCE;

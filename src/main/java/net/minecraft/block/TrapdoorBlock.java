@@ -6,6 +6,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.StairHalf;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
@@ -65,8 +66,17 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements Bucketable, 
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return !blockState.get(OPEN);
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        switch (entityNavigationType) {
+            case LAND:
+                return blockState.get(OPEN);
+            case WATER:
+                return blockState.get(WATERLOGGED);
+            case AIR:
+                return blockState.get(OPEN);
+            default:
+                return false;
+        }
     }
 
     @Override

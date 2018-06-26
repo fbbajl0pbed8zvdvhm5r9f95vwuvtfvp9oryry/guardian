@@ -8,8 +8,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class WaterBubbleParticle extends Particle {
-    protected WaterBubbleParticle(World world, double d, double e, double f, double g, double h, double i) {
+public class UnderwaterParticle extends Particle {
+    protected UnderwaterParticle(World world, double d, double e, double f, double g, double h, double i) {
         super(world, d, e - 0.125, f, g, h, i);
         this.red = 0.4F;
         this.green = 0.4F;
@@ -41,7 +41,7 @@ public class WaterBubbleParticle extends Particle {
     @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            return new WaterBubbleParticle(world, d, e, f, g, h, i);
+            return new UnderwaterParticle(world, d, e, f, g, h, i);
         }
     }
 }

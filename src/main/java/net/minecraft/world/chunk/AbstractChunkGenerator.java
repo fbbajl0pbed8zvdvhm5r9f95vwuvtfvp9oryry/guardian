@@ -80,7 +80,7 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
         for (BlockPos blockPos : BlockPos.iterateRegion(i, 0, j, i + 16, 0, j + 16)) {
             for (int k = 4; k >= 0; k--) {
                 if (k <= random.nextInt(5)) {
-                    chunkAccess.setBlockState(mutable.set(blockPos.getX(), k, blockPos.getZ()), Blocks.BEDROCK.defaultState());
+                    chunkAccess.setBlockState(mutable.set(blockPos.getX(), k, blockPos.getZ()), Blocks.BEDROCK.defaultState(), false);
                 }
             }
         }

@@ -14,6 +14,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -78,9 +79,13 @@ public class Village {
         for (int i = 0; i < 10; i++) {
             BlockPos blockPos2 = blockPos.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
             if (this.contains(blockPos2)) {
-                Entity entity = EntityType.IRON_GOLEM.m_17763122(this.world, null, null, null, blockPos2, false, false);
-                if (entity != null) {
-                    return entity;
+                IronGolemEntity ironGolemEntity = EntityType.IRON_GOLEM.m_17763122(this.world, null, null, null, blockPos2, false, false);
+                if (ironGolemEntity != null) {
+                    if (ironGolemEntity.m_36557022() && ironGolemEntity.isUnobstructed(this.world)) {
+                        return ironGolemEntity;
+                    }
+
+                    ironGolemEntity.remove();
                 }
             }
         }
@@ -181,10 +186,18 @@ public class Village {
             if (j < i) {
                 BlockPos blockPos2 = villageDoor2.getPos();
                 Direction direction = villageDoor2.getFacing();
-                if (this.world.getBlockState(blockPos2.offset(direction, 1)).canWalkThrough(this.world, blockPos2.offset(direction, 1))
-                    && this.world.getBlockState(blockPos2.offset(direction, -1)).canWalkThrough(this.world, blockPos2.offset(direction, -1))
-                    && this.world.getBlockState(blockPos2.up().offset(direction, 1)).canWalkThrough(this.world, blockPos2.up().offset(direction, 1))
-                    && this.world.getBlockState(blockPos2.up().offset(direction, -1)).canWalkThrough(this.world, blockPos2.up().offset(direction, -1))) {
+                if (this.world
+                        .getBlockState(blockPos2.offset(direction, 1))
+                        .canWalkThrough(this.world, blockPos2.offset(direction, 1), EntityNavigationType.LAND)
+                    && this.world
+                        .getBlockState(blockPos2.offset(direction, -1))
+                        .canWalkThrough(this.world, blockPos2.offset(direction, -1), EntityNavigationType.LAND)
+                    && this.world
+                        .getBlockState(blockPos2.up().offset(direction, 1))
+                        .canWalkThrough(this.world, blockPos2.up().offset(direction, 1), EntityNavigationType.LAND)
+                    && this.world
+                        .getBlockState(blockPos2.up().offset(direction, -1))
+                        .canWalkThrough(this.world, blockPos2.up().offset(direction, -1), EntityNavigationType.LAND)) {
                     villageDoor = villageDoor2;
                     i = j;
                 }

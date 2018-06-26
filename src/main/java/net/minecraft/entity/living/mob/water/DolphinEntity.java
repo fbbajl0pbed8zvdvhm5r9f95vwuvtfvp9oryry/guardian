@@ -25,6 +25,7 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimAroundGoal;
 import net.minecraft.entity.ai.goal.TryFindWaterGoal;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.WaterPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
@@ -645,7 +646,8 @@ public class DolphinEntity extends WaterMobEntity {
 
                 if (vec3d != null) {
                     BlockPos blockPos2 = new BlockPos(vec3d);
-                    if (!world.getFluidState(blockPos2).is(FluidTags.WATER) || !world.getBlockState(blockPos2).canWalkThrough(world, blockPos2)) {
+                    if (!world.getFluidState(blockPos2).is(FluidTags.WATER)
+                        || !world.getBlockState(blockPos2).canWalkThrough(world, blockPos2, EntityNavigationType.WATER)) {
                         vec3d = TargetFinder.getTargetAwayFromPosition(this.dolphin, 8, 5, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
                     }
                 }

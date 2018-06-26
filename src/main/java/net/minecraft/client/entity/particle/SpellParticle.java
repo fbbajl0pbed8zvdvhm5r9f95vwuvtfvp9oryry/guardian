@@ -60,23 +60,7 @@ public class SpellParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory<SimpleParticleType> {
-        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            return new SpellParticle(world, d, e, f, g, h, i);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class InstantFactory implements ParticleFactory<SimpleParticleType> {
-        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            Particle particle = new SpellParticle(world, d, e, f, g, h, i);
-            ((SpellParticle)particle).setMiscTexOffset(144);
-            return particle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class MobAmbientFactory implements ParticleFactory<SimpleParticleType> {
+    public static class AmbientFactory implements ParticleFactory<SimpleParticleType> {
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             Particle particle = new SpellParticle(world, d, e, f, g, h, i);
             particle.setAlpha(0.15F);
@@ -86,10 +70,26 @@ public class SpellParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class MobFactory implements ParticleFactory<SimpleParticleType> {
+    public static class EffectFactory implements ParticleFactory<SimpleParticleType> {
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             Particle particle = new SpellParticle(world, d, e, f, g, h, i);
             particle.setColor((float)g, (float)h, (float)i);
+            return particle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new SpellParticle(world, d, e, f, g, h, i);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class InstantEffectFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, i);
+            ((SpellParticle)particle).setMiscTexOffset(144);
             return particle;
         }
     }

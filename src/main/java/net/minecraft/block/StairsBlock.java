@@ -11,6 +11,7 @@ import net.minecraft.block.state.property.StairHalf;
 import net.minecraft.block.state.property.StairShape;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
@@ -159,8 +160,8 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     }
 
     @Override
-    public float getBlastResistance(Entity entity) {
-        return this.baseBlock.getBlastResistance(entity);
+    public float getBlastResistance() {
+        return this.baseBlock.getBlastResistance();
     }
 
     @Override
@@ -192,9 +193,9 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     }
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState.getBlock() != blockState2.getBlock()) {
-            this.baseState.onRemoved(world, blockPos, blockState2);
+            this.baseState.onRemoved(world, blockPos, blockState2, bl);
         }
     }
 
@@ -382,7 +383,7 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
     }
 }

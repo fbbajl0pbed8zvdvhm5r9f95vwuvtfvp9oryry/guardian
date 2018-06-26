@@ -13,7 +13,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ConfirmScreen;
-import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EntryListWidget;
@@ -193,7 +192,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                             this.join();
                         },
                         I18n.translate("selectWorld.backupQuestion"),
-                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "1.13-pre3"),
+                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "1.13-pre4"),
                         I18n.translate("selectWorld.backupJoinConfirmButton"),
                         I18n.translate("selectWorld.backupJoinSkipButton"),
                         0
@@ -237,19 +236,16 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
         this.minecraft
             .openScreen(
                 new ConfirmScreen(
-                    new ConfirmationListener() {
-                        @Override
-                        public void confirmResult(boolean bl, int i) {
-                            if (bl) {
-                                WorldSelectionEntry.this.minecraft.openScreen(new ProgressScreen());
-                                WorldStorageSource worldStorageSource = WorldSelectionEntry.this.minecraft.getWorldStorageSource();
-                                worldStorageSource.flush();
-                                worldStorageSource.delete(WorldSelectionEntry.this.info.getSaveName());
-                                WorldSelectionEntry.this.list.load();
-                            }
-
-                            WorldSelectionEntry.this.minecraft.openScreen(WorldSelectionEntry.this.screen);
+                    (bl, i) -> {
+                        if (bl) {
+                            this.minecraft.openScreen(new ProgressScreen());
+                            WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
+                            worldStorageSource.flush();
+                            worldStorageSource.delete(this.info.getSaveName());
+                            this.list.load();
                         }
+
+                        this.minecraft.openScreen(this.screen);
                     },
                     I18n.translate("selectWorld.deleteQuestion"),
                     "'" + this.info.getName() + "' " + I18n.translate("selectWorld.deleteWarning"),

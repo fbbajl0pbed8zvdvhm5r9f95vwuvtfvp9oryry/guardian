@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FilenameFilter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -235,12 +234,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
 
     private void collectRegionFiles(File file, Collection<File> collection) {
         File file2 = new File(file, "region");
-        File[] files = file2.listFiles(new FilenameFilter() {
-            @Override
-            public boolean accept(File file, String string) {
-                return string.endsWith(".mcr");
-            }
-        });
+        File[] files = file2.listFiles((filex, string) -> string.endsWith(".mcr"));
         if (files != null) {
             Collections.addAll(collection, files);
         }

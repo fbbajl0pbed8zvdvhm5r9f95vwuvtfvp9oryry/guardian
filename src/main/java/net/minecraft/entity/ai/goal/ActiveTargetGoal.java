@@ -35,23 +35,19 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         this(pathFinderMobEntity, class_, 10, bl, bl2, null);
     }
 
-    public ActiveTargetGoal(
-        PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, @Nullable final Predicate<? super T> predicate
-    ) {
+    public ActiveTargetGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, @Nullable Predicate<? super T> predicate) {
         super(pathFinderMobEntity, bl, bl2);
         this.targetType = class_;
         this.chanceToStartGoal = i;
         this.comparator = new ActiveTargetGoal.EntityDistanceComparator(pathFinderMobEntity);
         this.setControls(1);
-        this.targetFilter = new Predicate<T>() {
-            public boolean test(@Nullable T livingEntity) {
-                if (livingEntity == null) {
-                    return false;
-                } else if (predicate != null && !predicate.test(livingEntity)) {
-                    return false;
-                } else {
-                    return !EntityFilter.NOT_SPECTATOR.test(livingEntity) ? false : ActiveTargetGoal.this.canTarget(livingEntity, false);
-                }
+        this.targetFilter = livingEntity -> {
+            if (livingEntity == null) {
+                return false;
+            } else if (predicate != null && !predicate.test(livingEntity)) {
+                return false;
+            } else {
+                return !EntityFilter.NOT_SPECTATOR.test(livingEntity) ? false : this.canTarget(livingEntity, false);
             }
         };
     }

@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block;
 
+import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Random;
@@ -29,6 +30,15 @@ import net.minecraft.world.BlockLightView;
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer {
     private final BlockColors colors;
+    private static final ThreadLocal<Object2IntLinkedOpenHashMap<BlockPos>> LIGHT_COLOR_CACHE = ThreadLocal.withInitial(() -> {
+        Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = new Object2IntLinkedOpenHashMap<BlockPos>(50) {
+            @Override
+            protected void rehash(int i) {
+            }
+        };
+        object2IntLinkedOpenHashMap.defaultReturnValue(Integer.MAX_VALUE);
+        return object2IntLinkedOpenHashMap;
+    });
 
     public BlockModelRenderer(BlockColors blockColors) {
         this.colors = blockColors;
@@ -333,6 +343,26 @@ public class BlockModelRenderer {
             bufferBuilder.postNormal(vec3i.getX(), vec3i.getY(), vec3i.getZ());
             tesselator.end();
         }
+    }
+
+    public static void clearLightColorCache() {
+        LIGHT_COLOR_CACHE.get().clear();
+    }
+
+    private static int getLightColor(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+        Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = LIGHT_COLOR_CACHE.get();
+        int i = object2IntLinkedOpenHashMap.getInt(blockPos);
+        if (i != Integer.MAX_VALUE) {
+            return i;
+        }
+
+        int j = blockState.getLightColor(blockLightView, blockPos);
+        if (object2IntLinkedOpenHashMap.size() == 50) {
+            object2IntLinkedOpenHashMap.removeFirstInt();
+        }
+
+        object2IntLinkedOpenHashMap.put(blockPos.immutable(), j);
+        return j;
     }
 
     @Environment(EnvType.CLIENT)
@@ -654,129 +684,129 @@ public class BlockModelRenderer {
         }
 
         public void compute(BlockLightView blockLightView, BlockState blockState, BlockPos blockPos, Direction direction, float[] fs, BitSet bitSet) {
-            BlockPos blockPos2 = blockPos.offset(direction);
-            BlockPos blockPos3 = bitSet.get(0) ? blockPos2 : blockPos;
+            BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(direction) : blockPos;
             BlockModelRenderer.AdjacencyData adjacencyData = BlockModelRenderer.AdjacencyData.byDirection(direction);
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
+            mutable.set(blockPos2).move(adjacencyData.corners[0]);
+            int i = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+            float f = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            mutable.set(blockPos2).move(adjacencyData.corners[1]);
+            int j = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+            float g = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            mutable.set(blockPos2).move(adjacencyData.corners[2]);
+            int k = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+            float h = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            mutable.set(blockPos2).move(adjacencyData.corners[3]);
+            int l = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+            float m = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            mutable.set(blockPos2).move(adjacencyData.corners[0]).move(direction);
+            boolean bl = blockLightView.getBlockState(mutable).getOpacity(blockLightView, mutable) == 0;
+            mutable.set(blockPos2).move(adjacencyData.corners[1]).move(direction);
+            boolean bl2 = blockLightView.getBlockState(mutable).getOpacity(blockLightView, mutable) == 0;
+            mutable.set(blockPos2).move(adjacencyData.corners[2]).move(direction);
+            boolean bl3 = blockLightView.getBlockState(mutable).getOpacity(blockLightView, mutable) == 0;
+            mutable.set(blockPos2).move(adjacencyData.corners[3]).move(direction);
+            boolean bl4 = blockLightView.getBlockState(mutable).getOpacity(blockLightView, mutable) == 0;
+            float p;
+            int q;
+            if (!bl3 && !bl) {
+                p = f;
+                q = i;
+            } else {
+                mutable.set(blockPos2).move(adjacencyData.corners[0]).move(adjacencyData.corners[2]);
+                p = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                q = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+            }
 
-            try (
-                BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-                BlockPos.PooledMutable pooledMutable2 = BlockPos.PooledMutable.of(blockPos3).move(adjacencyData.corners[0]);
-                BlockPos.PooledMutable pooledMutable3 = BlockPos.PooledMutable.of(blockPos3).move(adjacencyData.corners[1]);
-                BlockPos.PooledMutable pooledMutable4 = BlockPos.PooledMutable.of(blockPos3).move(adjacencyData.corners[2]);
-                BlockPos.PooledMutable pooledMutable5 = BlockPos.PooledMutable.of(blockPos3).move(adjacencyData.corners[3]);
-            ) {
-                int i = blockState.getLightColor(blockLightView, pooledMutable2);
-                int j = blockState.getLightColor(blockLightView, pooledMutable3);
-                int k = blockState.getLightColor(blockLightView, pooledMutable4);
-                int l = blockState.getLightColor(blockLightView, pooledMutable5);
-                float f = blockLightView.getBlockState(pooledMutable2).getAmbientOcclusionLightLevel();
-                float g = blockLightView.getBlockState(pooledMutable3).getAmbientOcclusionLightLevel();
-                float h = blockLightView.getBlockState(pooledMutable4).getAmbientOcclusionLightLevel();
-                float m = blockLightView.getBlockState(pooledMutable5).getAmbientOcclusionLightLevel();
-                boolean bl = blockLightView.getBlockState(pooledMutable.set(pooledMutable2).move(direction)).getOpacity(blockLightView, pooledMutable) == 0;
-                boolean bl2 = blockLightView.getBlockState(pooledMutable.set(pooledMutable3).move(direction)).getOpacity(blockLightView, pooledMutable) == 0;
-                boolean bl3 = blockLightView.getBlockState(pooledMutable.set(pooledMutable4).move(direction)).getOpacity(blockLightView, pooledMutable) == 0;
-                boolean bl4 = blockLightView.getBlockState(pooledMutable.set(pooledMutable5).move(direction)).getOpacity(blockLightView, pooledMutable) == 0;
-                float p;
-                int q;
-                if (!bl3 && !bl) {
-                    p = f;
-                    q = i;
-                } else {
-                    BlockPos blockPos4 = pooledMutable.set(pooledMutable2).move(adjacencyData.corners[2]);
-                    p = blockLightView.getBlockState(blockPos4).getAmbientOcclusionLightLevel();
-                    q = blockState.getLightColor(blockLightView, blockPos4);
-                }
+            float t;
+            int u;
+            if (!bl4 && !bl) {
+                t = f;
+                u = i;
+            } else {
+                mutable.set(blockPos2).move(adjacencyData.corners[0]).move(adjacencyData.corners[3]);
+                t = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                u = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+            }
 
-                float t;
-                int u;
-                if (!bl4 && !bl) {
-                    t = f;
-                    u = i;
-                } else {
-                    BlockPos blockPos5 = pooledMutable.set(pooledMutable2).move(adjacencyData.corners[3]);
-                    t = blockLightView.getBlockState(blockPos5).getAmbientOcclusionLightLevel();
-                    u = blockState.getLightColor(blockLightView, blockPos5);
-                }
+            float x;
+            int y;
+            if (!bl3 && !bl2) {
+                x = g;
+                y = j;
+            } else {
+                mutable.set(blockPos2).move(adjacencyData.corners[1]).move(adjacencyData.corners[2]);
+                x = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                y = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+            }
 
-                float x;
-                int y;
-                if (!bl3 && !bl2) {
-                    x = g;
-                    y = j;
-                } else {
-                    BlockPos blockPos6 = pooledMutable.set(pooledMutable3).move(adjacencyData.corners[2]);
-                    x = blockLightView.getBlockState(blockPos6).getAmbientOcclusionLightLevel();
-                    y = blockState.getLightColor(blockLightView, blockPos6);
-                }
+            float bb;
+            int cb;
+            if (!bl4 && !bl2) {
+                bb = g;
+                cb = j;
+            } else {
+                mutable.set(blockPos2).move(adjacencyData.corners[1]).move(adjacencyData.corners[3]);
+                bb = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                cb = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+            }
 
-                float bb;
-                int cb;
-                if (!bl4 && !bl2) {
-                    bb = g;
-                    cb = j;
-                } else {
-                    BlockPos blockPos7 = pooledMutable.set(pooledMutable3).move(adjacencyData.corners[3]);
-                    bb = blockLightView.getBlockState(blockPos7).getAmbientOcclusionLightLevel();
-                    cb = blockState.getLightColor(blockLightView, blockPos7);
-                }
+            int db = BlockModelRenderer.getLightColor(blockState, blockLightView, blockPos);
+            mutable.set(blockPos).move(direction);
+            if (bitSet.get(0) || !blockLightView.getBlockState(mutable).isSolidRender(blockLightView, mutable)) {
+                db = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+            }
 
-                int db = blockState.getLightColor(blockLightView, blockPos);
-                if (bitSet.get(0) || !blockLightView.getBlockState(blockPos2).isSolidRender(blockLightView, blockPos2)) {
-                    db = blockState.getLightColor(blockLightView, blockPos2);
-                }
-
-                float eb = bitSet.get(0)
-                    ? blockLightView.getBlockState(blockPos3).getAmbientOcclusionLightLevel()
-                    : blockLightView.getBlockState(blockPos).getAmbientOcclusionLightLevel();
-                BlockModelRenderer.AmbientVertexRemap ambientVertexRemap = BlockModelRenderer.AmbientVertexRemap.byDirection(direction);
-                if (bitSet.get(1) && adjacencyData.nonCubicWeight) {
-                    float jb = (m + f + t + eb) * 0.25F;
-                    float kb = (h + f + p + eb) * 0.25F;
-                    float lb = (h + g + x + eb) * 0.25F;
-                    float mb = (m + g + bb + eb) * 0.25F;
-                    float nb = fs[adjacencyData.vertex1Weights[0].shape] * fs[adjacencyData.vertex1Weights[1].shape];
-                    float ob = fs[adjacencyData.vertex1Weights[2].shape] * fs[adjacencyData.vertex1Weights[3].shape];
-                    float pb = fs[adjacencyData.vertex1Weights[4].shape] * fs[adjacencyData.vertex1Weights[5].shape];
-                    float qb = fs[adjacencyData.vertex1Weights[6].shape] * fs[adjacencyData.vertex1Weights[7].shape];
-                    float rb = fs[adjacencyData.vertex2Weights[0].shape] * fs[adjacencyData.vertex2Weights[1].shape];
-                    float sb = fs[adjacencyData.vertex2Weights[2].shape] * fs[adjacencyData.vertex2Weights[3].shape];
-                    float tb = fs[adjacencyData.vertex2Weights[4].shape] * fs[adjacencyData.vertex2Weights[5].shape];
-                    float ub = fs[adjacencyData.vertex2Weights[6].shape] * fs[adjacencyData.vertex2Weights[7].shape];
-                    float vb = fs[adjacencyData.vertex3Weights[0].shape] * fs[adjacencyData.vertex3Weights[1].shape];
-                    float wb = fs[adjacencyData.vertex3Weights[2].shape] * fs[adjacencyData.vertex3Weights[3].shape];
-                    float xb = fs[adjacencyData.vertex3Weights[4].shape] * fs[adjacencyData.vertex3Weights[5].shape];
-                    float yb = fs[adjacencyData.vertex3Weights[6].shape] * fs[adjacencyData.vertex3Weights[7].shape];
-                    float zb = fs[adjacencyData.vertex4Weights[0].shape] * fs[adjacencyData.vertex4Weights[1].shape];
-                    float ac = fs[adjacencyData.vertex4Weights[2].shape] * fs[adjacencyData.vertex4Weights[3].shape];
-                    float bc = fs[adjacencyData.vertex4Weights[4].shape] * fs[adjacencyData.vertex4Weights[5].shape];
-                    float cc = fs[adjacencyData.vertex4Weights[6].shape] * fs[adjacencyData.vertex4Weights[7].shape];
-                    this.brightness[ambientVertexRemap.vertex1] = jb * nb + kb * ob + lb * pb + mb * qb;
-                    this.brightness[ambientVertexRemap.vertex2] = jb * rb + kb * sb + lb * tb + mb * ub;
-                    this.brightness[ambientVertexRemap.vertex3] = jb * vb + kb * wb + lb * xb + mb * yb;
-                    this.brightness[ambientVertexRemap.vertex4] = jb * zb + kb * ac + lb * bc + mb * cc;
-                    int dc = this.blend(l, i, u, db);
-                    int ec = this.blend(k, i, q, db);
-                    int fc = this.blend(k, j, y, db);
-                    int gc = this.blend(l, j, cb, db);
-                    this.lightMap[ambientVertexRemap.vertex1] = this.blend(dc, ec, fc, gc, nb, ob, pb, qb);
-                    this.lightMap[ambientVertexRemap.vertex2] = this.blend(dc, ec, fc, gc, rb, sb, tb, ub);
-                    this.lightMap[ambientVertexRemap.vertex3] = this.blend(dc, ec, fc, gc, vb, wb, xb, yb);
-                    this.lightMap[ambientVertexRemap.vertex4] = this.blend(dc, ec, fc, gc, zb, ac, bc, cc);
-                } else {
-                    float fb = (m + f + t + eb) * 0.25F;
-                    float gb = (h + f + p + eb) * 0.25F;
-                    float hb = (h + g + x + eb) * 0.25F;
-                    float ib = (m + g + bb + eb) * 0.25F;
-                    this.lightMap[ambientVertexRemap.vertex1] = this.blend(l, i, u, db);
-                    this.lightMap[ambientVertexRemap.vertex2] = this.blend(k, i, q, db);
-                    this.lightMap[ambientVertexRemap.vertex3] = this.blend(k, j, y, db);
-                    this.lightMap[ambientVertexRemap.vertex4] = this.blend(l, j, cb, db);
-                    this.brightness[ambientVertexRemap.vertex1] = fb;
-                    this.brightness[ambientVertexRemap.vertex2] = gb;
-                    this.brightness[ambientVertexRemap.vertex3] = hb;
-                    this.brightness[ambientVertexRemap.vertex4] = ib;
-                }
+            float eb = bitSet.get(0)
+                ? blockLightView.getBlockState(blockPos2).getAmbientOcclusionLightLevel()
+                : blockLightView.getBlockState(blockPos).getAmbientOcclusionLightLevel();
+            BlockModelRenderer.AmbientVertexRemap ambientVertexRemap = BlockModelRenderer.AmbientVertexRemap.byDirection(direction);
+            if (bitSet.get(1) && adjacencyData.nonCubicWeight) {
+                float jb = (m + f + t + eb) * 0.25F;
+                float kb = (h + f + p + eb) * 0.25F;
+                float lb = (h + g + x + eb) * 0.25F;
+                float mb = (m + g + bb + eb) * 0.25F;
+                float nb = fs[adjacencyData.vertex1Weights[0].shape] * fs[adjacencyData.vertex1Weights[1].shape];
+                float ob = fs[adjacencyData.vertex1Weights[2].shape] * fs[adjacencyData.vertex1Weights[3].shape];
+                float pb = fs[adjacencyData.vertex1Weights[4].shape] * fs[adjacencyData.vertex1Weights[5].shape];
+                float qb = fs[adjacencyData.vertex1Weights[6].shape] * fs[adjacencyData.vertex1Weights[7].shape];
+                float rb = fs[adjacencyData.vertex2Weights[0].shape] * fs[adjacencyData.vertex2Weights[1].shape];
+                float sb = fs[adjacencyData.vertex2Weights[2].shape] * fs[adjacencyData.vertex2Weights[3].shape];
+                float tb = fs[adjacencyData.vertex2Weights[4].shape] * fs[adjacencyData.vertex2Weights[5].shape];
+                float ub = fs[adjacencyData.vertex2Weights[6].shape] * fs[adjacencyData.vertex2Weights[7].shape];
+                float vb = fs[adjacencyData.vertex3Weights[0].shape] * fs[adjacencyData.vertex3Weights[1].shape];
+                float wb = fs[adjacencyData.vertex3Weights[2].shape] * fs[adjacencyData.vertex3Weights[3].shape];
+                float xb = fs[adjacencyData.vertex3Weights[4].shape] * fs[adjacencyData.vertex3Weights[5].shape];
+                float yb = fs[adjacencyData.vertex3Weights[6].shape] * fs[adjacencyData.vertex3Weights[7].shape];
+                float zb = fs[adjacencyData.vertex4Weights[0].shape] * fs[adjacencyData.vertex4Weights[1].shape];
+                float ac = fs[adjacencyData.vertex4Weights[2].shape] * fs[adjacencyData.vertex4Weights[3].shape];
+                float bc = fs[adjacencyData.vertex4Weights[4].shape] * fs[adjacencyData.vertex4Weights[5].shape];
+                float cc = fs[adjacencyData.vertex4Weights[6].shape] * fs[adjacencyData.vertex4Weights[7].shape];
+                this.brightness[ambientVertexRemap.vertex1] = jb * nb + kb * ob + lb * pb + mb * qb;
+                this.brightness[ambientVertexRemap.vertex2] = jb * rb + kb * sb + lb * tb + mb * ub;
+                this.brightness[ambientVertexRemap.vertex3] = jb * vb + kb * wb + lb * xb + mb * yb;
+                this.brightness[ambientVertexRemap.vertex4] = jb * zb + kb * ac + lb * bc + mb * cc;
+                int dc = this.blend(l, i, u, db);
+                int ec = this.blend(k, i, q, db);
+                int fc = this.blend(k, j, y, db);
+                int gc = this.blend(l, j, cb, db);
+                this.lightMap[ambientVertexRemap.vertex1] = this.blend(dc, ec, fc, gc, nb, ob, pb, qb);
+                this.lightMap[ambientVertexRemap.vertex2] = this.blend(dc, ec, fc, gc, rb, sb, tb, ub);
+                this.lightMap[ambientVertexRemap.vertex3] = this.blend(dc, ec, fc, gc, vb, wb, xb, yb);
+                this.lightMap[ambientVertexRemap.vertex4] = this.blend(dc, ec, fc, gc, zb, ac, bc, cc);
+            } else {
+                float fb = (m + f + t + eb) * 0.25F;
+                float gb = (h + f + p + eb) * 0.25F;
+                float hb = (h + g + x + eb) * 0.25F;
+                float ib = (m + g + bb + eb) * 0.25F;
+                this.lightMap[ambientVertexRemap.vertex1] = this.blend(l, i, u, db);
+                this.lightMap[ambientVertexRemap.vertex2] = this.blend(k, i, q, db);
+                this.lightMap[ambientVertexRemap.vertex3] = this.blend(k, j, y, db);
+                this.lightMap[ambientVertexRemap.vertex4] = this.blend(l, j, cb, db);
+                this.brightness[ambientVertexRemap.vertex1] = fb;
+                this.brightness[ambientVertexRemap.vertex2] = gb;
+                this.brightness[ambientVertexRemap.vertex3] = hb;
+                this.brightness[ambientVertexRemap.vertex4] = ib;
             }
         }
 

@@ -24,57 +24,50 @@ public final class EntityFilter {
         return entity -> entity != null && entity.squaredDistanceTo(d, e, f) <= h;
     }
 
-    public static Predicate<Entity> canBePushedBy(final Entity entity) {
-        final AbstractTeam abstractTeam = entity.getTeam();
-        final AbstractTeam.CollisionRule collisionRule = abstractTeam == null ? AbstractTeam.CollisionRule.ALWAYS : abstractTeam.getCollisionRule();
+    public static Predicate<Entity> canBePushedBy(Entity entity) {
+        AbstractTeam abstractTeam = entity.getTeam();
+        AbstractTeam.CollisionRule collisionRule = abstractTeam == null ? AbstractTeam.CollisionRule.ALWAYS : abstractTeam.getCollisionRule();
         return collisionRule == AbstractTeam.CollisionRule.NEVER
             ? Predicates.alwaysFalse()
             : NOT_SPECTATOR.and(
-                new Predicate<Entity>() {
-                    public boolean test(Entity entityx) {
-                        if (!entity.isPushable()) {
+                entity2 -> {
+                    if (!entity2.isPushable()) {
+                        return false;
+                    }
+
+                    if (!entity.world.isClient || entity2 instanceof PlayerEntity && ((PlayerEntity)entity2).isLocal()) {
+                        AbstractTeam abstractTeam2 = entity2.getTeam();
+                        AbstractTeam.CollisionRule collisionRule2 = abstractTeam2 == null
+                            ? AbstractTeam.CollisionRule.ALWAYS
+                            : abstractTeam2.getCollisionRule();
+                        if (collisionRule2 == AbstractTeam.CollisionRule.NEVER) {
                             return false;
                         }
 
-                        if (!entity.world.isClient || entity instanceof PlayerEntity && ((PlayerEntity)entity).isLocal()) {
-                            AbstractTeam abstractTeamx = entity.getTeam();
-                            AbstractTeam.CollisionRule collisionRulex = abstractTeamx == null
-                                ? AbstractTeam.CollisionRule.ALWAYS
-                                : abstractTeamx.getCollisionRule();
-                            if (collisionRulex == AbstractTeam.CollisionRule.NEVER) {
-                                return false;
-                            }
-
-                            boolean bl = abstractTeam != null && abstractTeam.isAlliedTo(abstractTeamx);
-                            return (
-                                        collisionRule == AbstractTeam.CollisionRule.HIDE_FOR_OWN_TEAM
-                                            || collisionRulex == AbstractTeam.CollisionRule.HIDE_FOR_OWN_TEAM
-                                    )
-                                    && bl
-                                ? false
-                                : collisionRule != AbstractTeam.CollisionRule.HIDE_FOR_OTHER_TEAMS
-                                        && collisionRulex != AbstractTeam.CollisionRule.HIDE_FOR_OTHER_TEAMS
-                                    || bl;
-                        } else {
-                            return false;
-                        }
+                        boolean bl = abstractTeam != null && abstractTeam.isAlliedTo(abstractTeam2);
+                        return (collisionRule == AbstractTeam.CollisionRule.HIDE_FOR_OWN_TEAM || collisionRule2 == AbstractTeam.CollisionRule.HIDE_FOR_OWN_TEAM)
+                                && bl
+                            ? false
+                            : collisionRule != AbstractTeam.CollisionRule.HIDE_FOR_OTHER_TEAMS
+                                    && collisionRule2 != AbstractTeam.CollisionRule.HIDE_FOR_OTHER_TEAMS
+                                || bl;
+                    } else {
+                        return false;
                     }
                 }
             );
     }
 
-    public static Predicate<Entity> isNotMounting(final Entity entity) {
-        return new Predicate<Entity>() {
-            public boolean test(@Nullable Entity entityx) {
-                while (entity.isRiding()) {
-                    entity = entity.getMount();
-                    if (entity == entity) {
-                        return false;
-                    }
+    public static Predicate<Entity> isNotMounting(Entity entity) {
+        return entity2 -> {
+            while (entity2.isRiding()) {
+                entity2 = entity2.getMount();
+                if (entity2 == entity) {
+                    return false;
                 }
-
-                return true;
             }
+
+            return true;
         };
     }
 

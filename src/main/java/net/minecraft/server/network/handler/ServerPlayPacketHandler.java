@@ -3,18 +3,23 @@ package net.minecraft.server.network.handler;
 import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.network.packet.c2s.play.AcceptTeleportC2SPacket;
 import net.minecraft.network.packet.c2s.play.ArmSwingC2SPacket;
+import net.minecraft.network.packet.c2s.play.BeaconC2SPacket;
 import net.minecraft.network.packet.c2s.play.BoatPaddleC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.CloseInventoryMenuC2SPacket;
+import net.minecraft.network.packet.c2s.play.CommandBlockC2SPacket;
+import net.minecraft.network.packet.c2s.play.CommandBlockMinecartC2SPacket;
 import net.minecraft.network.packet.c2s.play.CommandSuggestionsC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeMenuSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
+import net.minecraft.network.packet.c2s.play.EditBookC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuConfirmC2SPacket;
 import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.play.MenuClickButtonC2SPacket;
+import net.minecraft.network.packet.c2s.play.PickItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlaceRecipeC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerAbilitiesC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
@@ -26,10 +31,13 @@ import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
+import net.minecraft.network.packet.c2s.play.RenameItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
 import net.minecraft.network.packet.c2s.play.SeenAdvancementsC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
+import net.minecraft.network.packet.c2s.play.SelectTradeC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
+import net.minecraft.network.packet.c2s.play.StructureBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 
 public interface ServerPlayPacketHandler extends PacketHandler {
@@ -92,5 +100,21 @@ public interface ServerPlayPacketHandler extends PacketHandler {
     void handleSeenAdvancements(SeenAdvancementsC2SPacket seenAdvancementsC2SPacket);
 
     void handleCommandSuggestions(CommandSuggestionsC2SPacket commandSuggestionsC2SPacket);
+
+    void handleCommandBlock(CommandBlockC2SPacket commandBlockC2SPacket);
+
+    void handleCommandBlockMinecart(CommandBlockMinecartC2SPacket commandBlockMinecartC2SPacket);
+
+    void handlePickItem(PickItemC2SPacket pickItemC2SPacket);
+
+    void handleRenameItem(RenameItemC2SPacket renameItemC2SPacket);
+
+    void handleBeacon(BeaconC2SPacket beaconC2SPacket);
+
+    void handleStructureBlock(StructureBlockC2SPacket structureBlockC2SPacket);
+
+    void handleSelectTrade(SelectTradeC2SPacket selectTradeC2SPacket);
+
+    void handleEditBook(EditBookC2SPacket editBookC2SPacket);
 }
 

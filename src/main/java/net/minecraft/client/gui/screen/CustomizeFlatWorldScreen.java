@@ -3,11 +3,13 @@ package net.minecraft.client.gui.screen;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
@@ -131,6 +133,12 @@ public class CustomizeFlatWorldScreen extends Screen {
 
     private boolean isActive() {
         return this.layers.focusedEntry > -1 && this.layers.focusedEntry < this.generator.getLayers().size();
+    }
+
+    @Nullable
+    @Override
+    public GuiEventListener getFocused() {
+        return this.layers;
     }
 
     @Override

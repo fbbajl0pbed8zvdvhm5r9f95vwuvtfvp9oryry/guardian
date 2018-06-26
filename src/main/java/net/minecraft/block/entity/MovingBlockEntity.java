@@ -1,14 +1,10 @@
 package net.minecraft.block.entity;
 
-import com.google.common.collect.Maps;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.ObserverBlock;
 import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.PistonHeadBlock;
 import net.minecraft.block.piston.PistonMoveBehavior;
@@ -22,16 +18,12 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.Tickable;
-import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 
 public class MovingBlockEntity extends BlockEntity implements Tickable {
-    private static final Map<Block, Function<BlockState, BlockState>> f_68247417 = Utils.make(
-        Maps.newIdentityHashMap(), identityHashMap -> identityHashMap.put(Blocks.OBSERVER, blockState -> blockState.set(ObserverBlock.POWERED, false))
-    );
     private BlockState movedState;
     private Direction facing;
     private boolean extending;
@@ -268,19 +260,17 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
             this.world.removeBlockEntity(this.pos);
             this.markRemoved();
             if (this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
+                BlockState blockState;
                 if (this.source) {
-                    this.movedState = Blocks.AIR.defaultState();
+                    blockState = Blocks.AIR.defaultState();
+                } else {
+                    blockState = Block.updateFromNeighborShapes(this.movedState, this.world, this.pos);
                 }
 
-                BlockState blockState = m_92343269(this.movedState);
                 this.world.setBlockState(this.pos, blockState, 3);
                 this.world.neighborChanged(this.pos, blockState.getBlock(), this.pos);
             }
         }
-    }
-
-    public static BlockState m_92343269(BlockState blockState) {
-        return f_68247417.getOrDefault(blockState.getBlock(), blockStatex -> blockStatex).apply(blockState);
     }
 
     @Override
@@ -299,7 +289,6 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
                         blockState = blockState.set(Properties.WATERLOGGED, false);
                     }
 
-                    blockState = m_92343269(blockState);
                     this.world.setBlockState(this.pos, blockState, 3);
                     this.world.neighborChanged(this.pos, blockState.getBlock(), this.pos);
                 }
