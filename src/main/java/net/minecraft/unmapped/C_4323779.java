@@ -30,13 +30,8 @@ public final class C_4323779 implements C_4932706 {
     }
 
     @Override
-    public C_5898693 m_7227092(final C_5898693 c_5898693) {
-        return new C_5898693() {
-            @Override
-            public C_9475358<?> apply(int i) {
-                return C_3580359.m_3404371(C_4323779.this.f_6223123.m_7227092(c_5898693).apply(i), C_4323779.this.f_4444861.m_7227092(c_5898693).apply(i));
-            }
-        };
+    public C_5898693 m_7227092(C_5898693 c_5898693) {
+        return i -> C_3580359.m_3404371(this.f_6223123.m_7227092(c_5898693).apply(i), this.f_4444861.m_7227092(c_5898693).apply(i));
     }
 
     @Override

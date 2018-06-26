@@ -17,7 +17,6 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlasSprite {
@@ -389,20 +388,18 @@ public class TextureAtlasSprite {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Generating mipmaps for frame");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Frame being iterated");
-            crashReportCategory.add("Frame sizes", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    StringBuilder stringBuilder = new StringBuilder();
+            crashReportCategory.add("Frame sizes", () -> {
+                StringBuilder stringBuilder = new StringBuilder();
 
-                    for (NativeImage nativeImage : TextureAtlasSprite.this.mainImage) {
-                        if (stringBuilder.length() > 0) {
-                            stringBuilder.append(", ");
-                        }
-
-                        stringBuilder.append(nativeImage == null ? "null" : nativeImage.getWidth() + "x" + nativeImage.getHeight());
+                for (NativeImage nativeImage : this.mainImage) {
+                    if (stringBuilder.length() > 0) {
+                        stringBuilder.append(", ");
                     }
 
-                    return stringBuilder.toString();
+                    stringBuilder.append(nativeImage == null ? "null" : nativeImage.getWidth() + "x" + nativeImage.getHeight());
                 }
+
+                return stringBuilder.toString();
             });
             throw new CrashException(crashReport);
         }

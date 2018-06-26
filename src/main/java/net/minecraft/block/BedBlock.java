@@ -14,6 +14,7 @@ import net.minecraft.block.state.property.BedPart;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -301,7 +302,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
     }
 

@@ -53,7 +53,7 @@ public class ImposterProtoChunk extends ProtoChunk {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState) {
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl) {
         return null;
     }
 

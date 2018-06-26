@@ -1,11 +1,7 @@
 package net.minecraft.item;
 
-import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
@@ -17,13 +13,7 @@ import net.minecraft.world.World;
 public class ElytraItem extends Item {
     public ElytraItem(Item.Properties properties) {
         super(properties);
-        this.addProperty(new Identifier("broken"), new ItemProperty() {
-            @Environment(EnvType.CLIENT)
-            @Override
-            public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-                return ElytraItem.canFly(itemStack) ? 0.0F : 1.0F;
-            }
-        });
+        this.addProperty(new Identifier("broken"), (itemStack, world, livingEntity) -> canFly(itemStack) ? 0.0F : 1.0F);
         DispenserBlock.registerDispenseBehavior(this, ArmorItem.DISPENSE_BEHAVIOR);
     }
 

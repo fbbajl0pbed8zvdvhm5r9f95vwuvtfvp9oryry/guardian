@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
@@ -117,7 +118,7 @@ public class ChorusPlantBlock extends PipeBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
     }
 }

@@ -217,7 +217,7 @@ public class GroundPathNavigation extends PathNavigation {
         for (BlockPos blockPos : BlockPos.iterateRegion(new BlockPos(i, j, k), new BlockPos(i + l - 1, j + m - 1, k + n - 1))) {
             double f = blockPos.getX() + 0.5 - vec3d.x;
             double g = blockPos.getZ() + 0.5 - vec3d.z;
-            if (!(f * d + g * e < 0.0) && !this.world.getBlockState(blockPos).canWalkThrough(this.world, blockPos)) {
+            if (!(f * d + g * e < 0.0) && !this.world.getBlockState(blockPos).canWalkThrough(this.world, blockPos, EntityNavigationType.LAND)) {
                 return false;
             }
         }

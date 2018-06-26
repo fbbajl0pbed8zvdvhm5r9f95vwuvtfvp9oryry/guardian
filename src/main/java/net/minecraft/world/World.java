@@ -44,7 +44,6 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -121,7 +120,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     }
 
     @Override
-    public Biome getBiome(final BlockPos blockPos) {
+    public Biome getBiome(BlockPos blockPos) {
         if (this.isChunkLoaded(blockPos)) {
             WorldChunk worldChunk = this.getChunk(blockPos);
 
@@ -130,11 +129,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Getting biome");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Coordinates of biome request");
-                crashReportCategory.add("Location", new CrashReportDetail<String>() {
-                    public String call() throws Exception {
-                        return CrashReportCategory.formatPosition(blockPos);
-                    }
-                });
+                crashReportCategory.add("Location", () -> CrashReportCategory.formatPosition(blockPos));
                 throw new CrashException(crashReport);
             }
         } else {
@@ -214,7 +209,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
 
         WorldChunk worldChunk = this.getChunk(blockPos);
         Block block = blockState.getBlock();
-        BlockState blockState2 = worldChunk.setBlockState(blockPos, blockState);
+        BlockState blockState2 = worldChunk.setBlockState(blockPos, blockState, (i & 64) != 0);
         if (blockState2 == null) {
             return false;
         }
@@ -353,7 +348,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         }
     }
 
-    public void neighborChanged(BlockPos blockPos, final Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!this.isClient) {
             BlockState blockState = this.getBlockState(blockPos);
 
@@ -362,20 +357,13 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Exception while updating neighbours");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");
-                crashReportCategory.add(
-                    "Source block type",
-                    new CrashReportDetail<String>() {
-                        public String call() throws Exception {
-                            try {
-                                return String.format(
-                                    "ID #%s (%s // %s)", Block.REGISTRY.getKey(block), block.getTranslationKey(), block.getClass().getCanonicalName()
-                                );
-                            } catch (Throwable throwablex) {
-                                return "ID #" + Block.REGISTRY.getKey(block);
-                            }
-                        }
+                crashReportCategory.add("Source block type", () -> {
+                    try {
+                        return String.format("ID #%s (%s // %s)", Block.REGISTRY.getKey(block), block.getTranslationKey(), block.getClass().getCanonicalName());
+                    } catch (Throwable throwablex) {
+                        return "ID #" + Block.REGISTRY.getKey(block);
                     }
-                );
+                });
                 CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState);
                 throw new CrashException(crashReport);
             }
@@ -2340,16 +2328,8 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.add("Level name", this.data == null ? "????" : this.data.getName());
-        crashReportCategory.add("All players", new CrashReportDetail<String>() {
-            public String call() {
-                return World.this.players.size() + " total; " + World.this.players;
-            }
-        });
-        crashReportCategory.add("Chunk stats", new CrashReportDetail<String>() {
-            public String call() {
-                return World.this.chunkSource.getDebugInfo();
-            }
-        });
+        crashReportCategory.add("All players", () -> this.players.size() + " total; " + this.players);
+        crashReportCategory.add("Chunk stats", () -> this.chunkSource.getDebugInfo());
 
         try {
             this.data.populateCrashReport(crashReportCategory);

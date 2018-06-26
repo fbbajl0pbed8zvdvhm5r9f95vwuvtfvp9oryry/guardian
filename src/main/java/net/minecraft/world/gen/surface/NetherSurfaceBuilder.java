@@ -72,13 +72,13 @@ public class NetherSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderCo
 
                         r = q;
                         if (s >= n - 1) {
-                            chunkAccess.setBlockState(mutable, blockState3);
+                            chunkAccess.setBlockState(mutable, blockState3, false);
                         } else {
-                            chunkAccess.setBlockState(mutable, blockState4);
+                            chunkAccess.setBlockState(mutable, blockState4, false);
                         }
                     } else if (r > 0) {
                         r--;
-                        chunkAccess.setBlockState(mutable, blockState4);
+                        chunkAccess.setBlockState(mutable, blockState4, false);
                     }
                 }
             } else {

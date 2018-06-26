@@ -2,8 +2,8 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
+import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
+import net.minecraft.network.packet.c2s.play.CommandBlockMinecartC2SPacket;
 import net.minecraft.server.command.source.CommandExecutor;
 
 @Environment(EnvType.CLIENT)
@@ -33,12 +33,15 @@ public class MinecartCommandBlockScreen extends CommandBlockMinecartScreen {
     }
 
     @Override
-    protected void syncSettingsToServer(CommandExecutor commandExecutor, PacketByteBuf packetByteBuf) {
-        packetByteBuf.writeByte(commandExecutor.getType());
-        commandExecutor.writeInfo(packetByteBuf);
-        packetByteBuf.writeString(this.input.getText());
-        packetByteBuf.writeBoolean(commandExecutor.trackOutput());
-        this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCmd", packetByteBuf));
+    protected void syncSettingsToServer(CommandExecutor commandExecutor) {
+        if (commandExecutor instanceof CommandBlockMinecartEntity.CommandBlockExecutor) {
+            CommandBlockMinecartEntity.CommandBlockExecutor commandBlockExecutor = (CommandBlockMinecartEntity.CommandBlockExecutor)commandExecutor;
+            this.minecraft
+                .getNetworkHandler()
+                .sendPacket(
+                    new CommandBlockMinecartC2SPacket(commandBlockExecutor.getMinecart().getNetworkId(), this.input.getText(), commandExecutor.trackOutput())
+                );
+        }
     }
 }
 

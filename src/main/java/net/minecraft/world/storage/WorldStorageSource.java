@@ -1,18 +1,14 @@
 package net.minecraft.world.storage;
 
-import com.google.common.collect.ImmutableMap;
+import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.nio.file.FileSystem;
-import java.nio.file.FileSystems;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.SimpleFileVisitor;
-import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -20,6 +16,7 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.SignStyle;
 import java.time.temporal.ChronoField;
 import java.util.List;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -62,30 +59,19 @@ public interface WorldStorageSource {
             path3 = path2.resolve(string2 + (i++ > 0 ? "_" + i : "") + ".zip");
         } while (Files.exists(path3));
 
-        URI uRI = path3.toUri();
-
-        URI uRI2;
-        try {
-            uRI2 = new URI("jar:" + uRI.getScheme(), uRI.getPath(), null);
-        } catch (URISyntaxException uRISyntaxException) {
-            throw new RuntimeException(uRISyntaxException);
-        }
-
-        try (ZipOutputStream zipOutputStream = new ZipOutputStream(new FileOutputStream(path3.toFile()))) {
-            zipOutputStream.setMethod(0);
-            zipOutputStream.close();
-        }
-
-        try (FileSystem fileSystem = FileSystems.newFileSystem(uRI2, ImmutableMap.of())) {
-            final Path path4 = fileSystem.getPath("/");
+        try (final ZipOutputStream zipOutputStream = new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(path3.toFile())))) {
+            final Path path4 = Paths.get(string);
             Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
                 public FileVisitResult visitFile(Path pathx, BasicFileAttributes basicFileAttributes) throws IOException {
-                    Path path2x = path4.resolve(path.relativize(path).toString());
-                    Files.createDirectories(path2x.getParent());
-                    Files.copy(path, path2x, StandardCopyOption.COPY_ATTRIBUTES);
+                    String stringx = path4.resolve(path.relativize(path)).toString();
+                    ZipEntry zipEntry = new ZipEntry(stringx);
+                    zipOutputStream.putNextEntry(zipEntry);
+                    com.google.common.io.Files.asByteSource(path.toFile()).copyTo(zipOutputStream);
+                    zipOutputStream.closeEntry();
                     return FileVisitResult.CONTINUE;
                 }
             });
+            zipOutputStream.close();
         }
 
         return Files.size(path3);

@@ -16,6 +16,7 @@ import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -24,13 +25,13 @@ import net.minecraft.world.WorldView;
 
 public abstract class WaterFluid extends FlowingFluid {
     @Override
-    public FluidState asFlowing(int i, boolean bl) {
-        return Fluids.FLOWING_WATER.defaultState().set(LEVEL, i).set(FALLING, bl);
+    public Fluid asFlowing() {
+        return Fluids.FLOWING_WATER;
     }
 
     @Override
-    public FluidState asSource(boolean bl) {
-        return Fluids.WATER.defaultState().set(FALLING, bl);
+    public Fluid asSource() {
+        return Fluids.WATER;
     }
 
     @Environment(EnvType.CLIENT)
@@ -115,6 +116,16 @@ public abstract class WaterFluid extends FlowingFluid {
         return 5;
     }
 
+    @Override
+    public boolean canBeReplaced(Fluid fluid, Direction direction) {
+        return direction == Direction.DOWN && !fluid.is(FluidTags.WATER);
+    }
+
+    @Override
+    protected float getBlastResistance() {
+        return 100.0F;
+    }
+
     public static class Flowing extends WaterFluid {
         @Override
         protected void buildStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
@@ -131,11 +142,6 @@ public abstract class WaterFluid extends FlowingFluid {
         public boolean isSource(FluidState fluidState) {
             return false;
         }
-
-        @Override
-        public boolean canBeReplaced(Fluid fluid, Direction direction) {
-            return direction == Direction.DOWN;
-        }
     }
 
     public static class Source extends WaterFluid {
@@ -147,11 +153,6 @@ public abstract class WaterFluid extends FlowingFluid {
         @Override
         public boolean isSource(FluidState fluidState) {
             return true;
-        }
-
-        @Override
-        public boolean canBeReplaced(Fluid fluid, Direction direction) {
-            return direction == Direction.DOWN && fluid != Fluids.FLOWING_WATER;
         }
     }
 }

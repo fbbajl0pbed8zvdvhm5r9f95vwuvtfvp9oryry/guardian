@@ -8,6 +8,6 @@ import net.minecraft.world.World;
 
 public interface ItemProperty {
     @Environment(EnvType.CLIENT)
-    float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity);
+    float call(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity);
 }
 

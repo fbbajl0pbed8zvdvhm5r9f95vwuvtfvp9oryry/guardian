@@ -55,7 +55,7 @@ public class StainedGlassBlock extends TransparentBlock {
     }
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState.getBlock() != blockState2.getBlock()) {
             if (!world.isClient) {
                 BeaconBlock.updateBeam(world, blockPos);

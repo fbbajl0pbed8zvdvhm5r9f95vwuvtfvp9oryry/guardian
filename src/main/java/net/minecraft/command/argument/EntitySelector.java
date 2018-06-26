@@ -35,6 +35,7 @@ public class EntitySelector {
     @Nullable
     private final UUID uuid;
     private final Class<? extends Entity> type;
+    private final boolean selector;
 
     public EntitySelector(
         int i,
@@ -48,7 +49,8 @@ public class EntitySelector {
         boolean bl3,
         @Nullable String string,
         @Nullable UUID uUID,
-        Class<? extends Entity> class_
+        Class<? extends Entity> class_,
+        boolean bl4
     ) {
         this.max = i;
         this.allowNonPlayers = bl;
@@ -62,6 +64,7 @@ public class EntitySelector {
         this.name = string;
         this.uuid = uUID;
         this.type = class_;
+        this.selector = bl4;
     }
 
     public int getMax() {
@@ -80,7 +83,14 @@ public class EntitySelector {
         return this.restrictOtherWorlds;
     }
 
+    private void checkPermissions(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        if (this.selector && !commandSourceStack.hasPermissions(2)) {
+            throw EntityArgument.SELECTOR_NOT_ALLOWED_EXCEPTION.create();
+        }
+    }
+
     public Entity findSingleEntity(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        this.checkPermissions(commandSourceStack);
         List<? extends Entity> list = this.findEntities(commandSourceStack);
         if (list.isEmpty()) {
             throw EntityArgument.ENTITY_NOT_FOUND_EXCEPTION.create();
@@ -91,7 +101,8 @@ public class EntitySelector {
         }
     }
 
-    public List<? extends Entity> findEntities(CommandSourceStack commandSourceStack) {
+    public List<? extends Entity> findEntities(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        this.checkPermissions(commandSourceStack);
         if (!this.allowNonPlayers) {
             return this.findPlayers(commandSourceStack);
         }
@@ -141,6 +152,7 @@ public class EntitySelector {
     }
 
     public ServerPlayerEntity findSinglePlayer(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        this.checkPermissions(commandSourceStack);
         List<ServerPlayerEntity> list = this.findPlayers(commandSourceStack);
         if (list.size() != 1) {
             throw EntityArgument.PLAYER_NOT_FOUND_EXCEPTION.create();
@@ -149,7 +161,8 @@ public class EntitySelector {
         }
     }
 
-    public List<ServerPlayerEntity> findPlayers(CommandSourceStack commandSourceStack) {
+    public List<ServerPlayerEntity> findPlayers(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        this.checkPermissions(commandSourceStack);
         if (this.name != null) {
             ServerPlayerEntity serverPlayerEntity = commandSourceStack.getServer().getPlayerManager().get(this.name);
             return serverPlayerEntity == null ? Collections.emptyList() : Lists.newArrayList(serverPlayerEntity);

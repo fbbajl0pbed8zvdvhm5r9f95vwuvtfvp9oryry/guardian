@@ -7,15 +7,13 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.world.gen.Configuration;
 
 public class VeinConfiguration implements Configuration {
-    public static final Predicate<BlockState> DEFAULT_REPLACE_PREDICATE = new Predicate<BlockState>() {
-        public boolean test(BlockState blockState) {
-            if (blockState == null) {
-                return false;
-            }
-
-            Block block = blockState.getBlock();
-            return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
+    public static final Predicate<BlockState> DEFAULT_REPLACE_PREDICATE = blockState -> {
+        if (blockState == null) {
+            return false;
         }
+
+        Block block = blockState.getBlock();
+        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
     };
     public final Predicate<BlockState> replaceable;
     public final int size;

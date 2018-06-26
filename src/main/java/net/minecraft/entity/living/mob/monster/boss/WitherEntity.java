@@ -66,11 +66,9 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
             this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS
         )
         .setHasScreenEffects(true);
-    private static final Predicate<Entity> UNDEAD_FILTER = new Predicate<Entity>() {
-        public boolean test(@Nullable Entity entity) {
-            return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() != MobType.UNDEAD && ((LivingEntity)entity).canAttack();
-        }
-    };
+    private static final Predicate<Entity> UNDEAD_FILTER = entity -> entity instanceof LivingEntity
+        && ((LivingEntity)entity).getMobType() != MobType.UNDEAD
+        && ((LivingEntity)entity).canAttack();
 
     public WitherEntity(World world) {
         super(EntityType.WITCHER, world);

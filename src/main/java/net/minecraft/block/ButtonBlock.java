@@ -120,13 +120,13 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     protected abstract SoundEvent getPressSound(boolean bl);
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        if (blockState.getBlock() != blockState2.getBlock()) {
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (!bl && blockState.getBlock() != blockState2.getBlock()) {
             if (blockState.get(POWERED)) {
                 this.updateNeighbors(blockState, world, blockPos);
             }
 
-            super.onRemoved(blockState, world, blockPos, blockState2);
+            super.onRemoved(blockState, world, blockPos, blockState2, bl);
         }
     }
 

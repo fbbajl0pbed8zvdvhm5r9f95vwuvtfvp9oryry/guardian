@@ -90,8 +90,8 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        if (blockState.getBlock() != blockState2.getBlock()) {
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (!bl && blockState.getBlock() != blockState2.getBlock()) {
             this.updateTripwireHooks(world, blockPos, blockState.set(POWERED, true));
         }
     }

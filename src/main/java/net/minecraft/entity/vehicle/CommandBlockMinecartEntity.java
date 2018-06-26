@@ -1,6 +1,5 @@
 package net.minecraft.entity.vehicle;
 
-import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -23,45 +22,7 @@ import net.minecraft.world.World;
 public class CommandBlockMinecartEntity extends MinecartEntity {
     private static final DataAttribute<String> COMMAND = SyncedData.registerSerializer(CommandBlockMinecartEntity.class, DataSerializers.STRING);
     private static final DataAttribute<Text> LAST_OUTPUT = SyncedData.registerSerializer(CommandBlockMinecartEntity.class, DataSerializers.TEXT);
-    private final CommandExecutor executor = new CommandExecutor() {
-        @Override
-        public ServerWorld getWorld() {
-            return (ServerWorld)CommandBlockMinecartEntity.this.world;
-        }
-
-        @Override
-        public void markDirty() {
-            CommandBlockMinecartEntity.this.getSyncedData().set(CommandBlockMinecartEntity.COMMAND, this.getCommand());
-            CommandBlockMinecartEntity.this.getSyncedData().set(CommandBlockMinecartEntity.LAST_OUTPUT, this.getLastOutput());
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
-        public int getType() {
-            return 1;
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
-        public void writeInfo(ByteBuf byteBuf) {
-            byteBuf.writeInt(CommandBlockMinecartEntity.this.getNetworkId());
-        }
-
-        @Override
-        public CommandSourceStack createCommandSourceStack() {
-            return new CommandSourceStack(
-                this,
-                new Vec3d(CommandBlockMinecartEntity.this.x, CommandBlockMinecartEntity.this.y, CommandBlockMinecartEntity.this.z),
-                CommandBlockMinecartEntity.this.getRotation(),
-                this.getWorld(),
-                2,
-                this.getName().getString(),
-                CommandBlockMinecartEntity.this.getDisplayName(),
-                this.getWorld().getServer(),
-                CommandBlockMinecartEntity.this
-            );
-        }
-    };
+    private final CommandExecutor executor = new CommandBlockMinecartEntity.CommandBlockExecutor();
     private int lastExecuted;
 
     public CommandBlockMinecartEntity(World world) {
@@ -137,6 +98,45 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     @Override
     public boolean requireOpForPlacingWithNbt() {
         return true;
+    }
+
+    public class CommandBlockExecutor extends CommandExecutor {
+        @Override
+        public ServerWorld getWorld() {
+            return (ServerWorld)CommandBlockMinecartEntity.this.world;
+        }
+
+        @Override
+        public void markDirty() {
+            CommandBlockMinecartEntity.this.getSyncedData().set(CommandBlockMinecartEntity.COMMAND, this.getCommand());
+            CommandBlockMinecartEntity.this.getSyncedData().set(CommandBlockMinecartEntity.LAST_OUTPUT, this.getLastOutput());
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Vec3d getPos() {
+            return new Vec3d(CommandBlockMinecartEntity.this.x, CommandBlockMinecartEntity.this.y, CommandBlockMinecartEntity.this.z);
+        }
+
+        @Environment(EnvType.CLIENT)
+        public CommandBlockMinecartEntity getMinecart() {
+            return CommandBlockMinecartEntity.this;
+        }
+
+        @Override
+        public CommandSourceStack createCommandSourceStack() {
+            return new CommandSourceStack(
+                this,
+                new Vec3d(CommandBlockMinecartEntity.this.x, CommandBlockMinecartEntity.this.y, CommandBlockMinecartEntity.this.z),
+                CommandBlockMinecartEntity.this.getRotation(),
+                this.getWorld(),
+                2,
+                this.getName().getString(),
+                CommandBlockMinecartEntity.this.getDisplayName(),
+                this.getWorld().getServer(),
+                CommandBlockMinecartEntity.this
+            );
+        }
     }
 }
 

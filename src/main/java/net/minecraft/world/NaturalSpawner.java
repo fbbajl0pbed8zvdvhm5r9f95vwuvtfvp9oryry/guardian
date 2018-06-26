@@ -10,6 +10,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.SpawnPlacement;
@@ -258,7 +259,7 @@ public final class NaturalSpawner {
     private static BlockPos getSpawnPos(WorldAccess worldAccess, @Nullable EntityType<? extends MobEntity> entityType, int i, int j) {
         BlockPos blockPos = new BlockPos(i, worldAccess.getHeight(SpawnPlacement.getHeightMap(entityType), i, j), j);
         BlockPos blockPos2 = blockPos.down();
-        return worldAccess.getBlockState(blockPos2).canWalkThrough(worldAccess, blockPos2) ? blockPos2 : blockPos;
+        return worldAccess.getBlockState(blockPos2).canWalkThrough(worldAccess, blockPos2, EntityNavigationType.LAND) ? blockPos2 : blockPos;
     }
 }
 

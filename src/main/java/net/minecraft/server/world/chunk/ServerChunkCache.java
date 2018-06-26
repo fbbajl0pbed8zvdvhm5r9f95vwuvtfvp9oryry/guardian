@@ -234,8 +234,8 @@ public class ServerChunkCache implements ChunkSource {
     public void close() {
         try {
             this.taskManager.close();
-        } catch (InterruptedException | ExecutionException exception) {
-            LOGGER.error("Couldn't stop taskManager", exception);
+        } catch (InterruptedException interruptedException) {
+            LOGGER.error("Couldn't stop taskManager", interruptedException);
         }
     }
 

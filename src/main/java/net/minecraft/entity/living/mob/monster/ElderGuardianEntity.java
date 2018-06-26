@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.List;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -81,11 +80,11 @@ public class ElderGuardianEntity extends GuardianEntity {
         int i = 1200;
         if ((this.ticks + this.getNetworkId()) % 1200 == 0) {
             StatusEffect statusEffect = StatusEffects.MINING_FATIGUE;
-            List<ServerPlayerEntity> list = this.world.getPlayers(ServerPlayerEntity.class, new Predicate<ServerPlayerEntity>() {
-                public boolean test(@Nullable ServerPlayerEntity serverPlayerEntity) {
-                    return ElderGuardianEntity.this.squaredDistanceTo(serverPlayerEntity) < 2500.0 && serverPlayerEntity.interactionManager.isSurvival();
-                }
-            });
+            List<ServerPlayerEntity> list = this.world
+                .getPlayers(
+                    ServerPlayerEntity.class,
+                    serverPlayerEntityx -> this.squaredDistanceTo(serverPlayerEntityx) < 2500.0 && serverPlayerEntityx.interactionManager.isSurvival()
+                );
             int j = 2;
             int k = 6000;
             int l = 1200;

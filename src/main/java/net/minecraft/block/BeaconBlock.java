@@ -78,31 +78,25 @@ public class BeaconBlock extends BlockWithBlockEntity {
         return BlockLayer.CUTOUT;
     }
 
-    public static void updateBeam(final World world, final BlockPos blockPos) {
-        HttpUtil.DOWNLOAD_THREAD_FACTORY.submit(new Runnable() {
-            @Override
-            public void run() {
-                WorldChunk worldChunk = world.getChunk(blockPos);
+    public static void updateBeam(World world, BlockPos blockPos) {
+        HttpUtil.DOWNLOAD_THREAD_FACTORY.submit(() -> {
+            WorldChunk worldChunk = world.getChunk(blockPos);
 
-                for (int i = blockPos.getY() - 1; i >= 0; i--) {
-                    final BlockPos blockPosx = new BlockPos(blockPos.getX(), i, blockPos.getZ());
-                    if (!worldChunk.hasSkyAccess(blockPosx)) {
-                        break;
-                    }
+            for (int i = blockPos.getY() - 1; i >= 0; i--) {
+                BlockPos blockPos2 = new BlockPos(blockPos.getX(), i, blockPos.getZ());
+                if (!worldChunk.hasSkyAccess(blockPos2)) {
+                    break;
+                }
 
-                    BlockState blockState = world.getBlockState(blockPosx);
-                    if (blockState.getBlock() == Blocks.BEACON) {
-                        ((ServerWorld)world).execute(new Runnable() {
-                            @Override
-                            public void run() {
-                                BlockEntity blockEntity = world.getBlockEntity(blockPos);
-                                if (blockEntity instanceof BeaconBlockEntity) {
-                                    ((BeaconBlockEntity)blockEntity).update();
-                                    world.addBlockEvent(blockPos, Blocks.BEACON, 1, 0);
-                                }
-                            }
-                        });
-                    }
+                BlockState blockState = world.getBlockState(blockPos2);
+                if (blockState.getBlock() == Blocks.BEACON) {
+                    ((ServerWorld)world).execute(() -> {
+                        BlockEntity blockEntity = world.getBlockEntity(blockPos2);
+                        if (blockEntity instanceof BeaconBlockEntity) {
+                            ((BeaconBlockEntity)blockEntity).update();
+                            world.addBlockEvent(blockPos2, Blocks.BEACON, 1, 0);
+                        }
+                    });
                 }
             }
         });

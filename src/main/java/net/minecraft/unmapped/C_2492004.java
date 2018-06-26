@@ -69,7 +69,7 @@ public class C_2492004 extends C_2182729 {
             c_8215692 = c_8215692.m_4282120("ench").m_8354728("Enchantments", optional.get());
         }
 
-        c_8215692.m_3332863(
+        return c_8215692.m_3332863(
             "StoredEnchantments",
             c_8215692x -> Utils.m_3498235(
                 c_8215692x.m_3199031()
@@ -82,7 +82,6 @@ public class C_2492004 extends C_2182729 {
                 c_8215692x
             )
         );
-        return c_8215692;
     }
 }
 

@@ -34,7 +34,6 @@ import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
@@ -288,7 +287,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.renderGuiItem(Minecraft.getInstance().player, itemStack, i, j);
     }
 
-    public void renderGuiItem(@Nullable LivingEntity livingEntity, final ItemStack itemStack, int i, int j) {
+    public void renderGuiItem(@Nullable LivingEntity livingEntity, ItemStack itemStack, int i, int j) {
         if (!itemStack.isEmpty()) {
             this.zOffset += 50.0F;
 
@@ -297,26 +296,10 @@ public class ItemRenderer implements ResourceReloadListener {
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Rendering item");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Item being rendered");
-                crashReportCategory.add("Item Type", new CrashReportDetail<String>() {
-                    public String call() throws Exception {
-                        return String.valueOf(itemStack.getItem());
-                    }
-                });
-                crashReportCategory.add("Item Damage", new CrashReportDetail<String>() {
-                    public String call() throws Exception {
-                        return String.valueOf(itemStack.getDamage());
-                    }
-                });
-                crashReportCategory.add("Item NBT", new CrashReportDetail<String>() {
-                    public String call() throws Exception {
-                        return String.valueOf(itemStack.getNbt());
-                    }
-                });
-                crashReportCategory.add("Item Foil", new CrashReportDetail<String>() {
-                    public String call() throws Exception {
-                        return String.valueOf(itemStack.hasEnchantmentGlint());
-                    }
-                });
+                crashReportCategory.add("Item Type", () -> String.valueOf(itemStack.getItem()));
+                crashReportCategory.add("Item Damage", () -> String.valueOf(itemStack.getDamage()));
+                crashReportCategory.add("Item NBT", () -> String.valueOf(itemStack.getNbt()));
+                crashReportCategory.add("Item Foil", () -> String.valueOf(itemStack.hasEnchantmentGlint()));
                 throw new CrashException(crashReport);
             }
 

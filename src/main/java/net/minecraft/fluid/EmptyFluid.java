@@ -46,6 +46,11 @@ public class EmptyFluid extends Fluid {
     }
 
     @Override
+    protected float getBlastResistance() {
+        return 0.0F;
+    }
+
+    @Override
     public float getHeight(FluidState fluidState) {
         return 0.0F;
     }

@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import com.google.common.collect.Multimap;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -29,13 +28,10 @@ import net.minecraft.world.World;
 public class TridentItem extends Item {
     public TridentItem(Item.Properties properties) {
         super(properties);
-        this.addProperty(new Identifier("throwing"), new ItemProperty() {
-            @Environment(EnvType.CLIENT)
-            @Override
-            public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-                return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getItemInUse() == itemStack ? 1.0F : 0.0F;
-            }
-        });
+        this.addProperty(
+            new Identifier("throwing"),
+            (itemStack, world, livingEntity) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getItemInUse() == itemStack ? 1.0F : 0.0F
+        );
     }
 
     @Override

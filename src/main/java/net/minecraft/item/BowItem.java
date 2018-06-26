@@ -1,8 +1,5 @@
 package net.minecraft.item;
 
-import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.living.LivingEntity;
@@ -20,29 +17,17 @@ import net.minecraft.world.World;
 public class BowItem extends Item {
     public BowItem(Item.Properties properties) {
         super(properties);
-        this.addProperty(
-            new Identifier("pull"),
-            new ItemProperty() {
-                @Environment(EnvType.CLIENT)
-                @Override
-                public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-                    if (livingEntity == null) {
-                        return 0.0F;
-                    } else {
-                        return livingEntity.getItemInUse().getItem() != Items.BOW
-                            ? 0.0F
-                            : (itemStack.getUseDuration() - livingEntity.getItemInUseDuration()) / 20.0F;
-                    }
-                }
-            }
-        );
-        this.addProperty(new Identifier("pulling"), new ItemProperty() {
-            @Environment(EnvType.CLIENT)
-            @Override
-            public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-                return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getItemInUse() == itemStack ? 1.0F : 0.0F;
+        this.addProperty(new Identifier("pull"), (itemStack, world, livingEntity) -> {
+            if (livingEntity == null) {
+                return 0.0F;
+            } else {
+                return livingEntity.getItemInUse().getItem() != Items.BOW ? 0.0F : (itemStack.getUseDuration() - livingEntity.getItemInUseDuration()) / 20.0F;
             }
         });
+        this.addProperty(
+            new Identifier("pulling"),
+            (itemStack, world, livingEntity) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getItemInUse() == itemStack ? 1.0F : 0.0F
+        );
     }
 
     private ItemStack getSlotWithArrow(PlayerEntity playerEntity) {

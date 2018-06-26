@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
-import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -11,8 +10,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
+import net.minecraft.network.packet.c2s.play.SelectTradeC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
 import net.minecraft.world.World;
@@ -40,9 +38,7 @@ public class VillagerScreen extends InventoryMenuScreen {
 
     private void m_8591688() {
         ((TraderMenu)this.menu).setRecipeIndex(this.currentPage);
-        PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
-        packetByteBuf.writeInt(this.currentPage);
-        this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", packetByteBuf));
+        this.minecraft.getNetworkHandler().sendPacket(new SelectTradeC2SPacket(this.currentPage));
     }
 
     @Override

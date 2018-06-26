@@ -6,6 +6,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.SlabType;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
@@ -14,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -164,8 +166,17 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return false;
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        switch (entityNavigationType) {
+            case LAND:
+                return blockState.get(HALF) == SlabType.BOTTOM;
+            case WATER:
+                return blockView.getFluidState(blockPos).is(FluidTags.WATER);
+            case AIR:
+                return false;
+            default:
+                return false;
+        }
     }
 }
 

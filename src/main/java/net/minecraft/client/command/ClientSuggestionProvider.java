@@ -12,6 +12,7 @@ import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.command.SuggestionProvider;
@@ -24,11 +25,13 @@ import net.minecraft.world.HitResult;
 @Environment(EnvType.CLIENT)
 public class ClientSuggestionProvider implements SuggestionProvider {
     private final ClientPlayNetworkHandler networkHandler;
+    private final Minecraft minecraft;
     private int pendingSuggestionsId = -1;
     private CompletableFuture<Suggestions> pendingSuggestions;
 
-    public ClientSuggestionProvider(ClientPlayNetworkHandler clientPlayNetworkHandler) {
+    public ClientSuggestionProvider(ClientPlayNetworkHandler clientPlayNetworkHandler, Minecraft minecraft) {
         this.networkHandler = clientPlayNetworkHandler;
+        this.minecraft = minecraft;
     }
 
     @Override
@@ -49,12 +52,19 @@ public class ClientSuggestionProvider implements SuggestionProvider {
 
     @Override
     public Collection<Identifier> getAvailableSounds() {
-        return Minecraft.getInstance().getSoundManager().getLocations();
+        return this.minecraft.getSoundManager().getLocations();
     }
 
     @Override
     public Collection<Identifier> getAvailableRecipes() {
         return this.networkHandler.getCraftingManager().getLocations();
+    }
+
+    @Override
+    public boolean hasPermissions(int i) {
+        LocalClientPlayerEntity localClientPlayerEntity = this.minecraft.player;
+        int j = localClientPlayerEntity != null ? localClientPlayerEntity.getPermissions() : 0;
+        return j >= i;
     }
 
     @Override
@@ -79,14 +89,13 @@ public class ClientSuggestionProvider implements SuggestionProvider {
 
     @Override
     public Collection<SuggestionProvider.Coordinate> getCoordinates(boolean bl) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.crosshairTarget == null || minecraft.crosshairTarget.type != HitResult.Type.BLOCK) {
+        if (this.minecraft.crosshairTarget == null || this.minecraft.crosshairTarget.type != HitResult.Type.BLOCK) {
             return Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_GLOBAL);
         } else if (bl) {
-            Vec3d vec3d = minecraft.crosshairTarget.facePos;
+            Vec3d vec3d = this.minecraft.crosshairTarget.facePos;
             return Collections.singleton(new SuggestionProvider.Coordinate(formatDouble(vec3d.x), formatDouble(vec3d.y), formatDouble(vec3d.z)));
         } else {
-            BlockPos blockPos = minecraft.crosshairTarget.getPos();
+            BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
             return Collections.singleton(new SuggestionProvider.Coordinate(formatInt(blockPos.getX()), formatInt(blockPos.getY()), formatInt(blockPos.getZ())));
         }
     }

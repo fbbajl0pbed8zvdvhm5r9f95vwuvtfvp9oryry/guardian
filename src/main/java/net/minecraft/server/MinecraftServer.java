@@ -82,7 +82,6 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
@@ -161,7 +160,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     private final GameProfileRepository gameProfileRepository;
     private final GameProfileCache gameProfileCache;
     private long lastPlayerSampleUpdate;
-    public final Queue<FutureTask<?>> pendingEvents = Queues.newArrayDeque();
+    public final Queue<FutureTask<?>> pendingEvents = Queues.newConcurrentLinkedQueue();
     private Thread thread;
     private long nextTickTime = getTimeMillis();
     private final ReloadableResourceManager resourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
@@ -364,8 +363,14 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             while (!completableFuture.isDone()) {
                 try {
                     completableFuture.get(1L, TimeUnit.SECONDS);
-                } catch (InterruptedException | ExecutionException exception) {
-                    throw new RuntimeException(exception);
+                } catch (InterruptedException interruptedException) {
+                    throw new RuntimeException(interruptedException);
+                } catch (ExecutionException executionException) {
+                    if (executionException.getCause() instanceof RuntimeException) {
+                        throw (RuntimeException)executionException.getCause();
+                    }
+
+                    throw new RuntimeException(executionException.getCause());
                 } catch (TimeoutException timeoutException) {
                     this.logProgress(new LiteralText("Preparing spawn area"), set.size() * 100 / 625);
                 }
@@ -486,7 +491,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.13-pre3", 385));
+                this.status.setVersion(new ServerStatus.Version("1.13-pre4", 386));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -648,10 +653,10 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
 
     public void tickWorlds() {
         this.profiler.push("jobs");
-        synchronized (this.pendingEvents) {
-            while (!this.pendingEvents.isEmpty()) {
-                Utils.run(this.pendingEvents.poll(), LOGGER);
-            }
+
+        FutureTask<?> futureTask;
+        while ((futureTask = this.pendingEvents.poll()) != null) {
+            Utils.run(futureTask, LOGGER);
         }
 
         this.profiler.swap("commandFunctions");
@@ -852,7 +857,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public String getGameVersion() {
-        return "1.13-pre3";
+        return "1.13-pre4";
     }
 
     public int getPlayerCount() {
@@ -886,25 +891,10 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public CrashReport populateCrashReport(CrashReport crashReport) {
-        crashReport.getSystemDetails().add("Profiler Position", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return MinecraftServer.this.profiler.isProfiling() ? MinecraftServer.this.profiler.getCurrentLocation() : "N/A (disabled)";
-            }
-        });
+        crashReport.getSystemDetails().add("Profiler Position", () -> this.profiler.isProfiling() ? this.profiler.getCurrentLocation() : "N/A (disabled)");
         if (this.playerManager != null) {
             crashReport.getSystemDetails()
-                .add(
-                    "Player Count",
-                    new CrashReportDetail<String>() {
-                        public String call() {
-                            return MinecraftServer.this.playerManager.getCount()
-                                + " / "
-                                + MinecraftServer.this.playerManager.getMaxCount()
-                                + "; "
-                                + MinecraftServer.this.playerManager.getAll();
-                        }
-                    }
-                );
+                .add("Player Count", () -> this.playerManager.getCount() + " / " + this.playerManager.getMaxCount() + "; " + this.playerManager.getAll());
         }
 
         crashReport.getSystemDetails().add("Data Packs", () -> {
@@ -1244,16 +1234,14 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         Validate.notNull(callable);
         if (!this.isOnSameThread() && !this.hasStopped()) {
             ListenableFutureTask<V> listenableFutureTask = ListenableFutureTask.create(callable);
-            synchronized (this.pendingEvents) {
-                this.pendingEvents.add(listenableFutureTask);
-                return listenableFutureTask;
-            }
-        } else {
-            try {
-                return Futures.immediateFuture(callable.call());
-            } catch (Exception exception) {
-                return Futures.immediateFailedCheckedFuture(exception);
-            }
+            this.pendingEvents.add(listenableFutureTask);
+            return listenableFutureTask;
+        }
+
+        try {
+            return Futures.immediateFuture(callable.call());
+        } catch (Exception exception) {
+            return Futures.immediateFailedCheckedFuture(exception);
         }
     }
 

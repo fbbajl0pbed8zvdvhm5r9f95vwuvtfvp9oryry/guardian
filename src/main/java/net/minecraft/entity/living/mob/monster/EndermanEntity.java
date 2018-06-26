@@ -3,7 +3,6 @@ package net.minecraft.entity.living.mob.monster;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -323,11 +322,15 @@ public class EndermanEntity extends MonsterEntity {
             double d = this.getFollowRange();
             this.pendingTarget = this.enderman
                 .world
-                .getNearestPlayer(this.enderman.x, this.enderman.y, this.enderman.z, d, d, null, new Predicate<PlayerEntity>() {
-                    public boolean test(@Nullable PlayerEntity playerEntity) {
-                        return playerEntity != null && LookAtPlayerGoal.this.enderman.isLookedAtBy(playerEntity);
-                    }
-                });
+                .getNearestPlayer(
+                    this.enderman.x,
+                    this.enderman.y,
+                    this.enderman.z,
+                    d,
+                    d,
+                    null,
+                    playerEntity -> playerEntity != null && this.enderman.isLookedAtBy(playerEntity)
+                );
             return this.pendingTarget != null;
         }
 

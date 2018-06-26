@@ -34,7 +34,7 @@ public class CommandSourceStack implements SuggestionProvider {
     private final CommandSource source;
     private final Vec3d pos;
     private final ServerWorld world;
-    private final Integer permissions;
+    private final int permissions;
     private final String name;
     private final Text displayName;
     private final MinecraftServer server;
@@ -50,7 +50,7 @@ public class CommandSourceStack implements SuggestionProvider {
         Vec3d vec3d,
         Vec2f vec2f,
         ServerWorld serverWorld,
-        Integer integer,
+        int i,
         String string,
         Text text,
         MinecraftServer minecraftServer,
@@ -61,13 +61,13 @@ public class CommandSourceStack implements SuggestionProvider {
             vec3d,
             vec2f,
             serverWorld,
-            integer,
+            i,
             string,
             text,
             minecraftServer,
             entity,
             false,
-            (commandContext, bl, i) -> {},
+            (commandContext, bl, ix) -> {},
             AnchorArgument.Anchor.FEET
         );
     }
@@ -77,7 +77,7 @@ public class CommandSourceStack implements SuggestionProvider {
         Vec3d vec3d,
         Vec2f vec2f,
         ServerWorld serverWorld,
-        Integer integer,
+        int i,
         String string,
         Text text,
         MinecraftServer minecraftServer,
@@ -91,7 +91,7 @@ public class CommandSourceStack implements SuggestionProvider {
         this.world = serverWorld;
         this.silent = bl;
         this.entity = entity;
-        this.permissions = integer;
+        this.permissions = i;
         this.name = string;
         this.displayName = text;
         this.server = minecraftServer;
@@ -299,6 +299,7 @@ public class CommandSourceStack implements SuggestionProvider {
         return this.name;
     }
 
+    @Override
     public boolean hasPermissions(int i) {
         return this.permissions >= i;
     }

@@ -154,7 +154,6 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
@@ -261,7 +260,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private MusicManager musicManager;
     private final MinecraftSessionService sessionService;
     private SkinManager skinManager;
-    private final Queue<FutureTask<?>> tasks = Queues.newArrayDeque();
+    private final Queue<FutureTask<?>> tasks = Queues.newConcurrentLinkedQueue();
     private final Thread thread = Thread.currentThread();
     private ModelManager modelManager;
     private BlockRenderDispatcher blockRenderer;
@@ -681,10 +680,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         if (bl) {
             this.timer.advance(getTime());
             this.profiler.push("scheduledExecutables");
-            synchronized (this.tasks) {
-                while (!this.tasks.isEmpty()) {
-                    Utils.run(this.tasks.poll(), LOGGER);
-                }
+
+            FutureTask<?> futureTask;
+            while ((futureTask = this.tasks.poll()) != null) {
+                Utils.run(futureTask, LOGGER);
             }
 
             this.profiler.pop();
@@ -1598,91 +1597,50 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     }
 
     public CrashReport populateCrashReport(CrashReport crashReport) {
-        crashReport.getSystemDetails().add("Launched Version", new CrashReportDetail<String>() {
-            public String call() {
-                return Minecraft.this.gameVersion;
-            }
-        });
-        crashReport.getSystemDetails().add("LWJGL", new CrashReportDetail<String>() {
-            public String call() {
-                return Version.getVersion();
-            }
-        });
-        crashReport.getSystemDetails()
-            .add(
-                "OpenGL",
-                new CrashReportDetail<String>() {
-                    public String call() {
-                        return GLFW.glfwGetCurrentContext() == 0L
-                            ? "NO CONTEXT"
-                            : GlStateManager.getString(7937) + " GL version " + GlStateManager.getString(7938) + ", " + GlStateManager.getString(7936);
-                    }
+        CrashReportCategory crashReportCategory = crashReport.getSystemDetails();
+        crashReportCategory.add("Launched Version", () -> this.gameVersion);
+        crashReportCategory.add("LWJGL", Version::getVersion);
+        crashReportCategory.add(
+            "OpenGL",
+            () -> GLFW.glfwGetCurrentContext() == 0L
+                ? "NO CONTEXT"
+                : GlStateManager.getString(7937) + " GL version " + GlStateManager.getString(7938) + ", " + GlStateManager.getString(7936)
+        );
+        crashReportCategory.add("GL Caps", GLX::getGlCapsInfo);
+        crashReportCategory.add("Using VBOs", () -> this.options.useVbo ? "Yes" : "No");
+        crashReportCategory.add(
+            "Is Modded",
+            () -> {
+                String string = ClientBrandRetriever.getClientModName();
+                if (!"vanilla".equals(string)) {
+                    return "Definitely; Client brand changed to '" + string + "'";
+                } else {
+                    return Minecraft.class.getSigners() == null
+                        ? "Very likely; Jar signature invalidated"
+                        : "Probably not. Jar signature remains and client brand is untouched.";
                 }
-            );
-        crashReport.getSystemDetails().add("GL Caps", new CrashReportDetail<String>() {
-            public String call() {
-                return GLX.getGlCapsInfo();
             }
-        });
-        crashReport.getSystemDetails().add("Using VBOs", new CrashReportDetail<String>() {
-            public String call() {
-                return Minecraft.this.options.useVbo ? "Yes" : "No";
-            }
-        });
-        crashReport.getSystemDetails()
-            .add(
-                "Is Modded",
-                new CrashReportDetail<String>() {
-                    public String call() throws Exception {
-                        String string = ClientBrandRetriever.getClientModName();
-                        if (!"vanilla".equals(string)) {
-                            return "Definitely; Client brand changed to '" + string + "'";
-                        } else {
-                            return Minecraft.class.getSigners() == null
-                                ? "Very likely; Jar signature invalidated"
-                                : "Probably not. Jar signature remains and client brand is untouched.";
-                        }
-                    }
-                }
-            );
-        crashReport.getSystemDetails().add("Type", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return "Client (map_client.txt)";
-            }
-        });
-        crashReport.getSystemDetails().add("Resource Packs", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                StringBuilder stringBuilder = new StringBuilder();
+        );
+        crashReportCategory.add("Type", "Client (map_client.txt)");
+        crashReportCategory.add("Resource Packs", () -> {
+            StringBuilder stringBuilder = new StringBuilder();
 
-                for (String string : Minecraft.this.options.resourcePacks) {
-                    if (stringBuilder.length() > 0) {
-                        stringBuilder.append(", ");
-                    }
-
-                    stringBuilder.append(string);
-                    if (Minecraft.this.options.incompatibleResourcePacks.contains(string)) {
-                        stringBuilder.append(" (incompatible)");
-                    }
+            for (String string : this.options.resourcePacks) {
+                if (stringBuilder.length() > 0) {
+                    stringBuilder.append(", ");
                 }
 
-                return stringBuilder.toString();
+                stringBuilder.append(string);
+                if (this.options.incompatibleResourcePacks.contains(string)) {
+                    stringBuilder.append(" (incompatible)");
+                }
             }
+
+            return stringBuilder.toString();
         });
-        crashReport.getSystemDetails().add("Current Language", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return Minecraft.this.languageManager.getLanguage().toString();
-            }
-        });
-        crashReport.getSystemDetails().add("Profiler Position", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return Minecraft.this.profiler.isProfiling() ? Minecraft.this.profiler.getCurrentLocation() : "N/A (disabled)";
-            }
-        });
-        crashReport.getSystemDetails().add("CPU", new CrashReportDetail<String>() {
-            public String call() {
-                return GLX.getCpuInfo();
-            }
-        });
+        crashReportCategory.add("Current Language", () -> this.languageManager.getLanguage().toString());
+        crashReportCategory.add("Profiler Position", () -> this.profiler.isProfiling() ? this.profiler.getCurrentLocation() : "N/A (disabled)");
+        crashReportCategory.add("CPU", GLX::getCpuInfo);
         if (this.world != null) {
             this.world.populateCrashReport(crashReport);
         }
@@ -1695,12 +1653,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     }
 
     public ListenableFuture<Object> reloadResourcesAsync() {
-        return this.execute(new Runnable() {
-            @Override
-            public void run() {
-                Minecraft.this.reloadResources();
-            }
-        });
+        return this.execute(this::reloadResources);
     }
 
     @Override
@@ -1909,10 +1862,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             }
         } else {
             ListenableFutureTask<V> listenableFutureTask = ListenableFutureTask.create(callable);
-            synchronized (this.tasks) {
-                this.tasks.add(listenableFutureTask);
-                return listenableFutureTask;
-            }
+            this.tasks.add(listenableFutureTask);
+            return listenableFutureTask;
         }
     }
 

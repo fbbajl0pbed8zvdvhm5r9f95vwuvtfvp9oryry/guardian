@@ -9,6 +9,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -149,9 +150,9 @@ public class TntMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public float getBlastResistance(Explosion explosion, BlockView blockView, BlockPos blockPos, BlockState blockState) {
+    public float getBlastResistance(Explosion explosion, BlockView blockView, BlockPos blockPos, BlockState blockState, FluidState fluidState, float f) {
         return !this.isPrimed() || !blockState.is(BlockTags.RAILS) && !blockView.getBlockState(blockPos.up()).is(BlockTags.RAILS)
-            ? super.getBlastResistance(explosion, blockView, blockPos, blockState)
+            ? super.getBlastResistance(explosion, blockView, blockPos, blockState, fluidState, f)
             : 0.0F;
     }
 

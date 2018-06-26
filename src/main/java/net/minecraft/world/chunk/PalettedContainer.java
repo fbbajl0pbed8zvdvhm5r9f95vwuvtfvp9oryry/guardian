@@ -1,6 +1,11 @@
 package net.minecraft.world.chunk;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -8,6 +13,9 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.Id2ObjectBiMap;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
 
 public class PalettedContainer<T> implements PaletteResizer<T> {
@@ -20,6 +28,25 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
     protected BitStorage storage;
     private Palette<T> palette;
     private int bits;
+    private final PalettedContainer.C_9089016 lock = new PalettedContainer.C_9089016();
+
+    private void acquire() {
+        if (this.lock.isLocked() && !this.lock.isHeldByCurrentThread()) {
+            String string = Stream.concat(Stream.of(Thread.currentThread(), Thread.currentThread()), this.lock.getQueuedThreads().stream())
+                .map(thread -> thread.getName() + ": " + Arrays.stream(thread.getStackTrace()).map(Object::toString).collect(Collectors.joining("\n\t\t")))
+                .collect(Collectors.joining("\n"));
+            CrashReport crashReport = new CrashReport("Writing into PalettedContainer from multiple threads", new IllegalStateException());
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Thread dumps");
+            crashReportCategory.add("Thread dumps", string);
+            throw new CrashException(crashReport);
+        }
+
+        this.lock.lock();
+    }
+
+    private void release() {
+        this.lock.unlock();
+    }
 
     public PalettedContainer(
         Palette<T> palette, Id2ObjectBiMap<T> id2ObjectBiMap, Function<NbtCompound, T> function, Function<T, NbtCompound> function2, T object
@@ -56,6 +83,7 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
 
     @Override
     public int onResize(int i, T object) {
+        this.acquire();
         BitStorage bitStorage = this.storage;
         Palette<T> palette = this.palette;
         this.setBits(i);
@@ -67,11 +95,15 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
             }
         }
 
-        return this.palette.idFor(object);
+        int k = this.palette.idFor(object);
+        this.release();
+        return k;
     }
 
     public void set(int i, int j, int k, T object) {
+        this.acquire();
         this.set(getIndex(i, j, k), object);
+        this.release();
     }
 
     protected void set(int i, T object) {
@@ -90,6 +122,7 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
 
     @Environment(EnvType.CLIENT)
     public void read(PacketByteBuf packetByteBuf) {
+        this.acquire();
         int i = packetByteBuf.readByte();
         if (this.bits != i) {
             this.setBits(i);
@@ -97,15 +130,19 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
 
         this.palette.read(packetByteBuf);
         packetByteBuf.readLongArray(this.storage.getRaw());
+        this.release();
     }
 
     public void write(PacketByteBuf packetByteBuf) {
+        this.acquire();
         packetByteBuf.writeByte(this.bits);
         this.palette.write(packetByteBuf);
         packetByteBuf.writeLongArray(this.storage.getRaw());
+        this.release();
     }
 
     public void read(NbtCompound nbtCompound, String string, String string2) {
+        this.acquire();
         NbtList nbtList = nbtCompound.getList(string, 10);
         int i = Math.max(4, MathHelper.log2DeBruijn(nbtList.size()));
         if (i != this.bits) {
@@ -132,9 +169,12 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
                 this.storage.set(l, bitStorage2.get(l));
             }
         }
+
+        this.release();
     }
 
     public void write(NbtCompound nbtCompound, String string, String string2) {
+        this.acquire();
         HashMapPalette<T> hashMapPalette = new HashMapPalette<>(this.registry, this.bits, this.dummyPaletteResize, this.reader, this.writer);
         hashMapPalette.idFor(this.defaultValue);
         int[] is = new int[4096];
@@ -154,10 +194,21 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
         }
 
         nbtCompound.putLongArray(string2, bitStorage.getRaw());
+        this.release();
     }
 
     public int getSerializedSize() {
         return 1 + this.palette.getSerializedSize() + PacketByteBuf.getVarIntSizeBytes(this.storage.getSize()) + this.storage.getRaw().length * 8;
+    }
+
+    static final class C_9089016 extends ReentrantLock {
+        private C_9089016() {
+        }
+
+        @Override
+        public Collection<Thread> getQueuedThreads() {
+            return super.getQueuedThreads();
+        }
     }
 }
 

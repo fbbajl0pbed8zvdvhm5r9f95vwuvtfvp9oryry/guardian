@@ -199,20 +199,20 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        if (blockState.getBlock() != blockState2.getBlock()) {
-            boolean bl = blockState.get(ATTACHED);
-            boolean bl2 = blockState.get(POWERED);
-            if (bl || bl2) {
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (!bl && blockState.getBlock() != blockState2.getBlock()) {
+            boolean bl2 = blockState.get(ATTACHED);
+            boolean bl3 = blockState.get(POWERED);
+            if (bl2 || bl3) {
                 this.updateState(world, blockPos, blockState, true, false, -1, null);
             }
 
-            if (bl2) {
+            if (bl3) {
                 world.updateNeighbors(blockPos, this);
                 world.updateNeighbors(blockPos.offset(blockState.get(FACING).getOpposite()), this);
             }
 
-            super.onRemoved(blockState, world, blockPos, blockState2);
+            super.onRemoved(blockState, world, blockPos, blockState2, bl);
         }
     }
 

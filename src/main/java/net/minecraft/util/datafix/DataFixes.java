@@ -226,8 +226,8 @@ public class DataFixes {
             LOGGER.error("Unable to bootstrap datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setNameFormat("Bootstrap %d").build()).execute(() -> {
-            int i = 1503;
-            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1503);
+            int i = 1504;
+            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1504);
             IntBidirectionalIterator intBidirectionalIterator = dataFixerUpper.m_0841677().iterator();
 
             while (intBidirectionalIterator.hasNext()) {
@@ -236,7 +236,7 @@ public class DataFixes {
 
                 for (String string : c_2367458.m_0990183()) {
                     C_9475358<?> c_9475358 = c_2367458.m_2073957(() -> string);
-                    C_6383824 c_6383824 = dataFixerUpper.m_1797381(m_3614928(j), 1503);
+                    C_6383824 c_6383824 = dataFixerUpper.m_1797381(m_3614928(j), 1504);
                     c_9475358.m_9657302(c_6383824, f_3940588);
                 }
             }
@@ -461,7 +461,7 @@ public class DataFixes {
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        return new DataFixerUpper(DataFixes::addFixes, 1503);
+        return new DataFixerUpper(DataFixes::addFixes, 1504);
     }
 }
 

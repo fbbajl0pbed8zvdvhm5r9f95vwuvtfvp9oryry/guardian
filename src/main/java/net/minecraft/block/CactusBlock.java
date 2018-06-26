@@ -6,6 +6,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
@@ -121,7 +122,7 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
     }
 }

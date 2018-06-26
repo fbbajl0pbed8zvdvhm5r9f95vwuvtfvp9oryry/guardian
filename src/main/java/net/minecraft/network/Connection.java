@@ -163,9 +163,9 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }
     }
 
-    private void doSend(final Packet<?> packet, @Nullable final GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
-        final NetworkProtocol networkProtocol = NetworkProtocol.byPacket(packet);
-        final NetworkProtocol networkProtocol2 = this.channel.attr(PROTOCOL).get();
+    private void doSend(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
+        NetworkProtocol networkProtocol = NetworkProtocol.byPacket(packet);
+        NetworkProtocol networkProtocol2 = this.channel.attr(PROTOCOL).get();
         if (networkProtocol2 != networkProtocol) {
             LOGGER.debug("Disabled auto read");
             this.channel.config().setAutoRead(false);
@@ -183,20 +183,17 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
             channelFuture.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
         } else {
-            this.channel.eventLoop().execute(new Runnable() {
-                @Override
-                public void run() {
-                    if (networkProtocol != networkProtocol2) {
-                        Connection.this.setProtocol(networkProtocol);
-                    }
-
-                    ChannelFuture channelFuture = Connection.this.channel.writeAndFlush(packet);
-                    if (genericFutureListener != null) {
-                        channelFuture.addListener(genericFutureListener);
-                    }
-
-                    channelFuture.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+            this.channel.eventLoop().execute(() -> {
+                if (networkProtocol != networkProtocol2) {
+                    this.setProtocol(networkProtocol);
                 }
+
+                ChannelFuture channelFuturex = this.channel.writeAndFlush(packet);
+                if (genericFutureListener != null) {
+                    channelFuturex.addListener(genericFutureListener);
+                }
+
+                channelFuturex.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
             });
         }
     }

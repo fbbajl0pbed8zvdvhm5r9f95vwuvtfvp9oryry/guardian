@@ -21,7 +21,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -340,19 +339,11 @@ public class NbtCompound implements NbtElement {
         return this.elements.isEmpty();
     }
 
-    private CrashReport createCrashReport(final String string, final int i, ClassCastException classCastException) {
+    private CrashReport createCrashReport(String string, int i, ClassCastException classCastException) {
         CrashReport crashReport = CrashReport.of(classCastException, "Reading NBT data");
         CrashReportCategory crashReportCategory = crashReport.addCategory("Corrupt NBT tag", 1);
-        crashReportCategory.add("Tag type found", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return NbtElement.TYPE_NAMES[NbtCompound.this.elements.get(string).getType()];
-            }
-        });
-        crashReportCategory.add("Tag type expected", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return NbtElement.TYPE_NAMES[i];
-            }
-        });
+        crashReportCategory.add("Tag type found", () -> TYPE_NAMES[this.elements.get(string).getType()]);
+        crashReportCategory.add("Tag type expected", () -> TYPE_NAMES[i]);
         crashReportCategory.add("Tag name", string);
         return crashReport;
     }

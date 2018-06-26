@@ -35,7 +35,6 @@ import net.minecraft.tag.TagManager;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -364,26 +363,12 @@ public class ClientWorld extends World {
     @Override
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = super.populateCrashReport(crashReport);
-        crashReportCategory.add("Forced entities", new CrashReportDetail<String>() {
-            public String call() {
-                return ClientWorld.this.forcedEntities.size() + " total; " + ClientWorld.this.forcedEntities;
-            }
-        });
-        crashReportCategory.add("Retry entities", new CrashReportDetail<String>() {
-            public String call() {
-                return ClientWorld.this.pendingEntities.size() + " total; " + ClientWorld.this.pendingEntities;
-            }
-        });
-        crashReportCategory.add("Server brand", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return ClientWorld.this.minecraft.player.getServerBrand();
-            }
-        });
-        crashReportCategory.add("Server type", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return ClientWorld.this.minecraft.getServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server";
-            }
-        });
+        crashReportCategory.add("Forced entities", () -> this.forcedEntities.size() + " total; " + this.forcedEntities);
+        crashReportCategory.add("Retry entities", () -> this.pendingEntities.size() + " total; " + this.pendingEntities);
+        crashReportCategory.add("Server brand", () -> this.minecraft.player.getServerBrand());
+        crashReportCategory.add(
+            "Server type", () -> this.minecraft.getServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server"
+        );
         return crashReportCategory;
     }
 

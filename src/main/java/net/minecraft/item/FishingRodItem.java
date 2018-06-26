@@ -1,11 +1,7 @@
 package net.minecraft.item;
 
-import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.FishingBobberEntity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
@@ -19,22 +15,18 @@ import net.minecraft.world.World;
 public class FishingRodItem extends Item {
     public FishingRodItem(Item.Properties properties) {
         super(properties);
-        this.addProperty(new Identifier("cast"), new ItemProperty() {
-            @Environment(EnvType.CLIENT)
-            @Override
-            public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-                if (livingEntity == null) {
-                    return 0.0F;
-                }
-
-                boolean bl = livingEntity.getItemInMainHand() == itemStack;
-                boolean bl2 = livingEntity.getItemInOffHand() == itemStack;
-                if (livingEntity.getItemInMainHand().getItem() instanceof FishingRodItem) {
-                    bl2 = false;
-                }
-
-                return (bl || bl2) && livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).fishingBobber != null ? 1.0F : 0.0F;
+        this.addProperty(new Identifier("cast"), (itemStack, world, livingEntity) -> {
+            if (livingEntity == null) {
+                return 0.0F;
             }
+
+            boolean bl = livingEntity.getItemInMainHand() == itemStack;
+            boolean bl2 = livingEntity.getItemInOffHand() == itemStack;
+            if (livingEntity.getItemInMainHand().getItem() instanceof FishingRodItem) {
+                bl2 = false;
+            }
+
+            return (bl || bl2) && livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).fishingBobber != null ? 1.0F : 0.0F;
         });
     }
 

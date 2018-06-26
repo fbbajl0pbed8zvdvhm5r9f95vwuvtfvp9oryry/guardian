@@ -9,6 +9,8 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.Collection;
@@ -58,6 +60,12 @@ import net.minecraft.world.gen.structure.StructureBox;
 public class ExecuteCommand {
     private static final Dynamic2CommandExceptionType TOO_MANY_BLOCKS_EXCEPTION = new Dynamic2CommandExceptionType(
         (object, object2) -> new TranslatableText("commands.execute.blocks.toobig", object, object2)
+    );
+    private static final SimpleCommandExceptionType CONDITIONAL_FAILED_EXCEPTION = new SimpleCommandExceptionType(
+        new TranslatableText("commands.execute.conditional.fail")
+    );
+    private static final DynamicCommandExceptionType CONDITIONAL_FAILED_COUNT_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.execute.conditional.fail_count", object)
     );
     private static final BinaryOperator<ResultConsumer<CommandSourceStack>> CALLBACK_CHAINER = (resultConsumer, resultConsumer2) -> (commandContext, bl, i) -> {
         resultConsumer.onCommandComplete(commandContext, bl, i);
@@ -428,33 +436,17 @@ public class ExecuteCommand {
                     .then(
                         CommandManager.argument("pos", BlockPosArgument.blockPos())
                             .then(
-                                CommandManager.argument("block", BlockPredicateArgument.blockPredicate())
-                                    .fork(
-                                        commandNode,
-                                        commandContext -> getSourceOrEmptyForConditionFork(
-                                            commandContext,
-                                            bl,
-                                            BlockPredicateArgument.getBlockPredicate(commandContext, "block")
-                                                .test(
-                                                    new BlockPointer(
-                                                        commandContext.getSource().getWorld(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), true
-                                                    )
-                                                )
+                                addConditional(
+                                    commandNode,
+                                    CommandManager.argument("block", BlockPredicateArgument.blockPredicate()),
+                                    bl,
+                                    commandContext -> BlockPredicateArgument.getBlockPredicate(commandContext, "block")
+                                        .test(
+                                            new BlockPointer(
+                                                commandContext.getSource().getWorld(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), true
+                                            )
                                         )
-                                    )
-                                    .executes(
-                                        commandContext -> bl
-                                                == BlockPredicateArgument.getBlockPredicate(commandContext, "block")
-                                                    .test(
-                                                        new BlockPointer(
-                                                            commandContext.getSource().getWorld(),
-                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                            true
-                                                        )
-                                                    )
-                                            ? 1
-                                            : 0
-                                    )
+                                )
                             )
                     )
             )
@@ -471,14 +463,12 @@ public class ExecuteCommand {
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
                                                     .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                                     .then(
-                                                        CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
-                                                            .fork(
-                                                                commandNode,
-                                                                commandContext -> getSourceOrEmptyForConditionFork(
-                                                                    commandContext, bl, testScoreCondition(commandContext, Integer::equals)
-                                                                )
-                                                            )
-                                                            .executes(commandContext -> bl == testScoreCondition(commandContext, Integer::equals) ? 1 : 0)
+                                                        addConditional(
+                                                            commandNode,
+                                                            CommandManager.argument("sourceObjective", ObjectiveArgument.objective()),
+                                                            bl,
+                                                            commandContext -> testScoreCondition(commandContext, Integer::equals)
+                                                        )
                                                     )
                                             )
                                     )
@@ -488,21 +478,12 @@ public class ExecuteCommand {
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
                                                     .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                                     .then(
-                                                        CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
-                                                            .fork(
-                                                                commandNode,
-                                                                commandContext -> getSourceOrEmptyForConditionFork(
-                                                                    commandContext,
-                                                                    bl,
-                                                                    testScoreCondition(commandContext, (integer, integer2) -> integer < integer2)
-                                                                )
-                                                            )
-                                                            .executes(
-                                                                commandContext -> bl
-                                                                        == testScoreCondition(commandContext, (integer, integer2) -> integer < integer2)
-                                                                    ? 1
-                                                                    : 0
-                                                            )
+                                                        addConditional(
+                                                            commandNode,
+                                                            CommandManager.argument("sourceObjective", ObjectiveArgument.objective()),
+                                                            bl,
+                                                            commandContext -> testScoreCondition(commandContext, (integer, integer2) -> integer < integer2)
+                                                        )
                                                     )
                                             )
                                     )
@@ -512,21 +493,12 @@ public class ExecuteCommand {
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
                                                     .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                                     .then(
-                                                        CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
-                                                            .fork(
-                                                                commandNode,
-                                                                commandContext -> getSourceOrEmptyForConditionFork(
-                                                                    commandContext,
-                                                                    bl,
-                                                                    testScoreCondition(commandContext, (integer, integer2) -> integer <= integer2)
-                                                                )
-                                                            )
-                                                            .executes(
-                                                                commandContext -> bl
-                                                                        == testScoreCondition(commandContext, (integer, integer2) -> integer <= integer2)
-                                                                    ? 1
-                                                                    : 0
-                                                            )
+                                                        addConditional(
+                                                            commandNode,
+                                                            CommandManager.argument("sourceObjective", ObjectiveArgument.objective()),
+                                                            bl,
+                                                            commandContext -> testScoreCondition(commandContext, (integer, integer2) -> integer <= integer2)
+                                                        )
                                                     )
                                             )
                                     )
@@ -536,21 +508,12 @@ public class ExecuteCommand {
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
                                                     .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                                     .then(
-                                                        CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
-                                                            .fork(
-                                                                commandNode,
-                                                                commandContext -> getSourceOrEmptyForConditionFork(
-                                                                    commandContext,
-                                                                    bl,
-                                                                    testScoreCondition(commandContext, (integer, integer2) -> integer > integer2)
-                                                                )
-                                                            )
-                                                            .executes(
-                                                                commandContext -> bl
-                                                                        == testScoreCondition(commandContext, (integer, integer2) -> integer > integer2)
-                                                                    ? 1
-                                                                    : 0
-                                                            )
+                                                        addConditional(
+                                                            commandNode,
+                                                            CommandManager.argument("sourceObjective", ObjectiveArgument.objective()),
+                                                            bl,
+                                                            commandContext -> testScoreCondition(commandContext, (integer, integer2) -> integer > integer2)
+                                                        )
                                                     )
                                             )
                                     )
@@ -560,39 +523,24 @@ public class ExecuteCommand {
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
                                                     .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                                     .then(
-                                                        CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
-                                                            .fork(
-                                                                commandNode,
-                                                                commandContext -> getSourceOrEmptyForConditionFork(
-                                                                    commandContext,
-                                                                    bl,
-                                                                    testScoreCondition(commandContext, (integer, integer2) -> integer >= integer2)
-                                                                )
-                                                            )
-                                                            .executes(
-                                                                commandContext -> bl
-                                                                        == testScoreCondition(commandContext, (integer, integer2) -> integer >= integer2)
-                                                                    ? 1
-                                                                    : 0
-                                                            )
+                                                        addConditional(
+                                                            commandNode,
+                                                            CommandManager.argument("sourceObjective", ObjectiveArgument.objective()),
+                                                            bl,
+                                                            commandContext -> testScoreCondition(commandContext, (integer, integer2) -> integer >= integer2)
+                                                        )
                                                     )
                                             )
                                     )
                                     .then(
                                         CommandManager.literal("matches")
                                             .then(
-                                                CommandManager.argument("range", C_3652263.m_6194155())
-                                                    .fork(
-                                                        commandNode,
-                                                        commandContext -> getSourceOrEmptyForConditionFork(
-                                                            commandContext, bl, testScoreMatch(commandContext, C_3652263.m_0263528(commandContext, "range"))
-                                                        )
-                                                    )
-                                                    .executes(
-                                                        commandContext -> bl == testScoreMatch(commandContext, C_3652263.m_0263528(commandContext, "range"))
-                                                            ? 1
-                                                            : 0
-                                                    )
+                                                addConditional(
+                                                    commandNode,
+                                                    CommandManager.argument("range", C_3652263.m_6194155()),
+                                                    bl,
+                                                    commandContext -> testScoreMatch(commandContext, C_3652263.m_0263528(commandContext, "range"))
+                                                )
                                             )
                                     )
                             )
@@ -607,62 +555,32 @@ public class ExecuteCommand {
                                     .then(
                                         CommandManager.argument("destination", BlockPosArgument.blockPos())
                                             .then(
-                                                CommandManager.literal("all")
-                                                    .fork(
-                                                        commandNode,
-                                                        commandContext -> getSourceOrEmptyForConditionFork(
-                                                            commandContext,
-                                                            bl,
-                                                            testBlocksCondition(
-                                                                commandContext.getSource().getWorld(),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "start"),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
-                                                                false
-                                                            )
-                                                        )
+                                                addConditional(
+                                                    commandNode,
+                                                    CommandManager.literal("all"),
+                                                    bl,
+                                                    commandContext -> testBlocksCondition(
+                                                        commandContext.getSource().getWorld(),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "start"),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                        false
                                                     )
-                                                    .executes(
-                                                        commandContext -> {
-                                                            boolean bl2 = testBlocksCondition(
-                                                                commandContext.getSource().getWorld(),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "start"),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
-                                                                false
-                                                            );
-                                                            return bl == bl2 ? 1 : 0;
-                                                        }
-                                                    )
+                                                )
                                             )
                                             .then(
-                                                CommandManager.literal("masked")
-                                                    .fork(
-                                                        commandNode,
-                                                        commandContext -> getSourceOrEmptyForConditionFork(
-                                                            commandContext,
-                                                            bl,
-                                                            testBlocksCondition(
-                                                                commandContext.getSource().getWorld(),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "start"),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
-                                                                true
-                                                            )
-                                                        )
+                                                addConditional(
+                                                    commandNode,
+                                                    CommandManager.literal("masked"),
+                                                    bl,
+                                                    commandContext -> testBlocksCondition(
+                                                        commandContext.getSource().getWorld(),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "start"),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                        true
                                                     )
-                                                    .executes(
-                                                        commandContext -> {
-                                                            boolean bl2 = testBlocksCondition(
-                                                                commandContext.getSource().getWorld(),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "start"),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
-                                                                true
-                                                            );
-                                                            return bl == bl2 ? 1 : 0;
-                                                        }
-                                                    )
+                                                )
                                             )
                                     )
                             )
@@ -678,12 +596,21 @@ public class ExecuteCommand {
                                     commandContext, bl, !EntityArgument.getOptionalEntities(commandContext, "entities").isEmpty()
                                 )
                             )
-                            .executes(commandContext -> {
+                            .executes(bl ? commandContext -> {
                                 int i = EntityArgument.getOptionalEntities(commandContext, "entities").size();
-                                if (bl) {
+                                if (i > 0) {
+                                    commandContext.getSource().sendSuccess(new TranslatableText("commands.execute.conditional.pass_count", i), false);
                                     return i;
                                 } else {
-                                    return i > 0 ? 0 : 1;
+                                    throw CONDITIONAL_FAILED_EXCEPTION.create();
+                                }
+                            } : commandContext -> {
+                                int i = EntityArgument.getOptionalEntities(commandContext, "entities").size();
+                                if (i == 0) {
+                                    commandContext.getSource().sendSuccess(new TranslatableText("commands.execute.conditional.pass"), false);
+                                    return 1;
+                                } else {
+                                    throw CONDITIONAL_FAILED_COUNT_EXCEPTION.create(i);
                                 }
                             })
                     )
@@ -714,6 +641,23 @@ public class ExecuteCommand {
 
     private static Collection<CommandSourceStack> getSourceOrEmptyForConditionFork(CommandContext<CommandSourceStack> commandContext, boolean bl, boolean bl2) {
         return bl2 == bl ? Collections.singleton(commandContext.getSource()) : Collections.emptyList();
+    }
+
+    private static ArgumentBuilder<CommandSourceStack, ?> addConditional(
+        CommandNode<CommandSourceStack> commandNode,
+        ArgumentBuilder<CommandSourceStack, ?> argumentBuilder,
+        boolean bl,
+        ExecuteCommand.CommandPredicate commandPredicate
+    ) {
+        return argumentBuilder.fork(commandNode, commandContext -> getSourceOrEmptyForConditionFork(commandContext, bl, commandPredicate.test(commandContext)))
+            .executes(commandContext -> {
+                if (bl == commandPredicate.test(commandContext)) {
+                    commandContext.getSource().sendSuccess(new TranslatableText("commands.execute.conditional.pass"), false);
+                    return 1;
+                } else {
+                    throw CONDITIONAL_FAILED_EXCEPTION.create();
+                }
+            });
     }
 
     private static boolean testBlocksCondition(ServerWorld serverWorld, BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, boolean bl) throws CommandSyntaxException {
@@ -763,6 +707,11 @@ public class ExecuteCommand {
         }
 
         return true;
+    }
+
+    @FunctionalInterface
+    interface CommandPredicate {
+        boolean test(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
     }
 }
 

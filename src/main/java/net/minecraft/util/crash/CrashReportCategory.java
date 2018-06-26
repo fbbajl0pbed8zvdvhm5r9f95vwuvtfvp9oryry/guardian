@@ -161,20 +161,12 @@ public class CrashReportCategory {
         return this.stackTrace;
     }
 
-    public static void addBlockDetails(CrashReportCategory crashReportCategory, final BlockPos blockPos, @Nullable final BlockState blockState) {
+    public static void addBlockDetails(CrashReportCategory crashReportCategory, BlockPos blockPos, @Nullable BlockState blockState) {
         if (blockState != null) {
-            crashReportCategory.add("Block", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return blockState.toString();
-                }
-            });
+            crashReportCategory.add("Block", blockState::toString);
         }
 
-        crashReportCategory.add("Block location", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return CrashReportCategory.formatPosition(blockPos);
-            }
-        });
+        crashReportCategory.add("Block location", () -> formatPosition(blockPos));
     }
 
     static class Entry {

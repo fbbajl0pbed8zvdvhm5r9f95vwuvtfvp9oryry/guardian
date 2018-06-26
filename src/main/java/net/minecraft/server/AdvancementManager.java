@@ -3,13 +3,10 @@ package net.minecraft.server;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.io.IOException;
-import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Map;
@@ -33,15 +30,10 @@ import org.apache.logging.log4j.Logger;
 public class AdvancementManager implements ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder()
-        .registerTypeHierarchyAdapter(
-            Advancement.Builder.class,
-            new JsonDeserializer<Advancement.Builder>() {
-                public Advancement.Builder deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-                    JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "advancement");
-                    return Advancement.Builder.fromJson(jsonObject, jsonDeserializationContext);
-                }
-            }
-        )
+        .registerTypeHierarchyAdapter(Advancement.Builder.class, (JsonDeserializer<Advancement.Builder>)(jsonElement, type, jsonDeserializationContext) -> {
+            JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "advancement");
+            return Advancement.Builder.fromJson(jsonObject, jsonDeserializationContext);
+        })
         .registerTypeAdapter(AdvancementRewards.class, new AdvancementRewards.Deserializer())
         .registerTypeHierarchyAdapter(Text.class, new Text.Serializer())
         .registerTypeHierarchyAdapter(Style.class, new Style.Serializer())

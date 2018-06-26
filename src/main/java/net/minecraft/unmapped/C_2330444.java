@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -45,6 +46,11 @@ public class C_2330444 extends Screen {
             i++;
         }
 
+        Arrays.sort(this.f_8693590, (identifierx, identifier2) -> {
+            String string = Biome.REGISTRY.get(identifierx).getName().getString();
+            String string2 = Biome.REGISTRY.get(identifier2).getName().getString();
+            return string.compareTo(string2);
+        });
         this.m_2487822(jsonElement);
     }
 

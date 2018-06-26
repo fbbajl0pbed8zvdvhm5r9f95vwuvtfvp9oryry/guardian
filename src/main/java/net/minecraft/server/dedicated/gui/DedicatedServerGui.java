@@ -4,8 +4,6 @@ import com.mojang.util.QueueLogAppender;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.WindowAdapter;
@@ -96,21 +94,18 @@ public class DedicatedServerGui extends JComponent {
 
     private JComponent createLogPanel() throws Exception {
         JPanel jPanel = new JPanel(new BorderLayout());
-        final JTextArea jTextArea = new JTextArea();
-        final JScrollPane jScrollPane = new JScrollPane(jTextArea, 22, 30);
+        JTextArea jTextArea = new JTextArea();
+        JScrollPane jScrollPane = new JScrollPane(jTextArea, 22, 30);
         jTextArea.setEditable(false);
         jTextArea.setFont(FONT_MONOSPACE);
-        final JTextField jTextField = new JTextField();
-        jTextField.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent actionEvent) {
-                String string = jTextField.getText().trim();
-                if (!string.isEmpty()) {
-                    DedicatedServerGui.this.server.queueCommand(string, DedicatedServerGui.this.server.createCommandSourceStack());
-                }
-
-                jTextField.setText("");
+        JTextField jTextField = new JTextField();
+        jTextField.addActionListener(actionEvent -> {
+            String string = jTextField.getText().trim();
+            if (!string.isEmpty()) {
+                this.server.queueCommand(string, this.server.createCommandSourceStack());
             }
+
+            jTextField.setText("");
         });
         jTextArea.addFocusListener(new FocusAdapter() {
             @Override
@@ -120,13 +115,10 @@ public class DedicatedServerGui extends JComponent {
         jPanel.add(jScrollPane, "Center");
         jPanel.add(jTextField, "South");
         jPanel.setBorder(new TitledBorder(new EtchedBorder(), "Log and chat"));
-        this.consoleUpdateThread = new Thread(new Runnable() {
-            @Override
-            public void run() {
-                String string;
-                while ((string = QueueLogAppender.getNextLogEvent("ServerGuiConsole")) != null) {
-                    DedicatedServerGui.this.appendToConsole(jTextArea, jScrollPane, string);
-                }
+        this.consoleUpdateThread = new Thread(() -> {
+            String string;
+            while ((string = QueueLogAppender.getNextLogEvent("ServerGuiConsole")) != null) {
+                this.appendToConsole(jTextArea, jScrollPane, string);
             }
         });
         this.consoleUpdateThread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
@@ -138,14 +130,9 @@ public class DedicatedServerGui extends JComponent {
         this.consoleUpdateThread.start();
     }
 
-    public void appendToConsole(final JTextArea jTextArea, final JScrollPane jScrollPane, final String string) {
+    public void appendToConsole(JTextArea jTextArea, JScrollPane jScrollPane, String string) {
         if (!SwingUtilities.isEventDispatchThread()) {
-            SwingUtilities.invokeLater(new Runnable() {
-                @Override
-                public void run() {
-                    DedicatedServerGui.this.appendToConsole(jTextArea, jScrollPane, string);
-                }
-            });
+            SwingUtilities.invokeLater(() -> this.appendToConsole(jTextArea, jScrollPane, string));
         } else {
             Document document = jTextArea.getDocument();
             JScrollBar jScrollBar = jScrollPane.getVerticalScrollBar();

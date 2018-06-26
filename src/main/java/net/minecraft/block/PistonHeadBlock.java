@@ -5,6 +5,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.PistonType;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateDefinition;
@@ -105,9 +106,9 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState.getBlock() != blockState2.getBlock()) {
-            super.onRemoved(blockState, world, blockPos, blockState2);
+            super.onRemoved(blockState, world, blockPos, blockState2, bl);
             Direction direction = blockState.get(FACING).getOpposite();
             blockPos = blockPos.offset(direction);
             BlockState blockState3 = world.getBlockState(blockPos);
@@ -140,7 +141,7 @@ public class PistonHeadBlock extends FacingBlock {
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Block block = worldView.getBlockState(blockPos.offset(blockState.get(FACING).getOpposite())).getBlock();
-        return block == Blocks.PISTON || block == Blocks.STICKY_PISTON;
+        return block == Blocks.PISTON || block == Blocks.STICKY_PISTON || block == Blocks.MOVING_BLOCK;
     }
 
     @Override
@@ -177,7 +178,7 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
     }
 }

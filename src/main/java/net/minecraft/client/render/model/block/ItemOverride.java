@@ -39,7 +39,7 @@ public class ItemOverride {
 
         for (Entry<Identifier, Float> entry : this.predicates.entrySet()) {
             ItemProperty itemProperty = item.getProperty(entry.getKey());
-            if (itemProperty == null || itemProperty.apply(itemStack, world, livingEntity) < entry.getValue()) {
+            if (itemProperty == null || itemProperty.call(itemStack, world, livingEntity) < entry.getValue()) {
                 return false;
             }
         }

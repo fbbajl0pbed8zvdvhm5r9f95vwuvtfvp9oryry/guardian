@@ -2,7 +2,6 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
@@ -13,6 +12,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.Difficulty;
@@ -47,14 +47,8 @@ public class WitherSkullEntity extends ProjectileEntity {
     }
 
     @Override
-    public float getBlastResistance(Explosion explosion, BlockView blockView, BlockPos blockPos, BlockState blockState) {
-        float f = super.getBlastResistance(explosion, blockView, blockPos, blockState);
-        Block block = blockState.getBlock();
-        if (this.isCharged() && WitherEntity.canDestroy(block)) {
-            f = Math.min(0.8F, f);
-        }
-
-        return f;
+    public float getBlastResistance(Explosion explosion, BlockView blockView, BlockPos blockPos, BlockState blockState, FluidState fluidState, float f) {
+        return this.isCharged() && WitherEntity.canDestroy(blockState.getBlock()) ? Math.min(0.8F, f) : f;
     }
 
     @Override

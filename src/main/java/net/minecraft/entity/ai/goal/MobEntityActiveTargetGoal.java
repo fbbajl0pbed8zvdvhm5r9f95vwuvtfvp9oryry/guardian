@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.goal;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -28,20 +27,16 @@ public class MobEntityActiveTargetGoal extends Goal {
             LOGGER.warn("Use NearestAttackableTargetGoal.class for PathfinerMob mobs!");
         }
 
-        this.targetFilter = new Predicate<LivingEntity>() {
-            public boolean test(@Nullable LivingEntity livingEntity) {
-                double d = MobEntityActiveTargetGoal.this.getFollowRange();
-                if (livingEntity.isSneaking()) {
-                    d *= 0.8F;
-                }
+        this.targetFilter = livingEntity -> {
+            double d = this.getFollowRange();
+            if (livingEntity.isSneaking()) {
+                d *= 0.8F;
+            }
 
-                if (livingEntity.isInvisible()) {
-                    return false;
-                } else {
-                    return livingEntity.distanceTo(MobEntityActiveTargetGoal.this.mob) > d
-                        ? false
-                        : TrackTargetGoal.isTarget(MobEntityActiveTargetGoal.this.mob, livingEntity, false, true);
-                }
+            if (livingEntity.isInvisible()) {
+                return false;
+            } else {
+                return livingEntity.distanceTo(this.mob) > d ? false : TrackTargetGoal.isTarget(this.mob, livingEntity, false, true);
             }
         };
         this.entityDistanceComparator = new ActiveTargetGoal.EntityDistanceComparator(mobEntity);

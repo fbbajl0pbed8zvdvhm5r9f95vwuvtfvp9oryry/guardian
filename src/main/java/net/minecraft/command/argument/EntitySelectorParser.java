@@ -32,6 +32,9 @@ public class EntitySelectorParser {
     public static final DynamicCommandExceptionType UNKNOWN_SELECTOR_EXCEPTION = new DynamicCommandExceptionType(
         object -> new TranslatableText("argument.entity.selector.unknown", object)
     );
+    public static final SimpleCommandExceptionType SELECTOR_NOT_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(
+        new TranslatableText("argument.entity.selector.not_allowed")
+    );
     public static final SimpleCommandExceptionType SELECTOR_MISSING_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("argument.entity.selector.missing")
     );
@@ -51,6 +54,7 @@ public class EntitySelectorParser {
     public static final BiConsumer<Vec3d, List<? extends Entity>> ORDER_RANDOM = (vec3d, list) -> Collections.shuffle(list);
     public static final BiFunction<SuggestionsBuilder, Consumer<SuggestionsBuilder>, CompletableFuture<Suggestions>> NO_SUGGESTIONS = (suggestionsBuilder, consumer) -> suggestionsBuilder.buildFuture();
     private final StringReader reader;
+    private final boolean allowSelectors;
     private int max;
     private boolean allowNonPlayers;
     private boolean restrictOtherWorlds;
@@ -91,9 +95,15 @@ public class EntitySelectorParser {
     private boolean hasNotType;
     private boolean hasScores;
     private boolean hasAdvancements;
+    private boolean selector;
 
     public EntitySelectorParser(StringReader stringReader) {
+        this(stringReader, true);
+    }
+
+    public EntitySelectorParser(StringReader stringReader, boolean bl) {
         this.reader = stringReader;
+        this.allowSelectors = bl;
     }
 
     public EntitySelector getSelector() {
@@ -128,7 +138,8 @@ public class EntitySelectorParser {
             this.allowSelf,
             this.name,
             this.uuid,
-            this.type == null ? Entity.class : this.type
+            this.type == null ? Entity.class : this.type,
+            this.selector
         );
     }
 
@@ -176,6 +187,7 @@ public class EntitySelectorParser {
     }
 
     protected void parseSelector() throws CommandSyntaxException {
+        this.selector = true;
         this.suggestions = this::suggestSelector;
         if (!this.reader.canRead()) {
             throw SELECTOR_MISSING_EXCEPTION.createWithContext(this.reader);
@@ -412,6 +424,10 @@ public class EntitySelectorParser {
         this.cursorStart = this.reader.getCursor();
         this.suggestions = this::suggestSelectorOrName;
         if (this.reader.canRead() && this.reader.peek() == '@') {
+            if (!this.allowSelectors) {
+                throw SELECTOR_NOT_ALLOWED_EXCEPTION.createWithContext(this.reader);
+            }
+
             this.reader.skip();
             this.parseSelector();
         } else {
@@ -422,13 +438,20 @@ public class EntitySelectorParser {
         return this.getSelector();
     }
 
-    private CompletableFuture<Suggestions> suggestSelectorOrName(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
-        consumer.accept(suggestionsBuilder);
+    private static void suggestSelectors(SuggestionsBuilder suggestionsBuilder) {
         suggestionsBuilder.suggest("@p", new TranslatableText("argument.entity.selector.nearestPlayer"));
         suggestionsBuilder.suggest("@a", new TranslatableText("argument.entity.selector.allPlayers"));
         suggestionsBuilder.suggest("@r", new TranslatableText("argument.entity.selector.randomPlayer"));
         suggestionsBuilder.suggest("@s", new TranslatableText("argument.entity.selector.self"));
         suggestionsBuilder.suggest("@e", new TranslatableText("argument.entity.selector.allEntities"));
+    }
+
+    private CompletableFuture<Suggestions> suggestSelectorOrName(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
+        consumer.accept(suggestionsBuilder);
+        if (this.allowSelectors) {
+            suggestSelectors(suggestionsBuilder);
+        }
+
         return suggestionsBuilder.buildFuture();
     }
 
@@ -440,11 +463,7 @@ public class EntitySelectorParser {
 
     private CompletableFuture<Suggestions> suggestSelector(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
         SuggestionsBuilder suggestionsBuilder2 = suggestionsBuilder.createOffset(suggestionsBuilder.getStart() - 1);
-        suggestionsBuilder2.suggest("@p", new TranslatableText("argument.entity.selector.nearestPlayer"));
-        suggestionsBuilder2.suggest("@a", new TranslatableText("argument.entity.selector.allPlayers"));
-        suggestionsBuilder2.suggest("@r", new TranslatableText("argument.entity.selector.randomPlayer"));
-        suggestionsBuilder2.suggest("@s", new TranslatableText("argument.entity.selector.self"));
-        suggestionsBuilder2.suggest("@e", new TranslatableText("argument.entity.selector.allEntities"));
+        suggestSelectors(suggestionsBuilder2);
         suggestionsBuilder.add(suggestionsBuilder2);
         return suggestionsBuilder.buildFuture();
     }

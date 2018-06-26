@@ -50,8 +50,8 @@ import net.minecraft.client.entity.particle.SpitParticle;
 import net.minecraft.client.entity.particle.SquidInkParticle;
 import net.minecraft.client.entity.particle.SweepAttackParticle;
 import net.minecraft.client.entity.particle.TotemParticle;
+import net.minecraft.client.entity.particle.UnderwaterParticle;
 import net.minecraft.client.entity.particle.WakeParticle;
-import net.minecraft.client.entity.particle.WaterBubbleParticle;
 import net.minecraft.client.entity.particle.WaterCurrentDownParticle;
 import net.minecraft.client.entity.particle.WaterSplashParticle;
 import net.minecraft.client.render.Camera;
@@ -70,7 +70,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -104,7 +103,7 @@ public class ParticleManager {
     }
 
     private void registerFactories() {
-        this.register(ParticleTypes.AMBIENT_ENTITY_EFFECT, new SpellParticle.MobAmbientFactory());
+        this.register(ParticleTypes.AMBIENT_ENTITY_EFFECT, new SpellParticle.AmbientFactory());
         this.register(ParticleTypes.ANGRY_VILLAGER, new EmotionParticle.AngryFactory());
         this.register(ParticleTypes.BARRIER, new BarrierParticle.Factory());
         this.register(ParticleTypes.BLOCK, new BlockParticle.Factory());
@@ -125,7 +124,7 @@ public class ParticleManager {
         this.register(ParticleTypes.ENCHANTED_HIT, new CriticalHitParticle.MagicFactory());
         this.register(ParticleTypes.ENCHANT, new EnchantingParticle.Factory());
         this.register(ParticleTypes.END_ROD, new EndRodParticle.Factory());
-        this.register(ParticleTypes.ENTITY_EFFECT, new SpellParticle.MobFactory());
+        this.register(ParticleTypes.ENTITY_EFFECT, new SpellParticle.EffectFactory());
         this.register(ParticleTypes.EXPLOSION_EMITTER, new HugeExplosionParticle.Factory());
         this.register(ParticleTypes.EXPLOSION, new LargeExplosionParticle.Factory());
         this.register(ParticleTypes.FALLING_DUST, new FallingDustParticle.Factory());
@@ -134,7 +133,7 @@ public class ParticleManager {
         this.register(ParticleTypes.FLAME, new FlameParticle.Factory());
         this.register(ParticleTypes.HAPPY_VILLAGER, new DepthSuspendParticle.HappyFactory());
         this.register(ParticleTypes.HEART, new EmotionParticle.Factory());
-        this.register(ParticleTypes.INSTANT_EFFECT, new SpellParticle.InstantFactory());
+        this.register(ParticleTypes.INSTANT_EFFECT, new SpellParticle.InstantEffectFactory());
         this.register(ParticleTypes.ITEM, new ItemParticle.Factory());
         this.register(ParticleTypes.ITEM_SLIME, new ItemParticle.SlimeBallFactory());
         this.register(ParticleTypes.ITEM_SNOWBALL, new ItemParticle.SnowballFactory());
@@ -151,7 +150,7 @@ public class ParticleManager {
         this.register(ParticleTypes.SWEEP_ATTACK, new SweepAttackParticle.Factory());
         this.register(ParticleTypes.TOTEM_OF_UNDYING, new TotemParticle.Factory());
         this.register(ParticleTypes.SQUID_INK, new SquidInkParticle.Factory());
-        this.register(ParticleTypes.SUSPENDED, new WaterBubbleParticle.Factory());
+        this.register(ParticleTypes.SUSPENDED, new UnderwaterParticle.Factory());
         this.register(ParticleTypes.SPLASH, new WaterSplashParticle.Factory());
         this.register(ParticleTypes.WITCH, new SpellParticle.WitchFactory());
     }
@@ -247,27 +246,21 @@ public class ParticleManager {
         }
     }
 
-    private void tickParticle(final Particle particle) {
+    private void tickParticle(Particle particle) {
         try {
             particle.tick();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Ticking Particle");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being ticked");
-            final int i = particle.getAtlasType();
-            crashReportCategory.add("Particle", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return particle.toString();
-                }
-            });
-            crashReportCategory.add("Particle Type", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    if (i == 0) {
-                        return "MISC_TEXTURE";
-                    } else if (i == 1) {
-                        return "TERRAIN_TEXTURE";
-                    } else {
-                        return i == 3 ? "ENTITY_PARTICLE_TEXTURE" : "Unknown - " + i;
-                    }
+            int i = particle.getAtlasType();
+            crashReportCategory.add("Particle", particle::toString);
+            crashReportCategory.add("Particle Type", () -> {
+                if (i == 0) {
+                    return "MISC_TEXTURE";
+                } else if (i == 1) {
+                    return "TERRAIN_TEXTURE";
+                } else {
+                    return i == 3 ? "ENTITY_PARTICLE_TEXTURE" : "Unknown - " + i;
                 }
             });
             throw new CrashException(crashReport);
@@ -313,27 +306,21 @@ public class ParticleManager {
                     BufferBuilder bufferBuilder = tesselator.getBuffer();
                     bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);
 
-                    for (final Particle particle : this.particles[l][m]) {
+                    for (Particle particle : this.particles[l][m]) {
                         try {
                             particle.render(bufferBuilder, entity, f, g, k, h, i, j);
                         } catch (Throwable throwable) {
                             CrashReport crashReport = CrashReport.of(throwable, "Rendering Particle");
                             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");
-                            final int n = l;
-                            crashReportCategory.add("Particle", new CrashReportDetail<String>() {
-                                public String call() throws Exception {
-                                    return particle.toString();
-                                }
-                            });
-                            crashReportCategory.add("Particle Type", new CrashReportDetail<String>() {
-                                public String call() throws Exception {
-                                    if (n == 0) {
-                                        return "MISC_TEXTURE";
-                                    } else if (n == 1) {
-                                        return "TERRAIN_TEXTURE";
-                                    } else {
-                                        return n == 3 ? "ENTITY_PARTICLE_TEXTURE" : "Unknown - " + n;
-                                    }
+                            int n = l;
+                            crashReportCategory.add("Particle", particle::toString);
+                            crashReportCategory.add("Particle Type", () -> {
+                                if (n == 0) {
+                                    return "MISC_TEXTURE";
+                                } else if (n == 1) {
+                                    return "TERRAIN_TEXTURE";
+                                } else {
+                                    return n == 3 ? "ENTITY_PARTICLE_TEXTURE" : "Unknown - " + n;
                                 }
                             });
                             throw new CrashException(crashReport);

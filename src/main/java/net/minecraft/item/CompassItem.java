@@ -25,7 +25,7 @@ public class CompassItem extends Item {
 
             @Environment(EnvType.CLIENT)
             @Override
-            public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
+            public float call(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
                 if (livingEntity == null && !itemStack.isInItemFrame()) {
                     return 0.0F;
                 }

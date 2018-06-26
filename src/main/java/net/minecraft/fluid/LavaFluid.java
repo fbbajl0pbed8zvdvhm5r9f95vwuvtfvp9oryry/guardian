@@ -25,13 +25,13 @@ import net.minecraft.world.WorldView;
 
 public abstract class LavaFluid extends FlowingFluid {
     @Override
-    public FluidState asFlowing(int i, boolean bl) {
-        return Fluids.FLOWING_LAVA.defaultState().set(LEVEL, i).set(FALLING, bl);
+    public Fluid asFlowing() {
+        return Fluids.FLOWING_LAVA;
     }
 
     @Override
-    public FluidState asSource(boolean bl) {
-        return Fluids.LAVA.defaultState().set(FALLING, bl);
+    public Fluid asSource() {
+        return Fluids.LAVA;
     }
 
     @Environment(EnvType.CLIENT)
@@ -210,10 +210,10 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     @Override
-    protected void spreadTo(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Direction direction) {
+    protected void spreadTo(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Direction direction, FluidState fluidState) {
         if (direction == Direction.DOWN) {
-            FluidState fluidState = worldAccess.getFluidState(blockPos);
-            if (this.is(FluidTags.LAVA) && fluidState.is(FluidTags.WATER)) {
+            FluidState fluidState2 = worldAccess.getFluidState(blockPos);
+            if (this.is(FluidTags.LAVA) && fluidState2.is(FluidTags.WATER)) {
                 if (blockState.getBlock() instanceof LiquidBlock) {
                     worldAccess.setBlockState(blockPos, Blocks.STONE.defaultState(), 3);
                 }
@@ -223,12 +223,17 @@ public abstract class LavaFluid extends FlowingFluid {
             }
         }
 
-        super.spreadTo(worldAccess, blockPos, blockState, direction);
+        super.spreadTo(worldAccess, blockPos, blockState, direction, fluidState);
     }
 
     @Override
     protected boolean ticksRandomly() {
         return true;
+    }
+
+    @Override
+    protected float getBlastResistance() {
+        return 100.0F;
     }
 
     public static class Flowing extends LavaFluid {

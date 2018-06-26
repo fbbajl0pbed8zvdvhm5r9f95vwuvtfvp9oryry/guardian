@@ -7,7 +7,6 @@ import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -22,17 +21,9 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.Dimension;
 
 public class ChunkMap {
-    private static final Predicate<ServerPlayerEntity> TICKS_CHUNKS = new Predicate<ServerPlayerEntity>() {
-        public boolean test(@Nullable ServerPlayerEntity serverPlayerEntity) {
-            return serverPlayerEntity != null && !serverPlayerEntity.isSpectator();
-        }
-    };
-    private static final Predicate<ServerPlayerEntity> GENERATES_CHUNKS = new Predicate<ServerPlayerEntity>() {
-        public boolean test(@Nullable ServerPlayerEntity serverPlayerEntity) {
-            return serverPlayerEntity != null
-                && (!serverPlayerEntity.isSpectator() || serverPlayerEntity.getServerWorld().getGameRules().getBoolean("spectatorsGenerateChunks"));
-        }
-    };
+    private static final Predicate<ServerPlayerEntity> TICKS_CHUNKS = serverPlayerEntity -> serverPlayerEntity != null && !serverPlayerEntity.isSpectator();
+    private static final Predicate<ServerPlayerEntity> GENERATES_CHUNKS = serverPlayerEntity -> serverPlayerEntity != null
+        && (!serverPlayerEntity.isSpectator() || serverPlayerEntity.getServerWorld().getGameRules().getBoolean("spectatorsGenerateChunks"));
     private final ServerWorld world;
     private final List<ServerPlayerEntity> players = Lists.newArrayList();
     private final Long2ObjectMap<ChunkHolder> chunksByPos = new Long2ObjectOpenHashMap<>(4096);
@@ -101,13 +92,9 @@ public class ChunkMap {
             this.sortLoading = false;
             Collections.sort(
                 this.loading,
-                new Comparator<ChunkHolder>() {
-                    public int compare(ChunkHolder chunkHolder, ChunkHolder chunkHolder2) {
-                        return ComparisonChain.start()
-                            .compare(chunkHolder.squaredDistanceToNearestPlayer(), chunkHolder2.squaredDistanceToNearestPlayer())
-                            .result();
-                    }
-                }
+                (chunkHolder, chunkHolder2) -> ComparisonChain.start()
+                    .compare(chunkHolder.squaredDistanceToNearestPlayer(), chunkHolder2.squaredDistanceToNearestPlayer())
+                    .result()
             );
         }
 
@@ -115,13 +102,9 @@ public class ChunkMap {
             this.sortPopulating = false;
             Collections.sort(
                 this.populating,
-                new Comparator<ChunkHolder>() {
-                    public int compare(ChunkHolder chunkHolder, ChunkHolder chunkHolder2) {
-                        return ComparisonChain.start()
-                            .compare(chunkHolder.squaredDistanceToNearestPlayer(), chunkHolder2.squaredDistanceToNearestPlayer())
-                            .result();
-                    }
-                }
+                (chunkHolder, chunkHolder2) -> ComparisonChain.start()
+                    .compare(chunkHolder.squaredDistanceToNearestPlayer(), chunkHolder2.squaredDistanceToNearestPlayer())
+                    .result()
             );
         }
 

@@ -65,7 +65,7 @@ public class SkinManager {
         Texture texture = this.textureManager.get(identifier);
         if (texture != null) {
             if (skinTextureCallback != null) {
-                skinTextureCallback.textureAvailable(type, identifier, minecraftProfileTexture);
+                skinTextureCallback.onSkinTextureAvailable(type, identifier, minecraftProfileTexture);
             }
         } else {
             File file = new File(this.skinsDir, string.length() > 2 ? string.substring(0, 2) : "xx");
@@ -84,7 +84,7 @@ public class SkinManager {
                     }
 
                     if (skinTextureCallback != null) {
-                        skinTextureCallback.textureAvailable(type, identifier, minecraftProfileTexture);
+                        skinTextureCallback.onSkinTextureAvailable(type, identifier, minecraftProfileTexture);
                     }
                 }
             });
@@ -94,45 +94,39 @@ public class SkinManager {
         return identifier;
     }
 
-    public void register(final GameProfile gameProfile, final SkinManager.SkinTextureCallback skinTextureCallback, final boolean bl) {
-        EXECUTOR.submit(new Runnable() {
-            @Override
-            public void run() {
-                final Map<Type, MinecraftProfileTexture> map = Maps.newHashMap();
+    public void register(GameProfile gameProfile, SkinManager.SkinTextureCallback skinTextureCallback, boolean bl) {
+        EXECUTOR.submit(() -> {
+            Map<Type, MinecraftProfileTexture> map = Maps.newHashMap();
 
-                try {
-                    map.putAll(SkinManager.this.sessionService.getTextures(gameProfile, bl));
-                } catch (InsecureTextureException var4) {
-                }
-
-                if (map.isEmpty()) {
-                    gameProfile.getProperties().clear();
-                    if (gameProfile.getId().equals(Minecraft.getInstance().getSession().getProfile().getId())) {
-                        gameProfile.getProperties().putAll(Minecraft.getInstance().getProfileProperties());
-                        map.putAll(SkinManager.this.sessionService.getTextures(gameProfile, false));
-                    } else {
-                        SkinManager.this.sessionService.fillProfileProperties(gameProfile, bl);
-
-                        try {
-                            map.putAll(SkinManager.this.sessionService.getTextures(gameProfile, bl));
-                        } catch (InsecureTextureException var3) {
-                        }
-                    }
-                }
-
-                Minecraft.getInstance().execute(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (map.containsKey(Type.SKIN)) {
-                            SkinManager.this.register(map.get(Type.SKIN), Type.SKIN, skinTextureCallback);
-                        }
-
-                        if (map.containsKey(Type.CAPE)) {
-                            SkinManager.this.register(map.get(Type.CAPE), Type.CAPE, skinTextureCallback);
-                        }
-                    }
-                });
+            try {
+                map.putAll(this.sessionService.getTextures(gameProfile, bl));
+            } catch (InsecureTextureException var7) {
             }
+
+            if (map.isEmpty()) {
+                gameProfile.getProperties().clear();
+                if (gameProfile.getId().equals(Minecraft.getInstance().getSession().getProfile().getId())) {
+                    gameProfile.getProperties().putAll(Minecraft.getInstance().getProfileProperties());
+                    map.putAll(this.sessionService.getTextures(gameProfile, false));
+                } else {
+                    this.sessionService.fillProfileProperties(gameProfile, bl);
+
+                    try {
+                        map.putAll(this.sessionService.getTextures(gameProfile, bl));
+                    } catch (InsecureTextureException var6) {
+                    }
+                }
+            }
+
+            Minecraft.getInstance().execute(() -> {
+                if (map.containsKey(Type.SKIN)) {
+                    this.register(map.get(Type.SKIN), Type.SKIN, skinTextureCallback);
+                }
+
+                if (map.containsKey(Type.CAPE)) {
+                    this.register(map.get(Type.CAPE), Type.CAPE, skinTextureCallback);
+                }
+            });
         });
     }
 
@@ -142,7 +136,7 @@ public class SkinManager {
 
     @Environment(EnvType.CLIENT)
     public interface SkinTextureCallback {
-        void textureAvailable(Type type, Identifier identifier, MinecraftProfileTexture minecraftProfileTexture);
+        void onSkinTextureAvailable(Type type, Identifier identifier, MinecraftProfileTexture minecraftProfileTexture);
     }
 }
 

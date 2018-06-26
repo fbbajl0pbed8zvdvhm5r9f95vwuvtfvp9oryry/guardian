@@ -8,6 +8,7 @@ import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.File;
 import java.io.IOException;
+import java.util.concurrent.FutureTask;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientBrandRetriever;
@@ -24,7 +25,6 @@ import net.minecraft.server.world.ServerWorldEventListener;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
@@ -129,7 +129,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 1.13-pre3");
+        LOGGER.info("Starting integrated minecraft server version 1.13-pre4");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -154,11 +154,10 @@ public class IntegratedServer extends MinecraftServer {
             this.saveWorlds(false);
         }
 
+        FutureTask<?> futureTask;
         if (this.paused) {
-            synchronized (this.pendingEvents) {
-                while (!this.pendingEvents.isEmpty()) {
-                    Utils.run(this.pendingEvents.poll(), LOGGER);
-                }
+            while ((futureTask = this.pendingEvents.poll()) != null) {
+                Utils.run(futureTask, LOGGER);
             }
         } else {
             super.tick();
@@ -239,28 +238,22 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public CrashReport populateCrashReport(CrashReport crashReport) {
         crashReport = super.populateCrashReport(crashReport);
-        crashReport.getSystemDetails().add("Type", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return "Integrated Server (map_client.txt)";
-            }
-        });
+        crashReport.getSystemDetails().add("Type", "Integrated Server (map_client.txt)");
         crashReport.getSystemDetails()
             .add(
                 "Is Modded",
-                new CrashReportDetail<String>() {
-                    public String call() throws Exception {
-                        String string = ClientBrandRetriever.getClientModName();
-                        if (!string.equals("vanilla")) {
-                            return "Definitely; Client brand changed to '" + string + "'";
+                () -> {
+                    String string = ClientBrandRetriever.getClientModName();
+                    if (!string.equals("vanilla")) {
+                        return "Definitely; Client brand changed to '" + string + "'";
+                    } else {
+                        string = this.getServerModName();
+                        if (!"vanilla".equals(string)) {
+                            return "Definitely; Server brand changed to '" + string + "'";
                         } else {
-                            string = IntegratedServer.this.getServerModName();
-                            if (!"vanilla".equals(string)) {
-                                return "Definitely; Server brand changed to '" + string + "'";
-                            } else {
-                                return Minecraft.class.getSigners() == null
-                                    ? "Very likely; Jar signature invalidated"
-                                    : "Probably not. Jar signature remains and both client + server brands are untouched.";
-                            }
+                            return Minecraft.class.getSigners() == null
+                                ? "Very likely; Jar signature invalidated"
+                                : "Probably not. Jar signature remains and both client + server brands are untouched.";
                         }
                     }
                 }
@@ -320,13 +313,10 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public void stop() {
-        Futures.getUnchecked(this.execute(new Runnable() {
-            @Override
-            public void run() {
-                for (ServerPlayerEntity serverPlayerEntity : Lists.newArrayList(IntegratedServer.this.getPlayerManager().getAll())) {
-                    if (!serverPlayerEntity.getUuid().equals(IntegratedServer.this.minecraft.player.getUuid())) {
-                        IntegratedServer.this.getPlayerManager().remove(serverPlayerEntity);
-                    }
+        Futures.getUnchecked(this.execute(() -> {
+            for (ServerPlayerEntity serverPlayerEntity : Lists.newArrayList(this.getPlayerManager().getAll())) {
+                if (!serverPlayerEntity.getUuid().equals(this.minecraft.player.getUuid())) {
+                    this.getPlayerManager().remove(serverPlayerEntity);
                 }
             }
         }));

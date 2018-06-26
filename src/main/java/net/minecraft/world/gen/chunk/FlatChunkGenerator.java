@@ -170,7 +170,7 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
             if (blockState != null) {
                 for (int l = 0; l < 16; l++) {
                     for (int m = 0; m < 16; m++) {
-                        chunkAccess.setBlockState(mutable.set(l, k, m), blockState);
+                        chunkAccess.setBlockState(mutable.set(l, k, m), blockState, false);
                     }
                 }
             }

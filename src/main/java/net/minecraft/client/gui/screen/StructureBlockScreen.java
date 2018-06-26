@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
-import io.netty.buffer.Unpooled;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.List;
@@ -17,8 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
+import net.minecraft.network.packet.c2s.play.StructureBlockC2SPacket;
 import net.minecraft.util.math.BlockPos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -80,7 +78,7 @@ public class StructureBlockScreen extends Screen {
     }
 
     private void m_4146659() {
-        if (this.sendStructureBlockInfo(1)) {
+        if (this.m_3220839(StructureBlockEntity.UpdateType.f_9672030)) {
             this.minecraft.openScreen(null);
         }
     }
@@ -114,7 +112,7 @@ public class StructureBlockScreen extends Screen {
             @Override
             public void click(double d, double e) {
                 if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.SAVE) {
-                    StructureBlockScreen.this.sendStructureBlockInfo(2);
+                    StructureBlockScreen.this.m_3220839(StructureBlockEntity.UpdateType.f_4086606);
                     StructureBlockScreen.this.minecraft.openScreen(null);
                 }
             }
@@ -123,7 +121,7 @@ public class StructureBlockScreen extends Screen {
             @Override
             public void click(double d, double e) {
                 if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.LOAD) {
-                    StructureBlockScreen.this.sendStructureBlockInfo(3);
+                    StructureBlockScreen.this.m_3220839(StructureBlockEntity.UpdateType.f_3904730);
                     StructureBlockScreen.this.minecraft.openScreen(null);
                 }
             }
@@ -140,7 +138,7 @@ public class StructureBlockScreen extends Screen {
                 @Override
                 public void click(double d, double e) {
                     if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.SAVE) {
-                        StructureBlockScreen.this.sendStructureBlockInfo(4);
+                        StructureBlockScreen.this.m_3220839(StructureBlockEntity.UpdateType.f_9079939);
                         StructureBlockScreen.this.minecraft.openScreen(null);
                     }
                 }
@@ -442,33 +440,36 @@ public class StructureBlockScreen extends Screen {
         this.modeButton.message = I18n.translate("structure_block.mode." + this.structureBlock.getMode().serializeToString());
     }
 
-    private boolean sendStructureBlockInfo(int i) {
-        try {
-            PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
-            this.structureBlock.serialize(packetByteBuf);
-            packetByteBuf.writeByte(i);
-            packetByteBuf.writeString(this.structureBlock.getMode().toString());
-            packetByteBuf.writeString(this.nameField.getText());
-            packetByteBuf.writeInt(this.parseCoordinate(this.posXField.getText()));
-            packetByteBuf.writeInt(this.parseCoordinate(this.posYField.getText()));
-            packetByteBuf.writeInt(this.parseCoordinate(this.posZField.getText()));
-            packetByteBuf.writeInt(this.parseCoordinate(this.sizeXField.getText()));
-            packetByteBuf.writeInt(this.parseCoordinate(this.sizeYField.getText()));
-            packetByteBuf.writeInt(this.parseCoordinate(this.sizeZField.getText()));
-            packetByteBuf.writeString(this.structureBlock.getMirror().toString());
-            packetByteBuf.writeString(this.structureBlock.getRotation().toString());
-            packetByteBuf.writeString(this.dataField.getText());
-            packetByteBuf.writeBoolean(this.structureBlock.ignoreEntities());
-            packetByteBuf.writeBoolean(this.structureBlock.showAir());
-            packetByteBuf.writeBoolean(this.structureBlock.showBoundingBox());
-            packetByteBuf.writeFloat(this.parseIntegrity(this.integrityField.getText()));
-            packetByteBuf.writeVarLong(this.parseSeed(this.seedField.getText()));
-            this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|Struct", packetByteBuf));
-            return true;
-        } catch (Exception exception) {
-            LOGGER.warn("Could not send structure block info", exception);
-            return false;
-        }
+    private boolean m_3220839(StructureBlockEntity.UpdateType updateType) {
+        BlockPos blockPos = new BlockPos(
+            this.parseCoordinate(this.posXField.getText()), this.parseCoordinate(this.posYField.getText()), this.parseCoordinate(this.posZField.getText())
+        );
+        BlockPos blockPos2 = new BlockPos(
+            this.parseCoordinate(this.sizeXField.getText()), this.parseCoordinate(this.sizeYField.getText()), this.parseCoordinate(this.sizeZField.getText())
+        );
+        float f = this.parseIntegrity(this.integrityField.getText());
+        long l = this.parseSeed(this.seedField.getText());
+        this.minecraft
+            .getNetworkHandler()
+            .sendPacket(
+                new StructureBlockC2SPacket(
+                    this.structureBlock.getPos(),
+                    updateType,
+                    this.structureBlock.getMode(),
+                    this.nameField.getText(),
+                    blockPos,
+                    blockPos2,
+                    this.structureBlock.getMirror(),
+                    this.structureBlock.getRotation(),
+                    this.dataField.getText(),
+                    this.structureBlock.ignoreEntities(),
+                    this.structureBlock.showAir(),
+                    this.structureBlock.showBoundingBox(),
+                    f,
+                    l
+                )
+            );
+        return true;
     }
 
     private long parseSeed(String string) {

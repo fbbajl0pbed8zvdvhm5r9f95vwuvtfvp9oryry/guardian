@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.goal;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
@@ -29,34 +28,30 @@ public class MobEntityPlayerTargetGoal extends Goal {
             LOGGER.warn("Use NearestAttackableTargetGoal.class for PathfinerMob mobs!");
         }
 
-        this.targetFilter = new Predicate<Entity>() {
-            public boolean test(@Nullable Entity entity) {
-                if (!(entity instanceof PlayerEntity)) {
-                    return false;
-                }
-
-                if (((PlayerEntity)entity).abilities.invulnerable) {
-                    return false;
-                }
-
-                double d = MobEntityPlayerTargetGoal.this.getFollowRange();
-                if (entity.isSneaking()) {
-                    d *= 0.8F;
-                }
-
-                if (entity.isInvisible()) {
-                    float f = ((PlayerEntity)entity).getArmorEquippedRatio();
-                    if (f < 0.1F) {
-                        f = 0.1F;
-                    }
-
-                    d *= 0.7F * f;
-                }
-
-                return entity.distanceTo(MobEntityPlayerTargetGoal.this.mob) > d
-                    ? false
-                    : TrackTargetGoal.isTarget(MobEntityPlayerTargetGoal.this.mob, (LivingEntity)entity, false, true);
+        this.targetFilter = entity -> {
+            if (!(entity instanceof PlayerEntity)) {
+                return false;
             }
+
+            if (((PlayerEntity)entity).abilities.invulnerable) {
+                return false;
+            }
+
+            double d = this.getFollowRange();
+            if (entity.isSneaking()) {
+                d *= 0.8F;
+            }
+
+            if (entity.isInvisible()) {
+                float f = ((PlayerEntity)entity).getArmorEquippedRatio();
+                if (f < 0.1F) {
+                    f = 0.1F;
+                }
+
+                d *= 0.7F * f;
+            }
+
+            return entity.distanceTo(this.mob) > d ? false : TrackTargetGoal.isTarget(this.mob, (LivingEntity)entity, false, true);
         };
         this.comparator = new ActiveTargetGoal.EntityDistanceComparator(mobEntity);
     }

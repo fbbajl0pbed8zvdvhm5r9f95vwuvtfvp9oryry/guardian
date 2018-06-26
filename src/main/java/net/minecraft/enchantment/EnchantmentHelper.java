@@ -113,6 +113,7 @@ public class EnchantmentHelper {
         PROTECTION_MODIFIER.protection = 0;
         PROTECTION_MODIFIER.source = damageSource;
         applyAttackModifier(PROTECTION_MODIFIER, iterable);
+        PROTECTION_MODIFIER.source = null;
         return PROTECTION_MODIFIER.protection;
     }
 
@@ -120,6 +121,7 @@ public class EnchantmentHelper {
         DAMAGE_MODIFIER.damage = 0.0F;
         DAMAGE_MODIFIER.mobType = mobType;
         applyAttackModifier(DAMAGE_MODIFIER, itemStack);
+        DAMAGE_MODIFIER.mobType = null;
         return DAMAGE_MODIFIER.damage;
     }
 
@@ -138,6 +140,9 @@ public class EnchantmentHelper {
         if (entity instanceof PlayerEntity) {
             applyAttackModifier(PROTECTION_WILDCARD, livingEntity.getItemInMainHand());
         }
+
+        PROTECTION_WILDCARD.target = null;
+        PROTECTION_WILDCARD.attacker = null;
     }
 
     public static void applyDamageWildcard(LivingEntity livingEntity, Entity entity) {
@@ -150,6 +155,9 @@ public class EnchantmentHelper {
         if (livingEntity instanceof PlayerEntity) {
             applyAttackModifier(DAMAGE_WILDCARD, livingEntity.getItemInMainHand());
         }
+
+        DAMAGE_WILDCARD.attacker = null;
+        PROTECTION_WILDCARD.target = null;
     }
 
     public static int getLevel(Enchantment enchantment, LivingEntity livingEntity) {

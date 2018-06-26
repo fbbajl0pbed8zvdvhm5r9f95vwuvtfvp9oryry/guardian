@@ -123,7 +123,7 @@ public class ProtoChunk implements ChunkAccess {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState) {
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl) {
         int i = blockPos.getX();
         int j = blockPos.getY();
         int k = blockPos.getZ();

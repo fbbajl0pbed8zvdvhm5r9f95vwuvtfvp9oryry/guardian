@@ -98,7 +98,7 @@ public class NetherChunkGenerator extends AbstractChunkGenerator<NetherGenerator
                                 int hb = cb + p * 4;
                                 int ib = w + r * 8;
                                 int jb = gb + q * 4;
-                                chunkAccess.setBlockState(mutable.set(hb, ib, jb), blockState);
+                                chunkAccess.setBlockState(mutable.set(hb, ib, jb), blockState, false);
                                 eb += fb;
                             }
 
@@ -125,13 +125,13 @@ public class NetherChunkGenerator extends AbstractChunkGenerator<NetherGenerator
         for (BlockPos blockPos : BlockPos.iterateRegion(i, 0, j, i + 16, 0, j + 16)) {
             for (int k = 127; k > 122; k--) {
                 if (k >= 127 - random.nextInt(5)) {
-                    chunkAccess.setBlockState(mutable.set(blockPos.getX(), k, blockPos.getZ()), Blocks.BEDROCK.defaultState());
+                    chunkAccess.setBlockState(mutable.set(blockPos.getX(), k, blockPos.getZ()), Blocks.BEDROCK.defaultState(), false);
                 }
             }
 
             for (int l = 4; l >= 0; l--) {
                 if (l <= random.nextInt(5)) {
-                    chunkAccess.setBlockState(mutable.set(blockPos.getX(), l, blockPos.getZ()), Blocks.BEDROCK.defaultState());
+                    chunkAccess.setBlockState(mutable.set(blockPos.getX(), l, blockPos.getZ()), Blocks.BEDROCK.defaultState(), false);
                 }
             }
         }

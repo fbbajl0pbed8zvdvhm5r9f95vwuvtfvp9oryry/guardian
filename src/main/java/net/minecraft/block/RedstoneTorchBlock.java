@@ -42,9 +42,11 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        for (Direction direction : Direction.values()) {
-            world.updateNeighbors(blockPos.offset(direction), this);
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (!bl) {
+            for (Direction direction : Direction.values()) {
+                world.updateNeighbors(blockPos.offset(direction), this);
+            }
         }
     }
 

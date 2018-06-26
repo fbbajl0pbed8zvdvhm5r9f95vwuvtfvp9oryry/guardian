@@ -11,6 +11,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.DoorHinge;
 import net.minecraft.block.state.property.Half;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
@@ -114,8 +115,17 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.get(OPEN);
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        switch (entityNavigationType) {
+            case LAND:
+                return blockState.get(OPEN);
+            case WATER:
+                return false;
+            case AIR:
+                return blockState.get(OPEN);
+            default:
+                return false;
+        }
     }
 
     @Override

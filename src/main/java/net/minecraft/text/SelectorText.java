@@ -33,7 +33,7 @@ public class SelectorText extends BaseText {
         return this.pattern;
     }
 
-    public Text resolve(CommandSourceStack commandSourceStack) {
+    public Text resolve(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
         return this.selector == null ? new LiteralText("") : EntitySelector.joinNames(this.selector.findEntities(commandSourceStack));
     }
 

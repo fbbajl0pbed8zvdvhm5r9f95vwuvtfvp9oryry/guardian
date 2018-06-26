@@ -76,7 +76,6 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -2147,8 +2146,8 @@ public abstract class Entity implements Nameable, CommandSource {
         return true;
     }
 
-    public float getBlastResistance(Explosion explosion, BlockView blockView, BlockPos blockPos, BlockState blockState) {
-        return blockState.getBlock().getBlastResistance(this);
+    public float getBlastResistance(Explosion explosion, BlockView blockView, BlockPos blockPos, BlockState blockState, FluidState fluidState, float f) {
+        return f;
     }
 
     public boolean canExplodeBlock(Explosion explosion, BlockView blockView, BlockPos blockPos, BlockState blockState, float f) {
@@ -2172,32 +2171,16 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public void populateCrashReport(CrashReportCategory crashReportCategory) {
-        crashReportCategory.add("Entity Type", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return EntityType.getKey(Entity.this.getType()) + " (" + Entity.this.getClass().getCanonicalName() + ")";
-            }
-        });
+        crashReportCategory.add("Entity Type", () -> EntityType.getKey(this.getType()) + " (" + this.getClass().getCanonicalName() + ")");
         crashReportCategory.add("Entity ID", this.networkId);
-        crashReportCategory.add("Entity Name", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return Entity.this.getName().getString();
-            }
-        });
+        crashReportCategory.add("Entity Name", () -> this.getName().getString());
         crashReportCategory.add("Entity's Exact location", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.x, this.y, this.z));
         crashReportCategory.add(
             "Entity's Block location", CrashReportCategory.formatPosition(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))
         );
         crashReportCategory.add("Entity's Momentum", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
-        crashReportCategory.add("Entity's Passengers", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return Entity.this.getPassengers().toString();
-            }
-        });
-        crashReportCategory.add("Entity's Vehicle", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return Entity.this.getMount().toString();
-            }
-        });
+        crashReportCategory.add("Entity's Passengers", () -> this.getPassengers().toString());
+        crashReportCategory.add("Entity's Vehicle", () -> this.getMount().toString());
     }
 
     public void setUuid(UUID uUID) {

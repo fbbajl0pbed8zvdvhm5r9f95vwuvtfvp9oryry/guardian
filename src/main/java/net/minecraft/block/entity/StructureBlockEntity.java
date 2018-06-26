@@ -1,7 +1,6 @@
 package net.minecraft.block.entity;
 
 import com.google.common.collect.Lists;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -162,8 +161,12 @@ public class StructureBlockEntity extends BlockEntity {
         return this.structureName != null;
     }
 
-    public void setStructureName(String string) {
-        this.structureName = StringUtils.isStringEmpty(string) ? null : Identifier.parse(string);
+    public void setStructureName(@Nullable String string) {
+        this.setStructureName(StringUtils.isStringEmpty(string) ? null : Identifier.parse(string));
+    }
+
+    public void setStructureName(@Nullable Identifier identifier) {
+        this.structureName = identifier;
     }
 
     public void setAuthor(LivingEntity livingEntity) {
@@ -358,13 +361,6 @@ public class StructureBlockEntity extends BlockEntity {
         return structureBox;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void serialize(ByteBuf byteBuf) {
-        byteBuf.writeInt(this.pos.getX());
-        byteBuf.writeInt(this.pos.getY());
-        byteBuf.writeInt(this.pos.getZ());
-    }
-
     public boolean saveStructure() {
         return this.saveStructure(true);
     }
@@ -502,6 +498,13 @@ public class StructureBlockEntity extends BlockEntity {
     @Environment(EnvType.CLIENT)
     public boolean showBoundingBox() {
         return this.showBoundingBox;
+    }
+
+    public enum UpdateType {
+        f_9672030,
+        f_4086606,
+        f_3904730,
+        f_9079939;
     }
 }
 

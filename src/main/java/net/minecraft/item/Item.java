@@ -50,36 +50,16 @@ import net.minecraft.world.World;
 public class Item implements ItemLike {
     public static final IdRegistry<Identifier, Item> REGISTRY = new IdRegistry<>();
     public static final Map<Block, Item> BLOCK_ITEMS = Maps.newHashMap();
-    private static final ItemProperty DAMAGED = new ItemProperty() {
-        @Environment(EnvType.CLIENT)
-        @Override
-        public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-            return itemStack.isDamaged() ? 1.0F : 0.0F;
-        }
-    };
-    private static final ItemProperty DAMAGE = new ItemProperty() {
-        @Environment(EnvType.CLIENT)
-        @Override
-        public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-            return MathHelper.clamp((float)itemStack.getDamage() / itemStack.getMaxDamage(), 0.0F, 1.0F);
-        }
-    };
-    private static final ItemProperty LEFTHANDED = new ItemProperty() {
-        @Environment(EnvType.CLIENT)
-        @Override
-        public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-            return livingEntity != null && livingEntity.getMainArm() != Arm.RIGHT ? 1.0F : 0.0F;
-        }
-    };
-    private static final ItemProperty COOLDOWN = new ItemProperty() {
-        @Environment(EnvType.CLIENT)
-        @Override
-        public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-            return livingEntity instanceof PlayerEntity
-                ? ((PlayerEntity)livingEntity).getItemCooldownManager().getCooldownProgress(itemStack.getItem(), 0.0F)
-                : 0.0F;
-        }
-    };
+    private static final ItemProperty DAMAGED = (itemStack, world, livingEntity) -> itemStack.isDamaged() ? 1.0F : 0.0F;
+    private static final ItemProperty DAMAGE = (itemStack, world, livingEntity) -> MathHelper.clamp(
+        (float)itemStack.getDamage() / itemStack.getMaxDamage(), 0.0F, 1.0F
+    );
+    private static final ItemProperty LEFTHANDED = (itemStack, world, livingEntity) -> livingEntity != null && livingEntity.getMainArm() != Arm.RIGHT
+        ? 1.0F
+        : 0.0F;
+    private static final ItemProperty COOLDOWN = (itemStack, world, livingEntity) -> livingEntity instanceof PlayerEntity
+        ? ((PlayerEntity)livingEntity).getItemCooldownManager().getCooldownProgress(itemStack.getItem(), 0.0F)
+        : 0.0F;
     private final Registry<Identifier, ItemProperty> properties = new MappedRegistry<>();
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");

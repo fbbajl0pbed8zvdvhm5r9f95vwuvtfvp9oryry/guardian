@@ -28,6 +28,8 @@ public interface SuggestionProvider {
 
     Collection<SuggestionProvider.Coordinate> getCoordinates(boolean bl);
 
+    boolean hasPermissions(int i);
+
     static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder) {
         return suggestResource(iterable, suggestionsBuilder, "");
     }

@@ -33,7 +33,6 @@ import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
@@ -346,7 +345,7 @@ public class WorldChunk implements ChunkAccess {
         return this.getBlockState(blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
-    public BlockState getBlockState(final int i, final int j, final int k) {
+    public BlockState getBlockState(int i, int j, int k) {
         if (this.world.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             BlockState blockState = null;
             if (j == 60) {
@@ -371,11 +370,7 @@ public class WorldChunk implements ChunkAccess {
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Getting block state");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block being got");
-                crashReportCategory.add("Location", new CrashReportDetail<String>() {
-                    public String call() throws Exception {
-                        return CrashReportCategory.formatPosition(i, j, k);
-                    }
-                });
+                crashReportCategory.add("Location", () -> CrashReportCategory.formatPosition(i, j, k));
                 throw new CrashException(crashReport);
             }
         }
@@ -386,7 +381,7 @@ public class WorldChunk implements ChunkAccess {
         return this.getFluidState(blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
-    public FluidState getFluidState(final int i, final int j, final int k) {
+    public FluidState getFluidState(int i, int j, int k) {
         try {
             if (j >= 0 && j >> 4 < this.sections.length) {
                 WorldChunkSection worldChunkSection = this.sections[j >> 4];
@@ -399,18 +394,14 @@ public class WorldChunk implements ChunkAccess {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Getting fluid state");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being got");
-            crashReportCategory.add("Location", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return CrashReportCategory.formatPosition(i, j, k);
-                }
-            });
+            crashReportCategory.add("Location", () -> CrashReportCategory.formatPosition(i, j, k));
             throw new CrashException(crashReport);
         }
     }
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState) {
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl) {
         int i = blockPos.getX() & 15;
         int j = blockPos.getY();
         int k = blockPos.getZ() & 15;
@@ -423,7 +414,7 @@ public class WorldChunk implements ChunkAccess {
         Block block = blockState.getBlock();
         Block block2 = blockState2.getBlock();
         WorldChunkSection worldChunkSection = this.sections[j >> 4];
-        boolean bl = false;
+        boolean bl2 = false;
         if (worldChunkSection == EMPTY) {
             if (blockState.isAir()) {
                 return null;
@@ -431,7 +422,7 @@ public class WorldChunk implements ChunkAccess {
 
             worldChunkSection = new WorldChunkSection(j >> 4 << 4, this.world.dimension.hasSkyLight());
             this.sections[j >> 4] = worldChunkSection;
-            bl = j >= l;
+            bl2 = j >= l;
         }
 
         worldChunkSection.setBlockState(i, j & 15, k, blockState);
@@ -440,7 +431,7 @@ public class WorldChunk implements ChunkAccess {
         this.heightMaps.get(HeightMap.Type.OCEAN_FLOOR).update(i, j, k, blockState);
         this.heightMaps.get(HeightMap.Type.WORLD_SURFACE).update(i, j, k, blockState);
         if (!this.world.isClient) {
-            blockState2.onRemoved(this.world, blockPos, blockState);
+            blockState2.onRemoved(this.world, blockPos, blockState, bl);
         } else if (block2 != block && block2 instanceof BlockEntityProvider) {
             this.world.removeBlockEntity(blockPos);
         }
@@ -449,7 +440,7 @@ public class WorldChunk implements ChunkAccess {
             return null;
         }
 
-        if (bl) {
+        if (bl2) {
             this.populateHeightMap();
         } else {
             int m = blockState.getOpacity(this.world, blockPos);

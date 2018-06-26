@@ -20,6 +20,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -89,10 +90,13 @@ public class Explosion {
                         while (h > 0.0F) {
                             BlockPos blockPos = new BlockPos(m, n, o);
                             BlockState blockState = this.world.getBlockState(blockPos);
-                            if (!blockState.isAir()) {
-                                float q = this.source != null
-                                    ? this.source.getBlastResistance(this, this.world, blockPos, blockState)
-                                    : blockState.getBlock().getBlastResistance(null);
+                            FluidState fluidState = this.world.getFluidState(blockPos);
+                            float q = Math.max(blockState.getBlock().getBlastResistance(), fluidState.getBlastResistance());
+                            if (q > 0.0F) {
+                                if (this.source != null) {
+                                    q = this.source.getBlastResistance(this, this.world, blockPos, blockState, fluidState, q);
+                                }
+
                                 h -= (q + 0.3F) * 0.3F;
                             }
 

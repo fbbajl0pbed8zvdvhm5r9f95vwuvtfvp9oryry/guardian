@@ -46,7 +46,6 @@ import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.WorldChunk;
 import org.apache.logging.log4j.LogManager;
@@ -150,7 +149,7 @@ public class EntityMap {
         this.startTracking(entity, i, j, false);
     }
 
-    public void startTracking(Entity entity, int i, final int j, boolean bl) {
+    public void startTracking(Entity entity, int i, int j, boolean bl) {
         try {
             if (this.entitiesById.containsKey(entity.getNetworkId())) {
                 throw new IllegalStateException("Entity is already tracked!");
@@ -164,15 +163,13 @@ public class EntityMap {
             CrashReport crashReport = CrashReport.of(throwable, "Adding entity to track");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Entity To Track");
             crashReportCategory.add("Tracking range", i + " blocks");
-            crashReportCategory.add("Update interval", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    String string = "Once per " + j + " ticks";
-                    if (j == Integer.MAX_VALUE) {
-                        string = "Maximum (" + string + ")";
-                    }
-
-                    return string;
+            crashReportCategory.add("Update interval", () -> {
+                String string = "Once per " + j + " ticks";
+                if (j == Integer.MAX_VALUE) {
+                    string = "Maximum (" + string + ")";
                 }
+
+                return string;
             });
             entity.populateCrashReport(crashReportCategory);
             this.entitiesById.get(entity.getNetworkId()).getEntity().populateCrashReport(crashReport.addCategory("Entity That Is Already Tracked"));

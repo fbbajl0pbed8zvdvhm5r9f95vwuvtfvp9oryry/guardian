@@ -14,6 +14,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
@@ -185,6 +186,8 @@ public class RenderChunk {
                     this.endLayer(blockLayer3, f, g, h, chunkCompileTask.getBuffers().get(blockLayer3), compiledChunk);
                 }
             }
+
+            BlockModelRenderer.clearLightColorCache();
         }
 
         compiledChunk.setOcclusionData(chunkOcclusionGraph.resolve());

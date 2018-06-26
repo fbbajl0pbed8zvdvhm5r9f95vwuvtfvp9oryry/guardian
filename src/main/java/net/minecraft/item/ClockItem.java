@@ -22,7 +22,7 @@ public class ClockItem extends Item {
 
             @Environment(EnvType.CLIENT)
             @Override
-            public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
+            public float call(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
                 boolean bl = livingEntity != null;
                 Entity entity = bl ? livingEntity : itemStack.getItemFrame();
                 if (world == null && entity != null) {

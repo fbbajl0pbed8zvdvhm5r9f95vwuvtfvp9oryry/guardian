@@ -3,8 +3,6 @@ package net.minecraft.server.dedicated.gui;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.text.DecimalFormat;
 import javax.swing.JComponent;
 import javax.swing.Timer;
@@ -22,12 +20,7 @@ public class PlayerStatsGui extends JComponent {
         this.setPreferredSize(new Dimension(456, 246));
         this.setMinimumSize(new Dimension(456, 246));
         this.setMaximumSize(new Dimension(456, 246));
-        new Timer(500, new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent actionEvent) {
-                PlayerStatsGui.this.update();
-            }
-        }).start();
+        new Timer(500, actionEvent -> this.update()).start();
         this.setBackground(Color.BLACK);
     }
 

@@ -73,9 +73,9 @@ public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuil
         for (int x = Math.max(k, (int)e + 1); x >= 0; x--) {
             mutable.set(q, x, r);
             if (chunkAccess.getBlockState(mutable).isAir() && x < (int)e && random.nextDouble() > 0.01) {
-                chunkAccess.setBlockState(mutable, PACKED_ICE);
+                chunkAccess.setBlockState(mutable, PACKED_ICE, false);
             } else if (chunkAccess.getBlockState(mutable).getMaterial() == Material.WATER && x > (int)f && x < l && f != 0.0 && random.nextDouble() > 0.15) {
-                chunkAccess.setBlockState(mutable, PACKED_ICE);
+                chunkAccess.setBlockState(mutable, PACKED_ICE, false);
             }
 
             BlockState blockState5 = chunkAccess.getBlockState(mutable);
@@ -101,24 +101,24 @@ public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuil
 
                     t = s;
                     if (x >= l - 1) {
-                        chunkAccess.setBlockState(mutable, blockState4);
+                        chunkAccess.setBlockState(mutable, blockState4, false);
                     } else if (x < l - 7 - s) {
                         blockState4 = AIR;
                         blockState3 = blockState;
-                        chunkAccess.setBlockState(mutable, GRAVEL);
+                        chunkAccess.setBlockState(mutable, GRAVEL, false);
                     } else {
-                        chunkAccess.setBlockState(mutable, blockState3);
+                        chunkAccess.setBlockState(mutable, blockState3, false);
                     }
                 } else if (t > 0) {
                     t--;
-                    chunkAccess.setBlockState(mutable, blockState3);
+                    chunkAccess.setBlockState(mutable, blockState3, false);
                     if (t == 0 && blockState3.getBlock() == Blocks.SAND && s > 1) {
                         t = random.nextInt(4) + Math.max(0, x - 63);
                         blockState3 = blockState3.getBlock() == Blocks.RED_SAND ? Blocks.RED_SANDSTONE.defaultState() : Blocks.SANDSTONE.defaultState();
                     }
                 }
             } else if (blockState5.getBlock() == Blocks.PACKED_ICE && u <= v && x > w) {
-                chunkAccess.setBlockState(mutable, SNOW);
+                chunkAccess.setBlockState(mutable, SNOW, false);
                 u++;
             }
         }

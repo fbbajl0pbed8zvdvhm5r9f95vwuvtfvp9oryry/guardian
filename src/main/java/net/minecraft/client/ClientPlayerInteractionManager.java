@@ -1,6 +1,5 @@
 package net.minecraft.client;
 
-import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -22,11 +21,10 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUseContext;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.c2s.play.CreativeMenuSlotC2SPacket;
-import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.MenuClickButtonC2SPacket;
+import net.minecraft.network.packet.c2s.play.PickItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlaceRecipeC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
@@ -460,7 +458,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public void pickItem(int i) {
-        this.networkHandler.sendPacket(new CustomPayloadC2SPacket("MC|PickItem", new PacketByteBuf(Unpooled.buffer()).writeVarInt(i)));
+        this.networkHandler.sendPacket(new PickItemC2SPacket(i));
     }
 }
 

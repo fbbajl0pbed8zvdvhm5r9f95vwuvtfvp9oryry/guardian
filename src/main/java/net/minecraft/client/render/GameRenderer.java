@@ -53,7 +53,6 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -629,8 +628,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         }
 
         if (!this.minecraft.skipGameRender) {
-            final int i = (int)(this.minecraft.mouseHandler.xpos() * this.minecraft.window.getGuiScaledWidth() / this.minecraft.window.getScreenWidth());
-            final int j = (int)(this.minecraft.mouseHandler.ypos() * this.minecraft.window.getGuiScaledHeight() / this.minecraft.window.getScreenHeight());
+            int i = (int)(this.minecraft.mouseHandler.xpos() * this.minecraft.window.getGuiScaledWidth() / this.minecraft.window.getScreenWidth());
+            int j = (int)(this.minecraft.mouseHandler.ypos() * this.minecraft.window.getGuiScaledHeight() / this.minecraft.window.getScreenHeight());
             int k = this.minecraft.options.fpsLimit;
             if (bl && this.minecraft.world != null) {
                 this.minecraft.profiler.push("level");
@@ -685,41 +684,24 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.of(throwable, "Rendering screen");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Screen render details");
-                    crashReportCategory.add("Screen name", new CrashReportDetail<String>() {
-                        public String call() throws Exception {
-                            return GameRenderer.this.minecraft.screen.getClass().getCanonicalName();
-                        }
-                    });
+                    crashReportCategory.add("Screen name", () -> this.minecraft.screen.getClass().getCanonicalName());
                     crashReportCategory.add(
                         "Mouse location",
-                        new CrashReportDetail<String>() {
-                            public String call() throws Exception {
-                                return String.format(
-                                    Locale.ROOT,
-                                    "Scaled: (%d, %d). Absolute: (%f, %f)",
-                                    i,
-                                    j,
-                                    GameRenderer.this.minecraft.mouseHandler.xpos(),
-                                    GameRenderer.this.minecraft.mouseHandler.ypos()
-                                );
-                            }
-                        }
+                        () -> String.format(
+                            Locale.ROOT, "Scaled: (%d, %d). Absolute: (%f, %f)", i, j, this.minecraft.mouseHandler.xpos(), this.minecraft.mouseHandler.ypos()
+                        )
                     );
                     crashReportCategory.add(
                         "Screen size",
-                        new CrashReportDetail<String>() {
-                            public String call() throws Exception {
-                                return String.format(
-                                    Locale.ROOT,
-                                    "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %f",
-                                    GameRenderer.this.minecraft.window.getGuiScaledWidth(),
-                                    GameRenderer.this.minecraft.window.getGuiScaledHeight(),
-                                    GameRenderer.this.minecraft.window.getWidth(),
-                                    GameRenderer.this.minecraft.window.getHeight(),
-                                    GameRenderer.this.minecraft.window.getGuiScale()
-                                );
-                            }
-                        }
+                        () -> String.format(
+                            Locale.ROOT,
+                            "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %f",
+                            this.minecraft.window.getGuiScaledWidth(),
+                            this.minecraft.window.getGuiScaledHeight(),
+                            this.minecraft.window.getWidth(),
+                            this.minecraft.window.getHeight(),
+                            this.minecraft.window.getGuiScale()
+                        )
                     );
                     throw new CrashException(crashReport);
                 }

@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.inventory;
 
 import com.google.common.collect.Lists;
 import com.google.gson.JsonParseException;
-import io.netty.buffer.Unpooled;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -20,8 +19,7 @@ import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
+import net.minecraft.network.packet.c2s.play.EditBookC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
@@ -190,16 +188,12 @@ public class BookEditScreen extends Screen {
                 }
 
                 this.book.addToNbt("pages", this.pagesNbt);
-                String string2 = "MC|BEdit";
                 if (bl) {
-                    string2 = "MC|BSign";
                     this.book.addToNbt("author", new NbtString(this.reader.getGameProfile().getName()));
                     this.book.addToNbt("title", new NbtString(this.title.trim()));
                 }
 
-                PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
-                packetByteBuf.writeItem(this.book);
-                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(string2, packetByteBuf));
+                this.minecraft.getNetworkHandler().sendPacket(new EditBookC2SPacket(this.book, bl));
             }
         }
     }

@@ -74,7 +74,7 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilder
                         q = p + Math.max(0, s - l);
                         if (s >= l - 1) {
                             if (s <= l + 3 + p) {
-                                chunkAccess.setBlockState(mutable, biome.getSurfaceBuilderConfig().getTopMaterial());
+                                chunkAccess.setBlockState(mutable, biome.getSurfaceBuilderConfig().getTopMaterial(), false);
                                 bl2 = true;
                             } else {
                                 BlockState blockState6;
@@ -86,10 +86,10 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilder
                                     blockState6 = this.getBand(i, s, j);
                                 }
 
-                                chunkAccess.setBlockState(mutable, blockState6);
+                                chunkAccess.setBlockState(mutable, blockState6, false);
                             }
                         } else {
-                            chunkAccess.setBlockState(mutable, blockState4);
+                            chunkAccess.setBlockState(mutable, blockState4, false);
                             Block block = blockState4.getBlock();
                             if (block == Blocks.WHITE_TERRACOTTA
                                 || block == Blocks.ORANGE_TERRACOTTA
@@ -107,15 +107,15 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilder
                                 || block == Blocks.GREEN_TERRACOTTA
                                 || block == Blocks.RED_TERRACOTTA
                                 || block == Blocks.BLACK_TERRACOTTA) {
-                                chunkAccess.setBlockState(mutable, ORANGE_TERRACOTTA);
+                                chunkAccess.setBlockState(mutable, ORANGE_TERRACOTTA, false);
                             }
                         }
                     } else if (q > 0) {
                         q--;
                         if (bl2) {
-                            chunkAccess.setBlockState(mutable, ORANGE_TERRACOTTA);
+                            chunkAccess.setBlockState(mutable, ORANGE_TERRACOTTA, false);
                         } else {
-                            chunkAccess.setBlockState(mutable, this.getBand(i, s, j));
+                            chunkAccess.setBlockState(mutable, this.getBand(i, s, j), false);
                         }
                     }
 

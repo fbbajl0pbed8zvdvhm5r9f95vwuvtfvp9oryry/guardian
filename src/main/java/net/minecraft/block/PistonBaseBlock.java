@@ -12,6 +12,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.PistonType;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
@@ -112,7 +113,8 @@ public class PistonBaseBlock extends FacingBlock {
             BlockState blockState2 = world.getBlockState(blockPos.offset(direction));
             Block block = blockState2.getBlock();
             if ((block == Blocks.PISTON_HEAD || blockState2.getBlock() == Blocks.MOVING_BLOCK) && blockState2.get(PistonHeadBlock.FACING) == direction) {
-                world.addBlockEvent(blockPos, this, 1, direction.getId());
+                int i = world.getBlockState(blockPos.offset(direction, 2)).getBlock() == Blocks.MOVING_BLOCK ? 16 : 0;
+                world.addBlockEvent(blockPos, this, 1, direction.getId() | i);
             }
         }
     }
@@ -173,9 +175,9 @@ public class PistonBaseBlock extends FacingBlock {
                     .defaultState()
                     .set(MovingBlock.FACING, direction)
                     .set(MovingBlock.TYPE, this.sticky ? PistonType.STICKY : PistonType.NORMAL),
-                19
+                3
             );
-            world.setBlockEntity(blockPos, MovingBlock.createMovingBlockEntity(this.defaultState().set(FACING, Direction.byId(j)), direction, false, true));
+            world.setBlockEntity(blockPos, MovingBlock.createMovingBlockEntity(this.defaultState().set(FACING, Direction.byId(j & 7)), direction, false, true));
             if (this.sticky) {
                 BlockPos blockPos2 = blockPos.add(direction.getOffsetX() * 2, direction.getOffsetY() * 2, direction.getOffsetZ() * 2);
                 BlockState blockState2 = world.getBlockState(blockPos2);
@@ -193,7 +195,8 @@ public class PistonBaseBlock extends FacingBlock {
                 }
 
                 if (!bl2) {
-                    if (blockState2.isAir()
+                    if ((j & 16) != 0
+                        || blockState2.isAir()
                         || !canMoveBlock(blockState2, world, blockPos2, direction.getOpposite(), false, direction)
                         || blockState2.getPistonMoveBehavior() != PistonMoveBehavior.NORMAL && block != Blocks.PISTON && block != Blocks.STICKY_PISTON) {
                         world.removeBlock(blockPos.offset(direction));
@@ -292,7 +295,7 @@ public class PistonBaseBlock extends FacingBlock {
             BlockState blockState2 = world.getBlockState(blockPos5);
             blockPos5 = blockPos5.offset(direction2);
             set.remove(blockPos5);
-            world.setBlockState(blockPos5, Blocks.MOVING_BLOCK.defaultState().set(FACING, direction), 20);
+            world.setBlockState(blockPos5, Blocks.MOVING_BLOCK.defaultState().set(FACING, direction), 84);
             world.setBlockEntity(blockPos5, MovingBlock.createMovingBlockEntity(list2.get(l), direction, bl, false));
             blockStates[--j] = blockState2;
         }
@@ -314,7 +317,10 @@ public class PistonBaseBlock extends FacingBlock {
         }
 
         for (int m = list3.size() - 1; m >= 0; m--) {
-            world.updateNeighbors(list3.get(m), blockStates[j++].getBlock());
+            BlockState blockState5 = blockStates[j++];
+            BlockPos blockPos7 = list3.get(m);
+            blockState5.updateIndirectNeighborShapes(world, blockPos7, 2);
+            world.updateNeighbors(blockPos7, blockState5.getBlock());
         }
 
         for (int n = list.size() - 1; n >= 0; n--) {
@@ -354,7 +360,7 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
     }
 }

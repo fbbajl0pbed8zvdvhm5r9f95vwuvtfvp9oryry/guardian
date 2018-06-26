@@ -10,7 +10,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
@@ -153,11 +152,7 @@ public abstract class BlockEntity {
     }
 
     public void populateCrashReport(CrashReportCategory crashReportCategory) {
-        crashReportCategory.add("Name", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return BlockEntityType.REGISTRY.getKey(BlockEntity.this.getType()) + " // " + BlockEntity.this.getClass().getCanonicalName();
-            }
-        });
+        crashReportCategory.add("Name", () -> BlockEntityType.REGISTRY.getKey(this.getType()) + " // " + this.getClass().getCanonicalName());
         if (this.world != null) {
             CrashReportCategory.addBlockDetails(crashReportCategory, this.pos, this.getBlockState());
             CrashReportCategory.addBlockDetails(crashReportCategory, this.pos, this.world.getBlockState(this.pos));

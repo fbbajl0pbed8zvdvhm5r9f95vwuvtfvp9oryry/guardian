@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ConfirmScreen;
-import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -164,13 +163,10 @@ public class ResourcePackEntry extends EntryListWidget.Entry<ResourcePackEntry> 
                 } else {
                     String string = INCOMPATIBLE_TOO_OLD.getFormattedString();
                     String string2 = packCompatibility.getConfirmation().getFormattedString();
-                    this.minecraft.openScreen(new ConfirmScreen(new ConfirmationListener() {
-                        @Override
-                        public void confirmResult(boolean bl, int ix) {
-                            ResourcePackEntry.this.minecraft.openScreen(ResourcePackEntry.this.m_0103736());
-                            if (bl) {
-                                ResourcePackEntry.this.m_0103736().m_5700512(ResourcePackEntry.this);
-                            }
+                    this.minecraft.openScreen(new ConfirmScreen((bl, ix) -> {
+                        this.minecraft.openScreen(this.m_0103736());
+                        if (bl) {
+                            this.m_0103736().m_5700512(this);
                         }
                     }, string, string2, 0));
                 }

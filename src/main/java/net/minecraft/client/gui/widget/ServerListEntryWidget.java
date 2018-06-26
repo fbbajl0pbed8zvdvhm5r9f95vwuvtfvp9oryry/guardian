@@ -63,24 +63,21 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
             this.entry.ping = -2L;
             this.entry.motd = "";
             this.entry.status = "";
-            EXECUTOR.submit(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        ServerListEntryWidget.this.screen.getServerListPinger().add(ServerListEntryWidget.this.entry);
-                    } catch (UnknownHostException unknownHostException) {
-                        ServerListEntryWidget.this.entry.ping = -1L;
-                        ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + I18n.translate("multiplayer.status.cannot_resolve");
-                    } catch (Exception exception) {
-                        ServerListEntryWidget.this.entry.ping = -1L;
-                        ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + I18n.translate("multiplayer.status.cannot_connect");
-                    }
+            EXECUTOR.submit(() -> {
+                try {
+                    this.screen.getServerListPinger().add(this.entry);
+                } catch (UnknownHostException unknownHostException) {
+                    this.entry.ping = -1L;
+                    this.entry.motd = Formatting.DARK_RED + I18n.translate("multiplayer.status.cannot_resolve");
+                } catch (Exception exception) {
+                    this.entry.ping = -1L;
+                    this.entry.motd = Formatting.DARK_RED + I18n.translate("multiplayer.status.cannot_connect");
                 }
             });
         }
 
-        boolean bl2 = this.entry.protocol > 385;
-        boolean bl3 = this.entry.protocol < 385;
+        boolean bl2 = this.entry.protocol > 386;
+        boolean bl3 = this.entry.protocol < 386;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, n + 32 + 3, m + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, i - 32 - 2);

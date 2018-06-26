@@ -35,11 +35,7 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class VindicatorEntity extends IllagerEntity {
     private boolean isJohnny;
-    private static final Predicate<Entity> JOHNNY_SELECTOR = new Predicate<Entity>() {
-        public boolean test(@Nullable Entity entity) {
-            return entity instanceof LivingEntity && ((LivingEntity)entity).canAttack();
-        }
-    };
+    private static final Predicate<Entity> JOHNNY_SELECTOR = entity -> entity instanceof LivingEntity && ((LivingEntity)entity).canAttack();
 
     public VindicatorEntity(World world) {
         super(EntityType.VINDICATION_ILLAGER, world);

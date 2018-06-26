@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.pathing;
 
 import javax.annotation.Nullable;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.FluidTags;
@@ -46,23 +47,20 @@ public class SwimNodeEvaluator extends NodeEvaluator {
 
     @Override
     public PathBlockingType getBlockingType(BlockView blockView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2) {
-        BlockPos blockPos = new BlockPos(i, j, k);
-        FluidState fluidState = blockView.getFluidState(blockPos);
-        if (fluidState.isEmpty() && blockView.getFluidState(blockPos.down()).is(FluidTags.WATER)) {
-            return PathBlockingType.f_7271151;
-        } else {
-            return !fluidState.is(FluidTags.WATER) ? PathBlockingType.BLOCKED : PathBlockingType.WATER;
-        }
+        return this.getBlockingType(blockView, i, j, k);
     }
 
     @Override
     public PathBlockingType getBlockingType(BlockView blockView, int i, int j, int k) {
         BlockPos blockPos = new BlockPos(i, j, k);
         FluidState fluidState = blockView.getFluidState(blockPos);
-        if (fluidState.isEmpty() && blockView.getFluidState(blockPos.down()).is(FluidTags.WATER)) {
+        BlockState blockState = blockView.getBlockState(blockPos);
+        if (fluidState.isEmpty() && blockState.canWalkThrough(blockView, blockPos.down(), EntityNavigationType.WATER) && blockState.isAir()) {
             return PathBlockingType.f_7271151;
         } else {
-            return !fluidState.is(FluidTags.WATER) ? PathBlockingType.BLOCKED : PathBlockingType.WATER;
+            return fluidState.is(FluidTags.WATER) && blockState.canWalkThrough(blockView, blockPos, EntityNavigationType.WATER)
+                ? PathBlockingType.WATER
+                : PathBlockingType.BLOCKED;
         }
     }
 
@@ -97,7 +95,8 @@ public class SwimNodeEvaluator extends NodeEvaluator {
             for (int m = j; m < j + this.entityHeight; m++) {
                 for (int n = k; n < k + this.entityDepth; n++) {
                     FluidState fluidState = this.world.getFluidState(mutable.set(l, m, n));
-                    if (fluidState.isEmpty() && this.world.getFluidState(mutable.down()).is(FluidTags.WATER)) {
+                    BlockState blockState = this.world.getBlockState(mutable.set(l, m, n));
+                    if (fluidState.isEmpty() && blockState.canWalkThrough(this.world, mutable.down(), EntityNavigationType.WATER) && blockState.isAir()) {
                         return PathBlockingType.f_7271151;
                     }
 
@@ -108,7 +107,8 @@ public class SwimNodeEvaluator extends NodeEvaluator {
             }
         }
 
-        return PathBlockingType.WATER;
+        BlockState blockState2 = this.world.getBlockState(mutable);
+        return blockState2.canWalkThrough(this.world, mutable, EntityNavigationType.WATER) ? PathBlockingType.WATER : PathBlockingType.BLOCKED;
     }
 }
 

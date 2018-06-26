@@ -24,7 +24,6 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.world.World;
 
 public class PlayerInventory implements Inventory {
@@ -281,7 +280,7 @@ public class PlayerInventory implements Inventory {
         return this.addItem(-1, itemStack);
     }
 
-    public boolean addItem(int i, final ItemStack itemStack) {
+    public boolean addItem(int i, ItemStack itemStack) {
         if (itemStack.isEmpty()) {
             return false;
         }
@@ -326,11 +325,7 @@ public class PlayerInventory implements Inventory {
             CrashReportCategory crashReportCategory = crashReport.addCategory("Item being added");
             crashReportCategory.add("Item ID", Item.getId(itemStack.getItem()));
             crashReportCategory.add("Item data", itemStack.getDamage());
-            crashReportCategory.add("Item name", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    return itemStack.getHoverName().getString();
-                }
-            });
+            crashReportCategory.add("Item name", () -> itemStack.getHoverName().getString());
             throw new CrashException(crashReport);
         }
     }
