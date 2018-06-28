@@ -125,7 +125,7 @@ public class DatapackCommand {
         List<UnopenedPack> list = Lists.newArrayList(packRepository.getSelected());
         inserter.apply(list, unopenedPack);
         packRepository.select(list);
-        WorldData worldData = commandSourceStack.getWorld().getData();
+        WorldData worldData = commandSourceStack.getServer().getWorld(0).getData();
         worldData.getEnabledDataPacks().clear();
         packRepository.getSelected().forEach(unopenedPackx -> worldData.getEnabledDataPacks().add(unopenedPackx.getId()));
         worldData.getDisabledDataPacks().remove(unopenedPack.getId());
@@ -139,7 +139,7 @@ public class DatapackCommand {
         List<UnopenedPack> list = Lists.newArrayList(packRepository.getSelected());
         list.remove(unopenedPack);
         packRepository.select(list);
-        WorldData worldData = commandSourceStack.getWorld().getData();
+        WorldData worldData = commandSourceStack.getServer().getWorld(0).getData();
         worldData.getEnabledDataPacks().clear();
         packRepository.getSelected().forEach(unopenedPackx -> worldData.getEnabledDataPacks().add(unopenedPackx.getId()));
         worldData.getDisabledDataPacks().add(unopenedPack.getId());

@@ -1,5 +1,7 @@
 package net.minecraft.world.storage;
 
+import com.mojang.datafixers.DataFixTypes;
+import com.mojang.datafixers.DataFixer;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -10,9 +12,8 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
@@ -29,10 +30,10 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     private final long startTime = MinecraftServer.getTimeMillis();
     private final String name;
     private final StructureManager structureManager;
-    protected final DataFixerUpper datafixer;
+    protected final DataFixer datafixer;
 
-    public AlphaWorldStorage(File file, String string, @Nullable MinecraftServer minecraftServer, DataFixerUpper dataFixerUpper) {
-        this.datafixer = dataFixerUpper;
+    public AlphaWorldStorage(File file, String string, @Nullable MinecraftServer minecraftServer, DataFixer dataFixer) {
+        this.datafixer = dataFixer;
         this.dir = new File(file, string);
         this.dir.mkdirs();
         this.playerDataDir = new File(this.dir, "playerdata");
@@ -41,7 +42,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         this.name = string;
         if (minecraftServer != null) {
             this.playerDataDir.mkdirs();
-            this.structureManager = new StructureManager(minecraftServer, this.dir, dataFixerUpper);
+            this.structureManager = new StructureManager(minecraftServer, this.dir, dataFixer);
         } else {
             this.structureManager = null;
         }
@@ -174,7 +175,8 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         }
 
         if (nbtCompound != null) {
-            playerEntity.readNbt(this.datafixer.m_0799991(References.PLAYER, nbtCompound));
+            int i = nbtCompound.contains("DataVersion", 3) ? nbtCompound.getInt("DataVersion") : -1;
+            playerEntity.readNbt(NbtUtils.fix(this.datafixer, DataFixTypes.PLAYER, nbtCompound, i));
         }
 
         return nbtCompound;
@@ -216,7 +218,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     }
 
     @Override
-    public DataFixerUpper getDataFixer() {
+    public DataFixer getDataFixer() {
         return this.datafixer;
     }
 }

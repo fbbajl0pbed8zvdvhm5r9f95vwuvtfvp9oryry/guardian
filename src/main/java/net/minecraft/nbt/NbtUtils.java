@@ -3,6 +3,9 @@ package net.minecraft.nbt;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.authlib.GameProfile;
+import com.mojang.datafixers.DataFixer;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.DSL.TypeReference;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.Map.Entry;
@@ -238,6 +241,14 @@ public final class NbtUtils {
 
     private static <T extends Comparable<T>> String writeProperty(Property<T> property, Comparable<?> comparable) {
         return property.getName((T)comparable);
+    }
+
+    public static NbtCompound fix(DataFixer dataFixer, TypeReference typeReference, NbtCompound nbtCompound, int i) {
+        return fix(dataFixer, typeReference, nbtCompound, i, 1511);
+    }
+
+    public static NbtCompound fix(DataFixer dataFixer, TypeReference typeReference, NbtCompound nbtCompound, int i, int j) {
+        return (NbtCompound)dataFixer.update(typeReference, new Dynamic<>(NbtOps.INSTANCE, nbtCompound), i, j).getValue();
     }
 }
 

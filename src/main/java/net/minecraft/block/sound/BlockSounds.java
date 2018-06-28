@@ -110,8 +110,8 @@ public class BlockSounds {
         1.0F,
         SoundEvents.BLOCK_SLIME_BREAK,
         SoundEvents.BLOCK_SLIME_STEP,
-        SoundEvents.BLOCK_SLIME_PLACE,
         SoundEvents.BLOCK_SLIME_HIT,
+        SoundEvents.BLOCK_SLIME_PLACE,
         SoundEvents.BLOCK_SLIME_FALL
     );
     public final float volume;

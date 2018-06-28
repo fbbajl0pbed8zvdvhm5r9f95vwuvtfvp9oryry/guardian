@@ -5,7 +5,6 @@ import net.minecraft.entity.EquipmentSlot;
 public class RiptideEnchantment extends Enchantment {
     public RiptideEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
         super(rarity, EnchantmentCategory.TRIDENT, equipmentSlots);
-        this.setKey("trident_riptide");
     }
 
     @Override

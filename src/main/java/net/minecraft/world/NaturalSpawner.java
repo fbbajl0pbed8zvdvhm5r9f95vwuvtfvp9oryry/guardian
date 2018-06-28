@@ -208,15 +208,18 @@ public final class NaturalSpawner {
         }
     }
 
-    public static void populateChunk(WorldAccess worldAccess, Biome biome, int i, int j, int k, int l, Random random) {
+    public static void populateChunk(WorldAccess worldAccess, Biome biome, int i, int j, Random random) {
         List<Biome.SpawnEntry> list = biome.getSpawnEntries(MobCategory.CREATURE);
         if (!list.isEmpty()) {
+            int k = i << 4;
+            int l = j << 4;
+
             while (random.nextFloat() < biome.getAnimalSpawnChance()) {
                 Biome.SpawnEntry spawnEntry = WeightedPicker.pick(random, list);
                 int m = spawnEntry.minGroupSize + random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
                 EntityData entityData = null;
-                int n = i + random.nextInt(k);
-                int o = j + random.nextInt(l);
+                int n = k + random.nextInt(16);
+                int o = l + random.nextInt(16);
                 int p = n;
                 int q = o;
 
@@ -234,7 +237,9 @@ public final class NaturalSpawner {
                                 continue;
                             }
 
-                            mobEntity.setPositionAndAngles(n + 0.5F, blockPos.getY(), o + 0.5F, random.nextFloat() * 360.0F, 0.0F);
+                            float f = MathHelper.clamp(n, k + mobEntity.width, k + 16 - mobEntity.width);
+                            float g = MathHelper.clamp(o, l + mobEntity.width, l + 16 - mobEntity.width);
+                            mobEntity.setPositionAndAngles(f, blockPos.getY(), g, random.nextFloat() * 360.0F, 0.0F);
                             if (mobEntity.m_3712793(worldAccess) && mobEntity.isUnobstructed(worldAccess)) {
                                 entityData = mobEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
                                 worldAccess.addEntity(mobEntity);
@@ -245,7 +250,7 @@ public final class NaturalSpawner {
                         n += random.nextInt(5) - random.nextInt(5);
 
                         for (o += random.nextInt(5) - random.nextInt(5);
-                            n < i || n >= i + k || o < j || o >= j + k;
+                            n < k || n >= k + 16 || o < l || o >= l + 16;
                             o = q + random.nextInt(5) - random.nextInt(5)
                         ) {
                             n = p + random.nextInt(5) - random.nextInt(5);

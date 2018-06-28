@@ -61,6 +61,10 @@ public class Language {
         return string2 == null ? string : string2;
     }
 
+    public synchronized boolean contains(String string) {
+        return this.translations.containsKey(string);
+    }
+
     public long getLoadTime() {
         return this.loadTime;
     }

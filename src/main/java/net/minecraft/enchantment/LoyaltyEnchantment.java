@@ -5,7 +5,6 @@ import net.minecraft.entity.EquipmentSlot;
 public class LoyaltyEnchantment extends Enchantment {
     public LoyaltyEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
         super(rarity, EnchantmentCategory.TRIDENT, equipmentSlots);
-        this.setKey("trident_loyalty");
     }
 
     @Override

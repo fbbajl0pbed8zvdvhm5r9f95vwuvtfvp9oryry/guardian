@@ -1,31 +1,34 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_3486144 extends NamespacedSchema {
-    public C_3486144(int i, C_2367458 c_2367458) {
-        super(i, c_2367458);
+    public C_3486144(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    public void m_7004238(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
-        super.m_7004238(c_2367458, map, map2);
-        c_2367458.m_7997887(
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+        super.registerTypes(schema, map, map2);
+        schema.registerType(
             false,
-            C_3580359.f_6861002,
-            () -> C_3580359.m_3806015(
+            DSL.CHUNK,
+            () -> DSL.fields(
                 "Level",
-                C_3580359.m_1135012(
+                DSL.optionalFields(
                     "Entities",
-                    C_3580359.m_7051433(C_3580359.f_5351318.m_5264018(c_2367458)),
+                    DSL.list(DSL.ENTITY_TREE.in(schema)),
                     "TileEntities",
-                    C_3580359.m_7051433(C_3580359.f_2715054.m_5264018(c_2367458)),
+                    DSL.list(DSL.BLOCK_ENTITY.in(schema)),
                     "TileTicks",
-                    C_3580359.m_7051433(C_3580359.m_3806015("i", C_3580359.f_8006064.m_5264018(c_2367458))),
+                    DSL.list(DSL.fields("i", DSL.BLOCK_NAME.in(schema))),
                     "Sections",
-                    C_3580359.m_7051433(C_3580359.m_6105835("Palette", C_3580359.m_7051433(C_3580359.f_5092771.m_5264018(c_2367458))))
+                    DSL.list(DSL.optionalFields("Palette", DSL.list(DSL.BLOCK_STATE.in(schema))))
                 )
             )
         );

@@ -1,19 +1,19 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.minecraft.unmapped.C_2182729;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3327223;
-import net.minecraft.unmapped.C_3580359;
-import net.minecraft.unmapped.C_4742812;
-import net.minecraft.unmapped.C_6158535;
-import net.minecraft.unmapped.C_6383824;
-import net.minecraft.unmapped.C_9475358;
-import net.minecraft.util.Utils;
 
-public class ItemIdFix extends C_2182729 {
-    private static final Int2ObjectMap<String> IDS = Utils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
+public class ItemIdFix extends DataFix {
+    private static final Int2ObjectMap<String> IDS = DataFixUtils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
         int2ObjectOpenHashMap.put(1, "minecraft:stone");
         int2ObjectOpenHashMap.put(2, "minecraft:grass");
         int2ObjectOpenHashMap.put(3, "minecraft:dirt");
@@ -332,8 +332,8 @@ public class ItemIdFix extends C_2182729 {
         int2ObjectOpenHashMap.defaultReturnValue("minecraft:air");
     });
 
-    public ItemIdFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+    public ItemIdFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     public static String m_5214377(int i) {
@@ -341,21 +341,15 @@ public class ItemIdFix extends C_2182729 {
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_9475358<C_6158535<Integer, C_3327223<String, String>>> c_9475358 = C_3580359.m_4619582(
-            C_3580359.m_2631574(), C_3580359.m_5125751(C_3580359.f_6399317.typeName(), C_3580359.m_0433448())
-        );
-        C_9475358<C_3327223<String, String>> c_94753582 = C_3580359.m_5125751(C_3580359.f_6399317.typeName(), C_3580359.m_0433448());
-        C_4742812<C_6158535<Integer, C_3327223<String, String>>> c_4742812 = C_3580359.m_8534045("id", c_9475358);
-        return this.m_0921830(
+    public TypeRewriteRule makeRule() {
+        Type<Either<Integer, Pair<String, String>>> type = DSL.or(DSL.intType(), DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        Type<Pair<String, String>> type2 = DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString());
+        OpticFinder<Either<Integer, Pair<String, String>>> opticFinder = DSL.fieldFinder("id", type);
+        return this.fixTypeEverywhereTyped(
             "ItemIdFix",
-            this.m_6724949().m_2073957(C_3580359.f_3739301),
-            this.m_5723448().m_2073957(C_3580359.f_3739301),
-            c_2062529 -> c_2062529.m_5404462(
-                c_4742812,
-                c_94753582,
-                c_6158535 -> c_6158535.m_5023407(integer -> C_3327223.m_4516495(C_3580359.f_6399317.typeName(), m_5214377(integer)), c_3327223 -> c_3327223)
-            )
+            this.getInputSchema().getType(DSL.ITEM_STACK),
+            this.getOutputSchema().getType(DSL.ITEM_STACK),
+            typed -> typed.update(opticFinder, type2, either -> either.map(integer -> Pair.of(DSL.ITEM_NAME.typeName(), m_5214377(integer)), pair -> pair))
         );
     }
 }

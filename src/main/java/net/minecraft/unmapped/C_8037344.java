@@ -1,25 +1,23 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class C_8037344 extends C_2367458 {
-    public C_8037344(int i, C_2367458 c_2367458) {
-        super(i, c_2367458);
+public class C_8037344 extends Schema {
+    public C_8037344(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    public void m_7004238(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
-        super.m_7004238(c_2367458, map, map2);
-        c_2367458.m_7997887(
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+        super.registerTypes(schema, map, map2);
+        schema.registerType(
             true,
-            C_3580359.f_4822976,
-            () -> C_3580359.m_5084778(
-                "SpawnPotentials",
-                C_3580359.m_7051433(C_3580359.m_3806015("Entity", C_3580359.f_5351318.m_5264018(c_2367458))),
-                "SpawnData",
-                C_3580359.f_5351318.m_5264018(c_2367458)
-            )
+            DSL.UNTAGGED_SPAWNER,
+            () -> DSL.optionalFields("SpawnPotentials", DSL.list(DSL.fields("Entity", DSL.ENTITY_TREE.in(schema))), "SpawnData", DSL.ENTITY_TREE.in(schema))
         );
     }
 }

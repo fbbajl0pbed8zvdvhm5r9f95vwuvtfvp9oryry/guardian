@@ -43,7 +43,7 @@ public final class SnowyTaigaMountainsBiome extends Biome {
                 .setDownfall(0.4F)
                 .setWaterColor(4020182)
                 .setWaterFogColor(329011)
-                .setParent("taiga_cold")
+                .setParent("snowy_taiga")
         );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

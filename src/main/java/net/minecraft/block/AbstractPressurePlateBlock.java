@@ -58,10 +58,6 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-    }
-
-    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient) {
             int i = this.getOutputSignal(blockState);

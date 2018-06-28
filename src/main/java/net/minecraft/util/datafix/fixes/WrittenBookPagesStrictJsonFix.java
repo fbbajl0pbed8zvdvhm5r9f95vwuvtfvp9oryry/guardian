@@ -1,38 +1,38 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.google.gson.JsonParseException;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
 import net.minecraft.text.LiteralText;
-import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
-import net.minecraft.unmapped.C_2182729;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3580359;
-import net.minecraft.unmapped.C_4742812;
-import net.minecraft.unmapped.C_6383824;
-import net.minecraft.unmapped.C_8215692;
-import net.minecraft.unmapped.C_9475358;
 import net.minecraft.util.JsonUtils;
-import net.minecraft.util.Utils;
+import org.apache.commons.lang3.StringUtils;
 
-public class WrittenBookPagesStrictJsonFix extends C_2182729 {
-    public WrittenBookPagesStrictJsonFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+public class WrittenBookPagesStrictJsonFix extends DataFix {
+    public WrittenBookPagesStrictJsonFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
-    public C_8215692<?> m_2839893(C_8215692<?> c_8215692) {
-        return Utils.m_3498235(
-            c_8215692.m_4434135("pages")
-                .flatMap(C_8215692::m_3199031)
+    public Dynamic<?> m_2839893(Dynamic<?> dynamic) {
+        return DataFixUtils.orElse(
+            dynamic.get("pages")
+                .flatMap(Dynamic::getStream)
                 .map(
                     stream -> stream.map(
-                        c_8215692x -> {
-                            if (!c_8215692x.m_4405949().isPresent()) {
-                                return c_8215692x;
+                        dynamicx -> {
+                            if (!dynamicx.getStringValue().isPresent()) {
+                                return dynamicx;
                             }
 
-                            String string = c_8215692x.m_4405949().get();
+                            String string = dynamicx.getStringValue().get();
                             Text text = null;
-                            if (!"null".equals(string) && !StringUtils.isStringEmpty(string)) {
+                            if (!"null".equals(string) && !StringUtils.isEmpty(string)) {
                                 if (string.charAt(0) == '"' && string.charAt(string.length() - 1) == '"'
                                     || string.charAt(0) == '{' && string.charAt(string.length() - 1) == '}') {
                                     try {
@@ -67,23 +67,21 @@ public class WrittenBookPagesStrictJsonFix extends C_2182729 {
                                 text = new LiteralText("");
                             }
 
-                            return c_8215692x.m_7591689(Text.Serializer.toJson(text));
+                            return dynamicx.createString(Text.Serializer.toJson(text));
                         }
                     )
                 )
-                .map(c_8215692::m_9862181),
-            c_8215692
+                .map(dynamic::createList),
+            dynamic
         );
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_9475358<?> c_9475358 = this.m_6724949().m_2073957(C_3580359.f_3739301);
-        C_4742812<?> c_4742812 = c_9475358.m_7558365("tag");
-        return this.m_2540837(
-            "ItemWrittenBookPagesStrictJsonFix",
-            c_9475358,
-            c_2062529 -> c_2062529.m_4467880(c_4742812, c_2062529x -> c_2062529x.m_9613191(C_3580359.m_4619061(), this::m_2839893))
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<?> opticFinder = type.findField("tag");
+        return this.fixTypeEverywhereTyped(
+            "ItemWrittenBookPagesStrictJsonFix", type, typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::m_2839893))
         );
     }
 }

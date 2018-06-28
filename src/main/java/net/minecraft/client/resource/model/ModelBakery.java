@@ -6,6 +6,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.util.Pair;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,7 +44,6 @@ import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Property;
-import net.minecraft.unmapped.C_3327223;
 import net.minecraft.util.Utils;
 import net.minecraft.util.registry.MappedRegistry;
 import net.minecraft.util.registry.Registry;
@@ -220,7 +220,7 @@ public class ModelBakery {
                 Identifier identifier4 = new Identifier(identifier.getNamespace(), "blockstates/" + identifier.getPath() + ".json");
 
                 try {
-                    List<C_3327223<String, BlockModelDefinition>> list;
+                    List<Pair<String, BlockModelDefinition>> list;
                     try {
                         list = this.resourceManager
                             .getResources(identifier4)
@@ -228,7 +228,7 @@ public class ModelBakery {
                             .map(
                                 resource -> {
                                     try (InputStream inputStream = resource.asStream()) {
-                                        return C_3327223.m_4516495(
+                                        return Pair.of(
                                             resource.getSourceName(),
                                             BlockModelDefinition.fromJson(this.context, new InputStreamReader(inputStream, StandardCharsets.UTF_8))
                                         );
@@ -250,8 +250,8 @@ public class ModelBakery {
                         return;
                     }
 
-                    for (C_3327223<String, BlockModelDefinition> c_3327223 : list) {
-                        BlockModelDefinition blockModelDefinition = c_3327223.m_2074969();
+                    for (Pair<String, BlockModelDefinition> pair : list) {
+                        BlockModelDefinition blockModelDefinition = pair.getSecond();
                         Map<BlockState, Model> map3 = Maps.newIdentityHashMap();
                         Model model;
                         if (blockModelDefinition.hasMultiPart()) {
@@ -291,7 +291,7 @@ public class ModelBakery {
                                         LOGGER.warn(
                                             "Exception loading blockstate definition: '{}' in resourcepack: '{}' for variant: '{}': {}",
                                             identifier4,
-                                            c_3327223.m_1278000(),
+                                            pair.getFirst(),
                                             string,
                                             exceptionx.getMessage()
                                         );

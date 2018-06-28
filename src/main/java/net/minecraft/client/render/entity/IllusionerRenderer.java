@@ -15,7 +15,7 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class IllusionerRenderer extends MobRenderer<MonsterEntity> {
-    private static final Identifier ILLUSIONER_LOCATION = new Identifier("textures/entity/illager/illusionist.png");
+    private static final Identifier ILLUSIONER_LOCATION = new Identifier("textures/entity/illager/illusioner.png");
 
     public IllusionerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new IllagerModel(0.0F, 0.0F, 64, 64), 0.5F);

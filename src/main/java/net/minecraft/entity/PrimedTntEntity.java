@@ -77,7 +77,7 @@ public class PrimedTntEntity extends Entity {
                 this.explode();
             }
         } else {
-            this.checkWaterCollisions();
+            this.checkWaterState();
             this.world.addParticle(ParticleTypes.SMOKE, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
         }
     }

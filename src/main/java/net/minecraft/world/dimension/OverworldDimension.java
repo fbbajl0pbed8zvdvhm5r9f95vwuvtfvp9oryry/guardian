@@ -3,12 +3,15 @@ package net.minecraft.world.dimension;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.JsonOps;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
@@ -61,7 +64,6 @@ public class OverworldDimension extends Dimension {
     @Override
     public ChunkGenerator<? extends ChunkGeneratorSettings> createChunkGenerator() {
         WorldGeneratorType worldGeneratorType = this.world.getData().getGeneratorType();
-        JsonElement jsonElement = this.world.getData().getGeneratorOptions();
         ChunkGeneratorType<FlatChunkGeneratorSettings, FlatChunkGenerator> chunkGeneratorType = ChunkGeneratorType.FLAT;
         ChunkGeneratorType<DebugGeneratorSettings, DebugChunkGenerator> chunkGeneratorType2 = ChunkGeneratorType.DEBUG;
         ChunkGeneratorType<NetherGeneratorSettings, NetherChunkGenerator> chunkGeneratorType3 = ChunkGeneratorType.CAVES;
@@ -71,9 +73,10 @@ public class OverworldDimension extends Dimension {
         BiomeSourceType<LayeredBiomeSourceSettings, OverworldBiomeSource> biomeSourceType2 = BiomeSourceType.VANILLA_LAYERED;
         BiomeSourceType<CheckerboardBiomeSourceSettings, CheckerboardBiomeSource> biomeSourceType3 = BiomeSourceType.CHECKERBOARD;
         if (worldGeneratorType == WorldGeneratorType.FLAT) {
-            FlatChunkGeneratorSettings flatChunkGeneratorSettings = FlatChunkGeneratorSettings.m_2507691(jsonElement);
-            FixedBiomeSourceSettings fixedBiomeSourceSettings = biomeSourceType.createSettings()
-                .setBiome(Biome.byId(flatChunkGeneratorSettings.getBiome(), Biomes.DEFAULT));
+            FlatChunkGeneratorSettings flatChunkGeneratorSettings = FlatChunkGeneratorSettings.m_0132433(
+                new Dynamic<>(NbtOps.INSTANCE, this.world.getData().getGeneratorOptions())
+            );
+            FixedBiomeSourceSettings fixedBiomeSourceSettings = biomeSourceType.createSettings().setBiome(flatChunkGeneratorSettings.getBiome());
             return chunkGeneratorType.create(this.world, biomeSourceType.create(fixedBiomeSourceSettings), flatChunkGeneratorSettings);
         }
 
@@ -91,6 +94,7 @@ public class OverworldDimension extends Dimension {
         }
 
         BiomeSource biomeSource = null;
+        JsonElement jsonElement = Dynamic.convert(NbtOps.INSTANCE, JsonOps.INSTANCE, this.world.getData().getGeneratorOptions());
         JsonObject jsonObject = jsonElement.getAsJsonObject();
         if (jsonObject.has("biome_source")
             && jsonObject.getAsJsonObject("biome_source").has("type")

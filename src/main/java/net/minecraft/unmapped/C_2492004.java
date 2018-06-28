@@ -1,12 +1,19 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Optional;
-import net.minecraft.util.Utils;
 
-public class C_2492004 extends C_2182729 {
-    private static final Int2ObjectMap<String> f_3158130 = Utils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
+public class C_2492004 extends DataFix {
+    private static final Int2ObjectMap<String> f_3158130 = DataFixUtils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
         int2ObjectOpenHashMap.put(0, "minecraft:protection");
         int2ObjectOpenHashMap.put(1, "minecraft:fire_protection");
         int2ObjectOpenHashMap.put(2, "minecraft:feather_falling");
@@ -43,43 +50,35 @@ public class C_2492004 extends C_2182729 {
         int2ObjectOpenHashMap.put(71, "minecraft:vanishing_curse");
     });
 
-    public C_2492004(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+    public C_2492004(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    protected C_6383824 m_2569017() {
-        C_9475358<?> c_9475358 = this.m_6724949().m_2073957(C_3580359.f_3739301);
-        C_4742812<?> c_4742812 = c_9475358.m_7558365("tag");
-        return this.m_2540837(
-            "ItemStackEnchantmentFix",
-            c_9475358,
-            c_2062529 -> c_2062529.m_4467880(c_4742812, c_2062529x -> c_2062529x.m_9613191(C_3580359.m_4619061(), this::m_5379706))
+    protected TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<?> opticFinder = type.findField("tag");
+        return this.fixTypeEverywhereTyped(
+            "ItemStackEnchantmentFix", type, typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::m_5379706))
         );
     }
 
-    private C_8215692<?> m_5379706(C_8215692<?> c_8215692) {
-        Optional<C_8215692<?>> optional = c_8215692.m_4434135("ench")
-            .flatMap(C_8215692::m_3199031)
-            .map(
-                stream -> stream.map(c_8215692x -> c_8215692x.m_8354728("id", c_8215692x.m_7591689(f_3158130.getOrDefault(c_8215692x.m_5130177("id"), "null"))))
-            )
-            .map(c_8215692::m_9862181);
+    private Dynamic<?> m_5379706(Dynamic<?> dynamic) {
+        Optional<Dynamic<?>> optional = dynamic.get("ench")
+            .flatMap(Dynamic::getStream)
+            .map(stream -> stream.map(dynamicx -> dynamicx.set("id", dynamicx.createString(f_3158130.getOrDefault(dynamicx.getInt("id"), "null")))))
+            .map(dynamic::createList);
         if (optional.isPresent()) {
-            c_8215692 = c_8215692.m_4282120("ench").m_8354728("Enchantments", optional.get());
+            dynamic = dynamic.remove("ench").set("Enchantments", optional.get());
         }
 
-        return c_8215692.m_3332863(
+        return dynamic.update(
             "StoredEnchantments",
-            c_8215692x -> Utils.m_3498235(
-                c_8215692x.m_3199031()
-                    .map(
-                        stream -> stream.map(
-                            c_8215692xx -> c_8215692xx.m_8354728("id", c_8215692xx.m_7591689(f_3158130.getOrDefault(c_8215692xx.m_5130177("id"), "null")))
-                        )
-                    )
-                    .map(c_8215692x::m_9862181),
-                c_8215692x
+            dynamicx -> DataFixUtils.orElse(
+                dynamicx.getStream()
+                    .map(stream -> stream.map(dynamicxx -> dynamicxx.set("id", dynamicxx.createString(f_3158130.getOrDefault(dynamicxx.getInt("id"), "null")))))
+                    .map(dynamicx::createList),
+                dynamicx
             )
         );
     }

@@ -1,33 +1,32 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class C_7684347 extends C_2367458 {
-    public C_7684347(int i, C_2367458 c_2367458) {
-        super(i, c_2367458);
+public class C_7684347 extends Schema {
+    public C_7684347(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    public void m_7004238(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
-        super.m_7004238(c_2367458, map, map2);
-        c_2367458.m_7997887(
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+        super.registerTypes(schema, map, map2);
+        schema.registerType(
             false,
-            C_3580359.f_4002796,
-            () -> C_3580359.m_3030383(
+            DSL.PLAYER,
+            () -> DSL.optionalFields(
                 "RootVehicle",
-                C_3580359.m_6105835("Entity", C_3580359.f_5351318.m_5264018(c_2367458)),
+                DSL.optionalFields("Entity", DSL.ENTITY_TREE.in(schema)),
                 "Inventory",
-                C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)),
+                DSL.list(DSL.ITEM_STACK.in(schema)),
                 "EnderItems",
-                C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458))
+                DSL.list(DSL.ITEM_STACK.in(schema))
             )
         );
-        c_2367458.m_7997887(
-            true,
-            C_3580359.f_5351318,
-            () -> C_3580359.m_6069340("Passengers", C_3580359.m_7051433(C_3580359.f_5351318.m_5264018(c_2367458)), C_3580359.f_1648932.m_5264018(c_2367458))
-        );
+        schema.registerType(true, DSL.ENTITY_TREE, () -> DSL.optionalFields("Passengers", DSL.list(DSL.ENTITY_TREE.in(schema)), DSL.ENTITY.in(schema)));
     }
 }
 

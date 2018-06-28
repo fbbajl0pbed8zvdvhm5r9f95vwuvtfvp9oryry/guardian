@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -30,47 +31,60 @@ public interface SuggestionProvider {
 
     boolean hasPermissions(int i);
 
-    static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder) {
-        return suggestResource(iterable, suggestionsBuilder, "");
+    static <T> void filterResources(Iterable<T> iterable, String string, Function<T, Identifier> function, Consumer<T> consumer) {
+        boolean bl = string.indexOf(58) > -1;
+
+        for (T object : iterable) {
+            Identifier identifier = function.apply(object);
+            if (bl) {
+                String string2 = identifier.toString();
+                if (string2.startsWith(string)) {
+                    consumer.accept(object);
+                }
+            } else if (identifier.getNamespace().startsWith(string) || identifier.getNamespace().equals("minecraft") && identifier.getPath().startsWith(string)
+                )
+             {
+                consumer.accept(object);
+            }
+        }
+    }
+
+    static <T> void filterResources(Iterable<T> iterable, String string, String string2, Function<T, Identifier> function, Consumer<T> consumer) {
+        if (string.isEmpty()) {
+            iterable.forEach(consumer);
+        } else {
+            String string3 = Strings.commonPrefix(string, string2);
+            if (!string3.isEmpty()) {
+                String string4 = string.substring(string3.length());
+                filterResources(iterable, string4, function, consumer);
+            }
+        }
     }
 
     static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder, String string) {
         String string2 = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
-        boolean bl = suggestionsBuilder.getRemaining().indexOf(58) > -1;
+        filterResources(iterable, string2, string, identifier -> identifier, identifier -> suggestionsBuilder.suggest(string + identifier.toString()));
+        return suggestionsBuilder.buildFuture();
+    }
 
-        for (Identifier identifier : iterable) {
-            if (bl) {
-                if (identifier.toString().startsWith(string2)) {
-                    suggestionsBuilder.suggest(string + identifier.toString());
-                }
-            } else if (identifier.getNamespace().startsWith(string2)
-                || identifier.getNamespace().equals("minecraft") && identifier.getPath().startsWith(string2)) {
-                suggestionsBuilder.suggest(string + identifier.toString());
-            }
-        }
-
+    static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder) {
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
+        filterResources(iterable, string, identifier -> identifier, identifier -> suggestionsBuilder.suggest(identifier.toString()));
         return suggestionsBuilder.buildFuture();
     }
 
     static <T> CompletableFuture<Suggestions> suggestResource(
-        Stream<T> stream, SuggestionsBuilder suggestionsBuilder, Function<T, Identifier> function, Function<T, Message> function2, String string
+        Iterable<T> iterable, SuggestionsBuilder suggestionsBuilder, Function<T, Identifier> function, Function<T, Message> function2
     ) {
-        String string2 = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
-        boolean bl = suggestionsBuilder.getRemaining().indexOf(58) > -1;
-        stream.forEach(
-            object -> {
-                Identifier identifier = function.apply((T)object);
-                if (bl) {
-                    if (identifier.toString().startsWith(string2)) {
-                        suggestionsBuilder.suggest(string + identifier.toString(), function2.apply((T)object));
-                    }
-                } else if (identifier.getNamespace().startsWith(string2)
-                    || identifier.getNamespace().equals("minecraft") && identifier.getPath().startsWith(string2)) {
-                    suggestionsBuilder.suggest(string + identifier.toString(), function2.apply((T)object));
-                }
-            }
-        );
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
+        filterResources(iterable, string, function, object -> suggestionsBuilder.suggest(function.apply(object).toString(), function2.apply(object)));
         return suggestionsBuilder.buildFuture();
+    }
+
+    static <T> CompletableFuture<Suggestions> suggestResource(
+        Stream<T> stream, SuggestionsBuilder suggestionsBuilder, Function<T, Identifier> function, Function<T, Message> function2
+    ) {
+        return suggestResource(stream::iterator, suggestionsBuilder, function, function2);
     }
 
     static CompletableFuture<Suggestions> suggestCoordinates(

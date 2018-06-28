@@ -7,16 +7,16 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
 import java.lang.reflect.Type;
 import net.minecraft.text.LiteralText;
-import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
-import net.minecraft.unmapped.C_2062529;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_6128795;
-import net.minecraft.unmapped.C_8215692;
 import net.minecraft.util.JsonUtils;
+import org.apache.commons.lang3.StringUtils;
 
 public class SignTextStrictJsonFix extends C_6128795 {
     public static final Gson GSON = new GsonBuilder().registerTypeAdapter(Text.class, new JsonDeserializer<Text>() {
@@ -45,14 +45,14 @@ public class SignTextStrictJsonFix extends C_6128795 {
         }
     }).create();
 
-    public SignTextStrictJsonFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl, "BlockEntitySignTextStrictJsonFix", C_3580359.f_2715054, "Sign");
+    public SignTextStrictJsonFix(Schema schema, boolean bl) {
+        super(schema, bl, "BlockEntitySignTextStrictJsonFix", DSL.BLOCK_ENTITY, "Sign");
     }
 
-    private C_8215692<?> fixLine(C_8215692<?> c_8215692, String string) {
-        String string2 = c_8215692.m_6577351(string);
+    private Dynamic<?> fixLine(Dynamic<?> dynamic, String string) {
+        String string2 = dynamic.getString(string);
         Text text = null;
-        if (!"null".equals(string2) && !StringUtils.isStringEmpty(string2)) {
+        if (!"null".equals(string2) && !StringUtils.isEmpty(string2)) {
             if (string2.charAt(0) == '"' && string2.charAt(string2.length() - 1) == '"'
                 || string2.charAt(0) == '{' && string2.charAt(string2.length() - 1) == '}') {
                 try {
@@ -87,16 +87,16 @@ public class SignTextStrictJsonFix extends C_6128795 {
             text = new LiteralText("");
         }
 
-        return c_8215692.m_8354728(string, c_8215692.m_7591689(Text.Serializer.toJson(text)));
+        return dynamic.set(string, dynamic.createString(Text.Serializer.toJson(text)));
     }
 
     @Override
-    protected C_2062529<?> m_1233574(C_2062529<?> c_2062529) {
-        return c_2062529.m_9613191(C_3580359.m_4619061(), c_8215692 -> {
-            c_8215692 = this.fixLine(c_8215692, "Text1");
-            c_8215692 = this.fixLine(c_8215692, "Text2");
-            c_8215692 = this.fixLine(c_8215692, "Text3");
-            return this.fixLine(c_8215692, "Text4");
+    protected Typed<?> m_1233574(Typed<?> typed) {
+        return typed.update(DSL.remainderFinder(), dynamic -> {
+            dynamic = this.fixLine(dynamic, "Text1");
+            dynamic = this.fixLine(dynamic, "Text2");
+            dynamic = this.fixLine(dynamic, "Text3");
+            return this.fixLine(dynamic, "Text4");
         });
     }
 }

@@ -2,6 +2,7 @@ package net.minecraft;
 
 import java.io.PrintStream;
 import java.util.Random;
+import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -53,18 +54,20 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
+import net.minecraft.locale.Language;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
+import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.DebugPrintStreamLogger;
 import net.minecraft.util.PrintStreamLogger;
-import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
+import net.minecraft.util.registry.IdRegistry;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
@@ -251,7 +254,7 @@ public class Bootstrap {
                 BucketItem bucketItem = (BucketItem)itemStack.getItem();
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                 World world = iBlockSource.getWorld();
-                if (bucketItem.place(null, world, blockPos)) {
+                if (bucketItem.place(null, world, blockPos, null)) {
                     bucketItem.afterPlacement(world, itemStack, blockPos);
                     return new ItemStack(Items.BUCKET);
                 } else {
@@ -281,7 +284,6 @@ public class Bootstrap {
                     }
 
                     Item item = fluid.asItem();
-                    worldAccess.removeBlock(blockPos);
                     itemStack.decrease(1);
                     if (itemStack.isEmpty()) {
                         return new ItemStack(item);
@@ -441,9 +443,27 @@ public class Bootstrap {
             registerDispenseBehaviors();
             ArgumentSerializers.init();
             Motive.init();
-            DataFixes.m_8902677();
+            if (SharedConstants.isDevelopment) {
+                validate("block", Block.REGISTRY, Block::getTranslationKey);
+                validate("biome", Biome.REGISTRY, Biome::getTranslationKey);
+                validate("enchantment", Enchantment.REGISTRY, Enchantment::getTranslationKey);
+                validate("item", Item.REGISTRY, Item::getTranslationKey);
+                validate("effect", StatusEffect.REGISTRY, StatusEffect::getTranslationKey);
+                validate("entity", EntityType.REGISTRY, EntityType::getTranslationKey);
+            }
+
             wrapPrintStreams();
         }
+    }
+
+    private static <T> void validate(String string, IdRegistry<Identifier, T> idRegistry, Function<T, String> function) {
+        Language language = Language.getInstance();
+        idRegistry.iterator().forEachRemaining(object -> {
+            String string2 = function.apply((T)object);
+            if (!language.contains(string2)) {
+                LOGGER.warn("Missing translation for {}: {} (key: '{}')", string, idRegistry.getKey((T)object), string2);
+            }
+        });
     }
 
     private static void wrapPrintStreams() {

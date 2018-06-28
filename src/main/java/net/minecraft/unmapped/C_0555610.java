@@ -1,118 +1,107 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class C_0555610 extends C_2367458 {
-    public C_0555610(int i, C_2367458 c_2367458) {
-        super(i, c_2367458);
+public class C_0555610 extends Schema {
+    public C_0555610(int i, Schema schema) {
+        super(i, schema);
     }
 
-    protected static C_4932706 m_2827522(C_2367458 c_2367458) {
-        return C_3580359.m_5084778(
-            "ArmorItems",
-            C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)),
-            "HandItems",
-            C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458))
-        );
+    protected static TypeTemplate m_2827522(Schema schema) {
+        return DSL.optionalFields("ArmorItems", DSL.list(DSL.ITEM_STACK.in(schema)), "HandItems", DSL.list(DSL.ITEM_STACK.in(schema)));
     }
 
-    protected static void m_3097388(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, String string) {
-        c_2367458.m_4735297(map, string, () -> m_2827522(c_2367458));
+    protected static void m_3097388(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
+        schema.register(map, string, () -> m_2827522(schema));
     }
 
     @Override
-    protected Map<String, Supplier<C_4932706>> m_0961383(C_2367458 c_2367458) {
-        Map<String, Supplier<C_4932706>> map = super.m_0961383(c_2367458);
-        m_3097388(c_2367458, map, "ArmorStand");
-        m_3097388(c_2367458, map, "Creeper");
-        m_3097388(c_2367458, map, "Skeleton");
-        m_3097388(c_2367458, map, "Spider");
-        m_3097388(c_2367458, map, "Giant");
-        m_3097388(c_2367458, map, "Zombie");
-        m_3097388(c_2367458, map, "Slime");
-        m_3097388(c_2367458, map, "Ghast");
-        m_3097388(c_2367458, map, "PigZombie");
-        c_2367458.m_1827204(map, "Enderman", string -> C_3580359.m_6069340("carried", C_3580359.f_8006064.m_5264018(c_2367458), m_2827522(c_2367458)));
-        m_3097388(c_2367458, map, "CaveSpider");
-        m_3097388(c_2367458, map, "Silverfish");
-        m_3097388(c_2367458, map, "Blaze");
-        m_3097388(c_2367458, map, "LavaSlime");
-        m_3097388(c_2367458, map, "EnderDragon");
-        m_3097388(c_2367458, map, "WitherBoss");
-        m_3097388(c_2367458, map, "Bat");
-        m_3097388(c_2367458, map, "Witch");
-        m_3097388(c_2367458, map, "Endermite");
-        m_3097388(c_2367458, map, "Guardian");
-        m_3097388(c_2367458, map, "Pig");
-        m_3097388(c_2367458, map, "Sheep");
-        m_3097388(c_2367458, map, "Cow");
-        m_3097388(c_2367458, map, "Chicken");
-        m_3097388(c_2367458, map, "Squid");
-        m_3097388(c_2367458, map, "Wolf");
-        m_3097388(c_2367458, map, "MushroomCow");
-        m_3097388(c_2367458, map, "SnowMan");
-        m_3097388(c_2367458, map, "Ozelot");
-        m_3097388(c_2367458, map, "VillagerGolem");
-        c_2367458.m_1827204(
+    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+        Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
+        m_3097388(schema, map, "ArmorStand");
+        m_3097388(schema, map, "Creeper");
+        m_3097388(schema, map, "Skeleton");
+        m_3097388(schema, map, "Spider");
+        m_3097388(schema, map, "Giant");
+        m_3097388(schema, map, "Zombie");
+        m_3097388(schema, map, "Slime");
+        m_3097388(schema, map, "Ghast");
+        m_3097388(schema, map, "PigZombie");
+        schema.register(map, "Enderman", string -> DSL.optionalFields("carried", DSL.BLOCK_NAME.in(schema), m_2827522(schema)));
+        m_3097388(schema, map, "CaveSpider");
+        m_3097388(schema, map, "Silverfish");
+        m_3097388(schema, map, "Blaze");
+        m_3097388(schema, map, "LavaSlime");
+        m_3097388(schema, map, "EnderDragon");
+        m_3097388(schema, map, "WitherBoss");
+        m_3097388(schema, map, "Bat");
+        m_3097388(schema, map, "Witch");
+        m_3097388(schema, map, "Endermite");
+        m_3097388(schema, map, "Guardian");
+        m_3097388(schema, map, "Pig");
+        m_3097388(schema, map, "Sheep");
+        m_3097388(schema, map, "Cow");
+        m_3097388(schema, map, "Chicken");
+        m_3097388(schema, map, "Squid");
+        m_3097388(schema, map, "Wolf");
+        m_3097388(schema, map, "MushroomCow");
+        m_3097388(schema, map, "SnowMan");
+        m_3097388(schema, map, "Ozelot");
+        m_3097388(schema, map, "VillagerGolem");
+        schema.register(
             map,
             "EntityHorse",
-            string -> C_3580359.m_9948429(
+            string -> DSL.optionalFields(
                 "Items",
-                C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)),
+                DSL.list(DSL.ITEM_STACK.in(schema)),
                 "ArmorItem",
-                C_3580359.f_3739301.m_5264018(c_2367458),
+                DSL.ITEM_STACK.in(schema),
                 "SaddleItem",
-                C_3580359.f_3739301.m_5264018(c_2367458),
-                m_2827522(c_2367458)
+                DSL.ITEM_STACK.in(schema),
+                m_2827522(schema)
             )
         );
-        m_3097388(c_2367458, map, "Rabbit");
-        c_2367458.m_1827204(
+        m_3097388(schema, map, "Rabbit");
+        schema.register(
             map,
             "Villager",
-            string -> C_3580359.m_7709974(
+            string -> DSL.optionalFields(
                 "Inventory",
-                C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)),
+                DSL.list(DSL.ITEM_STACK.in(schema)),
                 "Offers",
-                C_3580359.m_6105835(
+                DSL.optionalFields(
                     "Recipes",
-                    C_3580359.m_7051433(
-                        C_3580359.m_3030383(
-                            "buy",
-                            C_3580359.f_3739301.m_5264018(c_2367458),
-                            "buyB",
-                            C_3580359.f_3739301.m_5264018(c_2367458),
-                            "sell",
-                            C_3580359.f_3739301.m_5264018(c_2367458)
-                        )
-                    )
+                    DSL.list(DSL.optionalFields("buy", DSL.ITEM_STACK.in(schema), "buyB", DSL.ITEM_STACK.in(schema), "sell", DSL.ITEM_STACK.in(schema)))
                 ),
-                m_2827522(c_2367458)
+                m_2827522(schema)
             )
         );
-        m_3097388(c_2367458, map, "Shulker");
-        c_2367458.m_6828827(map, "AreaEffectCloud");
-        c_2367458.m_6828827(map, "ShulkerBullet");
+        m_3097388(schema, map, "Shulker");
+        schema.registerSimple(map, "AreaEffectCloud");
+        schema.registerSimple(map, "ShulkerBullet");
         return map;
     }
 
     @Override
-    public void m_7004238(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
-        super.m_7004238(c_2367458, map, map2);
-        c_2367458.m_7997887(
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+        super.registerTypes(schema, map, map2);
+        schema.registerType(
             false,
-            C_3580359.f_6345656,
-            () -> C_3580359.m_3030383(
+            DSL.STRUCTURE,
+            () -> DSL.optionalFields(
                 "entities",
-                C_3580359.m_7051433(C_3580359.m_6105835("nbt", C_3580359.f_5351318.m_5264018(c_2367458))),
+                DSL.list(DSL.optionalFields("nbt", DSL.ENTITY_TREE.in(schema))),
                 "blocks",
-                C_3580359.m_7051433(C_3580359.m_6105835("nbt", C_3580359.f_2715054.m_5264018(c_2367458))),
+                DSL.list(DSL.optionalFields("nbt", DSL.BLOCK_ENTITY.in(schema))),
                 "palette",
-                C_3580359.m_7051433(C_3580359.f_5092771.m_5264018(c_2367458))
+                DSL.list(DSL.BLOCK_STATE.in(schema))
             )
         );
-        c_2367458.m_7997887(false, C_3580359.f_5092771, C_3580359::m_7046980);
+        schema.registerType(false, DSL.BLOCK_STATE, DSL::remainder);
     }
 }
 

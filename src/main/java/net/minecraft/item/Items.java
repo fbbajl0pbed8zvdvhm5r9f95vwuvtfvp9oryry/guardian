@@ -70,7 +70,7 @@ public class Items {
     public static final Item GOLDEN_CHESTPLATE;
     public static final Item GOLDEN_LEGGINGS;
     public static final Item GOLDEN_BOOTS;
-    public static final ArmorItem TURTLE_HELMET;
+    public static final Item TURTLE_HELMET;
     public static final Item FLINT;
     public static final Item PORKCHOP;
     public static final Item COOKED_PORKCHOP;
@@ -398,7 +398,7 @@ public class Items {
         GOLDEN_CHESTPLATE = getOrThrow("golden_chestplate");
         GOLDEN_LEGGINGS = getOrThrow("golden_leggings");
         GOLDEN_BOOTS = getOrThrow("golden_boots");
-        TURTLE_HELMET = (ArmorItem)getOrThrow("turtle_helmet");
+        TURTLE_HELMET = getOrThrow("turtle_helmet");
         FLINT = getOrThrow("flint");
         PORKCHOP = getOrThrow("porkchop");
         COOKED_PORKCHOP = getOrThrow("cooked_porkchop");
@@ -424,7 +424,7 @@ public class Items {
         PUFFERFISH_BUCKET = getOrThrow("pufferfish_bucket");
         SALMON_BUCKET = getOrThrow("salmon_bucket");
         COD_BUCKET = getOrThrow("cod_bucket");
-        TROPICAL_FISH_BUCKET = getOrThrow("clownfish_bucket");
+        TROPICAL_FISH_BUCKET = getOrThrow("tropical_fish_bucket");
         BRICK = getOrThrow("brick");
         CLAY_BALL = getOrThrow("clay_ball");
         PAPER = getOrThrow("paper");
@@ -439,7 +439,7 @@ public class Items {
         GLOWSTONE_DUST = getOrThrow("glowstone_dust");
         COD = getOrThrow("cod");
         SALMON = getOrThrow("salmon");
-        TROPICAL_FISH = getOrThrow("clownfish");
+        TROPICAL_FISH = getOrThrow("tropical_fish");
         PUFFERFISH = getOrThrow("pufferfish");
         COOKED_COD = getOrThrow("cooked_cod");
         COOKED_SALMON = getOrThrow("cooked_salmon");
@@ -524,7 +524,7 @@ public class Items {
         ELDER_GUARDIAN_SPAWN_EGG = getOrThrow("elder_guardian_spawn_egg");
         ENDERMAN_SPAWN_EGG = getOrThrow("enderman_spawn_egg");
         ENDERMITE_SPAWN_EGG = getOrThrow("endermite_spawn_egg");
-        EVOKER_SPAWN_EGG = getOrThrow("evocation_illager_spawn_egg");
+        EVOKER_SPAWN_EGG = getOrThrow("evoker_spawn_egg");
         GHAST_SPAWN_EGG = getOrThrow("ghast_spawn_egg");
         GUARDIAN_SPAWN_EGG = getOrThrow("guardian_spawn_egg");
         HORSE_SPAWN_EGG = getOrThrow("horse_spawn_egg");
@@ -554,7 +554,7 @@ public class Items {
         TURTLE_SPAWN_EGG = getOrThrow("turtle_spawn_egg");
         VEX_SPAWN_EGG = getOrThrow("vex_spawn_egg");
         VILLAGER_SPAWN_EGG = getOrThrow("villager_spawn_egg");
-        VINDICATOR_SPAWN_EGG = getOrThrow("vindication_illager_spawn_egg");
+        VINDICATOR_SPAWN_EGG = getOrThrow("vindicator_spawn_egg");
         WITCH_SPAWN_EGG = getOrThrow("witch_spawn_egg");
         WITHER_SKELETON_SPAWN_EGG = getOrThrow("wither_skeleton_spawn_egg");
         WOLF_SPAWN_EGG = getOrThrow("wolf_spawn_egg");
@@ -631,7 +631,7 @@ public class Items {
         SHIELD = getOrThrow("shield");
         ELYTRA = getOrThrow("elytra");
         CHORUS_FRUIT = getOrThrow("chorus_fruit");
-        CHORUS_FRUIT_POPPED = getOrThrow("chorus_fruit_popped");
+        CHORUS_FRUIT_POPPED = getOrThrow("popped_chorus_fruit");
         BEETROOT_SEEDS = getOrThrow("beetroot_seeds");
         BEETROOT = getOrThrow("beetroot");
         BEETROOT_SOUP = getOrThrow("beetroot_soup");

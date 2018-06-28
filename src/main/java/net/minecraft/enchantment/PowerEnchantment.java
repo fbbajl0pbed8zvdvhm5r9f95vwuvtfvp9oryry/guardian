@@ -5,7 +5,6 @@ import net.minecraft.entity.EquipmentSlot;
 public class PowerEnchantment extends Enchantment {
     public PowerEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
         super(rarity, EnchantmentCategory.BOW, equipmentSlots);
-        this.setKey("arrowDamage");
     }
 
     @Override

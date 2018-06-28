@@ -30,7 +30,7 @@ public class CommandSyntaxReport implements DataProvider {
         File file = new File(this.generator.getOutput().toFile(), "tmp");
         GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(file, MinecraftServer.USER_CACHE_FILE.getName()));
         MinecraftServer minecraftServer = new DedicatedServer(
-            file, DataFixes.createDataFixerUpper(), yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache
+            file, DataFixes.getDataFixer(), yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache
         );
         minecraftServer.getCommandHandler().writeCommands(this.generator.getOutput().resolve("reports/commands.json").toFile());
     }

@@ -60,6 +60,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.width = i;
         this.height = j;
         this.menu = abstractRecipeMenu;
+        minecraft.player.menu = abstractRecipeMenu;
         this.recipeBook = minecraft.player.getRecipeBook();
         this.inventoryChangedCount = minecraft.player.inventory.getChangedCount();
         if (this.isGuiOpen()) {

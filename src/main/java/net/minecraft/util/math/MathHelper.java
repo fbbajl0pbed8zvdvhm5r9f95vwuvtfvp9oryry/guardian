@@ -233,14 +233,6 @@ public class MathHelper {
         return stepTowards(f, f + i, h);
     }
 
-    public static int parseInt(String string, int i) {
-        return NumberUtils.toInt(string, i);
-    }
-
-    public static int parseInt(String string, int i, int j) {
-        return Math.max(j, parseInt(string, i));
-    }
-
     public static int smallestEncompassingPowerOfTwo(int i) {
         int j = i - 1;
         j |= j >> 1;
@@ -249,6 +241,16 @@ public class MathHelper {
         j |= j >> 8;
         j |= j >> 16;
         return j + 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int parseInt(String string, int i) {
+        return NumberUtils.toInt(string, i);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int parseInt(String string, int i, int j) {
+        return Math.max(j, parseInt(string, i));
     }
 
     @Environment(EnvType.CLIENT)

@@ -1,5 +1,7 @@
 package net.minecraft.entity;
 
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.types.Type;
 import java.util.UUID;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -101,7 +103,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
-import net.minecraft.unmapped.C_9475358;
+import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -139,7 +141,7 @@ public class EntityType<T extends Entity> {
         "elder_guardian", EntityType.Builder.of(ElderGuardianEntity.class, ElderGuardianEntity::new)
     );
     public static final EntityType<EnderCrystalEntity> ENDER_CRYSTAL = register(
-        "ender_crystal", EntityType.Builder.of(EnderCrystalEntity.class, EnderCrystalEntity::new)
+        "end_crystal", EntityType.Builder.of(EnderCrystalEntity.class, EnderCrystalEntity::new)
     );
     public static final EntityType<EnderDragonEntity> ENDER_DRAGON = register(
         "ender_dragon", EntityType.Builder.of(EnderDragonEntity.class, EnderDragonEntity::new)
@@ -147,18 +149,20 @@ public class EntityType<T extends Entity> {
     public static final EntityType<EndermanEntity> ENDERMAN = register("enderman", EntityType.Builder.of(EndermanEntity.class, EndermanEntity::new));
     public static final EntityType<EndermiteEntity> ENDERMITE = register("endermite", EntityType.Builder.of(EndermiteEntity.class, EndermiteEntity::new));
     public static final EntityType<EvokerFangsEntity> EVOCATION_FANGS = register(
-        "evocation_fangs", EntityType.Builder.of(EvokerFangsEntity.class, EvokerFangsEntity::new)
+        "evoker_fangs", EntityType.Builder.of(EvokerFangsEntity.class, EvokerFangsEntity::new)
     );
-    public static final EntityType<EvokerEntity> EVOCATION_ILLAGER = register("evocation_illager", EntityType.Builder.of(EvokerEntity.class, EvokerEntity::new));
-    public static final EntityType<ExperienceOrbEntity> XP_ORB = register("xp_orb", EntityType.Builder.of(ExperienceOrbEntity.class, ExperienceOrbEntity::new));
+    public static final EntityType<EvokerEntity> EVOCATION_ILLAGER = register("evoker", EntityType.Builder.of(EvokerEntity.class, EvokerEntity::new));
+    public static final EntityType<ExperienceOrbEntity> XP_ORB = register(
+        "experience_orb", EntityType.Builder.of(ExperienceOrbEntity.class, ExperienceOrbEntity::new)
+    );
     public static final EntityType<EnderEyeEntity> EYE_OF_ENDER_SIGNAL = register(
-        "eye_of_ender_signal", EntityType.Builder.of(EnderEyeEntity.class, EnderEyeEntity::new)
+        "eye_of_ender", EntityType.Builder.of(EnderEyeEntity.class, EnderEyeEntity::new)
     );
     public static final EntityType<FallingBlockEntity> FALLING_BLOCK = register(
         "falling_block", EntityType.Builder.of(FallingBlockEntity.class, FallingBlockEntity::new)
     );
     public static final EntityType<FireworksEntity> FIREWORKS_ROCKET = register(
-        "fireworks_rocket", EntityType.Builder.of(FireworksEntity.class, FireworksEntity::new)
+        "firework_rocket", EntityType.Builder.of(FireworksEntity.class, FireworksEntity::new)
     );
     public static final EntityType<GhastEntity> GHAST = register("ghast", EntityType.Builder.of(GhastEntity.class, GhastEntity::new));
     public static final EntityType<GiantEntity> GIANT = register("giant", EntityType.Builder.of(GiantEntity.class, GiantEntity::new));
@@ -166,7 +170,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<HorseEntity> HORSE = register("horse", EntityType.Builder.of(HorseEntity.class, HorseEntity::new));
     public static final EntityType<HuskEntity> HUSK = register("husk", EntityType.Builder.of(HuskEntity.class, HuskEntity::new));
     public static final EntityType<IllusionerEntity> ILLUSION_ILLAGER = register(
-        "illusion_illager", EntityType.Builder.of(IllusionerEntity.class, IllusionerEntity::new)
+        "illusioner", EntityType.Builder.of(IllusionerEntity.class, IllusionerEntity::new)
     );
     public static final EntityType<ItemEntity> ITEM = register("item", EntityType.Builder.of(ItemEntity.class, ItemEntity::new));
     public static final EntityType<ItemFrameEntity> ITEM_FRAME = register("item_frame", EntityType.Builder.of(ItemFrameEntity.class, ItemFrameEntity::new));
@@ -184,7 +188,7 @@ public class EntityType<T extends Entity> {
         "chest_minecart", EntityType.Builder.of(ChestMinecartEntity.class, ChestMinecartEntity::new)
     );
     public static final EntityType<CommandBlockMinecartEntity> COMMAND_BLOCK_MINECART = register(
-        "commandblock_minecart", EntityType.Builder.of(CommandBlockMinecartEntity.class, CommandBlockMinecartEntity::new)
+        "command_block_minecart", EntityType.Builder.of(CommandBlockMinecartEntity.class, CommandBlockMinecartEntity::new)
     );
     public static final EntityType<FurnaceMinecartEntity> FURNACE_MINECART = register(
         "furnace_minecart", EntityType.Builder.of(FurnaceMinecartEntity.class, FurnaceMinecartEntity::new)
@@ -226,7 +230,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<SmallFireballEntity> SMALL_FIREBALL = register(
         "small_fireball", EntityType.Builder.of(SmallFireballEntity.class, SmallFireballEntity::new)
     );
-    public static final EntityType<SnowGolemEntity> SNOWMAN = register("snowman", EntityType.Builder.of(SnowGolemEntity.class, SnowGolemEntity::new));
+    public static final EntityType<SnowGolemEntity> SNOWMAN = register("snow_golem", EntityType.Builder.of(SnowGolemEntity.class, SnowGolemEntity::new));
     public static final EntityType<SnowballEntity> SNOWBALL = register("snowball", EntityType.Builder.of(SnowballEntity.class, SnowballEntity::new));
     public static final EntityType<SpectralArrowEntity> SPECTRAL_ARROW = register(
         "spectral_arrow", EntityType.Builder.of(SpectralArrowEntity.class, SpectralArrowEntity::new)
@@ -241,14 +245,14 @@ public class EntityType<T extends Entity> {
     public static final EntityType<EggEntity> EGG = register("egg", EntityType.Builder.of(EggEntity.class, EggEntity::new));
     public static final EntityType<EnderPearlEntity> ENDER_PEARL = register("ender_pearl", EntityType.Builder.of(EnderPearlEntity.class, EnderPearlEntity::new));
     public static final EntityType<ExperienceBottleEntity> XP_BOTTLE = register(
-        "xp_bottle", EntityType.Builder.of(ExperienceBottleEntity.class, ExperienceBottleEntity::new)
+        "experience_bottle", EntityType.Builder.of(ExperienceBottleEntity.class, ExperienceBottleEntity::new)
     );
     public static final EntityType<PotionEntity> POTION = register("potion", EntityType.Builder.of(PotionEntity.class, PotionEntity::new));
     public static final EntityType<VexEntity> VEX = register("vex", EntityType.Builder.of(VexEntity.class, VexEntity::new));
     public static final EntityType<VillagerEntity> VILLAGER = register("villager", EntityType.Builder.of(VillagerEntity.class, VillagerEntity::new));
-    public static final EntityType<IronGolemEntity> IRON_GOLEM = register("villager_golem", EntityType.Builder.of(IronGolemEntity.class, IronGolemEntity::new));
+    public static final EntityType<IronGolemEntity> IRON_GOLEM = register("iron_golem", EntityType.Builder.of(IronGolemEntity.class, IronGolemEntity::new));
     public static final EntityType<VindicatorEntity> VINDICATION_ILLAGER = register(
-        "vindication_illager", EntityType.Builder.of(VindicatorEntity.class, VindicatorEntity::new)
+        "vindicator", EntityType.Builder.of(VindicatorEntity.class, VindicatorEntity::new)
     );
     public static final EntityType<WitchEntity> WITCH = register("witch", EntityType.Builder.of(WitchEntity.class, WitchEntity::new));
     public static final EntityType<WitherEntity> WITCHER = register("wither", EntityType.Builder.of(WitherEntity.class, WitherEntity::new));
@@ -279,8 +283,9 @@ public class EntityType<T extends Entity> {
     private final Function<? super World, ? extends T> factory;
     private final boolean serializable;
     private final boolean summonable;
+    private String key;
     @Nullable
-    private final C_9475358<?> f_5975445;
+    private final Type<?> f_5975445;
 
     public static <T extends Entity> EntityType<T> register(String string, EntityType.Builder<T> builder) {
         EntityType<T> entityType = builder.build(string);
@@ -298,17 +303,17 @@ public class EntityType<T extends Entity> {
         return REGISTRY.get(Identifier.parse(string));
     }
 
-    public EntityType(Class<? extends T> class_, Function<? super World, ? extends T> function, boolean bl, boolean bl2, @Nullable C_9475358<?> c_9475358) {
+    public EntityType(Class<? extends T> class_, Function<? super World, ? extends T> function, boolean bl, boolean bl2, @Nullable Type<?> type) {
         this.type = class_;
         this.factory = function;
         this.serializable = bl;
         this.summonable = bl2;
-        this.f_5975445 = c_9475358;
+        this.f_5975445 = type;
     }
 
     @Nullable
     public Entity spawn(World world, @Nullable ItemStack itemStack, @Nullable PlayerEntity playerEntity, BlockPos blockPos, boolean bl, boolean bl2) {
-        return this.m_9068353(
+        return this.m_6566248(
             world,
             itemStack == null ? null : itemStack.getNbt(),
             itemStack != null && itemStack.hasCustomHoverName() ? itemStack.getHoverName() : null,
@@ -317,6 +322,15 @@ public class EntityType<T extends Entity> {
             bl,
             bl2
         );
+    }
+
+    @Nullable
+    public T m_6566248(
+        World world, @Nullable NbtCompound nbtCompound, @Nullable Text text, @Nullable PlayerEntity playerEntity, BlockPos blockPos, boolean bl, boolean bl2
+    ) {
+        T entity = this.m_9068353(world, nbtCompound, text, playerEntity, blockPos, bl, bl2);
+        world.addEntity(entity);
+        return entity;
     }
 
     @Nullable
@@ -352,7 +366,6 @@ public class EntityType<T extends Entity> {
         }
 
         m_5553313(world, playerEntity, entity, nbtCompound);
-        world.addEntity(entity);
         return entity;
     }
 
@@ -393,6 +406,14 @@ public class EntityType<T extends Entity> {
 
     public Class<? extends T> getType() {
         return this.type;
+    }
+
+    public String getTranslationKey() {
+        if (this.key == null) {
+            this.key = Utils.makeTranslationKey("entity", REGISTRY.getKey(this));
+        }
+
+        return this.key;
     }
 
     @Nullable
@@ -459,10 +480,10 @@ public class EntityType<T extends Entity> {
         }
 
         public EntityType<T> build(String string) {
-            C_9475358<?> c_9475358 = null;
+            Type<?> type = null;
             if (this.serializable) {
                 try {
-                    c_9475358 = DataFixes.m_8155768(DataFixes.m_4176846(1504)).m_4010981(string);
+                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1511)).resolveEntityType(string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;
@@ -472,7 +493,7 @@ public class EntityType<T extends Entity> {
                 }
             }
 
-            return new EntityType<>(this.type, this.factory, this.serializable, this.summonable, c_9475358);
+            return new EntityType<>(this.type, this.factory, this.serializable, this.summonable, type);
         }
     }
 }

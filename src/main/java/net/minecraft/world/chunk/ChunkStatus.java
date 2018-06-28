@@ -42,7 +42,7 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
         }
     },
     LIGHTED("lighted", new LightChunkTask(), 1, true, ChunkStatus.ChunkType.PROTO_CHUNK),
-    MOBS_SPAWNED("mobs_spawned", new SpawnMobsChunkTask(), 1, true, ChunkStatus.ChunkType.PROTO_CHUNK),
+    MOBS_SPAWNED("mobs_spawned", new SpawnMobsChunkTask(), 0, true, ChunkStatus.ChunkType.PROTO_CHUNK),
     FINALIZED("finalized", new FinalizeChunkTask(), 0, true, ChunkStatus.ChunkType.PROTO_CHUNK),
     FULL_CHUNK("fullchunk", new EmptyChunkTask(), 0, true, ChunkStatus.ChunkType.WORLD_CHUNK),
     POST_PROCESSED("postprocessed", new EmptyChunkTask(), 0, true, ChunkStatus.ChunkType.WORLD_CHUNK);

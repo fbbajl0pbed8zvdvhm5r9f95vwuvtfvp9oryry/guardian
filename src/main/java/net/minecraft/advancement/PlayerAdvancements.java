@@ -11,6 +11,9 @@ import com.google.gson.JsonParseException;
 import com.google.gson.internal.Streams;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
+import com.mojang.datafixers.DataFixTypes;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.JsonOps;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
@@ -34,9 +37,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.unmapped.C_8215692;
-import net.minecraft.unmapped.C_8785082;
-import net.minecraft.util.datafix.References;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -121,14 +121,14 @@ public class PlayerAdvancements {
         if (this.file.isFile()) {
             try (JsonReader jsonReader = new JsonReader(new StringReader(Files.toString(this.file, StandardCharsets.UTF_8)))) {
                 jsonReader.setLenient(false);
-                C_8215692<JsonElement> c_8215692 = new C_8215692<>(C_8785082.C_9398919.f_8326969, Streams.parse(jsonReader));
-                if (!c_8215692.m_4434135("DataVersion").flatMap(C_8215692::m_3169012).isPresent()) {
-                    c_8215692 = c_8215692.m_8354728("DataVersion", c_8215692.m_2000097(1343));
+                Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, Streams.parse(jsonReader));
+                if (!dynamic.get("DataVersion").flatMap(Dynamic::getNumberValue).isPresent()) {
+                    dynamic = dynamic.set("DataVersion", dynamic.createInt(1343));
                 }
 
-                c_8215692 = this.server.getDataFixerUpper().m_9769923(References.f_0090601, c_8215692);
-                c_8215692 = c_8215692.m_4282120("DataVersion");
-                Map<Identifier, AdvancementProgress> map = GSON.getAdapter(TYPE_TOKEN).fromJsonTree(c_8215692.m_5873097());
+                dynamic = this.server.getDataFixerUpper().update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.getInt("DataVersion"), 1511);
+                dynamic = dynamic.remove("DataVersion");
+                Map<Identifier, AdvancementProgress> map = GSON.getAdapter(TYPE_TOKEN).fromJsonTree(dynamic.getValue());
                 if (map == null) {
                     throw new JsonParseException("Found null for advancements");
                 }

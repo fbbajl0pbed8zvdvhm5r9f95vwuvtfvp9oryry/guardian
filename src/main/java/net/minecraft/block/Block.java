@@ -874,8 +874,8 @@ public class Block implements ItemLike {
             "lava",
             new LiquidBlock(Fluids.LAVA, Block.Properties.of(Material.LAVA).noCollision().ticksRandomly().strength(100.0F).lightLevel(15).dynamicShape())
         );
-        register("sand", new SandBlock(-2370656, Block.Properties.of(Material.SAND, MapColor.SAND).strength(0.5F).sounds(BlockSounds.SAND)));
-        register("red_sand", new SandBlock(-5679071, Block.Properties.of(Material.SAND, MapColor.ORANGE).strength(0.5F).sounds(BlockSounds.SAND)));
+        register("sand", new SandBlock(14406560, Block.Properties.of(Material.SAND, MapColor.SAND).strength(0.5F).sounds(BlockSounds.SAND)));
+        register("red_sand", new SandBlock(11098145, Block.Properties.of(Material.SAND, MapColor.ORANGE).strength(0.5F).sounds(BlockSounds.SAND)));
         register("gravel", new GravelBlock(Block.Properties.of(Material.SAND, MapColor.STONE).strength(0.6F).sounds(BlockSounds.GRAVEL)));
         register("gold_ore", new OreBlock(Block.Properties.of(Material.STONE).strength(3.0F, 3.0F)));
         register("iron_ore", new OreBlock(Block.Properties.of(Material.STONE).strength(3.0F, 3.0F)));
@@ -915,18 +915,18 @@ public class Block implements ItemLike {
         register(
             "stripped_oak_log", new AbstractLogBlock(MapColor.WOOD, Block.Properties.of(Material.WOOD, MapColor.WOOD).strength(2.0F).sounds(BlockSounds.WOOD))
         );
-        register("oak_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.WOOD).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("spruce_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SPRUCE).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("birch_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SAND).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("jungle_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.DIRT).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("acacia_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.ORANGE).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("dark_oak_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.BROWN).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("stripped_oak_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.WOOD).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("stripped_spruce_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SPRUCE).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("stripped_birch_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SAND).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("stripped_jungle_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.DIRT).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("stripped_acacia_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.ORANGE).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("stripped_dark_oak_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.BROWN).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("oak_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.WOOD).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("spruce_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SPRUCE).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("birch_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SAND).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("jungle_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.DIRT).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("acacia_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.ORANGE).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("dark_oak_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.BROWN).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_oak_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.WOOD).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_spruce_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SPRUCE).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_birch_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SAND).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_jungle_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.DIRT).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_acacia_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.ORANGE).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_dark_oak_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.BROWN).strength(2.0F).sounds(BlockSounds.WOOD)));
         register("oak_leaves", new LeavesBlock(Block.Properties.of(Material.LEAVES).strength(0.2F).ticksRandomly().sounds(BlockSounds.GRASS)));
         register("spruce_leaves", new LeavesBlock(Block.Properties.of(Material.LEAVES).strength(0.2F).ticksRandomly().sounds(BlockSounds.GRASS)));
         register("birch_leaves", new LeavesBlock(Block.Properties.of(Material.LEAVES).strength(0.2F).ticksRandomly().sounds(BlockSounds.GRASS)));
@@ -961,17 +961,12 @@ public class Block implements ItemLike {
         register("red_bed", new BedBlock(DyeColor.RED, Block.Properties.of(Material.WOOL).sounds(BlockSounds.WOOD).strength(0.2F)));
         register("black_bed", new BedBlock(DyeColor.BLACK, Block.Properties.of(Material.WOOL).sounds(BlockSounds.WOOD).strength(0.2F)));
         register("powered_rail", new PoweredRailBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.7F).sounds(BlockSounds.METAL)));
-        register(
-            "detector_rail",
-            new DetectorRailBlock(Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly().strength(0.7F).sounds(BlockSounds.METAL))
-        );
+        register("detector_rail", new DetectorRailBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.7F).sounds(BlockSounds.METAL)));
         register("sticky_piston", new PistonBaseBlock(true, Block.Properties.of(Material.PISTON).strength(0.5F)));
         register("cobweb", new CobwebBlock(Block.Properties.of(Material.COBWEB).noCollision().strength(4.0F)));
-        Block block17 = new TallPlantBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
-        Block block18 = new TallPlantBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
-        Block block19 = new DeadBushBlock(
-            Block.Properties.of(Material.REPLACEABLE_PLANT, MapColor.WOOD).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS)
-        );
+        Block block17 = new TallPlantBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block18 = new TallPlantBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block19 = new DeadBushBlock(Block.Properties.of(Material.REPLACEABLE_PLANT, MapColor.WOOD).noCollision().instabreak().sounds(BlockSounds.GRASS));
         register("grass", block17);
         register("fern", block18);
         register("dead_bush", block19);
@@ -1000,16 +995,16 @@ public class Block implements ItemLike {
         register("red_wool", new Block(Block.Properties.of(Material.WOOL, MapColor.RED).strength(0.8F).sounds(BlockSounds.CLOTH)));
         register("black_wool", new Block(Block.Properties.of(Material.WOOL, MapColor.BLACK).strength(0.8F).sounds(BlockSounds.CLOTH)));
         register("moving_piston", new MovingBlock(Block.Properties.of(Material.PISTON).strength(-1.0F).dynamicShape()));
-        Block block21 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
-        Block block22 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
-        Block block23 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
-        Block block24 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
-        Block block25 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
-        Block block26 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
-        Block block27 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
-        Block block28 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
-        Block block29 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
-        Block block30 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
+        Block block21 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block22 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block23 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block24 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block25 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block26 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block27 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block28 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block29 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block30 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
         register("dandelion", block21);
         register("poppy", block22);
         register("blue_orchid", block23);
@@ -1040,7 +1035,7 @@ public class Block implements ItemLike {
             "fire",
             new FireBlock(Block.Properties.of(Material.FIRE, MapColor.LAVA).noCollision().ticksRandomly().instabreak().lightLevel(15).sounds(BlockSounds.CLOTH))
         );
-        register("mob_spawner", new MobSpawnerBlock(Block.Properties.of(Material.STONE).strength(5.0F).sounds(BlockSounds.METAL)));
+        register("spawner", new MobSpawnerBlock(Block.Properties.of(Material.STONE).strength(5.0F).sounds(BlockSounds.METAL)));
         register("oak_stairs", new StairsBlock(block4.defaultState(), Block.Properties.copy(block4)));
         register("chest", new ChestBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD)));
         register("redstone_wire", new RedstoneWireBlock(Block.Properties.of(Material.DECORATION).noCollision().instabreak()));
@@ -1060,63 +1055,61 @@ public class Block implements ItemLike {
         register("lever", new LeverBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)));
         register(
             "stone_pressure_plate",
-            new PressurePlateBlock(PressurePlateBlock.ActivationRule.MOBS, Block.Properties.of(Material.STONE).noCollision().ticksRandomly().strength(0.5F))
+            new PressurePlateBlock(PressurePlateBlock.ActivationRule.MOBS, Block.Properties.of(Material.STONE).noCollision().strength(0.5F))
         );
         register("iron_door", new DoorBlock(Block.Properties.of(Material.IRON, MapColor.IRON).strength(5.0F).sounds(BlockSounds.METAL)));
         register(
             "oak_pressure_plate",
             new PressurePlateBlock(
                 PressurePlateBlock.ActivationRule.EVERYTHING,
-                Block.Properties.of(Material.WOOD, block4.mapColor).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD)
+                Block.Properties.of(Material.WOOD, block4.mapColor).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)
             )
         );
         register(
             "spruce_pressure_plate",
             new PressurePlateBlock(
                 PressurePlateBlock.ActivationRule.EVERYTHING,
-                Block.Properties.of(Material.WOOD, block5.mapColor).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD)
+                Block.Properties.of(Material.WOOD, block5.mapColor).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)
             )
         );
         register(
             "birch_pressure_plate",
             new PressurePlateBlock(
                 PressurePlateBlock.ActivationRule.EVERYTHING,
-                Block.Properties.of(Material.WOOD, block6.mapColor).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD)
+                Block.Properties.of(Material.WOOD, block6.mapColor).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)
             )
         );
         register(
             "jungle_pressure_plate",
             new PressurePlateBlock(
                 PressurePlateBlock.ActivationRule.EVERYTHING,
-                Block.Properties.of(Material.WOOD, block7.mapColor).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD)
+                Block.Properties.of(Material.WOOD, block7.mapColor).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)
             )
         );
         register(
             "acacia_pressure_plate",
             new PressurePlateBlock(
                 PressurePlateBlock.ActivationRule.EVERYTHING,
-                Block.Properties.of(Material.WOOD, block8.mapColor).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD)
+                Block.Properties.of(Material.WOOD, block8.mapColor).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)
             )
         );
         register(
             "dark_oak_pressure_plate",
             new PressurePlateBlock(
                 PressurePlateBlock.ActivationRule.EVERYTHING,
-                Block.Properties.of(Material.WOOD, block9.mapColor).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD)
+                Block.Properties.of(Material.WOOD, block9.mapColor).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)
             )
         );
         register("redstone_ore", new RedstoneOreBlock(Block.Properties.of(Material.STONE).ticksRandomly().lightLevel(9).strength(3.0F, 3.0F)));
         register(
             "redstone_torch",
-            new RedstoneTorchBlock(Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly().instabreak().lightLevel(7).sounds(BlockSounds.WOOD))
+            new RedstoneTorchBlock(Block.Properties.of(Material.DECORATION).noCollision().instabreak().lightLevel(7).sounds(BlockSounds.WOOD))
         );
         register(
             "redstone_wall_torch",
-            new RedstoneWallTorchBlock(
-                Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly().instabreak().lightLevel(7).sounds(BlockSounds.WOOD)
-            )
+            new RedstoneWallTorchBlock(Block.Properties.of(Material.DECORATION).noCollision().instabreak().lightLevel(7).sounds(BlockSounds.WOOD))
         );
-        register("stone_button", new StoneButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly().strength(0.5F)));
+        register("stone_button", new StoneButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.5F)));
         register("snow", new SnowLayerBlock(Block.Properties.of(Material.SNOW_LAYER).ticksRandomly().strength(0.1F).sounds(BlockSounds.SNOW)));
         register("ice", new IceBlock(Block.Properties.of(Material.ICE).slipperiness(0.98F).ticksRandomly().strength(0.5F).sounds(BlockSounds.GLASS)));
         register("snow_block", new SnowBlock(Block.Properties.of(Material.SNOW).ticksRandomly().strength(0.2F).sounds(BlockSounds.SNOW)));
@@ -1126,15 +1119,13 @@ public class Block implements ItemLike {
         register("sugar_cane", new SugarCaneBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS)));
         register("jukebox", new JukeboxBlock(Block.Properties.of(Material.WOOD, MapColor.DIRT).strength(2.0F, 6.0F)));
         register("oak_fence", new FenceBlock(Block.Properties.of(Material.WOOD, block4.mapColor).strength(2.0F, 3.0F).sounds(BlockSounds.WOOD)));
-        GrowableBlock growableBlock = new PumpkinBlock(
-            Block.Properties.of(Material.PUMPKIN, MapColor.ORANGE).ticksRandomly().strength(1.0F).sounds(BlockSounds.WOOD)
-        );
+        GrowableBlock growableBlock = new PumpkinBlock(Block.Properties.of(Material.PUMPKIN, MapColor.ORANGE).strength(1.0F).sounds(BlockSounds.WOOD));
         register("pumpkin", growableBlock);
         register("netherrack", new Block(Block.Properties.of(Material.STONE, MapColor.NETHER).strength(0.4F)));
         register("soul_sand", new SoulSandBlock(Block.Properties.of(Material.SAND, MapColor.BROWN).ticksRandomly().strength(0.5F).sounds(BlockSounds.SAND)));
         register("glowstone", new GlowstoneBlock(Block.Properties.of(Material.GLASS, MapColor.SAND).strength(0.3F).sounds(BlockSounds.GLASS).lightLevel(15)));
         register(
-            "portal",
+            "nether_portal",
             new PortalBlock(Block.Properties.of(Material.PORTAL).noCollision().ticksRandomly().strength(-1.0F).sounds(BlockSounds.GLASS).lightLevel(11))
         );
         register("carved_pumpkin", new CarvedPumpkinBlock(Block.Properties.of(Material.PUMPKIN, MapColor.ORANGE).strength(1.0F).sounds(BlockSounds.WOOD)));
@@ -1142,7 +1133,7 @@ public class Block implements ItemLike {
             "jack_o_lantern",
             new CarvedPumpkinBlock(Block.Properties.of(Material.PUMPKIN, MapColor.ORANGE).strength(1.0F).sounds(BlockSounds.WOOD).lightLevel(15))
         );
-        register("cake", new CakeBlock(Block.Properties.of(Material.CAKE).ticksRandomly().strength(0.5F).sounds(BlockSounds.CLOTH)));
+        register("cake", new CakeBlock(Block.Properties.of(Material.CAKE).strength(0.5F).sounds(BlockSounds.CLOTH)));
         register("repeater", new RepeaterBlock(Block.Properties.of(Material.DECORATION).instabreak().sounds(BlockSounds.WOOD)));
         register(
             "white_stained_glass",
@@ -1241,11 +1232,11 @@ public class Block implements ItemLike {
         register("melon", growableBlock2);
         register(
             "attached_pumpkin_stem",
-            new AttachedPlantStem(growableBlock, Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.WOOD))
+            new AttachedPlantStem(growableBlock, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.WOOD))
         );
         register(
             "attached_melon_stem",
-            new AttachedPlantStem(growableBlock2, Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.WOOD))
+            new AttachedPlantStem(growableBlock2, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.WOOD))
         );
         register(
             "pumpkin_stem",
@@ -1260,7 +1251,7 @@ public class Block implements ItemLike {
         register("brick_stairs", new StairsBlock(block33.defaultState(), Block.Properties.copy(block33)));
         register("stone_brick_stairs", new StairsBlock(block36.defaultState(), Block.Properties.copy(block36)));
         register("mycelium", new MyceliumBlock(Block.Properties.of(Material.GRASS, MapColor.PURPLE).ticksRandomly().strength(0.6F).sounds(BlockSounds.GRASS)));
-        register("lily_pad", new LilyPadBlock(Block.Properties.of(Material.PLANT).ticksRandomly().instabreak().sounds(BlockSounds.GRASS)));
+        register("lily_pad", new LilyPadBlock(Block.Properties.of(Material.PLANT).instabreak().sounds(BlockSounds.GRASS)));
         Block block42 = new Block(Block.Properties.of(Material.STONE, MapColor.NETHER).strength(2.0F, 6.0F));
         register("nether_bricks", block42);
         register("nether_brick_fence", new FenceBlock(Block.Properties.of(Material.STONE, MapColor.NETHER).strength(2.0F, 6.0F)));
@@ -1283,9 +1274,9 @@ public class Block implements ItemLike {
         register("sandstone_stairs", new StairsBlock(block16.defaultState(), Block.Properties.copy(block16)));
         register("emerald_ore", new OreBlock(Block.Properties.of(Material.STONE).strength(3.0F, 3.0F)));
         register("ender_chest", new EnderChestBlock(Block.Properties.of(Material.STONE).strength(22.5F, 600.0F).lightLevel(7)));
-        TripwireHookBlock tripwireHookBlock = new TripwireHookBlock(Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly());
+        TripwireHookBlock tripwireHookBlock = new TripwireHookBlock(Block.Properties.of(Material.DECORATION).noCollision());
         register("tripwire_hook", tripwireHookBlock);
-        register("tripwire", new TripwireBlock(tripwireHookBlock, Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly()));
+        register("tripwire", new TripwireBlock(tripwireHookBlock, Block.Properties.of(Material.DECORATION).noCollision()));
         register("emerald_block", new Block(Block.Properties.of(Material.IRON, MapColor.EMERALD).strength(5.0F, 6.0F).sounds(BlockSounds.METAL)));
         register("spruce_stairs", new StairsBlock(block5.defaultState(), Block.Properties.copy(block5)));
         register("birch_stairs", new StairsBlock(block6.defaultState(), Block.Properties.copy(block6)));
@@ -1318,29 +1309,12 @@ public class Block implements ItemLike {
         register("potted_cactus", new FlowerPotBlock(block35, Block.Properties.of(Material.DECORATION).instabreak()));
         register("carrots", new CarrotsBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS)));
         register("potatoes", new PotatoesBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS)));
-        register(
-            "oak_button", new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD))
-        );
-        register(
-            "spruce_button",
-            new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD))
-        );
-        register(
-            "birch_button",
-            new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD))
-        );
-        register(
-            "jungle_button",
-            new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD))
-        );
-        register(
-            "acacia_button",
-            new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD))
-        );
-        register(
-            "dark_oak_button",
-            new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD))
-        );
+        register("oak_button", new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)));
+        register("spruce_button", new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)));
+        register("birch_button", new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)));
+        register("jungle_button", new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)));
+        register("acacia_button", new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)));
+        register("dark_oak_button", new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.5F).sounds(BlockSounds.WOOD)));
         register("skeleton_wall_skull", new WallSkullBlock(FloorSkullBlock.Types.SKELETON, Block.Properties.of(Material.DECORATION).strength(1.0F)));
         register("skeleton_skull", new FloorSkullBlock(FloorSkullBlock.Types.SKELETON, Block.Properties.of(Material.DECORATION).strength(1.0F)));
         register("wither_skeleton_wall_skull", new WitherWallSkullBlock(Block.Properties.of(Material.DECORATION).strength(1.0F)));
@@ -1359,13 +1333,11 @@ public class Block implements ItemLike {
         register("trapped_chest", new TrappedChestBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD)));
         register(
             "light_weighted_pressure_plate",
-            new WeightedPressurePlateBlock(
-                15, Block.Properties.of(Material.IRON, MapColor.GOLD).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD)
-            )
+            new WeightedPressurePlateBlock(15, Block.Properties.of(Material.IRON, MapColor.GOLD).noCollision().strength(0.5F).sounds(BlockSounds.WOOD))
         );
         register(
             "heavy_weighted_pressure_plate",
-            new WeightedPressurePlateBlock(150, Block.Properties.of(Material.IRON).noCollision().ticksRandomly().strength(0.5F).sounds(BlockSounds.WOOD))
+            new WeightedPressurePlateBlock(150, Block.Properties.of(Material.IRON).noCollision().strength(0.5F).sounds(BlockSounds.WOOD))
         );
         register("comparator", new ComparatorBlock(Block.Properties.of(Material.DECORATION).instabreak().sounds(BlockSounds.WOOD)));
         register("daylight_detector", new DaylightDetectorBlock(Block.Properties.of(Material.WOOD).strength(0.2F).sounds(BlockSounds.WOOD)));
@@ -1504,27 +1476,15 @@ public class Block implements ItemLike {
         register("terracotta", new Block(Block.Properties.of(Material.STONE, MapColor.ORANGE).strength(1.25F, 4.2F)));
         register("coal_block", new Block(Block.Properties.of(Material.STONE, MapColor.BLACK).strength(5.0F, 6.0F)));
         register("packed_ice", new PackedIceBlock(Block.Properties.of(Material.PACKED_ICE).slipperiness(0.98F).strength(0.5F).sounds(BlockSounds.GLASS)));
+        register("sunflower", new TallFlowerBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS)));
+        register("lilac", new TallFlowerBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS)));
+        register("rose_bush", new TallFlowerBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS)));
+        register("peony", new TallFlowerBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS)));
         register(
-            "sunflower",
-            new TallFlowerBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS))
+            "tall_grass", new DoublePlantBlock(block17, Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
         );
         register(
-            "lilac", new TallFlowerBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS))
-        );
-        register(
-            "rose_bush",
-            new TallFlowerBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS))
-        );
-        register(
-            "peony", new TallFlowerBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS))
-        );
-        register(
-            "tall_grass",
-            new DoublePlantBlock(block17, Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS))
-        );
-        register(
-            "large_fern",
-            new DoublePlantBlock(block18, Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS))
+            "large_fern", new DoublePlantBlock(block18, Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
         );
         register(
             "white_banner", new StandingBannerBlock(DyeColor.WHITE, Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))

@@ -7,7 +7,6 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.ByteBuffer;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -17,7 +16,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
@@ -159,30 +157,6 @@ public class Utils {
     public static <T> T make(T object, Consumer<T> consumer) {
         consumer.accept(object);
         return object;
-    }
-
-    public static <U> U m_3498235(Optional<? extends U> optional, U object) {
-        return (U)(optional.isPresent() ? optional.get() : object);
-    }
-
-    public static <U> U m_8479842(Optional<? extends U> optional, Supplier<? extends U> supplier) {
-        return (U)(optional.isPresent() ? optional.get() : supplier.get());
-    }
-
-    public static <U> Optional<U> m_6928282(Optional<? extends U> optional, Supplier<? extends Optional<? extends U>> supplier) {
-        return optional.isPresent() ? optional.map(object -> (U)object) : supplier.get().map(object -> (U)object);
-    }
-
-    public static byte[] m_6568177(ByteBuffer byteBuffer) {
-        byte[] bs;
-        if (byteBuffer.hasArray()) {
-            bs = byteBuffer.array();
-        } else {
-            bs = new byte[byteBuffer.capacity()];
-            byteBuffer.get(bs, 0, bs.length);
-        }
-
-        return bs;
     }
 
     public enum OperatingSystem {

@@ -47,6 +47,11 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     }
 
     @Override
+    public float getEyeHeight() {
+        return this.height * 0.65F;
+    }
+
+    @Override
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(3.0);

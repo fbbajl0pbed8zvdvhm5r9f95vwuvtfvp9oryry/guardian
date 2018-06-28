@@ -5,7 +5,6 @@ import net.minecraft.entity.EquipmentSlot;
 public class ChannelingEnchantment extends Enchantment {
     public ChannelingEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
         super(rarity, EnchantmentCategory.TRIDENT, equipmentSlots);
-        this.setKey("trident_channeling");
     }
 
     @Override

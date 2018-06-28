@@ -1,20 +1,20 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.unmapped.C_2062529;
-import net.minecraft.unmapped.C_2182729;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3327223;
-import net.minecraft.unmapped.C_3580359;
-import net.minecraft.unmapped.C_4742812;
-import net.minecraft.unmapped.C_6383824;
-import net.minecraft.unmapped.C_8215692;
-import net.minecraft.unmapped.C_9475358;
-import net.minecraft.util.Utils;
 
-public class PotionIdFix extends C_2182729 {
-    private static final String[] IDS = Utils.make(new String[128], strings -> {
+public class PotionIdFix extends DataFix {
+    private static final String[] IDS = DataFixUtils.make(new String[128], strings -> {
         strings[0] = "minecraft:water";
         strings[1] = "minecraft:regeneration";
         strings[2] = "minecraft:swiftness";
@@ -145,49 +145,47 @@ public class PotionIdFix extends C_2182729 {
         strings[127] = null;
     });
 
-    public PotionIdFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+    public PotionIdFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_9475358<?> c_9475358 = this.m_6724949().m_2073957(C_3580359.f_3739301);
-        C_4742812<C_3327223<String, String>> c_4742812 = C_3580359.m_8534045("id", C_3580359.m_5125751(C_3580359.f_6399317.typeName(), C_3580359.m_0433448()));
-        C_4742812<?> c_47428122 = c_9475358.m_7558365("tag");
-        return this.m_2540837(
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        OpticFinder<?> opticFinder2 = type.findField("tag");
+        return this.fixTypeEverywhereTyped(
             "ItemPotionFix",
-            c_9475358,
-            c_2062529 -> {
-                Optional<C_3327223<String, String>> optional = c_2062529.m_3064709(c_4742812);
-                if (optional.isPresent() && Objects.equals(optional.get().m_2074969(), "minecraft:potion")) {
-                    C_8215692<?> c_8215692 = c_2062529.m_9099615(C_3580359.m_4619061());
-                    Optional<? extends C_2062529<?>> optional2 = c_2062529.m_9067389(c_47428122);
-                    short s = c_8215692.m_4434135("Damage").flatMap(C_8215692::m_3169012).orElse(0).shortValue();
+            type,
+            typed -> {
+                Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
+                if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:potion")) {
+                    Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+                    Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder2);
+                    short s = dynamic.get("Damage").flatMap(Dynamic::getNumberValue).orElse(0).shortValue();
                     if (optional2.isPresent()) {
-                        C_2062529<?> c_20625292 = c_2062529;
-                        C_8215692<?> c_82156922 = optional2.get().m_9099615(C_3580359.m_4619061());
-                        Optional<String> optional3 = c_82156922.m_4434135("Potion").flatMap(C_8215692::m_4405949);
+                        Typed<?> typed2 = typed;
+                        Dynamic<?> dynamic2 = optional2.get().get(DSL.remainderFinder());
+                        Optional<String> optional3 = dynamic2.get("Potion").flatMap(Dynamic::getStringValue);
                         if (!optional3.isPresent()) {
                             String string = IDS[s & 127];
-                            C_2062529<?> c_20625293 = optional2.get()
-                                .m_1112527(
-                                    C_3580359.m_4619061(), c_82156922.m_8354728("Potion", c_82156922.m_7591689(string == null ? "minecraft:water" : string))
-                                );
-                            c_20625292 = c_20625292.m_2792316(c_47428122, c_20625293);
+                            Typed<?> typed3 = optional2.get()
+                                .set(DSL.remainderFinder(), dynamic2.set("Potion", dynamic2.createString(string == null ? "minecraft:water" : string)));
+                            typed2 = typed2.set(opticFinder2, typed3);
                             if ((s & 16384) == 16384) {
-                                c_20625292 = c_20625292.m_1112527(c_4742812, C_3327223.m_4516495(C_3580359.f_6399317.typeName(), "minecraft:splash_potion"));
+                                typed2 = typed2.set(opticFinder, Pair.of(DSL.ITEM_NAME.typeName(), "minecraft:splash_potion"));
                             }
                         }
 
                         if (s != 0) {
-                            c_8215692 = c_8215692.m_8354728("Damage", c_8215692.m_5370300((short)0));
+                            dynamic = dynamic.set("Damage", dynamic.createShort((short)0));
                         }
 
-                        return c_20625292.m_1112527(C_3580359.m_4619061(), c_8215692);
+                        return typed2.set(DSL.remainderFinder(), dynamic);
                     }
                 }
 
-                return c_2062529;
+                return typed;
             }
         );
     }

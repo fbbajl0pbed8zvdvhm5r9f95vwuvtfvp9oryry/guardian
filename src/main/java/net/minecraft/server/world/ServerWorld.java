@@ -183,7 +183,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
             this.wakeSleepingPlayers();
         }
 
-        this.profiler.push("mobSpawner");
+        this.profiler.push("spawner");
         if (this.getGameRules().getBoolean("doMobSpawning") && this.data.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             this.naturalSpawner.tick(this, this.spawnAnimals, this.spawnMonsters, this.data.getTime() % 400L == 0L);
             this.getChunkSource().tickSpawners(this, this.spawnAnimals, this.spawnMonsters);

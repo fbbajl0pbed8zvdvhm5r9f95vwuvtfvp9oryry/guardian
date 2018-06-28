@@ -18,25 +18,25 @@ public class VeinFeature extends Feature<VeinConfiguration> {
         VeinConfiguration veinConfiguration
     ) {
         float f = random.nextFloat() * (float) Math.PI;
-        int i = veinConfiguration.size / 8;
-        int j = MathHelper.ceil((veinConfiguration.size / 16.0F * 2.0F + 1.0F) / 2.0F);
-        double d = blockPos.getX() + MathHelper.sin(f) * i;
-        double e = blockPos.getX() - MathHelper.sin(f) * i;
-        double g = blockPos.getZ() + MathHelper.cos(f) * i;
-        double h = blockPos.getZ() - MathHelper.cos(f) * i;
+        float g = veinConfiguration.size / 8.0F;
+        int i = MathHelper.ceil((veinConfiguration.size / 16.0F * 2.0F + 1.0F) / 2.0F);
+        double d = blockPos.getX() + MathHelper.sin(f) * g;
+        double e = blockPos.getX() - MathHelper.sin(f) * g;
+        double h = blockPos.getZ() + MathHelper.cos(f) * g;
+        double j = blockPos.getZ() - MathHelper.cos(f) * g;
         int k = 2;
         double l = blockPos.getY() + random.nextInt(3) - 2;
         double m = blockPos.getY() + random.nextInt(3) - 2;
-        int n = blockPos.getX() - i - j;
-        int o = blockPos.getY() - 2 - j;
-        int p = blockPos.getZ() - i - j;
-        int q = 2 * (i + j);
-        int r = 2 * (2 + j);
+        int n = blockPos.getX() - MathHelper.ceil(g) - i;
+        int o = blockPos.getY() - 2 - i;
+        int p = blockPos.getZ() - MathHelper.ceil(g) - i;
+        int q = 2 * (MathHelper.ceil(g) + i);
+        int r = 2 * (2 + i);
 
         for (int s = n; s <= n + q; s++) {
             for (int t = p; t <= p + q; t++) {
                 if (o <= worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, s, t)) {
-                    return this.placeVein(worldAccess, random, veinConfiguration, d, e, g, h, l, m, n, o, p, q, r);
+                    return this.placeVein(worldAccess, random, veinConfiguration, d, e, h, j, l, m, n, o, p, q, r);
                 }
             }
         }

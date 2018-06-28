@@ -890,7 +890,7 @@ public class Item implements ItemLike {
         );
         register("cod_bucket", new FishBucketItem(EntityType.COD, Fluids.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register(
-            "clownfish_bucket",
+            "tropical_fish_bucket",
             new FishBucketItem(EntityType.TROPICAL_FISH, Fluids.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
         );
         register("brick", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
@@ -916,7 +916,7 @@ public class Item implements ItemLike {
         register("glowstone_dust", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("cod", new FishItem(FishItem.Type.COD, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
         register("salmon", new FishItem(FishItem.Type.SALMON, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
-        register("clownfish", new FishItem(FishItem.Type.CLOWNFISH, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+        register("tropical_fish", new FishItem(FishItem.Type.CLOWNFISH, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
         register("pufferfish", new FishItem(FishItem.Type.PUFFERFISH, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
         register("cooked_cod", new FishItem(FishItem.Type.COD, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
         register("cooked_salmon", new FishItem(FishItem.Type.SALMON, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
@@ -1014,8 +1014,7 @@ public class Item implements ItemLike {
         register("enderman_spawn_egg", new SpawnEggItem(EntityType.ENDERMAN, 1447446, 0, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("endermite_spawn_egg", new SpawnEggItem(EntityType.ENDERMITE, 1447446, 7237230, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register(
-            "evocation_illager_spawn_egg",
-            new SpawnEggItem(EntityType.EVOCATION_ILLAGER, 9804699, 1973274, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
+            "evoker_spawn_egg", new SpawnEggItem(EntityType.EVOCATION_ILLAGER, 9804699, 1973274, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
         );
         register("ghast_spawn_egg", new SpawnEggItem(EntityType.GHAST, 16382457, 12369084, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("guardian_spawn_egg", new SpawnEggItem(EntityType.GUARDIAN, 5931634, 15826224, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
@@ -1059,7 +1058,7 @@ public class Item implements ItemLike {
         register("vex_spawn_egg", new SpawnEggItem(EntityType.VEX, 8032420, 15265265, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("villager_spawn_egg", new SpawnEggItem(EntityType.VILLAGER, 5651507, 12422002, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register(
-            "vindication_illager_spawn_egg",
+            "vindicator_spawn_egg",
             new SpawnEggItem(EntityType.VINDICATION_ILLAGER, 9804699, 2580065, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
         );
         register("witch_spawn_egg", new SpawnEggItem(EntityType.WITCH, 3407872, 5349438, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
@@ -1232,7 +1231,7 @@ public class Item implements ItemLike {
         );
         register("end_crystal", new EndCrystalItem(new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS).rarity(Rarity.RARE)));
         register("chorus_fruit", new ChorusFruitItem(4, 0.3F, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)).setAlwaysEdible());
-        register("chorus_fruit_popped", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
+        register("popped_chorus_fruit", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("beetroot", new FoodItem(1, 0.6F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
         register("beetroot_seeds", new PlaceableItem(Blocks.BEETROOTS, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("beetroot_soup", new StewItem(6, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.FOOD)));

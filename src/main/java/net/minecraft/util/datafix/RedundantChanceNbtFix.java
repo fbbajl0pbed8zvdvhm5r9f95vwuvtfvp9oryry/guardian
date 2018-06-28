@@ -1,41 +1,41 @@
 package net.minecraft.util.datafix;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.unmapped.C_2182729;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3580359;
-import net.minecraft.unmapped.C_6383824;
-import net.minecraft.unmapped.C_8215692;
 
-public class RedundantChanceNbtFix extends C_2182729 {
-    public RedundantChanceNbtFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+public class RedundantChanceNbtFix extends DataFix {
+    public RedundantChanceNbtFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        return this.m_2540837(
+    public TypeRewriteRule makeRule() {
+        return this.fixTypeEverywhereTyped(
             "EntityRedundantChanceTagsFix",
-            this.m_6724949().m_2073957(C_3580359.f_1648932),
-            c_2062529 -> c_2062529.m_9613191(
-                C_3580359.m_4619061(),
-                c_8215692 -> {
-                    C_8215692<?> c_82156922 = c_8215692;
+            this.getInputSchema().getType(DSL.ENTITY),
+            typed -> typed.update(
+                DSL.remainderFinder(),
+                dynamic -> {
+                    Dynamic<?> dynamic2 = dynamic;
                     if (Objects.equals(
-                        c_8215692.m_4434135("HandDropChances"), Optional.of(c_8215692.m_9862181(Stream.generate(() -> c_82156922.m_5076417(0.0F)).limit(2L)))
+                        dynamic.get("HandDropChances"), Optional.of(dynamic.createList(Stream.generate(() -> dynamic2.createFloat(0.0F)).limit(2L)))
                     )) {
-                        c_8215692 = c_8215692.m_4282120("HandDropChances");
+                        dynamic = dynamic.remove("HandDropChances");
                     }
 
                     if (Objects.equals(
-                        c_8215692.m_4434135("ArmorDropChances"), Optional.of(c_8215692.m_9862181(Stream.generate(() -> c_82156922.m_5076417(0.0F)).limit(4L)))
+                        dynamic.get("ArmorDropChances"), Optional.of(dynamic.createList(Stream.generate(() -> dynamic2.createFloat(0.0F)).limit(4L)))
                     )) {
-                        c_8215692 = c_8215692.m_4282120("ArmorDropChances");
+                        dynamic = dynamic.remove("ArmorDropChances");
                     }
 
-                    return c_8215692;
+                    return dynamic;
                 }
             )
         );

@@ -219,11 +219,24 @@ public class EntitySelectorOptions {
             register("gamemode", entitySelectorParser -> {
                 entitySelectorParser.setSuggestions((suggestionsBuilder, consumer) -> {
                     String stringx = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
+                    boolean blx = !entitySelectorParser.hasNotGameMode();
+                    boolean bl2 = true;
+                    if (!stringx.isEmpty()) {
+                        if (stringx.charAt(0) == '!') {
+                            blx = false;
+                            stringx = stringx.substring(1);
+                        } else {
+                            bl2 = false;
+                        }
+                    }
 
                     for (GameMode gameModex : GameMode.values()) {
                         if (gameModex != GameMode.NOT_SET && gameModex.getKey().toLowerCase(Locale.ROOT).startsWith(stringx)) {
-                            suggestionsBuilder.suggest('!' + gameModex.getKey());
-                            if (!entitySelectorParser.hasNotGameMode()) {
+                            if (bl2) {
+                                suggestionsBuilder.suggest('!' + gameModex.getKey());
+                            }
+
+                            if (blx) {
                                 suggestionsBuilder.suggest(gameModex.getKey());
                             }
                         }

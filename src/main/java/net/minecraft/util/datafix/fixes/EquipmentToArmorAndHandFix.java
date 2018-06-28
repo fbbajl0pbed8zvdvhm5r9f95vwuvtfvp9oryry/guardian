@@ -1,57 +1,53 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.datafixers.util.Unit;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.unmapped.C_2182729;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3327223;
-import net.minecraft.unmapped.C_3580359;
-import net.minecraft.unmapped.C_4633796;
-import net.minecraft.unmapped.C_4742812;
-import net.minecraft.unmapped.C_6158535;
-import net.minecraft.unmapped.C_6383824;
-import net.minecraft.unmapped.C_8215692;
-import net.minecraft.unmapped.C_9475358;
 
-public class EquipmentToArmorAndHandFix extends C_2182729 {
-    public EquipmentToArmorAndHandFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+public class EquipmentToArmorAndHandFix extends DataFix {
+    public EquipmentToArmorAndHandFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        return this.m_0618773(this.m_6724949().m_5643107(C_3580359.f_3739301));
+    public TypeRewriteRule makeRule() {
+        return this.m_0618773(this.getInputSchema().getTypeRaw(DSL.ITEM_STACK));
     }
 
-    private <IS> C_6383824 m_0618773(C_9475358<IS> c_9475358) {
-        C_9475358<C_3327223<C_6158535<List<IS>, C_4633796>, C_8215692<?>>> c_94753582 = C_3580359.m_3054816(
-            C_3580359.m_6667790(C_3580359.m_6752539("Equipment", C_3580359.m_5294473(c_9475358))), C_3580359.m_3300846()
+    private <IS> TypeRewriteRule m_0618773(Type<IS> type) {
+        Type<Pair<Either<List<IS>, Unit>, Dynamic<?>>> type2 = DSL.and(DSL.optional(DSL.field("Equipment", DSL.list(type))), DSL.remainderType());
+        Type<Pair<Either<List<IS>, Unit>, Pair<Either<List<IS>, Unit>, Dynamic<?>>>> type3 = DSL.and(
+            DSL.optional(DSL.field("ArmorItems", DSL.list(type))), DSL.optional(DSL.field("HandItems", DSL.list(type))), DSL.remainderType()
         );
-        C_9475358<C_3327223<C_6158535<List<IS>, C_4633796>, C_3327223<C_6158535<List<IS>, C_4633796>, C_8215692<?>>>> c_94753583 = C_3580359.m_0845773(
-            C_3580359.m_6667790(C_3580359.m_6752539("ArmorItems", C_3580359.m_5294473(c_9475358))),
-            C_3580359.m_6667790(C_3580359.m_6752539("HandItems", C_3580359.m_5294473(c_9475358))),
-            C_3580359.m_3300846()
-        );
-        C_4742812<C_3327223<C_6158535<List<IS>, C_4633796>, C_8215692<?>>> c_4742812 = C_3580359.m_5371591(c_94753582);
-        C_4742812<List<IS>> c_47428122 = C_3580359.m_8534045("Equipment", C_3580359.m_5294473(c_9475358));
-        return this.m_0921830(
+        OpticFinder<Pair<Either<List<IS>, Unit>, Dynamic<?>>> opticFinder = DSL.typeFinder(type2);
+        OpticFinder<List<IS>> opticFinder2 = DSL.fieldFinder("Equipment", DSL.list(type));
+        return this.fixTypeEverywhereTyped(
             "EntityEquipmentToArmorAndHandFix",
-            this.m_6724949().m_2073957(C_3580359.f_1648932),
-            this.m_5723448().m_2073957(C_3580359.f_1648932),
-            c_2062529 -> {
-                C_6158535<List<IS>, C_4633796> c_6158535 = C_6158535.m_8444405(C_3580359.m_6335308());
-                C_6158535<List<IS>, C_4633796> c_61585352 = C_6158535.m_8444405(C_3580359.m_6335308());
-                Optional<List<IS>> optional = c_2062529.m_3064709(c_47428122);
+            this.getInputSchema().getType(DSL.ENTITY),
+            this.getOutputSchema().getType(DSL.ENTITY),
+            typed -> {
+                Either<List<IS>, Unit> either = Either.right(DSL.unit());
+                Either<List<IS>, Unit> either2 = Either.right(DSL.unit());
+                Optional<List<IS>> optional = typed.getOptional(opticFinder2);
                 if (optional.isPresent()) {
                     List<IS> list = optional.get();
-                    IS object = c_9475358.m_5711097(new C_8215692<>(c_2062529.m_1031470()))
-                        .m_2074969()
+                    IS object = type.read(new Dynamic<>(typed.getOps()))
+                        .getSecond()
                         .orElseThrow(() -> new IllegalStateException("Could not parse newly created empty itemstack."));
                     if (!list.isEmpty()) {
-                        c_6158535 = C_6158535.m_2008699(Lists.newArrayList(list.get(0), object));
+                        either = Either.left(Lists.newArrayList(list.get(0), object));
                     }
 
                     if (list.size() > 1) {
@@ -61,36 +57,34 @@ public class EquipmentToArmorAndHandFix extends C_2182729 {
                             list2.set(i - 1, list.get(i));
                         }
 
-                        c_61585352 = C_6158535.m_2008699(list2);
+                        either2 = Either.left(list2);
                     }
                 }
 
-                C_8215692<?> c_8215692 = c_2062529.m_9891260(C_3580359.m_4619061());
-                Optional<? extends Stream<? extends C_8215692<?>>> optional2 = c_8215692.m_4434135("DropChances").flatMap(C_8215692::m_3199031);
+                Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
+                Optional<? extends Stream<? extends Dynamic<?>>> optional2 = dynamic.get("DropChances").flatMap(Dynamic::getStream);
                 if (optional2.isPresent()) {
-                    Iterator<? extends C_8215692<?>> iterator = Stream.concat(
-                            (Stream<? extends C_8215692<?>>)optional2.get(), Stream.generate(c_8215692::m_2619603)
-                        )
+                    Iterator<? extends Dynamic<?>> iterator = Stream.concat((Stream<? extends Dynamic<?>>)optional2.get(), Stream.generate(dynamic::empty))
                         .iterator();
-                    float f = iterator.next().m_2261361(0).floatValue();
-                    if (!c_8215692.m_4434135("HandDropChances").isPresent()) {
-                        C_8215692<?> c_82156922 = c_8215692.m_2619603().m_8166869(c_8215692.m_5076417(f)).m_8166869(c_8215692.m_5076417(0.0F));
-                        c_8215692 = c_8215692.m_8354728("HandDropChances", c_82156922);
+                    float f = iterator.next().getNumberValue(0).floatValue();
+                    if (!dynamic.get("HandDropChances").isPresent()) {
+                        Dynamic<?> dynamic2 = dynamic.empty().merge(dynamic.createFloat(f)).merge(dynamic.createFloat(0.0F));
+                        dynamic = dynamic.set("HandDropChances", dynamic2);
                     }
 
-                    if (!c_8215692.m_4434135("ArmorDropChances").isPresent()) {
-                        C_8215692<?> c_82156923 = c_8215692.m_2619603()
-                            .m_8166869(c_8215692.m_5076417(iterator.next().m_2261361(0).floatValue()))
-                            .m_8166869(c_8215692.m_5076417(iterator.next().m_2261361(0).floatValue()))
-                            .m_8166869(c_8215692.m_5076417(iterator.next().m_2261361(0).floatValue()))
-                            .m_8166869(c_8215692.m_5076417(iterator.next().m_2261361(0).floatValue()));
-                        c_8215692 = c_8215692.m_8354728("ArmorDropChances", c_82156923);
+                    if (!dynamic.get("ArmorDropChances").isPresent()) {
+                        Dynamic<?> dynamic3 = dynamic.empty()
+                            .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()))
+                            .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()))
+                            .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()))
+                            .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()));
+                        dynamic = dynamic.set("ArmorDropChances", dynamic3);
                     }
 
-                    c_8215692 = c_8215692.m_4282120("DropChances");
+                    dynamic = dynamic.remove("DropChances");
                 }
 
-                return c_2062529.m_2178435(c_4742812, c_94753583, C_3327223.m_4516495(c_6158535, C_3327223.m_4516495(c_61585352, c_8215692)));
+                return typed.set(opticFinder, type3, Pair.of(either, Pair.of(either2, dynamic)));
             }
         );
     }

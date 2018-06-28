@@ -292,7 +292,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
     private Advancement.Builder addMobsToKill(Advancement.Builder builder) {
         for (EntityType<?> entityType : MOBS_TO_KILL) {
             builder.criterion(
-                EntityType.REGISTRY.getKey(entityType).getPath(), KilledTrigger.Instance.playerKilledEntity(EntityPredicate.Builder.create().type(entityType))
+                EntityType.REGISTRY.getKey(entityType).toString(), KilledTrigger.Instance.playerKilledEntity(EntityPredicate.Builder.create().type(entityType))
             );
         }
 
@@ -301,7 +301,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
 
     private Advancement.Builder addBiomes(Advancement.Builder builder) {
         for (Biome biome : EXPLORABLE_BIOMES) {
-            builder.criterion(Biome.REGISTRY.getKey(biome).getPath(), LocationTrigger.Instance.located(LocationPredicate.inBiome(biome)));
+            builder.criterion(Biome.REGISTRY.getKey(biome).toString(), LocationTrigger.Instance.located(LocationPredicate.inBiome(biome)));
         }
 
         return builder;

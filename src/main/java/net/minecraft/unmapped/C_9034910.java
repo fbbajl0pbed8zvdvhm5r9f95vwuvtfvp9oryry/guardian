@@ -1,5 +1,13 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
@@ -7,54 +15,52 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.chunk.ChunkStatus;
-import net.minecraft.world.chunk.ProtoChunk;
 
-public class C_9034910 extends C_2182729 {
-    public C_9034910(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+public class C_9034910 extends DataFix {
+    public C_9034910(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_9475358<?> c_9475358 = this.m_6724949().m_2073957(C_3580359.f_6861002);
-        C_9475358<?> c_94753582 = this.m_5723448().m_2073957(C_3580359.f_6861002);
-        C_9475358<?> c_94753583 = c_9475358.m_7960740("Level");
-        C_9475358<?> c_94753584 = c_94753582.m_7960740("Level");
-        C_9475358<?> c_94753585 = c_94753583.m_7960740("TileTicks");
-        C_4742812<?> c_4742812 = C_3580359.m_8534045("Level", c_94753583);
-        C_4742812<?> c_47428122 = C_3580359.m_8534045("TileTicks", c_94753585);
-        return this.m_0921830(
-            "ChunkToProtoChunkFix",
-            c_9475358,
-            this.m_5723448().m_2073957(C_3580359.f_6861002),
-            c_2062529 -> c_2062529.m_3081775(
-                c_4742812,
-                c_94753584,
-                c_2062529x -> {
-                    Optional<? extends Stream<? extends C_8215692<?>>> optional = c_2062529x.m_9067389(c_47428122)
-                        .map(C_2062529::m_0909115)
-                        .flatMap(C_8215692::m_3199031);
-                    return c_94753584.m_6462567(c_2062529x.m_9613191(C_3580359.m_4619061(), c_8215692 -> this.m_7496976(c_8215692, optional)).m_0909115())
-                        .m_2074969()
-                        .orElseThrow(() -> new IllegalStateException("Could not read the new chunk"));
-                }
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.CHUNK);
+        Type<?> type2 = this.getOutputSchema().getType(DSL.CHUNK);
+        Type<?> type3 = type.findFieldType("Level");
+        Type<?> type4 = type2.findFieldType("Level");
+        Type<?> type5 = type3.findFieldType("TileTicks");
+        OpticFinder<?> opticFinder = DSL.fieldFinder("Level", type3);
+        OpticFinder<?> opticFinder2 = DSL.fieldFinder("TileTicks", type5);
+        return TypeRewriteRule.seq(
+            this.fixTypeEverywhereTyped(
+                "ChunkToProtoChunkFix",
+                type,
+                this.getOutputSchema().getType(DSL.CHUNK),
+                typed -> typed.updateTyped(
+                    opticFinder,
+                    type4,
+                    typedx -> {
+                        Optional<? extends Stream<? extends Dynamic<?>>> optional = typedx.getOptionalTyped(opticFinder2)
+                            .map(Typed::write)
+                            .flatMap(Dynamic::getStream);
+                        return type4.readTyped(typedx.update(DSL.remainderFinder(), dynamic -> this.m_7496976(dynamic, optional)).write())
+                            .getSecond()
+                            .orElseThrow(() -> new IllegalStateException("Could not read the new chunk"));
+                    }
+                )
+            ),
+            this.writeAndRead(
+                "Structure biome inject", this.getInputSchema().getType(DSL.STRUCTURE_FEATURE), this.getOutputSchema().getType(DSL.STRUCTURE_FEATURE)
             )
         );
     }
 
-    private C_8215692<?> m_7496976(C_8215692<?> c_8215692, Optional<? extends Stream<? extends C_8215692<?>>> optional) {
-        ChunkStatus chunkStatus = ChunkStatus.EMPTY;
-        if (c_8215692.m_1542783("TerrainPopulated")
-            && (!c_8215692.m_4434135("LightPopulated").flatMap(C_8215692::m_3169012).isPresent() || c_8215692.m_1542783("LightPopulated"))) {
-            chunkStatus = ChunkStatus.MOBS_SPAWNED;
-        }
-
-        c_8215692 = c_8215692.m_8354728("Status", c_8215692.m_7591689(chunkStatus.getKey()));
-        c_8215692 = c_8215692.m_8354728("hasLegacyStructureData", c_8215692.m_9505200(true));
-        if (chunkStatus != ChunkStatus.EMPTY) {
-            Optional<ByteBuffer> optional2 = c_8215692.m_4434135("Biomes").flatMap(C_8215692::m_5543358);
+    private Dynamic<?> m_7496976(Dynamic<?> dynamic, Optional<? extends Stream<? extends Dynamic<?>>> optional) {
+        boolean bl = dynamic.getBoolean("TerrainPopulated")
+            && (!dynamic.get("LightPopulated").flatMap(Dynamic::getNumberValue).isPresent() || dynamic.getBoolean("LightPopulated"));
+        dynamic = dynamic.set("Status", dynamic.createString(bl ? "mobs_spawned" : "empty"));
+        dynamic = dynamic.set("hasLegacyStructureData", dynamic.createBoolean(true));
+        if (bl) {
+            Optional<ByteBuffer> optional2 = dynamic.get("Biomes").flatMap(Dynamic::getByteBuffer);
             if (optional2.isPresent()) {
                 ByteBuffer byteBuffer = optional2.get();
                 int[] is = new int[256];
@@ -65,24 +71,28 @@ public class C_9034910 extends C_2182729 {
                     }
                 }
 
-                c_8215692 = c_8215692.m_8354728("Biomes", c_8215692.m_6517917(Arrays.stream(is)));
+                dynamic = dynamic.set("Biomes", dynamic.createIntList(Arrays.stream(is)));
             }
 
-            C_8215692<?> c_82156922 = c_8215692;
-            List<C_8215692<?>> list = IntStream.range(0, 16).mapToObj(ix -> c_82156922.m_9862181(Stream.empty())).collect(Collectors.toList());
+            Dynamic<?> dynamic2 = dynamic;
+            List<Dynamic<?>> list = IntStream.range(0, 16).mapToObj(ix -> dynamic2.createList(Stream.empty())).collect(Collectors.toList());
             if (optional.isPresent()) {
-                optional.get().forEach(c_82156922x -> {
-                    int ix = c_82156922x.m_5130177("x");
-                    int j = c_82156922x.m_5130177("y");
-                    int k = c_82156922x.m_5130177("z");
-                    short s = ProtoChunk.packBlockPos(new BlockPos(ix, j, k));
-                    list.set(j >> 4, list.get(j >> 4).m_8166869(c_82156922.m_5370300(s)));
+                optional.get().forEach(dynamic2x -> {
+                    int ix = dynamic2x.getInt("x");
+                    int j = dynamic2x.getInt("y");
+                    int k = dynamic2x.getInt("z");
+                    short s = m_0316898(ix, j, k);
+                    list.set(j >> 4, list.get(j >> 4).merge(dynamic2.createShort(s)));
                 });
-                c_8215692 = c_8215692.m_8354728("ToBeTicked", c_8215692.m_9862181(list.stream()));
+                dynamic = dynamic.set("ToBeTicked", dynamic.createList(list.stream()));
             }
         }
 
-        return c_8215692;
+        return dynamic;
+    }
+
+    private static short m_0316898(int i, int j, int k) {
+        return (short)(i & 15 | (j & 15) << 4 | (k & 15) << 8);
     }
 }
 

@@ -1,18 +1,21 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_2512127 extends NamespacedSchema {
-    public C_2512127(int i, C_2367458 c_2367458) {
-        super(i, c_2367458);
+    public C_2512127(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    protected Map<String, Supplier<C_4932706>> m_2292066(C_2367458 c_2367458) {
-        Map<String, Supplier<C_4932706>> map = super.m_2292066(c_2367458);
-        c_2367458.m_1827204(map, "minecraft:piston", string -> C_3580359.m_6105835("blockState", C_3580359.f_5092771.m_5264018(c_2367458)));
+    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
+        Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
+        schema.register(map, "minecraft:piston", string -> DSL.optionalFields("blockState", DSL.BLOCK_STATE.in(schema)));
         return map;
     }
 }

@@ -87,12 +87,10 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
     public void populate(WorldGenRegion worldGenRegion) {
         int i = worldGenRegion.getChunkX();
         int j = worldGenRegion.getChunkZ();
-        int k = i * 16;
-        int l = j * 16;
-        Biome biome = worldGenRegion.getChunkAt(i + 1, j + 1).getBiomes()[0];
+        Biome biome = worldGenRegion.getChunkAt(i, j).getBiomes()[0];
         WorldGenRandom worldGenRandom = new WorldGenRandom();
-        worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
-        NaturalSpawner.populateChunk(worldGenRegion, biome, k + 8, l + 8, 16, 16, worldGenRandom);
+        worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), i << 4, j << 4);
+        NaturalSpawner.populateChunk(worldGenRegion, biome, i, j, worldGenRandom);
     }
 
     public void buildTerrain(int i, int j, ChunkAccess chunkAccess) {

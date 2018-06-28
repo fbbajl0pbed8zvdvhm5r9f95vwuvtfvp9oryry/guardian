@@ -20,7 +20,7 @@ public class FlyingWaterAvoidingWanderAroundGoal extends WaterAvoidingWanderArou
     @Override
     protected Vec3d getTarget() {
         Vec3d vec3d = null;
-        if (this.entity.isInWater() || this.entity.checkWaterState()) {
+        if (this.entity.isInWater()) {
             vec3d = TargetFinder.getTargetOnLand(this.entity, 15, 15);
         }
 

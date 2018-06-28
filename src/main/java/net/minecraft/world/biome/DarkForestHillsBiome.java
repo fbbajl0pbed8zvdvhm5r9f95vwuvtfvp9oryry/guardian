@@ -47,7 +47,7 @@ public final class DarkForestHillsBiome extends Biome {
                 .setDownfall(0.8F)
                 .setWaterColor(4159204)
                 .setWaterFogColor(329011)
-                .setParent("roofed_forest")
+                .setParent("dark_forest")
         );
         this.addStructure(Feature.MANSION, new MansionConfiguration());
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));

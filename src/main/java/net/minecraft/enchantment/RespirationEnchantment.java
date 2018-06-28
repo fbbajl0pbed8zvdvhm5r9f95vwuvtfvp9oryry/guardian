@@ -5,7 +5,6 @@ import net.minecraft.entity.EquipmentSlot;
 public class RespirationEnchantment extends Enchantment {
     public RespirationEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
         super(rarity, EnchantmentCategory.ARMOR_HEAD, equipmentSlots);
-        this.setKey("oxygen");
     }
 
     @Override

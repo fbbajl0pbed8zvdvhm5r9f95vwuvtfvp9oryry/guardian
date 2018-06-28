@@ -1,44 +1,49 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
 import java.util.Optional;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
-public class C_6984930 extends C_2182729 {
-    public C_6984930(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+public class C_6984930 extends DataFix {
+    public C_6984930(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
-    private C_8215692<?> m_7776721(C_8215692<?> c_8215692) {
-        Optional<? extends C_8215692<?>> optional = c_8215692.m_4434135("display");
+    private Dynamic<?> m_7776721(Dynamic<?> dynamic) {
+        Optional<? extends Dynamic<?>> optional = dynamic.get("display");
         if (optional.isPresent()) {
-            C_8215692<?> c_82156922 = (C_8215692<?>)optional.get();
-            Optional<String> optional2 = c_82156922.m_4434135("Name").flatMap(C_8215692::m_4405949);
+            Dynamic<?> dynamic2 = (Dynamic<?>)optional.get();
+            Optional<String> optional2 = dynamic2.get("Name").flatMap(Dynamic::getStringValue);
             if (optional2.isPresent()) {
-                c_82156922 = c_82156922.m_8354728("Name", c_82156922.m_7591689(Text.Serializer.toJson(new LiteralText(optional2.get()))));
+                dynamic2 = dynamic2.set("Name", dynamic2.createString(Text.Serializer.toJson(new LiteralText(optional2.get()))));
             } else {
-                Optional<String> optional3 = c_82156922.m_4434135("LocName").flatMap(C_8215692::m_4405949);
+                Optional<String> optional3 = dynamic2.get("LocName").flatMap(Dynamic::getStringValue);
                 if (optional3.isPresent()) {
-                    c_82156922 = c_82156922.m_8354728("Name", c_82156922.m_7591689(Text.Serializer.toJson(new TranslatableText(optional3.get()))));
-                    c_82156922 = c_82156922.m_4282120("LocName");
+                    dynamic2 = dynamic2.set("Name", dynamic2.createString(Text.Serializer.toJson(new TranslatableText(optional3.get()))));
+                    dynamic2 = dynamic2.remove("LocName");
                 }
             }
 
-            return c_8215692.m_8354728("display", c_82156922);
+            return dynamic.set("display", dynamic2);
         } else {
-            return c_8215692;
+            return dynamic;
         }
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_9475358<?> c_9475358 = this.m_6724949().m_2073957(C_3580359.f_3739301);
-        C_4742812<?> c_4742812 = c_9475358.m_7558365("tag");
-        return this.m_2540837(
-            "ItemCustomNameToComponentFix",
-            c_9475358,
-            c_2062529 -> c_2062529.m_4467880(c_4742812, c_2062529x -> c_2062529x.m_9613191(C_3580359.m_4619061(), this::m_7776721))
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<?> opticFinder = type.findField("tag");
+        return this.fixTypeEverywhereTyped(
+            "ItemCustomNameToComponentFix", type, typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::m_7776721))
         );
     }
 }

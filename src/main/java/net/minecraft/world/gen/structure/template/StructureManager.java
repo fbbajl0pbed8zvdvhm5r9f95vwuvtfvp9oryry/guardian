@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.structure.template;
 
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DataFixTypes;
+import com.mojang.datafixers.DataFixer;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -15,6 +17,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.IdentifierException;
 import net.minecraft.resource.Resource;
@@ -22,21 +25,19 @@ import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Utils;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class StructureManager implements ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map<Identifier, StructureTemplate> templates = Maps.newHashMap();
-    private final DataFixerUpper dfu;
+    private final DataFixer dfu;
     private final MinecraftServer server;
     private final Path generatedDir;
 
-    public StructureManager(MinecraftServer minecraftServer, File file, DataFixerUpper dataFixerUpper) {
+    public StructureManager(MinecraftServer minecraftServer, File file, DataFixer dataFixer) {
         this.server = minecraftServer;
-        this.dfu = dataFixerUpper;
+        this.dfu = dataFixer;
         this.generatedDir = file.toPath().resolve("generated").normalize();
         minecraftServer.getResourceManager().addListener(this);
     }
@@ -103,7 +104,7 @@ public class StructureManager implements ResourceReloadListener {
         }
 
         StructureTemplate structureTemplate = new StructureTemplate();
-        structureTemplate.readNbt(this.dfu.m_0799991(References.STRUCTURE, nbtCompound));
+        structureTemplate.readNbt(NbtUtils.fix(this.dfu, DataFixTypes.STRUCTURE, nbtCompound, nbtCompound.getInt("DataVersion")));
         return structureTemplate;
     }
 

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -22,6 +21,8 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.gen.FlatWorldLayer;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 
@@ -37,19 +38,25 @@ public class CustomizeFlatWorldScreen extends Screen {
     private ButtonWidget editLayer;
     private ButtonWidget removeLayer;
 
-    public CustomizeFlatWorldScreen(CreateWorldScreen createWorldScreen, JsonElement jsonElement) {
+    public CustomizeFlatWorldScreen(CreateWorldScreen createWorldScreen, NbtCompound nbtCompound) {
         this.parent = createWorldScreen;
-        this.setGeneratorOptions(jsonElement);
+        this.m_0048999(nbtCompound);
     }
 
-    public JsonElement getGeneratorOptions() {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("flat_world_options", this.generator.toString());
-        return jsonObject;
+    public String getGeneratorOptions() {
+        return this.generator.toString();
     }
 
-    public void setGeneratorOptions(JsonElement jsonElement) {
-        this.generator = FlatChunkGeneratorSettings.m_2507691(jsonElement);
+    public NbtCompound m_3594364() {
+        return (NbtCompound)this.generator.m_2578461(NbtOps.INSTANCE).getValue();
+    }
+
+    public void setGeneratorOptions(String string) {
+        this.generator = FlatChunkGeneratorSettings.of(string);
+    }
+
+    public void m_0048999(NbtCompound nbtCompound) {
+        this.generator = FlatChunkGeneratorSettings.m_0132433(new Dynamic<>(NbtOps.INSTANCE, nbtCompound));
     }
 
     @Override
@@ -95,7 +102,7 @@ public class CustomizeFlatWorldScreen extends Screen {
         this.addButton(new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
-                CustomizeFlatWorldScreen.this.parent.generatorOptions = CustomizeFlatWorldScreen.this.getGeneratorOptions();
+                CustomizeFlatWorldScreen.this.parent.generatorOptions = CustomizeFlatWorldScreen.this.m_3594364();
                 CustomizeFlatWorldScreen.this.minecraft.openScreen(CustomizeFlatWorldScreen.this.parent);
                 CustomizeFlatWorldScreen.this.generator.processLayers();
                 CustomizeFlatWorldScreen.this.setActive();

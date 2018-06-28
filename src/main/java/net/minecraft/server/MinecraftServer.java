@@ -12,6 +12,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
+import com.mojang.datafixers.DataFixer;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufOutputStream;
 import io.netty.buffer.Unpooled;
@@ -82,7 +83,6 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.BlockPos;
@@ -119,7 +119,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     private final ConnectionListener connection;
     private final ServerStatus status = new ServerStatus();
     private final Random random = new Random();
-    private final DataFixerUpper dfu;
+    private final DataFixer dfu;
     private String serverIp;
     private int serverPort = -1;
     public ServerWorld[] worlds;
@@ -181,7 +181,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     public MinecraftServer(
         @Nullable File file,
         Proxy proxy,
-        DataFixerUpper dataFixerUpper,
+        DataFixer dataFixer,
         CommandManager commandManager,
         YggdrasilAuthenticationService yggdrasilAuthenticationService,
         MinecraftSessionService minecraftSessionService,
@@ -196,8 +196,8 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         this.gameProfileCache = gameProfileCache;
         this.gameDirectory = file;
         this.connection = file == null ? null : new ConnectionListener(this);
-        this.worldStorageSource = file == null ? null : new AnvilWorldStorageSource(file.toPath(), file.toPath().resolve("../backups"), dataFixerUpper);
-        this.dfu = dataFixerUpper;
+        this.worldStorageSource = file == null ? null : new AnvilWorldStorageSource(file.toPath(), file.toPath().resolve("../backups"), dataFixer);
+        this.dfu = dataFixer;
         this.resourceManager.addListener(this.tags);
         this.resourceManager.addListener(this.craftingManager);
         this.resourceManager.addListener(this.lootTables);
@@ -491,7 +491,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.13-pre4", 386));
+                this.status.setVersion(new ServerStatus.Version("1.13-pre5", 387));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -519,6 +519,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                         while (l > 50L) {
                             l -= 50L;
                             this.tick();
+                            this.nextTickTime = getTimeMillis();
                         }
                     }
 
@@ -777,12 +778,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
             GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(string2, USER_CACHE_FILE.getName()));
             final DedicatedServer dedicatedServer = new DedicatedServer(
-                new File(string2),
-                DataFixes.createDataFixerUpper(),
-                yggdrasilAuthenticationService,
-                minecraftSessionService,
-                gameProfileRepository,
-                gameProfileCache
+                new File(string2), DataFixes.getDataFixer(), yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache
             );
             if (string != null) {
                 dedicatedServer.setUsername(string);
@@ -857,7 +853,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public String getGameVersion() {
-        return "1.13-pre4";
+        return "1.13-pre5";
     }
 
     public int getPlayerCount() {
@@ -1268,7 +1264,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         return this.thread;
     }
 
-    public DataFixerUpper getDataFixerUpper() {
+    public DataFixer getDataFixerUpper() {
         return this.dfu;
     }
 

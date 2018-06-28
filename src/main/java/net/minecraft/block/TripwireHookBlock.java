@@ -173,10 +173,6 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-    }
-
-    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         this.updateState(world, blockPos, blockState, false, true, -1, null);
     }

@@ -1,10 +1,16 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.Objects;
 
-public class C_4177363 extends C_2182729 {
+public class C_4177363 extends DataFix {
     private static final Map<String, String> f_1224667 = ImmutableMap.<String, String>builder()
         .put("minecraft:acacia_wooden_slab", "minecraft:acacia_slab")
         .put("minecraft:birch_wooden_slab", "minecraft:birch_slab")
@@ -62,17 +68,17 @@ public class C_4177363 extends C_2182729 {
         .put("minecraft:yellow_stained_hardened_clay", "minecraft:yellow_terracotta")
         .build();
 
-    public C_4177363(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+    public C_4177363(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    protected C_6383824 m_2569017() {
-        C_9475358<C_3327223<String, String>> c_9475358 = C_3580359.m_5125751(C_3580359.f_3790358.typeName(), C_3580359.m_0433448());
-        if (!Objects.equals(c_9475358, this.m_6724949().m_2073957(C_3580359.f_3790358))) {
+    protected TypeRewriteRule makeRule() {
+        Type<Pair<String, String>> type = DSL.named(DSL.RECIPE.typeName(), DSL.namespacedString());
+        if (!Objects.equals(type, this.getInputSchema().getType(DSL.RECIPE))) {
             throw new IllegalStateException("Recipe type is not what was expected.");
         } else {
-            return this.m_3175980("Recipes fix", c_9475358, c_8785082 -> c_3327223 -> c_3327223.m_2027688(string -> f_1224667.getOrDefault(string, string)));
+            return this.fixTypeEverywhere("Recipes fix", type, dynamicOps -> pair -> pair.mapSecond(string -> f_1224667.getOrDefault(string, string)));
         }
     }
 }

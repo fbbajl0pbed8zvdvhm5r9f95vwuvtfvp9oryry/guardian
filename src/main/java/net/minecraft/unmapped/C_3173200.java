@@ -1,25 +1,35 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_3173200 extends NamespacedSchema {
-    public C_3173200(int i, C_2367458 c_2367458) {
-        super(i, c_2367458);
+    public C_3173200(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    protected Map<String, Supplier<C_4932706>> m_2292066(C_2367458 c_2367458) {
-        Map<String, Supplier<C_4932706>> map = super.m_2292066(c_2367458);
-        c_2367458.m_6828827(map, "minecraft:bed");
+    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
+        Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
+        schema.registerSimple(map, "minecraft:bed");
         return map;
     }
 
     @Override
-    protected void m_7004238(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
-        super.m_7004238(c_2367458, map, map2);
-        c_2367458.m_7997887(false, C_3580359.f_6547190, C_3580359::m_7046980);
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+        super.registerTypes(schema, map, map2);
+        schema.registerType(
+            false,
+            DSL.ADVANCEMENTS,
+            () -> DSL.optionalFields(
+                "minecraft:adventure/adventuring_time", DSL.optionalFields("criteria", DSL.compoundList(DSL.BIOME.in(schema), DSL.constType(DSL.string())))
+            )
+        );
+        schema.registerType(false, DSL.BIOME, () -> DSL.constType(DSL.namespacedString()));
     }
 }
 

@@ -6,6 +6,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.Gson;
+import com.mojang.datafixers.DataFixTypes;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -33,11 +34,11 @@ import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.resource.pack.repository.PackRepository;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.JsonUtils;
-import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import org.apache.commons.io.IOUtils;
@@ -943,7 +944,7 @@ public class GameOptions {
         } catch (RuntimeException var4) {
         }
 
-        return this.minecraft.getDataFixerUpper().m_4085122(References.OPTIONS, nbtCompound, i);
+        return NbtUtils.fix(this.minecraft.getDataFixerUpper(), DataFixTypes.OPTIONS, nbtCompound, i);
     }
 
     private float parseFloat(String string) {
@@ -959,7 +960,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1504");
+            printWriter.println("version:1511");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0) / 40.0);

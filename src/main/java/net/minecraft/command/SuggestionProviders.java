@@ -33,8 +33,7 @@ public class SuggestionProviders {
             EntityType.REGISTRY.m_2093582().filter(EntityType::isSummonable),
             suggestionsBuilder,
             EntityType::getKey,
-            entityType -> new TranslatableText(Utils.makeTranslationKey("entity", EntityType.getKey(entityType))),
-            ""
+            entityType -> new TranslatableText(Utils.makeTranslationKey("entity", EntityType.getKey(entityType)))
         )
     );
 

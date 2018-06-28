@@ -1,17 +1,19 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_2825543 extends NamespacedSchema {
-    public C_2825543(int i, C_2367458 c_2367458) {
-        super(i, c_2367458);
+    public C_2825543(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    protected Map<String, Supplier<C_4932706>> m_2292066(C_2367458 c_2367458) {
-        Map<String, Supplier<C_4932706>> map = super.m_2292066(c_2367458);
+    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
+        Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
         map.remove("minecraft:flower_pot");
         map.remove("minecraft:noteblock");
         return map;

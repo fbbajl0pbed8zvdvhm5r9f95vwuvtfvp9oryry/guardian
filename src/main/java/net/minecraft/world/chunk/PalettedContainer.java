@@ -1,11 +1,10 @@
 package net.minecraft.world.chunk;
 
 import java.util.Arrays;
-import java.util.Collection;
+import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -28,12 +27,19 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
     protected BitStorage storage;
     private Palette<T> palette;
     private int bits;
-    private final PalettedContainer.C_9089016 lock = new PalettedContainer.C_9089016();
+    private final ReentrantLock lock = new ReentrantLock();
 
     private void acquire() {
         if (this.lock.isLocked() && !this.lock.isHeldByCurrentThread()) {
-            String string = Stream.concat(Stream.of(Thread.currentThread(), Thread.currentThread()), this.lock.getQueuedThreads().stream())
-                .map(thread -> thread.getName() + ": " + Arrays.stream(thread.getStackTrace()).map(Object::toString).collect(Collectors.joining("\n\t\t")))
+            String string = Thread.getAllStackTraces()
+                .keySet()
+                .stream()
+                .filter(Objects::nonNull)
+                .map(
+                    thread -> thread.getName()
+                        + ": \n\tat "
+                        + Arrays.stream(thread.getStackTrace()).map(Object::toString).collect(Collectors.joining("\n\tat "))
+                )
                 .collect(Collectors.joining("\n"));
             CrashReport crashReport = new CrashReport("Writing into PalettedContainer from multiple threads", new IllegalStateException());
             CrashReportCategory crashReportCategory = crashReport.addCategory("Thread dumps");
@@ -199,16 +205,6 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
 
     public int getSerializedSize() {
         return 1 + this.palette.getSerializedSize() + PacketByteBuf.getVarIntSizeBytes(this.storage.getSize()) + this.storage.getRaw().length * 8;
-    }
-
-    static final class C_9089016 extends ReentrantLock {
-        private C_9089016() {
-        }
-
-        @Override
-        public Collection<Thread> getQueuedThreads() {
-            return super.getQueuedThreads();
-        }
     }
 }
 

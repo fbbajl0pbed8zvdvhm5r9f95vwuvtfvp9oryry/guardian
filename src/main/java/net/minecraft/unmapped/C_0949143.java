@@ -1,22 +1,25 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
 import java.util.Objects;
 import java.util.Optional;
 
-public class C_0949143 extends C_2182729 {
-    public C_0949143(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+public class C_0949143 extends DataFix {
+    public C_0949143(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_4742812<String> c_4742812 = C_3580359.m_8534045("id", C_3580359.m_0433448());
-        return this.m_2540837(
-            "BlockEntityCustomNameToComponentFix",
-            this.m_6724949().m_2073957(C_3580359.f_2715054),
-            c_2062529 -> c_2062529.m_9613191(C_3580359.m_4619061(), c_8215692 -> {
-                Optional<String> optional = c_2062529.m_3064709(c_4742812);
-                return optional.isPresent() && Objects.equals(optional.get(), "minecraft:command_block") ? c_8215692 : C_8280138.m_4475881(c_8215692);
+    public TypeRewriteRule makeRule() {
+        OpticFinder<String> opticFinder = DSL.fieldFinder("id", DSL.namespacedString());
+        return this.fixTypeEverywhereTyped(
+            "BlockEntityCustomNameToComponentFix", this.getInputSchema().getType(DSL.BLOCK_ENTITY), typed -> typed.update(DSL.remainderFinder(), dynamic -> {
+                Optional<String> optional = typed.getOptional(opticFinder);
+                return optional.isPresent() && Objects.equals(optional.get(), "minecraft:command_block") ? dynamic : C_8280138.m_4475881(dynamic);
             })
         );
     }

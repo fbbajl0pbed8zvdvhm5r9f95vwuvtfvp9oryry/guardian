@@ -1,18 +1,21 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_9154427 extends NamespacedSchema {
-    public C_9154427(int i, C_2367458 c_2367458) {
-        super(i, c_2367458);
+    public C_9154427(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    protected Map<String, Supplier<C_4932706>> m_2292066(C_2367458 c_2367458) {
-        Map<String, Supplier<C_4932706>> map = super.m_2292066(c_2367458);
-        c_2367458.m_4735297(map, "minecraft:trapped_chest", () -> C_3580359.m_6105835("Items", C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458))));
+    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
+        Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
+        schema.register(map, "minecraft:trapped_chest", () -> DSL.optionalFields("Items", DSL.list(DSL.ITEM_STACK.in(schema))));
         return map;
     }
 }

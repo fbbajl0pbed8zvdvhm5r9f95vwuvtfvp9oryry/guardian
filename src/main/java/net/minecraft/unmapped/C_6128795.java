@@ -1,28 +1,36 @@
 package net.minecraft.unmapped;
 
-public abstract class C_6128795 extends C_2182729 {
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.DSL.TypeReference;
+import com.mojang.datafixers.schemas.Schema;
+
+public abstract class C_6128795 extends DataFix {
     private final String f_1576206;
     private final String f_4776114;
-    private final C_3580359.C_4939535 f_4014150;
+    private final TypeReference f_4014150;
 
-    public C_6128795(C_2367458 c_2367458, boolean bl, String string, C_3580359.C_4939535 c_4939535, String string2) {
-        super(c_2367458, bl);
+    public C_6128795(Schema schema, boolean bl, String string, TypeReference typeReference, String string2) {
+        super(schema, bl);
         this.f_1576206 = string;
-        this.f_4014150 = c_4939535;
+        this.f_4014150 = typeReference;
         this.f_4776114 = string2;
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_4742812<?> c_4742812 = C_3580359.m_0989858(this.f_4776114, this.m_6724949().m_6278252(this.f_4014150, this.f_4776114));
-        return this.m_0921830(
+    public TypeRewriteRule makeRule() {
+        OpticFinder<?> opticFinder = DSL.namedChoice(this.f_4776114, this.getInputSchema().getChoiceType(this.f_4014150, this.f_4776114));
+        return this.fixTypeEverywhereTyped(
             this.f_1576206,
-            this.m_6724949().m_2073957(this.f_4014150),
-            this.m_5723448().m_2073957(this.f_4014150),
-            c_2062529 -> c_2062529.m_3081775(c_4742812, this.m_5723448().m_6278252(this.f_4014150, this.f_4776114), this::m_1233574)
+            this.getInputSchema().getType(this.f_4014150),
+            this.getOutputSchema().getType(this.f_4014150),
+            typed -> typed.updateTyped(opticFinder, this.getOutputSchema().getChoiceType(this.f_4014150, this.f_4776114), this::m_1233574)
         );
     }
 
-    protected abstract C_2062529<?> m_1233574(C_2062529<?> c_2062529);
+    protected abstract Typed<?> m_1233574(Typed<?> typed);
 }
 

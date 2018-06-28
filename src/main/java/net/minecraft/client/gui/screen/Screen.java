@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.google.gson.JsonSyntaxException;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.File;
 import java.net.URI;
@@ -212,7 +213,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
 
                         list.add(nbtCompound.getString("id"));
                         this.renderTooltip(list, i, j);
-                    } catch (CommandSyntaxException commandSyntaxException) {
+                    } catch (JsonSyntaxException | CommandSyntaxException exception) {
                         this.renderTooltip(Formatting.RED + "Invalid Entity!", i, j);
                     }
                 }

@@ -1,41 +1,41 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TaggedChoice.TaggedChoiceType;
+import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Objects;
-import net.minecraft.unmapped.C_2062529;
-import net.minecraft.unmapped.C_2182729;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3327223;
-import net.minecraft.unmapped.C_3580359;
-import net.minecraft.unmapped.C_6383824;
-import net.minecraft.unmapped.C_8215692;
-import net.minecraft.unmapped.C_9100291;
 
-public class MinecartIdFix extends C_2182729 {
+public class MinecartIdFix extends DataFix {
     private static final List<String> IDS = Lists.newArrayList("MinecartRideable", "MinecartChest", "MinecartFurnace");
 
-    public MinecartIdFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+    public MinecartIdFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_9100291.C_1267420<String> c_1267420 = (C_9100291.C_1267420<String>)this.m_6724949().m_9798566(C_3580359.f_1648932);
-        C_9100291.C_1267420<String> c_12674202 = (C_9100291.C_1267420<String>)this.m_5723448().m_9798566(C_3580359.f_1648932);
-        return this.m_8592687(
+    public TypeRewriteRule makeRule() {
+        TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(DSL.ENTITY);
+        TaggedChoiceType<String> taggedChoiceType2 = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(DSL.ENTITY);
+        return this.fixTypeEverywhere(
             "EntityMinecartIdentifiersFix",
-            c_1267420,
-            c_12674202,
-            c_8785082 -> c_3327223 -> {
-                if (!Objects.equals(c_3327223.m_1278000(), "Minecart")) {
-                    return c_3327223;
+            taggedChoiceType,
+            taggedChoiceType2,
+            dynamicOps -> pair -> {
+                if (!Objects.equals(pair.getFirst(), "Minecart")) {
+                    return pair;
                 }
 
-                C_2062529<? extends C_3327223<String, ?>> c_2062529 = c_1267420.m_3913581(c_8785082, "Minecart", c_3327223.m_2074969())
+                Typed<? extends Pair<String, ?>> typed = taggedChoiceType.point(dynamicOps, "Minecart", pair.getSecond())
                     .orElseThrow(IllegalStateException::new);
-                C_8215692<?> c_8215692 = c_2062529.m_9891260(C_3580359.m_4619061());
-                int i = c_8215692.m_5130177("Type");
+                Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
+                int i = dynamic.getInt("Type");
                 String string;
                 if (i > 0 && i < IDS.size()) {
                     string = IDS.get(i);
@@ -43,12 +43,12 @@ public class MinecartIdFix extends C_2182729 {
                     string = "MinecartRideable";
                 }
 
-                return C_3327223.m_4516495(
+                return Pair.of(
                     string,
-                    c_12674202.m_9153264()
+                    taggedChoiceType2.types()
                         .get(string)
-                        .m_5711097(c_2062529.m_0909115())
-                        .m_2074969()
+                        .read(typed.write())
+                        .getSecond()
                         .orElseThrow(() -> new IllegalStateException("Could not read the new minecart."))
                 );
             }

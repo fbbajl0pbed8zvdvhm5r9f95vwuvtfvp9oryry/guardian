@@ -1,10 +1,10 @@
 package net.minecraft.world.storage;
 
+import com.mojang.datafixers.DataFixer;
 import java.io.File;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 import net.minecraft.world.chunk.storage.ChunkStorage;
@@ -15,8 +15,8 @@ import net.minecraft.world.dimension.NetherDimension;
 import net.minecraft.world.dimension.TheEndDimension;
 
 public class AnvilWorldStorage extends AlphaWorldStorage {
-    public AnvilWorldStorage(File file, String string, @Nullable MinecraftServer minecraftServer, DataFixerUpper dataFixerUpper) {
-        super(file, string, minecraftServer, dataFixerUpper);
+    public AnvilWorldStorage(File file, String string, @Nullable MinecraftServer minecraftServer, DataFixer dataFixer) {
+        super(file, string, minecraftServer, dataFixer);
     }
 
     @Override

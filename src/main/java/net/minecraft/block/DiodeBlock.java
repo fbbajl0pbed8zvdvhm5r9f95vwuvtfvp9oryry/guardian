@@ -39,10 +39,6 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-    }
-
-    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!this.isLocked(world, blockPos, blockState)) {
             boolean bl = blockState.get(POWERED);

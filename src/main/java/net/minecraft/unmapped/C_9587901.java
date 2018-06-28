@@ -1,52 +1,37 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class C_9587901 extends C_2367458 {
-    public C_9587901(int i, C_2367458 c_2367458) {
-        super(i, c_2367458);
+public class C_9587901 extends Schema {
+    public C_9587901(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    protected Map<String, Supplier<C_4932706>> m_0961383(C_2367458 c_2367458) {
-        Map<String, Supplier<C_4932706>> map = super.m_0961383(c_2367458);
+    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+        Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         map.remove("EntityHorse");
-        c_2367458.m_4735297(
+        schema.register(
             map,
             "Horse",
-            () -> C_3580359.m_7709974(
-                "ArmorItem", C_3580359.f_3739301.m_5264018(c_2367458), "SaddleItem", C_3580359.f_3739301.m_5264018(c_2367458), C_0555610.m_2827522(c_2367458)
-            )
+            () -> DSL.optionalFields("ArmorItem", DSL.ITEM_STACK.in(schema), "SaddleItem", DSL.ITEM_STACK.in(schema), C_0555610.m_2827522(schema))
         );
-        c_2367458.m_4735297(
+        schema.register(
             map,
             "Donkey",
-            () -> C_3580359.m_7709974(
-                "Items",
-                C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)),
-                "SaddleItem",
-                C_3580359.f_3739301.m_5264018(c_2367458),
-                C_0555610.m_2827522(c_2367458)
-            )
+            () -> DSL.optionalFields("Items", DSL.list(DSL.ITEM_STACK.in(schema)), "SaddleItem", DSL.ITEM_STACK.in(schema), C_0555610.m_2827522(schema))
         );
-        c_2367458.m_4735297(
+        schema.register(
             map,
             "Mule",
-            () -> C_3580359.m_7709974(
-                "Items",
-                C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)),
-                "SaddleItem",
-                C_3580359.f_3739301.m_5264018(c_2367458),
-                C_0555610.m_2827522(c_2367458)
-            )
+            () -> DSL.optionalFields("Items", DSL.list(DSL.ITEM_STACK.in(schema)), "SaddleItem", DSL.ITEM_STACK.in(schema), C_0555610.m_2827522(schema))
         );
-        c_2367458.m_4735297(
-            map, "ZombieHorse", () -> C_3580359.m_6069340("SaddleItem", C_3580359.f_3739301.m_5264018(c_2367458), C_0555610.m_2827522(c_2367458))
-        );
-        c_2367458.m_4735297(
-            map, "SkeletonHorse", () -> C_3580359.m_6069340("SaddleItem", C_3580359.f_3739301.m_5264018(c_2367458), C_0555610.m_2827522(c_2367458))
-        );
+        schema.register(map, "ZombieHorse", () -> DSL.optionalFields("SaddleItem", DSL.ITEM_STACK.in(schema), C_0555610.m_2827522(schema)));
+        schema.register(map, "SkeletonHorse", () -> DSL.optionalFields("SaddleItem", DSL.ITEM_STACK.in(schema), C_0555610.m_2827522(schema)));
         return map;
     }
 }

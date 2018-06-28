@@ -6,7 +6,6 @@ import net.minecraft.entity.MobType;
 public class ImpalingEnchantment extends Enchantment {
     public ImpalingEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
         super(rarity, EnchantmentCategory.TRIDENT, equipmentSlots);
-        this.setKey("trident_impaling");
     }
 
     @Override

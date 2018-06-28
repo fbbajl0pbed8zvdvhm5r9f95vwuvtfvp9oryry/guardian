@@ -1,23 +1,23 @@
 package net.minecraft.util.datafix.fixes;
 
-import net.minecraft.unmapped.C_2062529;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3580359;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
 import net.minecraft.unmapped.C_6128795;
-import net.minecraft.unmapped.C_8215692;
 
 public class ArmorStandSilentFix extends C_6128795 {
-    public ArmorStandSilentFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl, "EntityArmorStandSilentFix", C_3580359.f_1648932, "ArmorStand");
+    public ArmorStandSilentFix(Schema schema, boolean bl) {
+        super(schema, bl, "EntityArmorStandSilentFix", DSL.ENTITY, "ArmorStand");
     }
 
-    public C_8215692<?> m_4059729(C_8215692<?> c_8215692) {
-        return c_8215692.m_1542783("Silent") && !c_8215692.m_1542783("Marker") ? c_8215692.m_4282120("Silent") : c_8215692;
+    public Dynamic<?> m_4059729(Dynamic<?> dynamic) {
+        return dynamic.getBoolean("Silent") && !dynamic.getBoolean("Marker") ? dynamic.remove("Silent") : dynamic;
     }
 
     @Override
-    protected C_2062529<?> m_1233574(C_2062529<?> c_2062529) {
-        return c_2062529.m_9613191(C_3580359.m_4619061(), this::m_4059729);
+    protected Typed<?> m_1233574(Typed<?> typed) {
+        return typed.update(DSL.remainderFinder(), this::m_4059729);
     }
 }
 

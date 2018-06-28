@@ -11,6 +11,7 @@ import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
+import com.mojang.datafixers.DataFixer;
 import java.io.File;
 import java.net.Proxy;
 import java.net.SocketAddress;
@@ -154,7 +155,6 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.BlockPos;
@@ -190,7 +190,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private ServerListEntry currentServerEntry;
     private TextureManager textureManager;
     private static Minecraft INSTANCE;
-    private final DataFixerUpper dfu;
+    private final DataFixer dfu;
     public ClientPlayerInteractionManager interactionManager;
     private ScreenManager screenManager;
     public Window window;
@@ -302,13 +302,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
         Bootstrap.init();
         KeyBindingText.KEY_RESOLVER = KeyBinding::createNameSupplier;
-        this.dfu = this.m_4209196();
+        this.dfu = DataFixes.getDataFixer();
         this.toasts = new ToastGui(this);
         this.tutorial = new Tutorial(this);
-    }
-
-    private DataFixerUpper m_4209196() {
-        return DataFixes.createDataFixerUpper();
     }
 
     public void run() {
@@ -1325,6 +1321,11 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
                 Thread.sleep(200L);
             } catch (InterruptedException var10) {
             }
+
+            if (this.crashed && this.crashReport != null) {
+                this.gameCrashed(this.crashReport);
+                return;
+            }
         }
 
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
@@ -1914,7 +1915,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.connectedToRealms = bl;
     }
 
-    public DataFixerUpper getDataFixerUpper() {
+    public DataFixer getDataFixerUpper() {
         return this.dfu;
     }
 

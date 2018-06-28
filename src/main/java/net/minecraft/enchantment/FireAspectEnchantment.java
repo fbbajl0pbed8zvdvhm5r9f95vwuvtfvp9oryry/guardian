@@ -5,7 +5,6 @@ import net.minecraft.entity.EquipmentSlot;
 public class FireAspectEnchantment extends Enchantment {
     protected FireAspectEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
         super(rarity, EnchantmentCategory.WEAPON, equipmentSlots);
-        this.setKey("fire");
     }
 
     @Override

@@ -9,7 +9,7 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class SnowGolemRenderer extends MobRenderer<SnowGolemEntity> {
-    private static final Identifier SNOW_GOLEM_LOCATION = new Identifier("textures/entity/snowman.png");
+    private static final Identifier SNOW_GOLEM_LOCATION = new Identifier("textures/entity/snow_golem.png");
 
     public SnowGolemRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new SnowGolemModel(), 0.5F);

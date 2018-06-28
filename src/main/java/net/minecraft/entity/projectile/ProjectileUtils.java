@@ -2,7 +2,9 @@ package net.minecraft.entity.projectile;
 
 import java.util.List;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
@@ -19,6 +21,10 @@ public final class ProjectileUtils {
         double i = entity.velocityZ;
         World world = entity.world;
         Vec3d vec3d = new Vec3d(d, e, f);
+        if (!world.hasNoCollisions(entity, entity.getShape())) {
+            return new HitResult(HitResult.Type.BLOCK, vec3d, Direction.getNearest(g, h, i), new BlockPos(entity));
+        }
+
         Vec3d vec3d2 = new Vec3d(d + g, e + h, f + i);
         HitResult hitResult = world.rayTrace(vec3d, vec3d2, RayTraceFluidContext.NEVER, true, false);
         if (bl) {

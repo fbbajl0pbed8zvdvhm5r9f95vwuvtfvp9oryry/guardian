@@ -13,7 +13,6 @@ import net.minecraft.world.World;
 public class FrostWalkerEnchantment extends Enchantment {
     public FrostWalkerEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
         super(rarity, EnchantmentCategory.ARMOR_FEET, equipmentSlots);
-        this.setKey("frostWalker");
     }
 
     @Override

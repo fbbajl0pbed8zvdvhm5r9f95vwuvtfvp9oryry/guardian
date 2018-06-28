@@ -8,6 +8,8 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
+import com.mojang.datafixers.DataFixTypes;
+import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.io.File;
@@ -19,6 +21,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -27,8 +30,6 @@ import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -45,7 +46,7 @@ public class ServerPlayerStats extends PlayerStats {
         this.file = file;
         if (file.isFile()) {
             try {
-                this.load(minecraftServer.getDataFixerUpper(), FileUtils.readFileToString(file));
+                this.deserialize(minecraftServer.getDataFixerUpper(), FileUtils.readFileToString(file));
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't read statistics file {}", file, iOException);
             } catch (JsonParseException jsonParseException) {
@@ -74,7 +75,7 @@ public class ServerPlayerStats extends PlayerStats {
         return set;
     }
 
-    public void load(DataFixerUpper dataFixerUpper, String string) {
+    public void deserialize(DataFixer dataFixer, String string) {
         try (JsonReader jsonReader = new JsonReader(new StringReader(string))) {
             jsonReader.setLenient(false);
             JsonElement jsonElement = Streams.parse(jsonReader);
@@ -83,7 +84,7 @@ public class ServerPlayerStats extends PlayerStats {
                 nbtCompound.putInt("DataVersion", 1343);
             }
 
-            nbtCompound = dataFixerUpper.m_0799991(References.f_3309528, nbtCompound);
+            nbtCompound = NbtUtils.fix(dataFixer, DataFixTypes.STATS, nbtCompound, nbtCompound.getInt("DataVersion"));
             if (nbtCompound.contains("stats", 10)) {
                 NbtCompound nbtCompound2 = nbtCompound.getCompound("stats");
 
@@ -158,7 +159,7 @@ public class ServerPlayerStats extends PlayerStats {
 
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", 1504);
+        jsonObject2.addProperty("DataVersion", 1511);
         return jsonObject2.toString();
     }
 

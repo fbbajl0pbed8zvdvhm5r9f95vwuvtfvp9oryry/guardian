@@ -1,13 +1,21 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.util.Utils;
 
-public class C_4676145 extends C_2182729 {
-    private static final Map<String, String> f_6393703 = Utils.make(Maps.newHashMap(), hashMap -> {
+public class C_4676145 extends DataFix {
+    private static final Map<String, String> f_6393703 = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("minecraft:bat", "bat_spawn_egg");
         hashMap.put("minecraft:blaze", "blaze_spawn_egg");
         hashMap.put("minecraft:cave_spider", "cave_spider_spawn_egg");
@@ -55,36 +63,30 @@ public class C_4676145 extends C_2182729 {
         hashMap.put("minecraft:zombie_villager", "zombie_villager_spawn_egg");
     });
 
-    public C_4676145(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+    public C_4676145(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_9475358<?> c_9475358 = this.m_6724949().m_2073957(C_3580359.f_3739301);
-        C_4742812<C_3327223<String, String>> c_4742812 = C_3580359.m_8534045("id", C_3580359.m_5125751(C_3580359.f_6399317.typeName(), C_3580359.m_0433448()));
-        C_4742812<String> c_47428122 = C_3580359.m_8534045("id", C_3580359.m_0433448());
-        C_4742812<?> c_47428123 = c_9475358.m_7558365("tag");
-        C_4742812<?> c_47428124 = c_47428123.m_3528141().m_7558365("EntityTag");
-        return this.m_2540837(
-            "ItemInstanceSpawnEggFix",
-            c_9475358,
-            c_2062529 -> {
-                Optional<C_3327223<String, String>> optional = c_2062529.m_3064709(c_4742812);
-                if (optional.isPresent() && Objects.equals(optional.get().m_2074969(), "minecraft:spawn_egg")) {
-                    C_2062529<?> c_20625292 = c_2062529.m_2355268(c_47428123);
-                    C_2062529<?> c_20625293 = c_20625292.m_2355268(c_47428124);
-                    Optional<String> optional2 = c_20625293.m_3064709(c_47428122);
-                    if (optional2.isPresent()) {
-                        return c_2062529.m_1112527(
-                            c_4742812, C_3327223.m_4516495(C_3580359.f_6399317.typeName(), f_6393703.getOrDefault(optional2.get(), "pig_spawn_egg"))
-                        );
-                    }
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        OpticFinder<String> opticFinder2 = DSL.fieldFinder("id", DSL.namespacedString());
+        OpticFinder<?> opticFinder3 = type.findField("tag");
+        OpticFinder<?> opticFinder4 = opticFinder3.type().findField("EntityTag");
+        return this.fixTypeEverywhereTyped("ItemInstanceSpawnEggFix", type, typed -> {
+            Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
+            if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:spawn_egg")) {
+                Typed<?> typed2 = typed.getOrCreateTyped(opticFinder3);
+                Typed<?> typed3 = typed2.getOrCreateTyped(opticFinder4);
+                Optional<String> optional2 = typed3.getOptional(opticFinder2);
+                if (optional2.isPresent()) {
+                    return typed.set(opticFinder, Pair.of(DSL.ITEM_NAME.typeName(), f_6393703.getOrDefault(optional2.get(), "pig_spawn_egg")));
                 }
-
-                return c_2062529;
             }
-        );
+
+            return typed;
+        });
     }
 }
 

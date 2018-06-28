@@ -48,7 +48,7 @@ public final class IceSpikesBiome extends Biome {
                 .setDownfall(0.5F)
                 .setWaterColor(4159204)
                 .setWaterFogColor(329011)
-                .setParent("ice_flats")
+                .setParent("snowy_tundra")
         );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

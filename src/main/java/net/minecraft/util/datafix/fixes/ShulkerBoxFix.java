@@ -1,18 +1,18 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.unmapped.C_2062529;
-import net.minecraft.unmapped.C_2182729;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3327223;
-import net.minecraft.unmapped.C_3580359;
-import net.minecraft.unmapped.C_4742812;
-import net.minecraft.unmapped.C_6383824;
-import net.minecraft.unmapped.C_8215692;
-import net.minecraft.unmapped.C_9475358;
 
-public class ShulkerBoxFix extends C_2182729 {
+public class ShulkerBoxFix extends DataFix {
     public static final String[] IDS = new String[]{
         "minecraft:white_shulker_box",
         "minecraft:orange_shulker_box",
@@ -32,38 +32,38 @@ public class ShulkerBoxFix extends C_2182729 {
         "minecraft:black_shulker_box"
     };
 
-    public ShulkerBoxFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+    public ShulkerBoxFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_9475358<?> c_9475358 = this.m_6724949().m_2073957(C_3580359.f_3739301);
-        C_4742812<C_3327223<String, String>> c_4742812 = C_3580359.m_8534045("id", C_3580359.m_5125751(C_3580359.f_6399317.typeName(), C_3580359.m_0433448()));
-        C_4742812<?> c_47428122 = c_9475358.m_7558365("tag");
-        C_4742812<?> c_47428123 = c_47428122.m_3528141().m_7558365("BlockEntityTag");
-        return this.m_2540837(
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        OpticFinder<?> opticFinder2 = type.findField("tag");
+        OpticFinder<?> opticFinder3 = opticFinder2.type().findField("BlockEntityTag");
+        return this.fixTypeEverywhereTyped(
             "ItemShulkerBoxColorFix",
-            c_9475358,
-            c_2062529 -> {
-                Optional<C_3327223<String, String>> optional = c_2062529.m_3064709(c_4742812);
-                if (optional.isPresent() && Objects.equals(optional.get().m_2074969(), "minecraft:shulker_box")) {
-                    Optional<? extends C_2062529<?>> optional2 = c_2062529.m_9067389(c_47428122);
+            type,
+            typed -> {
+                Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
+                if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:shulker_box")) {
+                    Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder2);
                     if (optional2.isPresent()) {
-                        C_2062529<?> c_20625292 = (C_2062529<?>)optional2.get();
-                        Optional<? extends C_2062529<?>> optional3 = c_20625292.m_9067389(c_47428123);
+                        Typed<?> typed2 = (Typed<?>)optional2.get();
+                        Optional<? extends Typed<?>> optional3 = typed2.getOptionalTyped(opticFinder3);
                         if (optional3.isPresent()) {
-                            C_2062529<?> c_20625293 = (C_2062529<?>)optional3.get();
-                            C_8215692<?> c_8215692 = c_20625293.m_9099615(C_3580359.m_4619061());
-                            int i = c_8215692.m_5130177("Color");
-                            c_8215692.m_4282120("Color");
-                            return c_2062529.m_2792316(c_47428122, c_20625292.m_2792316(c_47428123, c_20625293.m_1112527(C_3580359.m_4619061(), c_8215692)))
-                                .m_1112527(c_4742812, C_3327223.m_4516495(C_3580359.f_6399317.typeName(), IDS[i % 16]));
+                            Typed<?> typed3 = (Typed<?>)optional3.get();
+                            Dynamic<?> dynamic = typed3.get(DSL.remainderFinder());
+                            int i = dynamic.getInt("Color");
+                            dynamic.remove("Color");
+                            return typed.set(opticFinder2, typed2.set(opticFinder3, typed3.set(DSL.remainderFinder(), dynamic)))
+                                .set(opticFinder, Pair.of(DSL.ITEM_NAME.typeName(), IDS[i % 16]));
                         }
                     }
                 }
 
-                return c_2062529;
+                return typed;
             }
         );
     }

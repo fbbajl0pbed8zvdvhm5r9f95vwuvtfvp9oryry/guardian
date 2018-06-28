@@ -2,26 +2,30 @@ package net.minecraft.entity.living.attribute;
 
 import io.netty.util.internal.ThreadLocalRandom;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.Validate;
 
 public class AttributeModifier {
     private final double value;
     private final int operation;
-    private final String name;
+    private final Supplier<String> name;
     private final UUID id;
     private boolean serialized = true;
 
     public AttributeModifier(String string, double d, int i) {
-        this(MathHelper.nextUuid(ThreadLocalRandom.current()), string, d, i);
+        this(MathHelper.nextUuid(ThreadLocalRandom.current()), () -> string, d, i);
     }
 
     public AttributeModifier(UUID uUID, String string, double d, int i) {
+        this(uUID, () -> string, d, i);
+    }
+
+    public AttributeModifier(UUID uUID, Supplier<String> supplier, double d, int i) {
         this.id = uUID;
-        this.name = string;
+        this.name = supplier;
         this.value = d;
         this.operation = i;
-        Validate.notEmpty(string, "Modifier name cannot be empty");
         Validate.inclusiveBetween(0L, 2L, i, "Invalid operation");
     }
 
@@ -30,7 +34,7 @@ public class AttributeModifier {
     }
 
     public String getName() {
-        return this.name;
+        return this.name.get();
     }
 
     public int getOperation() {
@@ -74,7 +78,7 @@ public class AttributeModifier {
             + ", operation="
             + this.operation
             + ", name='"
-            + this.name
+            + this.name.get()
             + '\''
             + ", id="
             + this.id

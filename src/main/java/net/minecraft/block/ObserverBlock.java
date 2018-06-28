@@ -35,10 +35,6 @@ public class ObserverBlock extends FacingBlock {
     }
 
     @Override
-    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-    }
-
-    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (blockState.get(POWERED)) {
             world.setBlockState(blockPos, blockState.set(POWERED, false), 2);

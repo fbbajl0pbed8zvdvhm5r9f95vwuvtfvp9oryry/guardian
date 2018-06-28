@@ -2,41 +2,44 @@ package net.minecraft.unmapped;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Splitter;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
-import net.minecraft.util.Utils;
 import org.apache.commons.lang3.math.NumberUtils;
 
-public class C_3668844 extends C_2182729 {
+public class C_3668844 extends DataFix {
     private static final Splitter f_5335317 = Splitter.on(';').limit(5);
     private static final Splitter f_0311645 = Splitter.on(',');
     private static final Splitter f_6762388 = Splitter.on('x').limit(2);
     private static final Splitter f_8532344 = Splitter.on('*').limit(2);
     private static final Splitter f_9131497 = Splitter.on(':').limit(3);
 
-    public C_3668844(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+    public C_3668844(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        return this.m_2540837(
-            "LevelFlatGeneratorInfoFix",
-            this.m_6724949().m_2073957(C_3580359.f_5912040),
-            c_2062529 -> c_2062529.m_9613191(C_3580359.m_4619061(), this::m_0057160)
+    public TypeRewriteRule makeRule() {
+        return this.fixTypeEverywhereTyped(
+            "LevelFlatGeneratorInfoFix", this.getInputSchema().getType(DSL.LEVEL), typed -> typed.update(DSL.remainderFinder(), this::m_0057160)
         );
     }
 
-    private C_8215692<?> m_0057160(C_8215692<?> c_8215692) {
-        if (c_8215692.m_6577351("generatorName").equalsIgnoreCase("flat")) {
-            c_8215692.m_3332863(
-                "generatorOptions", c_8215692x -> Utils.m_3498235(c_8215692x.m_4405949().map(this::m_8528739).map(c_8215692x::m_7591689), c_8215692x)
+    private Dynamic<?> m_0057160(Dynamic<?> dynamic) {
+        if (dynamic.getString("generatorName").equalsIgnoreCase("flat")) {
+            dynamic.update(
+                "generatorOptions", dynamicx -> DataFixUtils.orElse(dynamicx.getStringValue().map(this::m_8528739).map(dynamicx::createString), dynamicx)
             );
         }
 
-        return c_8215692;
+        return dynamic;
     }
 
     @VisibleForTesting
@@ -78,7 +81,7 @@ public class C_3668844 extends C_2182729 {
                 int m = i == 3 ? C_0029341.m_6113505("minecraft:" + string4x) : NumberUtils.toInt(string4x, 0);
                 int n = l + 1;
                 int o = list2.size() > n ? NumberUtils.toInt(list2.get(n), 0) : 0;
-                return (jx == 1 ? "" : jx + "*") + C_2770879.m_4384087(m << 4 | o).m_6577351("Name");
+                return (jx == 1 ? "" : jx + "*") + C_2770879.m_4384087(m << 4 | o).getString("Name");
             }).collect(Collectors.joining(",")));
 
             while (iterator.hasNext()) {

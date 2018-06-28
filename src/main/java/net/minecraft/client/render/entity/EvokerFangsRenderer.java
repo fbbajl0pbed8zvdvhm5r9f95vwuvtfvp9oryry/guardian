@@ -9,7 +9,7 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class EvokerFangsRenderer extends EntityRenderer<EvokerFangsEntity> {
-    private static final Identifier FANGS_LOCATION = new Identifier("textures/entity/illager/fangs.png");
+    private static final Identifier FANGS_LOCATION = new Identifier("textures/entity/illager/evoker_fangs.png");
     private final EvokerFangsModel model = new EvokerFangsModel();
 
     public EvokerFangsRenderer(EntityRenderDispatcher entityRenderDispatcher) {

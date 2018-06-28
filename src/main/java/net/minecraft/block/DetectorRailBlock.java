@@ -52,10 +52,6 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-    }
-
-    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient && blockState.get(POWERED)) {
             this.updateOutputState(world, blockPos, blockState);

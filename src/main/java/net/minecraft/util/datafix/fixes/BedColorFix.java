@@ -1,33 +1,33 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.unmapped.C_2182729;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3327223;
-import net.minecraft.unmapped.C_3580359;
-import net.minecraft.unmapped.C_4742812;
-import net.minecraft.unmapped.C_6383824;
-import net.minecraft.unmapped.C_8215692;
 
-public class BedColorFix extends C_2182729 {
-    public BedColorFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+public class BedColorFix extends DataFix {
+    public BedColorFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_4742812<C_3327223<String, String>> c_4742812 = C_3580359.m_8534045("id", C_3580359.m_5125751(C_3580359.f_6399317.typeName(), C_3580359.m_0433448()));
-        return this.m_2540837("BedItemColorFix", this.m_6724949().m_2073957(C_3580359.f_3739301), c_2062529 -> {
-            Optional<C_3327223<String, String>> optional = c_2062529.m_3064709(c_4742812);
-            if (optional.isPresent() && Objects.equals(optional.get().m_2074969(), "minecraft:bed")) {
-                C_8215692<?> c_8215692 = c_2062529.m_9099615(C_3580359.m_4619061());
-                if (c_8215692.m_3866912("Damage") == 0) {
-                    return c_2062529.m_1112527(C_3580359.m_4619061(), c_8215692.m_8354728("Damage", c_8215692.m_5370300((short)14)));
+    public TypeRewriteRule makeRule() {
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        return this.fixTypeEverywhereTyped("BedItemColorFix", this.getInputSchema().getType(DSL.ITEM_STACK), typed -> {
+            Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
+            if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:bed")) {
+                Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+                if (dynamic.getShort("Damage") == 0) {
+                    return typed.set(DSL.remainderFinder(), dynamic.set("Damage", dynamic.createShort((short)14)));
                 }
             }
 
-            return c_2062529;
+            return typed;
         });
     }
 }

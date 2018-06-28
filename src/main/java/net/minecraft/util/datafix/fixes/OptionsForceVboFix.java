@@ -1,21 +1,21 @@
 package net.minecraft.util.datafix.fixes;
 
-import net.minecraft.unmapped.C_2182729;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3580359;
-import net.minecraft.unmapped.C_6383824;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
 
-public class OptionsForceVboFix extends C_2182729 {
-    public OptionsForceVboFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+public class OptionsForceVboFix extends DataFix {
+    public OptionsForceVboFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        return this.m_2540837(
+    public TypeRewriteRule makeRule() {
+        return this.fixTypeEverywhereTyped(
             "OptionsForceVBOFix",
-            this.m_6724949().m_2073957(C_3580359.f_8066837),
-            c_2062529 -> c_2062529.m_9613191(C_3580359.m_4619061(), c_8215692 -> c_8215692.m_8354728("useVbo", c_8215692.m_7591689("true")))
+            this.getInputSchema().getType(DSL.OPTIONS),
+            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.set("useVbo", dynamic.createString("true")))
         );
     }
 }

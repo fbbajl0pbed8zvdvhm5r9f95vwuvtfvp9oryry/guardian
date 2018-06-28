@@ -121,29 +121,37 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     for (int y = 0; y < i; y++) {
                                         for (int z = 0; z < i; z++) {
                                             int ab = worldChunk.getHeight(HeightMap.Type.WORLD_SURFACE, y + u, z + v) + 1;
-                                            BlockState blockState3;
+                                            BlockState blockState4;
                                             if (ab <= 1) {
-                                                blockState3 = Blocks.BEDROCK.defaultState();
+                                                blockState4 = Blocks.BEDROCK.defaultState();
                                             } else {
+                                                BlockState blockState2;
                                                 do {
-                                                    blockState3 = worldChunk.getBlockState(y + u, --ab, z + v);
+                                                    blockState4 = worldChunk.getBlockState(y + u, --ab, z + v);
+                                                    blockState2 = worldChunk.getBlockState(y + u, ab - 1, z + v);
                                                     mutable.set((worldChunk.chunkX << 4) + y + u, ab, (worldChunk.chunkZ << 4) + z + v);
-                                                } while (blockState3.getMapColor(world, mutable) == MapColor.AIR && ab > 0);
+                                                } while (
+                                                    (
+                                                            blockState4.getMapColor(world, mutable) == MapColor.AIR
+                                                                || !blockState2.blocksAmbientLight() && !blockState2.getMaterial().isLiquid()
+                                                        )
+                                                        && ab > 0
+                                                );
 
-                                                if (ab > 0 && blockState3.getMaterial().isLiquid()) {
+                                                if (ab > 0 && blockState4.getMaterial().isLiquid()) {
                                                     int bb = ab - 1;
 
-                                                    BlockState blockState2;
+                                                    BlockState blockState3;
                                                     do {
-                                                        blockState2 = worldChunk.getBlockState(y + u, bb--, z + v);
+                                                        blockState3 = worldChunk.getBlockState(y + u, bb--, z + v);
                                                         w++;
-                                                    } while (bb > 0 && blockState2.getMaterial().isLiquid());
+                                                    } while (bb > 0 && blockState3.getMaterial().isLiquid());
                                                 }
                                             }
 
                                             savedMapData.checkBanners(world, (worldChunk.chunkX << 4) + y + u, (worldChunk.chunkZ << 4) + z + v);
                                             e += (double)ab / (i * i);
-                                            multiset.add(blockState3.getMapColor(world, mutable));
+                                            multiset.add(blockState4.getMapColor(world, mutable));
                                         }
                                     }
                                 }

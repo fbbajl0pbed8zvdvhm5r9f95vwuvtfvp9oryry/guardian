@@ -134,10 +134,6 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-    }
-
-    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient) {
             if (world.getBlockState(blockPos).get(POWERED)) {

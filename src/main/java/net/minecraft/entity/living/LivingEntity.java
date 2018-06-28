@@ -210,7 +210,7 @@ public abstract class LivingEntity extends Entity {
     @Override
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
         if (!this.isInWater()) {
-            this.checkWaterCollisions();
+            this.checkWaterState();
         }
 
         if (!this.world.isClient && this.fallDistance > 3.0F && bl) {

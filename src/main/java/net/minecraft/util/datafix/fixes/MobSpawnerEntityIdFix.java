@@ -1,58 +1,58 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.unmapped.C_2062529;
-import net.minecraft.unmapped.C_2182729;
-import net.minecraft.unmapped.C_2367458;
-import net.minecraft.unmapped.C_3327223;
-import net.minecraft.unmapped.C_3580359;
-import net.minecraft.unmapped.C_6383824;
-import net.minecraft.unmapped.C_8215692;
-import net.minecraft.unmapped.C_9475358;
 
-public class MobSpawnerEntityIdFix extends C_2182729 {
-    public MobSpawnerEntityIdFix(C_2367458 c_2367458, boolean bl) {
-        super(c_2367458, bl);
+public class MobSpawnerEntityIdFix extends DataFix {
+    public MobSpawnerEntityIdFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
-    private C_8215692<?> m_7571232(C_8215692<?> c_8215692) {
-        if (!"MobSpawner".equals(c_8215692.m_6577351("id"))) {
-            return c_8215692;
+    private Dynamic<?> m_7571232(Dynamic<?> dynamic) {
+        if (!"MobSpawner".equals(dynamic.getString("id"))) {
+            return dynamic;
         }
 
-        Optional<String> optional = c_8215692.m_4434135("EntityId").flatMap(C_8215692::m_4405949);
+        Optional<String> optional = dynamic.get("EntityId").flatMap(Dynamic::getStringValue);
         if (optional.isPresent()) {
-            C_8215692<?> c_82156922 = c_8215692.m_9719591("SpawnData");
-            c_82156922 = c_82156922.m_8354728("id", c_82156922.m_7591689(optional.get().isEmpty() ? "Pig" : optional.get()));
-            c_8215692 = c_8215692.m_8354728("SpawnData", c_82156922);
-            c_8215692 = c_8215692.m_4282120("EntityId");
+            Dynamic<?> dynamic2 = dynamic.getOrEmpty("SpawnData");
+            dynamic2 = dynamic2.set("id", dynamic2.createString(optional.get().isEmpty() ? "Pig" : optional.get()));
+            dynamic = dynamic.set("SpawnData", dynamic2);
+            dynamic = dynamic.remove("EntityId");
         }
 
-        Optional<? extends Stream<? extends C_8215692<?>>> optional2 = c_8215692.m_4434135("SpawnPotentials").flatMap(C_8215692::m_3199031);
+        Optional<? extends Stream<? extends Dynamic<?>>> optional2 = dynamic.get("SpawnPotentials").flatMap(Dynamic::getStream);
         if (optional2.isPresent()) {
-            c_8215692 = c_8215692.m_8354728("SpawnPotentials", c_8215692.m_9862181(optional2.get().map(c_8215692x -> {
-                Optional<String> optionalx = c_8215692x.m_4434135("Type").flatMap(C_8215692::m_4405949);
+            dynamic = dynamic.set("SpawnPotentials", dynamic.createList(optional2.get().map(dynamicx -> {
+                Optional<String> optionalx = dynamicx.get("Type").flatMap(Dynamic::getStringValue);
                 if (optionalx.isPresent()) {
-                    C_8215692<?> c_82156922 = c_8215692x.m_9719591("Properties").m_8354728("id", c_8215692x.m_7591689(optionalx.get()));
-                    return c_8215692x.m_8354728("Entity", c_82156922).m_4282120("Type").m_4282120("Properties");
+                    Dynamic<?> dynamic2 = dynamicx.getOrEmpty("Properties").set("id", dynamicx.createString(optionalx.get()));
+                    return dynamicx.set("Entity", dynamic2).remove("Type").remove("Properties");
                 } else {
-                    return c_8215692x;
+                    return dynamicx;
                 }
             })));
         }
 
-        return c_8215692;
+        return dynamic;
     }
 
     @Override
-    public C_6383824 m_2569017() {
-        C_9475358<?> c_9475358 = this.m_5723448().m_2073957(C_3580359.f_4822976);
-        return this.m_0921830("MobSpawnerEntityIdentifiersFix", this.m_6724949().m_2073957(C_3580359.f_4822976), c_9475358, c_2062529 -> {
-            C_8215692<?> c_8215692 = c_2062529.m_9099615(C_3580359.m_4619061());
-            c_8215692 = c_8215692.m_8354728("id", c_8215692.m_7591689("MobSpawner"));
-            C_3327223<?, ? extends Optional<? extends C_2062529<?>>> c_3327223 = c_9475358.m_6462567(this.m_7571232(c_8215692));
-            return !c_3327223.m_2074969().isPresent() ? c_2062529 : c_3327223.m_2074969().get();
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getOutputSchema().getType(DSL.UNTAGGED_SPAWNER);
+        return this.fixTypeEverywhereTyped("MobSpawnerEntityIdentifiersFix", this.getInputSchema().getType(DSL.UNTAGGED_SPAWNER), type, typed -> {
+            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+            dynamic = dynamic.set("id", dynamic.createString("MobSpawner"));
+            Pair<?, ? extends Optional<? extends Typed<?>>> pair = type.readTyped(this.m_7571232(dynamic));
+            return !pair.getSecond().isPresent() ? typed : pair.getSecond().get();
         });
     }
 }

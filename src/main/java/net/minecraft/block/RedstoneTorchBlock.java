@@ -60,10 +60,6 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-    }
-
-    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         doTick(blockState, world, blockPos, random, this.hasNeighborSignal(world, blockPos, blockState));
     }

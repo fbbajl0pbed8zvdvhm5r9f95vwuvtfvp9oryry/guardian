@@ -45,7 +45,7 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     }
 
     private Biome configureBiome() {
-        Biome biome = Biome.get(this.settings.getBiome());
+        Biome biome = this.settings.getBiome();
         FlatChunkGenerator.FlatBiome flatBiome = new FlatChunkGenerator.FlatBiome(
             biome.getSurfaceBuilder(),
             biome.getPrecipitation(),
