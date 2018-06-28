@@ -24,9 +24,6 @@ import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.ai.pathing.WaterPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataAttribute;
-import net.minecraft.entity.data.DataSerializers;
-import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.IronGolemEntity;
@@ -56,7 +53,6 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     private boolean targetingUnderwater;
     protected final WaterPathNavigation waterNavigation;
     protected final GroundPathNavigation landNavigation;
-    private static final DataAttribute<Boolean> f_11474912 = SyncedData.registerSerializer(DrownedEntity.class, DataSerializers.BOOLEAN);
 
     public DrownedEntity(World world) {
         super(EntityType.DROWNED, world);
@@ -65,12 +61,6 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         this.setPathfindingPenalty(PathBlockingType.WATER, 0.0F);
         this.waterNavigation = new WaterPathNavigation(this, world);
         this.landNavigation = new GroundPathNavigation(this, world);
-    }
-
-    @Override
-    protected void registerSyncedData() {
-        super.registerSyncedData();
-        this.getSyncedData().register(f_11474912, false);
     }
 
     @Override
@@ -125,16 +115,6 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.DROWNED;
-    }
-
-    @Override
-    public boolean isSwimming() {
-        return this.getSyncedData().get(f_11474912);
-    }
-
-    @Override
-    public void setSwimming(boolean bl) {
-        this.getSyncedData().set(f_11474912, bl);
     }
 
     @Override
@@ -360,10 +340,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
 
         @Override
         public boolean canStart() {
-            return super.canStart()
-                && !this.downed.world.isSunny()
-                && (this.downed.isInWater() || this.downed.checkWaterState())
-                && this.downed.y >= this.downed.world.getSeaLevel() - 3;
+            return super.canStart() && !this.downed.world.isSunny() && this.downed.isInWater() && this.downed.y >= this.downed.world.getSeaLevel() - 3;
         }
 
         @Override

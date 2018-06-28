@@ -48,11 +48,6 @@ public class DamageEnchantment extends Enchantment {
     }
 
     @Override
-    public String getTranslationKey() {
-        return "enchantment.damage." + TARGET_NAMES[this.target];
-    }
-
-    @Override
     public boolean isCompatible(Enchantment enchantment) {
         return !(enchantment instanceof DamageEnchantment);
     }

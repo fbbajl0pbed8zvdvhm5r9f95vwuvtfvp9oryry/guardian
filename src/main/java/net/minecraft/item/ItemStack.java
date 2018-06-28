@@ -153,9 +153,10 @@ public final class ItemStack {
             return InteractionResult.PASS;
         }
 
-        InteractionResult interactionResult = this.getItem().useOn(itemUseContext);
+        Item item = this.getItem();
+        InteractionResult interactionResult = item.useOn(itemUseContext);
         if (playerEntity != null && interactionResult == InteractionResult.SUCCESS) {
-            playerEntity.incrementStat(Stats.USED.get(this.getItem()));
+            playerEntity.incrementStat(Stats.USED.get(item));
         }
 
         return interactionResult;
@@ -252,9 +253,10 @@ public final class ItemStack {
             if (this.isDamageable()) {
                 if (this.takeDamage(i, livingEntity.getRandom(), livingEntity instanceof ServerPlayerEntity ? (ServerPlayerEntity)livingEntity : null)) {
                     livingEntity.onBrokenItem(this);
+                    Item item = this.getItem();
                     this.decrease(1);
                     if (livingEntity instanceof PlayerEntity) {
-                        ((PlayerEntity)livingEntity).incrementStat(Stats.BROKEN.get(this.getItem()));
+                        ((PlayerEntity)livingEntity).incrementStat(Stats.BROKEN.get(item));
                     }
 
                     this.setDamage(0);
@@ -264,14 +266,16 @@ public final class ItemStack {
     }
 
     public void attack(LivingEntity livingEntity, PlayerEntity playerEntity) {
-        if (this.getItem().attack(this, livingEntity, playerEntity)) {
-            playerEntity.incrementStat(Stats.USED.get(this.getItem()));
+        Item item = this.getItem();
+        if (item.attack(this, livingEntity, playerEntity)) {
+            playerEntity.incrementStat(Stats.USED.get(item));
         }
     }
 
     public void mineBlock(World world, BlockState blockState, BlockPos blockPos, PlayerEntity playerEntity) {
-        if (this.getItem().mineBlock(this, world, blockState, blockPos, playerEntity)) {
-            playerEntity.incrementStat(Stats.USED.get(this.getItem()));
+        Item item = this.getItem();
+        if (item.mineBlock(this, world, blockState, blockPos, playerEntity)) {
+            playerEntity.incrementStat(Stats.USED.get(item));
         }
     }
 

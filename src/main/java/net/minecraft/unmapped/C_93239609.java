@@ -1,12 +1,19 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Optional;
-import net.minecraft.util.Utils;
 
-public class C_93239609 extends C_78351241 {
-    private static final Int2ObjectMap<String> f_12567086 = Utils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
+public class C_93239609 extends DataFix {
+    private static final Int2ObjectMap<String> f_12567086 = DataFixUtils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
         int2ObjectOpenHashMap.put(0, "minecraft:protection");
         int2ObjectOpenHashMap.put(1, "minecraft:fire_protection");
         int2ObjectOpenHashMap.put(2, "minecraft:feather_falling");
@@ -43,47 +50,37 @@ public class C_93239609 extends C_78351241 {
         int2ObjectOpenHashMap.put(71, "minecraft:vanishing_curse");
     });
 
-    public C_93239609(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public C_93239609(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    protected C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_31537164);
-        C_82644596<?> c_82644596 = c_50967849.m_75424284("tag");
-        return this.m_72574737(
-            "ItemStackEnchantmentFix",
-            c_50967849,
-            c_32811432 -> c_32811432.m_93288156(c_82644596, c_32811432x -> c_32811432x.m_21880976(C_17592268.m_72489512(), this::m_75123376))
+    protected TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<?> opticFinder = type.findField("tag");
+        return this.fixTypeEverywhereTyped(
+            "ItemStackEnchantmentFix", type, typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::m_75123376))
         );
     }
 
-    private C_22499196<?> m_75123376(C_22499196<?> c_22499196) {
-        Optional<C_22499196<?>> optional = c_22499196.m_58132698("ench")
-            .flatMap(C_22499196::m_65668453)
-            .map(
-                stream -> stream.map(
-                    c_22499196x -> c_22499196x.m_19569765("id", c_22499196x.m_87124683(f_12567086.getOrDefault(c_22499196x.m_62446335("id"), "null")))
-                )
-            )
-            .map(c_22499196::m_24652055);
+    private Dynamic<?> m_75123376(Dynamic<?> dynamic) {
+        Optional<Dynamic<?>> optional = dynamic.get("ench")
+            .flatMap(Dynamic::getStream)
+            .map(stream -> stream.map(dynamicx -> dynamicx.set("id", dynamicx.createString(f_12567086.getOrDefault(dynamicx.getInt("id"), "null")))))
+            .map(dynamic::createList);
         if (optional.isPresent()) {
-            c_22499196 = c_22499196.m_02104771("ench").m_19569765("Enchantments", optional.get());
+            dynamic = dynamic.remove("ench").set("Enchantments", optional.get());
         }
 
-        return c_22499196.m_11142215(
+        return dynamic.update(
             "StoredEnchantments",
-            c_22499196x -> Utils.m_35906685(
-                c_22499196x.m_65668453()
+            dynamicx -> DataFixUtils.orElse(
+                dynamicx.getStream()
                     .map(
-                        stream -> stream.map(
-                            c_22499196xx -> c_22499196xx.m_19569765(
-                                "id", c_22499196xx.m_87124683(f_12567086.getOrDefault(c_22499196xx.m_62446335("id"), "null"))
-                            )
-                        )
+                        stream -> stream.map(dynamicxx -> dynamicxx.set("id", dynamicxx.createString(f_12567086.getOrDefault(dynamicxx.getInt("id"), "null"))))
                     )
-                    .map(c_22499196x::m_24652055),
-                c_22499196x
+                    .map(dynamicx::createList),
+                dynamicx
             )
         );
     }

@@ -1,12 +1,13 @@
 package net.minecraft.client;
 
+import com.mojang.datafixers.DataFixTypes;
+import com.mojang.datafixers.DataFixer;
 import java.io.File;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
+import net.minecraft.nbt.NbtUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -14,13 +15,13 @@ import org.apache.logging.log4j.Logger;
 public class HotbarManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private final File file;
-    private final DataFixerUpper dataFixer;
+    private final DataFixer dataFixer;
     private final Hotbar[] hotbars = new Hotbar[9];
     private boolean loaded;
 
-    public HotbarManager(File file, DataFixerUpper dataFixerUpper) {
+    public HotbarManager(File file, DataFixer dataFixer) {
         this.file = new File(file, "hotbar.nbt");
-        this.dataFixer = dataFixerUpper;
+        this.dataFixer = dataFixer;
 
         for (int i = 0; i < 9; i++) {
             this.hotbars[i] = new Hotbar();
@@ -38,7 +39,7 @@ public class HotbarManager {
                 nbtCompound.putInt("DataVersion", 1343);
             }
 
-            nbtCompound = this.dataFixer.m_72608498(References.HOTBAR, nbtCompound);
+            nbtCompound = NbtUtils.fix(this.dataFixer, DataFixTypes.HOTBAR, nbtCompound, nbtCompound.getInt("DataVersion"));
 
             for (int i = 0; i < 9; i++) {
                 this.hotbars[i].readNbt(nbtCompound.getList(String.valueOf(i), 10));
@@ -51,7 +52,7 @@ public class HotbarManager {
     public void save() {
         try {
             NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1504);
+            nbtCompound.putInt("DataVersion", 1511);
 
             for (int i = 0; i < 9; i++) {
                 nbtCompound.put(String.valueOf(i), this.get(i).toNbt());

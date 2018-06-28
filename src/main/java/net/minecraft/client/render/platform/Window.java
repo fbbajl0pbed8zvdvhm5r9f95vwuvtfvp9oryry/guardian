@@ -21,6 +21,7 @@ import net.minecraft.resource.pack.PackType;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.Callbacks;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
@@ -61,11 +62,7 @@ public final class Window implements AutoCloseable {
 
     public Window(Minecraft minecraft, ScreenManager screenManager, RunArgs.Display display, String string) {
         this.screenManager = screenManager;
-        int i = GLFW.glfwGetError(null);
-        if (i != 0) {
-            throw new IllegalStateException(String.format("GLFW error before initialization: 0x%X", i));
-        }
-
+        checkGlfwError();
         this.setBootGlErrorCallback();
         this.setGlErrorSection("Pre startup");
         this.minecraft = minecraft;
@@ -86,7 +83,7 @@ public final class Window implements AutoCloseable {
         this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
         this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 1.13-pre4", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 1.13-pre5", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
         minecraft.focussed = true;
         this.findBestMonitor();
         GLFW.glfwMakeContextCurrent(this.window);
@@ -102,6 +99,18 @@ public final class Window implements AutoCloseable {
         minecraft.mouseHandler.setup(this.window);
         minecraft.keyboardHandler = new KeyboardHandler(minecraft);
         minecraft.keyboardHandler.setup(this.window);
+    }
+
+    private static void checkGlfwError() {
+        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+            PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);
+            int i = GLFW.glfwGetError(pointerBuffer);
+            if (i != 0) {
+                long l = pointerBuffer.get();
+                String string = l != 0L ? MemoryUtil.memUTF8(l) : "";
+                throw new IllegalStateException(String.format("GLFW error: [0x%X]%s", i, string));
+            }
+        }
     }
 
     public void setupGuiState() {

@@ -5,7 +5,6 @@ import net.minecraft.entity.EquipmentSlot;
 public class AquaAffinityEnchantment extends Enchantment {
     public AquaAffinityEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
         super(rarity, EnchantmentCategory.ARMOR_HEAD, equipmentSlots);
-        this.setKey("waterWorker");
     }
 
     @Override

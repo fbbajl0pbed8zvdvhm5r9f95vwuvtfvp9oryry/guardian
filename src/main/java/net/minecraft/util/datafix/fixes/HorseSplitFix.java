@@ -1,17 +1,17 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
-import net.minecraft.unmapped.C_16692459;
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_17592268;
-import net.minecraft.unmapped.C_22499196;
-import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_41040413;
-import net.minecraft.unmapped.C_50967849;
 
 public class HorseSplitFix extends C_41040413 {
-    public HorseSplitFix(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public HorseSplitFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
@@ -20,10 +20,10 @@ public class HorseSplitFix extends C_41040413 {
     }
 
     @Override
-    protected C_16692459<String, C_32811432<?>> m_77350499(String string, C_32811432<?> c_32811432) {
-        C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
+    protected Pair<String, Typed<?>> m_77350499(String string, Typed<?> typed) {
+        Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
         if (Objects.equals("EntityHorse", string)) {
-            int i = c_22499196.m_62446335("Type");
+            int i = dynamic.getInt("Type");
             String string2;
             switch (i) {
                 case 0:
@@ -43,14 +43,11 @@ public class HorseSplitFix extends C_41040413 {
                     string2 = "SkeletonHorse";
             }
 
-            c_22499196.m_02104771("Type");
-            C_50967849<?> c_50967849 = this.m_25473915().m_86566201(C_17592268.f_06849254).m_49908730().get(string2);
-            return C_16692459.m_80240729(
-                string2,
-                c_50967849.m_50411663(c_32811432.m_48961936()).m_43755248().orElseThrow(() -> new IllegalStateException("Could not parse the new horse"))
-            );
+            dynamic.remove("Type");
+            Type<?> type = this.getOutputSchema().findChoiceType(DSL.ENTITY).types().get(string2);
+            return Pair.of(string2, type.readTyped(typed.write()).getSecond().orElseThrow(() -> new IllegalStateException("Could not parse the new horse")));
         } else {
-            return C_16692459.m_80240729(string, c_32811432);
+            return Pair.of(string, typed);
         }
     }
 }

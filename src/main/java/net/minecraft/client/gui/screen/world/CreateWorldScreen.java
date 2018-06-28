@@ -1,7 +1,7 @@
 package net.minecraft.client.gui.screen.world;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.JsonOps;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,6 +11,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.unmapped.C_68193274;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
@@ -47,7 +49,7 @@ public class CreateWorldScreen extends Screen {
     private String seed;
     private String worldName;
     private int generatorType;
-    public JsonElement generatorOptions = new JsonObject();
+    public NbtCompound generatorOptions = new NbtCompound();
     private static final String[] ILLEGAL_FOLDER_NAMES = new String[]{
         "CON",
         "COM",
@@ -179,7 +181,7 @@ public class CreateWorldScreen extends Screen {
                     }
                 }
 
-                CreateWorldScreen.this.generatorOptions = new JsonObject();
+                CreateWorldScreen.this.generatorOptions = new NbtCompound();
                 CreateWorldScreen.this.updateSettingsLabels();
                 CreateWorldScreen.this.setScreen(CreateWorldScreen.this.moreOptionsOpen);
             }
@@ -301,7 +303,7 @@ public class CreateWorldScreen extends Screen {
             WorldSettings worldSettings = new WorldSettings(
                 l, GameMode.byKey(this.gameModeName), this.structures, this.hardcore, WorldGeneratorType.BY_ID[this.generatorType]
             );
-            worldSettings.setGeneratorOptions(this.generatorOptions);
+            worldSettings.setGeneratorOptions(Dynamic.convert(NbtOps.INSTANCE, JsonOps.INSTANCE, this.generatorOptions));
             if (this.bonusChest && !this.hardcore) {
                 worldSettings.enableBonusChest();
             }

@@ -1,21 +1,23 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.DSL.TypeReference;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.types.templates.TypeTemplate;
+import com.mojang.datafixers.types.templates.Hook.HookFunction;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
-import net.minecraft.unmapped.C_00455740;
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_17592268;
-import net.minecraft.unmapped.C_22499196;
-import net.minecraft.unmapped.C_30519644;
-import net.minecraft.unmapped.C_50967849;
-import net.minecraft.unmapped.C_55799772;
 import net.minecraft.unmapped.C_69176614;
-import net.minecraft.util.Utils;
+import net.minecraft.util.datafix.NamespacedSchema;
 
-public class ItemBlockEntityTagFix extends C_16776919 {
-    protected static final Map<String, String> OLD_IDS = Utils.make(Maps.newHashMap(), hashMap -> {
+public class ItemBlockEntityTagFix extends Schema {
+    protected static final Map<String, String> OLD_IDS = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("minecraft:furnace", "minecraft:furnace");
         hashMap.put("minecraft:lit_furnace", "minecraft:furnace");
         hashMap.put("minecraft:chest", "minecraft:chest");
@@ -88,88 +90,82 @@ public class ItemBlockEntityTagFix extends C_16776919 {
         hashMap.put("minecraft:sign", "minecraft:sign");
         hashMap.put("minecraft:shield", "minecraft:banner");
     });
-    protected static final C_55799772.C_22111894 NEW_IDS = new C_55799772.C_22111894() {
+    protected static final HookFunction NEW_IDS = new HookFunction() {
         @Override
-        public <T> T m_38705633(C_30519644<T> c_30519644, T object) {
-            return C_69176614.m_47229947(new C_22499196<>(c_30519644, object), ItemBlockEntityTagFix.OLD_IDS, "ArmorStand");
+        public <T> T apply(DynamicOps<T> dynamicOps, T object) {
+            return C_69176614.m_47229947(new Dynamic<>(dynamicOps, object), ItemBlockEntityTagFix.OLD_IDS, "ArmorStand");
         }
     };
 
-    public ItemBlockEntityTagFix(int i, C_16776919 c_16776919) {
-        super(i, c_16776919);
+    public ItemBlockEntityTagFix(int i, Schema schema) {
+        super(i, schema);
     }
 
-    protected static void m_99232085(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, String string) {
-        c_16776919.m_49239632(map, string, () -> C_17592268.m_52596825("Items", C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919))));
-    }
-
-    @Override
-    public C_50967849<?> m_93744930(C_17592268.C_73437414 c_73437414, String string) {
-        return Objects.equals(c_73437414.m_39296074(), C_17592268.f_52617100.m_39296074())
-            ? super.m_93744930(c_73437414, m_37335615(string))
-            : super.m_93744930(c_73437414, string);
+    protected static void m_99232085(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
+        schema.register(map, string, () -> DSL.optionalFields("Items", DSL.list(DSL.ITEM_STACK.in(schema))));
     }
 
     @Override
-    protected Map<String, Supplier<C_00455740>> m_41376092(C_16776919 c_16776919) {
-        Map<String, Supplier<C_00455740>> map = Maps.newHashMap();
-        m_99232085(c_16776919, map, "minecraft:furnace");
-        m_99232085(c_16776919, map, "minecraft:chest");
-        c_16776919.m_79700567(map, "minecraft:ender_chest");
-        c_16776919.m_22822763(map, "minecraft:jukebox", string -> C_17592268.m_52596825("RecordItem", C_17592268.f_31537164.m_97104800(c_16776919)));
-        m_99232085(c_16776919, map, "minecraft:dispenser");
-        m_99232085(c_16776919, map, "minecraft:dropper");
-        c_16776919.m_79700567(map, "minecraft:sign");
-        c_16776919.m_22822763(map, "minecraft:mob_spawner", string -> C_17592268.f_72103131.m_97104800(c_16776919));
-        c_16776919.m_79700567(map, "minecraft:noteblock");
-        c_16776919.m_79700567(map, "minecraft:piston");
-        m_99232085(c_16776919, map, "minecraft:brewing_stand");
-        c_16776919.m_79700567(map, "minecraft:enchanting_table");
-        c_16776919.m_79700567(map, "minecraft:end_portal");
-        c_16776919.m_79700567(map, "minecraft:beacon");
-        c_16776919.m_79700567(map, "minecraft:skull");
-        c_16776919.m_79700567(map, "minecraft:daylight_detector");
-        m_99232085(c_16776919, map, "minecraft:hopper");
-        c_16776919.m_79700567(map, "minecraft:comparator");
-        c_16776919.m_22822763(
-            map,
-            "minecraft:flower_pot",
-            string -> C_17592268.m_52596825(
-                "Item", C_17592268.m_88431945(C_17592268.m_55339833(C_17592268.m_79412863()), C_17592268.f_88183208.m_97104800(c_16776919))
-            )
-        );
-        c_16776919.m_79700567(map, "minecraft:banner");
-        c_16776919.m_79700567(map, "minecraft:structure_block");
-        c_16776919.m_79700567(map, "minecraft:end_gateway");
-        c_16776919.m_79700567(map, "minecraft:command_block");
+    public Type<?> getChoiceType(TypeReference typeReference, String string) {
+        return Objects.equals(typeReference.typeName(), DSL.BLOCK_ENTITY.typeName())
+            ? super.getChoiceType(typeReference, NamespacedSchema.ensureNamespaced(string))
+            : super.getChoiceType(typeReference, string);
+    }
+
+    @Override
+    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
+        Map<String, Supplier<TypeTemplate>> map = Maps.newHashMap();
+        m_99232085(schema, map, "minecraft:furnace");
+        m_99232085(schema, map, "minecraft:chest");
+        schema.registerSimple(map, "minecraft:ender_chest");
+        schema.register(map, "minecraft:jukebox", string -> DSL.optionalFields("RecordItem", DSL.ITEM_STACK.in(schema)));
+        m_99232085(schema, map, "minecraft:dispenser");
+        m_99232085(schema, map, "minecraft:dropper");
+        schema.registerSimple(map, "minecraft:sign");
+        schema.register(map, "minecraft:mob_spawner", string -> DSL.UNTAGGED_SPAWNER.in(schema));
+        schema.registerSimple(map, "minecraft:noteblock");
+        schema.registerSimple(map, "minecraft:piston");
+        m_99232085(schema, map, "minecraft:brewing_stand");
+        schema.registerSimple(map, "minecraft:enchanting_table");
+        schema.registerSimple(map, "minecraft:end_portal");
+        schema.registerSimple(map, "minecraft:beacon");
+        schema.registerSimple(map, "minecraft:skull");
+        schema.registerSimple(map, "minecraft:daylight_detector");
+        m_99232085(schema, map, "minecraft:hopper");
+        schema.registerSimple(map, "minecraft:comparator");
+        schema.register(map, "minecraft:flower_pot", string -> DSL.optionalFields("Item", DSL.or(DSL.constType(DSL.intType()), DSL.ITEM_NAME.in(schema))));
+        schema.registerSimple(map, "minecraft:banner");
+        schema.registerSimple(map, "minecraft:structure_block");
+        schema.registerSimple(map, "minecraft:end_gateway");
+        schema.registerSimple(map, "minecraft:command_block");
         return map;
     }
 
     @Override
-    public void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
-        super.m_08817192(c_16776919, map, map2);
-        c_16776919.m_36778807(false, C_17592268.f_52617100, () -> C_17592268.m_07507935("id", C_17592268.m_73240577(), map2));
-        c_16776919.m_36778807(
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+        super.registerTypes(schema, map, map2);
+        schema.registerType(false, DSL.BLOCK_ENTITY, () -> DSL.taggedChoiceLazy("id", DSL.namespacedString(), map2));
+        schema.registerType(
             true,
-            C_17592268.f_31537164,
-            () -> C_17592268.m_85802030(
-                C_17592268.m_60011126(
+            DSL.ITEM_STACK,
+            () -> DSL.hook(
+                DSL.optionalFields(
                     "id",
-                    C_17592268.f_88183208.m_97104800(c_16776919),
+                    DSL.ITEM_NAME.in(schema),
                     "tag",
-                    C_17592268.m_01880754(
+                    DSL.optionalFields(
                         "EntityTag",
-                        C_17592268.f_56349174.m_97104800(c_16776919),
+                        DSL.ENTITY_TREE.in(schema),
                         "BlockEntityTag",
-                        C_17592268.f_52617100.m_97104800(c_16776919),
+                        DSL.BLOCK_ENTITY.in(schema),
                         "CanDestroy",
-                        C_17592268.m_99867739(C_17592268.f_92231324.m_97104800(c_16776919)),
+                        DSL.list(DSL.BLOCK_NAME.in(schema)),
                         "CanPlaceOn",
-                        C_17592268.m_99867739(C_17592268.f_92231324.m_97104800(c_16776919))
+                        DSL.list(DSL.BLOCK_NAME.in(schema))
                     )
                 ),
                 NEW_IDS,
-                C_55799772.C_22111894.f_88010124
+                HookFunction.IDENTITY
             )
         );
     }

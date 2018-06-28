@@ -1,38 +1,38 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.google.gson.JsonParseException;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
 import net.minecraft.text.LiteralText;
-import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_17592268;
-import net.minecraft.unmapped.C_22499196;
-import net.minecraft.unmapped.C_43273078;
-import net.minecraft.unmapped.C_50967849;
-import net.minecraft.unmapped.C_78351241;
-import net.minecraft.unmapped.C_82644596;
 import net.minecraft.util.JsonUtils;
-import net.minecraft.util.Utils;
+import org.apache.commons.lang3.StringUtils;
 
-public class WrittenBookPagesStrictJsonFix extends C_78351241 {
-    public WrittenBookPagesStrictJsonFix(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+public class WrittenBookPagesStrictJsonFix extends DataFix {
+    public WrittenBookPagesStrictJsonFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
-    public C_22499196<?> m_74681398(C_22499196<?> c_22499196) {
-        return Utils.m_35906685(
-            c_22499196.m_58132698("pages")
-                .flatMap(C_22499196::m_65668453)
+    public Dynamic<?> m_74681398(Dynamic<?> dynamic) {
+        return DataFixUtils.orElse(
+            dynamic.get("pages")
+                .flatMap(Dynamic::getStream)
                 .map(
                     stream -> stream.map(
-                        c_22499196x -> {
-                            if (!c_22499196x.m_14072185().isPresent()) {
-                                return c_22499196x;
+                        dynamicx -> {
+                            if (!dynamicx.getStringValue().isPresent()) {
+                                return dynamicx;
                             }
 
-                            String string = c_22499196x.m_14072185().get();
+                            String string = dynamicx.getStringValue().get();
                             Text text = null;
-                            if (!"null".equals(string) && !StringUtils.isStringEmpty(string)) {
+                            if (!"null".equals(string) && !StringUtils.isEmpty(string)) {
                                 if (string.charAt(0) == '"' && string.charAt(string.length() - 1) == '"'
                                     || string.charAt(0) == '{' && string.charAt(string.length() - 1) == '}') {
                                     try {
@@ -67,23 +67,23 @@ public class WrittenBookPagesStrictJsonFix extends C_78351241 {
                                 text = new LiteralText("");
                             }
 
-                            return c_22499196x.m_87124683(Text.Serializer.toJson(text));
+                            return dynamicx.createString(Text.Serializer.toJson(text));
                         }
                     )
                 )
-                .map(c_22499196::m_24652055),
-            c_22499196
+                .map(dynamic::createList),
+            dynamic
         );
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_31537164);
-        C_82644596<?> c_82644596 = c_50967849.m_75424284("tag");
-        return this.m_72574737(
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<?> opticFinder = type.findField("tag");
+        return this.fixTypeEverywhereTyped(
             "ItemWrittenBookPagesStrictJsonFix",
-            c_50967849,
-            c_32811432 -> c_32811432.m_93288156(c_82644596, c_32811432x -> c_32811432x.m_21880976(C_17592268.m_72489512(), this::m_74681398))
+            type,
+            typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::m_74681398))
         );
     }
 }

@@ -1,66 +1,62 @@
 package net.minecraft.util.datafix.fixes;
 
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_17592268;
-import net.minecraft.unmapped.C_22499196;
-import net.minecraft.unmapped.C_43273078;
-import net.minecraft.unmapped.C_50967849;
-import net.minecraft.unmapped.C_78351241;
-import net.minecraft.unmapped.C_82644596;
-import net.minecraft.util.math.Direction;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
 
-public class PaintingItemFrameDirectionFix extends C_78351241 {
-    public PaintingItemFrameDirectionFix(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+public class PaintingItemFrameDirectionFix extends DataFix {
+    private static final int[][] f_61743438 = new int[][]{{0, 0, 1}, {-1, 0, 0}, {0, 0, -1}, {1, 0, 0}};
+
+    public PaintingItemFrameDirectionFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
-    private C_22499196<?> m_80880692(C_22499196<?> c_22499196, boolean bl, boolean bl2) {
-        if ((bl || bl2) && !c_22499196.m_58132698("Facing").flatMap(C_22499196::m_12658505).isPresent()) {
-            Direction direction;
-            if (c_22499196.m_58132698("Direction").flatMap(C_22499196::m_12658505).isPresent()) {
-                direction = Direction.byIdHorizontal(c_22499196.m_47825650("Direction"));
-                c_22499196 = c_22499196.m_19569765("TileX", c_22499196.m_74323788(c_22499196.m_62446335("TileX") + direction.getOffsetX()));
-                c_22499196 = c_22499196.m_19569765("TileY", c_22499196.m_74323788(c_22499196.m_62446335("TileY") + direction.getOffsetY()));
-                c_22499196 = c_22499196.m_19569765("TileZ", c_22499196.m_74323788(c_22499196.m_62446335("TileZ") + direction.getOffsetZ()));
-                c_22499196 = c_22499196.m_02104771("Direction");
-                if (bl2 && c_22499196.m_58132698("ItemRotation").flatMap(C_22499196::m_12658505).isPresent()) {
-                    c_22499196 = c_22499196.m_19569765("ItemRotation", c_22499196.m_39078229((byte)(c_22499196.m_47825650("ItemRotation") * 2)));
+    private Dynamic<?> m_80880692(Dynamic<?> dynamic, boolean bl, boolean bl2) {
+        if ((bl || bl2) && !dynamic.get("Facing").flatMap(Dynamic::getNumberValue).isPresent()) {
+            int i;
+            if (dynamic.get("Direction").flatMap(Dynamic::getNumberValue).isPresent()) {
+                i = dynamic.getByte("Direction") % f_61743438.length;
+                int[] is = f_61743438[i];
+                dynamic = dynamic.set("TileX", dynamic.createInt(dynamic.getInt("TileX") + is[0]));
+                dynamic = dynamic.set("TileY", dynamic.createInt(dynamic.getInt("TileY") + is[1]));
+                dynamic = dynamic.set("TileZ", dynamic.createInt(dynamic.getInt("TileZ") + is[2]));
+                dynamic = dynamic.remove("Direction");
+                if (bl2 && dynamic.get("ItemRotation").flatMap(Dynamic::getNumberValue).isPresent()) {
+                    dynamic = dynamic.set("ItemRotation", dynamic.createByte((byte)(dynamic.getByte("ItemRotation") * 2)));
                 }
             } else {
-                direction = Direction.byIdHorizontal(c_22499196.m_47825650("Dir"));
-                c_22499196 = c_22499196.m_02104771("Dir");
+                i = dynamic.getByte("Dir") % f_61743438.length;
+                dynamic = dynamic.remove("Dir");
             }
 
-            c_22499196 = c_22499196.m_19569765("Facing", c_22499196.m_39078229((byte)direction.getIdHorizontal()));
+            dynamic = dynamic.set("Facing", dynamic.createByte((byte)i));
         }
 
-        return c_22499196;
+        return dynamic;
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_72622138().m_93744930(C_17592268.f_06849254, "Painting");
-        C_82644596<?> c_82644596 = C_17592268.m_34877152("Painting", c_50967849);
-        C_50967849<?> c_509678492 = this.m_72622138().m_93744930(C_17592268.f_06849254, "ItemFrame");
-        C_82644596<?> c_826445962 = C_17592268.m_34877152("ItemFrame", c_509678492);
-        C_50967849<?> c_509678493 = this.m_72622138().m_12844247(C_17592268.f_06849254);
-        C_43273078 c_43273078 = this.m_72574737(
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getChoiceType(DSL.ENTITY, "Painting");
+        OpticFinder<?> opticFinder = DSL.namedChoice("Painting", type);
+        Type<?> type2 = this.getInputSchema().getChoiceType(DSL.ENTITY, "ItemFrame");
+        OpticFinder<?> opticFinder2 = DSL.namedChoice("ItemFrame", type2);
+        Type<?> type3 = this.getInputSchema().getType(DSL.ENTITY);
+        TypeRewriteRule typeRewriteRule = this.fixTypeEverywhereTyped(
             "EntityPaintingFix",
-            c_509678493,
-            c_32811432 -> c_32811432.m_80759990(
-                c_82644596, c_50967849, c_32811432x -> c_32811432x.m_21880976(C_17592268.m_72489512(), c_22499196 -> this.m_80880692(c_22499196, true, false))
-            )
+            type3,
+            typed -> typed.updateTyped(opticFinder, type, typedx -> typedx.update(DSL.remainderFinder(), dynamic -> this.m_80880692(dynamic, true, false)))
         );
-        C_43273078 c_432730782 = this.m_72574737(
+        TypeRewriteRule typeRewriteRule2 = this.fixTypeEverywhereTyped(
             "EntityItemFrameFix",
-            c_509678493,
-            c_32811432 -> c_32811432.m_80759990(
-                c_826445962,
-                c_509678492,
-                c_32811432x -> c_32811432x.m_21880976(C_17592268.m_72489512(), c_22499196 -> this.m_80880692(c_22499196, false, true))
-            )
+            type3,
+            typed -> typed.updateTyped(opticFinder2, type2, typedx -> typedx.update(DSL.remainderFinder(), dynamic -> this.m_80880692(dynamic, false, true)))
         );
-        return C_43273078.m_66561194(c_43273078, c_432730782);
+        return TypeRewriteRule.seq(typeRewriteRule, typeRewriteRule2);
     }
 }
 

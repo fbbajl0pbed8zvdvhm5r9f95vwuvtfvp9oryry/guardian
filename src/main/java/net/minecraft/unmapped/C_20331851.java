@@ -1,41 +1,62 @@
 package net.minecraft.unmapped;
 
-public class C_20331851 extends C_78351241 {
-    public C_20331851(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import java.util.stream.Stream;
+
+public class C_20331851 extends DataFix {
+    public C_20331851(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_25473915().m_12844247(C_17592268.f_68183984);
-        return this.m_17688254("SavedDataVillageCropFix", this.m_72622138().m_12844247(C_17592268.f_68183984), c_50967849, c_32811432 -> {
-            C_22499196<?> c_22499196 = this.m_33769027(c_32811432.m_13619890(C_17592268.m_72489512()));
-            return c_50967849.m_50411663(c_22499196).m_43755248().orElseThrow(() -> new IllegalStateException("Could not parse new village data."));
+    public TypeRewriteRule makeRule() {
+        return this.writeFixAndRead(
+            "SavedDataVillageCropFix",
+            this.getInputSchema().getType(DSL.STRUCTURE_FEATURE),
+            this.getOutputSchema().getType(DSL.STRUCTURE_FEATURE),
+            this::m_85457714
+        );
+    }
+
+    private <T> Dynamic<T> m_85457714(Dynamic<T> dynamic) {
+        return dynamic.update("Children", C_20331851::m_73860940);
+    }
+
+    private static <T> Dynamic<T> m_73860940(Dynamic<T> dynamic) {
+        return dynamic.getStream().map(C_20331851::m_23093520).map(dynamic::createList).orElse(dynamic);
+    }
+
+    private static Stream<? extends Dynamic<?>> m_23093520(Stream<? extends Dynamic<?>> stream) {
+        return stream.map(dynamic -> {
+            String string = dynamic.getString("id");
+            if ("ViF".equals(string)) {
+                return m_55737003((Dynamic<?>)dynamic);
+            } else {
+                return "ViDF".equals(string) ? m_08302319((Dynamic<?>)dynamic) : dynamic;
+            }
         });
     }
 
-    private C_22499196<?> m_33769027(C_22499196<?> c_22499196) {
-        c_22499196.m_58132698("Children").flatMap(C_22499196::m_65668453).map(stream -> stream.map(c_22499196x -> {
-            String string = c_22499196x.m_54032749("id");
-            if ("ViF".equals(string)) {
-                c_22499196x = m_92713254(c_22499196x, "CA");
-                c_22499196x = m_92713254(c_22499196x, "CB");
-            } else if ("ViDF".equals(string)) {
-                c_22499196x = m_92713254(c_22499196x, "CA");
-                c_22499196x = m_92713254(c_22499196x, "CB");
-                c_22499196x = m_92713254(c_22499196x, "CC");
-                c_22499196x = m_92713254(c_22499196x, "CD");
-            }
-
-            return c_22499196x;
-        })).map(c_22499196::m_24652055);
-        return c_22499196;
+    private static <T> Dynamic<T> m_55737003(Dynamic<T> dynamic) {
+        dynamic = m_92713254(dynamic, "CA");
+        return m_92713254(dynamic, "CB");
     }
 
-    private static C_22499196<?> m_92713254(C_22499196<?> c_22499196, String string) {
-        return c_22499196.m_58132698(string).flatMap(C_22499196::m_12658505).isPresent()
-            ? c_22499196.m_19569765(string, C_80754635.m_46884624(c_22499196.m_62446335(string) << 4))
-            : c_22499196;
+    private static <T> Dynamic<T> m_08302319(Dynamic<T> dynamic) {
+        dynamic = m_92713254(dynamic, "CA");
+        dynamic = m_92713254(dynamic, "CB");
+        dynamic = m_92713254(dynamic, "CC");
+        return m_92713254(dynamic, "CD");
+    }
+
+    private static <T> Dynamic<T> m_92713254(Dynamic<T> dynamic, String string) {
+        return dynamic.get(string).flatMap(Dynamic::getNumberValue).isPresent()
+            ? dynamic.set(string, C_80754635.m_46884624(dynamic.getInt(string) << 4))
+            : dynamic;
     }
 }
 

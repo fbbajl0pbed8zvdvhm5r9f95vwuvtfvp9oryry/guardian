@@ -1,9 +1,6 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -16,6 +13,9 @@ import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
 import net.minecraft.world.biome.Biome;
@@ -37,7 +37,7 @@ public class C_68193274 extends Screen {
     private int f_91690010;
     private ButtonWidget f_07870089;
 
-    public C_68193274(CreateWorldScreen createWorldScreen, JsonElement jsonElement) {
+    public C_68193274(CreateWorldScreen createWorldScreen, NbtCompound nbtCompound) {
         this.f_67526450 = createWorldScreen;
         int i = 0;
 
@@ -51,13 +51,12 @@ public class C_68193274 extends Screen {
             String string2 = Biome.REGISTRY.get(identifier2).getName().getString();
             return string.compareTo(string2);
         });
-        this.m_31221661(jsonElement);
+        this.m_31221661(nbtCompound);
     }
 
-    private void m_31221661(JsonElement jsonElement) {
-        JsonObject jsonObject = jsonElement.getAsJsonObject();
-        if (jsonObject.has("chunk_generator") && jsonObject.getAsJsonObject("chunk_generator").has("type")) {
-            Identifier identifier = new Identifier(jsonObject.getAsJsonObject("chunk_generator").getAsJsonPrimitive("type").getAsString());
+    private void m_31221661(NbtCompound nbtCompound) {
+        if (nbtCompound.contains("chunk_generator", 10) && nbtCompound.getCompound("chunk_generator").contains("type", 8)) {
+            Identifier identifier = new Identifier(nbtCompound.getCompound("chunk_generator").getString("type"));
 
             for (int i = 0; i < f_02115937.size(); i++) {
                 if (f_02115937.get(i).equals(identifier)) {
@@ -67,37 +66,37 @@ public class C_68193274 extends Screen {
             }
         }
 
-        if (jsonObject.has("biome_source") && jsonObject.getAsJsonObject("biome_source").has("biomes")) {
-            JsonArray jsonArray = jsonObject.getAsJsonObject("biome_source").getAsJsonArray("biomes");
+        if (nbtCompound.contains("biome_source", 10) && nbtCompound.getCompound("biome_source").contains("biomes", 9)) {
+            NbtList nbtList = nbtCompound.getCompound("biome_source").getList("biomes", 8);
 
-            for (int j = 0; j < jsonArray.size(); j++) {
-                this.f_76240738.add(new Identifier(jsonArray.get(j).getAsString()));
+            for (int j = 0; j < nbtList.size(); j++) {
+                this.f_76240738.add(new Identifier(nbtList.getString(j)));
             }
         }
     }
 
-    private JsonElement m_12347709() {
-        JsonObject jsonObject = new JsonObject();
-        JsonObject jsonObject2 = new JsonObject();
-        jsonObject2.addProperty("type", BiomeSourceType.REGISTRY.getKey(BiomeSourceType.FIXED).toString());
-        JsonObject jsonObject3 = new JsonObject();
-        JsonArray jsonArray = new JsonArray();
+    private NbtCompound m_12347709() {
+        NbtCompound nbtCompound = new NbtCompound();
+        NbtCompound nbtCompound2 = new NbtCompound();
+        nbtCompound2.putString("type", BiomeSourceType.REGISTRY.getKey(BiomeSourceType.FIXED).toString());
+        NbtCompound nbtCompound3 = new NbtCompound();
+        NbtList nbtList = new NbtList();
 
         for (Identifier identifier : this.f_76240738) {
-            jsonArray.add(identifier.toString());
+            nbtList.add(new NbtString(identifier.toString()));
         }
 
-        jsonObject3.add("biomes", jsonArray);
-        jsonObject2.add("options", jsonObject3);
-        JsonObject jsonObject4 = new JsonObject();
-        JsonObject jsonObject5 = new JsonObject();
-        jsonObject4.addProperty("type", f_02115937.get(this.f_91690010).toString());
-        jsonObject5.addProperty("default_block", "minecraft:stone");
-        jsonObject5.addProperty("default_fluid", "minecraft:water");
-        jsonObject4.add("options", jsonObject5);
-        jsonObject.add("biome_source", jsonObject2);
-        jsonObject.add("chunk_generator", jsonObject4);
-        return jsonObject;
+        nbtCompound3.put("biomes", nbtList);
+        nbtCompound2.put("options", nbtCompound3);
+        NbtCompound nbtCompound4 = new NbtCompound();
+        NbtCompound nbtCompound5 = new NbtCompound();
+        nbtCompound4.putString("type", f_02115937.get(this.f_91690010).toString());
+        nbtCompound5.putString("default_block", "minecraft:stone");
+        nbtCompound5.putString("default_fluid", "minecraft:water");
+        nbtCompound4.put("options", nbtCompound5);
+        nbtCompound.put("biome_source", nbtCompound2);
+        nbtCompound.put("chunk_generator", nbtCompound4);
+        return nbtCompound;
     }
 
     @Nullable

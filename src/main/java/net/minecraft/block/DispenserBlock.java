@@ -112,10 +112,6 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-    }
-
-    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient) {
             this.dispense(world, blockPos);

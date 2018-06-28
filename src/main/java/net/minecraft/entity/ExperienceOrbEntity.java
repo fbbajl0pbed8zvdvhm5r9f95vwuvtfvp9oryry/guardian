@@ -147,8 +147,7 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     @Override
-    public boolean checkWaterCollisions() {
-        return this.world.applyLiquidDrag(this.getShape(), FluidTags.WATER, this);
+    protected void doSplashEffect() {
     }
 
     @Override

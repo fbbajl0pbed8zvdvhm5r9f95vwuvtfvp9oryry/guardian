@@ -49,11 +49,6 @@ public class ProtectionEnchantment extends Enchantment {
     }
 
     @Override
-    public String getTranslationKey() {
-        return "enchantment.protect." + this.type.getKey();
-    }
-
-    @Override
     public boolean isCompatible(Enchantment enchantment) {
         if (enchantment instanceof ProtectionEnchantment) {
             ProtectionEnchantment protectionEnchantment = (ProtectionEnchantment)enchantment;
@@ -98,10 +93,6 @@ public class ProtectionEnchantment extends Enchantment {
             this.key = string;
             this.minXpRequirement = i;
             this.xpRequirementPerLevel = j;
-        }
-
-        public String getKey() {
-            return this.key;
         }
 
         public int getMinXpRequirement() {

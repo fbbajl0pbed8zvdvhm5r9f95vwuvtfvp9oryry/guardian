@@ -1,36 +1,40 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.Utils;
 
 public class C_87690197 extends C_44893374 {
-    private static final Map<String, String> f_92287815 = Utils.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<String, String> f_92287815 = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("donkeykong", "donkey_kong");
         hashMap.put("burningskull", "burning_skull");
         hashMap.put("skullandroses", "skull_and_roses");
     });
 
-    public C_87690197(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl, "EntityPaintingMotiveFix", C_17592268.f_06849254, "minecraft:painting");
+    public C_87690197(Schema schema, boolean bl) {
+        super(schema, bl, "EntityPaintingMotiveFix", DSL.ENTITY, "minecraft:painting");
     }
 
-    public C_22499196<?> m_52354982(C_22499196<?> c_22499196) {
-        Optional<String> optional = c_22499196.m_58132698("Motive").flatMap(C_22499196::m_14072185);
+    public Dynamic<?> m_52354982(Dynamic<?> dynamic) {
+        Optional<String> optional = dynamic.get("Motive").flatMap(Dynamic::getStringValue);
         if (optional.isPresent()) {
             String string = optional.get().toLowerCase(Locale.ROOT);
-            return c_22499196.m_19569765("Motive", c_22499196.m_87124683(new Identifier(f_92287815.getOrDefault(string, string)).toString()));
+            return dynamic.set("Motive", dynamic.createString(new Identifier(f_92287815.getOrDefault(string, string)).toString()));
         } else {
-            return c_22499196;
+            return dynamic;
         }
     }
 
     @Override
-    protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
-        return c_32811432.m_21880976(C_17592268.m_72489512(), this::m_52354982);
+    protected Typed<?> m_25970257(Typed<?> typed) {
+        return typed.update(DSL.remainderFinder(), this::m_52354982);
     }
 }
 

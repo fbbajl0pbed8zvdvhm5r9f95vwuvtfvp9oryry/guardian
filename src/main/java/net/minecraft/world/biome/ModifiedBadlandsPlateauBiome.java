@@ -43,7 +43,7 @@ public final class ModifiedBadlandsPlateauBiome extends Biome {
                 .setDownfall(0.0F)
                 .setWaterColor(4159204)
                 .setWaterFogColor(329011)
-                .setParent("mesa_clear_rock")
+                .setParent("badlands_plateau")
         );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.MESA));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

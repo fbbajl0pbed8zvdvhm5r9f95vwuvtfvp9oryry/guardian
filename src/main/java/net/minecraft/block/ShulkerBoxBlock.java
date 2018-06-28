@@ -38,9 +38,10 @@ import net.minecraft.world.World;
 
 public class ShulkerBoxBlock extends BlockWithBlockEntity {
     public static final EnumProperty<Direction> FACING = FacingBlock.FACING;
+    @Nullable
     private final DyeColor color;
 
-    public ShulkerBoxBlock(DyeColor dyeColor, Block.Properties properties) {
+    public ShulkerBoxBlock(@Nullable DyeColor dyeColor, Block.Properties properties) {
         super(properties);
         this.color = dyeColor;
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.UP));

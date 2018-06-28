@@ -1,9 +1,11 @@
 package net.minecraft;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.datafixers.types.constant.NamespacedStringType;
 import io.netty.util.ResourceLeakDetector;
 import io.netty.util.ResourceLeakDetector.Level;
 import net.minecraft.command.CommandExceptions;
+import net.minecraft.util.datafix.NamespacedSchema;
 
 public class SharedConstants {
     public static final Level NETTY_LEAK_DETECTION_LEVEL = Level.DISABLED;
@@ -30,6 +32,7 @@ public class SharedConstants {
         ResourceLeakDetector.setLevel(NETTY_LEAK_DETECTION_LEVEL);
         CommandSyntaxException.ENABLE_COMMAND_STACK_TRACES = false;
         CommandSyntaxException.BUILT_IN_EXCEPTIONS = new CommandExceptions();
+        NamespacedStringType.ENSURE_NAMESPACE = NamespacedSchema::ensureNamespaced;
     }
 }
 

@@ -1,28 +1,29 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_89874865 extends NamespacedSchema {
-    public C_89874865(int i, C_16776919 c_16776919) {
-        super(i, c_16776919);
+    public C_89874865(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    protected void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
-        super.m_08817192(c_16776919, map, map2);
-        Supplier<C_00455740> supplier = () -> C_17592268.m_52305011(
-            C_17592268.f_88183208.m_97104800(c_16776919), C_17592268.m_55339833(C_17592268.m_79412863())
-        );
-        c_16776919.m_36778807(
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+        super.registerTypes(schema, map, map2);
+        Supplier<TypeTemplate> supplier = () -> DSL.compoundList(DSL.ITEM_NAME.in(schema), DSL.constType(DSL.intType()));
+        schema.registerType(
             false,
-            C_17592268.f_35772802,
-            () -> C_17592268.m_52596825(
+            DSL.STATS,
+            () -> DSL.optionalFields(
                 "stats",
-                C_17592268.m_26034755(
+                DSL.optionalFields(
                     "minecraft:mined",
-                    C_17592268.m_52305011(C_17592268.f_92231324.m_97104800(c_16776919), C_17592268.m_55339833(C_17592268.m_79412863())),
+                    DSL.compoundList(DSL.BLOCK_NAME.in(schema), DSL.constType(DSL.intType())),
                     "minecraft:crafted",
                     supplier.get(),
                     "minecraft:used",
@@ -31,15 +32,15 @@ public class C_89874865 extends NamespacedSchema {
                     supplier.get(),
                     "minecraft:picked_up",
                     supplier.get(),
-                    C_17592268.m_01880754(
+                    DSL.optionalFields(
                         "minecraft:dropped",
                         supplier.get(),
                         "minecraft:killed",
-                        C_17592268.m_52305011(C_17592268.m_55339833(C_17592268.m_73240577()), C_17592268.m_55339833(C_17592268.m_79412863())),
+                        DSL.compoundList(DSL.constType(DSL.namespacedString()), DSL.constType(DSL.intType())),
                         "minecraft:killed_by",
-                        C_17592268.m_52305011(C_17592268.m_55339833(C_17592268.m_73240577()), C_17592268.m_55339833(C_17592268.m_79412863())),
+                        DSL.compoundList(DSL.constType(DSL.namespacedString()), DSL.constType(DSL.intType())),
                         "minecraft:custom",
-                        C_17592268.m_52305011(C_17592268.m_55339833(C_17592268.m_73240577()), C_17592268.m_55339833(C_17592268.m_79412863()))
+                        DSL.compoundList(DSL.constType(DSL.namespacedString()), DSL.constType(DSL.intType()))
                     )
                 )
             )

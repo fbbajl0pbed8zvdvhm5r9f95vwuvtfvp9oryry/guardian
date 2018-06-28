@@ -124,7 +124,7 @@ public class ItemEntity extends Entity {
                 this.age++;
             }
 
-            this.velocityDirty = this.velocityDirty | this.checkWaterCollisions();
+            this.velocityDirty = this.velocityDirty | this.checkWaterState();
             if (!this.world.isClient) {
                 double h = this.velocityX - d;
                 double i = this.velocityY - e;
@@ -209,21 +209,6 @@ public class ItemEntity extends Entity {
 
     public void resetAge() {
         this.age = 4800;
-    }
-
-    @Override
-    public boolean checkWaterCollisions() {
-        if (this.world.applyLiquidDrag(this.getShape(), FluidTags.WATER, this)) {
-            if (!this.inWater && !this.firstTick) {
-                this.doSplashEffect();
-            }
-
-            this.inWater = true;
-        } else {
-            this.inWater = false;
-        }
-
-        return this.inWater;
     }
 
     @Override

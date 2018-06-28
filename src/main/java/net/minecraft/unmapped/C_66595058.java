@@ -1,27 +1,33 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
+import net.minecraft.util.datafix.NamespacedSchema;
 
-public class C_66595058 extends C_78351241 {
-    public C_66595058(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+public class C_66595058 extends DataFix {
+    public C_66595058(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_92231324);
-        C_50967849<?> c_509678492 = this.m_25473915().m_12844247(C_17592268.f_92231324);
-        C_50967849<C_16692459<String, C_24124181<Integer, String>>> c_509678493 = C_17592268.m_65684056(
-            C_17592268.f_92231324.m_39296074(), C_17592268.m_06571352(C_17592268.m_79412863(), C_17592268.m_73240577())
-        );
-        C_50967849<C_16692459<String, String>> c_509678494 = C_17592268.m_65684056(C_17592268.f_92231324.m_39296074(), C_17592268.m_73240577());
-        if (Objects.equals(c_50967849, c_509678493) && Objects.equals(c_509678492, c_509678494)) {
-            return this.m_18511858(
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.BLOCK_NAME);
+        Type<?> type2 = this.getOutputSchema().getType(DSL.BLOCK_NAME);
+        Type<Pair<String, Either<Integer, String>>> type3 = DSL.named(DSL.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), DSL.namespacedString()));
+        Type<Pair<String, String>> type4 = DSL.named(DSL.BLOCK_NAME.typeName(), DSL.namespacedString());
+        if (Objects.equals(type, type3) && Objects.equals(type2, type4)) {
+            return this.fixTypeEverywhere(
                 "BlockNameFlatteningFix",
-                c_509678493,
-                c_509678494,
-                c_30519644 -> c_16692459 -> c_16692459.m_12029887(
-                    c_24124181 -> c_24124181.m_85412209(C_80754635::m_22769154, string -> C_80754635.m_50565347(C_16776919.m_37335615(string)))
+                type3,
+                type4,
+                dynamicOps -> pair -> pair.mapSecond(
+                    either -> either.map(C_80754635::m_22769154, string -> C_80754635.m_50565347(NamespacedSchema.ensureNamespaced(string)))
                 )
             );
         } else {

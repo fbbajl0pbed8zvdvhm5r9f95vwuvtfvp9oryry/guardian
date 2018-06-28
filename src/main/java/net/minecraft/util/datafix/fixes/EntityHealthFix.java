@@ -1,15 +1,15 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_17592268;
-import net.minecraft.unmapped.C_22499196;
-import net.minecraft.unmapped.C_43273078;
-import net.minecraft.unmapped.C_78351241;
 
-public class EntityHealthFix extends C_78351241 {
+public class EntityHealthFix extends DataFix {
     private static final Set<String> ENTITIES = Sets.newHashSet(
         "ArmorStand",
         "Bat",
@@ -47,34 +47,32 @@ public class EntityHealthFix extends C_78351241 {
         "Zombie"
     );
 
-    public EntityHealthFix(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public EntityHealthFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
-    public C_22499196<?> m_82094121(C_22499196<?> c_22499196) {
-        Optional<Number> optional = c_22499196.m_58132698("HealF").flatMap(C_22499196::m_12658505);
-        Optional<Number> optional2 = c_22499196.m_58132698("Health").flatMap(C_22499196::m_12658505);
+    public Dynamic<?> m_82094121(Dynamic<?> dynamic) {
+        Optional<Number> optional = dynamic.get("HealF").flatMap(Dynamic::getNumberValue);
+        Optional<Number> optional2 = dynamic.get("Health").flatMap(Dynamic::getNumberValue);
         float f;
         if (optional.isPresent()) {
             f = optional.get().floatValue();
-            c_22499196 = c_22499196.m_02104771("HealF");
+            dynamic = dynamic.remove("HealF");
         } else {
             if (!optional2.isPresent()) {
-                return c_22499196;
+                return dynamic;
             }
 
             f = optional2.get().floatValue();
         }
 
-        return c_22499196.m_19569765("Health", c_22499196.m_10304392(f));
+        return dynamic.set("Health", dynamic.createFloat(f));
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        return this.m_72574737(
-            "EntityHealthFix",
-            this.m_72622138().m_12844247(C_17592268.f_06849254),
-            c_32811432 -> c_32811432.m_21880976(C_17592268.m_72489512(), this::m_82094121)
+    public TypeRewriteRule makeRule() {
+        return this.fixTypeEverywhereTyped(
+            "EntityHealthFix", this.getInputSchema().getType(DSL.ENTITY), typed -> typed.update(DSL.remainderFinder(), this::m_82094121)
         );
     }
 }

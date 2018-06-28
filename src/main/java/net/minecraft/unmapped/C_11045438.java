@@ -1,13 +1,21 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.util.Utils;
 
-public class C_11045438 extends C_78351241 {
-    private static final Map<String, String> f_52148011 = Utils.make(Maps.newHashMap(), hashMap -> {
+public class C_11045438 extends DataFix {
+    private static final Map<String, String> f_52148011 = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("minecraft:bat", "bat_spawn_egg");
         hashMap.put("minecraft:blaze", "blaze_spawn_egg");
         hashMap.put("minecraft:cave_spider", "cave_spider_spawn_egg");
@@ -55,38 +63,30 @@ public class C_11045438 extends C_78351241 {
         hashMap.put("minecraft:zombie_villager", "zombie_villager_spawn_egg");
     });
 
-    public C_11045438(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public C_11045438(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_31537164);
-        C_82644596<C_16692459<String, String>> c_82644596 = C_17592268.m_30143339(
-            "id", C_17592268.m_65684056(C_17592268.f_88183208.m_39296074(), C_17592268.m_73240577())
-        );
-        C_82644596<String> c_826445962 = C_17592268.m_30143339("id", C_17592268.m_73240577());
-        C_82644596<?> c_826445963 = c_50967849.m_75424284("tag");
-        C_82644596<?> c_826445964 = c_826445963.m_45374451().m_75424284("EntityTag");
-        return this.m_72574737(
-            "ItemInstanceSpawnEggFix",
-            c_50967849,
-            c_32811432 -> {
-                Optional<C_16692459<String, String>> optional = c_32811432.m_76937684(c_82644596);
-                if (optional.isPresent() && Objects.equals(optional.get().m_43755248(), "minecraft:spawn_egg")) {
-                    C_32811432<?> c_328114322 = c_32811432.m_30808008(c_826445963);
-                    C_32811432<?> c_328114323 = c_328114322.m_30808008(c_826445964);
-                    Optional<String> optional2 = c_328114323.m_76937684(c_826445962);
-                    if (optional2.isPresent()) {
-                        return c_32811432.m_57521111(
-                            c_82644596, C_16692459.m_80240729(C_17592268.f_88183208.m_39296074(), f_52148011.getOrDefault(optional2.get(), "pig_spawn_egg"))
-                        );
-                    }
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        OpticFinder<String> opticFinder2 = DSL.fieldFinder("id", DSL.namespacedString());
+        OpticFinder<?> opticFinder3 = type.findField("tag");
+        OpticFinder<?> opticFinder4 = opticFinder3.type().findField("EntityTag");
+        return this.fixTypeEverywhereTyped("ItemInstanceSpawnEggFix", type, typed -> {
+            Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
+            if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:spawn_egg")) {
+                Typed<?> typed2 = typed.getOrCreateTyped(opticFinder3);
+                Typed<?> typed3 = typed2.getOrCreateTyped(opticFinder4);
+                Optional<String> optional2 = typed3.getOptional(opticFinder2);
+                if (optional2.isPresent()) {
+                    return typed.set(opticFinder, Pair.of(DSL.ITEM_NAME.typeName(), f_52148011.getOrDefault(optional2.get(), "pig_spawn_egg")));
                 }
-
-                return c_32811432;
             }
-        );
+
+            return typed;
+        });
     }
 }
 

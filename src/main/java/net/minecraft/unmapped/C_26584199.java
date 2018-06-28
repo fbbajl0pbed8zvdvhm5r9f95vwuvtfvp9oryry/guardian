@@ -1,35 +1,40 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
 import net.minecraft.util.datafix.fixes.ItemIdFix;
 
 public class C_26584199 extends C_44893374 {
-    public C_26584199(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl, "BlockEntityJukeboxFix", C_17592268.f_52617100, "minecraft:jukebox");
+    public C_26584199(Schema schema, boolean bl) {
+        super(schema, bl, "BlockEntityJukeboxFix", DSL.BLOCK_ENTITY, "minecraft:jukebox");
     }
 
     @Override
-    protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
-        C_50967849<?> c_50967849 = this.m_72622138().m_74803327("minecraft:jukebox");
-        C_50967849<?> c_509678492 = c_50967849.m_14105428("RecordItem");
-        C_82644596<?> c_82644596 = C_17592268.m_30143339("RecordItem", c_509678492);
-        C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
-        int i = c_22499196.m_62446335("Record");
+    protected Typed<?> m_25970257(Typed<?> typed) {
+        Type<?> type = this.getInputSchema().resolveBlockEntityType("minecraft:jukebox");
+        Type<?> type2 = type.findFieldType("RecordItem");
+        OpticFinder<?> opticFinder = DSL.fieldFinder("RecordItem", type2);
+        Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+        int i = dynamic.getInt("Record");
         if (i > 0) {
-            c_22499196.m_02104771("Record");
+            dynamic.remove("Record");
             String string = C_37931705.m_24001424(ItemIdFix.m_54831254(i), 0);
             if (string != null) {
-                C_22499196<?> c_224991962 = new C_22499196<>(c_32811432.m_50879930());
-                c_224991962 = c_224991962.m_19569765("id", c_224991962.m_87124683(string));
-                c_224991962 = c_224991962.m_19569765("Count", c_224991962.m_39078229((byte)1));
-                return c_32811432.m_95699255(
-                        c_82644596,
-                        c_509678492.m_50411663(c_224991962).m_43755248().orElseThrow(() -> new IllegalStateException("Could not create record item stack."))
+                Dynamic<?> dynamic2 = new Dynamic<>(typed.getOps());
+                dynamic2 = dynamic2.set("id", dynamic2.createString(string));
+                dynamic2 = dynamic2.set("Count", dynamic2.createByte((byte)1));
+                return typed.set(
+                        opticFinder, type2.readTyped(dynamic2).getSecond().orElseThrow(() -> new IllegalStateException("Could not create record item stack."))
                     )
-                    .m_57521111(C_17592268.m_72489512(), c_22499196);
+                    .set(DSL.remainderFinder(), dynamic);
             }
         }
 
-        return c_32811432;
+        return typed;
     }
 }
 

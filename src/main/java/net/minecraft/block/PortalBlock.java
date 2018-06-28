@@ -56,7 +56,7 @@ public class PortalBlock extends Block {
             }
 
             if (i > 0 && !world.getBlockState(blockPos2.up()).isSolid()) {
-                Entity entity = EntityType.ZOMBIE_PIGMAN.m_17763122(world, null, null, null, blockPos2.up(), false, false);
+                Entity entity = EntityType.ZOMBIE_PIGMAN.m_27747205(world, null, null, null, blockPos2.up(), false, false);
                 if (entity != null) {
                     entity.portalCooldown = entity.getPortalCooldown();
                 }

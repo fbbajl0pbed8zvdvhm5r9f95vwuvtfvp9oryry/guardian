@@ -1,6 +1,8 @@
 package net.minecraft.world.chunk.storage;
 
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DataFixTypes;
+import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
@@ -28,9 +30,8 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtLongArray;
 import net.minecraft.nbt.NbtShort;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.world.tick.ServerTickList;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.BlockView;
@@ -63,13 +64,13 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Object2ObjectMap<ChunkPos, NbtCompound> chunkSaveQueue = Object2ObjectMaps.synchronize(new Object2ObjectLinkedOpenHashMap<>());
     private final File dir;
-    private final DataFixerUpper dfu;
+    private final DataFixer dfu;
     private LegacyStructureDataHandler legacyStructureData;
     private boolean saving;
 
-    public AnvilChunkStorage(File file, DataFixerUpper dataFixerUpper) {
+    public AnvilChunkStorage(File file, DataFixer dataFixer) {
         this.dir = file;
-        this.dfu = dataFixerUpper;
+        this.dfu = dataFixer;
     }
 
     @Nullable
@@ -88,7 +89,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         NbtCompound nbtCompound = NbtIo.read(dataInputStream);
         int k = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : -1;
         if (k < 1493) {
-            nbtCompound = this.dfu.m_04218846(References.CHUNK, nbtCompound, k, 1493);
+            nbtCompound = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound, k, 1493);
             if (nbtCompound.getCompound("Level").getBoolean("hasLegacyStructureData")) {
                 if (this.legacyStructureData == null) {
                     this.legacyStructureData = LegacyStructureDataHandler.forDimension(worldAccess);
@@ -98,8 +99,8 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             }
         }
 
-        nbtCompound = this.dfu.m_91122869(References.CHUNK, nbtCompound, Math.max(1493, k));
-        if (k < 1504) {
+        nbtCompound = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound, Math.max(1493, k));
+        if (k < 1511) {
             nbtCompound.getCompound("Level").putBoolean("shouldSave", true);
         }
 
@@ -200,7 +201,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1504);
+            nbtCompound.putInt("DataVersion", 1511);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {

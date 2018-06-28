@@ -28,33 +28,6 @@ public enum Direction8 {
         this.directions = Sets.immutableEnumSet(Arrays.asList(directions));
     }
 
-    public static int m_85978486(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
-        int i = 0;
-        if (bl3) {
-            if (bl2) {
-                i |= NORTH_EAST_MASK;
-            } else if (bl) {
-                i |= NORTH_WEST_MASK;
-            } else {
-                i |= NORTH_MASK;
-            }
-        } else if (bl4) {
-            if (bl) {
-                i |= SOUTH_WEST_MASK;
-            } else if (bl2) {
-                i |= SOUTH_EAST_MASK;
-            } else {
-                i |= SOUTH_MASK;
-            }
-        } else if (bl2) {
-            i |= EAST_MASK;
-        } else if (bl) {
-            i |= WEST_MASK;
-        }
-
-        return i;
-    }
-
     public Set<Direction> getDirections() {
         return this.directions;
     }

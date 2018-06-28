@@ -779,7 +779,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         }
 
         if (string != null) {
-            Text text3 = new TranslatableText(this.m_66644009() + '.' + string);
+            Text text3 = new TranslatableText(this.getType().getTranslationKey() + '.' + string);
             text3.getStyle().setHoverEvent(this.getHoverEvent());
             text3.getStyle().setInsertion(this.getUuidString());
             if (abstractTeam != null) {

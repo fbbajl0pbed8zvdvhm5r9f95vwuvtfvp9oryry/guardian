@@ -1,6 +1,9 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.Objects;
 
@@ -9,8 +12,8 @@ public class C_99289359 extends C_57468525 {
         .put("minecraft:puffer_fish_spawn_egg", "minecraft:pufferfish_spawn_egg")
         .build();
 
-    public C_99289359(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public C_99289359(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
@@ -19,8 +22,8 @@ public class C_99289359 extends C_57468525 {
     }
 
     @Override
-    protected C_16692459<String, C_22499196<?>> m_24876418(String string, C_22499196<?> c_22499196) {
-        return C_16692459.m_80240729(Objects.equals("minecraft:puffer_fish", string) ? "minecraft:pufferfish" : string, c_22499196);
+    protected Pair<String, Dynamic<?>> m_24876418(String string, Dynamic<?> dynamic) {
+        return Pair.of(Objects.equals("minecraft:puffer_fish", string) ? "minecraft:pufferfish" : string, dynamic);
     }
 }
 

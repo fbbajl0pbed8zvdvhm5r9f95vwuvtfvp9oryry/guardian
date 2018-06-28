@@ -8,22 +8,22 @@ import net.minecraft.text.TranslatableText;
 
 public class CommandExceptions implements BuiltInExceptionProvider {
     private static final Dynamic2CommandExceptionType DOUBLE_TOO_LOW = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableText("argument.double.low", object, object2)
+        (object, object2) -> new TranslatableText("argument.double.low", object2, object)
     );
     private static final Dynamic2CommandExceptionType DOUBLE_TOO_HIGH = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableText("argument.double.big", object, object2)
+        (object, object2) -> new TranslatableText("argument.double.big", object2, object)
     );
     private static final Dynamic2CommandExceptionType FLOAT_TOO_LOW = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableText("argument.float.low", object, object2)
+        (object, object2) -> new TranslatableText("argument.float.low", object2, object)
     );
     private static final Dynamic2CommandExceptionType FLOAT_TOO_HIGH = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableText("argument.float.big", object, object2)
+        (object, object2) -> new TranslatableText("argument.float.big", object2, object)
     );
     private static final Dynamic2CommandExceptionType INTEGER_TOO_LOW = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableText("argument.integer.low", object, object2)
+        (object, object2) -> new TranslatableText("argument.integer.low", object2, object)
     );
     private static final Dynamic2CommandExceptionType INTEGER_TOO_HIGH = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableText("argument.integer.big", object, object2)
+        (object, object2) -> new TranslatableText("argument.integer.big", object2, object)
     );
     private static final DynamicCommandExceptionType LITERAL_INCORRECT = new DynamicCommandExceptionType(
         object -> new TranslatableText("argument.literal.incorrect", object)

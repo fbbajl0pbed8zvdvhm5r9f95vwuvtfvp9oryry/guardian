@@ -5,13 +5,6 @@ import net.minecraft.entity.EquipmentSlot;
 public class BetterLootEnchantment extends Enchantment {
     protected BetterLootEnchantment(Enchantment.Rarity rarity, EnchantmentCategory enchantmentCategory, EquipmentSlot... equipmentSlots) {
         super(rarity, enchantmentCategory, equipmentSlots);
-        if (enchantmentCategory == EnchantmentCategory.DIGGER) {
-            this.setKey("lootBonusDigger");
-        } else if (enchantmentCategory == EnchantmentCategory.FISHING_ROD) {
-            this.setKey("lootBonusFishing");
-        } else {
-            this.setKey("lootBonus");
-        }
     }
 
     @Override

@@ -1,19 +1,36 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.util.math.Direction;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
 
 public class C_12380576 extends C_44893374 {
-    public C_12380576(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl, "EntityItemFrameDirectionFix", C_17592268.f_06849254, "minecraft:item_frame");
+    public C_12380576(Schema schema, boolean bl) {
+        super(schema, bl, "EntityItemFrameDirectionFix", DSL.ENTITY, "minecraft:item_frame");
     }
 
-    public C_22499196<?> m_30138046(C_22499196<?> c_22499196) {
-        return c_22499196.m_19569765("Facing", c_22499196.m_39078229((byte)Direction.byIdHorizontal(c_22499196.m_47825650("Facing")).getId()));
+    public Dynamic<?> m_30138046(Dynamic<?> dynamic) {
+        return dynamic.set("Facing", dynamic.createByte(m_20508267(dynamic.getByte("Facing"))));
     }
 
     @Override
-    protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
-        return c_32811432.m_21880976(C_17592268.m_72489512(), this::m_30138046);
+    protected Typed<?> m_25970257(Typed<?> typed) {
+        return typed.update(DSL.remainderFinder(), this::m_30138046);
+    }
+
+    private static byte m_20508267(byte b) {
+        switch (b) {
+            case 0:
+                return 3;
+            case 1:
+                return 4;
+            case 2:
+            default:
+                return 2;
+            case 3:
+                return 5;
+        }
     }
 }
 

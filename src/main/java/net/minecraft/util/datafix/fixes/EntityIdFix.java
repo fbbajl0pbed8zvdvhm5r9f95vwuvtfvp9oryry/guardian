@@ -1,17 +1,17 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.types.templates.TaggedChoice.TaggedChoiceType;
 import java.util.Map;
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_17592268;
-import net.minecraft.unmapped.C_43273078;
-import net.minecraft.unmapped.C_50967849;
-import net.minecraft.unmapped.C_57879492;
-import net.minecraft.unmapped.C_78351241;
-import net.minecraft.util.Utils;
 
-public class EntityIdFix extends C_78351241 {
-    private static final Map<String, String> IDS = Utils.make(Maps.newHashMap(), hashMap -> {
+public class EntityIdFix extends DataFix {
+    private static final Map<String, String> IDS = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("AreaEffectCloud", "minecraft:area_effect_cloud");
         hashMap.put("ArmorStand", "minecraft:armor_stand");
         hashMap.put("Arrow", "minecraft:arrow");
@@ -89,20 +89,20 @@ public class EntityIdFix extends C_78351241 {
         hashMap.put("ZombieVillager", "minecraft:zombie_villager");
     });
 
-    public EntityIdFix(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public EntityIdFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_57879492.C_86853855<String> c_86853855 = (C_57879492.C_86853855<String>)this.m_72622138().m_86566201(C_17592268.f_06849254);
-        C_57879492.C_86853855<String> c_868538552 = (C_57879492.C_86853855<String>)this.m_25473915().m_86566201(C_17592268.f_06849254);
-        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_31537164);
-        C_50967849<?> c_509678492 = this.m_25473915().m_12844247(C_17592268.f_31537164);
-        return C_43273078.m_66561194(
-            this.m_88144890("item stack entity name hook converter", c_50967849, c_509678492),
-            this.m_18511858(
-                "EntityIdFix", c_86853855, c_868538552, c_30519644 -> c_16692459 -> c_16692459.m_27341386(string -> IDS.getOrDefault(string, string))
+    public TypeRewriteRule makeRule() {
+        TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(DSL.ENTITY);
+        TaggedChoiceType<String> taggedChoiceType2 = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(DSL.ENTITY);
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        Type<?> type2 = this.getOutputSchema().getType(DSL.ITEM_STACK);
+        return TypeRewriteRule.seq(
+            this.convertUnchecked("item stack entity name hook converter", type, type2),
+            this.fixTypeEverywhere(
+                "EntityIdFix", taggedChoiceType, taggedChoiceType2, dynamicOps -> pair -> pair.mapFirst(string -> IDS.getOrDefault(string, string))
             )
         );
     }

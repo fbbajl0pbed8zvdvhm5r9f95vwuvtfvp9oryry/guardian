@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
+import com.mojang.datafixers.DataFixer;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -37,7 +38,6 @@ import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -64,7 +64,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     public DedicatedServer(
         File file,
-        DataFixerUpper dataFixerUpper,
+        DataFixer dataFixer,
         YggdrasilAuthenticationService yggdrasilAuthenticationService,
         MinecraftSessionService minecraftSessionService,
         GameProfileRepository gameProfileRepository,
@@ -73,7 +73,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         super(
             file,
             Proxy.NO_PROXY,
-            dataFixerUpper,
+            dataFixer,
             new CommandManager(true),
             yggdrasilAuthenticationService,
             minecraftSessionService,
@@ -119,7 +119,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version 1.13-pre4");
+        LOGGER.info("Starting minecraft server version 1.13-pre5");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }

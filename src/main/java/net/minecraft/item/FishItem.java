@@ -39,20 +39,18 @@ public class FishItem extends FoodItem {
     }
 
     public enum Type {
-        COD("cod", 2, 0.1F, 5, 0.6F),
-        SALMON("salmon", 2, 0.1F, 6, 0.8F),
-        CLOWNFISH("clownfish", 1, 0.1F),
-        PUFFERFISH("pufferfish", 1, 0.1F);
+        COD(2, 0.1F, 5, 0.6F),
+        SALMON(2, 0.1F, 6, 0.8F),
+        CLOWNFISH(1, 0.1F),
+        PUFFERFISH(1, 0.1F);
 
-        private final String key;
         private final int hungerPointsForRaw;
         private final float saturationForRaw;
         private final int hungerPointsForCooked;
         private final float saturationForCooked;
         private final boolean canBeCooked;
 
-        Type(String string, int i, float f, int j, float g) {
-            this.key = string;
+        Type(int i, float f, int j, float g) {
             this.hungerPointsForRaw = i;
             this.saturationForRaw = f;
             this.hungerPointsForCooked = j;
@@ -60,8 +58,8 @@ public class FishItem extends FoodItem {
             this.canBeCooked = j != 0;
         }
 
-        Type(String string, int i, float f) {
-            this(string, i, f, 0, 0.0F);
+        Type(int i, float f) {
+            this(i, f, 0, 0.0F);
         }
 
         public int getHungerPointsForRaw() {

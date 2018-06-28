@@ -237,7 +237,6 @@ public abstract class Biome {
     protected static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(1234L), 1);
     public static final PerlinSimplexNoise FOLIAGE_NOISE = new PerlinSimplexNoise(new Random(2345L), 1);
     public static final IdRegistry<Identifier, Biome> REGISTRY = new IdRegistry<>();
-    @Environment(EnvType.CLIENT)
     protected String key;
     protected final float depth;
     protected final float scale;
@@ -564,11 +563,15 @@ public abstract class Biome {
 
     @Environment(EnvType.CLIENT)
     public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
+    }
+
+    public String getTranslationKey() {
         if (this.key == null) {
             this.key = Utils.makeTranslationKey("biome", REGISTRY.getKey(this));
         }
 
-        return new TranslatableText(this.key);
+        return this.key;
     }
 
     public final float getScale() {
@@ -608,47 +611,47 @@ public abstract class Biome {
         register(0, "ocean", new OceanBiome());
         register(1, "plains", new PlainsBiome());
         register(2, "desert", new DesertBiome());
-        register(3, "extreme_hills", new ExtremeHillsBiome());
+        register(3, "mountains", new ExtremeHillsBiome());
         register(4, "forest", new ForestBiome());
         register(5, "taiga", new TaigaBiome());
-        register(6, "swampland", new SwampBiome());
+        register(6, "swamp", new SwampBiome());
         register(7, "river", new RiverBiome());
-        register(8, "hell", new HellBiome());
-        register(9, "sky", new TheEndBiome());
+        register(8, "nether", new HellBiome());
+        register(9, "the_end", new TheEndBiome());
         register(10, "frozen_ocean", new FrozenOceanBiome());
         register(11, "frozen_river", new FrozenRiverBiome());
-        register(12, "ice_flats", new IceBiome());
-        register(13, "ice_mountains", new SnowyMountainsBiome());
-        register(14, "mushroom_island", new MushroomBiome());
-        register(15, "mushroom_island_shore", new MushroomFieldShoreBiome());
-        register(16, "beaches", new BeachBiome());
+        register(12, "snowy_tundra", new IceBiome());
+        register(13, "snowy_mountains", new SnowyMountainsBiome());
+        register(14, "mushroom_fields", new MushroomBiome());
+        register(15, "mushroom_field_shore", new MushroomFieldShoreBiome());
+        register(16, "beach", new BeachBiome());
         register(17, "desert_hills", new DesertHillsBiome());
-        register(18, "forest_hills", new WoodedHillsBiome());
+        register(18, "wooded_hills", new WoodedHillsBiome());
         register(19, "taiga_hills", new TaigaHillsBiome());
-        register(20, "smaller_extreme_hills", new MountainEdgeBiome());
+        register(20, "mountain_edge", new MountainEdgeBiome());
         register(21, "jungle", new JungleBiome());
         register(22, "jungle_hills", new JungleHillsBiome());
         register(23, "jungle_edge", new JungleEdgeBiome());
         register(24, "deep_ocean", new DeepOceanBiome());
-        register(25, "stone_beach", new StoneBeachBiome());
-        register(26, "cold_beach", new SnowyBeachBiome());
+        register(25, "stone_shore", new StoneBeachBiome());
+        register(26, "snowy_beach", new SnowyBeachBiome());
         register(27, "birch_forest", new BirchForestBiome());
         register(28, "birch_forest_hills", new BirchForestHillsBiome());
-        register(29, "roofed_forest", new DarkForestBiome());
-        register(30, "taiga_cold", new SnowyTaigaBiome());
-        register(31, "taiga_cold_hills", new SnowyTaigaHillsBiome());
-        register(32, "redwood_taiga", new GiantTreeTaigaBiome());
-        register(33, "redwood_taiga_hills", new GiantTreeTaigaHillsBiome());
-        register(34, "extreme_hills_with_trees", new WoodedMountainsBiome());
+        register(29, "dark_forest", new DarkForestBiome());
+        register(30, "snowy_taiga", new SnowyTaigaBiome());
+        register(31, "snowy_taiga_hills", new SnowyTaigaHillsBiome());
+        register(32, "giant_tree_taiga", new GiantTreeTaigaBiome());
+        register(33, "giant_tree_taiga_hills", new GiantTreeTaigaHillsBiome());
+        register(34, "wooded_mountains", new WoodedMountainsBiome());
         register(35, "savanna", new SavannaBiome());
-        register(36, "savanna_rock", new SavannaPlateauBiome());
-        register(37, "mesa", new MesaBiome());
-        register(38, "mesa_rock", new WoodedBadlandsPlateauBiome());
-        register(39, "mesa_clear_rock", new BadlandsPlateauBiome());
-        register(40, "sky_island_low", new SmallEndIslandsBiome());
-        register(41, "sky_island_medium", new EndMidlandsBiome());
-        register(42, "sky_island_high", new EndHighlandsBiome());
-        register(43, "sky_island_barren", new EndBarrensBiome());
+        register(36, "savanna_plateau", new SavannaPlateauBiome());
+        register(37, "badlands", new MesaBiome());
+        register(38, "wooded_badlands_plateau", new WoodedBadlandsPlateauBiome());
+        register(39, "badlands_plateau", new BadlandsPlateauBiome());
+        register(40, "small_end_islands", new SmallEndIslandsBiome());
+        register(41, "end_midlands", new EndMidlandsBiome());
+        register(42, "end_highlands", new EndHighlandsBiome());
+        register(43, "end_barrens", new EndBarrensBiome());
         register(44, "warm_ocean", new WarmOceanBiome());
         register(45, "lukewarm_ocean", new LukewarmOceanBiome());
         register(46, "cold_ocean", new ColdOceanBiome());
@@ -656,28 +659,28 @@ public abstract class Biome {
         register(48, "deep_lukewarm_ocean", new DeepLukewarmOceanBiome());
         register(49, "deep_cold_ocean", new DeepColdOceanBiome());
         register(50, "deep_frozen_ocean", new DeepFrozenOceanBiome());
-        register(127, "void", new VoidBiome());
-        register(129, "mutated_plains", new SunflowerPlainsBiome());
-        register(130, "mutated_desert", new DesertLakesBiome());
-        register(131, "mutated_extreme_hills", new GravellyMountainsBiome());
-        register(132, "mutated_forest", new FlowerForestBiome());
-        register(133, "mutated_taiga", new TaigaMountainsBiome());
-        register(134, "mutated_swampland", new SwampHillsBiome());
-        register(140, "mutated_ice_flats", new IceSpikesBiome());
-        register(149, "mutated_jungle", new ModifiedJungleBiome());
-        register(151, "mutated_jungle_edge", new ModifiedJungleEdgeBiome());
-        register(155, "mutated_birch_forest", new TallBirchForestBiome());
-        register(156, "mutated_birch_forest_hills", new TallBirchHillsBiome());
-        register(157, "mutated_roofed_forest", new DarkForestHillsBiome());
-        register(158, "mutated_taiga_cold", new SnowyTaigaMountainsBiome());
-        register(160, "mutated_redwood_taiga", new GiantSpriuceTaigaBiome());
-        register(161, "mutated_redwood_taiga_hills", new GiantSpruceTaigaHillsBiome());
-        register(162, "mutated_extreme_hills_with_trees", new ModifiedGravellyMountainsBiome());
-        register(163, "mutated_savanna", new ShatteredSavannaBiome());
-        register(164, "mutated_savanna_rock", new ShatteredSavannaPlateauBiome());
-        register(165, "mutated_mesa", new ErodedBadlandsBiome());
-        register(166, "mutated_mesa_rock", new ModifiedWoodedBadlandsPlateauBiome());
-        register(167, "mutated_mesa_clear_rock", new ModifiedBadlandsPlateauBiome());
+        register(127, "the_void", new VoidBiome());
+        register(129, "sunflower_plains", new SunflowerPlainsBiome());
+        register(130, "desert_lakes", new DesertLakesBiome());
+        register(131, "gravelly_mountains", new GravellyMountainsBiome());
+        register(132, "flower_forest", new FlowerForestBiome());
+        register(133, "taiga_mountains", new TaigaMountainsBiome());
+        register(134, "swamp_hills", new SwampHillsBiome());
+        register(140, "ice_spikes", new IceSpikesBiome());
+        register(149, "modified_jungle", new ModifiedJungleBiome());
+        register(151, "modified_jungle_edge", new ModifiedJungleEdgeBiome());
+        register(155, "tall_birch_forest", new TallBirchForestBiome());
+        register(156, "tall_birch_hills", new TallBirchHillsBiome());
+        register(157, "dark_forest_hills", new DarkForestHillsBiome());
+        register(158, "snowy_taiga_mountains", new SnowyTaigaMountainsBiome());
+        register(160, "giant_spruce_taiga", new GiantSpriuceTaigaBiome());
+        register(161, "giant_spruce_taiga_hills", new GiantSpruceTaigaHillsBiome());
+        register(162, "modified_gravelly_mountains", new ModifiedGravellyMountainsBiome());
+        register(163, "shattered_savanna", new ShatteredSavannaBiome());
+        register(164, "shattered_savanna_plateau", new ShatteredSavannaPlateauBiome());
+        register(165, "eroded_badlands", new ErodedBadlandsBiome());
+        register(166, "modified_wooded_badlands_plateau", new ModifiedWoodedBadlandsPlateauBiome());
+        register(167, "modified_badlands_plateau", new ModifiedBadlandsPlateauBiome());
         Collections.addAll(
             EXPLORABLE,
             Biomes.OCEAN,

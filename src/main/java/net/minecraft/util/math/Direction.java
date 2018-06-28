@@ -236,7 +236,10 @@ public enum Direction implements StringSerializable {
         return values()[random.nextInt(values().length)];
     }
 
-    @Environment(EnvType.CLIENT)
+    public static Direction getNearest(double d, double e, double f) {
+        return getNearest((float)d, (float)e, (float)f);
+    }
+
     public static Direction getNearest(float f, float g, float h) {
         Direction direction = NORTH;
         float i = Float.MIN_VALUE;

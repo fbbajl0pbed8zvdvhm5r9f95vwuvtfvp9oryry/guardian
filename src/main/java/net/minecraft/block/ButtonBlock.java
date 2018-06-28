@@ -146,10 +146,6 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-    }
-
-    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient && blockState.get(POWERED)) {
             if (this.wooden) {

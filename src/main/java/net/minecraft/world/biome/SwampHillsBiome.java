@@ -44,7 +44,7 @@ public final class SwampHillsBiome extends Biome {
                 .setDownfall(0.9F)
                 .setWaterColor(6388580)
                 .setWaterFogColor(2302743)
-                .setParent("swampland")
+                .setParent("swamp")
         );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

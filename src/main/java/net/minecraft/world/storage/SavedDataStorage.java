@@ -2,6 +2,7 @@ package net.minecraft.world.storage;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DataFixTypes;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
@@ -17,7 +18,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.util.datafix.References;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.saveddata.SavedData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -43,7 +44,7 @@ public class SavedDataStorage {
                 File file = this.storage.getDataFile(string);
                 if (file != null && file.exists()) {
                     savedData = function.apply(string);
-                    savedData.readNbt(this.fixData(string, 1504).getCompound("data"));
+                    savedData.readNbt(this.fixData(string, 1511).getCompound("data"));
                     this.savedDataById.put(string, savedData);
                     this.savedData.add(savedData);
                 }
@@ -61,7 +62,7 @@ public class SavedDataStorage {
         try (FileInputStream fileInputStream = new FileInputStream(file)) {
             NbtCompound nbtCompound = NbtIo.readCompressed(fileInputStream);
             int j = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : 1343;
-            return this.storage.getDataFixer().m_04218846(References.SAVED_DATA, nbtCompound, j, i);
+            return NbtUtils.fix(this.storage.getDataFixer(), DataFixTypes.SAVED_DATA, nbtCompound, j, i);
         }
     }
 
@@ -91,7 +92,7 @@ public class SavedDataStorage {
                 if (file != null) {
                     NbtCompound nbtCompound = new NbtCompound();
                     nbtCompound.put("data", savedData.writeNbt(new NbtCompound()));
-                    nbtCompound.putInt("DataVersion", 1504);
+                    nbtCompound.putInt("DataVersion", 1511);
                     FileOutputStream fileOutputStream = new FileOutputStream(file);
                     NbtIo.writeCompressed(nbtCompound, fileOutputStream);
                     fileOutputStream.close();

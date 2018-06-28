@@ -1,14 +1,14 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
-import net.minecraft.unmapped.C_16692459;
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_22499196;
 import net.minecraft.unmapped.C_57468525;
 
 public class ElderGuardianSplitFix extends C_57468525 {
-    public ElderGuardianSplitFix(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public ElderGuardianSplitFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
@@ -17,8 +17,8 @@ public class ElderGuardianSplitFix extends C_57468525 {
     }
 
     @Override
-    protected C_16692459<String, C_22499196<?>> m_24876418(String string, C_22499196<?> c_22499196) {
-        return C_16692459.m_80240729(Objects.equals(string, "Guardian") && c_22499196.m_01521526("Elder") ? "ElderGuardian" : string, c_22499196);
+    protected Pair<String, Dynamic<?>> m_24876418(String string, Dynamic<?> dynamic) {
+        return Pair.of(Objects.equals(string, "Guardian") && dynamic.getBoolean("Elder") ? "ElderGuardian" : string, dynamic);
     }
 }
 

@@ -1,35 +1,33 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.unmapped.C_16692459;
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_17592268;
-import net.minecraft.unmapped.C_22499196;
-import net.minecraft.unmapped.C_43273078;
-import net.minecraft.unmapped.C_78351241;
-import net.minecraft.unmapped.C_82644596;
 
-public class BedColorFix extends C_78351241 {
-    public BedColorFix(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+public class BedColorFix extends DataFix {
+    public BedColorFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_82644596<C_16692459<String, String>> c_82644596 = C_17592268.m_30143339(
-            "id", C_17592268.m_65684056(C_17592268.f_88183208.m_39296074(), C_17592268.m_73240577())
-        );
-        return this.m_72574737("BedItemColorFix", this.m_72622138().m_12844247(C_17592268.f_31537164), c_32811432 -> {
-            Optional<C_16692459<String, String>> optional = c_32811432.m_76937684(c_82644596);
-            if (optional.isPresent() && Objects.equals(optional.get().m_43755248(), "minecraft:bed")) {
-                C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
-                if (c_22499196.m_39280561("Damage") == 0) {
-                    return c_32811432.m_57521111(C_17592268.m_72489512(), c_22499196.m_19569765("Damage", c_22499196.m_03445762((short)14)));
+    public TypeRewriteRule makeRule() {
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        return this.fixTypeEverywhereTyped("BedItemColorFix", this.getInputSchema().getType(DSL.ITEM_STACK), typed -> {
+            Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
+            if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:bed")) {
+                Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+                if (dynamic.getShort("Damage") == 0) {
+                    return typed.set(DSL.remainderFinder(), dynamic.set("Damage", dynamic.createShort((short)14)));
                 }
             }
 
-            return c_32811432;
+            return typed;
         });
     }
 }

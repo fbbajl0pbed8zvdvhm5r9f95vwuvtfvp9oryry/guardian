@@ -21,23 +21,21 @@ public class BoneMealItem extends DyeItem {
     public InteractionResult useOn(ItemUseContext itemUseContext) {
         World world = itemUseContext.getWorld();
         BlockPos blockPos = itemUseContext.getPos();
-        if (growPlant(itemUseContext.getItem(), world, blockPos)) {
+        BlockPos blockPos2 = blockPos.offset(itemUseContext.getFace());
+        if (growUnderwaterPlant(itemUseContext.getItem(), world, blockPos2)) {
+            if (!world.isClient) {
+                world.doEvent(2005, blockPos2, 0);
+            }
+
+            return InteractionResult.SUCCESS;
+        } else if (growPlant(itemUseContext.getItem(), world, blockPos)) {
             if (!world.isClient) {
                 world.doEvent(2005, blockPos, 0);
             }
 
             return InteractionResult.SUCCESS;
         } else {
-            BlockPos blockPos2 = blockPos.offset(itemUseContext.getFace());
-            if (growUnderwaterPlant(itemUseContext.getItem(), world, blockPos2)) {
-                if (!world.isClient) {
-                    world.doEvent(2005, blockPos2, 0);
-                }
-
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.PASS;
-            }
+            return InteractionResult.PASS;
         }
     }
 
@@ -63,23 +61,23 @@ public class BoneMealItem extends DyeItem {
 
     public static boolean growUnderwaterPlant(ItemStack itemStack, World world, BlockPos blockPos) {
         BlockState blockState = Blocks.SEA_GRASS.defaultState();
-        if (!blockState.canSurvive(world, blockPos)) {
+        if (world.getFluidState(blockPos).getLevel() != 8) {
             return false;
         }
 
         if (!world.isClient) {
-            label33:
+            label34:
             for (int i = 0; i < 128; i++) {
                 BlockPos blockPos2 = blockPos;
 
                 for (int j = 0; j < i / 16; j++) {
                     blockPos2 = blockPos2.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
                     if (!blockState.canSurvive(world, blockPos2)) {
-                        continue label33;
+                        continue label34;
                     }
                 }
 
-                if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
+                if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER && world.getFluidState(blockPos2).getLevel() == 8) {
                     world.setBlockState(blockPos2, blockState, 3);
                 }
             }

@@ -1,17 +1,19 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_39700046 extends NamespacedSchema {
-    public C_39700046(int i, C_16776919 c_16776919) {
-        super(i, c_16776919);
+    public C_39700046(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    protected Map<String, Supplier<C_00455740>> m_96755247(C_16776919 c_16776919) {
-        Map<String, Supplier<C_00455740>> map = super.m_96755247(c_16776919);
+    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+        Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         map.put("minecraft:pufferfish", map.remove("minecraft:puffer_fish"));
         return map;
     }

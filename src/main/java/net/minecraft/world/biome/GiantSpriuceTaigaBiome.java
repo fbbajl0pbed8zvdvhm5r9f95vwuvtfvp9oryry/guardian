@@ -44,7 +44,7 @@ public final class GiantSpriuceTaigaBiome extends Biome {
                 .setDownfall(0.8F)
                 .setWaterColor(4159204)
                 .setWaterFogColor(329011)
-                .setParent("redwood_taiga")
+                .setParent("giant_tree_taiga")
         );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

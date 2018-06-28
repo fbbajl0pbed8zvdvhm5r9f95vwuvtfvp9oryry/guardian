@@ -109,7 +109,7 @@ public class HorseModel extends Model {
         }
 
         for (ModelPart modelPart2 : this.riding) {
-            modelPart2.visible = bl3;
+            modelPart2.visible = bl3 && bl2;
         }
 
         if (bl) {

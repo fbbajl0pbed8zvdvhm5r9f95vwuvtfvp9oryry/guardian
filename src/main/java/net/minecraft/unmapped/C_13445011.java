@@ -1,249 +1,200 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.types.templates.TypeTemplate;
+import com.mojang.datafixers.types.templates.Hook.HookFunction;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 import net.minecraft.util.datafix.fixes.ItemBlockEntityTagFix;
 
 public class C_13445011 extends NamespacedSchema {
-    protected static final C_55799772.C_22111894 f_24321312 = new C_55799772.C_22111894() {
+    protected static final HookFunction f_24321312 = new HookFunction() {
         @Override
-        public <T> T m_38705633(C_30519644<T> c_30519644, T object) {
-            return C_69176614.m_47229947(new C_22499196<>(c_30519644, object), ItemBlockEntityTagFix.OLD_IDS, "minecraft:armor_stand");
+        public <T> T apply(DynamicOps<T> dynamicOps, T object) {
+            return C_69176614.m_47229947(new Dynamic<>(dynamicOps, object), ItemBlockEntityTagFix.OLD_IDS, "minecraft:armor_stand");
         }
     };
 
-    public C_13445011(int i, C_16776919 c_16776919) {
-        super(i, c_16776919);
+    public C_13445011(int i, Schema schema) {
+        super(i, schema);
     }
 
-    protected static void m_44718058(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, String string) {
-        c_16776919.m_49239632(map, string, () -> C_35606293.m_92805970(c_16776919));
+    protected static void m_44718058(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
+        schema.register(map, string, () -> C_35606293.m_92805970(schema));
     }
 
-    protected static void m_41334022(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, String string) {
-        c_16776919.m_49239632(map, string, () -> C_17592268.m_52596825("inTile", C_17592268.f_92231324.m_97104800(c_16776919)));
+    protected static void m_41334022(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
+        schema.register(map, string, () -> DSL.optionalFields("inTile", DSL.BLOCK_NAME.in(schema)));
     }
 
     @Override
-    protected Map<String, Supplier<C_00455740>> m_96755247(C_16776919 c_16776919) {
-        Map<String, Supplier<C_00455740>> map = Maps.newHashMap();
-        c_16776919.m_79700567(map, "minecraft:area_effect_cloud");
-        m_44718058(c_16776919, map, "minecraft:armor_stand");
-        c_16776919.m_22822763(map, "minecraft:arrow", string -> C_17592268.m_52596825("inTile", C_17592268.f_92231324.m_97104800(c_16776919)));
-        m_44718058(c_16776919, map, "minecraft:bat");
-        m_44718058(c_16776919, map, "minecraft:blaze");
-        c_16776919.m_79700567(map, "minecraft:boat");
-        m_44718058(c_16776919, map, "minecraft:cave_spider");
-        c_16776919.m_22822763(
+    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+        Map<String, Supplier<TypeTemplate>> map = Maps.newHashMap();
+        schema.registerSimple(map, "minecraft:area_effect_cloud");
+        m_44718058(schema, map, "minecraft:armor_stand");
+        schema.register(map, "minecraft:arrow", string -> DSL.optionalFields("inTile", DSL.BLOCK_NAME.in(schema)));
+        m_44718058(schema, map, "minecraft:bat");
+        m_44718058(schema, map, "minecraft:blaze");
+        schema.registerSimple(map, "minecraft:boat");
+        m_44718058(schema, map, "minecraft:cave_spider");
+        schema.register(
             map,
             "minecraft:chest_minecart",
-            string -> C_17592268.m_60011126(
-                "DisplayTile", C_17592268.f_92231324.m_97104800(c_16776919), "Items", C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919))
-            )
+            string -> DSL.optionalFields("DisplayTile", DSL.BLOCK_NAME.in(schema), "Items", DSL.list(DSL.ITEM_STACK.in(schema)))
         );
-        m_44718058(c_16776919, map, "minecraft:chicken");
-        c_16776919.m_22822763(
-            map, "minecraft:commandblock_minecart", string -> C_17592268.m_52596825("DisplayTile", C_17592268.f_92231324.m_97104800(c_16776919))
-        );
-        m_44718058(c_16776919, map, "minecraft:cow");
-        m_44718058(c_16776919, map, "minecraft:creeper");
-        c_16776919.m_22822763(
+        m_44718058(schema, map, "minecraft:chicken");
+        schema.register(map, "minecraft:commandblock_minecart", string -> DSL.optionalFields("DisplayTile", DSL.BLOCK_NAME.in(schema)));
+        m_44718058(schema, map, "minecraft:cow");
+        m_44718058(schema, map, "minecraft:creeper");
+        schema.register(
             map,
             "minecraft:donkey",
-            string -> C_17592268.m_93164983(
-                "Items",
-                C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919)),
-                "SaddleItem",
-                C_17592268.f_31537164.m_97104800(c_16776919),
-                C_35606293.m_92805970(c_16776919)
-            )
+            string -> DSL.optionalFields("Items", DSL.list(DSL.ITEM_STACK.in(schema)), "SaddleItem", DSL.ITEM_STACK.in(schema), C_35606293.m_92805970(schema))
         );
-        c_16776919.m_79700567(map, "minecraft:dragon_fireball");
-        m_41334022(c_16776919, map, "minecraft:egg");
-        m_44718058(c_16776919, map, "minecraft:elder_guardian");
-        c_16776919.m_79700567(map, "minecraft:ender_crystal");
-        m_44718058(c_16776919, map, "minecraft:ender_dragon");
-        c_16776919.m_22822763(
-            map,
-            "minecraft:enderman",
-            string -> C_17592268.m_63771250("carried", C_17592268.f_92231324.m_97104800(c_16776919), C_35606293.m_92805970(c_16776919))
+        schema.registerSimple(map, "minecraft:dragon_fireball");
+        m_41334022(schema, map, "minecraft:egg");
+        m_44718058(schema, map, "minecraft:elder_guardian");
+        schema.registerSimple(map, "minecraft:ender_crystal");
+        m_44718058(schema, map, "minecraft:ender_dragon");
+        schema.register(map, "minecraft:enderman", string -> DSL.optionalFields("carried", DSL.BLOCK_NAME.in(schema), C_35606293.m_92805970(schema)));
+        m_44718058(schema, map, "minecraft:endermite");
+        m_41334022(schema, map, "minecraft:ender_pearl");
+        schema.registerSimple(map, "minecraft:eye_of_ender_signal");
+        schema.register(
+            map, "minecraft:falling_block", string -> DSL.optionalFields("Block", DSL.BLOCK_NAME.in(schema), "TileEntityData", DSL.BLOCK_ENTITY.in(schema))
         );
-        m_44718058(c_16776919, map, "minecraft:endermite");
-        m_41334022(c_16776919, map, "minecraft:ender_pearl");
-        c_16776919.m_79700567(map, "minecraft:eye_of_ender_signal");
-        c_16776919.m_22822763(
-            map,
-            "minecraft:falling_block",
-            string -> C_17592268.m_60011126(
-                "Block", C_17592268.f_92231324.m_97104800(c_16776919), "TileEntityData", C_17592268.f_52617100.m_97104800(c_16776919)
-            )
-        );
-        m_41334022(c_16776919, map, "minecraft:fireball");
-        c_16776919.m_22822763(map, "minecraft:fireworks_rocket", string -> C_17592268.m_52596825("FireworksItem", C_17592268.f_31537164.m_97104800(c_16776919)));
-        c_16776919.m_22822763(map, "minecraft:furnace_minecart", string -> C_17592268.m_52596825("DisplayTile", C_17592268.f_92231324.m_97104800(c_16776919)));
-        m_44718058(c_16776919, map, "minecraft:ghast");
-        m_44718058(c_16776919, map, "minecraft:giant");
-        m_44718058(c_16776919, map, "minecraft:guardian");
-        c_16776919.m_22822763(
+        m_41334022(schema, map, "minecraft:fireball");
+        schema.register(map, "minecraft:fireworks_rocket", string -> DSL.optionalFields("FireworksItem", DSL.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:furnace_minecart", string -> DSL.optionalFields("DisplayTile", DSL.BLOCK_NAME.in(schema)));
+        m_44718058(schema, map, "minecraft:ghast");
+        m_44718058(schema, map, "minecraft:giant");
+        m_44718058(schema, map, "minecraft:guardian");
+        schema.register(
             map,
             "minecraft:hopper_minecart",
-            string -> C_17592268.m_60011126(
-                "DisplayTile", C_17592268.f_92231324.m_97104800(c_16776919), "Items", C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919))
-            )
+            string -> DSL.optionalFields("DisplayTile", DSL.BLOCK_NAME.in(schema), "Items", DSL.list(DSL.ITEM_STACK.in(schema)))
         );
-        c_16776919.m_22822763(
+        schema.register(
             map,
             "minecraft:horse",
-            string -> C_17592268.m_93164983(
-                "ArmorItem",
-                C_17592268.f_31537164.m_97104800(c_16776919),
-                "SaddleItem",
-                C_17592268.f_31537164.m_97104800(c_16776919),
-                C_35606293.m_92805970(c_16776919)
-            )
+            string -> DSL.optionalFields("ArmorItem", DSL.ITEM_STACK.in(schema), "SaddleItem", DSL.ITEM_STACK.in(schema), C_35606293.m_92805970(schema))
         );
-        m_44718058(c_16776919, map, "minecraft:husk");
-        c_16776919.m_22822763(map, "minecraft:item", string -> C_17592268.m_52596825("Item", C_17592268.f_31537164.m_97104800(c_16776919)));
-        c_16776919.m_22822763(map, "minecraft:item_frame", string -> C_17592268.m_52596825("Item", C_17592268.f_31537164.m_97104800(c_16776919)));
-        c_16776919.m_79700567(map, "minecraft:leash_knot");
-        m_44718058(c_16776919, map, "minecraft:magma_cube");
-        c_16776919.m_22822763(map, "minecraft:minecart", string -> C_17592268.m_52596825("DisplayTile", C_17592268.f_92231324.m_97104800(c_16776919)));
-        m_44718058(c_16776919, map, "minecraft:mooshroom");
-        c_16776919.m_22822763(
+        m_44718058(schema, map, "minecraft:husk");
+        schema.register(map, "minecraft:item", string -> DSL.optionalFields("Item", DSL.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:item_frame", string -> DSL.optionalFields("Item", DSL.ITEM_STACK.in(schema)));
+        schema.registerSimple(map, "minecraft:leash_knot");
+        m_44718058(schema, map, "minecraft:magma_cube");
+        schema.register(map, "minecraft:minecart", string -> DSL.optionalFields("DisplayTile", DSL.BLOCK_NAME.in(schema)));
+        m_44718058(schema, map, "minecraft:mooshroom");
+        schema.register(
             map,
             "minecraft:mule",
-            string -> C_17592268.m_93164983(
-                "Items",
-                C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919)),
-                "SaddleItem",
-                C_17592268.f_31537164.m_97104800(c_16776919),
-                C_35606293.m_92805970(c_16776919)
-            )
+            string -> DSL.optionalFields("Items", DSL.list(DSL.ITEM_STACK.in(schema)), "SaddleItem", DSL.ITEM_STACK.in(schema), C_35606293.m_92805970(schema))
         );
-        m_44718058(c_16776919, map, "minecraft:ocelot");
-        c_16776919.m_79700567(map, "minecraft:painting");
-        c_16776919.m_79700567(map, "minecraft:parrot");
-        m_44718058(c_16776919, map, "minecraft:pig");
-        m_44718058(c_16776919, map, "minecraft:polar_bear");
-        c_16776919.m_22822763(
-            map,
-            "minecraft:potion",
-            string -> C_17592268.m_60011126("inTile", C_17592268.f_92231324.m_97104800(c_16776919), "Potion", C_17592268.f_31537164.m_97104800(c_16776919))
+        m_44718058(schema, map, "minecraft:ocelot");
+        schema.registerSimple(map, "minecraft:painting");
+        schema.registerSimple(map, "minecraft:parrot");
+        m_44718058(schema, map, "minecraft:pig");
+        m_44718058(schema, map, "minecraft:polar_bear");
+        schema.register(map, "minecraft:potion", string -> DSL.optionalFields("inTile", DSL.BLOCK_NAME.in(schema), "Potion", DSL.ITEM_STACK.in(schema)));
+        m_44718058(schema, map, "minecraft:rabbit");
+        m_44718058(schema, map, "minecraft:sheep");
+        m_44718058(schema, map, "minecraft:shulker");
+        schema.registerSimple(map, "minecraft:shulker_bullet");
+        m_44718058(schema, map, "minecraft:silverfish");
+        m_44718058(schema, map, "minecraft:skeleton");
+        schema.register(map, "minecraft:skeleton_horse", string -> DSL.optionalFields("SaddleItem", DSL.ITEM_STACK.in(schema), C_35606293.m_92805970(schema)));
+        m_44718058(schema, map, "minecraft:slime");
+        m_41334022(schema, map, "minecraft:small_fireball");
+        m_41334022(schema, map, "minecraft:snowball");
+        m_44718058(schema, map, "minecraft:snowman");
+        schema.register(
+            map, "minecraft:spawner_minecart", string -> DSL.optionalFields("DisplayTile", DSL.BLOCK_NAME.in(schema), DSL.UNTAGGED_SPAWNER.in(schema))
         );
-        m_44718058(c_16776919, map, "minecraft:rabbit");
-        m_44718058(c_16776919, map, "minecraft:sheep");
-        m_44718058(c_16776919, map, "minecraft:shulker");
-        c_16776919.m_79700567(map, "minecraft:shulker_bullet");
-        m_44718058(c_16776919, map, "minecraft:silverfish");
-        m_44718058(c_16776919, map, "minecraft:skeleton");
-        c_16776919.m_22822763(
-            map,
-            "minecraft:skeleton_horse",
-            string -> C_17592268.m_63771250("SaddleItem", C_17592268.f_31537164.m_97104800(c_16776919), C_35606293.m_92805970(c_16776919))
-        );
-        m_44718058(c_16776919, map, "minecraft:slime");
-        m_41334022(c_16776919, map, "minecraft:small_fireball");
-        m_41334022(c_16776919, map, "minecraft:snowball");
-        m_44718058(c_16776919, map, "minecraft:snowman");
-        c_16776919.m_22822763(
-            map,
-            "minecraft:spawner_minecart",
-            string -> C_17592268.m_63771250("DisplayTile", C_17592268.f_92231324.m_97104800(c_16776919), C_17592268.f_72103131.m_97104800(c_16776919))
-        );
-        c_16776919.m_22822763(map, "minecraft:spectral_arrow", string -> C_17592268.m_52596825("inTile", C_17592268.f_92231324.m_97104800(c_16776919)));
-        m_44718058(c_16776919, map, "minecraft:spider");
-        m_44718058(c_16776919, map, "minecraft:squid");
-        m_44718058(c_16776919, map, "minecraft:stray");
-        c_16776919.m_79700567(map, "minecraft:tnt");
-        c_16776919.m_22822763(map, "minecraft:tnt_minecart", string -> C_17592268.m_52596825("DisplayTile", C_17592268.f_92231324.m_97104800(c_16776919)));
-        c_16776919.m_22822763(
+        schema.register(map, "minecraft:spectral_arrow", string -> DSL.optionalFields("inTile", DSL.BLOCK_NAME.in(schema)));
+        m_44718058(schema, map, "minecraft:spider");
+        m_44718058(schema, map, "minecraft:squid");
+        m_44718058(schema, map, "minecraft:stray");
+        schema.registerSimple(map, "minecraft:tnt");
+        schema.register(map, "minecraft:tnt_minecart", string -> DSL.optionalFields("DisplayTile", DSL.BLOCK_NAME.in(schema)));
+        schema.register(
             map,
             "minecraft:villager",
-            string -> C_17592268.m_93164983(
+            string -> DSL.optionalFields(
                 "Inventory",
-                C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919)),
+                DSL.list(DSL.ITEM_STACK.in(schema)),
                 "Offers",
-                C_17592268.m_52596825(
+                DSL.optionalFields(
                     "Recipes",
-                    C_17592268.m_99867739(
-                        C_17592268.m_43979844(
-                            "buy",
-                            C_17592268.f_31537164.m_97104800(c_16776919),
-                            "buyB",
-                            C_17592268.f_31537164.m_97104800(c_16776919),
-                            "sell",
-                            C_17592268.f_31537164.m_97104800(c_16776919)
-                        )
-                    )
+                    DSL.list(DSL.optionalFields("buy", DSL.ITEM_STACK.in(schema), "buyB", DSL.ITEM_STACK.in(schema), "sell", DSL.ITEM_STACK.in(schema)))
                 ),
-                C_35606293.m_92805970(c_16776919)
+                C_35606293.m_92805970(schema)
             )
         );
-        m_44718058(c_16776919, map, "minecraft:villager_golem");
-        m_44718058(c_16776919, map, "minecraft:witch");
-        m_44718058(c_16776919, map, "minecraft:wither");
-        m_44718058(c_16776919, map, "minecraft:wither_skeleton");
-        m_41334022(c_16776919, map, "minecraft:wither_skull");
-        m_44718058(c_16776919, map, "minecraft:wolf");
-        m_41334022(c_16776919, map, "minecraft:xp_bottle");
-        c_16776919.m_79700567(map, "minecraft:xp_orb");
-        m_44718058(c_16776919, map, "minecraft:zombie");
-        c_16776919.m_22822763(
-            map,
-            "minecraft:zombie_horse",
-            string -> C_17592268.m_63771250("SaddleItem", C_17592268.f_31537164.m_97104800(c_16776919), C_35606293.m_92805970(c_16776919))
-        );
-        m_44718058(c_16776919, map, "minecraft:zombie_pigman");
-        m_44718058(c_16776919, map, "minecraft:zombie_villager");
-        c_16776919.m_79700567(map, "minecraft:evocation_fangs");
-        m_44718058(c_16776919, map, "minecraft:evocation_illager");
-        c_16776919.m_79700567(map, "minecraft:illusion_illager");
-        c_16776919.m_22822763(
+        m_44718058(schema, map, "minecraft:villager_golem");
+        m_44718058(schema, map, "minecraft:witch");
+        m_44718058(schema, map, "minecraft:wither");
+        m_44718058(schema, map, "minecraft:wither_skeleton");
+        m_41334022(schema, map, "minecraft:wither_skull");
+        m_44718058(schema, map, "minecraft:wolf");
+        m_41334022(schema, map, "minecraft:xp_bottle");
+        schema.registerSimple(map, "minecraft:xp_orb");
+        m_44718058(schema, map, "minecraft:zombie");
+        schema.register(map, "minecraft:zombie_horse", string -> DSL.optionalFields("SaddleItem", DSL.ITEM_STACK.in(schema), C_35606293.m_92805970(schema)));
+        m_44718058(schema, map, "minecraft:zombie_pigman");
+        m_44718058(schema, map, "minecraft:zombie_villager");
+        schema.registerSimple(map, "minecraft:evocation_fangs");
+        m_44718058(schema, map, "minecraft:evocation_illager");
+        schema.registerSimple(map, "minecraft:illusion_illager");
+        schema.register(
             map,
             "minecraft:llama",
-            string -> C_17592268.m_37543283(
+            string -> DSL.optionalFields(
                 "Items",
-                C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919)),
+                DSL.list(DSL.ITEM_STACK.in(schema)),
                 "SaddleItem",
-                C_17592268.f_31537164.m_97104800(c_16776919),
+                DSL.ITEM_STACK.in(schema),
                 "DecorItem",
-                C_17592268.f_31537164.m_97104800(c_16776919),
-                C_35606293.m_92805970(c_16776919)
+                DSL.ITEM_STACK.in(schema),
+                C_35606293.m_92805970(schema)
             )
         );
-        c_16776919.m_79700567(map, "minecraft:llama_spit");
-        m_44718058(c_16776919, map, "minecraft:vex");
-        m_44718058(c_16776919, map, "minecraft:vindication_illager");
+        schema.registerSimple(map, "minecraft:llama_spit");
+        m_44718058(schema, map, "minecraft:vex");
+        m_44718058(schema, map, "minecraft:vindication_illager");
         return map;
     }
 
     @Override
-    public void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
-        super.m_08817192(c_16776919, map, map2);
-        c_16776919.m_36778807(true, C_17592268.f_06849254, () -> C_17592268.m_07507935("id", C_17592268.m_73240577(), map));
-        c_16776919.m_36778807(
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+        super.registerTypes(schema, map, map2);
+        schema.registerType(true, DSL.ENTITY, () -> DSL.taggedChoiceLazy("id", DSL.namespacedString(), map));
+        schema.registerType(
             true,
-            C_17592268.f_31537164,
-            () -> C_17592268.m_85802030(
-                C_17592268.m_60011126(
+            DSL.ITEM_STACK,
+            () -> DSL.hook(
+                DSL.optionalFields(
                     "id",
-                    C_17592268.f_88183208.m_97104800(c_16776919),
+                    DSL.ITEM_NAME.in(schema),
                     "tag",
-                    C_17592268.m_01880754(
+                    DSL.optionalFields(
                         "EntityTag",
-                        C_17592268.f_56349174.m_97104800(c_16776919),
+                        DSL.ENTITY_TREE.in(schema),
                         "BlockEntityTag",
-                        C_17592268.f_52617100.m_97104800(c_16776919),
+                        DSL.BLOCK_ENTITY.in(schema),
                         "CanDestroy",
-                        C_17592268.m_99867739(C_17592268.f_92231324.m_97104800(c_16776919)),
+                        DSL.list(DSL.BLOCK_NAME.in(schema)),
                         "CanPlaceOn",
-                        C_17592268.m_99867739(C_17592268.f_92231324.m_97104800(c_16776919))
+                        DSL.list(DSL.BLOCK_NAME.in(schema))
                     )
                 ),
                 f_24321312,
-                C_55799772.C_22111894.f_88010124
+                HookFunction.IDENTITY
             )
         );
     }

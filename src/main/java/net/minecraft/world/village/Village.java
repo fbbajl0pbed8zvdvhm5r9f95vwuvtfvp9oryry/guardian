@@ -82,6 +82,7 @@ public class Village {
                 IronGolemEntity ironGolemEntity = EntityType.IRON_GOLEM.m_17763122(this.world, null, null, null, blockPos2, false, false);
                 if (ironGolemEntity != null) {
                     if (ironGolemEntity.m_36557022() && ironGolemEntity.isUnobstructed(this.world)) {
+                        this.world.addEntity(ironGolemEntity);
                         return ironGolemEntity;
                     }
 

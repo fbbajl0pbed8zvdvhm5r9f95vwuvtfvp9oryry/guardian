@@ -1,12 +1,18 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.util.Utils;
 
-public class C_29689164 extends C_78351241 {
-    private static final Map<String, Integer> f_13101985 = Utils.make(Maps.newHashMap(), hashMap -> {
+public class C_29689164 extends DataFix {
+    private static final Map<String, Integer> f_13101985 = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("minecraft:air", 0);
         hashMap.put("minecraft:stone", 1);
         hashMap.put("minecraft:grass", 2);
@@ -263,8 +269,8 @@ public class C_29689164 extends C_78351241 {
         hashMap.put("minecraft:structure_block", 255);
     });
 
-    public C_29689164(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public C_29689164(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     public static int m_91167426(String string) {
@@ -272,54 +278,54 @@ public class C_29689164 extends C_78351241 {
         return integer == null ? 0 : integer;
     }
 
-    private <T> C_22499196<T> m_81274949(C_22499196<T> c_22499196) {
-        String string = c_22499196.m_54032749("id");
+    private <T> Dynamic<T> m_81274949(Dynamic<T> dynamic) {
+        String string = dynamic.getString("id");
         if ("minecraft:falling_block".equals(string)) {
-            Optional<String> optional = c_22499196.m_58132698("Block").flatMap(C_22499196::m_14072185);
+            Optional<String> optional = dynamic.get("Block").flatMap(Dynamic::getStringValue);
             int i;
             if (optional.isPresent()) {
                 i = m_91167426(optional.get());
-                c_22499196 = c_22499196.m_02104771("Block");
+                dynamic = dynamic.remove("Block");
             } else {
-                Optional<Number> optional2 = c_22499196.m_58132698("TileID").flatMap(C_22499196::m_12658505);
+                Optional<Number> optional2 = dynamic.get("TileID").flatMap(Dynamic::getNumberValue);
                 if (optional2.isPresent()) {
                     i = optional2.get().intValue();
-                    c_22499196 = c_22499196.m_02104771("TileID");
+                    dynamic = dynamic.remove("TileID");
                 } else {
-                    i = c_22499196.m_47825650("Tile") & 255;
-                    c_22499196 = c_22499196.m_02104771("Tile");
+                    i = dynamic.getByte("Tile") & 255;
+                    dynamic = dynamic.remove("Tile");
                 }
             }
 
-            int l = c_22499196.m_47825650("Data") & 15;
-            c_22499196 = c_22499196.m_02104771("Data");
-            c_22499196 = c_22499196.m_19569765("BlockState", C_80754635.m_46884624(i << 4 | l));
+            int l = dynamic.getByte("Data") & 15;
+            dynamic = dynamic.remove("Data");
+            dynamic = dynamic.set("BlockState", C_80754635.m_46884624(i << 4 | l));
         } else if ("minecraft:enderman".equals(string)) {
-            Optional<String> optional3 = c_22499196.m_58132698("carried").flatMap(C_22499196::m_14072185);
+            Optional<String> optional3 = dynamic.get("carried").flatMap(Dynamic::getStringValue);
             int m;
             if (optional3.isPresent()) {
                 m = m_91167426(optional3.get());
             } else {
-                m = c_22499196.m_39280561("carried");
+                m = dynamic.getShort("carried");
             }
 
-            c_22499196 = c_22499196.m_02104771("carried");
-            int o = c_22499196.m_39280561("carriedData") & 15;
-            c_22499196 = c_22499196.m_02104771("carriedData");
-            c_22499196 = c_22499196.m_19569765("carriedBlockState", C_80754635.m_46884624(m << 4 | o));
+            dynamic = dynamic.remove("carried");
+            int o = dynamic.getShort("carriedData") & 15;
+            dynamic = dynamic.remove("carriedData");
+            dynamic = dynamic.set("carriedBlockState", C_80754635.m_46884624(m << 4 | o));
         } else if ("minecraft:arrow".equals(string) || "minecraft:spectral_arrow".equals(string)) {
-            Optional<String> optional4 = c_22499196.m_58132698("inTile").flatMap(C_22499196::m_14072185);
+            Optional<String> optional4 = dynamic.get("inTile").flatMap(Dynamic::getStringValue);
             int p;
             if (optional4.isPresent()) {
                 p = m_91167426(optional4.get());
             } else {
-                p = c_22499196.m_47825650("inTile") & 255;
+                p = dynamic.getByte("inTile") & 255;
             }
 
-            c_22499196 = c_22499196.m_02104771("inTile");
-            int r = c_22499196.m_47825650("inData") & 15;
-            c_22499196 = c_22499196.m_02104771("inData");
-            c_22499196 = c_22499196.m_19569765("inBlockState", C_80754635.m_46884624(p << 4 | r));
+            dynamic = dynamic.remove("inTile");
+            int r = dynamic.getByte("inData") & 15;
+            dynamic = dynamic.remove("inData");
+            dynamic = dynamic.set("inBlockState", C_80754635.m_46884624(p << 4 | r));
         } else if ((
                 "minecraft:commandblock_minecart".equals(string)
                     || "minecraft:minecart".equals(string)
@@ -329,36 +335,29 @@ public class C_29689164 extends C_78351241 {
                     || "minecraft:hopper_minecart".equals(string)
                     || "minecraft:spawner_minecart".equals(string)
             )
-            && c_22499196.m_01521526("CustomDisplayTile")) {
-            Optional<String> optional5 = c_22499196.m_58132698("DisplayTile").flatMap(C_22499196::m_14072185);
+            && dynamic.getBoolean("CustomDisplayTile")) {
+            Optional<String> optional5 = dynamic.get("DisplayTile").flatMap(Dynamic::getStringValue);
             int s;
             if (optional5.isPresent()) {
                 s = m_91167426(optional5.get());
             } else {
-                s = c_22499196.m_62446335("DisplayTile");
+                s = dynamic.getInt("DisplayTile");
             }
 
-            c_22499196 = c_22499196.m_02104771("DisplayTile");
-            int u = c_22499196.m_62446335("DisplayData") & 15;
-            c_22499196 = c_22499196.m_02104771("DisplayData");
-            c_22499196 = c_22499196.m_19569765("DisplayState", C_80754635.m_46884624(s << 4 | u));
+            dynamic = dynamic.remove("DisplayTile");
+            int u = dynamic.getInt("DisplayData") & 15;
+            dynamic = dynamic.remove("DisplayData");
+            dynamic = dynamic.set("DisplayState", C_80754635.m_46884624(s << 4 | u));
         }
 
-        return c_22499196;
+        return dynamic;
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_06849254);
-        C_50967849<?> c_509678492 = this.m_25473915().m_12844247(C_17592268.f_06849254);
-        return this.m_17688254(
-            "EntityBlockStateFix",
-            c_50967849,
-            c_509678492,
-            c_32811432 -> c_509678492.m_50411663(this.m_81274949(c_32811432.m_48961936()))
-                .m_43755248()
-                .orElseThrow(() -> new IllegalStateException("Could not parse new entity"))
-        );
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ENTITY);
+        Type<?> type2 = this.getOutputSchema().getType(DSL.ENTITY);
+        return this.writeFixAndRead("EntityBlockStateFix", type, type2, this::m_81274949);
     }
 }
 

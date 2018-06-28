@@ -43,7 +43,7 @@ public final class ErodedBadlandsBiome extends Biome {
                 .setDownfall(0.0F)
                 .setWaterColor(4159204)
                 .setWaterFogColor(329011)
-                .setParent("mesa")
+                .setParent("badlands")
         );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.MESA));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

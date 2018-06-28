@@ -66,8 +66,8 @@ public class BucketItem extends Item {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             } else {
                 BlockState blockState2 = world.getBlockState(blockPos);
-                BlockPos blockPos2 = blockState2.getBlock() instanceof LiquidBlockContainer ? blockPos : hitResult.getPos().offset(hitResult.face);
-                if (this.place(playerEntity, world, blockPos2)) {
+                BlockPos blockPos2 = this.getTargetPos(blockState2, blockPos, hitResult);
+                if (this.place(playerEntity, world, blockPos2, hitResult)) {
                     this.afterPlacement(world, itemStack, blockPos2);
                     if (playerEntity instanceof ServerPlayerEntity) {
                         CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
@@ -82,6 +82,10 @@ public class BucketItem extends Item {
         } else {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
+    }
+
+    private BlockPos getTargetPos(BlockState blockState, BlockPos blockPos, HitResult hitResult) {
+        return blockState.getBlock() instanceof LiquidBlockContainer ? blockPos : hitResult.getPos().offset(hitResult.face);
     }
 
     protected ItemStack getItemAfterPlacement(ItemStack itemStack, PlayerEntity playerEntity) {
@@ -108,7 +112,7 @@ public class BucketItem extends Item {
         return itemStack;
     }
 
-    public boolean place(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos) {
+    public boolean place(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos, @Nullable HitResult hitResult) {
         if (!(this.liquid instanceof FlowingFluid)) {
             return false;
         }
@@ -153,7 +157,7 @@ public class BucketItem extends Item {
 
             return true;
         } else {
-            return false;
+            return hitResult == null ? false : this.place(playerEntity, world, hitResult.getPos().offset(hitResult.face), null);
         }
     }
 

@@ -1,17 +1,23 @@
 package net.minecraft.util.datafix;
 
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_17592268;
-import net.minecraft.unmapped.C_50967849;
+import com.mojang.datafixers.DSL.TypeReference;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import net.minecraft.resource.Identifier;
 
-public class NamespacedSchema extends C_16776919 {
-    public NamespacedSchema(int i, C_16776919 c_16776919) {
-        super(i, c_16776919);
+public class NamespacedSchema extends Schema {
+    public NamespacedSchema(int i, Schema schema) {
+        super(i, schema);
+    }
+
+    public static String ensureNamespaced(String string) {
+        Identifier identifier = Identifier.parse(string);
+        return identifier != null ? identifier.toString() : string;
     }
 
     @Override
-    public C_50967849<?> m_93744930(C_17592268.C_73437414 c_73437414, String string) {
-        return super.m_93744930(c_73437414, m_37335615(string));
+    public Type<?> getChoiceType(TypeReference typeReference, String string) {
+        return super.getChoiceType(typeReference, ensureNamespaced(string));
     }
 }
 

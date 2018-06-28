@@ -1,32 +1,28 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_06708521 extends NamespacedSchema {
-    public C_06708521(int i, C_16776919 c_16776919) {
-        super(i, c_16776919);
+    public C_06708521(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    public void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
-        super.m_08817192(c_16776919, map, map2);
-        c_16776919.m_36778807(
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+        super.registerTypes(schema, map, map2);
+        schema.registerType(
             false,
-            C_17592268.f_68183984,
-            () -> C_17592268.m_52596825(
+            DSL.STRUCTURE_FEATURE,
+            () -> DSL.optionalFields(
                 "Children",
-                C_17592268.m_99867739(
-                    C_17592268.m_01880754(
-                        "CA",
-                        C_17592268.f_38658452.m_97104800(c_16776919),
-                        "CB",
-                        C_17592268.f_38658452.m_97104800(c_16776919),
-                        "CC",
-                        C_17592268.f_38658452.m_97104800(c_16776919),
-                        "CD",
-                        C_17592268.f_38658452.m_97104800(c_16776919)
+                DSL.list(
+                    DSL.optionalFields(
+                        "CA", DSL.BLOCK_STATE.in(schema), "CB", DSL.BLOCK_STATE.in(schema), "CC", DSL.BLOCK_STATE.in(schema), "CD", DSL.BLOCK_STATE.in(schema)
                     )
                 )
             )

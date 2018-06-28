@@ -1,43 +1,41 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class C_99180863 extends C_16776919 {
-    public C_99180863(int i, C_16776919 c_16776919) {
-        super(i, c_16776919);
+public class C_99180863 extends Schema {
+    public C_99180863(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    public void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
-        super.m_08817192(c_16776919, map, map2);
-        c_16776919.m_36778807(false, C_17592268.f_20257033, () -> C_17592268.m_55339833(C_17592268.m_73240577()));
-        c_16776919.m_36778807(
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+        super.registerTypes(schema, map, map2);
+        schema.registerType(false, DSL.RECIPE, () -> DSL.constType(DSL.namespacedString()));
+        schema.registerType(
             false,
-            C_17592268.f_67382933,
-            () -> C_17592268.m_37543283(
+            DSL.PLAYER,
+            () -> DSL.optionalFields(
                 "RootVehicle",
-                C_17592268.m_52596825("Entity", C_17592268.f_56349174.m_97104800(c_16776919)),
+                DSL.optionalFields("Entity", DSL.ENTITY_TREE.in(schema)),
                 "Inventory",
-                C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919)),
+                DSL.list(DSL.ITEM_STACK.in(schema)),
                 "EnderItems",
-                C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919)),
-                C_17592268.m_43979844(
+                DSL.list(DSL.ITEM_STACK.in(schema)),
+                DSL.optionalFields(
                     "ShoulderEntityLeft",
-                    C_17592268.f_56349174.m_97104800(c_16776919),
+                    DSL.ENTITY_TREE.in(schema),
                     "ShoulderEntityRight",
-                    C_17592268.f_56349174.m_97104800(c_16776919),
+                    DSL.ENTITY_TREE.in(schema),
                     "recipeBook",
-                    C_17592268.m_60011126(
-                        "recipes",
-                        C_17592268.m_99867739(C_17592268.f_20257033.m_97104800(c_16776919)),
-                        "toBeDisplayed",
-                        C_17592268.m_99867739(C_17592268.f_20257033.m_97104800(c_16776919))
-                    )
+                    DSL.optionalFields("recipes", DSL.list(DSL.RECIPE.in(schema)), "toBeDisplayed", DSL.list(DSL.RECIPE.in(schema)))
                 )
             )
         );
-        c_16776919.m_36778807(false, C_17592268.f_29083242, () -> C_17592268.m_46942576(C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919))));
+        schema.registerType(false, DSL.HOTBAR, () -> DSL.compoundList(DSL.list(DSL.ITEM_STACK.in(schema))));
     }
 }
 

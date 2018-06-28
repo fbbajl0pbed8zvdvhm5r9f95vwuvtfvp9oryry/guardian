@@ -1,20 +1,20 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.unmapped.C_16692459;
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_17592268;
-import net.minecraft.unmapped.C_22499196;
-import net.minecraft.unmapped.C_32811432;
-import net.minecraft.unmapped.C_43273078;
-import net.minecraft.unmapped.C_50967849;
-import net.minecraft.unmapped.C_78351241;
-import net.minecraft.unmapped.C_82644596;
-import net.minecraft.util.Utils;
 
-public class SpawnEggFix extends C_78351241 {
-    private static final String[] ENTITIES = Utils.make(new String[256], strings -> {
+public class SpawnEggFix extends DataFix {
+    private static final String[] ENTITIES = DataFixUtils.make(new String[256], strings -> {
         strings[1] = "Item";
         strings[2] = "XPOrb";
         strings[7] = "ThrownEgg";
@@ -84,56 +84,54 @@ public class SpawnEggFix extends C_78351241 {
         strings[200] = "EnderCrystal";
     });
 
-    public SpawnEggFix(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public SpawnEggFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_16776919 c_16776919 = this.m_72622138();
-        C_50967849<?> c_50967849 = c_16776919.m_12844247(C_17592268.f_31537164);
-        C_82644596<C_16692459<String, String>> c_82644596 = C_17592268.m_30143339(
-            "id", C_17592268.m_65684056(C_17592268.f_88183208.m_39296074(), C_17592268.m_73240577())
-        );
-        C_82644596<String> c_826445962 = C_17592268.m_30143339("id", C_17592268.m_63249335());
-        C_82644596<?> c_826445963 = c_50967849.m_75424284("tag");
-        C_82644596<?> c_826445964 = c_826445963.m_45374451().m_75424284("EntityTag");
-        C_82644596<?> c_826445965 = C_17592268.m_80820022(c_16776919.m_87356508(C_17592268.f_06849254));
-        return this.m_72574737(
+    public TypeRewriteRule makeRule() {
+        Schema schema = this.getInputSchema();
+        Type<?> type = schema.getType(DSL.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        OpticFinder<String> opticFinder2 = DSL.fieldFinder("id", DSL.string());
+        OpticFinder<?> opticFinder3 = type.findField("tag");
+        OpticFinder<?> opticFinder4 = opticFinder3.type().findField("EntityTag");
+        OpticFinder<?> opticFinder5 = DSL.typeFinder(schema.getTypeRaw(DSL.ENTITY));
+        return this.fixTypeEverywhereTyped(
             "ItemSpawnEggFix",
-            c_50967849,
-            c_32811432 -> {
-                Optional<C_16692459<String, String>> optional = c_32811432.m_76937684(c_82644596);
-                if (optional.isPresent() && Objects.equals(optional.get().m_43755248(), "minecraft:spawn_egg")) {
-                    C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
-                    short s = c_22499196.m_39280561("Damage");
-                    Optional<? extends C_32811432<?>> optional2 = c_32811432.m_17268687(c_826445963);
-                    Optional<? extends C_32811432<?>> optional3 = optional2.flatMap(c_32811432x -> c_32811432x.m_17268687(c_826445964));
-                    Optional<? extends C_32811432<?>> optional4 = optional3.flatMap(c_32811432x -> c_32811432x.m_17268687(c_826445965));
-                    Optional<String> optional5 = optional4.flatMap(c_32811432x -> c_32811432x.m_76937684(c_826445962));
-                    C_32811432<?> c_328114322 = c_32811432;
+            type,
+            typed -> {
+                Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
+                if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:spawn_egg")) {
+                    Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+                    short s = dynamic.getShort("Damage");
+                    Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder3);
+                    Optional<? extends Typed<?>> optional3 = optional2.flatMap(typedx -> typedx.getOptionalTyped(opticFinder4));
+                    Optional<? extends Typed<?>> optional4 = optional3.flatMap(typedx -> typedx.getOptionalTyped(opticFinder5));
+                    Optional<String> optional5 = optional4.flatMap(typedx -> typedx.getOptional(opticFinder2));
+                    Typed<?> typed2 = typed;
                     String string = ENTITIES[s & 0xFF];
                     if (string != null && (!optional5.isPresent() || !Objects.equals(optional5.get(), string))) {
-                        C_32811432<?> c_328114323 = c_32811432.m_30808008(c_826445963);
-                        C_32811432<?> c_328114324 = c_328114323.m_30808008(c_826445964);
-                        C_32811432<?> c_328114325 = c_328114324.m_30808008(c_826445965);
-                        C_22499196<?> c_224991962 = c_328114325.m_48961936().m_19569765("id", c_22499196.m_87124683(string));
-                        C_32811432<?> c_328114326 = this.m_25473915()
-                            .m_87356508(C_17592268.f_06849254)
-                            .m_50411663(c_224991962)
-                            .m_43755248()
+                        Typed<?> typed3 = typed.getOrCreateTyped(opticFinder3);
+                        Typed<?> typed4 = typed3.getOrCreateTyped(opticFinder4);
+                        Typed<?> typed5 = typed4.getOrCreateTyped(opticFinder5);
+                        Dynamic<?> dynamic2 = typed5.write().set("id", dynamic.createString(string));
+                        Typed<?> typed6 = this.getOutputSchema()
+                            .getTypeRaw(DSL.ENTITY)
+                            .readTyped(dynamic2)
+                            .getSecond()
                             .orElseThrow(() -> new IllegalStateException("Could not parse new entity"));
-                        c_328114322 = c_328114322.m_95699255(c_826445963, c_328114323.m_95699255(c_826445964, c_328114324.m_95699255(c_826445965, c_328114326)));
+                        typed2 = typed2.set(opticFinder3, typed3.set(opticFinder4, typed4.set(opticFinder5, typed6)));
                     }
 
                     if (s != 0) {
-                        c_22499196 = c_22499196.m_19569765("Damage", c_22499196.m_03445762((short)0));
-                        c_328114322 = c_328114322.m_57521111(C_17592268.m_72489512(), c_22499196);
+                        dynamic = dynamic.set("Damage", dynamic.createShort((short)0));
+                        typed2 = typed2.set(DSL.remainderFinder(), dynamic);
                     }
 
-                    return c_328114322;
+                    return typed2;
                 } else {
-                    return c_32811432;
+                    return typed;
                 }
             }
         );

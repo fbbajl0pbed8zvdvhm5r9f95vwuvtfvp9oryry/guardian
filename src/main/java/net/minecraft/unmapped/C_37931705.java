@@ -2,15 +2,24 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.util.Utils;
 
-public class C_37931705 extends C_78351241 {
-    private static final Map<String, String> f_65640279 = Utils.make(Maps.newHashMap(), hashMap -> {
+public class C_37931705 extends DataFix {
+    private static final Map<String, String> f_65640279 = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("minecraft:stone.0", "minecraft:stone");
         hashMap.put("minecraft:stone.1", "minecraft:granite");
         hashMap.put("minecraft:stone.2", "minecraft:polished_granite");
@@ -391,39 +400,37 @@ public class C_37931705 extends C_78351241 {
         "minecraft:wooden_sword"
     );
 
-    public C_37931705(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public C_37931705(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_31537164);
-        C_82644596<C_16692459<String, String>> c_82644596 = C_17592268.m_30143339(
-            "id", C_17592268.m_65684056(C_17592268.f_88183208.m_39296074(), C_17592268.m_73240577())
-        );
-        C_82644596<?> c_826445962 = c_50967849.m_75424284("tag");
-        return this.m_72574737("ItemInstanceTheFlatteningFix", c_50967849, c_32811432 -> {
-            Optional<C_16692459<String, String>> optional = c_32811432.m_76937684(c_82644596);
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        OpticFinder<?> opticFinder2 = type.findField("tag");
+        return this.fixTypeEverywhereTyped("ItemInstanceTheFlatteningFix", type, typed -> {
+            Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
             if (!optional.isPresent()) {
-                return c_32811432;
+                return typed;
             }
 
-            C_32811432<?> c_328114322 = c_32811432;
-            C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
-            int i = c_22499196.m_62446335("Damage");
-            String string = m_24001424(optional.get().m_43755248(), i);
+            Typed<?> typed2 = typed;
+            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+            int i = dynamic.getInt("Damage");
+            String string = m_24001424(optional.get().getSecond(), i);
             if (string != null) {
-                c_328114322 = c_328114322.m_57521111(c_82644596, C_16692459.m_80240729(C_17592268.f_88183208.m_39296074(), string));
+                typed2 = typed2.set(opticFinder, Pair.of(DSL.ITEM_NAME.typeName(), string));
             }
 
-            if (f_15672338.contains(optional.get().m_43755248())) {
-                C_32811432<?> c_328114323 = c_32811432.m_30808008(c_826445962);
-                C_22499196<?> c_224991962 = c_328114323.m_13619890(C_17592268.m_72489512());
-                c_224991962 = c_224991962.m_19569765("Damage", c_224991962.m_74323788(i));
-                c_328114322 = c_328114322.m_95699255(c_826445962, c_328114323.m_57521111(C_17592268.m_72489512(), c_224991962));
+            if (f_15672338.contains(optional.get().getSecond())) {
+                Typed<?> typed3 = typed.getOrCreateTyped(opticFinder2);
+                Dynamic<?> dynamic2 = typed3.get(DSL.remainderFinder());
+                dynamic2 = dynamic2.set("Damage", dynamic2.createInt(i));
+                typed2 = typed2.set(opticFinder2, typed3.set(DSL.remainderFinder(), dynamic2));
             }
 
-            return c_328114322.m_57521111(C_17592268.m_72489512(), c_22499196.m_02104771("Damage"));
+            return typed2.set(DSL.remainderFinder(), dynamic.remove("Damage"));
         });
     }
 

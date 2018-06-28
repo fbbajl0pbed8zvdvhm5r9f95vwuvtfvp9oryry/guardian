@@ -1,37 +1,41 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
+import com.mojang.datafixers.types.templates.Hook.HookFunction;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class C_60660911 extends C_16776919 {
-    public C_60660911(int i, C_16776919 c_16776919) {
-        super(i, c_16776919);
+public class C_60660911 extends Schema {
+    public C_60660911(int i, Schema schema) {
+        super(i, schema);
     }
 
     @Override
-    public void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
-        super.m_08817192(c_16776919, map, map2);
-        c_16776919.m_36778807(
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+        super.registerTypes(schema, map, map2);
+        schema.registerType(
             true,
-            C_17592268.f_31537164,
-            () -> C_17592268.m_85802030(
-                C_17592268.m_60011126(
+            DSL.ITEM_STACK,
+            () -> DSL.hook(
+                DSL.optionalFields(
                     "id",
-                    C_17592268.f_88183208.m_97104800(c_16776919),
+                    DSL.ITEM_NAME.in(schema),
                     "tag",
-                    C_17592268.m_01880754(
+                    DSL.optionalFields(
                         "EntityTag",
-                        C_17592268.f_56349174.m_97104800(c_16776919),
+                        DSL.ENTITY_TREE.in(schema),
                         "BlockEntityTag",
-                        C_17592268.f_52617100.m_97104800(c_16776919),
+                        DSL.BLOCK_ENTITY.in(schema),
                         "CanDestroy",
-                        C_17592268.m_99867739(C_17592268.f_92231324.m_97104800(c_16776919)),
+                        DSL.list(DSL.BLOCK_NAME.in(schema)),
                         "CanPlaceOn",
-                        C_17592268.m_99867739(C_17592268.f_92231324.m_97104800(c_16776919))
+                        DSL.list(DSL.BLOCK_NAME.in(schema))
                     )
                 ),
                 C_69176614.f_80846155,
-                C_55799772.C_22111894.f_88010124
+                HookFunction.IDENTITY
             )
         );
     }

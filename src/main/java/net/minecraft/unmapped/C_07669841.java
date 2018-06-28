@@ -1,30 +1,37 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
 
-public class C_07669841 extends C_78351241 {
-    public C_07669841(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+public class C_07669841 extends DataFix {
+    public C_07669841(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_31537164);
-        C_82644596<C_16692459<String, String>> c_82644596 = C_17592268.m_30143339(
-            "id", C_17592268.m_65684056(C_17592268.f_88183208.m_39296074(), C_17592268.m_73240577())
-        );
-        C_82644596<?> c_826445962 = c_50967849.m_75424284("tag");
-        return this.m_72574737("ItemInstanceMapIdFix", c_50967849, c_32811432 -> {
-            Optional<C_16692459<String, String>> optional = c_32811432.m_76937684(c_82644596);
-            if (optional.isPresent() && Objects.equals(optional.get().m_43755248(), "minecraft:filled_map")) {
-                C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
-                C_32811432<?> c_328114322 = c_32811432.m_30808008(c_826445962);
-                C_22499196<?> c_224991962 = c_328114322.m_13619890(C_17592268.m_72489512());
-                c_224991962 = c_224991962.m_19569765("map", c_224991962.m_74323788(c_22499196.m_62446335("Damage")));
-                return c_32811432.m_95699255(c_826445962, c_328114322.m_57521111(C_17592268.m_72489512(), c_224991962));
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        OpticFinder<?> opticFinder2 = type.findField("tag");
+        return this.fixTypeEverywhereTyped("ItemInstanceMapIdFix", type, typed -> {
+            Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
+            if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:filled_map")) {
+                Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+                Typed<?> typed2 = typed.getOrCreateTyped(opticFinder2);
+                Dynamic<?> dynamic2 = typed2.get(DSL.remainderFinder());
+                dynamic2 = dynamic2.set("map", dynamic2.createInt(dynamic.getInt("Damage")));
+                return typed.set(opticFinder2, typed2.set(DSL.remainderFinder(), dynamic2));
             } else {
-                return c_32811432;
+                return typed;
             }
         });
     }

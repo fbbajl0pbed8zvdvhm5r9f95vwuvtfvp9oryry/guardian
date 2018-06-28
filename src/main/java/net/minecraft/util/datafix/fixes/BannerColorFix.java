@@ -1,70 +1,67 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.unmapped.C_16692459;
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_17592268;
-import net.minecraft.unmapped.C_22499196;
-import net.minecraft.unmapped.C_32811432;
-import net.minecraft.unmapped.C_43273078;
-import net.minecraft.unmapped.C_50967849;
-import net.minecraft.unmapped.C_78351241;
-import net.minecraft.unmapped.C_82644596;
 
-public class BannerColorFix extends C_78351241 {
-    public BannerColorFix(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+public class BannerColorFix extends DataFix {
+    public BannerColorFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_31537164);
-        C_82644596<C_16692459<String, String>> c_82644596 = C_17592268.m_30143339(
-            "id", C_17592268.m_65684056(C_17592268.f_88183208.m_39296074(), C_17592268.m_73240577())
-        );
-        C_82644596<?> c_826445962 = c_50967849.m_75424284("tag");
-        C_82644596<?> c_826445963 = c_826445962.m_45374451().m_75424284("BlockEntityTag");
-        return this.m_72574737(
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        OpticFinder<?> opticFinder2 = type.findField("tag");
+        OpticFinder<?> opticFinder3 = opticFinder2.type().findField("BlockEntityTag");
+        return this.fixTypeEverywhereTyped(
             "ItemBannerColorFix",
-            c_50967849,
-            c_32811432 -> {
-                Optional<C_16692459<String, String>> optional = c_32811432.m_76937684(c_82644596);
-                if (optional.isPresent() && Objects.equals(optional.get().m_43755248(), "minecraft:banner")) {
-                    C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
-                    Optional<? extends C_32811432<?>> optional2 = c_32811432.m_17268687(c_826445962);
+            type,
+            typed -> {
+                Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
+                if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:banner")) {
+                    Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+                    Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder2);
                     if (optional2.isPresent()) {
-                        C_32811432<?> c_328114322 = (C_32811432<?>)optional2.get();
-                        Optional<? extends C_32811432<?>> optional3 = c_328114322.m_17268687(c_826445963);
+                        Typed<?> typed2 = (Typed<?>)optional2.get();
+                        Optional<? extends Typed<?>> optional3 = typed2.getOptionalTyped(opticFinder3);
                         if (optional3.isPresent()) {
-                            C_32811432<?> c_328114323 = (C_32811432<?>)optional3.get();
-                            C_22499196<?> c_224991962 = c_328114322.m_13619890(C_17592268.m_72489512());
-                            C_22499196<?> c_224991963 = c_328114323.m_44889027(C_17592268.m_72489512());
-                            if (c_224991963.m_58132698("Base").flatMap(C_22499196::m_12658505).isPresent()) {
-                                c_22499196 = c_22499196.m_19569765("Damage", c_22499196.m_03445762((short)(c_224991963.m_39280561("Base") & 15)));
-                                Optional<? extends C_22499196<?>> optional4 = c_224991962.m_58132698("display");
+                            Typed<?> typed3 = (Typed<?>)optional3.get();
+                            Dynamic<?> dynamic2 = typed2.get(DSL.remainderFinder());
+                            Dynamic<?> dynamic3 = typed3.getOrCreate(DSL.remainderFinder());
+                            if (dynamic3.get("Base").flatMap(Dynamic::getNumberValue).isPresent()) {
+                                dynamic = dynamic.set("Damage", dynamic.createShort((short)(dynamic3.getShort("Base") & 15)));
+                                Optional<? extends Dynamic<?>> optional4 = dynamic2.get("display");
                                 if (optional4.isPresent()) {
-                                    C_22499196<?> c_224991964 = (C_22499196<?>)optional4.get();
+                                    Dynamic<?> dynamic4 = (Dynamic<?>)optional4.get();
                                     if (Objects.equals(
-                                        c_224991964,
-                                        c_224991964.m_09841679()
-                                            .m_63018850(c_224991964.m_87124683("Lore"), c_224991964.m_24652055(Stream.of(c_224991964.m_87124683("(+NBT"))))
+                                        dynamic4,
+                                        dynamic4.empty().merge(dynamic4.createString("Lore"), dynamic4.createList(Stream.of(dynamic4.createString("(+NBT"))))
                                     )) {
-                                        return c_32811432.m_57521111(C_17592268.m_72489512(), c_22499196);
+                                        return typed.set(DSL.remainderFinder(), dynamic);
                                     }
                                 }
 
-                                c_224991963.m_02104771("Base");
-                                return c_32811432.m_57521111(C_17592268.m_72489512(), c_22499196)
-                                    .m_95699255(c_826445962, c_328114322.m_95699255(c_826445963, c_328114323.m_57521111(C_17592268.m_72489512(), c_224991963)));
+                                dynamic3.remove("Base");
+                                return typed.set(DSL.remainderFinder(), dynamic)
+                                    .set(opticFinder2, typed2.set(opticFinder3, typed3.set(DSL.remainderFinder(), dynamic3)));
                             }
                         }
                     }
 
-                    return c_32811432.m_57521111(C_17592268.m_72489512(), c_22499196);
+                    return typed.set(DSL.remainderFinder(), dynamic);
                 } else {
-                    return c_32811432;
+                    return typed;
                 }
             }
         );

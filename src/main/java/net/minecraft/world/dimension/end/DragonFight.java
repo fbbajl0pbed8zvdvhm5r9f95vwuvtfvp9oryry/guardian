@@ -39,6 +39,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Configuration;
@@ -146,43 +147,15 @@ public class DragonFight {
             this.ticksSincePlayersUpdate = 0;
         }
 
+        DragonFight.Arena arena = new DragonFight.Arena();
         if (!this.bossEvent.getPlayers().isEmpty()) {
-            if (this.shouldScanForLegacyFight) {
-                LOGGER.info("Scanning for legacy world dragon fight...");
-                this.loadArena();
+            if (this.shouldScanForLegacyFight && arena.isLoaded()) {
+                this.scanForLegacyFight();
                 this.shouldScanForLegacyFight = false;
-                boolean bl = this.hasActiveExitPortal();
-                if (bl) {
-                    LOGGER.info("Found that the dragon has been killed in this world already.");
-                    this.dragonPreviouslyKilled = true;
-                } else {
-                    LOGGER.info("Found that the dragon has not yet been killed in this world.");
-                    this.dragonPreviouslyKilled = false;
-                    this.placeExitPortal(false);
-                }
-
-                List<EnderDragonEntity> list = this.world.getEntities(EnderDragonEntity.class, EntityFilter.ALIVE);
-                if (list.isEmpty()) {
-                    this.dragonKilled = true;
-                } else {
-                    EnderDragonEntity enderDragonEntity = list.get(0);
-                    this.dragonId = enderDragonEntity.getUuid();
-                    LOGGER.info("Found that there's a dragon still alive ({})", enderDragonEntity);
-                    this.dragonKilled = false;
-                    if (!bl) {
-                        LOGGER.info("But we didn't have a portal, let's remove it.");
-                        enderDragonEntity.remove();
-                        this.dragonId = null;
-                    }
-                }
-
-                if (!this.dragonPreviouslyKilled && this.dragonKilled) {
-                    this.dragonKilled = false;
-                }
             }
 
             if (this.respawnStage != null) {
-                if (this.respawnCrystals == null) {
+                if (this.respawnCrystals == null && arena.isLoaded()) {
                     this.respawnStage = null;
                     this.respawnDragon();
                 }
@@ -191,25 +164,59 @@ public class DragonFight {
             }
 
             if (!this.dragonKilled) {
-                if (this.dragonId == null || ++this.ticksSinceBossEventUpdate >= 1200) {
-                    this.loadArena();
-                    List<EnderDragonEntity> list2 = this.world.getEntities(EnderDragonEntity.class, EntityFilter.ALIVE);
-                    if (list2.isEmpty()) {
-                        LOGGER.debug("Haven't seen the dragon, respawning it");
-                        this.createDragon();
-                    } else {
-                        LOGGER.debug("Haven't seen our dragon, but found another one to use.");
-                        this.dragonId = list2.get(0).getUuid();
-                    }
-
+                if ((this.dragonId == null || ++this.ticksSinceBossEventUpdate >= 1200) && arena.isLoaded()) {
+                    this.findOrRespawnDragon();
                     this.ticksSinceBossEventUpdate = 0;
                 }
 
-                if (++this.ticksSinceCrystalsUpdate >= 100) {
+                if (++this.ticksSinceCrystalsUpdate >= 100 && arena.isLoaded()) {
                     this.updateAliveCrystalCount();
                     this.ticksSinceCrystalsUpdate = 0;
                 }
             }
+        }
+    }
+
+    private void scanForLegacyFight() {
+        LOGGER.info("Scanning for legacy world dragon fight...");
+        boolean bl = this.hasActiveExitPortal();
+        if (bl) {
+            LOGGER.info("Found that the dragon has been killed in this world already.");
+            this.dragonPreviouslyKilled = true;
+        } else {
+            LOGGER.info("Found that the dragon has not yet been killed in this world.");
+            this.dragonPreviouslyKilled = false;
+            this.placeExitPortal(false);
+        }
+
+        List<EnderDragonEntity> list = this.world.getEntities(EnderDragonEntity.class, EntityFilter.ALIVE);
+        if (list.isEmpty()) {
+            this.dragonKilled = true;
+        } else {
+            EnderDragonEntity enderDragonEntity = list.get(0);
+            this.dragonId = enderDragonEntity.getUuid();
+            LOGGER.info("Found that there's a dragon still alive ({})", enderDragonEntity);
+            this.dragonKilled = false;
+            if (!bl) {
+                LOGGER.info("But we didn't have a portal, let's remove it.");
+                enderDragonEntity.remove();
+                this.dragonId = null;
+            }
+        }
+
+        if (!this.dragonPreviouslyKilled && this.dragonKilled) {
+            this.dragonKilled = false;
+        }
+    }
+
+    private void findOrRespawnDragon() {
+        List<EnderDragonEntity> list = this.world.getEntities(EnderDragonEntity.class, EntityFilter.ALIVE);
+        if (list.isEmpty()) {
+            LOGGER.debug("Haven't seen the dragon, respawning it");
+            this.createDragon();
+        } else {
+            LOGGER.debug("Haven't seen our dragon, but found another one to use.");
+            this.dragonId = list.get(0).getUuid();
         }
     }
 
@@ -287,11 +294,37 @@ public class DragonFight {
         return null;
     }
 
-    private void loadArena() {
-        for (int i = -8; i <= 8; i++) {
-            for (int j = -8; j <= 8; j++) {
-                this.world.getChunkAt(i, j);
+    private boolean isArenaLoaded(int i, int j, int k, int l) {
+        if (this.areChunksLoaded(i, j, k, l)) {
+            return true;
+        }
+
+        this.loadArenaChunks(i, j, k, l);
+        return false;
+    }
+
+    private boolean areChunksLoaded(int i, int j, int k, int l) {
+        boolean bl = true;
+
+        for (int m = i; m <= j; m++) {
+            for (int n = k; n <= l; n++) {
+                WorldChunk worldChunk = this.world.getChunkAt(m, n);
+                bl &= worldChunk.getStatus() == ChunkStatus.POST_PROCESSED;
             }
+        }
+
+        return bl;
+    }
+
+    private void loadArenaChunks(int i, int j, int k, int l) {
+        for (int m = i - 1; m <= j + 1; m++) {
+            this.world.getChunkAt(m, k - 1);
+            this.world.getChunkAt(m, l + 1);
+        }
+
+        for (int n = k - 1; n <= l + 1; n++) {
+            this.world.getChunkAt(i - 1, n);
+            this.world.getChunkAt(j + 1, n);
         }
     }
 
@@ -484,6 +517,27 @@ public class DragonFight {
                 enderCrystalEntity.setBeamTarget(null);
             }
         }
+    }
+
+    class Arena {
+        private DragonFight.ArenaStatus status = DragonFight.ArenaStatus.UNKNOWN;
+
+        private Arena() {
+        }
+
+        private boolean isLoaded() {
+            if (this.status == DragonFight.ArenaStatus.UNKNOWN) {
+                this.status = DragonFight.this.isArenaLoaded(-8, 8, -8, 8) ? DragonFight.ArenaStatus.LOADED : DragonFight.ArenaStatus.NOT_LOADED;
+            }
+
+            return this.status == DragonFight.ArenaStatus.LOADED;
+        }
+    }
+
+    enum ArenaStatus {
+        UNKNOWN,
+        NOT_LOADED,
+        LOADED;
     }
 }
 

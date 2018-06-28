@@ -1,34 +1,36 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.util.Utils;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
 
 public class C_23486015 extends C_44893374 {
-    public C_23486015(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl, "BlockEntityBannerColorFix", C_17592268.f_52617100, "minecraft:banner");
+    public C_23486015(Schema schema, boolean bl) {
+        super(schema, bl, "BlockEntityBannerColorFix", DSL.BLOCK_ENTITY, "minecraft:banner");
     }
 
-    public C_22499196<?> m_67329639(C_22499196<?> c_22499196) {
-        c_22499196 = c_22499196.m_11142215("Base", c_22499196x -> c_22499196x.m_74323788(15 - c_22499196x.m_88698080(0).intValue()));
-        return c_22499196.m_11142215(
+    public Dynamic<?> m_67329639(Dynamic<?> dynamic) {
+        dynamic = dynamic.update("Base", dynamicx -> dynamicx.createInt(15 - dynamicx.getNumberValue(0).intValue()));
+        return dynamic.update(
             "Patterns",
-            c_22499196x -> Utils.m_35906685(
-                c_22499196x.m_65668453()
+            dynamicx -> DataFixUtils.orElse(
+                dynamicx.getStream()
                     .map(
                         stream -> stream.map(
-                            c_22499196xx -> c_22499196xx.m_11142215(
-                                "Color", c_22499196xxx -> c_22499196xxx.m_74323788(15 - c_22499196xxx.m_88698080(0).intValue())
-                            )
+                            dynamicxx -> dynamicxx.update("Color", dynamicxxx -> dynamicxxx.createInt(15 - dynamicxxx.getNumberValue(0).intValue()))
                         )
                     )
-                    .map(c_22499196x::m_24652055),
-                c_22499196x
+                    .map(dynamicx::createList),
+                dynamicx
             )
         );
     }
 
     @Override
-    protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
-        return c_32811432.m_21880976(C_17592268.m_72489512(), this::m_67329639);
+    protected Typed<?> m_25970257(Typed<?> typed) {
+        return typed.update(DSL.remainderFinder(), this::m_67329639);
     }
 }
 

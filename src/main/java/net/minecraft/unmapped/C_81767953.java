@@ -1,43 +1,46 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
-public abstract class C_81767953 extends C_78351241 {
+public abstract class C_81767953 extends DataFix {
     private final String f_46772851;
 
-    public C_81767953(C_16776919 c_16776919, String string) {
-        super(c_16776919, false);
+    public C_81767953(Schema schema, String string) {
+        super(schema, false);
         this.f_46772851 = string;
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_92231324);
-        C_50967849<C_16692459<String, String>> c_509678492 = C_17592268.m_65684056(C_17592268.f_92231324.m_39296074(), C_17592268.m_73240577());
-        if (!Objects.equals(c_50967849, c_509678492)) {
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.BLOCK_NAME);
+        Type<Pair<String, String>> type2 = DSL.named(DSL.BLOCK_NAME.typeName(), DSL.namespacedString());
+        if (!Objects.equals(type, type2)) {
             throw new IllegalStateException("block type is not what was expected.");
         }
 
-        C_43273078 c_43273078 = this.m_97858982(
-            this.f_46772851 + " for block", c_509678492, c_30519644 -> c_16692459 -> c_16692459.m_12029887(this::m_32223157)
-        );
-        C_43273078 c_432730782 = this.m_72574737(
-            this.f_46772851 + " for block_state",
-            this.m_72622138().m_12844247(C_17592268.f_38658452),
-            c_32811432 -> c_32811432.m_21880976(C_17592268.m_72489512(), c_22499196 -> {
-                Optional<String> optional = c_22499196.m_58132698("Name").flatMap(C_22499196::m_14072185);
-                return optional.isPresent() ? c_22499196.m_19569765("Name", c_22499196.m_87124683(this.m_32223157(optional.get()))) : c_22499196;
+        TypeRewriteRule typeRewriteRule = this.fixTypeEverywhere(this.f_46772851 + " for block", type2, dynamicOps -> pair -> pair.mapSecond(this::m_32223157));
+        TypeRewriteRule typeRewriteRule2 = this.fixTypeEverywhereTyped(
+            this.f_46772851 + " for block_state", this.getInputSchema().getType(DSL.BLOCK_STATE), typed -> typed.update(DSL.remainderFinder(), dynamic -> {
+                Optional<String> optional = dynamic.get("Name").flatMap(Dynamic::getStringValue);
+                return optional.isPresent() ? dynamic.set("Name", dynamic.createString(this.m_32223157(optional.get()))) : dynamic;
             })
         );
-        return C_43273078.m_66561194(c_43273078, c_432730782);
+        return TypeRewriteRule.seq(typeRewriteRule, typeRewriteRule2);
     }
 
     protected abstract String m_32223157(String string);
 
-    public static C_78351241 m_33050437(C_16776919 c_16776919, String string, final Function<String, String> function) {
-        return new C_81767953(c_16776919, string) {
+    public static DataFix m_33050437(Schema schema, String string, final Function<String, String> function) {
+        return new C_81767953(schema, string) {
             @Override
             protected String m_32223157(String string) {
                 return function.apply(string);

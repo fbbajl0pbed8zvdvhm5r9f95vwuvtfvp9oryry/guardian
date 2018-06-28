@@ -1,40 +1,43 @@
 package net.minecraft.unmapped;
 
-public abstract class C_41040413 extends C_78351241 {
-    public C_41040413(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.types.templates.TaggedChoice.TaggedChoiceType;
+import com.mojang.datafixers.util.Pair;
+
+public abstract class C_41040413 extends DataFix {
+    public C_41040413(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_57879492.C_86853855<String> c_86853855 = (C_57879492.C_86853855<String>)this.m_72622138().m_86566201(C_17592268.f_06849254);
-        C_57879492.C_86853855<String> c_868538552 = (C_57879492.C_86853855<String>)this.m_25473915().m_86566201(C_17592268.f_06849254);
-        return this.m_18511858(
-            this.m_97614322(),
-            c_86853855,
-            c_868538552,
-            c_30519644 -> c_16692459 -> {
-                String string = c_16692459.m_91473050();
-                C_50967849<?> c_50967849 = c_86853855.m_49908730().get(string);
-                C_16692459<String, C_32811432<?>> c_166924592 = this.m_77350499(string, this.m_37923963(c_16692459.m_43755248(), c_30519644, c_50967849));
-                C_50967849<?> c_509678492 = c_868538552.m_49908730().get(c_166924592.m_91473050());
-                if (!c_509678492.m_26727293(c_166924592.m_43755248().m_42817709(), true)) {
-                    throw new IllegalStateException(
-                        String.format("Dynamic type check failed: %s not equal to %s", c_509678492, c_166924592.m_43755248().m_42817709())
-                    );
-                } else {
-                    return C_16692459.m_80240729(c_166924592.m_91473050(), c_166924592.m_43755248().m_90848313());
-                }
+    public TypeRewriteRule makeRule() {
+        TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(DSL.ENTITY);
+        TaggedChoiceType<String> taggedChoiceType2 = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(DSL.ENTITY);
+        return this.fixTypeEverywhere(this.m_97614322(), taggedChoiceType, taggedChoiceType2, dynamicOps -> pair -> {
+            String string = pair.getFirst();
+            Type<?> type = taggedChoiceType.types().get(string);
+            Pair<String, Typed<?>> pair2 = this.m_77350499(string, this.m_37923963(pair.getSecond(), dynamicOps, type));
+            Type<?> type2 = taggedChoiceType2.types().get(pair2.getFirst());
+            if (!type2.equals(pair2.getSecond().getType(), true)) {
+                throw new IllegalStateException(String.format("Dynamic type check failed: %s not equal to %s", type2, pair2.getSecond().getType()));
+            } else {
+                return Pair.of(pair2.getFirst(), pair2.getSecond().getValue());
             }
-        );
+        });
     }
 
-    private <A> C_32811432<A> m_37923963(Object object, C_30519644<?> c_30519644, C_50967849<A> c_50967849) {
-        return new C_32811432<>(c_50967849, c_30519644, (A)object);
+    private <A> Typed<A> m_37923963(Object object, DynamicOps<?> dynamicOps, Type<A> type) {
+        return new Typed<>(type, dynamicOps, (A)object);
     }
 
     protected abstract String m_97614322();
 
-    protected abstract C_16692459<String, C_32811432<?>> m_77350499(String string, C_32811432<?> c_32811432);
+    protected abstract Pair<String, Typed<?>> m_77350499(String string, Typed<?> typed);
 }
 

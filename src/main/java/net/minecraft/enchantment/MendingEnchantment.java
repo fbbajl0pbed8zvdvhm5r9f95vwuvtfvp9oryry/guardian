@@ -5,7 +5,6 @@ import net.minecraft.entity.EquipmentSlot;
 public class MendingEnchantment extends Enchantment {
     public MendingEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
         super(rarity, EnchantmentCategory.BREAKABLE, equipmentSlots);
-        this.setKey("mending");
     }
 
     @Override

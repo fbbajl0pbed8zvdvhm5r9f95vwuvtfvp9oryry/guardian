@@ -3,6 +3,12 @@ package net.minecraft.unmapped;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -10,7 +16,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringUtils;
 
-public class C_60650826 extends C_78351241 {
+public class C_60650826 extends DataFix {
     private static final Set<String> f_75492863 = ImmutableSet.<String>builder()
         .add("stat.craftItem.minecraft.spawn_egg")
         .add("stat.useItem.minecraft.spawn_egg")
@@ -127,25 +133,25 @@ public class C_60650826 extends C_78351241 {
         .put("Zombie", "minecraft:zombie")
         .build();
 
-    public C_60650826(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public C_60650826(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_25473915().m_12844247(C_17592268.f_35772802);
-        return this.m_17688254(
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getOutputSchema().getType(DSL.STATS);
+        return this.fixTypeEverywhereTyped(
             "StatsCounterFix",
-            this.m_72622138().m_12844247(C_17592268.f_35772802),
-            c_50967849,
-            c_32811432 -> {
-                C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
-                Map<C_22499196<?>, C_22499196<?>> map = Maps.newHashMap();
-                Optional<? extends Map<? extends C_22499196<?>, ? extends C_22499196<?>>> optional = c_22499196.m_18835418();
+            this.getInputSchema().getType(DSL.STATS),
+            type,
+            typed -> {
+                Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+                Map<Dynamic<?>, Dynamic<?>> map = Maps.newHashMap();
+                Optional<? extends Map<? extends Dynamic<?>, ? extends Dynamic<?>>> optional = dynamic.getMapValues();
                 if (optional.isPresent()) {
-                    for (Entry<? extends C_22499196<?>, ? extends C_22499196<?>> entry : optional.get().entrySet()) {
-                        if (entry.getValue().m_12658505().isPresent()) {
-                            String string = entry.getKey().m_14072185().orElse("");
+                    for (Entry<? extends Dynamic<?>, ? extends Dynamic<?>> entry : optional.get().entrySet()) {
+                        if (entry.getValue().getNumberValue().isPresent()) {
+                            String string = entry.getKey().getStringValue().orElse("");
                             if (!f_75492863.contains(string)) {
                                 String string2;
                                 String string3;
@@ -178,16 +184,16 @@ public class C_60650826 extends C_78351241 {
                                     }
                                 }
 
-                                C_22499196<?> c_224991962 = c_22499196.m_87124683(string2);
-                                C_22499196<?> c_224991963 = map.computeIfAbsent(c_224991962, c_224991962x -> c_22499196.m_09841679());
-                                map.put(c_224991962, c_224991963.m_19569765(string3, (C_22499196<?>)entry.getValue()));
+                                Dynamic<?> dynamic2 = dynamic.createString(string2);
+                                Dynamic<?> dynamic3 = map.computeIfAbsent(dynamic2, dynamic2x -> dynamic.empty());
+                                map.put(dynamic2, dynamic3.set(string3, (Dynamic<?>)entry.getValue()));
                             }
                         }
                     }
                 }
 
-                return c_50967849.m_50411663(c_22499196.m_09841679().m_19569765("stats", c_22499196.m_13847146(map)))
-                    .m_43755248()
+                return type.readTyped(dynamic.empty().set("stats", dynamic.createMap(map)))
+                    .getSecond()
                     .orElseThrow(() -> new IllegalStateException("Could not parse new stats object."));
             }
         );

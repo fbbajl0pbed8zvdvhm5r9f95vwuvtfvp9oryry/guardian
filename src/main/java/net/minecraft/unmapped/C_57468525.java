@@ -1,17 +1,23 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.util.Pair;
+
 public abstract class C_57468525 extends C_41040413 {
-    public C_57468525(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public C_57468525(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    protected C_16692459<String, C_32811432<?>> m_77350499(String string, C_32811432<?> c_32811432) {
-        C_22499196<?> c_22499196 = c_32811432.m_44889027(C_17592268.m_72489512());
-        C_16692459<String, C_22499196<?>> c_16692459 = this.m_24876418(string, c_22499196);
-        return C_16692459.m_80240729(c_16692459.m_91473050(), c_32811432.m_57521111(C_17592268.m_72489512(), c_16692459.m_43755248()));
+    protected Pair<String, Typed<?>> m_77350499(String string, Typed<?> typed) {
+        Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
+        Pair<String, Dynamic<?>> pair = this.m_24876418(string, dynamic);
+        return Pair.of(pair.getFirst(), typed.set(DSL.remainderFinder(), pair.getSecond()));
     }
 
-    protected abstract C_16692459<String, C_22499196<?>> m_24876418(String string, C_22499196<?> c_22499196);
+    protected abstract Pair<String, Dynamic<?>> m_24876418(String string, Dynamic<?> dynamic);
 }
 

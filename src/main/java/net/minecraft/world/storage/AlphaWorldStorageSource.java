@@ -1,6 +1,8 @@
 package net.minecraft.world.storage;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.DataFixTypes;
+import com.mojang.datafixers.DataFixer;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -13,10 +15,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ProgressListener;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.exception.WorldStorageException;
 import org.apache.logging.log4j.LogManager;
@@ -26,10 +27,10 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final Path dir;
     protected final Path backupDir;
-    protected final DataFixerUpper datafixer;
+    protected final DataFixer datafixer;
 
-    public AlphaWorldStorageSource(Path path, Path path2, DataFixerUpper dataFixerUpper) {
-        this.datafixer = dataFixerUpper;
+    public AlphaWorldStorageSource(Path path, Path path2, DataFixer dataFixer) {
+        this.datafixer = dataFixer;
 
         try {
             Files.createDirectories(path);
@@ -89,14 +90,14 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     }
 
     @Nullable
-    public static WorldData readData(File file, DataFixerUpper dataFixerUpper) {
+    public static WorldData readData(File file, DataFixer dataFixer) {
         try {
             NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file));
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
             NbtCompound nbtCompound3 = nbtCompound2.contains("Player", 10) ? nbtCompound2.getCompound("Player") : null;
             nbtCompound2.remove("Player");
             int i = nbtCompound2.contains("DataVersion", 99) ? nbtCompound2.getInt("DataVersion") : -1;
-            return new WorldData(dataFixerUpper.m_72608498(References.LEVEL, nbtCompound2), dataFixerUpper, i, nbtCompound3);
+            return new WorldData(NbtUtils.fix(dataFixer, DataFixTypes.LEVEL, nbtCompound2, i), dataFixer, i, nbtCompound3);
         } catch (Exception exception) {
             LOGGER.error("Exception reading {}", file, exception);
             return null;

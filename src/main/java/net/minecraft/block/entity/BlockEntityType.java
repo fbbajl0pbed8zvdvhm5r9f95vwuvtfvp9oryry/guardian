@@ -1,10 +1,11 @@
 package net.minecraft.block.entity;
 
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.types.Type;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.resource.Identifier;
-import net.minecraft.unmapped.C_50967849;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.registry.IdRegistry;
 import org.apache.logging.log4j.LogManager;
@@ -51,7 +52,7 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<BedBlockEntity> BED = register("bed", BlockEntityType.Builder.of(BedBlockEntity::new));
     public static final BlockEntityType<ConduitBlockEntity> CONDUIT = register("conduit", BlockEntityType.Builder.of(ConduitBlockEntity::new));
     private final Supplier<? extends T> factory;
-    private final C_50967849<?> type;
+    private final Type<?> type;
 
     @Nullable
     public static Identifier getKey(BlockEntityType<?> blockEntityType) {
@@ -59,10 +60,10 @@ public class BlockEntityType<T extends BlockEntity> {
     }
 
     public static <T extends BlockEntity> BlockEntityType<T> register(String string, BlockEntityType.Builder<T> builder) {
-        C_50967849<?> c_50967849 = null;
+        Type<?> type = null;
 
         try {
-            c_50967849 = DataFixes.m_90405696(DataFixes.m_82267464(1504)).m_74803327(string);
+            type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1511)).resolveBlockEntityType(string);
         } catch (IllegalStateException illegalStateException) {
             if (SharedConstants.isDevelopment) {
                 throw illegalStateException;
@@ -71,14 +72,14 @@ public class BlockEntityType<T extends BlockEntity> {
             LOGGER.warn("No data fixer registered for block entity {}", string);
         }
 
-        BlockEntityType<T> blockEntityType = builder.build(c_50967849);
+        BlockEntityType<T> blockEntityType = builder.build(type);
         REGISTRY.put(new Identifier(string), blockEntityType);
         return blockEntityType;
     }
 
-    public BlockEntityType(Supplier<? extends T> supplier, C_50967849<?> c_50967849) {
+    public BlockEntityType(Supplier<? extends T> supplier, Type<?> type) {
         this.factory = supplier;
-        this.type = c_50967849;
+        this.type = type;
     }
 
     @Nullable
@@ -103,8 +104,8 @@ public class BlockEntityType<T extends BlockEntity> {
             return new BlockEntityType.Builder<>(supplier);
         }
 
-        public BlockEntityType<T> build(C_50967849<?> c_50967849) {
-            return new BlockEntityType<>(this.factory, c_50967849);
+        public BlockEntityType<T> build(Type<?> type) {
+            return new BlockEntityType<>(this.factory, type);
         }
     }
 }

@@ -1,22 +1,24 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class C_28155456 extends C_16776919 {
-    public C_28155456(int i, C_16776919 c_16776919) {
-        super(i, c_16776919);
+public class C_28155456 extends Schema {
+    public C_28155456(int i, Schema schema) {
+        super(i, schema);
     }
 
-    protected static void m_70672754(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, String string) {
-        c_16776919.m_49239632(map, string, () -> C_35606293.m_92805970(c_16776919));
+    protected static void m_70672754(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
+        schema.register(map, string, () -> C_35606293.m_92805970(schema));
     }
 
     @Override
-    protected Map<String, Supplier<C_00455740>> m_96755247(C_16776919 c_16776919) {
-        Map<String, Supplier<C_00455740>> map = super.m_96755247(c_16776919);
-        m_70672754(c_16776919, map, "ZombieVillager");
-        m_70672754(c_16776919, map, "Husk");
+    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+        Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
+        m_70672754(schema, map, "ZombieVillager");
+        m_70672754(schema, map, "Husk");
         return map;
     }
 }

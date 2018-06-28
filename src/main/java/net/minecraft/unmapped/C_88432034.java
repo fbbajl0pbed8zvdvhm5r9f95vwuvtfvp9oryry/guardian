@@ -1,10 +1,16 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.Objects;
 
-public class C_88432034 extends C_78351241 {
+public class C_88432034 extends DataFix {
     private static final Map<String, String> f_23288001 = ImmutableMap.<String, String>builder()
         .put("minecraft:acacia_wooden_slab", "minecraft:acacia_slab")
         .put("minecraft:birch_wooden_slab", "minecraft:birch_slab")
@@ -62,19 +68,17 @@ public class C_88432034 extends C_78351241 {
         .put("minecraft:yellow_stained_hardened_clay", "minecraft:yellow_terracotta")
         .build();
 
-    public C_88432034(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public C_88432034(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    protected C_43273078 m_01806794() {
-        C_50967849<C_16692459<String, String>> c_50967849 = C_17592268.m_65684056(C_17592268.f_20257033.m_39296074(), C_17592268.m_73240577());
-        if (!Objects.equals(c_50967849, this.m_72622138().m_12844247(C_17592268.f_20257033))) {
+    protected TypeRewriteRule makeRule() {
+        Type<Pair<String, String>> type = DSL.named(DSL.RECIPE.typeName(), DSL.namespacedString());
+        if (!Objects.equals(type, this.getInputSchema().getType(DSL.RECIPE))) {
             throw new IllegalStateException("Recipe type is not what was expected.");
         } else {
-            return this.m_97858982(
-                "Recipes fix", c_50967849, c_30519644 -> c_16692459 -> c_16692459.m_12029887(string -> f_23288001.getOrDefault(string, string))
-            );
+            return this.fixTypeEverywhere("Recipes fix", type, dynamicOps -> pair -> pair.mapSecond(string -> f_23288001.getOrDefault(string, string)));
         }
     }
 }

@@ -1,19 +1,21 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.SnbtParser;
-import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class C_80754635 {
     private static final Logger f_50906489 = LogManager.getLogger();
-    private static final C_22499196<?>[] f_50521423 = new C_22499196[4095];
-    private static final Object2IntMap<C_22499196<?>> f_34904805 = Utils.make(
+    private static final Dynamic<?>[] f_50521423 = new Dynamic[4095];
+    private static final Object2IntMap<Dynamic<?>> f_34904805 = DataFixUtils.make(
         new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
     );
-    private static final Object2IntMap<String> f_82447267 = Utils.make(
+    private static final Object2IntMap<String> f_82447267 = DataFixUtils.make(
         new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
     );
 
@@ -21,28 +23,28 @@ public class C_80754635 {
         f_50521423[i] = m_67974766(string);
 
         for (String string2 : strings) {
-            C_22499196<?> c_22499196 = m_67974766(string2);
-            String string3 = c_22499196.m_54032749("Name");
+            Dynamic<?> dynamic = m_67974766(string2);
+            String string3 = dynamic.getString("Name");
             f_82447267.putIfAbsent(string3, i);
-            f_34904805.put(c_22499196, i);
+            f_34904805.put(dynamic, i);
         }
     }
 
-    public static C_22499196<?> m_11299400(C_22499196<?> c_22499196) {
-        int i = f_34904805.getInt(c_22499196);
+    public static Dynamic<?> m_11299400(Dynamic<?> dynamic) {
+        int i = f_34904805.getInt(dynamic);
         if (i >= 0 && i < f_50521423.length) {
-            C_22499196<?> c_224991962 = f_50521423[i];
-            return c_224991962 == null ? c_22499196 : c_224991962;
+            Dynamic<?> dynamic2 = f_50521423[i];
+            return dynamic2 == null ? dynamic : dynamic2;
         } else {
-            return c_22499196;
+            return dynamic;
         }
     }
 
     public static String m_50565347(String string) {
         int i = f_82447267.getInt(string);
         if (i >= 0 && i < f_50521423.length) {
-            C_22499196<?> c_22499196 = f_50521423[i];
-            return c_22499196 == null ? string : c_22499196.m_54032749("Name");
+            Dynamic<?> dynamic = f_50521423[i];
+            return dynamic == null ? string : dynamic.getString("Name");
         } else {
             return string;
         }
@@ -50,29 +52,29 @@ public class C_80754635 {
 
     public static String m_22769154(int i) {
         if (i >= 0 && i < f_50521423.length) {
-            C_22499196<?> c_22499196 = f_50521423[i];
-            return c_22499196 == null ? "minecraft:air" : c_22499196.m_54032749("Name");
+            Dynamic<?> dynamic = f_50521423[i];
+            return dynamic == null ? "minecraft:air" : dynamic.getString("Name");
         } else {
             return "minecraft:air";
         }
     }
 
-    public static C_22499196<?> m_67974766(String string) {
+    public static Dynamic<?> m_67974766(String string) {
         try {
-            return new C_22499196<>(C_30519644.C_65810824.INSTANCE, SnbtParser.parse(string.replace('\'', '"')));
+            return new Dynamic<>(NbtOps.INSTANCE, SnbtParser.parse(string.replace('\'', '"')));
         } catch (Exception exception) {
             f_50906489.error("Parsing {}", string, exception);
             throw new RuntimeException(exception);
         }
     }
 
-    public static C_22499196<?> m_46884624(int i) {
-        C_22499196<?> c_22499196 = null;
+    public static Dynamic<?> m_46884624(int i) {
+        Dynamic<?> dynamic = null;
         if (i > 0 && i < f_50521423.length) {
-            c_22499196 = f_50521423[i];
+            dynamic = f_50521423[i];
         }
 
-        return c_22499196 == null ? f_50521423[0] : c_22499196;
+        return dynamic == null ? f_50521423[0] : dynamic;
     }
 
     static {

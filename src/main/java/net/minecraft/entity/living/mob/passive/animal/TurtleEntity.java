@@ -567,7 +567,7 @@ public class TurtleEntity extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            return !this.turtle.isLandBound() && !this.turtle.hasEgg() && (this.turtle.isInWater() || this.turtle.checkWaterState());
+            return !this.turtle.isLandBound() && !this.turtle.hasEgg() && this.turtle.isInWater();
         }
 
         @Override

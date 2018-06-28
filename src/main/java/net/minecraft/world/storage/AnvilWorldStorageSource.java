@@ -1,6 +1,7 @@
 package net.minecraft.world.storage;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.DataFixer;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -18,7 +19,6 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.ProgressListener;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -40,8 +40,8 @@ import org.apache.logging.log4j.Logger;
 public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public AnvilWorldStorageSource(Path path, Path path2, DataFixerUpper dataFixerUpper) {
-        super(path, path2, dataFixerUpper);
+    public AnvilWorldStorageSource(Path path, Path path2, DataFixer dataFixer) {
+        super(path, path2, dataFixer);
     }
 
     @Environment(EnvType.CLIENT)

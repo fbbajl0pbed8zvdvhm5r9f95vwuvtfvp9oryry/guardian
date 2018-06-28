@@ -1,40 +1,38 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
-import net.minecraft.unmapped.C_16692459;
-import net.minecraft.unmapped.C_16776919;
-import net.minecraft.unmapped.C_17592268;
-import net.minecraft.unmapped.C_22499196;
-import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_44893374;
-import net.minecraft.unmapped.C_50967849;
-import net.minecraft.unmapped.C_82644596;
 
 public class HorseSaddleFix extends C_44893374 {
-    public HorseSaddleFix(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl, "EntityHorseSaddleFix", C_17592268.f_06849254, "EntityHorse");
+    public HorseSaddleFix(Schema schema, boolean bl) {
+        super(schema, bl, "EntityHorseSaddleFix", DSL.ENTITY, "EntityHorse");
     }
 
     @Override
-    protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
-        C_82644596<C_16692459<String, String>> c_82644596 = C_17592268.m_30143339(
-            "id", C_17592268.m_65684056(C_17592268.f_88183208.m_39296074(), C_17592268.m_73240577())
-        );
-        C_50967849<?> c_50967849 = this.m_72622138().m_87356508(C_17592268.f_31537164);
-        C_82644596<?> c_826445962 = C_17592268.m_30143339("SaddleItem", c_50967849);
-        Optional<? extends C_32811432<?>> optional = c_32811432.m_17268687(c_826445962);
-        C_22499196<?> c_22499196 = c_32811432.m_13619890(C_17592268.m_72489512());
-        if (!optional.isPresent() && c_22499196.m_01521526("Saddle")) {
-            C_32811432<?> c_328114322 = c_50967849.m_02018918(c_32811432.m_50879930()).orElseThrow(IllegalStateException::new);
-            c_328114322 = c_328114322.m_57521111(c_82644596, C_16692459.m_80240729(C_17592268.f_88183208.m_39296074(), "minecraft:saddle"));
-            C_22499196<?> c_224991962 = new C_22499196<>(c_32811432.m_50879930());
-            c_224991962 = c_224991962.m_19569765("Count", c_224991962.m_39078229((byte)1));
-            c_224991962 = c_224991962.m_19569765("Damage", c_224991962.m_03445762((short)0));
-            c_328114322 = c_328114322.m_57521111(C_17592268.m_72489512(), c_224991962);
-            c_22499196.m_02104771("Saddle");
-            return c_32811432.m_95699255(c_826445962, c_328114322).m_57521111(C_17592268.m_72489512(), c_22499196);
+    protected Typed<?> m_25970257(Typed<?> typed) {
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        Type<?> type = this.getInputSchema().getTypeRaw(DSL.ITEM_STACK);
+        OpticFinder<?> opticFinder2 = DSL.fieldFinder("SaddleItem", type);
+        Optional<? extends Typed<?>> optional = typed.getOptionalTyped(opticFinder2);
+        Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+        if (!optional.isPresent() && dynamic.getBoolean("Saddle")) {
+            Typed<?> typed2 = type.pointTyped(typed.getOps()).orElseThrow(IllegalStateException::new);
+            typed2 = typed2.set(opticFinder, Pair.of(DSL.ITEM_NAME.typeName(), "minecraft:saddle"));
+            Dynamic<?> dynamic2 = new Dynamic<>(typed.getOps());
+            dynamic2 = dynamic2.set("Count", dynamic2.createByte((byte)1));
+            dynamic2 = dynamic2.set("Damage", dynamic2.createShort((short)0));
+            typed2 = typed2.set(DSL.remainderFinder(), dynamic2);
+            dynamic.remove("Saddle");
+            return typed.set(opticFinder2, typed2).set(DSL.remainderFinder(), dynamic);
         } else {
-            return c_32811432;
+            return typed;
         }
     }
 }

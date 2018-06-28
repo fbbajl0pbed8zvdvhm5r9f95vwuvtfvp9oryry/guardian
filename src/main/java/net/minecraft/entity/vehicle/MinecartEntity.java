@@ -329,7 +329,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                 }
             }
 
-            this.checkWaterCollisions();
+            this.checkWaterState();
         }
     }
 

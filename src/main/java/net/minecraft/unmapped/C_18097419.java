@@ -1,12 +1,20 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
 
-public class C_18097419 extends C_78351241 {
-    private static final ImmutableMap<String, C_16692459<String, ImmutableMap<String, String>>> f_29338656 = ImmutableMap.<String, C_16692459<String, ImmutableMap<String, String>>>builder()
+public class C_18097419 extends DataFix {
+    private static final ImmutableMap<String, Pair<String, ImmutableMap<String, String>>> f_29338656 = ImmutableMap.<String, Pair<String, ImmutableMap<String, String>>>builder()
         .put(
             "EndCity",
-            C_16692459.m_80240729(
+            Pair.of(
                 "ECP",
                 ImmutableMap.<String, String>builder()
                     .put("second_floor", "second_floor_1")
@@ -17,7 +25,7 @@ public class C_18097419 extends C_78351241 {
         )
         .put(
             "Mansion",
-            C_16692459.m_80240729(
+            Pair.of(
                 "WMP",
                 ImmutableMap.<String, String>builder()
                     .put("carpet_south", "carpet_south_1")
@@ -29,7 +37,7 @@ public class C_18097419 extends C_78351241 {
         )
         .put(
             "Igloo",
-            C_16692459.m_80240729(
+            Pair.of(
                 "Iglu",
                 ImmutableMap.<String, String>builder()
                     .put("minecraft:igloo/igloo_bottom", "minecraft:igloo/bottom")
@@ -40,7 +48,7 @@ public class C_18097419 extends C_78351241 {
         )
         .put(
             "Ocean_Ruin",
-            C_16692459.m_80240729(
+            Pair.of(
                 "ORP",
                 ImmutableMap.<String, String>builder()
                     .put("minecraft:ruin/big_ruin1_brick", "minecraft:underwater_ruin/big_brick_1")
@@ -112,37 +120,34 @@ public class C_18097419 extends C_78351241 {
         )
         .build();
 
-    public C_18097419(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public C_18097419(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    public C_43273078 m_01806794() {
-        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_68183984);
-        C_82644596<?> c_82644596 = c_50967849.m_75424284("Children");
-        return this.m_72574737(
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(DSL.STRUCTURE_FEATURE);
+        OpticFinder<?> opticFinder = type.findField("Children");
+        return this.fixTypeEverywhereTyped(
             "ChunkStructuresTemplateRenameFix",
-            c_50967849,
-            c_32811432 -> c_32811432.m_93288156(
-                c_82644596,
-                c_328114322 -> c_328114322.m_21880976(
-                    C_17592268.m_72489512(), c_22499196 -> this.m_65826482(c_32811432.m_13619890(C_17592268.m_72489512()), c_22499196)
-                )
+            type,
+            typed -> typed.updateTyped(
+                opticFinder, typed2 -> typed2.update(DSL.remainderFinder(), dynamic -> this.m_65826482(typed.get(DSL.remainderFinder()), dynamic))
             )
         );
     }
 
-    private C_22499196<?> m_65826482(C_22499196<?> c_22499196, C_22499196<?> c_224991962) {
-        String string = c_22499196.m_54032749("id");
+    private Dynamic<?> m_65826482(Dynamic<?> dynamic, Dynamic<?> dynamic2) {
+        String string = dynamic.getString("id");
         if (f_29338656.containsKey(string)) {
-            C_16692459<String, ImmutableMap<String, String>> c_16692459 = f_29338656.get(string);
-            if (c_16692459.m_91473050().equals(c_224991962.m_54032749("id"))) {
-                String string2 = c_224991962.m_54032749("Template");
-                c_224991962 = c_224991962.m_19569765("Template", c_224991962.m_87124683(c_16692459.m_43755248().getOrDefault(string2, string2)));
+            Pair<String, ImmutableMap<String, String>> pair = f_29338656.get(string);
+            if (pair.getFirst().equals(dynamic2.getString("id"))) {
+                String string2 = dynamic2.getString("Template");
+                dynamic2 = dynamic2.set("Template", dynamic2.createString(pair.getSecond().getOrDefault(string2, string2)));
             }
         }
 
-        return c_224991962;
+        return dynamic2;
     }
 }
 

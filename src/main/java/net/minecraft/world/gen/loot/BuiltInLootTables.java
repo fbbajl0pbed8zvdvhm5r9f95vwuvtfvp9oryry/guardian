@@ -44,7 +44,7 @@ public class BuiltInLootTables {
     public static final Identifier ELDER_GUARDIAN = register("entities/elder_guardian");
     public static final Identifier SHULKER = register("entities/shulker");
     public static final Identifier IRON_GOLEM = register("entities/iron_golem");
-    public static final Identifier SNOWMAN = register("entities/snowman");
+    public static final Identifier SNOWMAN = register("entities/snow_golem");
     public static final Identifier RABBIT = register("entities/rabbit");
     public static final Identifier CHICKEN = register("entities/chicken");
     public static final Identifier PHANTOM = register("entities/phantom");
@@ -90,8 +90,8 @@ public class BuiltInLootTables {
     public static final Identifier HUSK = register("entities/husk");
     public static final Identifier VILLAGER = register("entities/zombie_villager");
     public static final Identifier VILLAGER_ENTITIE = register("entities/villager");
-    public static final Identifier EVOCATION_ILLAGER = register("entities/evocation_illager");
-    public static final Identifier VINDICATION_ILLAGER = register("entities/vindication_illager");
+    public static final Identifier EVOCATION_ILLAGER = register("entities/evoker");
+    public static final Identifier VINDICATION_ILLAGER = register("entities/vindicator");
     public static final Identifier LLAMA = register("entities/llama");
     public static final Identifier PARROT = register("entities/parrot");
     public static final Identifier PUFFERFISH = register("entities/pufferfish");

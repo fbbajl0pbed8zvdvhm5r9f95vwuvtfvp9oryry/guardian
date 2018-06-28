@@ -1,17 +1,22 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.schemas.Schema;
+
 public class C_40663342 extends C_44893374 {
-    public C_40663342(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl, "BlockEntityKeepPacked", C_17592268.f_52617100, "DUMMY");
+    public C_40663342(Schema schema, boolean bl) {
+        super(schema, bl, "BlockEntityKeepPacked", DSL.BLOCK_ENTITY, "DUMMY");
     }
 
-    private static C_22499196<?> m_88325299(C_22499196<?> c_22499196) {
-        return c_22499196.m_19569765("keepPacked", c_22499196.m_41356851(true));
+    private static Dynamic<?> m_88325299(Dynamic<?> dynamic) {
+        return dynamic.set("keepPacked", dynamic.createBoolean(true));
     }
 
     @Override
-    protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
-        return c_32811432.m_21880976(C_17592268.m_72489512(), C_40663342::m_88325299);
+    protected Typed<?> m_25970257(Typed<?> typed) {
+        return typed.update(DSL.remainderFinder(), C_40663342::m_88325299);
     }
 }
 

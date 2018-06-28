@@ -25,10 +25,5 @@ public class SweepingEdgeEnchantment extends Enchantment {
     public static float getSweepingDamageRatio(int i) {
         return 1.0F - 1.0F / (i + 1);
     }
-
-    @Override
-    public String getTranslationKey() {
-        return "enchantment.sweeping";
-    }
 }
 

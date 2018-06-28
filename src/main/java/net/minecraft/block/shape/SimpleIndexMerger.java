@@ -25,6 +25,10 @@ final class SimpleIndexMerger extends AbstractDoubleList implements IndexMerger 
             boolean bl3 = i < k;
             boolean bl4 = j < l;
             if (!bl3 && !bl4) {
+                if (this.valueIndices.isEmpty()) {
+                    this.valueIndices.add(Math.min(doubleList.getDouble(k - 1), doubleList2.getDouble(l - 1)));
+                }
+
                 return;
             }
 

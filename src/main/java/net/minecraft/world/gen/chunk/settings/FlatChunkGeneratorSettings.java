@@ -1,18 +1,26 @@
 package net.minecraft.world.gen.chunk.settings;
 
 import com.google.common.base.Splitter;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.gson.JsonElement;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Pair;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
@@ -136,17 +144,17 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     });
     private final List<FlatWorldLayer> layers = Lists.newArrayList();
     private final Map<String, Map<String, String>> features = Maps.newHashMap();
-    private int biome;
+    private Biome biome;
     private final BlockState[] blocks = new BlockState[256];
     private boolean voidPlatform;
     private int seaLevel;
 
-    public int getBiome() {
+    public Biome getBiome() {
         return this.biome;
     }
 
-    public void setBiome(int i) {
-        this.biome = i;
+    public void setBiome(Biome biome) {
+        this.biome = biome;
     }
 
     public Map<String, Map<String, String>> getFeatures() {
@@ -200,7 +208,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         }
 
         stringBuilder.append(";");
-        stringBuilder.append(this.biome);
+        stringBuilder.append(Biome.REGISTRY.getKey(this.biome));
         stringBuilder.append(";");
         if (!this.features.isEmpty()) {
             int j = 0;
@@ -234,6 +242,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         return stringBuilder.toString();
     }
 
+    @Environment(EnvType.CLIENT)
     private static FlatWorldLayer parseLayer(String string, int i) {
         String[] strings = string.split("\\*", 2);
         int j;
@@ -257,6 +266,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         return flatWorldLayer;
     }
 
+    @Environment(EnvType.CLIENT)
     private static List<FlatWorldLayer> getLayers(String string) {
         List<FlatWorldLayer> list = Lists.newArrayList();
         String[] strings = string.split(",");
@@ -275,12 +285,84 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         return list;
     }
 
-    public static FlatChunkGeneratorSettings m_64506989(JsonElement jsonElement) {
-        return of(
-            jsonElement.getAsJsonObject().has("flat_world_options") ? jsonElement.getAsJsonObject().getAsJsonPrimitive("flat_world_options").getAsString() : ""
+    @Environment(EnvType.CLIENT)
+    public <T> Dynamic<T> m_48412693(DynamicOps<T> dynamicOps) {
+        T object = dynamicOps.createList(
+            this.layers
+                .stream()
+                .map(
+                    flatWorldLayer -> dynamicOps.createMap(
+                        ImmutableMap.of(
+                            dynamicOps.createString("height"),
+                            dynamicOps.createInt(flatWorldLayer.getSize()),
+                            dynamicOps.createString("block"),
+                            dynamicOps.createString(Block.REGISTRY.getKey(flatWorldLayer.getBlockState().getBlock()).toString())
+                        )
+                    )
+                )
+        );
+        T object2 = dynamicOps.createMap(
+            this.features
+                .entrySet()
+                .stream()
+                .map(
+                    entry -> Pair.of(
+                        dynamicOps.createString(entry.getKey().toLowerCase(Locale.ROOT)),
+                        dynamicOps.createMap(
+                            entry.getValue()
+                                .entrySet()
+                                .stream()
+                                .map(entryx -> Pair.of(dynamicOps.createString((String)entryx.getKey()), dynamicOps.createString((String)entryx.getValue())))
+                                .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond))
+                        )
+                    )
+                )
+                .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond))
+        );
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("layers"),
+                    object,
+                    dynamicOps.createString("biome"),
+                    dynamicOps.createString(Biome.REGISTRY.getKey(this.biome).toString()),
+                    dynamicOps.createString("structures"),
+                    object2
+                )
+            )
         );
     }
 
+    public static FlatChunkGeneratorSettings m_26458840(Dynamic<?> dynamic) {
+        FlatChunkGeneratorSettings flatChunkGeneratorSettings = ChunkGeneratorType.FLAT.createSettings();
+        List<FlatWorldLayer> list = dynamic.get("layers")
+            .flatMap(Dynamic::getStream)
+            .orElse(Stream.empty())
+            .<FlatWorldLayer>map(dynamicx -> new FlatWorldLayer(dynamicx.getInt("height", 1), Block.byKey(dynamicx.getString("block"))))
+            .collect(Collectors.toList());
+        if (list.isEmpty()) {
+            return ofDefault();
+        }
+
+        flatChunkGeneratorSettings.getLayers().addAll(list);
+        flatChunkGeneratorSettings.processLayers();
+        flatChunkGeneratorSettings.setBiome(Biome.REGISTRY.get(new Identifier(dynamic.getString("biome"))));
+        return flatChunkGeneratorSettings;
+    }
+
+    public static FlatChunkGeneratorSettings ofDefault() {
+        FlatChunkGeneratorSettings flatChunkGeneratorSettings = ChunkGeneratorType.FLAT.createSettings();
+        flatChunkGeneratorSettings.setBiome(Biomes.PLAINS);
+        flatChunkGeneratorSettings.getLayers().add(new FlatWorldLayer(1, Blocks.BEDROCK));
+        flatChunkGeneratorSettings.getLayers().add(new FlatWorldLayer(2, Blocks.DIRT));
+        flatChunkGeneratorSettings.getLayers().add(new FlatWorldLayer(1, Blocks.GRASS_BLOCK));
+        flatChunkGeneratorSettings.processLayers();
+        flatChunkGeneratorSettings.getFeatures().put("village", Maps.newHashMap());
+        return flatChunkGeneratorSettings;
+    }
+
+    @Environment(EnvType.CLIENT)
     public static FlatChunkGeneratorSettings of(String string) {
         Iterator<String> iterator = Splitter.on(';').split(string).iterator();
         if (!iterator.hasNext()) {
@@ -295,12 +377,8 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
 
         flatChunkGeneratorSettings.getLayers().addAll(list);
         flatChunkGeneratorSettings.processLayers();
-        int i = Biome.getId(Biomes.PLAINS);
-        if (iterator.hasNext()) {
-            i = MathHelper.parseInt(iterator.next(), i);
-        }
-
-        flatChunkGeneratorSettings.setBiome(i);
+        Biome biome = iterator.hasNext() ? Biome.REGISTRY.get(new Identifier(iterator.next())) : null;
+        flatChunkGeneratorSettings.setBiome(biome == null ? Biomes.PLAINS : biome);
         if (iterator.hasNext()) {
             String[] strings = iterator.next().toLowerCase(Locale.ROOT).split(",");
 
@@ -327,11 +405,13 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         return flatChunkGeneratorSettings;
     }
 
+    @Environment(EnvType.CLIENT)
     private void addStructure(String string) {
         Map<String, String> map = Maps.newHashMap();
         this.features.put(string, map);
     }
 
+    @Environment(EnvType.CLIENT)
     private void addStructureOption(String string, String string2, String string3) {
         this.features.get(string).put(string2, string3);
         if ("village".equals(string) && "distance".equals(string2)) {
@@ -367,17 +447,6 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         if ("mansion".equals(string) && "distance".equals(string2)) {
             this.woodlandMansionSpacing = MathHelper.parseInt(string3, this.woodlandMansionSpacing, 1);
         }
-    }
-
-    public static FlatChunkGeneratorSettings ofDefault() {
-        FlatChunkGeneratorSettings flatChunkGeneratorSettings = ChunkGeneratorType.FLAT.createSettings();
-        flatChunkGeneratorSettings.setBiome(Biome.getId(Biomes.PLAINS));
-        flatChunkGeneratorSettings.getLayers().add(new FlatWorldLayer(1, Blocks.BEDROCK));
-        flatChunkGeneratorSettings.getLayers().add(new FlatWorldLayer(2, Blocks.DIRT));
-        flatChunkGeneratorSettings.getLayers().add(new FlatWorldLayer(1, Blocks.GRASS_BLOCK));
-        flatChunkGeneratorSettings.processLayers();
-        flatChunkGeneratorSettings.getFeatures().put("village", Maps.newHashMap());
-        return flatChunkGeneratorSettings;
     }
 
     public boolean hasVoidPlatform() {

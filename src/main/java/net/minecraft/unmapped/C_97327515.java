@@ -1,11 +1,13 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
 import java.util.Map;
-import java.util.stream.Collectors;
-import net.minecraft.util.Utils;
 
-public class C_97327515 extends C_78351241 {
+public class C_97327515 extends DataFix {
     private static final Map<String, String> f_03586997 = ImmutableMap.<String, String>builder()
         .put("minecraft:recipes/brewing/speckled_melon", "minecraft:recipes/brewing/glistering_melon_slice")
         .put("minecraft:recipes/building_blocks/black_stained_hardened_clay", "minecraft:recipes/building_blocks/black_terracotta")
@@ -64,37 +66,19 @@ public class C_97327515 extends C_78351241 {
         .put("minecraft:recipes/transportation/golden_rail", "minecraft:recipes/transportation/powered_rail")
         .build();
 
-    public C_97327515(C_16776919 c_16776919, boolean bl) {
-        super(c_16776919, bl);
+    public C_97327515(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override
-    protected C_43273078 m_01806794() {
-        return this.m_72574737(
+    protected TypeRewriteRule makeRule() {
+        return this.fixTypeEverywhereTyped(
             "AdvancementsFix",
-            this.m_72622138().m_12844247(C_17592268.f_50974670),
-            c_32811432 -> c_32811432.m_21880976(
-                C_17592268.m_72489512(),
-                c_22499196 -> Utils.m_35906685(
-                    c_22499196.m_18835418()
-                        .map(
-                            map -> map.entrySet()
-                                .stream()
-                                .map(
-                                    entry -> {
-                                        C_22499196<?> c_224991962 = Utils.m_35906685(
-                                            entry.getKey().m_14072185().map(string -> c_22499196.m_87124683(f_03586997.getOrDefault(string, string))),
-                                            entry.getKey()
-                                        );
-                                        return C_16692459.m_80240729(c_224991962, entry.getValue());
-                                    }
-                                )
-                                .collect(Collectors.toMap(C_16692459::m_91473050, C_16692459::m_43755248))
-                        )
-                        .map(c_22499196::m_13847146),
-                    c_22499196
-                )
-            )
+            this.getInputSchema().getType(DSL.ADVANCEMENTS),
+            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.updateMapValues(pair -> {
+                String string = pair.getFirst().getStringValue().orElse("");
+                return pair.mapFirst(dynamic2 -> dynamic.createString(f_03586997.getOrDefault(string, string)));
+            }))
         );
     }
 }
