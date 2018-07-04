@@ -14,6 +14,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -109,7 +110,7 @@ public class ChunkMap {
         }
 
         if (!this.loading.isEmpty()) {
-            long m = System.nanoTime() + 50000000L;
+            long m = Utils.getTimeNanos() + 50000000L;
             int j = 49;
             Iterator<ChunkHolder> iterator = this.loading.iterator();
 
@@ -123,7 +124,7 @@ public class ChunkMap {
                             this.populating.remove(chunkHolder3);
                         }
 
-                        if (--j < 0 || System.nanoTime() > m) {
+                        if (--j < 0 || Utils.getTimeNanos() > m) {
                             break;
                         }
                     }

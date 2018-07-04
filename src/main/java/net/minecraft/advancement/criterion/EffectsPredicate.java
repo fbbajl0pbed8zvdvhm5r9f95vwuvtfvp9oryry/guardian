@@ -99,30 +99,30 @@ public class EffectsPredicate {
     }
 
     public static class EffectPredicate {
-        private final NumberPredicate amplifier;
-        private final NumberPredicate duration;
+        private final NumberPredicate.Ints amplifier;
+        private final NumberPredicate.Ints duration;
         @Nullable
         private final Boolean ambient;
         @Nullable
         private final Boolean visible;
 
-        public EffectPredicate(NumberPredicate numberPredicate, NumberPredicate numberPredicate2, @Nullable Boolean boolean_, @Nullable Boolean boolean_2) {
-            this.amplifier = numberPredicate;
-            this.duration = numberPredicate2;
+        public EffectPredicate(NumberPredicate.Ints ints, NumberPredicate.Ints ints2, @Nullable Boolean boolean_, @Nullable Boolean boolean_2) {
+            this.amplifier = ints;
+            this.duration = ints2;
             this.ambient = boolean_;
             this.visible = boolean_2;
         }
 
         public EffectPredicate() {
-            this(NumberPredicate.ANY, NumberPredicate.ANY, null, null);
+            this(NumberPredicate.Ints.ANY, NumberPredicate.Ints.ANY, null, null);
         }
 
         public boolean matches(@Nullable StatusEffectInstance statusEffectInstance) {
             if (statusEffectInstance == null) {
                 return false;
-            } else if (!this.amplifier.matches(statusEffectInstance.getAmplifier())) {
+            } else if (!this.amplifier.test(statusEffectInstance.getAmplifier())) {
                 return false;
-            } else if (!this.duration.matches(statusEffectInstance.getDuration())) {
+            } else if (!this.duration.test(statusEffectInstance.getDuration())) {
                 return false;
             } else {
                 return this.ambient != null && this.ambient != statusEffectInstance.isAmbient()
@@ -141,11 +141,11 @@ public class EffectsPredicate {
         }
 
         public static EffectsPredicate.EffectPredicate fromJson(JsonObject jsonObject) {
-            NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("amplifier"));
-            NumberPredicate numberPredicate2 = NumberPredicate.fromJson(jsonObject.get("duration"));
+            NumberPredicate.Ints ints = NumberPredicate.Ints.fromJson(jsonObject.get("amplifier"));
+            NumberPredicate.Ints ints2 = NumberPredicate.Ints.fromJson(jsonObject.get("duration"));
             Boolean boolean_ = jsonObject.has("ambient") ? JsonUtils.getBoolean(jsonObject, "ambient") : null;
             Boolean boolean_2 = jsonObject.has("visible") ? JsonUtils.getBoolean(jsonObject, "visible") : null;
-            return new EffectsPredicate.EffectPredicate(numberPredicate, numberPredicate2, boolean_, boolean_2);
+            return new EffectsPredicate.EffectPredicate(ints, ints2, boolean_, boolean_2);
         }
     }
 }

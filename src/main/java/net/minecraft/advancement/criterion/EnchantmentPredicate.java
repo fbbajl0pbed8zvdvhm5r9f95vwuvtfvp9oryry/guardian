@@ -14,16 +14,16 @@ import net.minecraft.util.JsonUtils;
 public class EnchantmentPredicate {
     public static final EnchantmentPredicate ANY = new EnchantmentPredicate();
     private final Enchantment enchantment;
-    private final NumberPredicate level;
+    private final NumberPredicate.Ints level;
 
     public EnchantmentPredicate() {
         this.enchantment = null;
-        this.level = NumberPredicate.ANY;
+        this.level = NumberPredicate.Ints.ANY;
     }
 
-    public EnchantmentPredicate(@Nullable Enchantment enchantment, NumberPredicate numberPredicate) {
+    public EnchantmentPredicate(@Nullable Enchantment enchantment, NumberPredicate.Ints ints) {
         this.enchantment = enchantment;
-        this.level = numberPredicate;
+        this.level = ints;
     }
 
     public boolean matches(Map<Enchantment, Integer> map) {
@@ -33,12 +33,12 @@ public class EnchantmentPredicate {
             }
 
             int i = map.get(this.enchantment);
-            if (this.level != null && !this.level.matches(i)) {
+            if (this.level != null && !this.level.test(i)) {
                 return false;
             }
         } else if (this.level != null) {
             for (Integer integer : map.values()) {
-                if (this.level.matches(integer.intValue())) {
+                if (this.level.test(integer)) {
                     return true;
                 }
             }
@@ -75,8 +75,8 @@ public class EnchantmentPredicate {
                 }
             }
 
-            NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("levels"));
-            return new EnchantmentPredicate(enchantment, numberPredicate);
+            NumberPredicate.Ints ints = NumberPredicate.Ints.fromJson(jsonObject.get("levels"));
+            return new EnchantmentPredicate(enchantment, ints);
         } else {
             return ANY;
         }

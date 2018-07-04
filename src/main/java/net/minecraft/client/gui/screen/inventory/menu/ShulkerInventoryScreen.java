@@ -31,8 +31,8 @@ public class ShulkerInventoryScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.inventory.getDisplayName().getString(), 8, 6, 4210752);
-        this.textRenderer.draw(this.playerInventory.getDisplayName().getString(), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.inventory.getDisplayName().getString(), 8.0F, 6.0F, 4210752);
+        this.textRenderer.draw(this.playerInventory.getDisplayName().getString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

@@ -22,6 +22,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.BufferUploader;
 import net.minecraft.client.render.vertex.VertexBuffer;
 import net.minecraft.client.render.vertex.VertexBufferUploader;
+import net.minecraft.util.Utils;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
@@ -99,7 +100,7 @@ public class ChunkRenderDispatcher {
                     bl = true;
                 }
             }
-        } while (l != 0L && bl2 && l >= System.nanoTime());
+        } while (l != 0L && bl2 && l >= Utils.getTimeNanos());
 
         return bl;
     }

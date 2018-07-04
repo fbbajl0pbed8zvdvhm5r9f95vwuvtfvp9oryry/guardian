@@ -10,6 +10,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
+import net.minecraft.datafixer.TypeReferences;
 
 public class WaterPotionFix extends DataFix {
     public WaterPotionFix(Schema schema, boolean bl) {
@@ -18,8 +19,8 @@ public class WaterPotionFix extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        Type<?> type = this.getInputSchema().getType(TypeReferences.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(TypeReferences.ITEM_NAME.typeName(), DSL.namespacedString()));
         OpticFinder<?> opticFinder2 = type.findField("tag");
         return this.fixTypeEverywhereTyped(
             "ItemWaterPotionFix",

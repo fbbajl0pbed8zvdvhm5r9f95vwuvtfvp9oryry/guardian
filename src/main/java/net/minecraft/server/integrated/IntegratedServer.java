@@ -129,7 +129,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 1.13-pre5");
+        LOGGER.info("Starting integrated minecraft server version 1.13-pre6");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);

@@ -2,11 +2,14 @@ package net.minecraft.advancement.criterion;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.text.TranslatableText;
 
 public class WrappedNumberPredicate {
     public static final WrappedNumberPredicate ANY = new WrappedNumberPredicate(null, null);
+    public static final SimpleCommandExceptionType INTS_ONLY_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.range.ints"));
     private final Float min;
     private final Float max;
 
@@ -44,7 +47,7 @@ public class WrappedNumberPredicate {
         } else {
             if (!bl && stringReader.canRead() && stringReader.peek() == '.') {
                 stringReader.setCursor(i);
-                throw NumberPredicate.DECIMAL_NOT_ALLOWED_EXCEPTION.createWithContext(stringReader);
+                throw INTS_ONLY_EXCEPTION.createWithContext(stringReader);
             }
 
             float_2 = float_;

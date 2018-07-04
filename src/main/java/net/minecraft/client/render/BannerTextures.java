@@ -14,6 +14,7 @@ import net.minecraft.client.render.texture.LayeredColorMaskTexture;
 import net.minecraft.client.render.texture.MissingTextureAtlasSprite;
 import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class BannerTextures {
@@ -65,7 +66,7 @@ public class BannerTextures {
                     this.textures.put(string, cachedTexture);
                 }
 
-                cachedTexture.timestamp = System.currentTimeMillis();
+                cachedTexture.timestamp = Utils.getTimeMillis();
                 return cachedTexture.location;
             } else {
                 return MissingTextureAtlasSprite.getLocation();
@@ -73,7 +74,7 @@ public class BannerTextures {
         }
 
         private boolean freeCacheSlot() {
-            long l = System.currentTimeMillis();
+            long l = Utils.getTimeMillis();
             Iterator<String> iterator = this.textures.keySet().iterator();
 
             while (iterator.hasNext()) {

@@ -1,5 +1,6 @@
 package net.minecraft.command.argument;
 
+import com.google.common.collect.Iterables;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -125,9 +126,11 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
             } catch (CommandSyntaxException var7) {
             }
 
-            return entitySelectorParser.addSuggestions(
-                suggestionsBuilder, suggestionsBuilderx -> SuggestionProvider.suggestMatching(suggestionProvider.getPlayerNames(), suggestionsBuilderx)
-            );
+            return entitySelectorParser.addSuggestions(suggestionsBuilder, suggestionsBuilderx -> {
+                Collection<String> collection = suggestionProvider.getPlayerNames();
+                Iterable<String> iterable = this.players ? collection : Iterables.concat(collection, suggestionProvider.getSelectedEntities());
+                SuggestionProvider.suggestMatching(iterable, suggestionsBuilderx);
+            });
         } else {
             return Suggestions.empty();
         }

@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerServerListWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class LanServerEntry extends MultiplayerServerListWidget.C_6890414 {
@@ -36,11 +37,11 @@ public class LanServerEntry extends MultiplayerServerListWidget.C_6890414 {
     @Override
     public boolean mouseClicked(double d, double e, int i) {
         this.multiplayerScreen.moveToServer(this.getIndex());
-        if (Minecraft.getTime() - this.time < 250L) {
+        if (Utils.getTimeMillis() - this.time < 250L) {
             this.multiplayerScreen.connect();
         }
 
-        this.time = Minecraft.getTime();
+        this.time = Utils.getTimeMillis();
         return false;
     }
 

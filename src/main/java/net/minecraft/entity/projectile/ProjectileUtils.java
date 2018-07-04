@@ -1,6 +1,9 @@
 package net.minecraft.entity.projectile;
 
+import com.google.common.collect.ImmutableSet;
 import java.util.List;
+import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -12,7 +15,7 @@ import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public final class ProjectileUtils {
-    public static HitResult getHitResult(Entity entity, boolean bl, boolean bl2, Entity entity2) {
+    public static HitResult getHitResult(Entity entity, boolean bl, boolean bl2, @Nullable Entity entity2) {
         double d = entity.x;
         double e = entity.y;
         double f = entity.z;
@@ -21,7 +24,7 @@ public final class ProjectileUtils {
         double i = entity.velocityZ;
         World world = entity.world;
         Vec3d vec3d = new Vec3d(d, e, f);
-        if (!world.hasNoCollisions(entity, entity.getShape())) {
+        if (!world.hasNoCollisions(entity, entity.getShape(), !bl2 && entity2 != null ? asSet(entity2) : ImmutableSet.of())) {
             return new HitResult(HitResult.Type.BLOCK, vec3d, Direction.getNearest(g, h, i), new BlockPos(entity));
         }
 
@@ -57,6 +60,11 @@ public final class ProjectileUtils {
         }
 
         return hitResult;
+    }
+
+    private static Set<Entity> asSet(Entity entity) {
+        Entity entity2 = entity.getMount();
+        return entity2 != null ? ImmutableSet.of(entity, entity2) : ImmutableSet.of(entity);
     }
 
     public static final void rotateTowardsMovement(Entity entity, float f) {

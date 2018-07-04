@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.gen.WorldGenRandom;
@@ -123,9 +124,9 @@ public class StructurePlaceSettings {
         if (this.random != null) {
             return this.random;
         } else if (this.seed != null) {
-            return this.seed == 0L ? new Random(System.currentTimeMillis()) : new Random(this.seed);
+            return this.seed == 0L ? new Random(Utils.getTimeMillis()) : new Random(this.seed);
         } else {
-            return blockPos == null ? new Random(System.currentTimeMillis()) : WorldGenRandom.seedSlimeChunk(blockPos.getX(), blockPos.getZ(), 0L, 987234911L);
+            return blockPos == null ? new Random(Utils.getTimeMillis()) : WorldGenRandom.seedSlimeChunk(blockPos.getX(), blockPos.getZ(), 0L, 987234911L);
         }
     }
 

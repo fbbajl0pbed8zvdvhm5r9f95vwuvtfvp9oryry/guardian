@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.datafixer.TypeReferences;
 
 public class BedBlockEntityFix extends DataFix {
     public BedBlockEntityFix(Schema schema, boolean bl) {
@@ -23,7 +24,7 @@ public class BedBlockEntityFix extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getOutputSchema().getType(DSL.CHUNK);
+        Type<?> type = this.getOutputSchema().getType(TypeReferences.CHUNK);
         Type<?> type2 = type.findFieldType("Level");
         Type<?> type3 = type2.findFieldType("TileEntities");
         if (!(type3 instanceof ListType)) {
@@ -42,13 +43,13 @@ public class BedBlockEntityFix extends DataFix {
         return TypeRewriteRule.seq(
             this.fixTypeEverywhere(
                 "InjectBedBlockEntityType",
-                this.getInputSchema().findChoiceType(DSL.BLOCK_ENTITY),
-                this.getOutputSchema().findChoiceType(DSL.BLOCK_ENTITY),
+                this.getInputSchema().findChoiceType(TypeReferences.BLOCK_ENTITY),
+                this.getOutputSchema().findChoiceType(TypeReferences.BLOCK_ENTITY),
                 dynamicOps -> pair -> pair
             ),
             this.fixTypeEverywhereTyped(
                 "BedBlockEntityInjecter",
-                this.getOutputSchema().getType(DSL.CHUNK),
+                this.getOutputSchema().getType(TypeReferences.CHUNK),
                 typed -> {
                     Typed<?> typed2 = typed.getTyped(opticFinder);
                     Dynamic<?> dynamic = typed2.get(DSL.remainderFinder());

@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -22,7 +23,7 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
     public void render(float f, long l) {
         PlayerEntity playerEntity = this.minecraft.player;
-        double d = System.nanoTime();
+        double d = Utils.getTimeNanos();
         if (d - this.lastUpdateTime > 1.0E8) {
             this.lastUpdateTime = d;
             this.collisions = playerEntity.world.getCollisions(playerEntity, playerEntity.getShape().expand(6.0));

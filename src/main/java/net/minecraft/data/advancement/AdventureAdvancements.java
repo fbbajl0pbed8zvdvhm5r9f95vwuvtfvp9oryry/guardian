@@ -268,7 +268,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
             .criterion(
                 "killed_skeleton",
                 KilledTrigger.Instance.playerKilledEntity(
-                    EntityPredicate.Builder.create().type(EntityType.SKELETON).distance(DistancePredicate.horizontal(NumberPredicate.min(50.0F))),
+                    EntityPredicate.Builder.create().type(EntityType.SKELETON).distance(DistancePredicate.horizontal(NumberPredicate.Floats.ofAtLeast(50.0F))),
                     DamageSourcePredicate.Instance.damageType().projectile(true)
                 )
             )

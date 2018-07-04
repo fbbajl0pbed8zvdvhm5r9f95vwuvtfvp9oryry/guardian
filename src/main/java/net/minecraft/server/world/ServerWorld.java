@@ -3,7 +3,7 @@ package net.minecraft.server.world;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.ListenableFuture;
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -51,7 +51,7 @@ import net.minecraft.server.world.tick.ScheduledTick;
 import net.minecraft.server.world.tick.ServerTickList;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.WeightedPicker;
@@ -113,10 +113,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this, fluid -> fluid == null || fluid == Fluids.EMPTY, Fluid.REGISTRY::getKey, Fluid.REGISTRY::get, this::tickFluid
     );
     protected final VillageSiege villageSiege = new VillageSiege(this);
-    private final ServerWorld.BlockEventQueue[] blockEvents = new ServerWorld.BlockEventQueue[]{
-        new ServerWorld.BlockEventQueue(), new ServerWorld.BlockEventQueue()
-    };
-    private int nextBlockEventQueueIndex;
+    ObjectLinkedOpenHashSet<BlockEvent> blockEvents = new ObjectLinkedOpenHashSet<>();
+    private boolean ticking;
 
     public ServerWorld(MinecraftServer minecraftServer, WorldStorage worldStorage, WorldData worldData, int i, Profiler profiler) {
         super(worldStorage, worldData, DimensionType.byId(i).create(), profiler, false);
@@ -168,6 +166,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public void tick() {
+        this.ticking = true;
         super.tick();
         if (this.getData().isHardcore() && this.getDifficulty() != Difficulty.HARD) {
             this.getData().setDifficulty(Difficulty.HARD);
@@ -214,6 +213,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.portalForcer.tick(this.getTime());
         this.profiler.pop();
         this.doBlockEvents();
+        this.ticking = false;
+    }
+
+    public boolean isTicking() {
+        return this.ticking;
     }
 
     @Nullable
@@ -677,12 +681,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
         ServerChunkCache serverChunkCache = this.getChunkSource();
         if (serverChunkCache.shouldSave()) {
             if (progressListener != null) {
-                progressListener.progressStartNoAbort(new LiteralText("Saving level"));
+                progressListener.progressStartNoAbort(new TranslatableText("menu.savingLevel"));
             }
 
             this.saveData();
             if (progressListener != null) {
-                progressListener.progressStage(new LiteralText("Saving chunks"));
+                progressListener.progressStage(new TranslatableText("menu.savingChunks"));
             }
 
             serverChunkCache.save(bl);
@@ -835,39 +839,25 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public void addBlockEvent(BlockPos blockPos, Block block, int i, int j) {
-        BlockEvent blockEvent = new BlockEvent(blockPos, block, i, j);
-
-        for (BlockEvent blockEvent2 : this.blockEvents[this.nextBlockEventQueueIndex]) {
-            if (blockEvent2.equals(blockEvent)) {
-                return;
-            }
-        }
-
-        this.blockEvents[this.nextBlockEventQueueIndex].add(blockEvent);
+        this.blockEvents.add(new BlockEvent(blockPos, block, i, j));
     }
 
     private void doBlockEvents() {
-        while (!this.blockEvents[this.nextBlockEventQueueIndex].isEmpty()) {
-            int i = this.nextBlockEventQueueIndex;
-            this.nextBlockEventQueueIndex ^= 1;
-
-            for (BlockEvent blockEvent : this.blockEvents[i]) {
-                if (this.doBlockEvent(blockEvent)) {
-                    this.server
-                        .getPlayerManager()
-                        .sendPacket(
-                            null,
-                            blockEvent.getPos().getX(),
-                            blockEvent.getPos().getY(),
-                            blockEvent.getPos().getZ(),
-                            64.0,
-                            this.dimension.getType().getId(),
-                            new BlockEventS2CPacket(blockEvent.getPos(), blockEvent.getBlock(), blockEvent.getData(), blockEvent.getType())
-                        );
-                }
+        while (!this.blockEvents.isEmpty()) {
+            BlockEvent blockEvent = this.blockEvents.removeFirst();
+            if (this.doBlockEvent(blockEvent)) {
+                this.server
+                    .getPlayerManager()
+                    .sendPacket(
+                        null,
+                        blockEvent.getPos().getX(),
+                        blockEvent.getPos().getY(),
+                        blockEvent.getPos().getZ(),
+                        64.0,
+                        this.dimension.getType().getId(),
+                        new BlockEventS2CPacket(blockEvent.getPos(), blockEvent.getBlock(), blockEvent.getData(), blockEvent.getType())
+                    );
             }
-
-            this.blockEvents[i].clear();
         }
     }
 
@@ -993,8 +983,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Nullable
     @Override
-    public BlockPos findNearestStructure(String string, BlockPos blockPos, boolean bl, int i) {
-        return this.getChunkSource().findNearestStructure(this, string, blockPos, bl, i);
+    public BlockPos findNearestStructure(String string, BlockPos blockPos, int i) {
+        return this.getChunkSource().findNearestStructure(this, string, blockPos, i);
     }
 
     @Override
@@ -1005,11 +995,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     public TagManager getTagManager() {
         return this.server.getTags();
-    }
-
-    static class BlockEventQueue extends ArrayList<BlockEvent> {
-        private BlockEventQueue() {
-        }
     }
 }
 

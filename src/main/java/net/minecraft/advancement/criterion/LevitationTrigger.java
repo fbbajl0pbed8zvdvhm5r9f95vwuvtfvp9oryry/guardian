@@ -52,8 +52,8 @@ public class LevitationTrigger implements CriterionTrigger<LevitationTrigger.Ins
 
     public LevitationTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
         DistancePredicate distancePredicate = DistancePredicate.fromJson(jsonObject.get("distance"));
-        NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("duration"));
-        return new LevitationTrigger.Instance(distancePredicate, numberPredicate);
+        NumberPredicate.Ints ints = NumberPredicate.Ints.fromJson(jsonObject.get("duration"));
+        return new LevitationTrigger.Instance(distancePredicate, ints);
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, Vec3d vec3d, int i) {
@@ -65,22 +65,22 @@ public class LevitationTrigger implements CriterionTrigger<LevitationTrigger.Ins
 
     public static class Instance extends AbstractCriterionTriggerInstance {
         private final DistancePredicate distance;
-        private final NumberPredicate duration;
+        private final NumberPredicate.Ints duration;
 
-        public Instance(DistancePredicate distancePredicate, NumberPredicate numberPredicate) {
+        public Instance(DistancePredicate distancePredicate, NumberPredicate.Ints ints) {
             super(LevitationTrigger.ID);
             this.distance = distancePredicate;
-            this.duration = numberPredicate;
+            this.duration = ints;
         }
 
         public static LevitationTrigger.Instance levitated(DistancePredicate distancePredicate) {
-            return new LevitationTrigger.Instance(distancePredicate, NumberPredicate.ANY);
+            return new LevitationTrigger.Instance(distancePredicate, NumberPredicate.Ints.ANY);
         }
 
         public boolean run(ServerPlayerEntity serverPlayerEntity, Vec3d vec3d, int i) {
             return !this.distance.matches(vec3d.x, vec3d.y, vec3d.z, serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z)
                 ? false
-                : this.duration.matches(i);
+                : this.duration.test(i);
         }
 
         @Override

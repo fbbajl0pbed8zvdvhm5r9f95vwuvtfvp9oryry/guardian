@@ -32,6 +32,7 @@ import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.command.argument.NbtPathArgument;
 import net.minecraft.command.argument.ObjectiveArgument;
+import net.minecraft.command.argument.RangeArgument;
 import net.minecraft.command.argument.RotationArgument;
 import net.minecraft.command.argument.ScoreHolderArgument;
 import net.minecraft.command.argument.Vec3dArgument;
@@ -52,7 +53,6 @@ import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.unmapped.C_3652263;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.structure.StructureBox;
@@ -537,9 +537,9 @@ public class ExecuteCommand {
                                             .then(
                                                 addConditional(
                                                     commandNode,
-                                                    CommandManager.argument("range", C_3652263.m_6194155()),
+                                                    CommandManager.argument("range", RangeArgument.intRange()),
                                                     bl,
-                                                    commandContext -> testScoreMatch(commandContext, C_3652263.m_0263528(commandContext, "range"))
+                                                    commandContext -> testScoreMatch(commandContext, RangeArgument.Ints.getRange(commandContext, "range"))
                                                 )
                                             )
                                     )
@@ -632,11 +632,11 @@ public class ExecuteCommand {
         }
     }
 
-    private static boolean testScoreMatch(CommandContext<CommandSourceStack> commandContext, NumberPredicate numberPredicate) throws CommandSyntaxException {
+    private static boolean testScoreMatch(CommandContext<CommandSourceStack> commandContext, NumberPredicate.Ints ints) throws CommandSyntaxException {
         String string = ScoreHolderArgument.getName(commandContext, "target");
         ScoreboardObjective scoreboardObjective = ObjectiveArgument.getObjective(commandContext, "targetObjective");
         Scoreboard scoreboard = commandContext.getSource().getServer().getScoreboard();
-        return !scoreboard.hasScore(string, scoreboardObjective) ? false : numberPredicate.matches(scoreboard.getScore(string, scoreboardObjective).get());
+        return !scoreboard.hasScore(string, scoreboardObjective) ? false : ints.test(scoreboard.getScore(string, scoreboardObjective).get());
     }
 
     private static Collection<CommandSourceStack> getSourceOrEmptyForConditionFork(CommandContext<CommandSourceStack> commandContext, boolean bl, boolean bl2) {

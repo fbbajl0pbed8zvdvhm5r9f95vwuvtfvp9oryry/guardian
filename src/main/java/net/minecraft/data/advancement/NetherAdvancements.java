@@ -90,7 +90,9 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
                 false
             )
             .rewards(AdvancementRewards.Builder.xp(100))
-            .criterion("travelled", NetherTravelTrigger.Instance.travelledThroughNether(DistancePredicate.horizontal(NumberPredicate.min(7000.0F))))
+            .criterion(
+                "travelled", NetherTravelTrigger.Instance.travelledThroughNether(DistancePredicate.horizontal(NumberPredicate.Floats.ofAtLeast(7000.0F)))
+            )
             .build(consumer, "nether/fast_travel");
         Advancement advancement5 = Advancement.Builder.create()
             .parent(advancement2)
@@ -166,7 +168,7 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
                 true,
                 false
             )
-            .criterion("beacon", ConstructBeaconTrigger.Instance.constructedBeacon(NumberPredicate.min(1.0F)))
+            .criterion("beacon", ConstructBeaconTrigger.Instance.constructedBeacon(NumberPredicate.Ints.ofAtLeast(1)))
             .build(consumer, "nether/create_beacon");
         Advancement advancement10 = Advancement.Builder.create()
             .parent(advancement9)
@@ -180,7 +182,7 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
                 true,
                 false
             )
-            .criterion("beacon", ConstructBeaconTrigger.Instance.constructedBeacon(NumberPredicate.m_2450982(4.0F)))
+            .criterion("beacon", ConstructBeaconTrigger.Instance.constructedBeacon(NumberPredicate.Ints.of(4)))
             .build(consumer, "nether/create_full_beacon");
         Advancement advancement11 = Advancement.Builder.create()
             .parent(advancement8)
@@ -268,6 +270,7 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
                         .and(StatusEffects.RESISTANCE)
                         .and(StatusEffects.SLOW_FALLING)
                         .and(StatusEffects.CONDUIT_POWER)
+                        .and(StatusEffects.DOLPHINS_GRACE)
                 )
             )
             .build(consumer, "nether/all_effects");

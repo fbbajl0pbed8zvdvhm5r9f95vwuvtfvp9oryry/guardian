@@ -13,6 +13,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -49,7 +50,8 @@ public class ConduitBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return worldView.getBlockState(blockPos).getBlock() == Blocks.WATER;
+        FluidState fluidState = worldView.getFluidState(blockPos);
+        return fluidState.is(FluidTags.WATER) && fluidState.getLevel() == 8;
     }
 
     @Override

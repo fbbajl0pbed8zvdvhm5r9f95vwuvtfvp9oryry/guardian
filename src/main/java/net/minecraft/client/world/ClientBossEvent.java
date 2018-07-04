@@ -2,8 +2,8 @@ package net.minecraft.client.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.packet.s2c.play.BossEventS2CPacket;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BossEvent;
 
@@ -16,7 +16,7 @@ public class ClientBossEvent extends BossEvent {
         super(bossEventS2CPacket.getId(), bossEventS2CPacket.getName(), bossEventS2CPacket.getColor(), bossEventS2CPacket.getOverlay());
         this.targetProgress = bossEventS2CPacket.getProgress();
         this.progress = bossEventS2CPacket.getProgress();
-        this.lastProgressUpdateTime = Minecraft.getTime();
+        this.lastProgressUpdateTime = Utils.getTimeMillis();
         this.setHasScreenEffects(bossEventS2CPacket.hasScreenEffects());
         this.setHasMusic(bossEventS2CPacket.hasMusic());
         this.setHasFog(bossEventS2CPacket.hasFog());
@@ -26,12 +26,12 @@ public class ClientBossEvent extends BossEvent {
     public void setProgress(float f) {
         this.progress = this.getProgress();
         this.targetProgress = f;
-        this.lastProgressUpdateTime = Minecraft.getTime();
+        this.lastProgressUpdateTime = Utils.getTimeMillis();
     }
 
     @Override
     public float getProgress() {
-        long l = Minecraft.getTime() - this.lastProgressUpdateTime;
+        long l = Utils.getTimeMillis() - this.lastProgressUpdateTime;
         float f = MathHelper.clamp((float)l / 100.0F, 0.0F, 1.0F);
         return this.progress + (this.targetProgress - this.progress) * f;
     }

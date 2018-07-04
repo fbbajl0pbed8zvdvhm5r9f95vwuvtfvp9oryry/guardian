@@ -11,6 +11,7 @@ import com.mojang.datafixers.types.templates.TaggedChoice.TaggedChoiceType;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Objects;
+import net.minecraft.datafixer.TypeReferences;
 
 public class MinecartIdFix extends DataFix {
     private static final List<String> IDS = Lists.newArrayList("MinecartRideable", "MinecartChest", "MinecartFurnace");
@@ -21,8 +22,8 @@ public class MinecartIdFix extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(DSL.ENTITY);
-        TaggedChoiceType<String> taggedChoiceType2 = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(DSL.ENTITY);
+        TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(TypeReferences.ENTITY);
+        TaggedChoiceType<String> taggedChoiceType2 = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(TypeReferences.ENTITY);
         return this.fixTypeEverywhere(
             "EntityMinecartIdentifiersFix",
             taggedChoiceType,

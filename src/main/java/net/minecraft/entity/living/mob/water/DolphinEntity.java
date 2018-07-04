@@ -1,12 +1,10 @@
 package net.minecraft.entity.living.mob.water;
 
 import java.util.List;
-import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -60,9 +58,10 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 public class DolphinEntity extends WaterMobEntity {
     private static final DataAttribute<BlockPos> TREASURE_POS = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.BLOCK_POS);
     private static final DataAttribute<Boolean> GOT_FISH = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.BOOLEAN);
-    private static final DataAttribute<Boolean> MOISTNESS = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.BOOLEAN);
-    public static final Predicate<ItemEntity> ITEMS_CAN_PLAY_WITH = itemEntity -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive();
-    private int f_8229339;
+    private static final DataAttribute<Integer> MOISTNESS = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.INTEGER);
+    public static final Predicate<ItemEntity> ITEMS_CAN_PLAY_WITH = itemEntity -> !itemEntity.hasPickUpDelay()
+        && itemEntity.isAlive()
+        && itemEntity.isInWater();
 
     public DolphinEntity(World world) {
         super(EntityType.DOLPHIN, world);
@@ -76,7 +75,6 @@ public class DolphinEntity extends WaterMobEntity {
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.setBreath(this.getMaxBreath());
-        this.f_8229339 = 2400;
         this.pitch = 0.0F;
         return super.initialize(localDifficulty, entityData, nbtCompound);
     }
@@ -106,12 +104,12 @@ public class DolphinEntity extends WaterMobEntity {
         this.syncedData.set(GOT_FISH, bl);
     }
 
-    public boolean getMoistness() {
+    public int getMoistness() {
         return this.syncedData.get(MOISTNESS);
     }
 
-    public void setMoistness(boolean bl) {
-        this.syncedData.set(MOISTNESS, bl);
+    public void setMoistness(int i) {
+        this.syncedData.set(MOISTNESS, i);
     }
 
     @Override
@@ -119,7 +117,7 @@ public class DolphinEntity extends WaterMobEntity {
         super.registerSyncedData();
         this.syncedData.register(TREASURE_POS, BlockPos.ORIGIN);
         this.syncedData.register(GOT_FISH, false);
-        this.syncedData.register(MOISTNESS, false);
+        this.syncedData.register(MOISTNESS, 2400);
     }
 
     @Override
@@ -128,8 +126,8 @@ public class DolphinEntity extends WaterMobEntity {
         nbtCompound.putInt("TreasurePosX", this.getTreasurePos().getX());
         nbtCompound.putInt("TreasurePosY", this.getTreasurePos().getY());
         nbtCompound.putInt("TreasurePosZ", this.getTreasurePos().getZ());
-        nbtCompound.putBoolean("CanFindTreasure", this.hasGotFish());
-        nbtCompound.putBoolean("GotFish", this.getMoistness());
+        nbtCompound.putBoolean("GotFish", this.hasGotFish());
+        nbtCompound.putInt("Moistness", this.getMoistness());
     }
 
     @Override
@@ -139,8 +137,8 @@ public class DolphinEntity extends WaterMobEntity {
         int k = nbtCompound.getInt("TreasurePosZ");
         this.setTreasurePos(new BlockPos(i, j, k));
         super.readCustomNbt(nbtCompound);
-        this.setGotFish(nbtCompound.getBoolean("CanFindTreasure"));
-        this.setMoistness(nbtCompound.getBoolean("GotFish"));
+        this.setGotFish(nbtCompound.getBoolean("GotFish"));
+        this.setMoistness(nbtCompound.getInt("Moistness"));
     }
 
     @Override
@@ -149,7 +147,6 @@ public class DolphinEntity extends WaterMobEntity {
         this.goalSelector.addGoal(0, new TryFindWaterGoal(this));
         this.goalSelector.addGoal(1, new DolphinEntity.SwimToTreasureGoal(this));
         this.goalSelector.addGoal(2, new DolphinEntity.SwimWithPlayerGoal(this, 4.0));
-        this.goalSelector.addGoal(3, new DolphinEntity.C_9772035(this, Ingredient.of(ItemTags.FISHES)));
         this.goalSelector.addGoal(4, new SwimAroundGoal(this, 1.0, 10));
         this.goalSelector.addGoal(4, new LookAroundGoal(this));
         this.goalSelector.addGoal(5, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -173,11 +170,6 @@ public class DolphinEntity extends WaterMobEntity {
     @Override
     protected PathNavigation createNavigation(World world) {
         return new WaterPathNavigation(this, world);
-    }
-
-    @Override
-    protected boolean canDespawn() {
-        return !this.hasGotFish();
     }
 
     @Override
@@ -239,10 +231,10 @@ public class DolphinEntity extends WaterMobEntity {
         super.tick();
         if (!this.isNoAi()) {
             if (this.isWetOrInBubbleColumn()) {
-                this.f_8229339 = 2400;
+                this.setMoistness(2400);
             } else {
-                this.f_8229339--;
-                if (this.f_8229339 <= 0) {
+                this.setMoistness(this.getMoistness() - 1);
+                if (this.getMoistness() <= 0) {
                     this.takeDamage(DamageSource.DRYOUT, 1.0F);
                 }
 
@@ -309,11 +301,7 @@ public class DolphinEntity extends WaterMobEntity {
                 this.playSound(SoundEvents.ENTITY_DOLPHIN_EAT, 1.0F, 1.0F);
             }
 
-            this.setMoistness(true);
-            if (this.hasGotFish()) {
-                this.world.doEntityEvent(this, (byte)38);
-            }
-
+            this.setGotFish(true);
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.decrease(1);
             }
@@ -406,87 +394,9 @@ public class DolphinEntity extends WaterMobEntity {
         }
     }
 
-    public static void m_3391238(BlockPos blockPos, WorldAccess worldAccess, Random random) {
-        int i = random.nextInt(3) + 1;
-
-        for (int j = 0; j < i; j++) {
-            DolphinEntity dolphinEntity = new DolphinEntity(worldAccess.getWorld());
-            dolphinEntity.setPersistent();
-            dolphinEntity.setGotFish(true);
-            dolphinEntity.setTreasurePos(blockPos);
-            BlockPos blockPos2 = m_1488697(blockPos, worldAccess, random);
-            if (blockPos2 != null) {
-                dolphinEntity.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
-                worldAccess.addEntity(dolphinEntity);
-            }
-        }
-    }
-
-    @Nullable
-    private static BlockPos m_1488697(BlockPos blockPos, WorldAccess worldAccess, Random random) {
-        BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos.add(random.nextInt(2) - random.nextInt(2), 3, random.nextInt(2) - random.nextInt(2)));
-
-        for (int i = 0; i < 20; i++) {
-            mutable.setY(mutable.getY() + 1);
-            if (worldAccess.getFluidState(mutable).is(FluidTags.WATER) && !worldAccess.getBlockState(mutable).blocksAmbientLight()) {
-                return mutable;
-            }
-        }
-
-        return null;
-    }
-
     @Override
     public boolean isTameable(PlayerEntity playerEntity) {
         return true;
-    }
-
-    static class C_9772035 extends Goal {
-        private final DolphinEntity f_8378396;
-        private int f_4782755;
-        private PlayerEntity f_1053375;
-        private final Ingredient f_0851754;
-
-        public C_9772035(DolphinEntity dolphinEntity, Ingredient ingredient) {
-            this.f_8378396 = dolphinEntity;
-            this.f_0851754 = ingredient;
-        }
-
-        @Override
-        public boolean canStart() {
-            if (!this.f_8378396.hasGotFish()) {
-                return false;
-            } else if (this.f_8378396.getMoistness()) {
-                return false;
-            } else if (this.f_4782755 > 0) {
-                this.f_4782755--;
-                return false;
-            } else {
-                this.f_1053375 = this.f_8378396.world.getNearestPlayer(this.f_8378396, 10.0);
-                return this.f_1053375 == null ? false : this.m_1231226(this.f_1053375.getItemInMainHand()) || this.m_1231226(this.f_1053375.getItemInOffHand());
-            }
-        }
-
-        protected boolean m_1231226(ItemStack itemStack) {
-            return this.f_0851754.test(itemStack);
-        }
-
-        @Override
-        public void stop() {
-            this.f_1053375 = null;
-            this.f_4782755 = 40;
-            this.f_8378396.getNavigation().stop();
-        }
-
-        @Override
-        public void tick() {
-            this.f_8378396.getLookControl().setLookatValues(this.f_1053375, this.f_8378396.getMaxHeadRotation() + 20, this.f_8378396.getLookPitchSpeed());
-            if (this.f_8378396.squaredDistanceTo(this.f_1053375) < 6.25) {
-                this.f_8378396.getNavigation().stop();
-            } else {
-                this.f_8378396.getNavigation().moveTo(this.f_1053375, 1.5);
-            }
-        }
     }
 
     static class MovementControl extends net.minecraft.entity.ai.control.MovementControl {
@@ -607,7 +517,7 @@ public class DolphinEntity extends WaterMobEntity {
 
         @Override
         public boolean canStart() {
-            return this.dolphin.hasGotFish() && this.dolphin.getMoistness() && this.dolphin.getBreath() >= 100;
+            return this.dolphin.hasGotFish() && this.dolphin.getBreath() >= 100;
         }
 
         @Override
@@ -622,13 +532,30 @@ public class DolphinEntity extends WaterMobEntity {
         public void start() {
             this.stuck = false;
             this.dolphin.getNavigation().stop();
+            World world = this.dolphin.world;
+            BlockPos blockPos = new BlockPos(this.dolphin);
+            String string = world.random.nextFloat() >= 0.5 ? "Ocean_Ruin" : "Shipwreck";
+            BlockPos blockPos2 = world.findNearestStructure(string, blockPos, 50);
+            if (blockPos2 == null) {
+                BlockPos blockPos3 = world.findNearestStructure(string.equals("Ocean_Ruin") ? "Shipwreck" : "Ocean_Ruin", blockPos, 50);
+                if (blockPos3 == null) {
+                    this.stuck = true;
+                    return;
+                }
+
+                this.dolphin.setTreasurePos(blockPos3);
+            } else {
+                this.dolphin.setTreasurePos(blockPos2);
+            }
+
+            world.doEntityEvent(this.dolphin, (byte)38);
         }
 
         @Override
         public void stop() {
             BlockPos blockPos = this.dolphin.getTreasurePos();
-            if (this.dolphin.getSquaredDistanceTo(new BlockPos(blockPos.getX(), this.dolphin.y, blockPos.getZ())) <= 16.0) {
-                this.dolphin.setMoistness(false);
+            if (this.dolphin.getSquaredDistanceTo(new BlockPos(blockPos.getX(), this.dolphin.y, blockPos.getZ())) <= 16.0 || this.stuck) {
+                this.dolphin.setGotFish(false);
             }
         }
 
@@ -657,6 +584,9 @@ public class DolphinEntity extends WaterMobEntity {
 
                 this.dolphin.getLookControl().lookAt(vec3d.x, vec3d.y, vec3d.z, this.dolphin.getMaxHeadRotation() + 20, this.dolphin.getLookPitchSpeed());
                 this.dolphin.getNavigation().moveTo(vec3d.x, vec3d.y, vec3d.z, 1.3);
+                if (world.random.nextInt(80) == 0) {
+                    world.doEntityEvent(this.dolphin, (byte)38);
+                }
             }
         }
     }

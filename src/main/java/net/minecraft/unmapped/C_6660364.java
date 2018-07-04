@@ -5,6 +5,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_6660364 extends NamespacedSchema {
@@ -15,15 +16,15 @@ public class C_6660364 extends NamespacedSchema {
     @Override
     public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
         super.registerTypes(schema, map, map2);
-        Supplier<TypeTemplate> supplier = () -> DSL.compoundList(DSL.ITEM_NAME.in(schema), DSL.constType(DSL.intType()));
+        Supplier<TypeTemplate> supplier = () -> DSL.compoundList(TypeReferences.ITEM_NAME.in(schema), DSL.constType(DSL.intType()));
         schema.registerType(
             false,
-            DSL.STATS,
+            TypeReferences.STATS,
             () -> DSL.optionalFields(
                 "stats",
                 DSL.optionalFields(
                     "minecraft:mined",
-                    DSL.compoundList(DSL.BLOCK_NAME.in(schema), DSL.constType(DSL.intType())),
+                    DSL.compoundList(TypeReferences.BLOCK_NAME.in(schema), DSL.constType(DSL.intType())),
                     "minecraft:crafted",
                     supplier.get(),
                     "minecraft:used",
@@ -36,9 +37,9 @@ public class C_6660364 extends NamespacedSchema {
                         "minecraft:dropped",
                         supplier.get(),
                         "minecraft:killed",
-                        DSL.compoundList(DSL.constType(DSL.namespacedString()), DSL.constType(DSL.intType())),
+                        DSL.compoundList(TypeReferences.ENTITY_NAME.in(schema), DSL.constType(DSL.intType())),
                         "minecraft:killed_by",
-                        DSL.compoundList(DSL.constType(DSL.namespacedString()), DSL.constType(DSL.intType())),
+                        DSL.compoundList(TypeReferences.ENTITY_NAME.in(schema), DSL.constType(DSL.intType())),
                         "minecraft:custom",
                         DSL.compoundList(DSL.constType(DSL.namespacedString()), DSL.constType(DSL.intType()))
                     )

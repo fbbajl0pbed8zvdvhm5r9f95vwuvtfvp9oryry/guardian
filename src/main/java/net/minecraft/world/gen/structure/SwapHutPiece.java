@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.StairShape;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -73,6 +74,10 @@ public class SwapHutPiece extends TemplePiece {
         this.fillWithOutline(worldAccess, structureBox, 0, 4, 2, 0, 4, 7, blockState2, blockState2, false);
         this.fillWithOutline(worldAccess, structureBox, 6, 4, 2, 6, 4, 7, blockState3, blockState3, false);
         this.fillWithOutline(worldAccess, structureBox, 0, 4, 8, 6, 4, 8, blockState4, blockState4, false);
+        this.setBlockState(worldAccess, blockState.set(StairsBlock.SHAPE, StairShape.OUTER_RIGHT), 0, 4, 1, structureBox);
+        this.setBlockState(worldAccess, blockState.set(StairsBlock.SHAPE, StairShape.OUTER_LEFT), 6, 4, 1, structureBox);
+        this.setBlockState(worldAccess, blockState4.set(StairsBlock.SHAPE, StairShape.OUTER_LEFT), 0, 4, 8, structureBox);
+        this.setBlockState(worldAccess, blockState4.set(StairsBlock.SHAPE, StairShape.OUTER_RIGHT), 6, 4, 8, structureBox);
 
         for (int i = 2; i <= 7; i += 5) {
             for (int j = 1; j <= 5; j += 4) {

@@ -11,6 +11,7 @@ import com.mojang.datafixers.types.Type;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Optional;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_2492004 extends DataFix {
     private static final Int2ObjectMap<String> f_3158130 = DataFixUtils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
@@ -56,7 +57,7 @@ public class C_2492004 extends DataFix {
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        Type<?> type = this.getInputSchema().getType(TypeReferences.ITEM_STACK);
         OpticFinder<?> opticFinder = type.findField("tag");
         return this.fixTypeEverywhereTyped(
             "ItemStackEnchantmentFix", type, typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::m_5379706))

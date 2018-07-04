@@ -84,6 +84,16 @@ public class SoundEvent {
         register("block.grass.hit");
         register("block.grass.place");
         register("block.grass.step");
+        register("block.wet_grass.break");
+        register("block.wet_grass.fall");
+        register("block.wet_grass.hit");
+        register("block.wet_grass.place");
+        register("block.wet_grass.step");
+        register("block.coral_block.break");
+        register("block.coral_block.fall");
+        register("block.coral_block.hit");
+        register("block.coral_block.place");
+        register("block.coral_block.step");
         register("block.gravel.break");
         register("block.gravel.fall");
         register("block.gravel.hit");

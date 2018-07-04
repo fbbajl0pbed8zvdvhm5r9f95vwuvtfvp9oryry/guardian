@@ -58,10 +58,6 @@ public class LanguageManager implements ResourceReloadListener {
         net.minecraft.locale.Language.setTranslations(LOCALE.translations);
     }
 
-    public boolean isUnicode() {
-        return LOCALE.isUnicode();
-    }
-
     public boolean isBidirectional() {
         return this.getLanguage() != null && this.getLanguage().isBidirectional();
     }

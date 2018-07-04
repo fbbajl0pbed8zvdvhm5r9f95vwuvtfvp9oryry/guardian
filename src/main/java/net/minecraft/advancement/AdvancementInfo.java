@@ -5,11 +5,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.SnbtParser;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
@@ -110,14 +113,24 @@ public class AdvancementInfo {
     private static ItemStack deserializeIcon(JsonObject jsonObject) {
         if (!jsonObject.has("item")) {
             throw new JsonSyntaxException("Unsupported icon type, currently only items are supported (add 'item' key)");
-        } else {
-            Item item = JsonUtils.getItem(jsonObject, "item");
-            if (jsonObject.has("data")) {
-                throw new JsonParseException("Disallowed data tag found");
-            } else {
-                return new ItemStack(item);
+        }
+
+        Item item = JsonUtils.getItem(jsonObject, "item");
+        if (jsonObject.has("data")) {
+            throw new JsonParseException("Disallowed data tag found");
+        }
+
+        ItemStack itemStack = new ItemStack(item);
+        if (jsonObject.has("nbt")) {
+            try {
+                NbtCompound nbtCompound = SnbtParser.parse(JsonUtils.asString(jsonObject.get("nbt"), "nbt"));
+                itemStack.setNbt(nbtCompound);
+            } catch (CommandSyntaxException commandSyntaxException) {
+                throw new JsonSyntaxException("Invalid nbt tag: " + commandSyntaxException.getMessage());
             }
         }
+
+        return itemStack;
     }
 
     public void serialize(PacketByteBuf packetByteBuf) {

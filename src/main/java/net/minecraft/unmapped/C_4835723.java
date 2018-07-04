@@ -6,7 +6,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
@@ -23,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.Utils;
 
 public class C_4835723 extends DataFix {
@@ -108,8 +108,8 @@ public class C_4835723 extends DataFix {
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getOutputSchema().getType(DSL.LEVEL);
-        return this.fixTypeEverywhereTyped("LevelDataGeneratorOptionsFix", this.getInputSchema().getType(DSL.LEVEL), type, typed -> {
+        Type<?> type = this.getOutputSchema().getType(TypeReferences.LEVEL);
+        return this.fixTypeEverywhereTyped("LevelDataGeneratorOptionsFix", this.getInputSchema().getType(TypeReferences.LEVEL), type, typed -> {
             Dynamic<?> dynamic = typed.write();
             Optional<String> optional = dynamic.get("generatorOptions").flatMap(Dynamic::getStringValue);
             Dynamic<?> dynamic2;

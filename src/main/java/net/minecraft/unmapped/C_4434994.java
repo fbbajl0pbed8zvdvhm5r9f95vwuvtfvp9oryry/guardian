@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_4434994 extends DataFix {
     private static final Map<String, String> f_1782531 = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
@@ -403,8 +404,8 @@ public class C_4434994 extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        Type<?> type = this.getInputSchema().getType(TypeReferences.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(TypeReferences.ITEM_NAME.typeName(), DSL.namespacedString()));
         OpticFinder<?> opticFinder2 = type.findField("tag");
         return this.fixTypeEverywhereTyped("ItemInstanceTheFlatteningFix", type, typed -> {
             Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
@@ -417,7 +418,7 @@ public class C_4434994 extends DataFix {
             int i = dynamic.getInt("Damage");
             String string = m_9043352(optional.get().getSecond(), i);
             if (string != null) {
-                typed2 = typed2.set(opticFinder, Pair.of(DSL.ITEM_NAME.typeName(), string));
+                typed2 = typed2.set(opticFinder, Pair.of(TypeReferences.ITEM_NAME.typeName(), string));
             }
 
             if (f_1470466.contains(optional.get().getSecond())) {

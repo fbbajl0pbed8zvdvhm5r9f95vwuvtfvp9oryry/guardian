@@ -120,7 +120,7 @@ public class TheEndAdvancements implements Consumer<Consumer<Advancement>> {
                 false
             )
             .rewards(AdvancementRewards.Builder.xp(50))
-            .criterion("levitated", LevitationTrigger.Instance.levitated(DistancePredicate.vertical(NumberPredicate.min(50.0F))))
+            .criterion("levitated", LevitationTrigger.Instance.levitated(DistancePredicate.vertical(NumberPredicate.Floats.ofAtLeast(50.0F))))
             .build(consumer, "end/levitate");
         Advancement advancement8 = Advancement.Builder.create()
             .parent(advancement5)

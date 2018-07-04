@@ -5,13 +5,14 @@ import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import java.util.Random;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.unmapped.C_6128795;
 
 public class ZombieVillagerTypeFix extends C_6128795 {
     private static final Random RANDOM = new Random();
 
     public ZombieVillagerTypeFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityZombieVillagerTypeFix", DSL.ENTITY, "Zombie");
+        super(schema, bl, "EntityZombieVillagerTypeFix", TypeReferences.ENTITY, "Zombie");
     }
 
     public Dynamic<?> m_2498905(Dynamic<?> dynamic) {

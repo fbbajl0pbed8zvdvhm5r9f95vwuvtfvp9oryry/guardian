@@ -287,8 +287,8 @@ public class ServerChunkCache implements ChunkSource {
     }
 
     @Nullable
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl, int i) {
-        return this.generator.findNearestStructure(world, string, blockPos, bl, i);
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, int i) {
+        return this.generator.findNearestStructure(world, string, blockPos, i);
     }
 
     @Override

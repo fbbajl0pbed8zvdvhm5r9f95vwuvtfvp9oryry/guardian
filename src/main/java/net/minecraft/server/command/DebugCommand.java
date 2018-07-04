@@ -16,6 +16,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import org.apache.commons.io.IOUtils;
@@ -57,7 +58,7 @@ public class DebugCommand {
             throw NOT_RUNNING_EXCEPTION.create();
         }
 
-        long l = System.nanoTime();
+        long l = Utils.getTimeNanos();
         int i = minecraftServer.getTicks();
         long m = l - profiler.getLastResetTimeNanos();
         int j = i - profiler.getLastResetTicks();
@@ -147,7 +148,7 @@ public class DebugCommand {
         };
 
         try {
-            return strings[(int)(System.nanoTime() % strings.length)];
+            return strings[(int)(Utils.getTimeNanos() % strings.length)];
         } catch (Throwable throwable) {
             return "Witty comment unavailable :(";
         }

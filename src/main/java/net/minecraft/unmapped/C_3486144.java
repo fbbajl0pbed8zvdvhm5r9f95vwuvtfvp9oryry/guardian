@@ -5,6 +5,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_3486144 extends NamespacedSchema {
@@ -17,18 +18,18 @@ public class C_3486144 extends NamespacedSchema {
         super.registerTypes(schema, map, map2);
         schema.registerType(
             false,
-            DSL.CHUNK,
+            TypeReferences.CHUNK,
             () -> DSL.fields(
                 "Level",
                 DSL.optionalFields(
                     "Entities",
-                    DSL.list(DSL.ENTITY_TREE.in(schema)),
+                    DSL.list(TypeReferences.ENTITY_TREE.in(schema)),
                     "TileEntities",
-                    DSL.list(DSL.BLOCK_ENTITY.in(schema)),
+                    DSL.list(TypeReferences.BLOCK_ENTITY.in(schema)),
                     "TileTicks",
-                    DSL.list(DSL.fields("i", DSL.BLOCK_NAME.in(schema))),
+                    DSL.list(DSL.fields("i", TypeReferences.BLOCK_NAME.in(schema))),
                     "Sections",
-                    DSL.list(DSL.optionalFields("Palette", DSL.list(DSL.BLOCK_STATE.in(schema))))
+                    DSL.list(DSL.optionalFields("Palette", DSL.list(TypeReferences.BLOCK_STATE.in(schema))))
                 )
             )
         );

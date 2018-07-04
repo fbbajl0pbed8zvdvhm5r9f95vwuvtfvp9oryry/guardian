@@ -134,11 +134,13 @@ public class RedstoneWireBlock extends Block {
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 ConnectionSide connectionSide = blockState.get(CONNECTION_PROPERTIES.get(direction));
-                if (connectionSide != ConnectionSide.NONE) {
-                    pooledMutable.set(blockPos).move(direction).move(Direction.DOWN);
+                if (connectionSide != ConnectionSide.NONE && worldAccess.getBlockState(pooledMutable.set(blockPos).move(direction)).getBlock() != this) {
+                    pooledMutable.move(Direction.DOWN);
                     BlockState blockState2 = worldAccess.getBlockState(pooledMutable);
-                    BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);
-                    updateOrBreak(blockState2, blockState3, worldAccess, pooledMutable, i);
+                    if (blockState2.getBlock() != Blocks.OBSERVER) {
+                        BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);
+                        updateOrBreak(blockState2, blockState3, worldAccess, pooledMutable, i);
+                    }
                 }
 
                 if (connectionSide == ConnectionSide.UP) {

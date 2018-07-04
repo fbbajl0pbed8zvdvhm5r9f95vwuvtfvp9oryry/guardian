@@ -5,6 +5,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TurtleEggBlock;
@@ -489,6 +490,7 @@ public class TurtleEntity extends AnimalEntity {
 
             if (serverPlayerEntity != null) {
                 serverPlayerEntity.incrementStat(Stats.ANIMALS_BRED);
+                CriterionTriggers.BRED_ANIMALS.run(serverPlayerEntity, this.animal, this.mate, null);
             }
 
             this.turtle.setHasEgg(true);

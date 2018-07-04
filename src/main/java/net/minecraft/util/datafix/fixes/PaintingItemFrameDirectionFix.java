@@ -7,6 +7,7 @@ import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
+import net.minecraft.datafixer.TypeReferences;
 
 public class PaintingItemFrameDirectionFix extends DataFix {
     private static final int[][] f_5563124 = new int[][]{{0, 0, 1}, {-1, 0, 0}, {0, 0, -1}, {1, 0, 0}};
@@ -41,11 +42,11 @@ public class PaintingItemFrameDirectionFix extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getChoiceType(DSL.ENTITY, "Painting");
+        Type<?> type = this.getInputSchema().getChoiceType(TypeReferences.ENTITY, "Painting");
         OpticFinder<?> opticFinder = DSL.namedChoice("Painting", type);
-        Type<?> type2 = this.getInputSchema().getChoiceType(DSL.ENTITY, "ItemFrame");
+        Type<?> type2 = this.getInputSchema().getChoiceType(TypeReferences.ENTITY, "ItemFrame");
         OpticFinder<?> opticFinder2 = DSL.namedChoice("ItemFrame", type2);
-        Type<?> type3 = this.getInputSchema().getType(DSL.ENTITY);
+        Type<?> type3 = this.getInputSchema().getType(TypeReferences.ENTITY);
         TypeRewriteRule typeRewriteRule = this.fixTypeEverywhereTyped(
             "EntityPaintingFix",
             type3,

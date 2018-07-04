@@ -6,7 +6,6 @@ import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.LootInventoryBlockEntity;
-import net.minecraft.entity.living.mob.water.DolphinEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -127,10 +126,6 @@ public class ShipwreckPieces {
                 LootInventoryBlockEntity.setLootTable(worldAccess, random, blockPos.down(), BuiltInLootTables.SHIPWRECK_TREASURE);
             } else if ("supply_chest".equals(string)) {
                 LootInventoryBlockEntity.setLootTable(worldAccess, random, blockPos.down(), BuiltInLootTables.SHIPWRECK_SUPPLY);
-            }
-
-            if (string.contains("chest") && blockPos.getY() < worldAccess.getSeaLevel()) {
-                DolphinEntity.m_3391238(blockPos, worldAccess, random);
             }
         }
 

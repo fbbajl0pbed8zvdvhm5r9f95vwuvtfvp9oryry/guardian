@@ -5,11 +5,13 @@ import com.google.common.collect.Maps;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -72,6 +74,12 @@ public class PresetsScreen extends Screen {
             }
         });
         this.activateSelectButtonIfPresetSelected();
+    }
+
+    @Nullable
+    @Override
+    public GuiEventListener getFocused() {
+        return this.listWidget;
     }
 
     @Override

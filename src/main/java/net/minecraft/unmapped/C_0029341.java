@@ -6,10 +6,16 @@ import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.datafixers.util.Unit;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_0029341 extends DataFix {
     private static final Map<String, Integer> f_2585231 = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
@@ -278,86 +284,75 @@ public class C_0029341 extends DataFix {
         return integer == null ? 0 : integer;
     }
 
-    private <T> Dynamic<T> m_4289616(Dynamic<T> dynamic) {
-        String string = dynamic.getString("id");
-        if ("minecraft:falling_block".equals(string)) {
-            Optional<String> optional = dynamic.get("Block").flatMap(Dynamic::getStringValue);
-            int i;
-            if (optional.isPresent()) {
-                i = m_6113505(optional.get());
-                dynamic = dynamic.remove("Block");
-            } else {
-                Optional<Number> optional2 = dynamic.get("TileID").flatMap(Dynamic::getNumberValue);
-                if (optional2.isPresent()) {
-                    i = optional2.get().intValue();
-                    dynamic = dynamic.remove("TileID");
-                } else {
-                    i = dynamic.getByte("Tile") & 255;
-                    dynamic = dynamic.remove("Tile");
-                }
-            }
-
-            int l = dynamic.getByte("Data") & 15;
-            dynamic = dynamic.remove("Data");
-            dynamic = dynamic.set("BlockState", C_2770879.m_4384087(i << 4 | l));
-        } else if ("minecraft:enderman".equals(string)) {
-            Optional<String> optional3 = dynamic.get("carried").flatMap(Dynamic::getStringValue);
-            int m;
-            if (optional3.isPresent()) {
-                m = m_6113505(optional3.get());
-            } else {
-                m = dynamic.getShort("carried");
-            }
-
-            dynamic = dynamic.remove("carried");
-            int o = dynamic.getShort("carriedData") & 15;
-            dynamic = dynamic.remove("carriedData");
-            dynamic = dynamic.set("carriedBlockState", C_2770879.m_4384087(m << 4 | o));
-        } else if ("minecraft:arrow".equals(string) || "minecraft:spectral_arrow".equals(string)) {
-            Optional<String> optional4 = dynamic.get("inTile").flatMap(Dynamic::getStringValue);
-            int p;
-            if (optional4.isPresent()) {
-                p = m_6113505(optional4.get());
-            } else {
-                p = dynamic.getByte("inTile") & 255;
-            }
-
-            dynamic = dynamic.remove("inTile");
-            int r = dynamic.getByte("inData") & 15;
-            dynamic = dynamic.remove("inData");
-            dynamic = dynamic.set("inBlockState", C_2770879.m_4384087(p << 4 | r));
-        } else if ((
-                "minecraft:commandblock_minecart".equals(string)
-                    || "minecraft:minecart".equals(string)
-                    || "minecraft:chest_minecart".equals(string)
-                    || "minecraft:furnace_minecart".equals(string)
-                    || "minecraft:tnt_minecart".equals(string)
-                    || "minecraft:hopper_minecart".equals(string)
-                    || "minecraft:spawner_minecart".equals(string)
-            )
-            && dynamic.getBoolean("CustomDisplayTile")) {
-            Optional<String> optional5 = dynamic.get("DisplayTile").flatMap(Dynamic::getStringValue);
-            int s;
-            if (optional5.isPresent()) {
-                s = m_6113505(optional5.get());
-            } else {
-                s = dynamic.getInt("DisplayTile");
-            }
-
-            dynamic = dynamic.remove("DisplayTile");
-            int u = dynamic.getInt("DisplayData") & 15;
-            dynamic = dynamic.remove("DisplayData");
-            dynamic = dynamic.set("DisplayState", C_2770879.m_4384087(s << 4 | u));
-        }
-
-        return dynamic;
-    }
-
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.ENTITY);
-        Type<?> type2 = this.getOutputSchema().getType(DSL.ENTITY);
-        return this.writeFixAndRead("EntityBlockStateFix", type, type2, this::m_4289616);
+        Schema schema = this.getInputSchema();
+        Schema schema2 = this.getOutputSchema();
+        Function<Typed<?>, Typed<?>> function = typed -> this.m_0141037(typed, "DisplayTile", "DisplayData", "DisplayState");
+        Function<Typed<?>, Typed<?>> function2 = typed -> this.m_0141037(typed, "inTile", "inData", "inBlockState");
+        Type<Pair<Either<Pair<String, Either<Integer, String>>, Unit>, Dynamic<?>>> type = DSL.and(
+            DSL.optional(DSL.field("inTile", DSL.named(TypeReferences.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), DSL.namespacedString())))),
+            DSL.remainderType()
+        );
+        Function<Typed<?>, Typed<?>> function3 = typed -> typed.update(type.finder(), DSL.remainderType(), Pair::getSecond);
+        return this.fixTypeEverywhereTyped("EntityBlockStateFix", schema.getType(TypeReferences.ENTITY), schema2.getType(TypeReferences.ENTITY), typed -> {
+            typed = this.m_5354572(typed, "minecraft:falling_block", this::m_1775798);
+            typed = this.m_5354572(typed, "minecraft:enderman", typedx -> this.m_0141037(typedx, "carried", "carriedData", "carriedBlockState"));
+            typed = this.m_5354572(typed, "minecraft:arrow", function2);
+            typed = this.m_5354572(typed, "minecraft:spectral_arrow", function2);
+            typed = this.m_5354572(typed, "minecraft:egg", function3);
+            typed = this.m_5354572(typed, "minecraft:ender_pearl", function3);
+            typed = this.m_5354572(typed, "minecraft:fireball", function3);
+            typed = this.m_5354572(typed, "minecraft:potion", function3);
+            typed = this.m_5354572(typed, "minecraft:small_fireball", function3);
+            typed = this.m_5354572(typed, "minecraft:snowball", function3);
+            typed = this.m_5354572(typed, "minecraft:wither_skull", function3);
+            typed = this.m_5354572(typed, "minecraft:xp_bottle", function3);
+            typed = this.m_5354572(typed, "minecraft:commandblock_minecart", function);
+            typed = this.m_5354572(typed, "minecraft:minecart", function);
+            typed = this.m_5354572(typed, "minecraft:chest_minecart", function);
+            typed = this.m_5354572(typed, "minecraft:furnace_minecart", function);
+            typed = this.m_5354572(typed, "minecraft:tnt_minecart", function);
+            typed = this.m_5354572(typed, "minecraft:hopper_minecart", function);
+            return this.m_5354572(typed, "minecraft:spawner_minecart", function);
+        });
+    }
+
+    private Typed<?> m_1775798(Typed<?> typed) {
+        Type<Either<Pair<String, Either<Integer, String>>, Unit>> type = DSL.optional(
+            DSL.field("Block", DSL.named(TypeReferences.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), DSL.namespacedString())))
+        );
+        Type<Either<Pair<String, Dynamic<?>>, Unit>> type2 = DSL.optional(
+            DSL.field("BlockState", DSL.named(TypeReferences.BLOCK_STATE.typeName(), DSL.remainderType()))
+        );
+        Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+        return typed.update(type.finder(), type2, either -> {
+            int i = either.map(pair -> pair.getSecond().map(integer -> (Integer)integer, C_0029341::m_6113505), unit -> {
+                Optional<Number> optional = dynamic.get("TileID").flatMap(Dynamic::getNumberValue);
+                return optional.map(Number::intValue).orElseGet(() -> dynamic.getByte("Tile") & 0xFF);
+            });
+            int j = dynamic.getInt("Data") & 15;
+            return Either.left(Pair.of(TypeReferences.BLOCK_STATE.typeName(), C_2770879.m_4384087(i << 4 | j)));
+        }).set(DSL.remainderFinder(), dynamic.remove("Data").remove("TileID").remove("Tile"));
+    }
+
+    private Typed<?> m_0141037(Typed<?> typed, String string, String string2, String string3) {
+        Type<Pair<String, Either<Integer, String>>> type = DSL.field(
+            string, DSL.named(TypeReferences.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), DSL.namespacedString()))
+        );
+        Type<Pair<String, Dynamic<?>>> type2 = DSL.field(string3, DSL.named(TypeReferences.BLOCK_STATE.typeName(), DSL.remainderType()));
+        Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
+        return typed.update(type.finder(), type2, pair -> {
+            int i = pair.getSecond().map(integer -> (Integer)integer, C_0029341::m_6113505);
+            int j = dynamic.getInt(string2) & 15;
+            return Pair.of(TypeReferences.BLOCK_STATE.typeName(), C_2770879.m_4384087(i << 4 | j));
+        }).set(DSL.remainderFinder(), dynamic.remove(string2));
+    }
+
+    private Typed<?> m_5354572(Typed<?> typed, String string, Function<Typed<?>, Typed<?>> function) {
+        Type<?> type = this.getInputSchema().getChoiceType(TypeReferences.ENTITY, string);
+        Type<?> type2 = this.getOutputSchema().getChoiceType(TypeReferences.ENTITY, string);
+        return typed.updateTyped(DSL.namedChoice(string, type), type2, function);
     }
 }
 

@@ -15,7 +15,6 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
@@ -134,7 +133,7 @@ public class ConnectScreen extends Screen {
             public void click(double d, double e) {
                 ConnectScreen.this.aborted = true;
                 if (ConnectScreen.this.connection != null) {
-                    ConnectScreen.this.connection.disconnect(new LiteralText("Aborted"));
+                    ConnectScreen.this.connection.disconnect(new TranslatableText("connect.aborted"));
                 }
 
                 ConnectScreen.this.minecraft.openScreen(ConnectScreen.this.parent);

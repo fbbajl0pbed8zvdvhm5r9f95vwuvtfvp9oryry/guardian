@@ -10,5 +10,9 @@ public interface Packet<T extends PacketHandler> {
     void write(PacketByteBuf packetByteBuf) throws IOException;
 
     void handle(T packetHandler);
+
+    default boolean canBeSkipped() {
+        return false;
+    }
 }
 

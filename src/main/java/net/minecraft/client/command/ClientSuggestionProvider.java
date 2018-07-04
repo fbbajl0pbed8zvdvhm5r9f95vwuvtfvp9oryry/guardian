@@ -46,6 +46,13 @@ public class ClientSuggestionProvider implements SuggestionProvider {
     }
 
     @Override
+    public Collection<String> getSelectedEntities() {
+        return this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult.Type.ENTITY
+            ? Collections.singleton(this.minecraft.crosshairTarget.entity.getUuidString())
+            : Collections.emptyList();
+    }
+
+    @Override
     public Collection<String> getTeams() {
         return this.networkHandler.getWorld().getScoreboard().getTeamNames();
     }

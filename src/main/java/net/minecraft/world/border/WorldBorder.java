@@ -5,6 +5,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
@@ -118,7 +119,7 @@ public class WorldBorder {
 
     public double getLerpSize() {
         if (this.getStatus() != BorderStatus.STATIONARY) {
-            double d = (float)(System.currentTimeMillis() - this.sizeChangeStart) / (float)(this.sizeChangeEnd - this.sizeChangeStart);
+            double d = (float)(Utils.getTimeMillis() - this.sizeChangeStart) / (float)(this.sizeChangeEnd - this.sizeChangeStart);
             if (!(d >= 1.0)) {
                 return this.size + (this.sizeLerpTarget - this.size) * d;
             }
@@ -130,7 +131,7 @@ public class WorldBorder {
     }
 
     public long getLerpTime() {
-        return this.getStatus() == BorderStatus.STATIONARY ? 0L : this.sizeChangeEnd - System.currentTimeMillis();
+        return this.getStatus() == BorderStatus.STATIONARY ? 0L : this.sizeChangeEnd - Utils.getTimeMillis();
     }
 
     public double getSizeLerpTarget() {
@@ -140,7 +141,7 @@ public class WorldBorder {
     public void setSize(double d) {
         this.size = d;
         this.sizeLerpTarget = d;
-        this.sizeChangeEnd = System.currentTimeMillis();
+        this.sizeChangeEnd = Utils.getTimeMillis();
         this.sizeChangeStart = this.sizeChangeEnd;
 
         for (WorldBorderListener worldBorderListener : this.getListeners()) {
@@ -151,7 +152,7 @@ public class WorldBorder {
     public void setSize(double d, double e, long l) {
         this.size = d;
         this.sizeLerpTarget = e;
-        this.sizeChangeStart = System.currentTimeMillis();
+        this.sizeChangeStart = Utils.getTimeMillis();
         this.sizeChangeEnd = this.sizeChangeStart + l;
 
         for (WorldBorderListener worldBorderListener : this.getListeners()) {

@@ -5,6 +5,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_1688157 extends NamespacedSchema {
@@ -13,7 +14,7 @@ public class C_1688157 extends NamespacedSchema {
     }
 
     protected static void m_9013208(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
-        schema.register(map, string, () -> DSL.optionalFields("Items", DSL.list(DSL.ITEM_STACK.in(schema))));
+        schema.register(map, string, () -> DSL.optionalFields("Items", DSL.list(TypeReferences.ITEM_STACK.in(schema))));
     }
 
     @Override

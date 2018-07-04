@@ -51,6 +51,7 @@ public class ChatScreen extends Screen {
     private CompletableFuture<Suggestions> pendingSuggestions;
     private ChatScreen.SuggestionsList suggestions;
     private String f_9725944 = "";
+    private boolean hasEdits;
 
     public ChatScreen() {
     }
@@ -101,7 +102,9 @@ public class ChatScreen extends Screen {
     }
 
     private void onEdited(int i, String string) {
-        if (!this.chatField.getText().equals(this.f_9725944)) {
+        String string2 = this.chatField.getText();
+        this.hasEdits = !string2.equals(this.initialChatText);
+        if (!string2.equals(this.f_9725944)) {
             this.updateCommandInfo();
         }
     }
@@ -147,6 +150,7 @@ public class ChatScreen extends Screen {
             }
 
             if (i == 258) {
+                this.hasEdits = true;
                 this.showSuggestions();
             }
 
@@ -238,7 +242,7 @@ public class ChatScreen extends Screen {
         }
 
         this.suggestions = null;
-        if (this.minecraft.options.autoSuggestions) {
+        if (this.hasEdits && this.minecraft.options.autoSuggestions) {
             this.showSuggestions();
         }
     }

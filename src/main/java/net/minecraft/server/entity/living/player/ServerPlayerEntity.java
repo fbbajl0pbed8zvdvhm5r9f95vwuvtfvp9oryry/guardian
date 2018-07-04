@@ -97,6 +97,7 @@ import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -113,6 +114,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuListener {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final Text f_0067265 = new TranslatableText("multiplayer.message_not_delivered").setStyle(new Style().setColor(Formatting.RED));
     private String language = "en_US";
     public ServerPlayNetworkHandler networkHandler;
     public final MinecraftServer server;
@@ -135,7 +137,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private int spawnProtectionTicks = 60;
     private PlayerEntity.ChatVisibility chatVisibility;
     private boolean chatColors = true;
-    private long lastActionTime = System.currentTimeMillis();
+    private long lastActionTime = Utils.getTimeMillis();
     private Entity camera;
     private boolean inTeleportationState;
     private boolean seenCredits;
@@ -1058,7 +1060,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public void sendMessageToClient(Text text, MessageType messageType) {
-        this.networkHandler.sendPacket(new ChatMessageS2CPacket(text, messageType));
+        this.networkHandler.sendPacket(new ChatMessageS2CPacket(text, messageType), future -> {
+            if (!future.isSuccess() && (messageType == MessageType.GAME_INFO || messageType == MessageType.SYSTEM)) {
+                this.networkHandler.sendPacket(new ChatMessageS2CPacket(f_0067265, MessageType.SYSTEM));
+            }
+        });
     }
 
     public String getIp() {
@@ -1106,7 +1112,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public void updateLastActionTime() {
-        this.lastActionTime = MinecraftServer.getTimeMillis();
+        this.lastActionTime = Utils.getTimeMillis();
     }
 
     public ServerPlayerStats getStats() {

@@ -50,6 +50,7 @@ import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -90,7 +91,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
     private boolean newCamPitch = true;
     private boolean renderBlockOutline = true;
     private long f_8753513;
-    private long lastWorldRenderTime = Minecraft.getTime();
+    private long lastWorldRenderTime = Utils.getTimeMillis();
     private final LightMap lightMap;
     private int weatherSoundAttempts;
     private final float[] rainSizeX = new float[1024];
@@ -620,11 +621,11 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         if (!this.minecraft.isFullscreen()
             && this.minecraft.options.pauseOnUnfocus
             && (!this.minecraft.options.touchscreen || !this.minecraft.mouseHandler.isRightPressed())) {
-            if (Minecraft.getTime() - this.lastWorldRenderTime > 500L) {
+            if (Utils.getTimeMillis() - this.lastWorldRenderTime > 500L) {
                 this.minecraft.pauseGame();
             }
         } else {
-            this.lastWorldRenderTime = Minecraft.getTime();
+            this.lastWorldRenderTime = Utils.getTimeMillis();
         }
 
         if (!this.minecraft.skipGameRender) {
@@ -635,11 +636,11 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 this.minecraft.profiler.push("level");
                 int m = Math.min(Minecraft.getCurrentFps(), k);
                 m = Math.max(m, 60);
-                long n = System.nanoTime() - l;
+                long n = Utils.getTimeNanos() - l;
                 long o = Math.max(1000000000 / m / 4 - n, 0L);
-                this.renderWorld(f, System.nanoTime() + o);
-                if (this.minecraft.isSingleplayer() && this.f_8753513 < Minecraft.getTime() - 1000L) {
-                    this.f_8753513 = Minecraft.getTime();
+                this.renderWorld(f, Utils.getTimeNanos() + o);
+                if (this.minecraft.isSingleplayer() && this.f_8753513 < Utils.getTimeMillis() - 1000L) {
+                    this.f_8753513 = Utils.getTimeMillis();
                     if (!this.minecraft.getServer().hasIcon()) {
                         this.takeScreenshotForServerIcon();
                     }

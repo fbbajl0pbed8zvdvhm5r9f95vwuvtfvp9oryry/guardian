@@ -96,7 +96,8 @@ public class BubbleColumnBlock extends Block implements Bucketable {
     }
 
     public static boolean canExistIn(WorldAccess worldAccess, BlockPos blockPos) {
-        return worldAccess.getBlockState(blockPos).getBlock() == Blocks.WATER && worldAccess.getFluidState(blockPos).getLevel() >= 8;
+        FluidState fluidState = worldAccess.getFluidState(blockPos);
+        return worldAccess.getBlockState(blockPos).getBlock() == Blocks.WATER && fluidState.getLevel() >= 8 && fluidState.isSource();
     }
 
     private static boolean getDrag(BlockView blockView, BlockPos blockPos) {
@@ -156,7 +157,9 @@ public class BubbleColumnBlock extends Block implements Bucketable {
             return Blocks.WATER.defaultState();
         }
 
-        if (direction == Direction.UP && blockState2.getBlock() != Blocks.BUBBLE_COLUMN && canExistIn(worldAccess, blockPos2)) {
+        if (direction == Direction.DOWN) {
+            worldAccess.setBlockState(blockPos, Blocks.BUBBLE_COLUMN.defaultState().set(DRAG, getDrag(worldAccess, blockPos2)), 2);
+        } else if (direction == Direction.UP && blockState2.getBlock() != Blocks.BUBBLE_COLUMN && canExistIn(worldAccess, blockPos2)) {
             worldAccess.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(worldAccess));
         }
 

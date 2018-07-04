@@ -9,6 +9,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.Objects;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_0679584 extends DataFix {
     public static final Map<String, String> f_4151403 = ImmutableMap.<String, String>builder()
@@ -73,8 +74,8 @@ public class C_0679584 extends DataFix {
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<Pair<String, String>> type = DSL.named(DSL.BIOME.typeName(), DSL.namespacedString());
-        if (!Objects.equals(type, this.getInputSchema().getType(DSL.BIOME))) {
+        Type<Pair<String, String>> type = DSL.named(TypeReferences.BIOME.typeName(), DSL.namespacedString());
+        if (!Objects.equals(type, this.getInputSchema().getType(TypeReferences.BIOME))) {
             throw new IllegalStateException("Biome type is not what was expected.");
         } else {
             return this.fixTypeEverywhere("Biomes fix", type, dynamicOps -> pair -> pair.mapSecond(string -> f_4151403.getOrDefault(string, string)));

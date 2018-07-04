@@ -5,8 +5,13 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Vec2f;
@@ -45,6 +50,23 @@ public class Vec2fArgument implements ArgumentType<Coordinates> {
                 throw INCOMPLETE_EXCEPTION.createWithContext(stringReader);
             }
         }
+    }
+
+    @Override
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        if (!(commandContext.getSource() instanceof SuggestionProvider)) {
+            return Suggestions.empty();
+        }
+
+        String string = suggestionsBuilder.getRemaining();
+        Collection<SuggestionProvider.Coordinate> collection;
+        if (!string.isEmpty() && string.charAt(0) == '^') {
+            collection = Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_LOCAL);
+        } else {
+            collection = ((SuggestionProvider)commandContext.getSource()).getCoordinates(true);
+        }
+
+        return SuggestionProvider.suggestHorizontalCoordinates(string, collection, suggestionsBuilder);
     }
 
     @Override

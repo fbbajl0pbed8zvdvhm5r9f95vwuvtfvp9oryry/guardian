@@ -4,7 +4,6 @@ import com.google.common.collect.Sets;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -19,6 +18,7 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -130,7 +130,7 @@ public abstract class InventoryMenuScreen extends Screen {
         }
 
         if (!this.touchDropReturningItem.isEmpty()) {
-            float g = (float)(Minecraft.getTime() - this.touchDropTime) / 100.0F;
+            float g = (float)(Utils.getTimeMillis() - this.touchDropTime) / 100.0F;
             if (g >= 1.0F) {
                 g = 1.0F;
                 this.touchDropReturningItem = ItemStack.EMPTY;
@@ -274,7 +274,7 @@ public abstract class InventoryMenuScreen extends Screen {
 
         boolean bl = this.minecraft.options.pickItemKey.matchesMouse(i);
         InventorySlot inventorySlot = this.getSlot(d, e);
-        long l = Minecraft.getTime();
+        long l = Utils.getTimeMillis();
         this.isDoubleClicking = this.clickedInvSlot == inventorySlot && l - this.lastButtonClickTime < 250L && this.lastClickedButton == i;
         this.cancelNextMouseRelease = false;
         if (i == 0 || i == 1 || bl) {
@@ -361,7 +361,7 @@ public abstract class InventoryMenuScreen extends Screen {
                 } else if (this.touchDraggedItem.getSize() > 1
                     && inventorySlot != null
                     && InventoryMenu.canClickDragInto(inventorySlot, this.touchDraggedItem, false)) {
-                    long l = Minecraft.getTime();
+                    long l = Utils.getTimeMillis();
                     if (this.draggedInvSlot == inventorySlot) {
                         if (l - this.touchDropTimer > 500L) {
                             this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, 0, ActionType.PICKUP);
@@ -455,14 +455,14 @@ public abstract class InventoryMenuScreen extends Screen {
                             this.touchDropY = MathHelper.floor(e - k);
                             this.touchDropOriginSlot = this.touchDragSlotStart;
                             this.touchDropReturningItem = this.touchDraggedItem;
-                            this.touchDropTime = Minecraft.getTime();
+                            this.touchDropTime = Utils.getTimeMillis();
                         }
                     } else if (!this.touchDraggedItem.isEmpty()) {
                         this.touchDropX = MathHelper.floor(d - j);
                         this.touchDropY = MathHelper.floor(e - k);
                         this.touchDropOriginSlot = this.touchDragSlotStart;
                         this.touchDropReturningItem = this.touchDraggedItem;
-                        this.touchDropTime = Minecraft.getTime();
+                        this.touchDropTime = Utils.getTimeMillis();
                     }
 
                     this.touchDraggedItem = ItemStack.EMPTY;

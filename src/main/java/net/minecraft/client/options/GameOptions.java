@@ -206,7 +206,6 @@ public class GameOptions {
     public int particles;
     public int narrator;
     public String language = "en_us";
-    public boolean forceUnicodeFont;
 
     public GameOptions(Minecraft minecraft, File file) {
         this.minecraft = minecraft;
@@ -328,11 +327,6 @@ public class GameOptions {
 
         if (option == GameOptions.Option.RENDER_CLOUDS) {
             this.cloudRenderMode = (this.cloudRenderMode + i) % 3;
-        }
-
-        if (option == GameOptions.Option.FORCE_UNICODE_FONT) {
-            this.forceUnicodeFont = !this.forceUnicodeFont;
-            this.minecraft.textRenderer.setUnicode(this.minecraft.getLanguageManager().isUnicode() || this.forceUnicodeFont);
         }
 
         if (option == GameOptions.Option.FBO_ENABLE) {
@@ -493,8 +487,6 @@ public class GameOptions {
             case TOUCHSCREEN:
                 return this.touchscreen;
             case FORCE_UNICODE_FONT:
-                return this.forceUnicodeFont;
-            case REDUCED_DEBUG_INFO:
                 return this.reducedDebugInfo;
             case ENTITY_SHADOWS:
                 return this.renderClouds;
@@ -852,10 +844,6 @@ public class GameOptions {
                         this.mipmapLevels = Integer.parseInt(string3);
                     }
 
-                    if ("forceUnicodeFont".equals(string2)) {
-                        this.forceUnicodeFont = "true".equals(string3);
-                    }
-
                     if ("reducedDebugInfo".equals(string2)) {
                         this.reducedDebugInfo = "true".equals(string3);
                     }
@@ -960,7 +948,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1511");
+            printWriter.println("version:1512");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0) / 40.0);
@@ -1016,7 +1004,6 @@ public class GameOptions {
             printWriter.println("chatScale:" + this.chatScale);
             printWriter.println("chatWidth:" + this.chatWidth);
             printWriter.println("mipmapLevels:" + this.mipmapLevels);
-            printWriter.println("forceUnicodeFont:" + this.forceUnicodeFont);
             printWriter.println("reducedDebugInfo:" + this.reducedDebugInfo);
             printWriter.println("useNativeTransport:" + this.useNativeTransport);
             printWriter.println("entityShadows:" + this.renderClouds);

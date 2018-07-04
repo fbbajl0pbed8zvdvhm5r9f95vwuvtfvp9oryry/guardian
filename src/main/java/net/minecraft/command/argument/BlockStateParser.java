@@ -420,9 +420,7 @@ public class BlockStateParser {
                     stringBuilder.append(',');
                 }
 
-                stringBuilder.append(entry.getKey().getName());
-                stringBuilder.append('=');
-                stringBuilder.append(entry.getValue());
+                serializeProperty(stringBuilder, entry.getKey(), entry.getValue());
                 bl = true;
             }
 
@@ -434,6 +432,12 @@ public class BlockStateParser {
         }
 
         return stringBuilder.toString();
+    }
+
+    private static <T extends Comparable<T>> void serializeProperty(StringBuilder stringBuilder, Property<T> property, Comparable<?> comparable) {
+        stringBuilder.append(property.getName());
+        stringBuilder.append('=');
+        stringBuilder.append(property.getName((T)comparable));
     }
 
     public CompletableFuture<Suggestions> addSuggestions(SuggestionsBuilder suggestionsBuilder) {

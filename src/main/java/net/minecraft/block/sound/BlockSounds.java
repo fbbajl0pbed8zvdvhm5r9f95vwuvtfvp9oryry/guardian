@@ -114,6 +114,24 @@ public class BlockSounds {
         SoundEvents.BLOCK_SLIME_PLACE,
         SoundEvents.BLOCK_SLIME_FALL
     );
+    public static final BlockSounds WET_GRASS = new BlockSounds(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_WET_GRASS_BREAK,
+        SoundEvents.BLOCK_WET_GRASS_STEP,
+        SoundEvents.BLOCK_WET_GRASS_PLACE,
+        SoundEvents.BLOCK_WET_GRASS_HIT,
+        SoundEvents.BLOCK_WET_GRASS_FALL
+    );
+    public static final BlockSounds CORAL = new BlockSounds(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_CORAL_BLOCK_BREAK,
+        SoundEvents.BLOCK_CORAL_BLOCK_STEP,
+        SoundEvents.BLOCK_CORAL_BLOCK_PLACE,
+        SoundEvents.BLOCK_CORAL_BLOCK_HIT,
+        SoundEvents.BLOCK_CORAL_BLOCK_FALL
+    );
     public final float volume;
     public final float pitch;
     private final SoundEvent breaking;

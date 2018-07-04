@@ -84,8 +84,8 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(I18n.translate("container.crafting"), 28, 6, 4210752);
-        this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(I18n.translate("container.crafting"), 28.0F, 6.0F, 4210752);
+        this.textRenderer.draw(I18n.translate("container.inventory"), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

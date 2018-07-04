@@ -6,6 +6,7 @@ import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import java.util.Map;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_6752174 extends DataFix {
     private static final Map<String, String> f_5693436 = ImmutableMap.<String, String>builder()
@@ -74,7 +75,7 @@ public class C_6752174 extends DataFix {
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
             "AdvancementsFix",
-            this.getInputSchema().getType(DSL.ADVANCEMENTS),
+            this.getInputSchema().getType(TypeReferences.ADVANCEMENTS),
             typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.updateMapValues(pair -> {
                 String string = pair.getFirst().getStringValue().orElse("");
                 return pair.mapFirst(dynamic2 -> dynamic.createString(f_5693436.getOrDefault(string, string)));

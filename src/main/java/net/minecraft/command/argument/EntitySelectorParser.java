@@ -58,8 +58,8 @@ public class EntitySelectorParser {
     private int max;
     private boolean allowNonPlayers;
     private boolean restrictOtherWorlds;
-    private NumberPredicate distance = NumberPredicate.ANY;
-    private NumberPredicate xp = NumberPredicate.ANY;
+    private NumberPredicate.Floats distance = NumberPredicate.Floats.ANY;
+    private NumberPredicate.Ints xp = NumberPredicate.Ints.ANY;
     @Nullable
     private Double x;
     @Nullable
@@ -110,7 +110,7 @@ public class EntitySelectorParser {
         Box box2;
         if (this.dx == null && this.dy == null && this.dz == null) {
             if (this.distance.getMax() != null) {
-                float f = this.distance.getMax();
+                float f = (Float)this.distance.getMax();
                 box2 = new Box(-f, -f, -f, f + 1.0F, f + 1.0F, f + 1.0F);
             } else {
                 box2 = null;
@@ -165,15 +165,8 @@ public class EntitySelectorParser {
             this.predicate = this.predicate.and(this.buildRotationPredicate(this.yaw, entity -> entity.yaw));
         }
 
-        if (this.xp != NumberPredicate.ANY) {
-            this.predicate = this.predicate.and(entity -> {
-                if (!(entity instanceof ServerPlayerEntity)) {
-                    return false;
-                }
-
-                int i = ((ServerPlayerEntity)entity).xpLevel;
-                return (this.xp.getMin() == null || i >= this.xp.getMin()) && (this.xp.getMax() == null || i <= this.xp.getMax());
-            });
+        if (!this.xp.isAny()) {
+            this.predicate = this.predicate.and(entity -> !(entity instanceof ServerPlayerEntity) ? false : this.xp.test(((ServerPlayerEntity)entity).xpLevel));
         }
     }
 
@@ -322,20 +315,20 @@ public class EntitySelectorParser {
         this.restrictOtherWorlds = true;
     }
 
-    public NumberPredicate getDistance() {
+    public NumberPredicate.Floats getDistance() {
         return this.distance;
     }
 
-    public void setDistance(NumberPredicate numberPredicate) {
-        this.distance = numberPredicate;
+    public void setDistance(NumberPredicate.Floats floats) {
+        this.distance = floats;
     }
 
-    public NumberPredicate getXp() {
+    public NumberPredicate.Ints getXp() {
         return this.xp;
     }
 
-    public void setXp(NumberPredicate numberPredicate) {
-        this.xp = numberPredicate;
+    public void setXp(NumberPredicate.Ints ints) {
+        this.xp = ints;
     }
 
     public WrappedNumberPredicate getPitch() {

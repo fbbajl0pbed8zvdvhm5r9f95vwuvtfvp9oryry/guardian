@@ -8,12 +8,7 @@ import net.minecraft.unmapped.C_5079365;
 
 public class SkeletonSplitFix extends C_5079365 {
     public SkeletonSplitFix(Schema schema, boolean bl) {
-        super(schema, bl);
-    }
-
-    @Override
-    protected String m_3451345() {
-        return "EntitySkeletonSplitFix";
+        super("EntitySkeletonSplitFix", schema, bl);
     }
 
     @Override

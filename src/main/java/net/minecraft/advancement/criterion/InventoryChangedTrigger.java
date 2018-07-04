@@ -57,11 +57,11 @@ public class InventoryChangedTrigger implements CriterionTrigger<InventoryChange
 
     public InventoryChangedTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
         JsonObject jsonObject2 = JsonUtils.getJsonObjectOrDefault(jsonObject, "slots", new JsonObject());
-        NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject2.get("occupied"));
-        NumberPredicate numberPredicate2 = NumberPredicate.fromJson(jsonObject2.get("full"));
-        NumberPredicate numberPredicate3 = NumberPredicate.fromJson(jsonObject2.get("empty"));
+        NumberPredicate.Ints ints = NumberPredicate.Ints.fromJson(jsonObject2.get("occupied"));
+        NumberPredicate.Ints ints2 = NumberPredicate.Ints.fromJson(jsonObject2.get("full"));
+        NumberPredicate.Ints ints3 = NumberPredicate.Ints.fromJson(jsonObject2.get("empty"));
         ItemPredicate[] itemPredicates = ItemPredicate.fromJsonArray(jsonObject.get("items"));
-        return new InventoryChangedTrigger.Instance(numberPredicate, numberPredicate2, numberPredicate3, itemPredicates);
+        return new InventoryChangedTrigger.Instance(ints, ints2, ints3, itemPredicates);
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, PlayerInventory playerInventory) {
@@ -72,21 +72,21 @@ public class InventoryChangedTrigger implements CriterionTrigger<InventoryChange
     }
 
     public static class Instance extends AbstractCriterionTriggerInstance {
-        private final NumberPredicate occupied;
-        private final NumberPredicate full;
-        private final NumberPredicate empty;
+        private final NumberPredicate.Ints occupied;
+        private final NumberPredicate.Ints full;
+        private final NumberPredicate.Ints empty;
         private final ItemPredicate[] items;
 
-        public Instance(NumberPredicate numberPredicate, NumberPredicate numberPredicate2, NumberPredicate numberPredicate3, ItemPredicate[] itemPredicates) {
+        public Instance(NumberPredicate.Ints ints, NumberPredicate.Ints ints2, NumberPredicate.Ints ints3, ItemPredicate[] itemPredicates) {
             super(InventoryChangedTrigger.ID);
-            this.occupied = numberPredicate;
-            this.full = numberPredicate2;
-            this.empty = numberPredicate3;
+            this.occupied = ints;
+            this.full = ints2;
+            this.empty = ints3;
             this.items = itemPredicates;
         }
 
         public static InventoryChangedTrigger.Instance hasItem(ItemPredicate... itemPredicates) {
-            return new InventoryChangedTrigger.Instance(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, itemPredicates);
+            return new InventoryChangedTrigger.Instance(NumberPredicate.Ints.ANY, NumberPredicate.Ints.ANY, NumberPredicate.Ints.ANY, itemPredicates);
         }
 
         public static InventoryChangedTrigger.Instance hasItem(ItemLike... itemLikes) {
@@ -94,7 +94,7 @@ public class InventoryChangedTrigger implements CriterionTrigger<InventoryChange
 
             for (int i = 0; i < itemLikes.length; i++) {
                 itemPredicates[i] = new ItemPredicate(
-                    null, itemLikes[i].asItem(), NumberPredicate.ANY, NumberPredicate.ANY, new EnchantmentPredicate[0], null, NbtPredicate.ANY
+                    null, itemLikes[i].asItem(), NumberPredicate.Ints.ANY, NumberPredicate.Ints.ANY, new EnchantmentPredicate[0], null, NbtPredicate.ANY
                 );
             }
 
@@ -104,7 +104,7 @@ public class InventoryChangedTrigger implements CriterionTrigger<InventoryChange
         @Override
         public JsonElement toJson() {
             JsonObject jsonObject = new JsonObject();
-            if (this.occupied != NumberPredicate.ANY || this.full != NumberPredicate.ANY || this.empty != NumberPredicate.ANY) {
+            if (!this.occupied.isAny() || !this.full.isAny() || !this.empty.isAny()) {
                 JsonObject jsonObject2 = new JsonObject();
                 jsonObject2.add("occupied", this.occupied.toJson());
                 jsonObject2.add("full", this.full.toJson());
@@ -152,12 +152,12 @@ public class InventoryChangedTrigger implements CriterionTrigger<InventoryChange
                 }
             }
 
-            if (!this.full.matches(i)) {
+            if (!this.full.test(i)) {
                 return false;
-            } else if (!this.empty.matches(j)) {
+            } else if (!this.empty.test(j)) {
                 return false;
             } else {
-                return !this.occupied.matches(k) ? false : list.isEmpty();
+                return !this.occupied.test(k) ? false : list.isEmpty();
             }
         }
     }

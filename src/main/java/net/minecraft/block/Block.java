@@ -88,6 +88,7 @@ public class Block implements ItemLike {
     private BlockState defaultState;
     protected final boolean hasCollision;
     private final boolean dynamicShape;
+    @Nullable
     private String key;
     private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Triple<BlockState, BlockState, Direction>>> OCCLUSION_CACHE = ThreadLocal.withInitial(
         () -> {
@@ -970,11 +971,11 @@ public class Block implements ItemLike {
         register("grass", block17);
         register("fern", block18);
         register("dead_bush", block19);
-        Block block20 = new SeaGrassBlock(Block.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block20 = new SeaGrassBlock(Block.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.WET_GRASS));
         register("seagrass", block20);
         register(
             "tall_seagrass",
-            new TallSeaGrassBlock(block20, Block.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            new TallSeaGrassBlock(block20, Block.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
         );
         register("piston", new PistonBaseBlock(false, Block.Properties.of(Material.PISTON).strength(0.5F)));
         register("piston_head", new PistonHeadBlock(Block.Properties.of(Material.PISTON).strength(0.5F)));
@@ -1785,9 +1786,11 @@ public class Block implements ItemLike {
             "black_concrete_powder",
             new ConcretePowderBlock(block65, Block.Properties.of(Material.SAND, DyeColor.BLACK).strength(0.5F).sounds(BlockSounds.SAND))
         );
-        KelpBlock kelpBlock = new KelpBlock(Block.Properties.of(Material.WATER_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
+        KelpBlock kelpBlock = new KelpBlock(Block.Properties.of(Material.WATER_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.WET_GRASS));
         register("kelp", kelpBlock);
-        register("kelp_plant", new KelpPlantBlock(kelpBlock, Block.Properties.of(Material.WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS)));
+        register(
+            "kelp_plant", new KelpPlantBlock(kelpBlock, Block.Properties.of(Material.WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
+        );
         register("dried_kelp_block", new Block(Block.Properties.of(Material.GRASS, MapColor.BROWN).strength(0.5F, 2.5F).sounds(BlockSounds.GRASS)));
         register(
             "turtle_egg", new TurtleEggBlock(Block.Properties.of(Material.EGG, MapColor.LIGHT_GRAY).strength(0.5F).sounds(BlockSounds.METAL).ticksRandomly())
@@ -1802,46 +1805,55 @@ public class Block implements ItemLike {
         register("dead_bubble_coral_block", block68);
         register("dead_fire_coral_block", block69);
         register("dead_horn_coral_block", block70);
-        register("tube_coral_block", new CoralBlock(block66, Block.Properties.of(Material.STONE, MapColor.BLUE).strength(1.5F, 6.0F)));
-        register("brain_coral_block", new CoralBlock(block67, Block.Properties.of(Material.STONE, MapColor.PINK).strength(1.5F, 6.0F)));
-        register("bubble_coral_block", new CoralBlock(block68, Block.Properties.of(Material.STONE, MapColor.PURPLE).strength(1.5F, 6.0F)));
-        register("fire_coral_block", new CoralBlock(block69, Block.Properties.of(Material.STONE, MapColor.RED).strength(1.5F, 6.0F)));
-        register("horn_coral_block", new CoralBlock(block70, Block.Properties.of(Material.STONE, MapColor.YELLOW).strength(1.5F, 6.0F)));
+        register("tube_coral_block", new CoralBlock(block66, Block.Properties.of(Material.STONE, MapColor.BLUE).strength(1.5F, 6.0F).sounds(BlockSounds.CORAL)));
         register(
-            "tube_coral", new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.BLUE).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            "brain_coral_block", new CoralBlock(block67, Block.Properties.of(Material.STONE, MapColor.PINK).strength(1.5F, 6.0F).sounds(BlockSounds.CORAL))
         );
         register(
-            "brain_coral", new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PINK).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            "bubble_coral_block", new CoralBlock(block68, Block.Properties.of(Material.STONE, MapColor.PURPLE).strength(1.5F, 6.0F).sounds(BlockSounds.CORAL))
+        );
+        register("fire_coral_block", new CoralBlock(block69, Block.Properties.of(Material.STONE, MapColor.RED).strength(1.5F, 6.0F).sounds(BlockSounds.CORAL)));
+        register(
+            "horn_coral_block", new CoralBlock(block70, Block.Properties.of(Material.STONE, MapColor.YELLOW).strength(1.5F, 6.0F).sounds(BlockSounds.CORAL))
+        );
+        register(
+            "tube_coral",
+            new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.BLUE).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
+        );
+        register(
+            "brain_coral",
+            new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PINK).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
         );
         register(
             "bubble_coral",
-            new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PURPLE).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PURPLE).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
         );
         register(
-            "fire_coral", new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.RED).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            "fire_coral", new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.RED).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
         );
         register(
-            "horn_coral", new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.YELLOW).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            "horn_coral",
+            new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.YELLOW).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
         );
         register(
             "tube_coral_fan",
-            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.BLUE).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.BLUE).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
         );
         register(
             "brain_coral_fan",
-            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PINK).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PINK).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
         );
         register(
             "bubble_coral_fan",
-            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PURPLE).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PURPLE).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
         );
         register(
             "fire_coral_fan",
-            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.RED).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.RED).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
         );
         register(
             "horn_coral_fan",
-            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.YELLOW).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.YELLOW).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
         );
         register("sea_pickle", new SeaPickleBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.GREEN).lightLevel(3).sounds(BlockSounds.SLIME)));
         register("blue_ice", new BlueIceBlock(Block.Properties.of(Material.PACKED_ICE).strength(2.8F).slipperiness(0.989F).sounds(BlockSounds.GLASS)));

@@ -5,6 +5,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_0555610 extends Schema {
     public C_0555610(int i, Schema schema) {
@@ -12,7 +13,7 @@ public class C_0555610 extends Schema {
     }
 
     protected static TypeTemplate m_2827522(Schema schema) {
-        return DSL.optionalFields("ArmorItems", DSL.list(DSL.ITEM_STACK.in(schema)), "HandItems", DSL.list(DSL.ITEM_STACK.in(schema)));
+        return DSL.optionalFields("ArmorItems", DSL.list(TypeReferences.ITEM_STACK.in(schema)), "HandItems", DSL.list(TypeReferences.ITEM_STACK.in(schema)));
     }
 
     protected static void m_3097388(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
@@ -31,7 +32,7 @@ public class C_0555610 extends Schema {
         m_3097388(schema, map, "Slime");
         m_3097388(schema, map, "Ghast");
         m_3097388(schema, map, "PigZombie");
-        schema.register(map, "Enderman", string -> DSL.optionalFields("carried", DSL.BLOCK_NAME.in(schema), m_2827522(schema)));
+        schema.register(map, "Enderman", string -> DSL.optionalFields("carried", TypeReferences.BLOCK_NAME.in(schema), m_2827522(schema)));
         m_3097388(schema, map, "CaveSpider");
         m_3097388(schema, map, "Silverfish");
         m_3097388(schema, map, "Blaze");
@@ -57,11 +58,11 @@ public class C_0555610 extends Schema {
             "EntityHorse",
             string -> DSL.optionalFields(
                 "Items",
-                DSL.list(DSL.ITEM_STACK.in(schema)),
+                DSL.list(TypeReferences.ITEM_STACK.in(schema)),
                 "ArmorItem",
-                DSL.ITEM_STACK.in(schema),
+                TypeReferences.ITEM_STACK.in(schema),
                 "SaddleItem",
-                DSL.ITEM_STACK.in(schema),
+                TypeReferences.ITEM_STACK.in(schema),
                 m_2827522(schema)
             )
         );
@@ -71,11 +72,20 @@ public class C_0555610 extends Schema {
             "Villager",
             string -> DSL.optionalFields(
                 "Inventory",
-                DSL.list(DSL.ITEM_STACK.in(schema)),
+                DSL.list(TypeReferences.ITEM_STACK.in(schema)),
                 "Offers",
                 DSL.optionalFields(
                     "Recipes",
-                    DSL.list(DSL.optionalFields("buy", DSL.ITEM_STACK.in(schema), "buyB", DSL.ITEM_STACK.in(schema), "sell", DSL.ITEM_STACK.in(schema)))
+                    DSL.list(
+                        DSL.optionalFields(
+                            "buy",
+                            TypeReferences.ITEM_STACK.in(schema),
+                            "buyB",
+                            TypeReferences.ITEM_STACK.in(schema),
+                            "sell",
+                            TypeReferences.ITEM_STACK.in(schema)
+                        )
+                    )
                 ),
                 m_2827522(schema)
             )
@@ -91,17 +101,17 @@ public class C_0555610 extends Schema {
         super.registerTypes(schema, map, map2);
         schema.registerType(
             false,
-            DSL.STRUCTURE,
+            TypeReferences.STRUCTURE,
             () -> DSL.optionalFields(
                 "entities",
-                DSL.list(DSL.optionalFields("nbt", DSL.ENTITY_TREE.in(schema))),
+                DSL.list(DSL.optionalFields("nbt", TypeReferences.ENTITY_TREE.in(schema))),
                 "blocks",
-                DSL.list(DSL.optionalFields("nbt", DSL.BLOCK_ENTITY.in(schema))),
+                DSL.list(DSL.optionalFields("nbt", TypeReferences.BLOCK_ENTITY.in(schema))),
                 "palette",
-                DSL.list(DSL.BLOCK_STATE.in(schema))
+                DSL.list(TypeReferences.BLOCK_STATE.in(schema))
             )
         );
-        schema.registerType(false, DSL.BLOCK_STATE, DSL::remainder);
+        schema.registerType(false, TypeReferences.BLOCK_STATE, DSL::remainder);
     }
 }
 

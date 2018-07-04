@@ -359,7 +359,7 @@ public class BufferBuilder {
     }
 
     public void vertices(int[] is) {
-        this.grow(is.length * 4);
+        this.grow(is.length * 4 + this.format.getVertexSize());
         ((Buffer)this.intBuffer).position(this.getBufferIndex());
         this.intBuffer.put(is);
         this.vertexCount = this.vertexCount + is.length / this.format.getIntSize();

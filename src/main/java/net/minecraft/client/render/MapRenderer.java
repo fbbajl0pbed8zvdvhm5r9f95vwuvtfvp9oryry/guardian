@@ -153,7 +153,7 @@ public class MapRenderer implements AutoCloseable {
                         GlStateManager.scalef(p, p, 1.0F);
                         GameGui.fill(-1, -1, (int)o, textRenderer.fontHeight - 1, Integer.MIN_VALUE);
                         GlStateManager.translatef(0.0F, 0.0F, -0.1F);
-                        textRenderer.draw(string, 0, 0, -1);
+                        textRenderer.draw(string, 0.0F, 0.0F, -1);
                         GlStateManager.popMatrix();
                     }
 

@@ -12,6 +12,7 @@ import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import java.lang.reflect.Type;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_6128795;
@@ -46,7 +47,7 @@ public class SignTextStrictJsonFix extends C_6128795 {
     }).create();
 
     public SignTextStrictJsonFix(Schema schema, boolean bl) {
-        super(schema, bl, "BlockEntitySignTextStrictJsonFix", DSL.BLOCK_ENTITY, "Sign");
+        super(schema, bl, "BlockEntitySignTextStrictJsonFix", TypeReferences.BLOCK_ENTITY, "Sign");
     }
 
     private Dynamic<?> fixLine(Dynamic<?> dynamic, String string) {

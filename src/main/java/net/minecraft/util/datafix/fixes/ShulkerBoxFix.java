@@ -11,6 +11,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.datafixer.TypeReferences;
 
 public class ShulkerBoxFix extends DataFix {
     public static final String[] IDS = new String[]{
@@ -38,8 +39,8 @@ public class ShulkerBoxFix extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        Type<?> type = this.getInputSchema().getType(TypeReferences.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(TypeReferences.ITEM_NAME.typeName(), DSL.namespacedString()));
         OpticFinder<?> opticFinder2 = type.findField("tag");
         OpticFinder<?> opticFinder3 = opticFinder2.type().findField("BlockEntityTag");
         return this.fixTypeEverywhereTyped(
@@ -58,7 +59,7 @@ public class ShulkerBoxFix extends DataFix {
                             int i = dynamic.getInt("Color");
                             dynamic.remove("Color");
                             return typed.set(opticFinder2, typed2.set(opticFinder3, typed3.set(DSL.remainderFinder(), dynamic)))
-                                .set(opticFinder, Pair.of(DSL.ITEM_NAME.typeName(), IDS[i % 16]));
+                                .set(opticFinder, Pair.of(TypeReferences.ITEM_NAME.typeName(), IDS[i % 16]));
                         }
                     }
                 }

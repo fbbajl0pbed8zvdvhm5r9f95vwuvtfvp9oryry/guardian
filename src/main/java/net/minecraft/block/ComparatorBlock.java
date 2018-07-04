@@ -58,6 +58,11 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     @Override
+    protected void removeBlockEntity(World world, BlockPos blockPos) {
+        world.removeBlockEntity(blockPos);
+    }
+
+    @Override
     protected int getInputSignal(World world, BlockPos blockPos, BlockState blockState) {
         int i = super.getInputSignal(world, blockPos, blockState);
         Direction direction = blockState.get(FACING);

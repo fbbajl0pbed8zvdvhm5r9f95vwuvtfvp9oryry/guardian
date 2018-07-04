@@ -154,9 +154,7 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
             .rewards(AdvancementRewards.Builder.xp(100))
             .criterion(
                 "broke_hoe",
-                ItemDurabilityChangedTrigger.Instance.changedDurability(
-                    ItemPredicate.Builder.item().of(Items.DIAMOND_HOE).build(), NumberPredicate.m_2450982(-1.0F)
-                )
+                ItemDurabilityChangedTrigger.Instance.changedDurability(ItemPredicate.Builder.item().of(Items.DIAMOND_HOE).build(), NumberPredicate.Ints.of(-1))
             )
             .build(consumer, "husbandry/break_diamond_hoe");
         Advancement advancement6 = Advancement.Builder.create()
@@ -228,7 +226,7 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
     private Advancement.Builder addBreedable(Advancement.Builder builder) {
         for (EntityType<?> entityType : BREEDABLE_ANIMALS) {
             builder.criterion(
-                EntityType.getKey(entityType).getPath(), BredAnimalsTrigger.Instance.bredAnimals(EntityPredicate.Builder.create().type(entityType))
+                EntityType.getKey(entityType).toString(), BredAnimalsTrigger.Instance.bredAnimals(EntityPredicate.Builder.create().type(entityType))
             );
         }
 

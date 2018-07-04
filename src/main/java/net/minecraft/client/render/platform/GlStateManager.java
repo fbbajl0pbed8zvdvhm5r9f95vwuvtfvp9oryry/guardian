@@ -553,14 +553,6 @@ public class GlStateManager {
         color4f(f, g, h, 1.0F);
     }
 
-    public static void texCoord2f(float f, float g) {
-        GL11.glTexCoord2f(f, g);
-    }
-
-    public static void vertex3f(float f, float g, float h) {
-        GL11.glVertex3f(f, g, h);
-    }
-
     public static void clearColor() {
         COLOR.r = -1.0F;
         COLOR.g = -1.0F;
@@ -606,14 +598,6 @@ public class GlStateManager {
 
     public static void enableClientState(int i) {
         GL11.glEnableClientState(i);
-    }
-
-    public static void begin(int i) {
-        GL11.glBegin(i);
-    }
-
-    public static void end() {
-        GL11.glEnd();
     }
 
     public static void drawArrays(int i, int j, int k) {

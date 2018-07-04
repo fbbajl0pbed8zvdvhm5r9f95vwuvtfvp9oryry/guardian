@@ -192,7 +192,7 @@ public class RealmsScreenProxy extends Screen {
     }
 
     public int m_6114989(String string, int i, int j, int k, boolean bl) {
-        return this.textRenderer.draw(string, i, j, k, bl);
+        return bl ? this.textRenderer.drawWithShadow(string, i, j, k) : this.textRenderer.draw(string, i, j, k);
     }
 }
 

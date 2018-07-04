@@ -41,6 +41,11 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
             packet.write(packetByteBuf);
         } catch (Throwable throwable) {
             LOGGER.error(throwable);
+            if (packet.canBeSkipped()) {
+                throw new SkipPacketException(throwable);
+            } else {
+                throw throwable;
+            }
         }
     }
 }

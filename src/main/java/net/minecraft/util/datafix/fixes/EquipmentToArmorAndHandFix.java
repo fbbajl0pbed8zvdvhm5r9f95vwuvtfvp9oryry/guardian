@@ -15,6 +15,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.datafixer.TypeReferences;
 
 public class EquipmentToArmorAndHandFix extends DataFix {
     public EquipmentToArmorAndHandFix(Schema schema, boolean bl) {
@@ -23,7 +24,7 @@ public class EquipmentToArmorAndHandFix extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        return this.m_0618773(this.getInputSchema().getTypeRaw(DSL.ITEM_STACK));
+        return this.m_0618773(this.getInputSchema().getTypeRaw(TypeReferences.ITEM_STACK));
     }
 
     private <IS> TypeRewriteRule m_0618773(Type<IS> type) {
@@ -35,15 +36,16 @@ public class EquipmentToArmorAndHandFix extends DataFix {
         OpticFinder<List<IS>> opticFinder2 = DSL.fieldFinder("Equipment", DSL.list(type));
         return this.fixTypeEverywhereTyped(
             "EntityEquipmentToArmorAndHandFix",
-            this.getInputSchema().getType(DSL.ENTITY),
-            this.getOutputSchema().getType(DSL.ENTITY),
+            this.getInputSchema().getType(TypeReferences.ENTITY),
+            this.getOutputSchema().getType(TypeReferences.ENTITY),
             typed -> {
                 Either<List<IS>, Unit> either = Either.right(DSL.unit());
                 Either<List<IS>, Unit> either2 = Either.right(DSL.unit());
+                Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
                 Optional<List<IS>> optional = typed.getOptional(opticFinder2);
                 if (optional.isPresent()) {
                     List<IS> list = optional.get();
-                    IS object = type.read(new Dynamic<>(typed.getOps()))
+                    IS object = type.read(dynamic.emptyMap())
                         .getSecond()
                         .orElseThrow(() -> new IllegalStateException("Could not parse newly created empty itemstack."));
                     if (!list.isEmpty()) {
@@ -61,24 +63,26 @@ public class EquipmentToArmorAndHandFix extends DataFix {
                     }
                 }
 
-                Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
+                Dynamic<?> dynamic2 = dynamic;
                 Optional<? extends Stream<? extends Dynamic<?>>> optional2 = dynamic.get("DropChances").flatMap(Dynamic::getStream);
                 if (optional2.isPresent()) {
-                    Iterator<? extends Dynamic<?>> iterator = Stream.concat((Stream<? extends Dynamic<?>>)optional2.get(), Stream.generate(dynamic::empty))
+                    Iterator<? extends Dynamic<?>> iterator = Stream.concat(
+                            (Stream<? extends Dynamic<?>>)optional2.get(), Stream.generate(() -> dynamic2.createInt(0))
+                        )
                         .iterator();
                     float f = iterator.next().getNumberValue(0).floatValue();
                     if (!dynamic.get("HandDropChances").isPresent()) {
-                        Dynamic<?> dynamic2 = dynamic.empty().merge(dynamic.createFloat(f)).merge(dynamic.createFloat(0.0F));
-                        dynamic = dynamic.set("HandDropChances", dynamic2);
+                        Dynamic<?> dynamic3 = dynamic.emptyMap().merge(dynamic.createFloat(f)).merge(dynamic.createFloat(0.0F));
+                        dynamic = dynamic.set("HandDropChances", dynamic3);
                     }
 
                     if (!dynamic.get("ArmorDropChances").isPresent()) {
-                        Dynamic<?> dynamic3 = dynamic.empty()
+                        Dynamic<?> dynamic4 = dynamic.emptyMap()
                             .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()))
                             .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()))
                             .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()))
                             .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()));
-                        dynamic = dynamic.set("ArmorDropChances", dynamic3);
+                        dynamic = dynamic.set("ArmorDropChances", dynamic4);
                     }
 
                     dynamic = dynamic.remove("DropChances");

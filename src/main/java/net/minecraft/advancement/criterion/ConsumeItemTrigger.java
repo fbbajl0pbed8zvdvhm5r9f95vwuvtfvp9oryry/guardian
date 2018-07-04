@@ -76,7 +76,9 @@ public class ConsumeItemTrigger implements CriterionTrigger<ConsumeItemTrigger.I
 
         public static ConsumeItemTrigger.Instance usedItem(ItemLike itemLike) {
             return new ConsumeItemTrigger.Instance(
-                new ItemPredicate(null, itemLike.asItem(), NumberPredicate.ANY, NumberPredicate.ANY, new EnchantmentPredicate[0], null, NbtPredicate.ANY)
+                new ItemPredicate(
+                    null, itemLike.asItem(), NumberPredicate.Ints.ANY, NumberPredicate.Ints.ANY, new EnchantmentPredicate[0], null, NbtPredicate.ANY
+                )
             );
         }
 

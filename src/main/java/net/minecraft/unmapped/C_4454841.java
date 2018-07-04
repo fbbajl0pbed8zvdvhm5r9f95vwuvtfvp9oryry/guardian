@@ -28,15 +28,13 @@ public class C_4454841 extends LootItemFunction {
     private final MapDecoration.Type f_9136848;
     private final byte f_8512216;
     private final int f_5269070;
-    private final boolean f_8098960;
 
-    public C_4454841(LootItemCondition[] lootItemConditions, String string, MapDecoration.Type type, byte b, int i, boolean bl) {
+    public C_4454841(LootItemCondition[] lootItemConditions, String string, MapDecoration.Type type, byte b, int i) {
         super(lootItemConditions);
         this.f_0255092 = string;
         this.f_9136848 = type;
         this.f_8512216 = b;
         this.f_5269070 = i;
-        this.f_8098960 = bl;
     }
 
     @Override
@@ -49,7 +47,7 @@ public class C_4454841 extends LootItemFunction {
                 return itemStack;
             } else {
                 ServerWorld serverWorld = lootContext.getWorld();
-                BlockPos blockPos2 = serverWorld.findNearestStructure(this.f_0255092, blockPos, this.f_8098960, this.f_5269070);
+                BlockPos blockPos2 = serverWorld.findNearestStructure(this.f_0255092, blockPos, this.f_5269070);
                 if (blockPos2 != null) {
                     ItemStack itemStack2 = FilledMapItem.of(serverWorld, blockPos2.getX(), blockPos2.getZ(), this.f_8512216, true, true);
                     FilledMapItem.updateExplorationMap(serverWorld, itemStack2);
@@ -87,8 +85,7 @@ public class C_4454841 extends LootItemFunction {
 
             byte b = jsonObject.has("zoom") ? JsonUtils.m_2215411(jsonObject, "zoom") : 2;
             int i = jsonObject.has("search_radius") ? JsonUtils.getInteger(jsonObject, "search_radius") : 50;
-            boolean bl = jsonObject.has("skip_existing_chunks") ? JsonUtils.getBoolean(jsonObject, "skip_existing_chunks") : true;
-            return new C_4454841(lootItemConditions, string, type, b, i, bl);
+            return new C_4454841(lootItemConditions, string, type, b, i);
         }
     }
 }

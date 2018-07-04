@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -91,7 +92,7 @@ public class ToastGui extends GuiElement {
         }
 
         public boolean render(int i, int j) {
-            long l = Minecraft.getTime();
+            long l = Utils.getTimeMillis();
             if (this.time == -1L) {
                 this.time = l;
                 this.visibility.playSound(ToastGui.this.minecraft.getSoundManager());

@@ -27,6 +27,7 @@ public class StatusEffect {
     private final Map<EntityAttribute, AttributeModifier> modifiers = Maps.newHashMap();
     private final boolean harmful;
     private final int potionColor;
+    @Nullable
     private String key;
     private int iconIndex = -1;
     private double durationMultiplier;
@@ -137,7 +138,7 @@ public class StatusEffect {
     }
 
     public Text getName() {
-        return new TranslatableText(this.key);
+        return new TranslatableText(this.getTranslationKey());
     }
 
     @Environment(EnvType.CLIENT)

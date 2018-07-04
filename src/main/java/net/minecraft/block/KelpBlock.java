@@ -41,7 +41,8 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
     @Nullable
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        return this.getPlacementState(blockPlaceContext.getWorld());
+        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
+        return fluidState.is(FluidTags.WATER) && fluidState.getLevel() == 8 ? this.getPlacementState(blockPlaceContext.getWorld()) : null;
     }
 
     public BlockState getPlacementState(WorldAccess worldAccess) {
@@ -78,17 +79,12 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        FluidState fluidState = worldView.getFluidState(blockPos);
-        return this.m_2997518(worldView, blockPos) && fluidState.getFluid().is(FluidTags.WATER) && fluidState.getLevel() == 8;
-    }
-
-    private boolean m_2997518(WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        BlockState blockState = worldView.getBlockState(blockPos2);
-        Block block = blockState.getBlock();
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
+        Block block = blockState2.getBlock();
         return block == Blocks.MAGMA
             ? false
-            : block == this || block == Blocks.KELP_PLANT || Block.isFaceFull(blockState.getCollisionShape(worldView, blockPos2), Direction.UP);
+            : block == this || block == Blocks.KELP_PLANT || Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), Direction.UP);
     }
 
     @Override

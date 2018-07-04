@@ -53,5 +53,10 @@ public class ChatMessageS2CPacket implements Packet<ClientPlayPacketHandler> {
     public MessageType getType() {
         return this.type;
     }
+
+    @Override
+    public boolean canBeSkipped() {
+        return true;
+    }
 }
 

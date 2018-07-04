@@ -28,8 +28,8 @@ public class ItemPredicate {
     private final Tag<Item> tag;
     @Nullable
     private final Item item;
-    private final NumberPredicate count;
-    private final NumberPredicate durability;
+    private final NumberPredicate.Ints count;
+    private final NumberPredicate.Ints durability;
     private final EnchantmentPredicate[] enchantments;
     @Nullable
     private final Potion potion;
@@ -39,8 +39,8 @@ public class ItemPredicate {
         this.tag = null;
         this.item = null;
         this.potion = null;
-        this.count = NumberPredicate.ANY;
-        this.durability = NumberPredicate.ANY;
+        this.count = NumberPredicate.Ints.ANY;
+        this.durability = NumberPredicate.Ints.ANY;
         this.enchantments = new EnchantmentPredicate[0];
         this.nbt = NbtPredicate.ANY;
     }
@@ -48,16 +48,16 @@ public class ItemPredicate {
     public ItemPredicate(
         @Nullable Tag<Item> tag,
         @Nullable Item item,
-        NumberPredicate numberPredicate,
-        NumberPredicate numberPredicate2,
+        NumberPredicate.Ints ints,
+        NumberPredicate.Ints ints2,
         EnchantmentPredicate[] enchantmentPredicates,
         @Nullable Potion potion,
         NbtPredicate nbtPredicate
     ) {
         this.tag = tag;
         this.item = item;
-        this.count = numberPredicate;
-        this.durability = numberPredicate2;
+        this.count = ints;
+        this.durability = ints2;
         this.enchantments = enchantmentPredicates;
         this.potion = potion;
         this.nbt = nbtPredicate;
@@ -72,15 +72,15 @@ public class ItemPredicate {
             return false;
         }
 
-        if (!this.count.matches(itemStack.getSize())) {
+        if (!this.count.test(itemStack.getSize())) {
             return false;
         }
 
-        if (this.durability != NumberPredicate.ANY && !itemStack.isDamageable()) {
+        if (!this.durability.isAny() && !itemStack.isDamageable()) {
             return false;
         }
 
-        if (!this.durability.matches(itemStack.getMaxDamage() - itemStack.getDamage())) {
+        if (!this.durability.test(itemStack.getMaxDamage() - itemStack.getDamage())) {
             return false;
         }
 
@@ -103,8 +103,8 @@ public class ItemPredicate {
     public static ItemPredicate fromJson(@Nullable JsonElement jsonElement) {
         if (jsonElement != null && !jsonElement.isJsonNull()) {
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "item");
-            NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("count"));
-            NumberPredicate numberPredicate2 = NumberPredicate.fromJson(jsonObject.get("durability"));
+            NumberPredicate.Ints ints = NumberPredicate.Ints.fromJson(jsonObject.get("count"));
+            NumberPredicate.Ints ints2 = NumberPredicate.Ints.fromJson(jsonObject.get("durability"));
             if (jsonObject.has("data")) {
                 throw new JsonParseException("Disallowed data tag found");
             }
@@ -139,7 +139,7 @@ public class ItemPredicate {
                 potion = Potion.REGISTRY.get(identifier3);
             }
 
-            return new ItemPredicate(tag, item, numberPredicate, numberPredicate2, enchantmentPredicates, potion, nbtPredicate);
+            return new ItemPredicate(tag, item, ints, ints2, enchantmentPredicates, potion, nbtPredicate);
         } else {
             return ANY;
         }
@@ -200,8 +200,8 @@ public class ItemPredicate {
         private Item item;
         @Nullable
         private Tag<Item> tag;
-        private NumberPredicate count = NumberPredicate.ANY;
-        private NumberPredicate durability = NumberPredicate.ANY;
+        private NumberPredicate.Ints count = NumberPredicate.Ints.ANY;
+        private NumberPredicate.Ints durability = NumberPredicate.Ints.ANY;
         @Nullable
         private Potion potion;
         private NbtPredicate nbt = NbtPredicate.ANY;
@@ -223,8 +223,8 @@ public class ItemPredicate {
             return this;
         }
 
-        public ItemPredicate.Builder withCount(NumberPredicate numberPredicate) {
-            this.count = numberPredicate;
+        public ItemPredicate.Builder withCount(NumberPredicate.Ints ints) {
+            this.count = ints;
             return this;
         }
 

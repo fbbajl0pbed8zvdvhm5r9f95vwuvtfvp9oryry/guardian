@@ -6,6 +6,7 @@ import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import java.util.UUID;
+import net.minecraft.datafixer.TypeReferences;
 
 public class StringUuidFix extends DataFix {
     public StringUuidFix(Schema schema, boolean bl) {
@@ -16,7 +17,7 @@ public class StringUuidFix extends DataFix {
     public TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
             "EntityStringUuidFix",
-            this.getInputSchema().getType(DSL.ENTITY),
+            this.getInputSchema().getType(TypeReferences.ENTITY),
             typed -> typed.update(
                 DSL.remainderFinder(),
                 dynamic -> {

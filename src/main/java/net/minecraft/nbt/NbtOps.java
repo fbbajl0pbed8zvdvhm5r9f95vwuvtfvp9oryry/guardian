@@ -103,20 +103,20 @@ public class NbtOps implements DynamicOps<NbtElement> {
     }
 
     public NbtElement mergeInto(NbtElement nbtElement, NbtElement nbtElement2) {
+        if (nbtElement2 instanceof NbtEnd) {
+            return nbtElement;
+        }
+
         if (!(nbtElement instanceof NbtCompound)) {
-            NbtCollection<NbtElement> nbtCollection;
             if (nbtElement instanceof NbtEnd) {
-                nbtCollection = new NbtList();
+                throw new IllegalArgumentException("mergeInto called with a null input.");
+            } else if (nbtElement instanceof NbtCollection) {
+                NbtCollection<NbtElement> nbtCollection = (NbtCollection<NbtElement>)nbtElement.copy();
+                nbtCollection.add(nbtElement2);
+                return nbtCollection;
             } else {
-                if (!(nbtElement instanceof NbtCollection)) {
-                    return nbtElement;
-                }
-
-                nbtCollection = (NbtCollection<NbtElement>)nbtElement.copy();
+                return nbtElement;
             }
-
-            nbtCollection.add(nbtElement2);
-            return nbtCollection;
         } else {
             if (!(nbtElement2 instanceof NbtCompound)) {
                 return nbtElement;
@@ -153,6 +153,31 @@ public class NbtOps implements DynamicOps<NbtElement> {
 
         nbtCompound.put(nbtElement2.asString(), nbtElement3);
         return nbtCompound;
+    }
+
+    public NbtElement merge(NbtElement nbtElement, NbtElement nbtElement2) {
+        if (nbtElement instanceof NbtEnd) {
+            return nbtElement2;
+        }
+
+        if (nbtElement2 instanceof NbtEnd) {
+            return nbtElement;
+        }
+
+        if (nbtElement instanceof NbtCompound && nbtElement2 instanceof NbtCompound) {
+            NbtCompound nbtCompound = (NbtCompound)nbtElement.copy();
+            NbtCompound nbtCompound2 = (NbtCompound)nbtElement2;
+            nbtCompound2.getKeys().forEach(string -> nbtCompound.put(string, nbtCompound2.get(string)));
+        }
+
+        if (nbtElement instanceof NbtCollection && nbtElement2 instanceof NbtCollection) {
+            NbtList nbtList = new NbtList();
+            nbtList.addAll((NbtCollection)nbtElement);
+            nbtList.addAll((NbtCollection)nbtElement2);
+            return nbtList;
+        } else {
+            throw new IllegalArgumentException("Could not merge " + nbtElement + " and " + nbtElement2);
+        }
     }
 
     public Optional<Map<NbtElement, NbtElement>> getMapValues(NbtElement nbtElement) {

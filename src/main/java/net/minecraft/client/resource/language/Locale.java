@@ -51,10 +51,6 @@ public class Locale {
         this.checkUnicodeUsage();
     }
 
-    public boolean isUnicode() {
-        return this.unicode;
-    }
-
     private void checkUnicodeUsage() {
         this.unicode = false;
         int i = 0;

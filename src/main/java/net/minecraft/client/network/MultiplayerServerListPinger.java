@@ -23,7 +23,6 @@ import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.handler.ClientQueryPacketHandler;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
@@ -36,9 +35,9 @@ import net.minecraft.network.packet.s2c.query.PingS2CPacket;
 import net.minecraft.network.packet.s2c.query.ServerStatusS2CPacket;
 import net.minecraft.server.ServerStatus;
 import net.minecraft.text.Formatting;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
@@ -133,7 +132,7 @@ public class MultiplayerServerListPinger {
                             serverListEntry.setIcon(null);
                         }
 
-                        this.statusReceivedTime = Minecraft.getTime();
+                        this.statusReceivedTime = Utils.getTimeMillis();
                         connection.send(new PingC2SPacket(this.statusReceivedTime));
                         this.success = true;
                     }
@@ -142,9 +141,9 @@ public class MultiplayerServerListPinger {
                 @Override
                 public void handlePing(PingS2CPacket pingS2CPacket) {
                     long l = this.statusReceivedTime;
-                    long m = Minecraft.getTime();
+                    long m = Utils.getTimeMillis();
                     serverListEntry.ping = m - l;
-                    connection.disconnect(new LiteralText("Finished"));
+                    connection.disconnect(new TranslatableText("multiplayer.status.finished"));
                 }
 
                 @Override

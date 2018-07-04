@@ -13,6 +13,7 @@ import com.mojang.datafixers.types.templates.Hook.HookFunction;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.unmapped.C_1585647;
 import net.minecraft.util.datafix.NamespacedSchema;
 
@@ -102,12 +103,12 @@ public class ItemBlockEntityTagFix extends Schema {
     }
 
     protected static void m_0325533(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
-        schema.register(map, string, () -> DSL.optionalFields("Items", DSL.list(DSL.ITEM_STACK.in(schema))));
+        schema.register(map, string, () -> DSL.optionalFields("Items", DSL.list(TypeReferences.ITEM_STACK.in(schema))));
     }
 
     @Override
     public Type<?> getChoiceType(TypeReference typeReference, String string) {
-        return Objects.equals(typeReference.typeName(), DSL.BLOCK_ENTITY.typeName())
+        return Objects.equals(typeReference.typeName(), TypeReferences.BLOCK_ENTITY.typeName())
             ? super.getChoiceType(typeReference, NamespacedSchema.ensureNamespaced(string))
             : super.getChoiceType(typeReference, string);
     }
@@ -118,11 +119,11 @@ public class ItemBlockEntityTagFix extends Schema {
         m_0325533(schema, map, "minecraft:furnace");
         m_0325533(schema, map, "minecraft:chest");
         schema.registerSimple(map, "minecraft:ender_chest");
-        schema.register(map, "minecraft:jukebox", string -> DSL.optionalFields("RecordItem", DSL.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:jukebox", string -> DSL.optionalFields("RecordItem", TypeReferences.ITEM_STACK.in(schema)));
         m_0325533(schema, map, "minecraft:dispenser");
         m_0325533(schema, map, "minecraft:dropper");
         schema.registerSimple(map, "minecraft:sign");
-        schema.register(map, "minecraft:mob_spawner", string -> DSL.UNTAGGED_SPAWNER.in(schema));
+        schema.register(map, "minecraft:mob_spawner", string -> TypeReferences.UNTAGGED_SPAWNER.in(schema));
         schema.registerSimple(map, "minecraft:noteblock");
         schema.registerSimple(map, "minecraft:piston");
         m_0325533(schema, map, "minecraft:brewing_stand");
@@ -133,7 +134,9 @@ public class ItemBlockEntityTagFix extends Schema {
         schema.registerSimple(map, "minecraft:daylight_detector");
         m_0325533(schema, map, "minecraft:hopper");
         schema.registerSimple(map, "minecraft:comparator");
-        schema.register(map, "minecraft:flower_pot", string -> DSL.optionalFields("Item", DSL.or(DSL.constType(DSL.intType()), DSL.ITEM_NAME.in(schema))));
+        schema.register(
+            map, "minecraft:flower_pot", string -> DSL.optionalFields("Item", DSL.or(DSL.constType(DSL.intType()), TypeReferences.ITEM_NAME.in(schema)))
+        );
         schema.registerSimple(map, "minecraft:banner");
         schema.registerSimple(map, "minecraft:structure_block");
         schema.registerSimple(map, "minecraft:end_gateway");
@@ -144,24 +147,24 @@ public class ItemBlockEntityTagFix extends Schema {
     @Override
     public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
         super.registerTypes(schema, map, map2);
-        schema.registerType(false, DSL.BLOCK_ENTITY, () -> DSL.taggedChoiceLazy("id", DSL.namespacedString(), map2));
+        schema.registerType(false, TypeReferences.BLOCK_ENTITY, () -> DSL.taggedChoiceLazy("id", DSL.namespacedString(), map2));
         schema.registerType(
             true,
-            DSL.ITEM_STACK,
+            TypeReferences.ITEM_STACK,
             () -> DSL.hook(
                 DSL.optionalFields(
                     "id",
-                    DSL.ITEM_NAME.in(schema),
+                    TypeReferences.ITEM_NAME.in(schema),
                     "tag",
                     DSL.optionalFields(
                         "EntityTag",
-                        DSL.ENTITY_TREE.in(schema),
+                        TypeReferences.ENTITY_TREE.in(schema),
                         "BlockEntityTag",
-                        DSL.BLOCK_ENTITY.in(schema),
+                        TypeReferences.BLOCK_ENTITY.in(schema),
                         "CanDestroy",
-                        DSL.list(DSL.BLOCK_NAME.in(schema)),
+                        DSL.list(TypeReferences.BLOCK_NAME.in(schema)),
                         "CanPlaceOn",
-                        DSL.list(DSL.BLOCK_NAME.in(schema))
+                        DSL.list(TypeReferences.BLOCK_NAME.in(schema))
                     )
                 ),
                 NEW_IDS,

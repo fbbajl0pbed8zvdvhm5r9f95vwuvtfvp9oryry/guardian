@@ -14,6 +14,7 @@ import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 
@@ -34,14 +35,14 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     public void addPath(int i, Path path, float f) {
         this.paths.put(i, path);
-        this.startTimes.put(i, System.currentTimeMillis());
+        this.startTimes.put(i, Utils.getTimeMillis());
         this.maxDistances.put(i, f);
     }
 
     @Override
     public void render(float f, long l) {
         if (!this.paths.isEmpty()) {
-            long m = System.currentTimeMillis();
+            long m = Utils.getTimeMillis();
             this.player = this.minecraft.player;
             this.x = this.player.prevX + (this.player.x - this.player.prevX) * f;
             this.y = this.player.prevY + (this.player.y - this.player.prevY) * f;

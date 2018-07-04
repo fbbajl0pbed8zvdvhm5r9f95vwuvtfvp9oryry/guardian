@@ -16,7 +16,7 @@ public class Long2ObjectCache<T> extends Long2ObjectOpenHashMap<T> {
     }
 
     private void refresh(long l) {
-        long m = System.currentTimeMillis();
+        long m = Utils.getTimeMillis();
         this.expiration.put(l, m);
         ObjectIterator<Long2LongMap.Entry> objectIterator = this.expiration.long2LongEntrySet().iterator();
 

@@ -161,13 +161,11 @@ public class AddServerScreen extends Screen {
             }
 
             return true;
-        } else {
-            if (i != 257 && i != 335) {
-                return super.keyPressed(i, j, k);
-            }
-
+        } else if ((i == 257 || i == 335) && this.f_5926932.active) {
             this.m_1280676();
             return true;
+        } else {
+            return super.keyPressed(i, j, k);
         }
     }
 

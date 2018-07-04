@@ -14,6 +14,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Utils;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
@@ -27,7 +28,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     private final File dir;
     private final File playerDataDir;
     private final File dataDir;
-    private final long startTime = MinecraftServer.getTimeMillis();
+    private final long startTime = Utils.getTimeMillis();
     private final String name;
     private final StructureManager structureManager;
     protected final DataFixer datafixer;

@@ -11,6 +11,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.sound.SoundEventListener;
 import net.minecraft.client.sound.SoundPool;
 import net.minecraft.client.sound.instance.SoundInstance;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -56,7 +57,7 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
 
             while (iterator.hasNext()) {
                 SubtitleOverlay.Subtitle subtitle = iterator.next();
-                if (subtitle.getTime() + 3000L <= Minecraft.getTime()) {
+                if (subtitle.getTime() + 3000L <= Utils.getTimeMillis()) {
                     iterator.remove();
                 } else {
                     j = Math.max(j, this.minecraft.textRenderer.getWidth(subtitle.getText()));
@@ -80,7 +81,7 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
                 int n = m / 2;
                 float f = 1.0F;
                 int o = this.minecraft.textRenderer.getWidth(string);
-                int p = MathHelper.floor(MathHelper.clampedLerp(255.0, 75.0, (float)(Minecraft.getTime() - subtitle2.getTime()) / 3000.0F));
+                int p = MathHelper.floor(MathHelper.clampedLerp(255.0, 75.0, (float)(Utils.getTimeMillis() - subtitle2.getTime()) / 3000.0F));
                 int q = p << 16 | p << 8 | p;
                 GlStateManager.pushMatrix();
                 GlStateManager.translatef(
@@ -133,7 +134,7 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
         public Subtitle(String string, Vec3d vec3d) {
             this.text = string;
             this.pos = vec3d;
-            this.time = Minecraft.getTime();
+            this.time = Utils.getTimeMillis();
         }
 
         public String getText() {
@@ -150,7 +151,7 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
 
         public void refresh(Vec3d vec3d) {
             this.pos = vec3d;
-            this.time = Minecraft.getTime();
+            this.time = Utils.getTimeMillis();
         }
     }
 }

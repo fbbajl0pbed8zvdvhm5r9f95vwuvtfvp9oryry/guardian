@@ -14,10 +14,12 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.feature.Feature;
 
 public class LocationPredicate {
-    public static final LocationPredicate ANY = new LocationPredicate(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, null, null, null);
-    private final NumberPredicate x;
-    private final NumberPredicate y;
-    private final NumberPredicate z;
+    public static final LocationPredicate ANY = new LocationPredicate(
+        NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, null, null, null
+    );
+    private final NumberPredicate.Floats x;
+    private final NumberPredicate.Floats y;
+    private final NumberPredicate.Floats z;
     @Nullable
     private final Biome biome;
     @Nullable
@@ -26,31 +28,31 @@ public class LocationPredicate {
     private final DimensionType dimension;
 
     public LocationPredicate(
-        NumberPredicate numberPredicate,
-        NumberPredicate numberPredicate2,
-        NumberPredicate numberPredicate3,
+        NumberPredicate.Floats floats,
+        NumberPredicate.Floats floats2,
+        NumberPredicate.Floats floats3,
         @Nullable Biome biome,
         @Nullable String string,
         @Nullable DimensionType dimensionType
     ) {
-        this.x = numberPredicate;
-        this.y = numberPredicate2;
-        this.z = numberPredicate3;
+        this.x = floats;
+        this.y = floats2;
+        this.z = floats3;
         this.biome = biome;
         this.structure = string;
         this.dimension = dimensionType;
     }
 
     public static LocationPredicate inBiome(Biome biome) {
-        return new LocationPredicate(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, biome, null, null);
+        return new LocationPredicate(NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, biome, null, null);
     }
 
     public static LocationPredicate inDimension(DimensionType dimensionType) {
-        return new LocationPredicate(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, null, null, dimensionType);
+        return new LocationPredicate(NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, null, null, dimensionType);
     }
 
     public static LocationPredicate inStructure(String string) {
-        return new LocationPredicate(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, null, string, null);
+        return new LocationPredicate(NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, null, string, null);
     }
 
     public boolean matches(ServerWorld serverWorld, double d, double e, double f) {
@@ -58,15 +60,15 @@ public class LocationPredicate {
     }
 
     public boolean matches(ServerWorld serverWorld, float f, float g, float h) {
-        if (!this.x.matches(f)) {
+        if (!this.x.test(f)) {
             return false;
         }
 
-        if (!this.y.matches(g)) {
+        if (!this.y.test(g)) {
             return false;
         }
 
-        if (!this.z.matches(h)) {
+        if (!this.z.test(h)) {
             return false;
         }
 
@@ -86,7 +88,7 @@ public class LocationPredicate {
         }
 
         JsonObject jsonObject = new JsonObject();
-        if (this.x != NumberPredicate.ANY || this.y != NumberPredicate.ANY || this.z != NumberPredicate.ANY) {
+        if (!this.x.isAny() || !this.y.isAny() || !this.z.isAny()) {
             JsonObject jsonObject2 = new JsonObject();
             jsonObject2.add("x", this.x.toJson());
             jsonObject2.add("y", this.y.toJson());
@@ -113,9 +115,9 @@ public class LocationPredicate {
         if (jsonElement != null && !jsonElement.isJsonNull()) {
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "location");
             JsonObject jsonObject2 = JsonUtils.getJsonObjectOrDefault(jsonObject, "position", new JsonObject());
-            NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject2.get("x"));
-            NumberPredicate numberPredicate2 = NumberPredicate.fromJson(jsonObject2.get("y"));
-            NumberPredicate numberPredicate3 = NumberPredicate.fromJson(jsonObject2.get("z"));
+            NumberPredicate.Floats floats = NumberPredicate.Floats.fromJson(jsonObject2.get("x"));
+            NumberPredicate.Floats floats2 = NumberPredicate.Floats.fromJson(jsonObject2.get("y"));
+            NumberPredicate.Floats floats3 = NumberPredicate.Floats.fromJson(jsonObject2.get("z"));
             DimensionType dimensionType = jsonObject.has("dimension") ? DimensionType.byKey(JsonUtils.getString(jsonObject, "dimension")) : null;
             String string = jsonObject.has("feature") ? JsonUtils.getString(jsonObject, "feature") : null;
             Biome biome = null;
@@ -127,7 +129,7 @@ public class LocationPredicate {
                 }
             }
 
-            return new LocationPredicate(numberPredicate, numberPredicate2, numberPredicate3, biome, string, dimensionType);
+            return new LocationPredicate(floats, floats2, floats3, biome, string, dimensionType);
         } else {
             return ANY;
         }

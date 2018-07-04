@@ -9,7 +9,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.Timer;
 import java.util.TimerTask;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import org.apache.logging.log4j.LogManager;
@@ -29,7 +29,7 @@ public class ServerWatchdog implements Runnable {
     public void run() {
         while (this.server.isRunning()) {
             long l = this.server.getNextTickTime();
-            long m = MinecraftServer.getTimeMillis();
+            long m = Utils.getTimeMillis();
             long n = m - l;
             if (n > this.maxTickTime) {
                 LOGGER.fatal(

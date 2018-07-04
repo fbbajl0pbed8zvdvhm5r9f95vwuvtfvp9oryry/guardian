@@ -111,41 +111,6 @@ public class IronBarsBlock extends PaneBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
-        switch (blockRotation) {
-            case CLOCKWISE_180:
-                return blockState.set(NORTH, blockState.get(SOUTH))
-                    .set(EAST, blockState.get(WEST))
-                    .set(SOUTH, blockState.get(NORTH))
-                    .set(WEST, blockState.get(EAST));
-            case COUNTERCLOCKWISE_90:
-                return blockState.set(NORTH, blockState.get(EAST))
-                    .set(EAST, blockState.get(SOUTH))
-                    .set(SOUTH, blockState.get(WEST))
-                    .set(WEST, blockState.get(NORTH));
-            case CLOCKWISE_90:
-                return blockState.set(NORTH, blockState.get(WEST))
-                    .set(EAST, blockState.get(NORTH))
-                    .set(SOUTH, blockState.get(EAST))
-                    .set(WEST, blockState.get(SOUTH));
-            default:
-                return blockState;
-        }
-    }
-
-    @Override
-    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
-        switch (blockMirror) {
-            case LEFT_RIGHT:
-                return blockState.set(NORTH, blockState.get(SOUTH)).set(SOUTH, blockState.get(NORTH));
-            case FRONT_BACK:
-                return blockState.set(EAST, blockState.get(WEST)).set(WEST, blockState.get(EAST));
-            default:
-                return super.mirror(blockState, blockMirror);
-        }
-    }
-
-    @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, EAST, WEST, SOUTH, WATERLOGGED);
     }

@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -62,7 +63,6 @@ public final class Window implements AutoCloseable {
 
     public Window(Minecraft minecraft, ScreenManager screenManager, RunArgs.Display display, String string) {
         this.screenManager = screenManager;
-        checkGlfwError();
         this.setBootGlErrorCallback();
         this.setGlErrorSection("Pre startup");
         this.minecraft = minecraft;
@@ -83,7 +83,7 @@ public final class Window implements AutoCloseable {
         this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
         this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 1.13-pre5", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 1.13-pre6", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
         minecraft.focussed = true;
         this.findBestMonitor();
         GLFW.glfwMakeContextCurrent(this.window);
@@ -101,14 +101,14 @@ public final class Window implements AutoCloseable {
         minecraft.keyboardHandler.setup(this.window);
     }
 
-    private static void checkGlfwError() {
+    public static void checkGlfwError(BiConsumer<Integer, String> biConsumer) {
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);
             int i = GLFW.glfwGetError(pointerBuffer);
             if (i != 0) {
                 long l = pointerBuffer.get();
                 String string = l != 0L ? MemoryUtil.memUTF8(l) : "";
-                throw new IllegalStateException(String.format("GLFW error: [0x%X]%s", i, string));
+                biConsumer.accept(i, string);
             }
         }
     }
@@ -412,10 +412,6 @@ public final class Window implements AutoCloseable {
                 && this.framebufferHeight / (j + 1) >= 240
         ) {
             j++;
-        }
-
-        if (this.minecraft.isUnicode() && j % 2 != 0 && j != 1) {
-            j--;
         }
 
         return j;

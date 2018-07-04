@@ -2,7 +2,7 @@ package net.minecraft.client.network;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class LanServerEntry {
@@ -13,7 +13,7 @@ public class LanServerEntry {
     public LanServerEntry(String string, String string2) {
         this.motd = string;
         this.address = string2;
-        this.pingTime = Minecraft.getTime();
+        this.pingTime = Utils.getTimeMillis();
     }
 
     public String getMotd() {
@@ -25,7 +25,7 @@ public class LanServerEntry {
     }
 
     public void updatePingTime() {
-        this.pingTime = Minecraft.getTime();
+        this.pingTime = Utils.getTimeMillis();
     }
 }
 

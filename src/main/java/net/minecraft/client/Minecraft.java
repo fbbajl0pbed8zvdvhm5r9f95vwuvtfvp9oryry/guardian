@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.google.common.base.Joiner;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.util.concurrent.Futures;
@@ -72,6 +73,7 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.ItemRenderer;
+import net.minecraft.client.render.font.FontSet;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -147,7 +149,10 @@ import net.minecraft.text.KeyBindingText;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_2591639;
+import net.minecraft.unmapped.C_3716885;
 import net.minecraft.unmapped.C_5385410;
+import net.minecraft.unmapped.C_6283012;
 import net.minecraft.unmapped.C_9693979;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.DefaultedList;
@@ -178,12 +183,14 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.Version;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.glfw.GLFWErrorCallback;
 
 @Environment(EnvType.CLIENT)
 public class Minecraft implements BlockableEventLoop, SnooperPopulator, ContainerEventHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
+    private static int f_2113756 = -1;
     private final File resourcePacksDir;
     private final PropertyMap profileProperties;
     private final RunArgs.Display display;
@@ -198,7 +205,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private CrashReport crashReport;
     private boolean connectedToRealms;
     private final TickTimer timer = new TickTimer(20.0F, 0L);
-    private final Snooper snooper = new Snooper("client", this, MinecraftServer.getTimeMillis());
+    private final Snooper snooper = new Snooper("client", this, Utils.getTimeMillis());
     public ClientWorld world;
     public WorldRenderer worldRenderer;
     private EntityRenderDispatcher entityRenderDispatcher;
@@ -241,7 +248,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private int startupServerPort;
     private int joinPlayerCounter;
     public final FrameTimeLogger frameTimeLogger = new FrameTimeLogger();
-    private long f_6616410 = System.nanoTime();
+    private long f_6616410 = Utils.getTimeNanos();
     private final boolean is64Bit;
     private final boolean demo;
     @Nullable
@@ -365,6 +372,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             );
         }
 
+        this.m_0216577();
         this.screenManager = new ScreenManager(this);
         this.window = this.screenManager.newWindow(display, this.options.fullscreenResolution);
         GLX.init();
@@ -386,13 +394,28 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.addListener(this.soundManager);
         this.musicManager = new MusicManager(this);
-        this.textRenderer = new TextRenderer(new Identifier("textures/font/ascii.png"), this.textureManager, false);
+        this.textRenderer = new TextRenderer(
+            this.textureManager,
+            new FontSet(
+                this.textureManager,
+                new Identifier("default_font"),
+                Lists.newArrayList(
+                    new C_2591639.C_2884657(new Identifier("textures/font/ascii.png")),
+                    new C_6283012.C_3681099(new Identifier("font/seven.ttf"), 11, 2.0F),
+                    new C_3716885.C_1486859(new Identifier("font/glyph_sizes.bin"), "minecraft:textures/font/unicode_page_%02x.png")
+                )
+            )
+        );
         if (this.options.language != null) {
-            this.textRenderer.setUnicode(this.isUnicode());
             this.textRenderer.setBidirectional(this.languageManager.isBidirectional());
         }
 
-        this.enchantingPhraseRenderer = new TextRenderer(new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
+        this.enchantingPhraseRenderer = new TextRenderer(
+            this.textureManager,
+            new FontSet(
+                this.textureManager, new Identifier("alt_font"), Collections.singleton(new C_2591639.C_2884657(new Identifier("textures/font/ascii_sga.png")))
+            )
+        );
         this.resourceManager.addListener(this.textRenderer);
         this.resourceManager.addListener(this.enchantingPhraseRenderer);
         this.resourceManager.addListener(new GrassColorReloader());
@@ -449,6 +472,25 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.window.toggleVsync();
         this.window.setDefaultGlErrorCallback();
         this.worldRenderer.loadEntityOutline();
+    }
+
+    private void m_0216577() {
+        Window.checkGlfwError((integer, stringx) -> {
+            throw new IllegalStateException(String.format("GLFW error before init: [0x%X]%s", integer, stringx));
+        });
+        List<String> list = Lists.newArrayList();
+        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback((i, l) -> list.add(String.format("GLFW error during init: [0x%X]%s", i, l)));
+        if (!GLFW.glfwInit()) {
+            throw new IllegalStateException("Failed to initialize GLFW, errors: " + Joiner.on(",").join(list));
+        }
+
+        Utils.time = () -> (long)(GLFW.glfwGetTime() * 1.0E9);
+
+        for (String string : list) {
+            LOGGER.error("GLFW error collected during initialization: {}", string);
+        }
+
+        GLFW.glfwSetErrorCallback(gLFWErrorCallback).free();
     }
 
     private void initSearchRegistry() {
@@ -549,10 +591,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             Bootstrap.sysout("#@?@# Game crashed! Crash report could not be saved. #@?@#");
             System.exit(-2);
         }
-    }
-
-    public boolean isUnicode() {
-        return this.languageManager.isUnicode() || this.options.forceUnicodeFont;
     }
 
     public void reloadResources() {
@@ -667,14 +705,14 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
     private void m_0520165(boolean bl) {
         this.window.setGlErrorSection("Pre render");
-        long l = System.nanoTime();
+        long l = Utils.getTimeNanos();
         this.profiler.push("root");
         if (GLFW.glfwWindowShouldClose(this.window.getWindow())) {
             this.stop();
         }
 
         if (bl) {
-            this.timer.advance(getTime());
+            this.timer.advance(Utils.getTimeMillis());
             this.profiler.push("scheduledExecutables");
 
             FutureTask<?> futureTask;
@@ -685,7 +723,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             this.profiler.pop();
         }
 
-        long m = System.nanoTime();
+        long m = Utils.getTimeNanos();
         if (bl) {
             this.profiler.push("tick");
 
@@ -697,7 +735,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.mouseHandler.turnPlayer();
         this.window.setGlErrorSection("Render");
         GLFW.glfwPollEvents();
-        long n = System.nanoTime() - m;
+        long n = Utils.getTimeNanos() - m;
         this.profiler.swap("sound");
         this.soundManager.updateListener(this.player, this.timer.partialTick);
         this.profiler.pop();
@@ -748,11 +786,11 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             this.paused = bl2;
         }
 
-        long o = System.nanoTime();
+        long o = Utils.getTimeNanos();
         this.frameTimeLogger.log(o - this.f_6616410);
         this.f_6616410 = o;
 
-        while (getTime() >= this.f_3400305 + 1000L) {
+        while (Utils.getTimeMillis() >= this.f_3400305 + 1000L) {
             currentFps = this.fpsCounter;
             this.fpsDebugInfo = String.format(
                 "%d fps (%d chunk update%s) T: %s%s%s%s%s",
@@ -1353,10 +1391,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
                 clientPlayNetworkHandler.closeWorld();
             }
 
-            if (this.server != null && this.server.hasGameDirectory()) {
-                this.server.stop();
-            }
-
             this.server = null;
             this.gameRenderer.clearState();
             this.interactionManager = null;
@@ -1668,7 +1702,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
         snooper.putDynamic("display_frequency", GLFW.glfwGetVideoMode(l).refreshRate());
         snooper.putDynamic("display_type", this.window.isFullscreen() ? "fullscreen" : "windowed");
-        snooper.putDynamic("run_time", (MinecraftServer.getTimeMillis() - snooper.getInitTime()) / 60L * 1000L);
+        snooper.putDynamic("run_time", (Utils.getTimeMillis() - snooper.getInitTime()) / 60L * 1000L);
         snooper.putDynamic("current_action", this.getCurrentAction());
         snooper.putDynamic("language", this.options.language == null ? "en_us" : this.options.language);
         String string = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN ? "little" : "big";
@@ -1700,15 +1734,18 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     }
 
     public static int getMaxTextureSize() {
-        for (int i = 16384; i > 0; i >>= 1) {
-            GlStateManager.texImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, null);
-            int j = GlStateManager.getTexLevelParameter(32868, 0, 4096);
-            if (j != 0) {
-                return i;
+        if (f_2113756 == -1) {
+            for (int i = 16384; i > 0; i >>= 1) {
+                GlStateManager.texImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, null);
+                int j = GlStateManager.getTexLevelParameter(32868, 0, 4096);
+                if (j != 0) {
+                    f_2113756 = i;
+                    return i;
+                }
             }
         }
 
-        return -1;
+        return f_2113756;
     }
 
     public boolean isSnooperEnabled() {
@@ -1748,10 +1785,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
     public Snooper getSnooper() {
         return this.snooper;
-    }
-
-    public static long getTime() {
-        return (long)(GLFW.glfwGetTime() * 1000.0);
     }
 
     public Session getSession() {

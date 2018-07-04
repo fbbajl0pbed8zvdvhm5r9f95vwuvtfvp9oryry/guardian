@@ -34,20 +34,22 @@ public class AdvancementToast implements Toast {
             if (list.size() == 1) {
                 toastGui.getMinecraft()
                     .textRenderer
-                    .draw(I18n.translate("advancements.toast." + advancementInfo.getFrameType().getKey()), 30, 7, i | 0xFF000000);
-                toastGui.getMinecraft().textRenderer.draw(advancementInfo.getTitle().getFormattedString(), 30, 18, -1);
+                    .draw(I18n.translate("advancements.toast." + advancementInfo.getFrameType().getKey()), 30.0F, 7.0F, i | 0xFF000000);
+                toastGui.getMinecraft().textRenderer.draw(advancementInfo.getTitle().getFormattedString(), 30.0F, 18.0F, -1);
             } else {
                 int j = 1500;
                 float f = 300.0F;
                 if (l < 1500L) {
                     int k = MathHelper.floor(MathHelper.clamp((float)(1500L - l) / 300.0F, 0.0F, 1.0F) * 255.0F) << 24 | 67108864;
-                    toastGui.getMinecraft().textRenderer.draw(I18n.translate("advancements.toast." + advancementInfo.getFrameType().getKey()), 30, 11, i | k);
+                    toastGui.getMinecraft()
+                        .textRenderer
+                        .draw(I18n.translate("advancements.toast." + advancementInfo.getFrameType().getKey()), 30.0F, 11.0F, i | k);
                 } else {
                     int m = MathHelper.floor(MathHelper.clamp((float)(l - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F) << 24 | 67108864;
                     int n = 16 - list.size() * toastGui.getMinecraft().textRenderer.fontHeight / 2;
 
                     for (String string : list) {
-                        toastGui.getMinecraft().textRenderer.draw(string, 30, n, 16777215 | m);
+                        toastGui.getMinecraft().textRenderer.draw(string, 30.0F, n, 16777215 | m);
                         n += toastGui.getMinecraft().textRenderer.fontHeight;
                     }
                 }

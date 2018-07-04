@@ -8,12 +8,7 @@ import net.minecraft.unmapped.C_5079365;
 
 public class ZombieSplitFix extends C_5079365 {
     public ZombieSplitFix(Schema schema, boolean bl) {
-        super(schema, bl);
-    }
-
-    @Override
-    protected String m_3451345() {
-        return "EntityZombieSplitFix";
+        super("EntityZombieSplitFix", schema, bl);
     }
 
     @Override

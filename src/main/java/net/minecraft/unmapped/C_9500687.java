@@ -8,6 +8,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.function.Function;
+import net.minecraft.datafixer.TypeReferences;
 
 public abstract class C_9500687 extends DataFix {
     private final String f_7144340;
@@ -19,8 +20,8 @@ public abstract class C_9500687 extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<Pair<String, String>> type = DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString());
-        if (!Objects.equals(this.getInputSchema().getType(DSL.ITEM_NAME), type)) {
+        Type<Pair<String, String>> type = DSL.named(TypeReferences.ITEM_NAME.typeName(), DSL.namespacedString());
+        if (!Objects.equals(this.getInputSchema().getType(TypeReferences.ITEM_NAME), type)) {
             throw new IllegalStateException("item name type is not what was expected.");
         } else {
             return this.fixTypeEverywhere(this.f_7144340, type, dynamicOps -> pair -> pair.mapSecond(this::m_2076170));

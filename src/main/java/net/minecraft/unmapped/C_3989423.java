@@ -2,7 +2,6 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Dynamic;
@@ -23,6 +22,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 import org.apache.logging.log4j.LogManager;
@@ -413,8 +413,8 @@ public class C_3989423 extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.CHUNK);
-        Type<?> type2 = this.getOutputSchema().getType(DSL.CHUNK);
+        Type<?> type = this.getInputSchema().getType(TypeReferences.CHUNK);
+        Type<?> type2 = this.getOutputSchema().getType(TypeReferences.CHUNK);
         return this.writeFixAndRead("ChunkPalettedStorageFix", type, type2, this::m_1359346);
     }
 
@@ -520,7 +520,7 @@ public class C_3989423 extends DataFix {
         private final int[] f_0694391 = new int[4096];
 
         public C_0726147(Dynamic<?> dynamic) {
-            this.f_6914212 = new Dynamic<>(dynamic.getOps());
+            this.f_6914212 = dynamic.emptyList();
             this.f_6460588 = dynamic;
             this.f_5633266 = dynamic.getInt("Y");
             this.f_6215690 = dynamic.get("Blocks").isPresent();
@@ -897,8 +897,8 @@ public class C_3989423 extends DataFix {
                 dynamic = dynamic.set("TileEntities", dynamic.createList(this.f_5141648.values().stream()));
             }
 
-            Dynamic<?> dynamic2 = new Dynamic<>(dynamic.getOps());
-            Dynamic<?> dynamic3 = new Dynamic<>(dynamic.getOps());
+            Dynamic<?> dynamic2 = dynamic.emptyMap();
+            Dynamic<?> dynamic3 = dynamic.emptyList();
 
             for (C_3989423.C_0726147 c_0726147 : this.f_3609757) {
                 if (c_0726147 != null) {
@@ -907,7 +907,7 @@ public class C_3989423 extends DataFix {
                 }
             }
 
-            Dynamic<?> dynamic4 = new Dynamic<>(dynamic.getOps());
+            Dynamic<?> dynamic4 = dynamic.emptyMap();
             dynamic4 = dynamic4.set("Sides", dynamic4.createByte((byte)this.f_4789041));
             dynamic4 = dynamic4.set("Indices", dynamic2);
             return dynamic.set("UpgradeData", dynamic4).set("Sections", dynamic3);

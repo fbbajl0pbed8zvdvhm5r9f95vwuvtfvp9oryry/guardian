@@ -1,6 +1,5 @@
 package net.minecraft.unmapped;
 
-import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
@@ -9,17 +8,21 @@ import com.mojang.datafixers.types.DynamicOps;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.TaggedChoice.TaggedChoiceType;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.datafixer.TypeReferences;
 
 public abstract class C_1743393 extends DataFix {
-    public C_1743393(Schema schema, boolean bl) {
+    protected final String f_5178450;
+
+    public C_1743393(String string, Schema schema, boolean bl) {
         super(schema, bl);
+        this.f_5178450 = string;
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(DSL.ENTITY);
-        TaggedChoiceType<String> taggedChoiceType2 = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(DSL.ENTITY);
-        return this.fixTypeEverywhere(this.m_3451345(), taggedChoiceType, taggedChoiceType2, dynamicOps -> pair -> {
+        TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(TypeReferences.ENTITY);
+        TaggedChoiceType<String> taggedChoiceType2 = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(TypeReferences.ENTITY);
+        return this.fixTypeEverywhere(this.f_5178450, taggedChoiceType, taggedChoiceType2, dynamicOps -> pair -> {
             String string = pair.getFirst();
             Type<?> type = taggedChoiceType.types().get(string);
             Pair<String, Typed<?>> pair2 = this.m_7154868(string, this.m_2642680(pair.getSecond(), dynamicOps, type));
@@ -35,8 +38,6 @@ public abstract class C_1743393 extends DataFix {
     private <A> Typed<A> m_2642680(Object object, DynamicOps<?> dynamicOps, Type<A> type) {
         return new Typed<>(type, dynamicOps, (A)object);
     }
-
-    protected abstract String m_3451345();
 
     protected abstract Pair<String, Typed<?>> m_7154868(String string, Typed<?> typed);
 }

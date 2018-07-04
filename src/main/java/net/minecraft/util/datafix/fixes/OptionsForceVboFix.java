@@ -4,6 +4,7 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
+import net.minecraft.datafixer.TypeReferences;
 
 public class OptionsForceVboFix extends DataFix {
     public OptionsForceVboFix(Schema schema, boolean bl) {
@@ -14,7 +15,7 @@ public class OptionsForceVboFix extends DataFix {
     public TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
             "OptionsForceVBOFix",
-            this.getInputSchema().getType(DSL.OPTIONS),
+            this.getInputSchema().getType(TypeReferences.OPTIONS),
             typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.set("useVbo", dynamic.createString("true")))
         );
     }

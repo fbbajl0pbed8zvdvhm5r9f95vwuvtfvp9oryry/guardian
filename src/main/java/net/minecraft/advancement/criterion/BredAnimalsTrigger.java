@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
@@ -58,7 +59,7 @@ public class BredAnimalsTrigger implements CriterionTrigger<BredAnimalsTrigger.I
         return new BredAnimalsTrigger.Instance(entityPredicate, entityPredicate2, entityPredicate3);
     }
 
-    public void run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity, AnimalEntity animalEntity2, PassiveEntity passiveEntity) {
+    public void run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity, AnimalEntity animalEntity2, @Nullable PassiveEntity passiveEntity) {
         BredAnimalsTrigger.PlayerListeners playerListeners = this.players.get(serverPlayerEntity.getAdvancements());
         if (playerListeners != null) {
             playerListeners.run(serverPlayerEntity, animalEntity, animalEntity2, passiveEntity);
@@ -85,7 +86,7 @@ public class BredAnimalsTrigger implements CriterionTrigger<BredAnimalsTrigger.I
             return new BredAnimalsTrigger.Instance(builder.build(), EntityPredicate.ANY, EntityPredicate.ANY);
         }
 
-        public boolean run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity, AnimalEntity animalEntity2, PassiveEntity passiveEntity) {
+        public boolean run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity, AnimalEntity animalEntity2, @Nullable PassiveEntity passiveEntity) {
             return !this.child.matches(serverPlayerEntity, passiveEntity)
                 ? false
                 : this.parent.matches(serverPlayerEntity, animalEntity) && this.partner.matches(serverPlayerEntity, animalEntity2)
@@ -122,7 +123,7 @@ public class BredAnimalsTrigger implements CriterionTrigger<BredAnimalsTrigger.I
             this.listeners.remove(listener);
         }
 
-        public void run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity, AnimalEntity animalEntity2, PassiveEntity passiveEntity) {
+        public void run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity, AnimalEntity animalEntity2, @Nullable PassiveEntity passiveEntity) {
             List<CriterionTrigger.Listener<BredAnimalsTrigger.Instance>> list = null;
 
             for (CriterionTrigger.Listener<BredAnimalsTrigger.Instance> listener : this.listeners) {

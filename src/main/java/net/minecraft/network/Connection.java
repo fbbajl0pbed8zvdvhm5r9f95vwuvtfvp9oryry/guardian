@@ -39,6 +39,7 @@ import net.minecraft.network.encryption.PacketDecryptor;
 import net.minecraft.network.encryption.PacketEncryptor;
 import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.LazySupplier;
@@ -72,6 +73,12 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     private Text disconnectReason;
     private boolean encrypted;
     private boolean disconnected;
+    private int received;
+    private int sent;
+    private float averageReceived;
+    private float averageSent;
+    private int ticks;
+    private boolean exceptionCaught;
 
     public Connection(PacketFlow packetFlow) {
         this.flow = packetFlow;
@@ -102,16 +109,29 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     @Override
-    public void exceptionCaught(ChannelHandlerContext channelHandlerContext, Throwable throwable) throws Exception {
-        TranslatableText translatableText;
-        if (throwable instanceof TimeoutException) {
-            translatableText = new TranslatableText("disconnect.timeout");
+    public void exceptionCaught(ChannelHandlerContext channelHandlerContext, Throwable throwable) {
+        if (throwable instanceof SkipPacketException) {
+            LOGGER.debug("Skipping packet due to errors", throwable.getCause());
         } else {
-            translatableText = new TranslatableText("disconnect.genericReason", "Internal Exception: " + throwable);
+            boolean bl = !this.exceptionCaught;
+            this.exceptionCaught = true;
+            if (this.channel.isOpen()) {
+                if (throwable instanceof TimeoutException) {
+                    LOGGER.debug("Timeout", throwable);
+                    this.disconnect(new TranslatableText("disconnect.timeout"));
+                } else {
+                    Text text = new TranslatableText("disconnect.genericReason", "Internal Exception: " + throwable);
+                    if (bl) {
+                        LOGGER.debug("Failed to sent packet", throwable);
+                        this.send(new DisconnectS2CPacket(text), future -> this.disconnect(text));
+                        this.disableAutoRead();
+                    } else {
+                        LOGGER.debug("Double fault", throwable);
+                        this.disconnect(text);
+                    }
+                }
+            }
         }
-
-        LOGGER.debug(translatableText.getString(), throwable);
-        this.disconnect(translatableText);
     }
 
     protected void channelRead0(ChannelHandlerContext channelHandlerContext, Packet<?> packet) throws Exception {
@@ -120,6 +140,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 handlePacket(packet, this.listener);
             } catch (DifferentThreadException var4) {
             }
+
+            this.received++;
         }
     }
 
@@ -134,21 +156,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     public void send(Packet<?> packet) {
-        if (this.isConnected()) {
-            this.flushQueue();
-            this.doSend(packet, null);
-        } else {
-            this.lock.writeLock().lock();
-
-            try {
-                this.sendQueue.add(new Connection.QueuedPacket(packet));
-            } finally {
-                this.lock.writeLock().unlock();
-            }
-        }
+        this.send(packet, null);
     }
 
-    public void send(Packet<?> packet, GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
+    public void send(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
         if (this.isConnected()) {
             this.flushQueue();
             this.doSend(packet, genericFutureListener);
@@ -166,6 +177,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     private void doSend(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
         NetworkProtocol networkProtocol = NetworkProtocol.byPacket(packet);
         NetworkProtocol networkProtocol2 = this.channel.attr(PROTOCOL).get();
+        this.sent++;
         if (networkProtocol2 != networkProtocol) {
             LOGGER.debug("Disabled auto read");
             this.channel.config().setAutoRead(false);
@@ -221,6 +233,13 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
         if (this.channel != null) {
             this.channel.flush();
+        }
+
+        if (this.ticks++ % 20 == 0) {
+            this.averageSent = this.averageSent * 0.75F + this.sent * 0.25F;
+            this.averageReceived = this.averageReceived * 0.75F + this.received * 0.25F;
+            this.sent = 0;
+            this.received = 0;
         }
     }
 
@@ -314,6 +333,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         return this.listener;
     }
 
+    @Nullable
     public Text getDisconnectReason() {
         return this.disconnectReason;
     }
@@ -361,14 +381,20 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public float getAverageRecevied() {
+        return this.averageReceived;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getAverageSent() {
+        return this.averageSent;
+    }
+
     static class QueuedPacket {
         private final Packet<?> packet;
         @Nullable
         private final GenericFutureListener<? extends Future<? super Void>> listeners;
-
-        public QueuedPacket(Packet<?> packet) {
-            this(packet, null);
-        }
 
         public QueuedPacket(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
             this.packet = packet;

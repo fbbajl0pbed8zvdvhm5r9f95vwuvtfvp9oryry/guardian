@@ -7,14 +7,13 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.util.Pair;
 
 public abstract class C_5079365 extends C_1743393 {
-    public C_5079365(Schema schema, boolean bl) {
-        super(schema, bl);
+    public C_5079365(String string, Schema schema, boolean bl) {
+        super(string, schema, bl);
     }
 
     @Override
     protected Pair<String, Typed<?>> m_7154868(String string, Typed<?> typed) {
-        Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
-        Pair<String, Dynamic<?>> pair = this.m_1505701(string, dynamic);
+        Pair<String, Dynamic<?>> pair = this.m_1505701(string, typed.getOrCreate(DSL.remainderFinder()));
         return Pair.of(pair.getFirst(), typed.set(DSL.remainderFinder(), pair.getSecond()));
     }
 

@@ -16,8 +16,8 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServerAccess;
+import net.minecraft.util.Utils;
 
 public class QueryResponseHandler extends RconBase {
     private long lastQueryTime;
@@ -126,7 +126,7 @@ public class QueryResponseHandler extends RconBase {
     }
 
     private byte[] createRulesReply(DatagramPacket datagramPacket) throws IOException {
-        long l = MinecraftServer.getTimeMillis();
+        long l = Utils.getTimeMillis();
         if (l < this.lastResponseTime + 5000L) {
             byte[] bs = this.dataStreamHelper.bytes();
             byte[] cs = this.getMessageBytes(datagramPacket.getSocketAddress());
@@ -200,7 +200,7 @@ public class QueryResponseHandler extends RconBase {
 
     private void cleanUp() {
         if (this.running) {
-            long l = MinecraftServer.getTimeMillis();
+            long l = Utils.getTimeMillis();
             if (l >= this.lastQueryTime + 30000L) {
                 this.lastQueryTime = l;
                 Iterator<Entry<SocketAddress, QueryResponseHandler.Query>> iterator = this.queries.entrySet().iterator();
@@ -218,7 +218,7 @@ public class QueryResponseHandler extends RconBase {
     @Override
     public void run() {
         this.info("Query running on " + this.ip + ":" + this.queryPort);
-        this.lastQueryTime = MinecraftServer.getTimeMillis();
+        this.lastQueryTime = Utils.getTimeMillis();
         this.currentPacket = new DatagramPacket(this.packetBuffer, this.packetBuffer.length);
 
         try {

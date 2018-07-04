@@ -52,8 +52,8 @@ public class EnchantedItemTrigger implements CriterionTrigger<EnchantedItemTrigg
 
     public EnchantedItemTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("item"));
-        NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("levels"));
-        return new EnchantedItemTrigger.Instance(itemPredicate, numberPredicate);
+        NumberPredicate.Ints ints = NumberPredicate.Ints.fromJson(jsonObject.get("levels"));
+        return new EnchantedItemTrigger.Instance(itemPredicate, ints);
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, ItemStack itemStack, int i) {
@@ -65,20 +65,20 @@ public class EnchantedItemTrigger implements CriterionTrigger<EnchantedItemTrigg
 
     public static class Instance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
-        private final NumberPredicate levels;
+        private final NumberPredicate.Ints levels;
 
-        public Instance(ItemPredicate itemPredicate, NumberPredicate numberPredicate) {
+        public Instance(ItemPredicate itemPredicate, NumberPredicate.Ints ints) {
             super(EnchantedItemTrigger.ID);
             this.item = itemPredicate;
-            this.levels = numberPredicate;
+            this.levels = ints;
         }
 
         public static EnchantedItemTrigger.Instance enchantedItem() {
-            return new EnchantedItemTrigger.Instance(ItemPredicate.ANY, NumberPredicate.ANY);
+            return new EnchantedItemTrigger.Instance(ItemPredicate.ANY, NumberPredicate.Ints.ANY);
         }
 
         public boolean run(ItemStack itemStack, int i) {
-            return !this.item.matches(itemStack) ? false : this.levels.matches(i);
+            return !this.item.matches(itemStack) ? false : this.levels.test(i);
         }
 
         @Override

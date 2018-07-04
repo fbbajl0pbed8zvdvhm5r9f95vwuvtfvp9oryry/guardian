@@ -6,6 +6,7 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.util.Pair;
 import java.util.stream.Collectors;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_7316932 extends DataFix {
     public C_7316932(Schema schema, boolean bl) {
@@ -16,7 +17,7 @@ public class C_7316932 extends DataFix {
     public TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
             "OptionsKeyTranslationFix",
-            this.getInputSchema().getType(DSL.OPTIONS),
+            this.getInputSchema().getType(TypeReferences.OPTIONS),
             typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.getMapValues().map(map -> dynamic.createMap(map.entrySet().stream().map(entry -> {
                 if (entry.getKey().getStringValue().orElse("").startsWith("key_")) {
                     String string = entry.getValue().getStringValue().orElse("");

@@ -112,7 +112,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     private static final Logger LOGGER = LogManager.getLogger();
     public static final File USER_CACHE_FILE = new File("usercache.json");
     private final WorldStorageSource worldStorageSource;
-    private final Snooper snooper = new Snooper("server", this, getTimeMillis());
+    private final Snooper snooper = new Snooper("server", this, Utils.getTimeMillis());
     private final File gameDirectory;
     private final List<Tickable> tickables = Lists.newArrayList();
     public final Profiler profiler = new Profiler();
@@ -162,7 +162,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     private long lastPlayerSampleUpdate;
     public final Queue<FutureTask<?>> pendingEvents = Queues.newConcurrentLinkedQueue();
     private Thread thread;
-    private long nextTickTime = getTimeMillis();
+    private long nextTickTime = Utils.getTimeMillis();
     private final ReloadableResourceManager resourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
     @Environment(EnvType.CLIENT)
     private boolean hasIcon;
@@ -177,6 +177,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     private final AdvancementManager advancements = new AdvancementManager();
     private final FunctionManager functions = new FunctionManager(this);
     private boolean enforceWhitelist;
+    private float averageTickTime;
 
     public MinecraftServer(
         @Nullable File file,
@@ -212,7 +213,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             LOGGER.info("Converting map!");
             this.setLoadingStage(new TranslatableText("menu.convertingLevel"));
             this.getWorldStorageSource().convert(string, new ProgressListener() {
-                private long lastLogTime = MinecraftServer.getTimeMillis();
+                private long lastLogTime = Utils.getTimeMillis();
 
                 @Override
                 public void progressStartNoAbort(Text text) {
@@ -225,8 +226,8 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
 
                 @Override
                 public void progressStagePercentage(int i) {
-                    if (MinecraftServer.getTimeMillis() - this.lastLogTime >= 1000L) {
-                        this.lastLogTime = MinecraftServer.getTimeMillis();
+                    if (Utils.getTimeMillis() - this.lastLogTime >= 1000L) {
+                        this.lastLogTime = Utils.getTimeMillis();
                         MinecraftServer.LOGGER.info("Converting... {}%", i);
                     }
                 }
@@ -372,11 +373,11 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
 
                     throw new RuntimeException(executionException.getCause());
                 } catch (TimeoutException timeoutException) {
-                    this.logProgress(new LiteralText("Preparing spawn area"), set.size() * 100 / 625);
+                    this.logProgress(new TranslatableText("menu.preparingSpawn"), set.size() * 100 / 625);
                 }
             }
 
-            this.logProgress(new LiteralText("Preparing spawn area"), set.size() * 100 / 625);
+            this.logProgress(new TranslatableText("menu.preparingSpawn"), set.size() * 100 / 625);
         }
 
         this.clearProgress();
@@ -488,42 +489,27 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     public void run() {
         try {
             if (this.init()) {
-                this.nextTickTime = getTimeMillis();
-                long l = 0L;
+                this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.13-pre5", 387));
+                this.status.setVersion(new ServerStatus.Version("1.13-pre6", 388));
                 this.setStatus(this.status);
 
                 while (this.running) {
-                    long m = getTimeMillis();
-                    long n = m - this.nextTickTime;
-                    if (n > 2000L && this.nextTickTime - this.lastWarnTime >= 15000L) {
-                        LOGGER.warn(
-                            "Can't keep up! Did the system time change, or is the server overloaded? Running {}ms behind, skipping {} tick(s)", n, n / 50L
-                        );
-                        n = 2000L;
+                    long l = Utils.getTimeMillis() - this.nextTickTime;
+                    if (l > 2000L && this.nextTickTime - this.lastWarnTime >= 15000L) {
+                        long m = l / 50L;
+                        LOGGER.warn("Can't keep up! Is the server overloaded? Running {}ms or {} ticks behind", l, m);
+                        this.nextTickTime += m * 50L;
                         this.lastWarnTime = this.nextTickTime;
                     }
 
-                    if (n < 0L) {
-                        LOGGER.warn("Time ran backwards! Did the system time change?");
-                        n = 0L;
+                    this.tick();
+                    this.nextTickTime += 50L;
+
+                    while (Utils.getTimeMillis() < this.nextTickTime) {
+                        Thread.sleep(1L);
                     }
 
-                    l += n;
-                    this.nextTickTime = m;
-                    if (this.worlds[0].canSkipNight()) {
-                        this.tick();
-                        l = 0L;
-                    } else {
-                        while (l > 50L) {
-                            l -= 50L;
-                            this.tick();
-                            this.nextTickTime = getTimeMillis();
-                        }
-                    }
-
-                    Thread.sleep(Math.max(1L, 50L - l));
                     this.loading = true;
                 }
             } else {
@@ -606,7 +592,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public void tick() {
-        long l = System.nanoTime();
+        long l = Utils.getTimeNanos();
         this.ticks++;
         if (this.profiling) {
             this.profiling = false;
@@ -636,9 +622,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             this.profiler.pop();
         }
 
-        this.profiler.push("tallying");
-        this.averageTickTimes[this.ticks % 100] = System.nanoTime() - l;
-        this.profiler.pop();
         this.profiler.push("snooper");
         if (!this.snooper.isInitialized() && this.ticks > 100) {
             this.snooper.init();
@@ -648,6 +631,10 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             this.snooper.populate();
         }
 
+        this.profiler.pop();
+        this.profiler.push("tallying");
+        long m = this.averageTickTimes[this.ticks % 100] = Utils.getTimeNanos() - l;
+        this.averageTickTime = this.averageTickTime * 0.8F + (float)m / 1000000.0F * 0.19999999F;
         this.profiler.pop();
         this.profiler.pop();
     }
@@ -665,7 +652,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         this.profiler.swap("levels");
 
         for (int i = 0; i < this.worlds.length; i++) {
-            long l = System.nanoTime();
+            long l = Utils.getTimeNanos();
             if (i == 0 || this.isNetherAllowed()) {
                 ServerWorld serverWorld = this.worlds[i];
                 this.profiler.push(() -> serverWorld.getData().getName());
@@ -704,7 +691,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                 this.profiler.pop();
             }
 
-            this.worldTickTimes[i][this.ticks % 100] = System.nanoTime() - l;
+            this.worldTickTimes[i][this.ticks % 100] = Utils.getTimeNanos() - l;
         }
 
         this.profiler.swap("connection");
@@ -853,7 +840,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public String getGameVersion() {
-        return "1.13-pre5";
+        return "1.13-pre6";
     }
 
     public int getPlayerCount() {
@@ -1029,7 +1016,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
 
         snooper.putDynamic("uses_auth", this.onlineMode);
         snooper.putDynamic("gui_state", this.hasGui() ? "enabled" : "disabled");
-        snooper.putDynamic("run_time", (getTimeMillis() - snooper.getInitTime()) / 60L * 1000L);
+        snooper.putDynamic("run_time", (Utils.getTimeMillis() - snooper.getInitTime()) / 60L * 1000L);
         snooper.putDynamic("avg_tick_ms", (int)(MathHelper.average(this.averageTickTimes) * 1.0E-6));
         int i = 0;
         if (this.worlds != null) {
@@ -1190,10 +1177,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         return this.forceGameMode;
     }
 
-    public static long getTimeMillis() {
-        return System.currentTimeMillis();
-    }
-
     public int getPlayerIdleTimeout() {
         return this.playerIdleTimeout;
     }
@@ -1337,6 +1320,10 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         return this.packRepository;
     }
 
+    public CommandManager getCommandHandler() {
+        return this.commandHandler;
+    }
+
     @Environment(EnvType.CLIENT)
     public Text getProgressType() {
         return this.progressType;
@@ -1345,10 +1332,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     @Environment(EnvType.CLIENT)
     public int getProgress() {
         return this.progress;
-    }
-
-    public CommandManager getCommandHandler() {
-        return this.commandHandler;
     }
 
     public CommandSourceStack createCommandSourceStack() {
@@ -1405,6 +1388,11 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
 
     public void setEnforceWhitelist(boolean bl) {
         this.enforceWhitelist = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getAverageTickTime() {
+        return this.averageTickTime;
     }
 }
 

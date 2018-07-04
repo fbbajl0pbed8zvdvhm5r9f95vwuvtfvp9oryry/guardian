@@ -3,6 +3,8 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import net.minecraft.block.entity.BlockEntity;
@@ -23,8 +25,11 @@ public class ReplaceItemCommand {
     private static final SimpleCommandExceptionType BLOCK_IS_NOT_INVENTORY_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.replaceitem.block.failed")
     );
-    private static final SimpleCommandExceptionType ENTITY_SLOT_FAILED_EXCEPTION = new SimpleCommandExceptionType(
-        new TranslatableText("commands.replaceitem.slot.inapplicable")
+    private static final DynamicCommandExceptionType SLOT_IS_NOT_APPLICABLE_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.replaceitem.slot.inapplicable", object)
+    );
+    private static final Dynamic2CommandExceptionType ENTITY_SLOT_FAILED_EXCEPTION = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("commands.replaceitem.entity.failed", object, object2)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
@@ -112,7 +117,7 @@ public class ReplaceItemCommand {
                 );
                 return 1;
             } else {
-                throw ENTITY_SLOT_FAILED_EXCEPTION.create();
+                throw SLOT_IS_NOT_APPLICABLE_EXCEPTION.create(i);
             }
         }
     }
@@ -134,7 +139,7 @@ public class ReplaceItemCommand {
         }
 
         if (j == 0) {
-            throw ENTITY_SLOT_FAILED_EXCEPTION.create();
+            throw ENTITY_SLOT_FAILED_EXCEPTION.create(itemStack.getDisplayName(), i);
         }
 
         if (collection.size() == 1) {

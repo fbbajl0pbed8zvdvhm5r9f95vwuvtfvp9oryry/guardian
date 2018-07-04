@@ -54,7 +54,7 @@ public class TallSeaGrassBlock extends DoublePlantBlock implements LiquidBlockCo
         BlockState blockState = super.getPlacementState(blockPlaceContext);
         if (blockState != null) {
             FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos().up());
-            if (fluidState.getFluid().is(FluidTags.WATER) && fluidState.getLevel() == 8) {
+            if (fluidState.is(FluidTags.WATER) && fluidState.getLevel() == 8) {
                 return blockState;
             }
         }
@@ -69,7 +69,7 @@ public class TallSeaGrassBlock extends DoublePlantBlock implements LiquidBlockCo
             return blockState2.getBlock() == this && blockState2.get(HALF) == Half.LOWER;
         } else {
             FluidState fluidState = worldView.getFluidState(blockPos);
-            return super.canBePlaced(blockState, worldView, blockPos) && fluidState.getFluid().is(FluidTags.WATER) && fluidState.getLevel() == 8;
+            return super.canBePlaced(blockState, worldView, blockPos) && fluidState.is(FluidTags.WATER) && fluidState.getLevel() == 8;
         }
     }
 
@@ -86,6 +86,11 @@ public class TallSeaGrassBlock extends DoublePlantBlock implements LiquidBlockCo
     @Override
     public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
         return false;
+    }
+
+    @Override
+    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return Blocks.WATER.defaultState().getOpacity(blockView, blockPos);
     }
 }
 

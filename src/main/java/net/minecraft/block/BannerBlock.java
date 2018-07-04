@@ -51,7 +51,9 @@ public abstract class BannerBlock extends BlockWithBlockEntity {
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
-        return blockEntity instanceof BannerBlockEntity ? ((BannerBlockEntity)blockEntity).getPickItem() : super.getPickItem(blockView, blockPos, blockState);
+        return blockEntity instanceof BannerBlockEntity
+            ? ((BannerBlockEntity)blockEntity).getPickItem(blockState)
+            : super.getPickItem(blockView, blockPos, blockState);
     }
 
     @Override
@@ -64,7 +66,7 @@ public abstract class BannerBlock extends BlockWithBlockEntity {
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
         if (blockEntity instanceof BannerBlockEntity) {
-            dropItem(world, blockPos, ((BannerBlockEntity)blockEntity).getPickItem());
+            dropItem(world, blockPos, ((BannerBlockEntity)blockEntity).getPickItem(blockState));
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, null, itemStack);
         }

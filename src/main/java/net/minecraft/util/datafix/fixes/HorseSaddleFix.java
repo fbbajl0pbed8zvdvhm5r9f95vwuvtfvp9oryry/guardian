@@ -8,24 +8,25 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.unmapped.C_6128795;
 
 public class HorseSaddleFix extends C_6128795 {
     public HorseSaddleFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityHorseSaddleFix", DSL.ENTITY, "EntityHorse");
+        super(schema, bl, "EntityHorseSaddleFix", TypeReferences.ENTITY, "EntityHorse");
     }
 
     @Override
     protected Typed<?> m_1233574(Typed<?> typed) {
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
-        Type<?> type = this.getInputSchema().getTypeRaw(DSL.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(TypeReferences.ITEM_NAME.typeName(), DSL.namespacedString()));
+        Type<?> type = this.getInputSchema().getTypeRaw(TypeReferences.ITEM_STACK);
         OpticFinder<?> opticFinder2 = DSL.fieldFinder("SaddleItem", type);
         Optional<? extends Typed<?>> optional = typed.getOptionalTyped(opticFinder2);
         Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
         if (!optional.isPresent() && dynamic.getBoolean("Saddle")) {
             Typed<?> typed2 = type.pointTyped(typed.getOps()).orElseThrow(IllegalStateException::new);
-            typed2 = typed2.set(opticFinder, Pair.of(DSL.ITEM_NAME.typeName(), "minecraft:saddle"));
-            Dynamic<?> dynamic2 = new Dynamic<>(typed.getOps());
+            typed2 = typed2.set(opticFinder, Pair.of(TypeReferences.ITEM_NAME.typeName(), "minecraft:saddle"));
+            Dynamic<?> dynamic2 = dynamic.emptyMap();
             dynamic2 = dynamic2.set("Count", dynamic2.createByte((byte)1));
             dynamic2 = dynamic2.set("Damage", dynamic2.createShort((short)0));
             typed2 = typed2.set(DSL.remainderFinder(), dynamic2);

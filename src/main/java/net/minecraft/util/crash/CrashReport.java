@@ -15,6 +15,7 @@ import java.util.Date;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Utils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
@@ -37,7 +38,7 @@ public class CrashReport {
     }
 
     private void fillSystemDetails() {
-        this.systemDetails.add("Minecraft Version", () -> "1.13-pre5");
+        this.systemDetails.add("Minecraft Version", () -> "1.13-pre6");
         this.systemDetails
             .add(
                 "Operating System",
@@ -279,7 +280,7 @@ public class CrashReport {
         };
 
         try {
-            return strings[(int)(System.nanoTime() % strings.length)];
+            return strings[(int)(Utils.getTimeNanos() % strings.length)];
         } catch (Throwable throwable) {
             return "Witty comment unavailable :(";
         }
