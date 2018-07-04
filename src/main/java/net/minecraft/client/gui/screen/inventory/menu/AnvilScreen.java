@@ -72,7 +72,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     protected void renderLabels(int i, int j) {
         GlStateManager.disableLighting();
         GlStateManager.disableBlend();
-        this.textRenderer.draw(I18n.translate("container.repair"), 60, 6, 4210752);
+        this.textRenderer.draw(I18n.translate("container.repair"), 60.0F, 6.0F, 4210752);
         if (this.menu.repairCost > 0) {
             int k = 8453920;
             boolean bl = true;
@@ -90,16 +90,10 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
                 int l = 0xFF000000 | (k & 16579836) >> 2 | k & 0xFF000000;
                 int m = this.backgroundWidth - 8 - this.textRenderer.getWidth(string);
                 int n = 67;
-                if (this.textRenderer.getUnicode()) {
-                    fill(m - 3, 65, this.backgroundWidth - 7, 77, -16777216);
-                    fill(m - 2, 66, this.backgroundWidth - 8, 76, -12895429);
-                } else {
-                    this.textRenderer.draw(string, m, 68, l);
-                    this.textRenderer.draw(string, m + 1, 67, l);
-                    this.textRenderer.draw(string, m + 1, 68, l);
-                }
-
-                this.textRenderer.draw(string, m, 67, k);
+                this.textRenderer.draw(string, m, 68.0F, l);
+                this.textRenderer.draw(string, m + 1, 67.0F, l);
+                this.textRenderer.draw(string, m + 1, 68.0F, l);
+                this.textRenderer.draw(string, m, 67.0F, k);
             }
         }
 

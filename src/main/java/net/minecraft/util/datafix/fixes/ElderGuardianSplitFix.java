@@ -8,12 +8,7 @@ import net.minecraft.unmapped.C_57468525;
 
 public class ElderGuardianSplitFix extends C_57468525 {
     public ElderGuardianSplitFix(Schema schema, boolean bl) {
-        super(schema, bl);
-    }
-
-    @Override
-    protected String m_97614322() {
-        return "EntityElderGuardianSplitFix";
+        super("EntityElderGuardianSplitFix", schema, bl);
     }
 
     @Override

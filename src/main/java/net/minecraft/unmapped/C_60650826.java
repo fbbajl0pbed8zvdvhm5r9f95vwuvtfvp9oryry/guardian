@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.datafixer.TypeReferences;
 import org.apache.commons.lang3.StringUtils;
 
 public class C_60650826 extends DataFix {
@@ -139,10 +140,10 @@ public class C_60650826 extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getOutputSchema().getType(DSL.STATS);
+        Type<?> type = this.getOutputSchema().getType(TypeReferences.STATS);
         return this.fixTypeEverywhereTyped(
             "StatsCounterFix",
-            this.getInputSchema().getType(DSL.STATS),
+            this.getInputSchema().getType(TypeReferences.STATS),
             type,
             typed -> {
                 Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
@@ -185,14 +186,14 @@ public class C_60650826 extends DataFix {
                                 }
 
                                 Dynamic<?> dynamic2 = dynamic.createString(string2);
-                                Dynamic<?> dynamic3 = map.computeIfAbsent(dynamic2, dynamic2x -> dynamic.empty());
+                                Dynamic<?> dynamic3 = map.computeIfAbsent(dynamic2, dynamic2x -> dynamic.emptyMap());
                                 map.put(dynamic2, dynamic3.set(string3, (Dynamic<?>)entry.getValue()));
                             }
                         }
                     }
                 }
 
-                return type.readTyped(dynamic.empty().set("stats", dynamic.createMap(map)))
+                return type.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map)))
                     .getSecond()
                     .orElseThrow(() -> new IllegalStateException("Could not parse new stats object."));
             }

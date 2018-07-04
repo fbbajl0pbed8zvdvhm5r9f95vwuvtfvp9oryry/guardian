@@ -1,12 +1,10 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.schemas.Schema;
-import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 
-public class C_95186084 extends C_57468525 {
+public class C_95186084 extends C_03796939 {
     public static final Map<String, String> f_76672379 = ImmutableMap.<String, String>builder()
         .put("minecraft:salmon_mob", "minecraft:salmon")
         .put("minecraft:cod_mob", "minecraft:cod")
@@ -17,17 +15,12 @@ public class C_95186084 extends C_57468525 {
         .build();
 
     public C_95186084(Schema schema, boolean bl) {
-        super(schema, bl);
+        super("EntityCodSalmonFix", schema, bl);
     }
 
     @Override
-    protected String m_97614322() {
-        return "EntityCodSalmonFix";
-    }
-
-    @Override
-    protected Pair<String, Dynamic<?>> m_24876418(String string, Dynamic<?> dynamic) {
-        return Pair.of(f_76672379.getOrDefault(string, string), dynamic);
+    protected String m_42427979(String string) {
+        return f_76672379.getOrDefault(string, string);
     }
 }
 

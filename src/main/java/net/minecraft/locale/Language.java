@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -35,7 +36,7 @@ public class Language {
                 this.translations.put(entry.getKey(), string);
             }
 
-            this.loadTime = System.currentTimeMillis();
+            this.loadTime = Utils.getTimeMillis();
         } catch (JsonParseException jsonParseException) {
             LOGGER.error("Couldn't read strings from /assets/minecraft/lang/en_us.json", jsonParseException);
         }
@@ -49,7 +50,7 @@ public class Language {
     public static synchronized void setTranslations(Map<String, String> map) {
         INSTANCE.translations.clear();
         INSTANCE.translations.putAll(map);
-        INSTANCE.loadTime = System.currentTimeMillis();
+        INSTANCE.loadTime = Utils.getTimeMillis();
     }
 
     public synchronized String translate(String string) {

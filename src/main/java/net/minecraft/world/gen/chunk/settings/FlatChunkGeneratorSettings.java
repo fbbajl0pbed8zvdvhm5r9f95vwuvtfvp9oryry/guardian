@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -51,8 +52,11 @@ import net.minecraft.world.gen.structure.StrongholdConfiguration;
 import net.minecraft.world.gen.structure.VillageConfiguration;
 import net.minecraft.world.gen.structure.VillagePieces;
 import net.minecraft.world.gen.structure.WitchHutConfiguration;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final ConfiguredFeature<MineshaftConfiguration, NoneDecoratorConfiguration> MINESHAFT = Biome.configureFeature(
         Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
     );
@@ -242,6 +246,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         return stringBuilder.toString();
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     private static FlatWorldLayer parseLayer(String string, int i) {
         String[] strings = string.split("\\*", 2);
@@ -250,20 +255,29 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
             try {
                 j = MathHelper.clamp(Integer.parseInt(strings[0]), 0, 256 - i);
             } catch (NumberFormatException numberFormatException) {
+                LOGGER.error("Error while parsing flat world string => {}", numberFormatException.getMessage());
                 return null;
             }
         } else {
             j = 1;
         }
 
-        Block block = Block.byKey(strings[strings.length - 1]);
-        if (block == null) {
+        Block block;
+        try {
+            block = Block.byKey(strings[strings.length - 1]);
+        } catch (Exception exception) {
+            LOGGER.error("Error while parsing flat world string => {}", exception.getMessage());
             return null;
         }
 
-        FlatWorldLayer flatWorldLayer = new FlatWorldLayer(j, block);
-        flatWorldLayer.setY(i);
-        return flatWorldLayer;
+        if (block == null) {
+            LOGGER.error("Error while parsing flat world string => Unknown block, {}", strings[strings.length - 1]);
+            return null;
+        } else {
+            FlatWorldLayer flatWorldLayer = new FlatWorldLayer(j, block);
+            flatWorldLayer.setY(i);
+            return flatWorldLayer;
+        }
     }
 
     @Environment(EnvType.CLIENT)

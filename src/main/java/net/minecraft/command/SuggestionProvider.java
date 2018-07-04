@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -18,6 +19,10 @@ import net.minecraft.resource.Identifier;
 
 public interface SuggestionProvider {
     Collection<String> getPlayerNames();
+
+    default Collection<String> getSelectedEntities() {
+        return Collections.emptyList();
+    }
 
     Collection<String> getTeams();
 
@@ -140,6 +145,30 @@ public interface SuggestionProvider {
         }
 
         return bl ? suggestMatching(list, suggestionsBuilder) : suggestionsBuilder.buildFuture();
+    }
+
+    static CompletableFuture<Suggestions> suggestHorizontalCoordinates(
+        String string, Collection<SuggestionProvider.Coordinate> collection, SuggestionsBuilder suggestionsBuilder
+    ) {
+        List<String> list = Lists.newArrayList();
+        if (Strings.isNullOrEmpty(string)) {
+            for (SuggestionProvider.Coordinate coordinate : collection) {
+                list.add(coordinate.x);
+            }
+
+            for (SuggestionProvider.Coordinate coordinate2 : collection) {
+                list.add(coordinate2.x + " " + coordinate2.y);
+            }
+        } else {
+            String[] strings = string.split(" ");
+            if (strings.length == 1) {
+                for (SuggestionProvider.Coordinate coordinate3 : collection) {
+                    list.add(strings[0] + " " + coordinate3.z);
+                }
+            }
+        }
+
+        return suggestMatching(list, suggestionsBuilder);
     }
 
     static CompletableFuture<Suggestions> suggestMatching(Iterable<String> iterable, SuggestionsBuilder suggestionsBuilder) {

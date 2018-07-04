@@ -9,6 +9,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.datafixer.TypeReferences;
 
 public class BedColorFix extends DataFix {
     public BedColorFix(Schema schema, boolean bl) {
@@ -17,8 +18,8 @@ public class BedColorFix extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
-        return this.fixTypeEverywhereTyped("BedItemColorFix", this.getInputSchema().getType(DSL.ITEM_STACK), typed -> {
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(TypeReferences.ITEM_NAME.typeName(), DSL.namespacedString()));
+        return this.fixTypeEverywhereTyped("BedItemColorFix", this.getInputSchema().getType(TypeReferences.ITEM_STACK), typed -> {
             Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
             if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:bed")) {
                 Dynamic<?> dynamic = typed.get(DSL.remainderFinder());

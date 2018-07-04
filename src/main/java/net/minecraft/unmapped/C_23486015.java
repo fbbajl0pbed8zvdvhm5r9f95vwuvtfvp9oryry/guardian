@@ -5,10 +5,11 @@ import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_23486015 extends C_44893374 {
     public C_23486015(Schema schema, boolean bl) {
-        super(schema, bl, "BlockEntityBannerColorFix", DSL.BLOCK_ENTITY, "minecraft:banner");
+        super(schema, bl, "BlockEntityBannerColorFix", TypeReferences.BLOCK_ENTITY, "minecraft:banner");
     }
 
     public Dynamic<?> m_67329639(Dynamic<?> dynamic) {

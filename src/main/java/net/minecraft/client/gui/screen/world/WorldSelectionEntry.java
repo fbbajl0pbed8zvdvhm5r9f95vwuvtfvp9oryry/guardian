@@ -26,6 +26,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_52910124;
+import net.minecraft.util.Utils;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldSaveInfo;
 import net.minecraft.world.storage.WorldStorage;
@@ -160,11 +161,11 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
         if (d - this.getX() <= 32.0) {
             this.select();
             return true;
-        } else if (Minecraft.getTime() - this.lastClickTime < 250L) {
+        } else if (Utils.getTimeMillis() - this.lastClickTime < 250L) {
             this.select();
             return true;
         } else {
-            this.lastClickTime = Minecraft.getTime();
+            this.lastClickTime = Utils.getTimeMillis();
             return false;
         }
     }
@@ -192,7 +193,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                             this.join();
                         },
                         I18n.translate("selectWorld.backupQuestion"),
-                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "1.13-pre5"),
+                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "1.13-pre6"),
                         I18n.translate("selectWorld.backupJoinConfirmButton"),
                         I18n.translate("selectWorld.backupJoinSkipButton"),
                         0

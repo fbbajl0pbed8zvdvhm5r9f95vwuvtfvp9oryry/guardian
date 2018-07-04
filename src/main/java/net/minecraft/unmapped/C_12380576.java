@@ -4,10 +4,11 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_12380576 extends C_44893374 {
     public C_12380576(Schema schema, boolean bl) {
-        super(schema, bl, "EntityItemFrameDirectionFix", DSL.ENTITY, "minecraft:item_frame");
+        super(schema, bl, "EntityItemFrameDirectionFix", TypeReferences.ENTITY, "minecraft:item_frame");
     }
 
     public Dynamic<?> m_30138046(Dynamic<?> dynamic) {

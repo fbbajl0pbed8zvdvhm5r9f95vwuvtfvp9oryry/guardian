@@ -23,6 +23,7 @@ import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
+import net.minecraft.util.Utils;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
@@ -76,8 +77,8 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_4189950
             });
         }
 
-        boolean bl2 = this.entry.protocol > 387;
-        boolean bl3 = this.entry.protocol < 387;
+        boolean bl2 = this.entry.protocol > 388;
+        boolean bl3 = this.entry.protocol < 388;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, n + 32 + 3, m + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, i - 32 - 2);
@@ -120,7 +121,7 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_4189950
             }
         } else {
             q = 1;
-            r = (int)(Minecraft.getTime() / 100L + this.getIndex() * 2 & 7L);
+            r = (int)(Utils.getTimeMillis() / 100L + this.getIndex() * 2 & 7L);
             if (r > 4) {
                 r = 8 - r;
             }
@@ -247,11 +248,11 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_4189950
         }
 
         this.screen.moveToServer(this.getIndex());
-        if (Minecraft.getTime() - this.lastMouseClickedTime < 250L) {
+        if (Utils.getTimeMillis() - this.lastMouseClickedTime < 250L) {
             this.screen.connect();
         }
 
-        this.lastMouseClickedTime = Minecraft.getTime();
+        this.lastMouseClickedTime = Utils.getTimeMillis();
         return false;
     }
 

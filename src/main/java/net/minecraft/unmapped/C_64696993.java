@@ -8,6 +8,7 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import java.util.Optional;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -40,7 +41,7 @@ public class C_64696993 extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
+        Type<?> type = this.getInputSchema().getType(TypeReferences.ITEM_STACK);
         OpticFinder<?> opticFinder = type.findField("tag");
         return this.fixTypeEverywhereTyped(
             "ItemCustomNameToComponentFix", type, typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::m_67619037))

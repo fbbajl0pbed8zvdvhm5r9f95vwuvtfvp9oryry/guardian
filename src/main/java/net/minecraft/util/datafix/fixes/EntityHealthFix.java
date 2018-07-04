@@ -8,6 +8,7 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.datafixer.TypeReferences;
 
 public class EntityHealthFix extends DataFix {
     private static final Set<String> ENTITIES = Sets.newHashSet(
@@ -72,7 +73,7 @@ public class EntityHealthFix extends DataFix {
     @Override
     public TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            "EntityHealthFix", this.getInputSchema().getType(DSL.ENTITY), typed -> typed.update(DSL.remainderFinder(), this::m_82094121)
+            "EntityHealthFix", this.getInputSchema().getType(TypeReferences.ENTITY), typed -> typed.update(DSL.remainderFinder(), this::m_82094121)
         );
     }
 }

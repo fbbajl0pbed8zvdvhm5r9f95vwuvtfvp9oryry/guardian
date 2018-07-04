@@ -9,6 +9,7 @@ import com.mojang.datafixers.schemas.Schema;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.resource.Identifier;
 
 public class C_87690197 extends C_44893374 {
@@ -19,7 +20,7 @@ public class C_87690197 extends C_44893374 {
     });
 
     public C_87690197(Schema schema, boolean bl) {
-        super(schema, bl, "EntityPaintingMotiveFix", DSL.ENTITY, "minecraft:painting");
+        super(schema, bl, "EntityPaintingMotiveFix", TypeReferences.ENTITY, "minecraft:painting");
     }
 
     public Dynamic<?> m_52354982(Dynamic<?> dynamic) {

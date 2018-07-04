@@ -32,7 +32,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.TagManager;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
@@ -245,7 +245,7 @@ public class ClientWorld extends World {
 
     @Override
     public void disconnect() {
-        this.networkHandler.getConnection().disconnect(new LiteralText("Quitting"));
+        this.networkHandler.getConnection().disconnect(new TranslatableText("multiplayer.status.quitting"));
     }
 
     @Override

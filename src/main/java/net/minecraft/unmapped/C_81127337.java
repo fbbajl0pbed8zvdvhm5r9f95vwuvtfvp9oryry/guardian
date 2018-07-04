@@ -6,15 +6,16 @@ import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_81127337 extends C_44893374 {
     public C_81127337(Schema schema, boolean bl) {
-        super(schema, bl, "BlockEntityBlockStateFix", DSL.BLOCK_ENTITY, "minecraft:piston");
+        super(schema, bl, "BlockEntityBlockStateFix", TypeReferences.BLOCK_ENTITY, "minecraft:piston");
     }
 
     @Override
     protected Typed<?> m_25970257(Typed<?> typed) {
-        Type<?> type = this.getOutputSchema().resolveBlockEntityType("minecraft:piston");
+        Type<?> type = this.getOutputSchema().getChoiceType(TypeReferences.BLOCK_ENTITY, "minecraft:piston");
         Type<?> type2 = type.findFieldType("blockState");
         OpticFinder<?> opticFinder = DSL.fieldFinder("blockState", type2);
         Dynamic<?> dynamic = typed.get(DSL.remainderFinder());

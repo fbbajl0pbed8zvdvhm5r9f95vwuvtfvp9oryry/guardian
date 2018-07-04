@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.util.Utils;
 import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
@@ -38,7 +39,7 @@ public class Realms {
     }
 
     public static long m_25173927() {
-        return Minecraft.getTime();
+        return Utils.getTimeMillis();
     }
 
     public static String m_89729042() {

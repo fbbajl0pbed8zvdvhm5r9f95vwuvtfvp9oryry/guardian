@@ -52,9 +52,9 @@ public class ItemDurabilityChangedTrigger implements CriterionTrigger<ItemDurabi
 
     public ItemDurabilityChangedTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("item"));
-        NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("durability"));
-        NumberPredicate numberPredicate2 = NumberPredicate.fromJson(jsonObject.get("delta"));
-        return new ItemDurabilityChangedTrigger.Instance(itemPredicate, numberPredicate, numberPredicate2);
+        NumberPredicate.Ints ints = NumberPredicate.Ints.fromJson(jsonObject.get("durability"));
+        NumberPredicate.Ints ints2 = NumberPredicate.Ints.fromJson(jsonObject.get("delta"));
+        return new ItemDurabilityChangedTrigger.Instance(itemPredicate, ints, ints2);
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, ItemStack itemStack, int i) {
@@ -66,25 +66,25 @@ public class ItemDurabilityChangedTrigger implements CriterionTrigger<ItemDurabi
 
     public static class Instance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
-        private final NumberPredicate durability;
-        private final NumberPredicate delta;
+        private final NumberPredicate.Ints durability;
+        private final NumberPredicate.Ints delta;
 
-        public Instance(ItemPredicate itemPredicate, NumberPredicate numberPredicate, NumberPredicate numberPredicate2) {
+        public Instance(ItemPredicate itemPredicate, NumberPredicate.Ints ints, NumberPredicate.Ints ints2) {
             super(ItemDurabilityChangedTrigger.ID);
             this.item = itemPredicate;
-            this.durability = numberPredicate;
-            this.delta = numberPredicate2;
+            this.durability = ints;
+            this.delta = ints2;
         }
 
-        public static ItemDurabilityChangedTrigger.Instance changedDurability(ItemPredicate itemPredicate, NumberPredicate numberPredicate) {
-            return new ItemDurabilityChangedTrigger.Instance(itemPredicate, numberPredicate, NumberPredicate.ANY);
+        public static ItemDurabilityChangedTrigger.Instance changedDurability(ItemPredicate itemPredicate, NumberPredicate.Ints ints) {
+            return new ItemDurabilityChangedTrigger.Instance(itemPredicate, ints, NumberPredicate.Ints.ANY);
         }
 
         public boolean run(ItemStack itemStack, int i) {
             if (!this.item.matches(itemStack)) {
                 return false;
             } else {
-                return !this.durability.matches(itemStack.getMaxDamage() - i) ? false : this.delta.matches(itemStack.getDamage() - i);
+                return !this.durability.test(itemStack.getMaxDamage() - i) ? false : this.delta.test(itemStack.getDamage() - i);
             }
         }
 

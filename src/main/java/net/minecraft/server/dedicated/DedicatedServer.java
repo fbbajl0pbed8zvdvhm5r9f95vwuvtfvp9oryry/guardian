@@ -37,6 +37,7 @@ import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.BlockPos;
@@ -119,7 +120,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version 1.13-pre5");
+        LOGGER.info("Starting minecraft server version 1.13-pre6");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -200,7 +201,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         }
 
         this.setPlayerManager(new DedicatedPlayerManager(this));
-        long l = System.nanoTime();
+        long l = Utils.getTimeNanos();
         if (this.getWorldSaveName() == null) {
             this.setWorldSaveName(this.properties.getString("level-name", "world"));
         }
@@ -245,7 +246,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         }
 
         this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), m, worldGeneratorType, jsonObject);
-        long o = System.nanoTime() - l;
+        long o = Utils.getTimeNanos() - l;
         String string4 = String.format(Locale.ROOT, "%.3fs", o / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\"", string4);
         if (this.properties.has("announce-player-achievements")) {

@@ -13,6 +13,14 @@ import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class TextUtils {
+    public static Text mergeStyles(Text text, Style style) {
+        if (style.isEmpty()) {
+            return text;
+        } else {
+            return text.getStyle().isEmpty() ? text.setStyle(style.deepCopy()) : new LiteralText("").append(text).setStyle(style.deepCopy());
+        }
+    }
+
     public static Text updateForEntity(@Nullable CommandSourceStack commandSourceStack, Text text, @Nullable Entity entity) throws CommandSyntaxException {
         Text text2;
         if (text instanceof ScoreText && commandSourceStack != null) {
@@ -60,15 +68,11 @@ public class TextUtils {
             text2 = new TranslatableText(((TranslatableText)text).getKey(), objects);
         }
 
-        Style style = text.getStyle();
-        Text text8 = new LiteralText("").append(text2);
-        text8.setStyle(style.deepCopy());
-
-        for (Text text9 : text.getSiblings()) {
-            text8.append(updateForEntity(commandSourceStack, text9, entity));
+        for (Text text8 : text.getSiblings()) {
+            text2.append(updateForEntity(commandSourceStack, text8, entity));
         }
 
-        return text8;
+        return mergeStyles(text2, text.getStyle());
     }
 
     public static Text getDisplayName(GameProfile gameProfile) {

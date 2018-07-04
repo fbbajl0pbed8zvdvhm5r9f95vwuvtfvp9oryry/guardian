@@ -5,6 +5,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_04470497 extends Schema {
     public C_04470497(int i, Schema schema) {
@@ -16,17 +17,21 @@ public class C_04470497 extends Schema {
         super.registerTypes(schema, map, map2);
         schema.registerType(
             false,
-            DSL.PLAYER,
+            TypeReferences.PLAYER,
             () -> DSL.optionalFields(
                 "RootVehicle",
-                DSL.optionalFields("Entity", DSL.ENTITY_TREE.in(schema)),
+                DSL.optionalFields("Entity", TypeReferences.ENTITY_TREE.in(schema)),
                 "Inventory",
-                DSL.list(DSL.ITEM_STACK.in(schema)),
+                DSL.list(TypeReferences.ITEM_STACK.in(schema)),
                 "EnderItems",
-                DSL.list(DSL.ITEM_STACK.in(schema))
+                DSL.list(TypeReferences.ITEM_STACK.in(schema))
             )
         );
-        schema.registerType(true, DSL.ENTITY_TREE, () -> DSL.optionalFields("Passengers", DSL.list(DSL.ENTITY_TREE.in(schema)), DSL.ENTITY.in(schema)));
+        schema.registerType(
+            true,
+            TypeReferences.ENTITY_TREE,
+            () -> DSL.optionalFields("Passengers", DSL.list(TypeReferences.ENTITY_TREE.in(schema)), TypeReferences.ENTITY.in(schema))
+        );
     }
 }
 

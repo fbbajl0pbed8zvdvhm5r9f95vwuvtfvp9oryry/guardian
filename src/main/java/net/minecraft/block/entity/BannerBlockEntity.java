@@ -2,19 +2,21 @@ package net.minecraft.block.entity;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BannerBlock;
 import net.minecraft.block.StandingBannerBlock;
 import net.minecraft.block.banner.BannerPattern;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.Nameable;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
@@ -52,7 +54,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
 
     @Override
     public Text getName() {
-        return this.customName != null ? this.customName : new LiteralText("banner");
+        return this.customName != null ? this.customName : new TranslatableText("block.minecraft.banner");
     }
 
     @Override
@@ -142,12 +144,13 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
             } else {
                 this.patterns = Lists.newArrayList();
                 this.colors = Lists.newArrayList();
-                if (this.getBaseColor() == null) {
+                DyeColor dyeColor = this.getBaseColor(this::getBlockState);
+                if (dyeColor == null) {
                     this.texture = "banner_missing";
                 } else {
                     this.patterns.add(BannerPattern.BASE);
-                    this.colors.add(this.getBaseColor());
-                    this.texture = "b" + this.getBaseColor().getId();
+                    this.colors.add(dyeColor);
+                    this.texture = "b" + dyeColor.getId();
                     if (this.patternsNbt != null) {
                         for (int i = 0; i < this.patternsNbt.size(); i++) {
                             NbtCompound nbtCompound = this.patternsNbt.getCompound(i);
@@ -178,8 +181,8 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         }
     }
 
-    public ItemStack getPickItem() {
-        ItemStack itemStack = new ItemStack(StandingBannerBlock.byColor(this.getBaseColor()));
+    public ItemStack getPickItem(BlockState blockState) {
+        ItemStack itemStack = new ItemStack(StandingBannerBlock.byColor(this.getBaseColor(() -> blockState)));
         if (this.patternsNbt != null && !this.patternsNbt.isEmpty()) {
             itemStack.getOrCreateNbt("BlockEntityTag").put("Patterns", this.patternsNbt.copy());
         }
@@ -191,9 +194,9 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return itemStack;
     }
 
-    public DyeColor getBaseColor() {
+    public DyeColor getBaseColor(Supplier<BlockState> supplier) {
         if (this.baseColor == null) {
-            this.baseColor = ((BannerBlock)this.getBlockState().getBlock()).getColor();
+            this.baseColor = ((BannerBlock)supplier.get().getBlock()).getColor();
         }
 
         return this.baseColor;

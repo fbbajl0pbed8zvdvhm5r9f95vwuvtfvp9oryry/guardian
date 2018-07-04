@@ -60,7 +60,7 @@ public abstract class EntityRenderer<T extends Entity> {
 
     protected int getTeamColor(T entity) {
         Team team = (Team)entity.getTeam();
-        return team != null && team.getColor().isColor() ? this.getTextRenderer().getColor(team.getColor()) : 16777215;
+        return team != null && team.getColor().getColor() != null ? team.getColor().getColor() : 16777215;
     }
 
     protected void renderNameTag(T entity, double d, double e, double f) {

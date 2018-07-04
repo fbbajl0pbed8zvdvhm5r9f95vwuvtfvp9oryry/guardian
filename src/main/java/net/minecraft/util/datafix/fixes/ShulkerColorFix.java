@@ -4,11 +4,12 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.unmapped.C_44893374;
 
 public class ShulkerColorFix extends C_44893374 {
     public ShulkerColorFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityShulkerColorFix", DSL.ENTITY, "minecraft:shulker");
+        super(schema, bl, "EntityShulkerColorFix", TypeReferences.ENTITY, "minecraft:shulker");
     }
 
     public Dynamic<?> m_16121039(Dynamic<?> dynamic) {

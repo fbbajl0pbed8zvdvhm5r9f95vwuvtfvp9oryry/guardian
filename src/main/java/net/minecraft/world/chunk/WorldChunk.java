@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.BitSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -839,18 +840,32 @@ public class WorldChunk implements ChunkAccess {
 
     @Environment(EnvType.CLIENT)
     public void update(PacketByteBuf packetByteBuf, int i, boolean bl) {
+        if (bl) {
+            this.blockEntities.clear();
+        } else {
+            Iterator<BlockPos> iterator = this.blockEntities.keySet().iterator();
+
+            while (iterator.hasNext()) {
+                BlockPos blockPos = iterator.next();
+                int j = blockPos.getY() >> 4;
+                if ((i & 1 << j) != 0) {
+                    iterator.remove();
+                }
+            }
+        }
+
         boolean bl2 = this.world.dimension.hasSkyLight();
 
-        for (int j = 0; j < this.sections.length; j++) {
-            WorldChunkSection worldChunkSection = this.sections[j];
-            if ((i & 1 << j) == 0) {
+        for (int k = 0; k < this.sections.length; k++) {
+            WorldChunkSection worldChunkSection = this.sections[k];
+            if ((i & 1 << k) == 0) {
                 if (bl && worldChunkSection != EMPTY) {
-                    this.sections[j] = EMPTY;
+                    this.sections[k] = EMPTY;
                 }
             } else {
                 if (worldChunkSection == EMPTY) {
-                    worldChunkSection = new WorldChunkSection(j << 4, bl2);
-                    this.sections[j] = worldChunkSection;
+                    worldChunkSection = new WorldChunkSection(k << 4, bl2);
+                    this.sections[k] = worldChunkSection;
                 }
 
                 worldChunkSection.getBlockStateStorage().read(packetByteBuf);
@@ -862,14 +877,14 @@ public class WorldChunk implements ChunkAccess {
         }
 
         if (bl) {
-            for (int k = 0; k < this.biomes.length; k++) {
-                this.biomes[k] = Biome.get(packetByteBuf.readInt());
+            for (int l = 0; l < this.biomes.length; l++) {
+                this.biomes[l] = Biome.get(packetByteBuf.readInt());
             }
         }
 
-        for (int l = 0; l < this.sections.length; l++) {
-            if (this.sections[l] != EMPTY && (i & 1 << l) != 0) {
-                this.sections[l].validateBlockCounters();
+        for (int m = 0; m < this.sections.length; m++) {
+            if (this.sections[m] != EMPTY && (i & 1 << m) != 0) {
+                this.sections[m].validateBlockCounters();
             }
         }
 

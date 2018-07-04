@@ -91,40 +91,28 @@ public class EntitySelectorOptions {
 
                 entitySelectorParser.addPredicate(entity -> entity.getName().getContent().equals(string) != bl);
             }, entitySelectorParser -> !entitySelectorParser.hasName(), new TranslatableText("argument.entity.options.name.description"));
-            register(
-                "distance",
-                entitySelectorParser -> {
-                    int i = entitySelectorParser.getReader().getCursor();
-                    NumberPredicate numberPredicate = NumberPredicate.fromString(entitySelectorParser.getReader(), true);
-                    if ((numberPredicate.getMin() == null || !(numberPredicate.getMin() < 0.0F))
-                        && (numberPredicate.getMax() == null || !(numberPredicate.getMax() < 0.0F))) {
-                        entitySelectorParser.setDistance(numberPredicate);
-                        entitySelectorParser.setRestrictOtherWorlds();
-                    } else {
-                        entitySelectorParser.getReader().setCursor(i);
-                        throw NEGATIVE_DISTANCE_EXCEPTION.createWithContext(entitySelectorParser.getReader());
-                    }
-                },
-                entitySelectorParser -> entitySelectorParser.getDistance() == NumberPredicate.ANY,
-                new TranslatableText("argument.entity.options.distance.description")
-            );
-            register(
-                "level",
-                entitySelectorParser -> {
-                    int i = entitySelectorParser.getReader().getCursor();
-                    NumberPredicate numberPredicate = NumberPredicate.fromString(entitySelectorParser.getReader(), true);
-                    if ((numberPredicate.getMin() == null || !(numberPredicate.getMin() < 0.0F))
-                        && (numberPredicate.getMax() == null || !(numberPredicate.getMax() < 0.0F))) {
-                        entitySelectorParser.setXp(numberPredicate);
-                        entitySelectorParser.setAllowNonPlayers(false);
-                    } else {
-                        entitySelectorParser.getReader().setCursor(i);
-                        throw NEGATIVE_XP_EXCEPTION.createWithContext(entitySelectorParser.getReader());
-                    }
-                },
-                entitySelectorParser -> entitySelectorParser.getXp() == NumberPredicate.ANY,
-                new TranslatableText("argument.entity.options.level.description")
-            );
+            register("distance", entitySelectorParser -> {
+                int i = entitySelectorParser.getReader().getCursor();
+                NumberPredicate.Floats floats = NumberPredicate.Floats.fromString(entitySelectorParser.getReader());
+                if ((floats.getMin() == null || !((Float)floats.getMin() < 0.0F)) && (floats.getMax() == null || !((Float)floats.getMax() < 0.0F))) {
+                    entitySelectorParser.setDistance(floats);
+                    entitySelectorParser.setRestrictOtherWorlds();
+                } else {
+                    entitySelectorParser.getReader().setCursor(i);
+                    throw NEGATIVE_DISTANCE_EXCEPTION.createWithContext(entitySelectorParser.getReader());
+                }
+            }, entitySelectorParser -> entitySelectorParser.getDistance().isAny(), new TranslatableText("argument.entity.options.distance.description"));
+            register("level", entitySelectorParser -> {
+                int i = entitySelectorParser.getReader().getCursor();
+                NumberPredicate.Ints ints = NumberPredicate.Ints.fromString(entitySelectorParser.getReader());
+                if ((ints.getMin() == null || (Integer)ints.getMin() >= 0) && (ints.getMax() == null || (Integer)ints.getMax() >= 0)) {
+                    entitySelectorParser.setXp(ints);
+                    entitySelectorParser.setAllowNonPlayers(false);
+                } else {
+                    entitySelectorParser.getReader().setCursor(i);
+                    throw NEGATIVE_XP_EXCEPTION.createWithContext(entitySelectorParser.getReader());
+                }
+            }, entitySelectorParser -> entitySelectorParser.getXp().isAny(), new TranslatableText("argument.entity.options.level.description"));
             register("x", entitySelectorParser -> {
                 entitySelectorParser.setRestrictOtherWorlds();
                 entitySelectorParser.setX(entitySelectorParser.getReader().readDouble());
@@ -354,7 +342,7 @@ public class EntitySelectorOptions {
             }, entitySelectorParser -> true, new TranslatableText("argument.entity.options.nbt.description"));
             register("scores", entitySelectorParser -> {
                 StringReader stringReader = entitySelectorParser.getReader();
-                Map<String, NumberPredicate> map = Maps.newHashMap();
+                Map<String, NumberPredicate.Ints> map = Maps.newHashMap();
                 stringReader.expect('{');
                 stringReader.skipWhitespace();
 
@@ -364,8 +352,8 @@ public class EntitySelectorOptions {
                     stringReader.skipWhitespace();
                     stringReader.expect('=');
                     stringReader.skipWhitespace();
-                    NumberPredicate numberPredicate = NumberPredicate.fromString(stringReader, false);
-                    map.put(string, numberPredicate);
+                    NumberPredicate.Ints ints = NumberPredicate.Ints.fromString(stringReader);
+                    map.put(string, ints);
                     stringReader.skipWhitespace();
                     if (stringReader.canRead() && stringReader.peek() == ',') {
                         stringReader.skip();
@@ -378,7 +366,7 @@ public class EntitySelectorOptions {
                         Scoreboard scoreboard = entity.getServer().getScoreboard();
                         String stringx = entity.getScoreboardName();
 
-                        for (Entry<String, NumberPredicate> entry : map.entrySet()) {
+                        for (Entry<String, NumberPredicate.Ints> entry : map.entrySet()) {
                             ScoreboardObjective scoreboardObjective = scoreboard.getObjective(entry.getKey());
                             if (scoreboardObjective == null) {
                                 return false;
@@ -390,7 +378,7 @@ public class EntitySelectorOptions {
 
                             ScoreboardScore scoreboardScore = scoreboard.getScore(stringx, scoreboardObjective);
                             int i = scoreboardScore.get();
-                            if (!entry.getValue().matches(i)) {
+                            if (!entry.getValue().test(i)) {
                                 return false;
                             }
                         }

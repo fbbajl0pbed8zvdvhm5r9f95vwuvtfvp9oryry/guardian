@@ -437,7 +437,7 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_40798787("###")
             .m_40798787("###")
-            .m_16651950("has_at_least_9_packed_ice", this.m_87855158(NumberPredicate.min(9.0F), Blocks.PACKED_ICE))
+            .m_16651950("has_at_least_9_packed_ice", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Blocks.PACKED_ICE))
             .m_41812560(consumer);
         C_16925493.m_28651643(Blocks.BLUE_STAINED_GLASS, 8)
             .m_43077635('#', Blocks.GLASS)
@@ -483,7 +483,7 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("XXX")
             .m_40798787("XXX")
             .m_40798787("XXX")
-            .m_16651950("has_at_least_9_bonemeal", this.m_87855158(NumberPredicate.min(9.0F), item))
+            .m_16651950("has_at_least_9_bonemeal", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), item))
             .m_41812560(consumer);
         C_23676216.m_31130411(Items.BONE_MEAL, 3)
             .m_79935164(Items.BONE)
@@ -493,7 +493,7 @@ public class RecipesProvider implements DataProvider {
         C_23676216.m_31130411(Items.BONE_MEAL, 9)
             .m_79935164(Blocks.BONE_BLOCK)
             .m_44859339("bonemeal")
-            .m_88974789("has_at_least_9_bonemeal", this.m_87855158(NumberPredicate.min(9.0F), Items.BONE_MEAL))
+            .m_88974789("has_at_least_9_bonemeal", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.BONE_MEAL))
             .m_88974789("has_bone_block", this.m_04657628(Blocks.BONE_BLOCK))
             .m_55464935(consumer, "bone_meal_from_bone_block");
         C_23676216.m_70851175(Items.BOOK)
@@ -660,7 +660,9 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_16651950(
                 "has_lots_of_items",
-                new InventoryChangedTrigger.Instance(NumberPredicate.min(10.0F), NumberPredicate.ANY, NumberPredicate.ANY, new ItemPredicate[0])
+                new InventoryChangedTrigger.Instance(
+                    NumberPredicate.Ints.ofAtLeast(10), NumberPredicate.Ints.ANY, NumberPredicate.Ints.ANY, new ItemPredicate[0]
+                )
             )
             .m_41812560(consumer);
         C_16925493.m_82278975(Items.CHEST_MINECART)
@@ -700,7 +702,7 @@ public class RecipesProvider implements DataProvider {
             .m_41812560(consumer);
         C_23676216.m_31130411(Items.COAL, 9)
             .m_79935164(Blocks.COAL_BLOCK)
-            .m_88974789("has_at_least_9_coal", this.m_87855158(NumberPredicate.min(9.0F), Items.COAL))
+            .m_88974789("has_at_least_9_coal", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.COAL))
             .m_88974789("has_coal_block", this.m_04657628(Blocks.COAL_BLOCK))
             .m_42333484(consumer);
         C_16925493.m_82278975(Blocks.COAL_BLOCK)
@@ -708,7 +710,7 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_40798787("###")
             .m_40798787("###")
-            .m_16651950("has_at_least_9_coal", this.m_87855158(NumberPredicate.min(9.0F), Items.COAL))
+            .m_16651950("has_at_least_9_coal", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.COAL))
             .m_41812560(consumer);
         C_16925493.m_28651643(Blocks.COARSE_DIRT, 4)
             .m_43077635('D', Blocks.DIRT)
@@ -969,7 +971,7 @@ public class RecipesProvider implements DataProvider {
             .m_41812560(consumer);
         C_23676216.m_31130411(Items.DIAMOND, 9)
             .m_79935164(Blocks.DIAMOND_BLOCK)
-            .m_88974789("has_at_least_9_diamond", this.m_87855158(NumberPredicate.min(9.0F), Items.DIAMOND))
+            .m_88974789("has_at_least_9_diamond", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.DIAMOND))
             .m_88974789("has_diamond_block", this.m_04657628(Blocks.DIAMOND_BLOCK))
             .m_42333484(consumer);
         C_16925493.m_82278975(Items.DIAMOND_AXE)
@@ -985,7 +987,7 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_40798787("###")
             .m_40798787("###")
-            .m_16651950("has_at_least_9_diamond", this.m_87855158(NumberPredicate.min(9.0F), Items.DIAMOND))
+            .m_16651950("has_at_least_9_diamond", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.DIAMOND))
             .m_41812560(consumer);
         C_16925493.m_82278975(Items.DIAMOND_BOOTS)
             .m_43077635('X', Items.DIAMOND)
@@ -1071,7 +1073,7 @@ public class RecipesProvider implements DataProvider {
             .m_41812560(consumer);
         C_23676216.m_31130411(Items.EMERALD, 9)
             .m_79935164(Blocks.EMERALD_BLOCK)
-            .m_88974789("has_at_least_9_emerald", this.m_87855158(NumberPredicate.min(9.0F), Items.EMERALD))
+            .m_88974789("has_at_least_9_emerald", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.EMERALD))
             .m_88974789("has_emerald_block", this.m_04657628(Blocks.EMERALD_BLOCK))
             .m_42333484(consumer);
         C_16925493.m_82278975(Blocks.EMERALD_BLOCK)
@@ -1079,7 +1081,7 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_40798787("###")
             .m_40798787("###")
-            .m_16651950("has_at_least_9_emerald", this.m_87855158(NumberPredicate.min(9.0F), Items.EMERALD))
+            .m_16651950("has_at_least_9_emerald", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.EMERALD))
             .m_41812560(consumer);
         C_16925493.m_82278975(Blocks.ENCHANTING_TABLE)
             .m_43077635('B', Items.BOOK)
@@ -1301,12 +1303,12 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_40798787("###")
             .m_40798787("###")
-            .m_16651950("has_at_least_9_gold_ingot", this.m_87855158(NumberPredicate.min(9.0F), Items.GOLD_INGOT))
+            .m_16651950("has_at_least_9_gold_ingot", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.GOLD_INGOT))
             .m_41812560(consumer);
         C_23676216.m_31130411(Items.GOLD_INGOT, 9)
             .m_79935164(Blocks.GOLD_BLOCK)
             .m_44859339("gold_ingot")
-            .m_88974789("has_at_least_9_gold_ingot", this.m_87855158(NumberPredicate.min(9.0F), Items.GOLD_INGOT))
+            .m_88974789("has_at_least_9_gold_ingot", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.GOLD_INGOT))
             .m_88974789("has_gold_block", this.m_04657628(Blocks.GOLD_BLOCK))
             .m_55464935(consumer, "gold_ingot_from_gold_block");
         C_16925493.m_82278975(Items.GOLD_INGOT)
@@ -1315,11 +1317,11 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_40798787("###")
             .m_62035420("gold_ingot")
-            .m_16651950("has_at_least_9_gold_nugget", this.m_87855158(NumberPredicate.min(9.0F), Items.GOLD_NUGGET))
+            .m_16651950("has_at_least_9_gold_nugget", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.GOLD_NUGGET))
             .m_53696885(consumer, "gold_ingot_from_nuggets");
         C_23676216.m_31130411(Items.GOLD_NUGGET, 9)
             .m_79935164(Items.GOLD_INGOT)
-            .m_88974789("has_at_least_9_gold_nugget", this.m_87855158(NumberPredicate.min(9.0F), Items.GOLD_NUGGET))
+            .m_88974789("has_at_least_9_gold_nugget", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.GOLD_NUGGET))
             .m_88974789("has_gold_ingot", this.m_04657628(Items.GOLD_INGOT))
             .m_42333484(consumer);
         C_23676216.m_70851175(Blocks.GRANITE)
@@ -1474,7 +1476,7 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_40798787("###")
             .m_40798787("###")
-            .m_16651950("has_at_least_9_wheat", this.m_87855158(NumberPredicate.min(9.0F), Items.WHEAT))
+            .m_16651950("has_at_least_9_wheat", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.WHEAT))
             .m_41812560(consumer);
         C_16925493.m_82278975(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE)
             .m_43077635('#', Items.IRON_INGOT)
@@ -1515,7 +1517,7 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_40798787("###")
             .m_40798787("###")
-            .m_16651950("has_at_least_9_iron_ingot", this.m_87855158(NumberPredicate.min(9.0F), Items.IRON_INGOT))
+            .m_16651950("has_at_least_9_iron_ingot", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.IRON_INGOT))
             .m_41812560(consumer);
         C_16925493.m_82278975(Items.IRON_BOOTS)
             .m_43077635('X', Items.IRON_INGOT)
@@ -1554,7 +1556,7 @@ public class RecipesProvider implements DataProvider {
         C_23676216.m_31130411(Items.IRON_INGOT, 9)
             .m_79935164(Blocks.IRON_BLOCK)
             .m_44859339("iron_ingot")
-            .m_88974789("has_at_least_9_iron_ingot", this.m_87855158(NumberPredicate.min(9.0F), Items.IRON_INGOT))
+            .m_88974789("has_at_least_9_iron_ingot", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.IRON_INGOT))
             .m_88974789("has_iron_block", this.m_04657628(Blocks.IRON_BLOCK))
             .m_55464935(consumer, "iron_ingot_from_iron_block");
         C_16925493.m_82278975(Items.IRON_INGOT)
@@ -1563,7 +1565,7 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_40798787("###")
             .m_62035420("iron_ingot")
-            .m_16651950("has_at_least_9_iron_nugget", this.m_87855158(NumberPredicate.min(9.0F), Items.IRON_NUGGET))
+            .m_16651950("has_at_least_9_iron_nugget", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.IRON_NUGGET))
             .m_53696885(consumer, "iron_ingot_from_nuggets");
         C_16925493.m_82278975(Items.IRON_LEGGINGS)
             .m_43077635('X', Items.IRON_INGOT)
@@ -1574,7 +1576,7 @@ public class RecipesProvider implements DataProvider {
             .m_41812560(consumer);
         C_23676216.m_31130411(Items.IRON_NUGGET, 9)
             .m_79935164(Items.IRON_INGOT)
-            .m_88974789("has_at_least_9_iron_nugget", this.m_87855158(NumberPredicate.min(9.0F), Items.IRON_NUGGET))
+            .m_88974789("has_at_least_9_iron_nugget", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.IRON_NUGGET))
             .m_88974789("has_iron_ingot", this.m_04657628(Items.IRON_INGOT))
             .m_42333484(consumer);
         C_16925493.m_82278975(Items.IRON_PICKAXE)
@@ -1710,11 +1712,11 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_40798787("###")
             .m_40798787("###")
-            .m_16651950("has_at_least_9_lapis", this.m_87855158(NumberPredicate.min(9.0F), Items.LAPIS_LAZULI))
+            .m_16651950("has_at_least_9_lapis", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.LAPIS_LAZULI))
             .m_41812560(consumer);
         C_23676216.m_31130411(Items.LAPIS_LAZULI, 9)
             .m_79935164(Blocks.LAPIS_BLOCK)
-            .m_88974789("has_at_least_9_lapis", this.m_87855158(NumberPredicate.min(9.0F), Items.LAPIS_LAZULI))
+            .m_88974789("has_at_least_9_lapis", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.LAPIS_LAZULI))
             .m_88974789("has_lapis_block", this.m_04657628(Blocks.LAPIS_BLOCK))
             .m_42333484(consumer);
         C_16925493.m_28651643(Items.LEAD, 2)
@@ -2383,7 +2385,7 @@ public class RecipesProvider implements DataProvider {
             .m_41812560(consumer);
         C_23676216.m_70851175(Blocks.PACKED_ICE)
             .m_84936714(Blocks.ICE, 9)
-            .m_88974789("has_at_least_9_ice", this.m_87855158(NumberPredicate.min(9.0F), Blocks.ICE))
+            .m_88974789("has_at_least_9_ice", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Blocks.ICE))
             .m_42333484(consumer);
         C_16925493.m_82278975(Items.PINK_BANNER)
             .m_43077635('#', Blocks.PINK_WOOL)
@@ -2700,14 +2702,14 @@ public class RecipesProvider implements DataProvider {
         C_23676216.m_31130411(Items.REDSTONE, 9)
             .m_79935164(Blocks.REDSTONE_BLOCK)
             .m_88974789("has_redstone_block", this.m_04657628(Blocks.REDSTONE_BLOCK))
-            .m_88974789("has_at_least_9_redstone", this.m_87855158(NumberPredicate.min(9.0F), Items.REDSTONE))
+            .m_88974789("has_at_least_9_redstone", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.REDSTONE))
             .m_42333484(consumer);
         C_16925493.m_82278975(Blocks.REDSTONE_BLOCK)
             .m_43077635('#', Items.REDSTONE)
             .m_40798787("###")
             .m_40798787("###")
             .m_40798787("###")
-            .m_16651950("has_at_least_9_redstone", this.m_87855158(NumberPredicate.min(9.0F), Items.REDSTONE))
+            .m_16651950("has_at_least_9_redstone", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.REDSTONE))
             .m_41812560(consumer);
         C_16925493.m_82278975(Blocks.REDSTONE_LAMP)
             .m_43077635('R', Items.REDSTONE)
@@ -2906,11 +2908,11 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("###")
             .m_40798787("###")
             .m_40798787("###")
-            .m_16651950("has_at_least_9_slime_ball", this.m_87855158(NumberPredicate.min(9.0F), Items.SLIME_BALL))
+            .m_16651950("has_at_least_9_slime_ball", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.SLIME_BALL))
             .m_41812560(consumer);
         C_23676216.m_31130411(Items.SLIME_BALL, 9)
             .m_79935164(Blocks.SLIME)
-            .m_88974789("has_at_least_9_slime_ball", this.m_87855158(NumberPredicate.min(9.0F), Items.SLIME_BALL))
+            .m_88974789("has_at_least_9_slime_ball", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.SLIME_BALL))
             .m_88974789("has_slime", this.m_04657628(Blocks.SLIME))
             .m_42333484(consumer);
         C_16925493.m_28651643(Blocks.CUT_RED_SANDSTONE, 4)
@@ -3167,7 +3169,7 @@ public class RecipesProvider implements DataProvider {
             .m_41812560(consumer);
         C_23676216.m_31130411(Items.WHEAT, 9)
             .m_79935164(Blocks.HAY)
-            .m_88974789("has_at_least_9_wheat", this.m_87855158(NumberPredicate.min(9.0F), Items.WHEAT))
+            .m_88974789("has_at_least_9_wheat", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.WHEAT))
             .m_88974789("has_hay_block", this.m_04657628(Blocks.HAY))
             .m_42333484(consumer);
         C_16925493.m_82278975(Items.WHITE_BANNER)
@@ -3360,12 +3362,12 @@ public class RecipesProvider implements DataProvider {
             .m_42333484(consumer);
         C_23676216.m_31130411(Items.DRIED_KELP, 9)
             .m_79935164(Blocks.DRIED_KELP_BLOCK)
-            .m_88974789("has_at_least_9_dried_kelp", this.m_87855158(NumberPredicate.min(9.0F), Items.DRIED_KELP))
+            .m_88974789("has_at_least_9_dried_kelp", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.DRIED_KELP))
             .m_88974789("has_dried_kelp_block", this.m_04657628(Blocks.DRIED_KELP_BLOCK))
             .m_42333484(consumer);
         C_23676216.m_70851175(Blocks.DRIED_KELP_BLOCK)
             .m_84936714(Items.DRIED_KELP, 9)
-            .m_88974789("has_at_least_9_dried_kelp", this.m_87855158(NumberPredicate.min(9.0F), Items.DRIED_KELP))
+            .m_88974789("has_at_least_9_dried_kelp", this.m_87855158(NumberPredicate.Ints.ofAtLeast(9), Items.DRIED_KELP))
             .m_88974789("has_dried_kelp_block", this.m_04657628(Blocks.DRIED_KELP_BLOCK))
             .m_42333484(consumer);
         C_16925493.m_82278975(Blocks.CONDUIT)
@@ -3590,8 +3592,8 @@ public class RecipesProvider implements DataProvider {
         return new EnterBlockTrigger.Instance(block, null);
     }
 
-    private InventoryChangedTrigger.Instance m_87855158(NumberPredicate numberPredicate, ItemLike itemLike) {
-        return this.m_62209213(ItemPredicate.Builder.item().of(itemLike).withCount(numberPredicate).build());
+    private InventoryChangedTrigger.Instance m_87855158(NumberPredicate.Ints ints, ItemLike itemLike) {
+        return this.m_62209213(ItemPredicate.Builder.item().of(itemLike).withCount(ints).build());
     }
 
     private InventoryChangedTrigger.Instance m_04657628(ItemLike itemLike) {
@@ -3603,7 +3605,7 @@ public class RecipesProvider implements DataProvider {
     }
 
     private InventoryChangedTrigger.Instance m_62209213(ItemPredicate... itemPredicates) {
-        return new InventoryChangedTrigger.Instance(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, itemPredicates);
+        return new InventoryChangedTrigger.Instance(NumberPredicate.Ints.ANY, NumberPredicate.Ints.ANY, NumberPredicate.Ints.ANY, itemPredicates);
     }
 
     @Override

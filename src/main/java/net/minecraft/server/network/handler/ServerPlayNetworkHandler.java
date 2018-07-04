@@ -4,8 +4,11 @@ import com.google.common.primitives.Doubles;
 import com.google.common.primitives.Floats;
 import com.google.common.util.concurrent.Futures;
 import com.mojang.brigadier.ParseResults;
+import io.netty.util.concurrent.Future;
+import io.netty.util.concurrent.GenericFutureListener;
 import java.util.Collections;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.criterion.CriterionTriggers;
@@ -111,6 +114,7 @@ import net.minecraft.unmapped.C_05353703;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -209,7 +213,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         }
 
         this.server.profiler.push("keepAlive");
-        long l = this.getTimeMillis();
+        long l = Utils.getTimeMillis();
         if (l - this.keepAliveTime >= 15000L) {
             if (this.keepAlivePending) {
                 this.sendDisconnect(new TranslatableText("disconnect.timeout"));
@@ -232,7 +236,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
         if (this.player.getLastActionTime() > 0L
             && this.server.getPlayerIdleTimeout() > 0
-            && MinecraftServer.getTimeMillis() - this.player.getLastActionTime() > this.server.getPlayerIdleTimeout() * 1000 * 60) {
+            && Utils.getTimeMillis() - this.player.getLastActionTime() > this.server.getPlayerIdleTimeout() * 1000 * 60) {
             this.sendDisconnect(new TranslatableText("multiplayer.disconnect.idling"));
         }
     }
@@ -977,6 +981,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     }
 
     public void sendPacket(Packet<?> packet) {
+        this.sendPacket(packet, null);
+    }
+
+    public void sendPacket(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
         if (packet instanceof ChatMessageS2CPacket) {
             ChatMessageS2CPacket chatMessageS2CPacket = (ChatMessageS2CPacket)packet;
             PlayerEntity.ChatVisibility chatVisibility = this.player.getChatVisibility();
@@ -990,7 +998,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         }
 
         try {
-            this.connection.send(packet);
+            this.connection.send(packet, genericFutureListener);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Sending packet");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Packet being sent");
@@ -1343,16 +1351,12 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     @Override
     public void handleKeepAlive(KeepAliveC2SPacket keepAliveC2SPacket) {
         if (this.keepAlivePending && keepAliveC2SPacket.getTimeMillis() == this.lastKeepAliveUpdateTime) {
-            int i = (int)(this.getTimeMillis() - this.keepAliveTime);
+            int i = (int)(Utils.getTimeMillis() - this.keepAliveTime);
             this.player.ping = (this.player.ping * 3 + i) / 4;
             this.keepAlivePending = false;
         } else if (!this.player.getName().getString().equals(this.server.getUsername())) {
             this.sendDisconnect(new TranslatableText("disconnect.timeout"));
         }
-    }
-
-    private long getTimeMillis() {
-        return System.nanoTime() / 1000000L;
     }
 
     @Override

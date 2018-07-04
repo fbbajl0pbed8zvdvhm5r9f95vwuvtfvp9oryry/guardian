@@ -134,7 +134,7 @@ public class DebugRenderer {
             GlStateManager.enableDepthTest();
             GlStateManager.depthMask(true);
             GlStateManager.scalef(-1.0F, 1.0F, 1.0F);
-            textRenderer.draw(string, -textRenderer.getWidth(string) / 2, 0, i);
+            textRenderer.draw(string, -textRenderer.getWidth(string) / 2, 0.0F, i);
             GlStateManager.enableLighting();
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.popMatrix();

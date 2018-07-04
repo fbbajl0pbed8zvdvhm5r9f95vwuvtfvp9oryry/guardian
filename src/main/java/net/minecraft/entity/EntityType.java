@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -283,6 +284,7 @@ public class EntityType<T extends Entity> {
     private final Function<? super World, ? extends T> factory;
     private final boolean serializable;
     private final boolean summonable;
+    @Nullable
     private String key;
     @Nullable
     private final Type<?> f_58223149;
@@ -483,7 +485,7 @@ public class EntityType<T extends Entity> {
             Type<?> type = null;
             if (this.serializable) {
                 try {
-                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1511)).resolveEntityType(string);
+                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1512)).getChoiceType(TypeReferences.ENTITY_TREE, string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

@@ -5,6 +5,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_06708521 extends NamespacedSchema {
@@ -17,12 +18,19 @@ public class C_06708521 extends NamespacedSchema {
         super.registerTypes(schema, map, map2);
         schema.registerType(
             false,
-            DSL.STRUCTURE_FEATURE,
+            TypeReferences.STRUCTURE_FEATURE,
             () -> DSL.optionalFields(
                 "Children",
                 DSL.list(
                     DSL.optionalFields(
-                        "CA", DSL.BLOCK_STATE.in(schema), "CB", DSL.BLOCK_STATE.in(schema), "CC", DSL.BLOCK_STATE.in(schema), "CD", DSL.BLOCK_STATE.in(schema)
+                        "CA",
+                        TypeReferences.BLOCK_STATE.in(schema),
+                        "CB",
+                        TypeReferences.BLOCK_STATE.in(schema),
+                        "CC",
+                        TypeReferences.BLOCK_STATE.in(schema),
+                        "CD",
+                        TypeReferences.BLOCK_STATE.in(schema)
                     )
                 )
             )

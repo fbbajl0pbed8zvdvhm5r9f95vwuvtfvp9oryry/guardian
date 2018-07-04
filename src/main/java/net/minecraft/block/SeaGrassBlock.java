@@ -43,7 +43,7 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable, LiquidBlo
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
-        return fluidState.getFluid().is(FluidTags.WATER) && fluidState.getLevel() == 8 ? super.getPlacementState(blockPlaceContext) : null;
+        return fluidState.is(FluidTags.WATER) && fluidState.getLevel() == 8 ? super.getPlacementState(blockPlaceContext) : null;
     }
 
     @Override
@@ -110,6 +110,11 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable, LiquidBlo
     @Override
     public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
         return false;
+    }
+
+    @Override
+    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return Blocks.WATER.defaultState().getOpacity(blockView, blockPos);
     }
 }
 

@@ -1,8 +1,11 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.ImmutableSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
@@ -34,6 +37,19 @@ public abstract class StructurePiece {
     private BlockMirror mirror;
     private BlockRotation rotation;
     protected int generationDepth;
+    private static final Set<Block> BLOCKS_FOR_POST_PROCESSING = ImmutableSet.<Block>builder()
+        .add(Blocks.NETHER_BRICK_FENCE)
+        .add(Blocks.TORCH)
+        .add(Blocks.WALL_TORCH)
+        .add(Blocks.FENCE)
+        .add(Blocks.SPRUCE_FENCE)
+        .add(Blocks.DARK_OAK_FENCE)
+        .add(Blocks.ACACIA_FENCE)
+        .add(Blocks.BIRCH_FENCE)
+        .add(Blocks.JUNGLE_FENCE)
+        .add(Blocks.LADDER)
+        .add(Blocks.IRON_BARS)
+        .build();
 
     public StructurePiece() {
     }
@@ -196,6 +212,10 @@ public abstract class StructurePiece {
             FluidState fluidState = worldAccess.getFluidState(blockPos);
             if (!fluidState.isEmpty()) {
                 worldAccess.getFluidTicks().scheduleTick(blockPos, fluidState.getFluid(), 0);
+            }
+
+            if (BLOCKS_FOR_POST_PROCESSING.contains(blockState.getBlock())) {
+                worldAccess.getChunk(blockPos).markForPostProcessing(blockPos);
             }
         }
     }

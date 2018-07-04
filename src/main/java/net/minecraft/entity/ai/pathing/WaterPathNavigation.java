@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.water.DolphinEntity;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -106,7 +107,7 @@ public class WaterPathNavigation extends PathNavigation {
         if (this.path != null && !this.path.isDone()) {
             Vec3d vec3d2 = this.path.getCurrentPos();
             if (vec3d2.equals(this.timeoutCacheNode)) {
-                this.timeoutTimer = this.timeoutTimer + (System.currentTimeMillis() - this.lastTimeoutCheck);
+                this.timeoutTimer = this.timeoutTimer + (Utils.getTimeMillis() - this.lastTimeoutCheck);
             } else {
                 this.timeoutCacheNode = vec3d2;
                 double d = vec3d.distanceTo(this.timeoutCacheNode);
@@ -120,7 +121,7 @@ public class WaterPathNavigation extends PathNavigation {
                 this.stop();
             }
 
-            this.lastTimeoutCheck = System.currentTimeMillis();
+            this.lastTimeoutCheck = Utils.getTimeMillis();
         }
     }
 

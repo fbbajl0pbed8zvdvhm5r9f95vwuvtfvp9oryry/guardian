@@ -31,6 +31,7 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -41,7 +42,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer implements ResourceReloadListener {
-    private static final Identifier ENCHANTMENT_GLINT_LOCATION = new Identifier("textures/misc/enchanted_item_glint.png");
+    public static final Identifier ENCHANTMENT_GLINT_LOCATION = new Identifier("textures/misc/enchanted_item_glint.png");
     private static final Set<Item> IGNORED = Sets.newHashSet(Items.AIR);
     public float zOffset;
     private final ItemModelShaper modelShaper;
@@ -101,7 +102,7 @@ public class ItemRenderer implements ResourceReloadListener {
             } else {
                 this.render(bakedModel, itemStack);
                 if (itemStack.hasEnchantmentGlint()) {
-                    this.renderEnchantmentGlint(bakedModel);
+                    renderEnchantmentGlint(this.textureManager, () -> this.render(bakedModel, -8372020), 8);
                 }
             }
 
@@ -109,33 +110,33 @@ public class ItemRenderer implements ResourceReloadListener {
         }
     }
 
-    private void renderEnchantmentGlint(BakedModel bakedModel) {
+    public static void renderEnchantmentGlint(TextureManager textureManager, Runnable runnable, int i) {
         GlStateManager.depthMask(false);
         GlStateManager.depthFunc(514);
         GlStateManager.disableLighting();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
-        this.textureManager.bind(ENCHANTMENT_GLINT_LOCATION);
+        textureManager.bind(ENCHANTMENT_GLINT_LOCATION);
         GlStateManager.matrixMode(5890);
         GlStateManager.pushMatrix();
-        GlStateManager.scalef(8.0F, 8.0F, 8.0F);
-        float f = (float)(Minecraft.getTime() % 3000L) / 3000.0F / 8.0F;
+        GlStateManager.scalef(i, i, i);
+        float f = (float)(Utils.getTimeMillis() % 3000L) / 3000.0F / i;
         GlStateManager.translatef(f, 0.0F, 0.0F);
         GlStateManager.rotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-        this.render(bakedModel, -8372020);
+        runnable.run();
         GlStateManager.popMatrix();
         GlStateManager.pushMatrix();
-        GlStateManager.scalef(8.0F, 8.0F, 8.0F);
-        float g = (float)(Minecraft.getTime() % 4873L) / 4873.0F / 8.0F;
+        GlStateManager.scalef(i, i, i);
+        float g = (float)(Utils.getTimeMillis() % 4873L) / 4873.0F / i;
         GlStateManager.translatef(-g, 0.0F, 0.0F);
         GlStateManager.rotatef(10.0F, 0.0F, 0.0F, 1.0F);
-        this.render(bakedModel, -8372020);
+        runnable.run();
         GlStateManager.popMatrix();
         GlStateManager.matrixMode(5888);
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.enableLighting();
         GlStateManager.depthFunc(515);
         GlStateManager.depthMask(true);
-        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+        textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
     }
 
     private void applyNormal(BufferBuilder bufferBuilder, BakedQuad bakedQuad) {

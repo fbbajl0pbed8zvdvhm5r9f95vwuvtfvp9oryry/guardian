@@ -23,6 +23,7 @@ import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 
@@ -49,7 +50,7 @@ public class PlayerTabOverlay extends GuiElement {
 
     public void setVisible(boolean bl) {
         if (bl && !this.visible) {
-            this.visibility = Minecraft.getTime();
+            this.visibility = Utils.getTimeMillis();
         }
 
         this.visible = bl;
@@ -222,64 +223,65 @@ public class PlayerTabOverlay extends GuiElement {
         int l = scoreboardObjective.getScoreboard().getScore(string, scoreboardObjective).get();
         if (scoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
             this.minecraft.getTextureManager().bind(ICONS_LOCATION);
+            long m = Utils.getTimeMillis();
             if (this.visibility == playerInfo.getRenderVisibility()) {
                 if (l < playerInfo.getLastHealth()) {
-                    playerInfo.setLastHealthUpdateTime(Minecraft.getTime());
+                    playerInfo.setLastHealthUpdateTime(m);
                     playerInfo.setLastHealthAnimationTime(this.gui.getTicks() + 20);
                 } else if (l > playerInfo.getLastHealth()) {
-                    playerInfo.setLastHealthUpdateTime(Minecraft.getTime());
+                    playerInfo.setLastHealthUpdateTime(m);
                     playerInfo.setLastHealthAnimationTime(this.gui.getTicks() + 10);
                 }
             }
 
-            if (Minecraft.getTime() - playerInfo.getLastHealthUpdateTime() > 1000L || this.visibility != playerInfo.getRenderVisibility()) {
+            if (m - playerInfo.getLastHealthUpdateTime() > 1000L || this.visibility != playerInfo.getRenderVisibility()) {
                 playerInfo.setLastHealth(l);
                 playerInfo.setHealth(l);
-                playerInfo.setLastHealthUpdateTime(Minecraft.getTime());
+                playerInfo.setLastHealthUpdateTime(m);
             }
 
             playerInfo.setRenderVisibility(this.visibility);
             playerInfo.setLastHealth(l);
-            int m = MathHelper.ceil(Math.max(l, playerInfo.getHealth()) / 2.0F);
-            int n = Math.max(MathHelper.ceil(l / 2), Math.max(MathHelper.ceil(playerInfo.getHealth() / 2), 10));
+            int n = MathHelper.ceil(Math.max(l, playerInfo.getHealth()) / 2.0F);
+            int o = Math.max(MathHelper.ceil(l / 2), Math.max(MathHelper.ceil(playerInfo.getHealth() / 2), 10));
             boolean bl = playerInfo.getLastHealthAnimationTime() > this.gui.getTicks()
                 && (playerInfo.getLastHealthAnimationTime() - this.gui.getTicks()) / 3L % 2L == 1L;
-            if (m > 0) {
-                float f = Math.min((float)(k - j - 4) / n, 9.0F);
+            if (n > 0) {
+                float f = Math.min((float)(k - j - 4) / o, 9.0F);
                 if (f > 3.0F) {
-                    for (int o = m; o < n; o++) {
-                        this.drawTexture(j + o * f, i, bl ? 25 : 16, 0, 9, 9);
+                    for (int p = n; p < o; p++) {
+                        this.drawTexture(j + p * f, i, bl ? 25 : 16, 0, 9, 9);
                     }
 
-                    for (int p = 0; p < m; p++) {
-                        this.drawTexture(j + p * f, i, bl ? 25 : 16, 0, 9, 9);
+                    for (int q = 0; q < n; q++) {
+                        this.drawTexture(j + q * f, i, bl ? 25 : 16, 0, 9, 9);
                         if (bl) {
-                            if (p * 2 + 1 < playerInfo.getHealth()) {
-                                this.drawTexture(j + p * f, i, 70, 0, 9, 9);
+                            if (q * 2 + 1 < playerInfo.getHealth()) {
+                                this.drawTexture(j + q * f, i, 70, 0, 9, 9);
                             }
 
-                            if (p * 2 + 1 == playerInfo.getHealth()) {
-                                this.drawTexture(j + p * f, i, 79, 0, 9, 9);
+                            if (q * 2 + 1 == playerInfo.getHealth()) {
+                                this.drawTexture(j + q * f, i, 79, 0, 9, 9);
                             }
                         }
 
-                        if (p * 2 + 1 < l) {
-                            this.drawTexture(j + p * f, i, p >= 10 ? 160 : 52, 0, 9, 9);
+                        if (q * 2 + 1 < l) {
+                            this.drawTexture(j + q * f, i, q >= 10 ? 160 : 52, 0, 9, 9);
                         }
 
-                        if (p * 2 + 1 == l) {
-                            this.drawTexture(j + p * f, i, p >= 10 ? 169 : 61, 0, 9, 9);
+                        if (q * 2 + 1 == l) {
+                            this.drawTexture(j + q * f, i, q >= 10 ? 169 : 61, 0, 9, 9);
                         }
                     }
                 } else {
                     float g = MathHelper.clamp(l / 20.0F, 0.0F, 1.0F);
-                    int q = (int)((1.0F - g) * 255.0F) << 16 | (int)(g * 255.0F) << 8;
+                    int r = (int)((1.0F - g) * 255.0F) << 16 | (int)(g * 255.0F) << 8;
                     String string2 = "" + l / 2.0F;
                     if (k - this.minecraft.textRenderer.getWidth(string2 + "hp") >= j) {
                         string2 = string2 + "hp";
                     }
 
-                    this.minecraft.textRenderer.drawWithShadow(string2, (k + j) / 2 - this.minecraft.textRenderer.getWidth(string2) / 2, i, q);
+                    this.minecraft.textRenderer.drawWithShadow(string2, (k + j) / 2 - this.minecraft.textRenderer.getWidth(string2) / 2, i, r);
                 }
             }
         } else {

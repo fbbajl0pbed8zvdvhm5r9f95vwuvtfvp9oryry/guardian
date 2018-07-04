@@ -33,10 +33,10 @@ public class TutorialToast implements Toast {
         toastGui.drawTexture(0, 0, 0, 96, 160, 32);
         this.icon.draw(toastGui, 6, 6);
         if (this.description == null) {
-            toastGui.getMinecraft().textRenderer.draw(this.title, 30, 12, -11534256);
+            toastGui.getMinecraft().textRenderer.draw(this.title, 30.0F, 12.0F, -11534256);
         } else {
-            toastGui.getMinecraft().textRenderer.draw(this.title, 30, 7, -11534256);
-            toastGui.getMinecraft().textRenderer.draw(this.description, 30, 18, -16777216);
+            toastGui.getMinecraft().textRenderer.draw(this.title, 30.0F, 7.0F, -11534256);
+            toastGui.getMinecraft().textRenderer.draw(this.description, 30.0F, 18.0F, -16777216);
         }
 
         if (this.hasProgress) {

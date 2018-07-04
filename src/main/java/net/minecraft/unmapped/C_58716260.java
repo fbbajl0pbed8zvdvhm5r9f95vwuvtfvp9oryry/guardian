@@ -11,7 +11,6 @@ import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
-import com.mojang.datafixers.types.DynamicOps;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.List.ListType;
 import com.mojang.datafixers.util.Pair;
@@ -31,6 +30,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.BitStorage;
 
 public class C_58716260 extends DataFix {
@@ -70,7 +70,7 @@ public class C_58716260 extends DataFix {
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.CHUNK);
+        Type<?> type = this.getInputSchema().getType(TypeReferences.CHUNK);
         OpticFinder<?> opticFinder = type.findField("Level");
         OpticFinder<?> opticFinder2 = opticFinder.type().findField("Sections");
         Type<?> type2 = opticFinder2.type();
@@ -161,7 +161,7 @@ public class C_58716260 extends DataFix {
                     );
                     if (is[0] != 0) {
                         typed2 = typed2.update(DSL.remainderFinder(), dynamic -> {
-                            Dynamic<?> dynamic2 = dynamic.getOrEmpty("UpgradeData");
+                            Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamic.get("UpgradeData"), dynamic.emptyMap());
                             return dynamic.set("UpgradeData", dynamic2.set("Sides", dynamic.createByte((byte)(dynamic2.getByte("Sides") | is[0]))));
                         });
                     }
@@ -216,7 +216,7 @@ public class C_58716260 extends DataFix {
     }
 
     final class C_40039418 {
-        final Type<Pair<String, Dynamic<?>>> f_25981227 = DSL.named(DSL.BLOCK_STATE.typeName(), DSL.remainderType());
+        final Type<Pair<String, Dynamic<?>>> f_25981227 = DSL.named(TypeReferences.BLOCK_STATE.typeName(), DSL.remainderType());
         private final OpticFinder<List<Pair<String, Dynamic<?>>>> f_43326219 = DSL.fieldFinder("Palette", DSL.list(this.f_25981227));
         private final List<Dynamic<?>> f_93010345;
         @Nullable
@@ -227,7 +227,7 @@ public class C_58716260 extends DataFix {
         private final int f_60905291;
 
         public C_40039418(Typed<?> typed) {
-            if (!Objects.equals(C_58716260.this.getInputSchema().getType(DSL.BLOCK_STATE), this.f_25981227)) {
+            if (!Objects.equals(C_58716260.this.getInputSchema().getType(TypeReferences.BLOCK_STATE), this.f_25981227)) {
                 throw new IllegalStateException("Block state type is not what was expected.");
             }
 
@@ -246,7 +246,7 @@ public class C_58716260 extends DataFix {
                     );
                     this.f_30784814.add(i);
                     this.f_85958670.put(this.m_49361547(string, bl, 7), i);
-                    this.f_93010345.set(i, this.m_53106970(dynamic.getOps(), string, bl, 7));
+                    this.f_93010345.set(i, this.m_53106970(dynamic, string, bl, 7));
                 }
 
                 if (C_58716260.f_43323574.contains(string)) {
@@ -266,20 +266,23 @@ public class C_58716260 extends DataFix {
             this.f_60905291 = dynamic2.getInt("Y");
         }
 
-        private Dynamic<?> m_53106970(DynamicOps<?> dynamicOps, String string, boolean bl, int i) {
-            Dynamic<?> dynamic = new Dynamic<>(dynamicOps);
-            dynamic = dynamic.set("persistent", dynamic.createString(bl ? "true" : "false"));
-            dynamic = dynamic.set("distance", dynamic.createString(Integer.toString(i)));
-            Dynamic<?> dynamic2 = new Dynamic<>(dynamicOps);
-            dynamic2 = dynamic2.set("Properties", dynamic);
-            return dynamic2.set("Name", dynamic2.createString(string));
+        private Dynamic<?> m_53106970(Dynamic<?> dynamic, String string, boolean bl, int i) {
+            Dynamic<?> dynamic2 = dynamic.emptyMap();
+            dynamic2 = dynamic2.set("persistent", dynamic2.createString(bl ? "true" : "false"));
+            dynamic2 = dynamic2.set("distance", dynamic2.createString(Integer.toString(i)));
+            Dynamic<?> dynamic3 = dynamic.emptyMap();
+            dynamic3 = dynamic3.set("Properties", dynamic2);
+            return dynamic3.set("Name", dynamic3.createString(string));
         }
 
         private Typed<?> m_66477046(Typed<?> typed) {
             return this.m_29935102()
                 ? typed
                 : typed.update(DSL.remainderFinder(), dynamic -> dynamic.set("BlockStates", dynamic.createLongList(Arrays.stream(this.f_86976295.getRaw()))))
-                    .set(this.f_43326219, this.f_93010345.stream().map(dynamic -> Pair.of(DSL.BLOCK_STATE.typeName(), dynamic)).collect(Collectors.toList()));
+                    .set(
+                        this.f_43326219,
+                        this.f_93010345.stream().map(dynamic -> Pair.of(TypeReferences.BLOCK_STATE.typeName(), dynamic)).collect(Collectors.toList())
+                    );
         }
 
         public boolean m_29935102() {
@@ -317,7 +320,7 @@ public class C_58716260 extends DataFix {
                 int m = this.f_93010345.size();
                 this.f_30784814.add(m);
                 this.f_85958670.put(l, m);
-                this.f_93010345.add(this.m_53106970(dynamic.getOps(), string, bl, k));
+                this.f_93010345.add(this.m_53106970(dynamic, string, bl, k));
             }
 
             int n = this.f_85958670.get(l);

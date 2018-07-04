@@ -100,7 +100,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
 
         nbtCompound = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound, Math.max(1493, k));
-        if (k < 1511) {
+        if (k < 1512) {
             nbtCompound.getCompound("Level").putBoolean("shouldSave", true);
         }
 
@@ -201,7 +201,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1511);
+            nbtCompound.putInt("DataVersion", 1512);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {
@@ -255,7 +255,14 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     }
 
     private ChunkStatus.ChunkType getChunkType(@Nullable NbtCompound nbtCompound) {
-        return nbtCompound != null ? ChunkStatus.byKey(nbtCompound.getCompound("Level").getString("Status")).getChunkType() : ChunkStatus.ChunkType.PROTO_CHUNK;
+        if (nbtCompound != null) {
+            ChunkStatus chunkStatus = ChunkStatus.byKey(nbtCompound.getCompound("Level").getString("Status"));
+            if (chunkStatus != null) {
+                return chunkStatus.getChunkType();
+            }
+        }
+
+        return ChunkStatus.ChunkType.PROTO_CHUNK;
     }
 
     private void saveChunk(ChunkPos chunkPos, NbtCompound nbtCompound) throws IOException {

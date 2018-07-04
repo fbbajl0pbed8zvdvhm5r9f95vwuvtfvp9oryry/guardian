@@ -9,6 +9,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.Objects;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_88432034 extends DataFix {
     private static final Map<String, String> f_23288001 = ImmutableMap.<String, String>builder()
@@ -74,8 +75,8 @@ public class C_88432034 extends DataFix {
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<Pair<String, String>> type = DSL.named(DSL.RECIPE.typeName(), DSL.namespacedString());
-        if (!Objects.equals(type, this.getInputSchema().getType(DSL.RECIPE))) {
+        Type<Pair<String, String>> type = DSL.named(TypeReferences.RECIPE.typeName(), DSL.namespacedString());
+        if (!Objects.equals(type, this.getInputSchema().getType(TypeReferences.RECIPE))) {
             throw new IllegalStateException("Recipe type is not what was expected.");
         } else {
             return this.fixTypeEverywhere("Recipes fix", type, dynamicOps -> pair -> pair.mapSecond(string -> f_23288001.getOrDefault(string, string)));

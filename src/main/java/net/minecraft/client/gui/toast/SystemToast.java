@@ -31,10 +31,10 @@ public class SystemToast implements Toast {
         GlStateManager.color3f(1.0F, 1.0F, 1.0F);
         toastGui.drawTexture(0, 0, 0, 64, 160, 32);
         if (this.description == null) {
-            toastGui.getMinecraft().textRenderer.draw(this.title, 18, 12, -256);
+            toastGui.getMinecraft().textRenderer.draw(this.title, 18.0F, 12.0F, -256);
         } else {
-            toastGui.getMinecraft().textRenderer.draw(this.title, 18, 7, -256);
-            toastGui.getMinecraft().textRenderer.draw(this.description, 18, 18, -1);
+            toastGui.getMinecraft().textRenderer.draw(this.title, 18.0F, 7.0F, -256);
+            toastGui.getMinecraft().textRenderer.draw(this.description, 18.0F, 18.0F, -1);
         }
 
         return l - this.animationTime < 5000L ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;

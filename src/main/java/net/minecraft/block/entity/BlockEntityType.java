@@ -5,6 +5,7 @@ import com.mojang.datafixers.types.Type;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.registry.IdRegistry;
@@ -63,7 +64,7 @@ public class BlockEntityType<T extends BlockEntity> {
         Type<?> type = null;
 
         try {
-            type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1511)).resolveBlockEntityType(string);
+            type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1512)).getChoiceType(TypeReferences.BLOCK_ENTITY, string);
         } catch (IllegalStateException illegalStateException) {
             if (SharedConstants.isDevelopment) {
                 throw illegalStateException;

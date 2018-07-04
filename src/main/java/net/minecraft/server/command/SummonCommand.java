@@ -4,7 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.command.SuggestionProviders;
-import net.minecraft.command.argument.IdentifierArgument;
+import net.minecraft.command.argument.EntitySummonArgument;
 import net.minecraft.command.argument.NbtCompoundArgument;
 import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.entity.Entity;
@@ -28,12 +28,12 @@ public class SummonCommand {
             CommandManager.literal("summon")
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(
-                    CommandManager.argument("entity", IdentifierArgument.identifier())
+                    CommandManager.argument("entity", EntitySummonArgument.entity())
                         .suggests(SuggestionProviders.SUMMONABLE_ENTITIES)
                         .executes(
                             commandContext -> summon(
                                 commandContext.getSource(),
-                                IdentifierArgument.getEntityType(commandContext, "entity"),
+                                EntitySummonArgument.getEntity(commandContext, "entity"),
                                 commandContext.getSource().getPos(),
                                 new NbtCompound(),
                                 true
@@ -44,7 +44,7 @@ public class SummonCommand {
                                 .executes(
                                     commandContext -> summon(
                                         commandContext.getSource(),
-                                        IdentifierArgument.getEntityType(commandContext, "entity"),
+                                        EntitySummonArgument.getEntity(commandContext, "entity"),
                                         Vec3dArgument.getVec3d(commandContext, "pos"),
                                         new NbtCompound(),
                                         true
@@ -55,7 +55,7 @@ public class SummonCommand {
                                         .executes(
                                             commandContext -> summon(
                                                 commandContext.getSource(),
-                                                IdentifierArgument.getEntityType(commandContext, "entity"),
+                                                EntitySummonArgument.getEntity(commandContext, "entity"),
                                                 Vec3dArgument.getVec3d(commandContext, "pos"),
                                                 NbtCompoundArgument.getNbtCompound(commandContext, "nbt"),
                                                 false

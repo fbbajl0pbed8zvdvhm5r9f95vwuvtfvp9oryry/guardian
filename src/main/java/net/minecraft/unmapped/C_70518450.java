@@ -9,6 +9,7 @@ import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.stream.Collectors;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_70518450 extends DataFix {
     private static final Int2ObjectMap<String> f_52810482 = DataFixUtils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
@@ -131,7 +132,7 @@ public class C_70518450 extends DataFix {
     public TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
             "OptionsKeyLwjgl3Fix",
-            this.getInputSchema().getType(DSL.OPTIONS),
+            this.getInputSchema().getType(TypeReferences.OPTIONS),
             typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.getMapValues().map(map -> dynamic.createMap(map.entrySet().stream().map(entry -> {
                 if (entry.getKey().getStringValue().orElse("").startsWith("key_")) {
                     int i = Integer.parseInt(entry.getValue().getStringValue().orElse(""));

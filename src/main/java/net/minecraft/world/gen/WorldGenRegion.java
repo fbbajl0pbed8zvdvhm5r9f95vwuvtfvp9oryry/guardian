@@ -3,6 +3,7 @@ package net.minecraft.world.gen;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -268,7 +269,7 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public VoxelShape m_19803363(@Nullable Entity entity, VoxelShape voxelShape, boolean bl, VoxelShape voxelShape2) {
+    public VoxelShape m_19803363(@Nullable Entity entity, VoxelShape voxelShape, boolean bl, Set<Entity> set, VoxelShape voxelShape2) {
         return voxelShape2;
     }
 

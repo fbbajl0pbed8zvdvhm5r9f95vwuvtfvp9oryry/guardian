@@ -259,11 +259,13 @@ public class StructureTemplate {
                 if (block == null || block != structureBlock3.state.getBlock()) {
                     BlockPos blockPos4 = calculateRelativePos(structurePlaceSettings, structureBlock3.pos).add(blockPos);
                     if (structureBox == null || structureBox.contains(blockPos4)) {
-                        int k = i & -2;
                         BlockState blockState4 = worldAccess.getBlockState(blockPos4);
-                        blockState4.updateNeighborShapes(worldAccess, blockPos4, k);
-                        blockState4.updateIndirectNeighborShapes(worldAccess, blockPos4, k);
-                        worldAccess.onBlockChanged(blockPos4, blockState4.getBlock());
+                        BlockState blockState5 = Block.updateFromNeighborShapes(blockState4, worldAccess, blockPos4);
+                        if (blockState4 != blockState5) {
+                            worldAccess.setBlockState(blockPos4, blockState5, i & -2 | 16);
+                        }
+
+                        worldAccess.onBlockChanged(blockPos4, blockState5.getBlock());
                         if (structureBlock3.nbt != null) {
                             BlockEntity blockEntity3 = worldAccess.getBlockEntity(blockPos4);
                             if (blockEntity3 != null) {
@@ -501,7 +503,7 @@ public class StructureTemplate {
 
         nbtCompound.put("entities", nbtList5);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
-        nbtCompound.putInt("DataVersion", 1511);
+        nbtCompound.putInt("DataVersion", 1512);
         return nbtCompound;
     }
 

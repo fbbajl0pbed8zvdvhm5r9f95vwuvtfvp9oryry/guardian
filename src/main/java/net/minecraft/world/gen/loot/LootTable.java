@@ -77,9 +77,7 @@ public class LootTable {
             }
         }
 
-        i -= list.size();
-
-        while (i > 0 && !list2.isEmpty()) {
+        while (i - list.size() - list2.size() > 0 && !list2.isEmpty()) {
             ItemStack itemStack2 = list2.remove(MathHelper.nextInt(random, 0, list2.size() - 1));
             int j = MathHelper.nextInt(random, 1, itemStack2.getSize() / 2);
             ItemStack itemStack3 = itemStack2.split(j);

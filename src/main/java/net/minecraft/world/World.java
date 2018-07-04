@@ -191,10 +191,6 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         return this.chunkSource.getChunk(i, j);
     }
 
-    public boolean doesChunkExist(int i, int j) {
-        return this.isChunkLoaded(i, j, false) ? true : this.chunkSource.doesChunkExist(i, j);
-    }
-
     @Override
     public boolean setBlockState(BlockPos blockPos, BlockState blockState, int i) {
         if (isOutsideWorldHeight(blockPos)) {
@@ -420,19 +416,6 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         }
     }
 
-    @Override
-    public int getLight(LightType lightType, BlockPos blockPos) {
-        if (blockPos.getY() < 0) {
-            blockPos = new BlockPos(blockPos.getX(), 0, blockPos.getZ());
-        }
-
-        if (!contains(blockPos)) {
-            return lightType.defaultValue;
-        } else {
-            return !this.isChunkLoaded(blockPos) ? lightType.defaultValue : this.getChunk(blockPos).getLight(lightType, blockPos);
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public int getBrightness(LightType lightType, BlockPos blockPos) {
         if (!this.dimension.hasSkyLight() && lightType == LightType.SKY) {
@@ -480,6 +463,19 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     }
 
     @Override
+    public int getLight(LightType lightType, BlockPos blockPos) {
+        if (blockPos.getY() < 0) {
+            blockPos = new BlockPos(blockPos.getX(), 0, blockPos.getZ());
+        }
+
+        if (!contains(blockPos)) {
+            return lightType.defaultValue;
+        } else {
+            return !this.isChunkLoaded(blockPos) ? lightType.defaultValue : this.getChunk(blockPos).getLight(lightType, blockPos);
+        }
+    }
+
+    @Override
     public void setLight(LightType lightType, BlockPos blockPos, int i) {
         if (contains(blockPos)) {
             if (this.isChunkLoaded(blockPos)) {
@@ -495,6 +491,16 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         }
     }
 
+    @Override
+    public BlockState getBlockState(BlockPos blockPos) {
+        if (isOutsideWorldHeight(blockPos)) {
+            return Blocks.VOID_AIR.defaultState();
+        }
+
+        WorldChunk worldChunk = this.getChunk(blockPos);
+        return worldChunk.getBlockState(blockPos);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightColor(BlockPos blockPos, int i) {
@@ -505,16 +511,6 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         }
 
         return j << 20 | k << 4;
-    }
-
-    @Override
-    public BlockState getBlockState(BlockPos blockPos) {
-        if (isOutsideWorldHeight(blockPos)) {
-            return Blocks.VOID_AIR.defaultState();
-        }
-
-        WorldChunk worldChunk = this.getChunk(blockPos);
-        return worldChunk.getBlockState(blockPos);
     }
 
     @Override
@@ -732,16 +728,16 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         }
     }
 
-    public void addGlobalParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
-        for (int j = 0; j < this.eventListeners.size(); j++) {
-            this.eventListeners.get(j).addParticle(particleOptions, false, true, d, e, f, g, h, i);
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
         for (int j = 0; j < this.eventListeners.size(); j++) {
             this.eventListeners.get(j).addParticle(particleOptions, particleOptions.getType().ignoreDistance() || bl, d, e, f, g, h, i);
+        }
+    }
+
+    public void addGlobalParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
+        for (int j = 0; j < this.eventListeners.size(); j++) {
+            this.eventListeners.get(j).addParticle(particleOptions, false, true, d, e, f, g, h, i);
         }
     }
 
@@ -826,6 +822,11 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         this.eventListeners.add(worldEventListener);
     }
 
+    @Environment(EnvType.CLIENT)
+    public void removeEventListener(WorldEventListener worldEventListener) {
+        this.eventListeners.remove(worldEventListener);
+    }
+
     public int calculateAmbientDarkness(float f) {
         float g = this.getTimeOfDay(f);
         float h = 1.0F - (MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F);
@@ -837,9 +838,9 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         return (int)(h * 11.0F);
     }
 
-    @Environment(EnvType.CLIENT)
-    public void removeEventListener(WorldEventListener worldEventListener) {
-        this.eventListeners.remove(worldEventListener);
+    public float getSunAngle(float f) {
+        float g = this.getTimeOfDay(f);
+        return g * (float) (Math.PI * 2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -904,9 +905,50 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         return new Vec3d(n, o, p);
     }
 
-    public float getSunAngle(float f) {
+    @Environment(EnvType.CLIENT)
+    public Vec3d getCloudColor(float f) {
         float g = this.getTimeOfDay(f);
-        return g * (float) (Math.PI * 2);
+        float h = MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
+        h = MathHelper.clamp(h, 0.0F, 1.0F);
+        float i = 1.0F;
+        float j = 1.0F;
+        float k = 1.0F;
+        float l = this.getRain(f);
+        if (l > 0.0F) {
+            float m = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
+            float n = 1.0F - l * 0.95F;
+            i = i * n + m * (1.0F - n);
+            j = j * n + m * (1.0F - n);
+            k = k * n + m * (1.0F - n);
+        }
+
+        i *= h * 0.9F + 0.1F;
+        j *= h * 0.9F + 0.1F;
+        k *= h * 0.85F + 0.15F;
+        float o = this.getThunder(f);
+        if (o > 0.0F) {
+            float p = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
+            float q = 1.0F - o * 0.95F;
+            i = i * q + p * (1.0F - q);
+            j = j * q + p * (1.0F - q);
+            k = k * q + p * (1.0F - q);
+        }
+
+        return new Vec3d(i, j, k);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getFogColor(float f) {
+        float g = this.getTimeOfDay(f);
+        return this.dimension.getFogColor(g, f);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getStarBrightness(float f) {
+        float g = this.getTimeOfDay(f);
+        float h = 1.0F - (MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.25F);
+        h = MathHelper.clamp(h, 0.0F, 1.0F);
+        return h * h * 0.5F;
     }
 
     public void tickEntities() {
@@ -1056,52 +1098,6 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
 
         this.profiler.pop();
         this.profiler.pop();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getCloudColor(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        h = MathHelper.clamp(h, 0.0F, 1.0F);
-        float i = 1.0F;
-        float j = 1.0F;
-        float k = 1.0F;
-        float l = this.getRain(f);
-        if (l > 0.0F) {
-            float m = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
-            float n = 1.0F - l * 0.95F;
-            i = i * n + m * (1.0F - n);
-            j = j * n + m * (1.0F - n);
-            k = k * n + m * (1.0F - n);
-        }
-
-        i *= h * 0.9F + 0.1F;
-        j *= h * 0.9F + 0.1F;
-        k *= h * 0.85F + 0.15F;
-        float o = this.getThunder(f);
-        if (o > 0.0F) {
-            float p = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
-            float q = 1.0F - o * 0.95F;
-            i = i * q + p * (1.0F - q);
-            j = j * q + p * (1.0F - q);
-            k = k * q + p * (1.0F - q);
-        }
-
-        return new Vec3d(i, j, k);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getFogColor(float f) {
-        float g = this.getTimeOfDay(f);
-        return this.dimension.getFogColor(g, f);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getStarBrightness(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = 1.0F - (MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.25F);
-        h = MathHelper.clamp(h, 0.0F, 1.0F);
-        return h * h * 0.5F;
     }
 
     protected void tickPlayers() {
@@ -1382,16 +1378,6 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public String getDebugInfo() {
-        return "All: " + this.entities.size();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getChunkSourceDebugInfo() {
-        return this.chunkSource.getDebugInfo();
-    }
-
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
@@ -1413,6 +1399,16 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         }
 
         return blockEntity;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDebugInfo() {
+        return "All: " + this.entities.size();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getChunkSourceDebugInfo() {
+        return this.chunkSource.getDebugInfo();
     }
 
     @Nullable
@@ -1579,12 +1575,12 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         }
     }
 
+    protected void tickChunks() {
+    }
+
     @Environment(EnvType.CLIENT)
     protected void tickAmbienceAndLight(int i, int j, WorldChunk worldChunk) {
         worldChunk.checkBorderLight();
-    }
-
-    protected void tickChunks() {
     }
 
     public boolean checkLight(BlockPos blockPos) {
@@ -1836,15 +1832,15 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         return this.entitiesById.get(i);
     }
 
-    @Environment(EnvType.CLIENT)
-    public List<Entity> getEntities() {
-        return this.entities;
-    }
-
     public void notifyBlockEntityChanged(BlockPos blockPos, BlockEntity blockEntity) {
         if (this.isChunkLoaded(blockPos)) {
             this.getChunk(blockPos).markDirty();
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public List<Entity> getEntities() {
+        return this.entities;
     }
 
     public int getEntityCount(Class<?> class_) {
@@ -2081,22 +2077,22 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         return null;
     }
 
-    public void checkSessionLock() throws SessionLockException {
-        this.storage.checkSessionLock();
-    }
-
     @Environment(EnvType.CLIENT)
     public void disconnect() {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setTime(long l) {
-        this.data.setTime(l);
+    public void checkSessionLock() throws SessionLockException {
+        this.storage.checkSessionLock();
     }
 
     @Override
     public long getSeed() {
         return this.data.getSeed();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setTime(long l) {
+        this.data.setTime(l);
     }
 
     public long getTime() {
@@ -2125,6 +2121,10 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         this.data.setSpawnPoint(blockPos);
     }
 
+    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public void addEntityAlways(Entity entity) {
         int i = MathHelper.floor(entity.x / 16.0);
@@ -2140,10 +2140,6 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         if (!this.entities.contains(entity)) {
             this.entities.add(entity);
         }
-    }
-
-    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
-        return true;
     }
 
     public void doEntityEvent(Entity entity, byte b) {
@@ -2179,24 +2175,24 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         return (this.prevThunder + (this.thunder - this.prevThunder) * f) * this.getRain(f);
     }
 
-    public float getRain(float f) {
-        return this.prevRain + (this.rain - this.prevRain) * f;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunder(float f) {
         this.prevThunder = f;
         this.thunder = f;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRain(float f) {
-        this.prevRain = f;
-        this.rain = f;
+    public float getRain(float f) {
+        return this.prevRain + (this.rain - this.prevRain) * f;
     }
 
     public boolean isThundering() {
         return this.dimension.hasSkyLight() && !this.dimension.hasCeiling() ? this.getThunder(1.0F) > 0.9 : false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRain(float f) {
+        this.prevRain = f;
+        this.rain = f;
     }
 
     public boolean isRaining() {
@@ -2275,6 +2271,11 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         return this.dimension.hasCeiling() ? 128 : 256;
     }
 
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
+    }
+
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.add("Level name", this.data == null ? "????" : this.data.getName());
@@ -2290,11 +2291,6 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         return crashReportCategory;
     }
 
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
         for (int k = 0; k < this.eventListeners.size(); k++) {
             WorldEventListener worldEventListener = this.eventListeners.get(k);
@@ -2302,11 +2298,11 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         }
     }
 
-    public abstract Scoreboard getScoreboard();
-
     @Environment(EnvType.CLIENT)
     public void addFireworksParticle(double d, double e, double f, double g, double h, double i, @Nullable NbtCompound nbtCompound) {
     }
+
+    public abstract Scoreboard getScoreboard();
 
     public void updateNeighborComparators(BlockPos blockPos, Block block) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -2347,13 +2343,13 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         this.ambientDarkness = i;
     }
 
+    public void setLightningCooldown(int i) {
+        this.lightningCooldown = i;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getLightningCooldown() {
         return this.lightningCooldown;
-    }
-
-    public void setLightningCooldown(int i) {
-        this.lightningCooldown = i;
     }
 
     public SavedVillageData getVillages() {
@@ -2378,7 +2374,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     }
 
     @Nullable
-    public BlockPos findNearestStructure(String string, BlockPos blockPos, boolean bl, int i) {
+    public BlockPos findNearestStructure(String string, BlockPos blockPos, int i) {
         return null;
     }
 

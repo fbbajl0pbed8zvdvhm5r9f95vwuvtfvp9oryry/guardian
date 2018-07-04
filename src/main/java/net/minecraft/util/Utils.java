@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
+import java.time.Instant;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +21,7 @@ import java.util.Map.Entry;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collector;
@@ -34,6 +36,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Utils {
+    public static LongSupplier time = System::nanoTime;
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern ILLEGAL_PATHS = Pattern.compile(
         ".*\\.|(?:CON|PRN|AUX|NUL|COM1|COM2|COM3|COM4|COM5|COM6|COM7|COM8|COM9|LPT1|LPT2|LPT3|LPT4|LPT5|LPT6|LPT7|LPT8|LPT9)(?:\\..*)?", 2
@@ -49,6 +52,18 @@ public class Utils {
 
     public static String makeTranslationKey(String string, @Nullable Identifier identifier) {
         return identifier == null ? string + ".unregistered_sadface" : string + '.' + identifier.getNamespace() + '.' + identifier.getPath().replace('/', '.');
+    }
+
+    public static long getTimeMillis() {
+        return getTimeNanos() / 1000000L;
+    }
+
+    public static long getTimeNanos() {
+        return time.getAsLong();
+    }
+
+    public static long getEpochMillis() {
+        return Instant.now().toEpochMilli();
     }
 
     public static Utils.OperatingSystem getOS() {

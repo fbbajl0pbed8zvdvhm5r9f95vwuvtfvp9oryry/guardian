@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -22,7 +23,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
     }
 
     public void selectSlot(int i) {
-        this.lastHotbarSelectTime = Minecraft.getTime();
+        this.lastHotbarSelectTime = Utils.getTimeMillis();
         if (this.menu != null) {
             this.menu.selectSlot(i);
         } else {
@@ -31,7 +32,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
     }
 
     private float getHotbarAlpha() {
-        long l = this.lastHotbarSelectTime - Minecraft.getTime() + 5000L;
+        long l = this.lastHotbarSelectTime - Utils.getTimeMillis() + 5000L;
         return MathHelper.clamp((float)l / 2000.0F, 0.0F, 1.0F);
     }
 
@@ -142,12 +143,12 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
 
         if (i >= 0 && i <= 8) {
             this.menu.selectSlot(i);
-            this.lastHotbarSelectTime = Minecraft.getTime();
+            this.lastHotbarSelectTime = Utils.getTimeMillis();
         }
     }
 
     public void mouseMiddleClicked() {
-        this.lastHotbarSelectTime = Minecraft.getTime();
+        this.lastHotbarSelectTime = Utils.getTimeMillis();
         if (this.isMenuActive()) {
             int i = this.menu.getSelectedSlot();
             if (i != -1) {

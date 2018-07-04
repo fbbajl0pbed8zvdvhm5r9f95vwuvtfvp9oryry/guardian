@@ -1,11 +1,11 @@
 package net.minecraft.unmapped;
 
-import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import java.util.stream.Stream;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_20331851 extends DataFix {
     public C_20331851(Schema schema, boolean bl) {
@@ -16,8 +16,8 @@ public class C_20331851 extends DataFix {
     public TypeRewriteRule makeRule() {
         return this.writeFixAndRead(
             "SavedDataVillageCropFix",
-            this.getInputSchema().getType(DSL.STRUCTURE_FEATURE),
-            this.getOutputSchema().getType(DSL.STRUCTURE_FEATURE),
+            this.getInputSchema().getType(TypeReferences.STRUCTURE_FEATURE),
+            this.getOutputSchema().getType(TypeReferences.STRUCTURE_FEATURE),
             this::m_85457714
         );
     }

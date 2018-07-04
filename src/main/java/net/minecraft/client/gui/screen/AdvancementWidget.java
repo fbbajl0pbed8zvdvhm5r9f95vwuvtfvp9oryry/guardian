@@ -211,26 +211,24 @@ public class AdvancementWidget extends GuiElement {
         this.drawTexture(q + n, p, 200 - o, advancementStatus2.getId() * 26, o, 26);
         this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus3.getId() * 26, 26, 26);
         if (bl) {
-            this.minecraft.textRenderer.draw(this.title, q + 5, j + this.y + 9, -1, true);
+            this.minecraft.textRenderer.drawWithShadow(this.title, q + 5, j + this.y + 9, -1);
             if (string != null) {
-                this.minecraft.textRenderer.draw(string, i + this.x - m, j + this.y + 9, -1, true);
+                this.minecraft.textRenderer.drawWithShadow(string, i + this.x - m, j + this.y + 9, -1);
             }
         } else {
-            this.minecraft.textRenderer.draw(this.title, i + this.x + 32, j + this.y + 9, -1, true);
+            this.minecraft.textRenderer.drawWithShadow(this.title, i + this.x + 32, j + this.y + 9, -1);
             if (string != null) {
-                this.minecraft.textRenderer.draw(string, i + this.x + this.width - m - 5, j + this.y + 9, -1, true);
+                this.minecraft.textRenderer.drawWithShadow(string, i + this.x + this.width - m - 5, j + this.y + 9, -1);
             }
         }
 
         if (bl2) {
             for (int t = 0; t < this.description.size(); t++) {
-                this.minecraft.textRenderer.draw(this.description.get(t), q + 5, p + 26 - s + 7 + t * this.minecraft.textRenderer.fontHeight, -5592406, false);
+                this.minecraft.textRenderer.draw(this.description.get(t), q + 5, p + 26 - s + 7 + t * this.minecraft.textRenderer.fontHeight, -5592406);
             }
         } else {
             for (int u = 0; u < this.description.size(); u++) {
-                this.minecraft
-                    .textRenderer
-                    .draw(this.description.get(u), q + 5, j + this.y + 9 + 17 + u * this.minecraft.textRenderer.fontHeight, -5592406, false);
+                this.minecraft.textRenderer.draw(this.description.get(u), q + 5, j + this.y + 9 + 17 + u * this.minecraft.textRenderer.fontHeight, -5592406);
             }
         }
 

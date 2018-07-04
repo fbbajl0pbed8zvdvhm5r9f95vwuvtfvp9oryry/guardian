@@ -1102,7 +1102,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
             int i = this.emeralds.pick(random);
             World world = trader.getTradeWorld();
-            BlockPos blockPos = world.findNearestStructure(this.structureName, trader.getTradePos(), true, 100);
+            BlockPos blockPos = world.findNearestStructure(this.structureName, trader.getTradePos(), 100);
             if (blockPos != null) {
                 ItemStack itemStack = FilledMapItem.of(world, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
                 FilledMapItem.updateExplorationMap(world, itemStack);

@@ -69,6 +69,7 @@ public class Item implements ItemLike {
     private final int maxStackSize;
     private final int maxDamage;
     private final Item recipeRemainder;
+    @Nullable
     private String key;
 
     public static int getId(Item item) {

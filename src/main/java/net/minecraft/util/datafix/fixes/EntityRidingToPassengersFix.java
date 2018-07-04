@@ -15,6 +15,7 @@ import com.mojang.datafixers.util.Unit;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.datafixer.TypeReferences;
 
 public class EntityRidingToPassengersFix extends DataFix {
     public EntityRidingToPassengersFix(Schema schema, boolean bl) {
@@ -25,9 +26,9 @@ public class EntityRidingToPassengersFix extends DataFix {
     public TypeRewriteRule makeRule() {
         Schema schema = this.getInputSchema();
         Schema schema2 = this.getOutputSchema();
-        Type<?> type = schema.getTypeRaw(DSL.ENTITY_TREE);
-        Type<?> type2 = schema2.getTypeRaw(DSL.ENTITY_TREE);
-        Type<?> type3 = schema.getTypeRaw(DSL.ENTITY);
+        Type<?> type = schema.getTypeRaw(TypeReferences.ENTITY_TREE);
+        Type<?> type2 = schema2.getTypeRaw(TypeReferences.ENTITY_TREE);
+        Type<?> type3 = schema.getTypeRaw(TypeReferences.ENTITY);
         return this.m_40700734(schema, schema2, type, type2, type3);
     }
 
@@ -35,13 +36,13 @@ public class EntityRidingToPassengersFix extends DataFix {
         Schema schema, Schema schema2, Type<OldEntityTree> type, Type<NewEntityTree> type2, Type<Entity> type3
     ) {
         Type<Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>>> type4 = DSL.named(
-            DSL.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Riding", type)), type3)
+            TypeReferences.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Riding", type)), type3)
         );
         Type<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> type5 = DSL.named(
-            DSL.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Passengers", DSL.list(type2))), type3)
+            TypeReferences.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Passengers", DSL.list(type2))), type3)
         );
-        Type<?> type6 = schema.getType(DSL.ENTITY_TREE);
-        Type<?> type7 = schema2.getType(DSL.ENTITY_TREE);
+        Type<?> type6 = schema.getType(TypeReferences.ENTITY_TREE);
+        Type<?> type7 = schema2.getType(TypeReferences.ENTITY_TREE);
         if (!Objects.equals(type6, type4)) {
             throw new IllegalStateException("Old entity type is not what was expected.");
         }
@@ -53,8 +54,8 @@ public class EntityRidingToPassengersFix extends DataFix {
         OpticFinder<Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>>> opticFinder = DSL.typeFinder(type4);
         OpticFinder<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> opticFinder2 = DSL.typeFinder(type5);
         OpticFinder<NewEntityTree> opticFinder3 = DSL.typeFinder(type2);
-        Type<?> type8 = schema.getType(DSL.PLAYER);
-        Type<?> type9 = schema2.getType(DSL.PLAYER);
+        Type<?> type8 = schema.getType(TypeReferences.PLAYER);
+        Type<?> type9 = schema2.getType(TypeReferences.PLAYER);
         return TypeRewriteRule.seq(
             this.fixTypeEverywhere(
                 "EntityRidingToPassengerFix",
@@ -78,7 +79,7 @@ public class EntityRidingToPassengersFix extends DataFix {
                             ),
                             Either.right(DSL.unit())
                         );
-                        optional = Optional.of(Pair.of(DSL.ENTITY_TREE.typeName(), Pair.of(either, pair2.getSecond().getSecond())));
+                        optional = Optional.of(Pair.of(TypeReferences.ENTITY_TREE.typeName(), Pair.of(either, pair2.getSecond().getSecond())));
                         Optional<OldEntityTree> optional2 = pair2.getSecond().getFirst().left();
                         if (!optional2.isPresent()) {
                             return optional.orElseThrow(() -> new IllegalStateException("Should always have an entity tree here"));

@@ -8,6 +8,7 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
@@ -20,7 +21,7 @@ public class C_62969989 extends DataFix {
     public TypeRewriteRule makeRule() {
         OpticFinder<String> opticFinder = DSL.fieldFinder("id", DSL.namespacedString());
         return this.fixTypeEverywhereTyped(
-            "EntityCustomNameToComponentFix", this.getInputSchema().getType(DSL.ENTITY), typed -> typed.update(DSL.remainderFinder(), dynamic -> {
+            "EntityCustomNameToComponentFix", this.getInputSchema().getType(TypeReferences.ENTITY), typed -> typed.update(DSL.remainderFinder(), dynamic -> {
                 Optional<String> optional = typed.getOptional(opticFinder);
                 return optional.isPresent() && Objects.equals(optional.get(), "minecraft:commandblock_minecart") ? dynamic : m_09242472(dynamic);
             })

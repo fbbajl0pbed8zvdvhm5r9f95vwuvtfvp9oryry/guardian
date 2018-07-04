@@ -5,6 +5,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_04409523 extends NamespacedSchema {
@@ -27,7 +28,7 @@ public class C_04409523 extends NamespacedSchema {
         m_83959581(schema, map, "minecraft:phantom");
         m_83959581(schema, map, "minecraft:dolphin");
         m_83959581(schema, map, "minecraft:drowned");
-        schema.register(map, "minecraft:trident", string -> DSL.optionalFields("inBlockState", DSL.BLOCK_STATE.in(schema)));
+        schema.register(map, "minecraft:trident", string -> DSL.optionalFields("inBlockState", TypeReferences.BLOCK_STATE.in(schema)));
         return map;
     }
 }

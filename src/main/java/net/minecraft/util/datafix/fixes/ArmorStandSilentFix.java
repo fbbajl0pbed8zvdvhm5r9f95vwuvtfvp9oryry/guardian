@@ -4,11 +4,12 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.unmapped.C_44893374;
 
 public class ArmorStandSilentFix extends C_44893374 {
     public ArmorStandSilentFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityArmorStandSilentFix", DSL.ENTITY, "ArmorStand");
+        super(schema, bl, "EntityArmorStandSilentFix", TypeReferences.ENTITY, "ArmorStand");
     }
 
     public Dynamic<?> m_77103405(Dynamic<?> dynamic) {

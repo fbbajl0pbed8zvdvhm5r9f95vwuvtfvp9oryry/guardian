@@ -14,6 +14,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -194,7 +195,7 @@ public class FogRenderer {
     }
 
     private void updateColorForWater(Entity entity, WorldView worldView, float f) {
-        long l = Minecraft.getTime();
+        long l = Utils.getTimeMillis();
         int i = worldView.getBiome(new BlockPos(Camera.getPos(entity, f))).getWaterFogColor();
         if (this.biomeChangedTime < 0L) {
             this.biomeFogColor = i;

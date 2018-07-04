@@ -95,6 +95,7 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
         return this.chunkType;
     }
 
+    @Nullable
     public static ChunkStatus byKey(String string) {
         return BY_KEY.get(string);
     }

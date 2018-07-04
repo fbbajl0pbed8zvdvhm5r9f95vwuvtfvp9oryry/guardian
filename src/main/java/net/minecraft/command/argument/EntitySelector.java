@@ -24,7 +24,7 @@ public class EntitySelector {
     private final boolean allowNonPlayers;
     private final boolean restrictOtherWorlds;
     private final Predicate<Entity> predicate;
-    private final NumberPredicate range;
+    private final NumberPredicate.Floats range;
     private final Function<Vec3d, Vec3d> position;
     @Nullable
     private final Box bounds;
@@ -42,7 +42,7 @@ public class EntitySelector {
         boolean bl,
         boolean bl2,
         Predicate<Entity> predicate,
-        NumberPredicate numberPredicate,
+        NumberPredicate.Floats floats,
         Function<Vec3d, Vec3d> function,
         @Nullable Box box,
         BiConsumer<Vec3d, List<? extends Entity>> biConsumer,
@@ -56,7 +56,7 @@ public class EntitySelector {
         this.allowNonPlayers = bl;
         this.restrictOtherWorlds = bl2;
         this.predicate = predicate;
-        this.range = numberPredicate;
+        this.range = floats;
         this.position = function;
         this.bounds = box;
         this.order = biConsumer;
@@ -209,13 +209,8 @@ public class EntitySelector {
             predicate = predicate.and(entity -> box.intersects(entity.getShape()));
         }
 
-        if (this.range != NumberPredicate.ANY) {
-            double d = this.range.getMin() == null ? 0.0 : this.range.getMin() * this.range.getMin();
-            double e = this.range.getMax() == null ? 0.0 : this.range.getMax() * this.range.getMax();
-            predicate = predicate.and(entity -> {
-                double f = entity.squaredDistanceTo(vec3d);
-                return (this.range.getMin() == null || f >= d) && (this.range.getMax() == null || f <= e);
-            });
+        if (!this.range.isAny()) {
+            predicate = predicate.and(entity -> this.range.test(entity.squaredDistanceTo(vec3d)));
         }
 
         return predicate;

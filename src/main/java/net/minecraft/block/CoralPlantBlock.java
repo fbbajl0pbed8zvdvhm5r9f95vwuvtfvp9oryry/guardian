@@ -30,7 +30,7 @@ public class CoralPlantBlock extends Block {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
-        return fluidState.getFluid().is(FluidTags.WATER) && fluidState.getLevel() == 8 ? super.getPlacementState(blockPlaceContext) : null;
+        return fluidState.is(FluidTags.WATER) && fluidState.getLevel() == 8 ? super.getPlacementState(blockPlaceContext) : null;
     }
 
     @Override

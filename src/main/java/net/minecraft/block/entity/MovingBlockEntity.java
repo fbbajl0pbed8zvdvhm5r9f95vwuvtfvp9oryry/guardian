@@ -35,6 +35,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     };
     private float progress;
     private float lastProgress;
+    private long lastTickTime;
 
     public MovingBlockEntity() {
         super(BlockEntityType.PISTON);
@@ -57,15 +58,10 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         return this.extending;
     }
 
-    public Direction getFacing() {
-        return this.facing;
-    }
-
     public boolean isSource() {
         return this.source;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getProgress(float f) {
         if (f > 1.0F) {
             f = 1.0F;
@@ -275,6 +271,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
 
     @Override
     public void tick() {
+        this.lastTickTime = this.world.getTime();
         this.lastProgress = this.progress;
         if (this.lastProgress >= 1.0F) {
             this.world.removeBlockEntity(this.pos);
@@ -353,6 +350,10 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         double e = this.facing.getOffsetY() * f;
         double g = this.facing.getOffsetZ() * f;
         return VoxelShapes.or(voxelShape, blockState.getCollisionShape(blockView, blockPos).move(d, e, g));
+    }
+
+    public long getLastTickTime() {
+        return this.lastTickTime;
     }
 }
 

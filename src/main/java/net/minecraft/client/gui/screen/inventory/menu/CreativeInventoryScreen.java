@@ -343,7 +343,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         CreativeModeTab creativeModeTab = CreativeModeTab.ALL[selectedTab];
         if (creativeModeTab.hasTooltips()) {
             GlStateManager.disableBlend();
-            this.textRenderer.draw(I18n.translate(creativeModeTab.getDisplayName()), 8, 6, 4210752);
+            this.textRenderer.draw(I18n.translate(creativeModeTab.getDisplayName()), 8.0F, 6.0F, 4210752);
         }
     }
 

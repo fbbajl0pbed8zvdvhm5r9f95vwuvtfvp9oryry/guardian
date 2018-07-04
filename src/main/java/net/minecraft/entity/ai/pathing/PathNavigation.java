@@ -8,6 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -243,7 +244,7 @@ public abstract class PathNavigation {
         if (this.path != null && !this.path.isDone()) {
             Vec3d vec3d2 = this.path.getCurrentPos();
             if (vec3d2.equals(this.timeoutCacheNode)) {
-                this.timeoutTimer = this.timeoutTimer + (System.currentTimeMillis() - this.lastTimeoutCheck);
+                this.timeoutTimer = this.timeoutTimer + (Utils.getTimeMillis() - this.lastTimeoutCheck);
             } else {
                 this.timeoutCacheNode = vec3d2;
                 double d = vec3d.distanceTo(this.timeoutCacheNode);
@@ -257,7 +258,7 @@ public abstract class PathNavigation {
                 this.stop();
             }
 
-            this.lastTimeoutCheck = System.currentTimeMillis();
+            this.lastTimeoutCheck = Utils.getTimeMillis();
         }
     }
 

@@ -6,11 +6,11 @@ import net.minecraft.network.packet.c2s.query.ServerStatusC2SPacket;
 import net.minecraft.network.packet.s2c.query.PingS2CPacket;
 import net.minecraft.network.packet.s2c.query.ServerStatusS2CPacket;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class ServerQueryNetworkHandler implements ServerQueryPacketHandler {
-    private static final Text DISCONNECT_REASON = new LiteralText("Status request has been handled.");
+    private static final Text DISCONNECT_REASON = new TranslatableText("multiplayer.status.request_handled");
     private final MinecraftServer server;
     private final Connection connection;
     private boolean hasStatusRequest;

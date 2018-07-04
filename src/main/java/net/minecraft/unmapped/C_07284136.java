@@ -5,6 +5,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_07284136 extends Schema {
     public C_07284136(int i, Schema schema) {
@@ -16,8 +17,10 @@ public class C_07284136 extends Schema {
         super.registerTypes(schema, map, map2);
         schema.registerType(
             true,
-            DSL.UNTAGGED_SPAWNER,
-            () -> DSL.optionalFields("SpawnPotentials", DSL.list(DSL.fields("Entity", DSL.ENTITY_TREE.in(schema))), "SpawnData", DSL.ENTITY_TREE.in(schema))
+            TypeReferences.UNTAGGED_SPAWNER,
+            () -> DSL.optionalFields(
+                "SpawnPotentials", DSL.list(DSL.fields("Entity", TypeReferences.ENTITY_TREE.in(schema))), "SpawnData", TypeReferences.ENTITY_TREE.in(schema)
+            )
         );
     }
 }

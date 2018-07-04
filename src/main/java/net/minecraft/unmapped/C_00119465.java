@@ -1,12 +1,10 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.schemas.Schema;
-import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 
-public class C_00119465 extends C_57468525 {
+public class C_00119465 extends C_03796939 {
     public static final Map<String, String> f_75554147 = ImmutableMap.<String, String>builder()
         .put("minecraft:commandblock_minecart", "minecraft:command_block_minecart")
         .put("minecraft:ender_crystal", "minecraft:end_crystal")
@@ -41,21 +39,21 @@ public class C_00119465 extends C_57468525 {
         .putAll(f_76383611)
         .put("minecraft:clownfish", "minecraft:tropical_fish")
         .put("minecraft:chorus_fruit_popped", "minecraft:popped_chorus_fruit")
+        .put("minecraft:evocation_illager_spawn_egg", "minecraft:evoker_spawn_egg")
         .put("minecraft:vindication_illager_spawn_egg", "minecraft:vindicator_spawn_egg")
         .build();
 
     public C_00119465(Schema schema, boolean bl) {
-        super(schema, bl);
+        super("EntityTheRenameningBlock", schema, bl);
     }
 
     @Override
-    protected String m_97614322() {
-        return "EntityTheRenameningBlock";
-    }
+    protected String m_42427979(String string) {
+        if (string.startsWith("minecraft:bred_")) {
+            string = "minecraft:" + string.substring("minecraft:bred_".length());
+        }
 
-    @Override
-    protected Pair<String, Dynamic<?>> m_24876418(String string, Dynamic<?> dynamic) {
-        return Pair.of(f_75554147.getOrDefault(string, string), dynamic);
+        return f_75554147.getOrDefault(string, string);
     }
 }
 

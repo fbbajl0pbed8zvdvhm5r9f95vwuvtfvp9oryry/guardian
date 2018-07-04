@@ -24,6 +24,7 @@ public abstract class Enchantment {
     private final Enchantment.Rarity rarity;
     @Nullable
     public EnchantmentCategory category;
+    @Nullable
     protected String key;
 
     @Nullable

@@ -9,56 +9,56 @@ import net.minecraft.util.math.MathHelper;
 
 public class DistancePredicate {
     public static final DistancePredicate ANY = new DistancePredicate(
-        NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY
+        NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY
     );
-    private final NumberPredicate x;
-    private final NumberPredicate y;
-    private final NumberPredicate z;
-    private final NumberPredicate horizontal;
-    private final NumberPredicate absolute;
+    private final NumberPredicate.Floats x;
+    private final NumberPredicate.Floats y;
+    private final NumberPredicate.Floats z;
+    private final NumberPredicate.Floats horizontal;
+    private final NumberPredicate.Floats absolute;
 
     public DistancePredicate(
-        NumberPredicate numberPredicate,
-        NumberPredicate numberPredicate2,
-        NumberPredicate numberPredicate3,
-        NumberPredicate numberPredicate4,
-        NumberPredicate numberPredicate5
+        NumberPredicate.Floats floats,
+        NumberPredicate.Floats floats2,
+        NumberPredicate.Floats floats3,
+        NumberPredicate.Floats floats4,
+        NumberPredicate.Floats floats5
     ) {
-        this.x = numberPredicate;
-        this.y = numberPredicate2;
-        this.z = numberPredicate3;
-        this.horizontal = numberPredicate4;
-        this.absolute = numberPredicate5;
+        this.x = floats;
+        this.y = floats2;
+        this.z = floats3;
+        this.horizontal = floats4;
+        this.absolute = floats5;
     }
 
-    public static DistancePredicate horizontal(NumberPredicate numberPredicate) {
-        return new DistancePredicate(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, numberPredicate, NumberPredicate.ANY);
+    public static DistancePredicate horizontal(NumberPredicate.Floats floats) {
+        return new DistancePredicate(NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, floats, NumberPredicate.Floats.ANY);
     }
 
-    public static DistancePredicate vertical(NumberPredicate numberPredicate) {
-        return new DistancePredicate(NumberPredicate.ANY, numberPredicate, NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY);
+    public static DistancePredicate vertical(NumberPredicate.Floats floats) {
+        return new DistancePredicate(NumberPredicate.Floats.ANY, floats, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY);
     }
 
     public boolean matches(double d, double e, double f, double g, double h, double i) {
         float j = (float)(d - g);
         float k = (float)(e - h);
         float l = (float)(f - i);
-        if (!this.x.matches(MathHelper.abs(j)) || !this.y.matches(MathHelper.abs(k)) || !this.z.matches(MathHelper.abs(l))) {
+        if (!this.x.test(MathHelper.abs(j)) || !this.y.test(MathHelper.abs(k)) || !this.z.test(MathHelper.abs(l))) {
             return false;
         } else {
-            return !this.horizontal.matches((double)(j * j + l * l)) ? false : this.absolute.matches((double)(j * j + k * k + l * l));
+            return !this.horizontal.test((double)(j * j + l * l)) ? false : this.absolute.test((double)(j * j + k * k + l * l));
         }
     }
 
     public static DistancePredicate fromJson(@Nullable JsonElement jsonElement) {
         if (jsonElement != null && !jsonElement.isJsonNull()) {
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "distance");
-            NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("x"));
-            NumberPredicate numberPredicate2 = NumberPredicate.fromJson(jsonObject.get("y"));
-            NumberPredicate numberPredicate3 = NumberPredicate.fromJson(jsonObject.get("z"));
-            NumberPredicate numberPredicate4 = NumberPredicate.fromJson(jsonObject.get("horizontal"));
-            NumberPredicate numberPredicate5 = NumberPredicate.fromJson(jsonObject.get("absolute"));
-            return new DistancePredicate(numberPredicate, numberPredicate2, numberPredicate3, numberPredicate4, numberPredicate5);
+            NumberPredicate.Floats floats = NumberPredicate.Floats.fromJson(jsonObject.get("x"));
+            NumberPredicate.Floats floats2 = NumberPredicate.Floats.fromJson(jsonObject.get("y"));
+            NumberPredicate.Floats floats3 = NumberPredicate.Floats.fromJson(jsonObject.get("z"));
+            NumberPredicate.Floats floats4 = NumberPredicate.Floats.fromJson(jsonObject.get("horizontal"));
+            NumberPredicate.Floats floats5 = NumberPredicate.Floats.fromJson(jsonObject.get("absolute"));
+            return new DistancePredicate(floats, floats2, floats3, floats4, floats5);
         } else {
             return ANY;
         }

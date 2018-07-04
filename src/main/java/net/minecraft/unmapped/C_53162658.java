@@ -9,10 +9,11 @@ import com.mojang.datafixers.types.templates.List.ListType;
 import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.function.Function;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_53162658 extends C_44893374 {
     public C_53162658(Schema schema, boolean bl) {
-        super(schema, bl, "Villager trade fix", DSL.ENTITY, "minecraft:villager");
+        super(schema, bl, "Villager trade fix", TypeReferences.ENTITY, "minecraft:villager");
     }
 
     @Override
@@ -30,7 +31,7 @@ public class C_53162658 extends C_44893374 {
         OpticFinder<?> opticFinder4 = type2.findField("buy");
         OpticFinder<?> opticFinder5 = type2.findField("buyB");
         OpticFinder<?> opticFinder6 = type2.findField("sell");
-        OpticFinder<Pair<String, String>> opticFinder7 = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        OpticFinder<Pair<String, String>> opticFinder7 = DSL.fieldFinder("id", DSL.named(TypeReferences.ITEM_NAME.typeName(), DSL.namespacedString()));
         Function<Typed<?>, Typed<?>> function = typedx -> this.m_94787268(opticFinder7, typedx);
         return typed.updateTyped(
             opticFinder,

@@ -9,6 +9,7 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_18097419 extends DataFix {
     private static final ImmutableMap<String, Pair<String, ImmutableMap<String, String>>> f_29338656 = ImmutableMap.<String, Pair<String, ImmutableMap<String, String>>>builder()
@@ -126,7 +127,7 @@ public class C_18097419 extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.STRUCTURE_FEATURE);
+        Type<?> type = this.getInputSchema().getType(TypeReferences.STRUCTURE_FEATURE);
         OpticFinder<?> opticFinder = type.findField("Children");
         return this.fixTypeEverywhereTyped(
             "ChunkStructuresTemplateRenameFix",

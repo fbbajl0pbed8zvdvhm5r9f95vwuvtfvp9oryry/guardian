@@ -105,12 +105,12 @@ public class TeleportToTeamCategory implements SpectatorMenuCategory, SpectatorM
 
         @Override
         public void render(float f, int i) {
-            int j = Minecraft.getInstance().textRenderer.getColor(this.team.getColor());
-            if (j >= 0) {
-                float g = (j >> 16 & 0xFF) / 255.0F;
-                float h = (j >> 8 & 0xFF) / 255.0F;
-                float k = (j & 0xFF) / 255.0F;
-                GuiElement.fill(1, 1, 15, 15, MathHelper.packRGB(g * f, h * f, k * f) | i << 24);
+            Integer integer = this.team.getColor().getColor();
+            if (integer != null) {
+                float g = (integer >> 16 & 0xFF) / 255.0F;
+                float h = (integer >> 8 & 0xFF) / 255.0F;
+                float j = (integer & 0xFF) / 255.0F;
+                GuiElement.fill(1, 1, 15, 15, MathHelper.packRGB(g * f, h * f, j * f) | i << 24);
             }
 
             Minecraft.getInstance().getTextureManager().bind(this.textures);

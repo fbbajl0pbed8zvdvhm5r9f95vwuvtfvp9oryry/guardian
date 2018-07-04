@@ -116,7 +116,7 @@ public class StatsScreen extends Screen implements StatsListener {
             this.drawCenteredString(this.textRenderer, I18n.translate("multiplayer.downloadingStats"), this.width / 2, this.height / 2, 16777215);
             this.drawCenteredString(
                 this.textRenderer,
-                PROGRESS_BAR_STAGES[(int)(Minecraft.getTime() / 150L % PROGRESS_BAR_STAGES.length)],
+                PROGRESS_BAR_STAGES[(int)(Utils.getTimeMillis() / 150L % PROGRESS_BAR_STAGES.length)],
                 this.width / 2,
                 this.height / 2 + this.textRenderer.fontHeight * 2,
                 16777215

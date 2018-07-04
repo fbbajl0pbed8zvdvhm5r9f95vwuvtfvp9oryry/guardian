@@ -21,10 +21,6 @@ public final class ScreenManager implements AutoCloseable {
 
     public ScreenManager(Minecraft minecraft) {
         this.minecraft = minecraft;
-        if (!GLFW.glfwInit()) {
-            throw new IllegalStateException("Failed to initialize GLFW");
-        }
-
         GLFW.glfwSetMonitorCallback(this::onMonitorChange);
         PointerBuffer pointerBuffer = GLFW.glfwGetMonitors();
 

@@ -12,6 +12,7 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.datafixer.TypeReferences;
 
 public class BannerColorFix extends DataFix {
     public BannerColorFix(Schema schema, boolean bl) {
@@ -20,8 +21,8 @@ public class BannerColorFix extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        Type<?> type = this.getInputSchema().getType(TypeReferences.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(TypeReferences.ITEM_NAME.typeName(), DSL.namespacedString()));
         OpticFinder<?> opticFinder2 = type.findField("tag");
         OpticFinder<?> opticFinder3 = opticFinder2.type().findField("BlockEntityTag");
         return this.fixTypeEverywhereTyped(
@@ -46,7 +47,8 @@ public class BannerColorFix extends DataFix {
                                     Dynamic<?> dynamic4 = (Dynamic<?>)optional4.get();
                                     if (Objects.equals(
                                         dynamic4,
-                                        dynamic4.empty().merge(dynamic4.createString("Lore"), dynamic4.createList(Stream.of(dynamic4.createString("(+NBT"))))
+                                        dynamic4.emptyMap()
+                                            .merge(dynamic4.createString("Lore"), dynamic4.createList(Stream.of(dynamic4.createString("(+NBT"))))
                                     )) {
                                         return typed.set(DSL.remainderFinder(), dynamic);
                                     }

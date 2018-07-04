@@ -141,11 +141,11 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public Text readText() {
-        return Text.Serializer.fromJson(this.readString(32767));
+        return Text.Serializer.fromJson(this.readString(262144));
     }
 
     public PacketByteBuf writeText(Text text) {
-        return this.writeString(Text.Serializer.toJson(text));
+        return this.writeString(Text.Serializer.toJson(text), 262144);
     }
 
     public <T extends Enum<T>> T readEnum(Class<T> class_) {
@@ -297,9 +297,13 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public PacketByteBuf writeString(String string) {
+        return this.writeString(string, 32767);
+    }
+
+    public PacketByteBuf writeString(String string, int i) {
         byte[] bs = string.getBytes(StandardCharsets.UTF_8);
-        if (bs.length > 32767) {
-            throw new EncoderException("String too big (was " + bs.length + " bytes encoded, max " + 32767 + ")");
+        if (bs.length > i) {
+            throw new EncoderException("String too big (was " + bs.length + " bytes encoded, max " + i + ")");
         }
 
         this.writeVarInt(bs.length);

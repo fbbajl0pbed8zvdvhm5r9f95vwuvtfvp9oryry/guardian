@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BiFunction;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.unmapped.C_00119465;
 import net.minecraft.unmapped.C_04040474;
 import net.minecraft.unmapped.C_04409523;
@@ -130,7 +131,7 @@ public class DataFixes {
             LOGGER.error("Unable to build datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setDaemon(true).setNameFormat("Bootstrap %d").build());
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1511);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1512);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(executorService);
     }
@@ -173,7 +174,7 @@ public class DataFixes {
         Schema schema16 = dataFixerBuilder.addSchema(165, SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new WrittenBookPagesStrictJsonFix(schema16, true));
         Schema schema17 = dataFixerBuilder.addSchema(501, C_87149428::new);
-        dataFixerBuilder.addFixer(new C_08277653(schema17, "Add 1.10 entities fix", DSL.ENTITY));
+        dataFixerBuilder.addFixer(new C_08277653(schema17, "Add 1.10 entities fix", TypeReferences.ENTITY));
         Schema schema18 = dataFixerBuilder.addSchema(502, SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(
             C_88295388.m_25520958(
@@ -202,7 +203,7 @@ public class DataFixes {
         Schema schema27 = dataFixerBuilder.addSchema(806, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new WaterPotionFix(schema27, false));
         Schema schema28 = dataFixerBuilder.addSchema(808, C_07048070::new);
-        dataFixerBuilder.addFixer(new C_08277653(schema28, "added shulker box", DSL.BLOCK_ENTITY));
+        dataFixerBuilder.addFixer(new C_08277653(schema28, "added shulker box", TypeReferences.BLOCK_ENTITY));
         Schema schema29 = dataFixerBuilder.addSchema(808, 1, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new ShulkerColorFix(schema29, false));
         Schema schema30 = dataFixerBuilder.addSchema(813, NAMESPACED_SCHEMA_FACTORY);
@@ -215,7 +216,7 @@ public class DataFixes {
             C_88295388.m_25520958(schema32, "totem item renamer", string -> Objects.equals(string, "minecraft:totem") ? "minecraft:totem_of_undying" : string)
         );
         Schema schema33 = dataFixerBuilder.addSchema(1022, C_99180863::new);
-        dataFixerBuilder.addFixer(new C_84930392(schema33, "added shoulder entities to players", DSL.PLAYER));
+        dataFixerBuilder.addFixer(new C_84930392(schema33, "added shoulder entities to players", TypeReferences.PLAYER));
         Schema schema34 = dataFixerBuilder.addSchema(1125, C_67935498::new);
         dataFixerBuilder.addFixer(new BedBlockEntityFix(schema34, true));
         dataFixerBuilder.addFixer(new BedColorFix(schema34, false));
@@ -226,7 +227,7 @@ public class DataFixes {
         Schema schema37 = dataFixerBuilder.addSchema(1450, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_15874933(schema37, false));
         Schema schema38 = dataFixerBuilder.addSchema(1451, C_74171665::new);
-        dataFixerBuilder.addFixer(new C_08277653(schema38, "AddTrappedChestFix", DSL.BLOCK_ENTITY));
+        dataFixerBuilder.addFixer(new C_08277653(schema38, "AddTrappedChestFix", TypeReferences.BLOCK_ENTITY));
         Schema schema39 = dataFixerBuilder.addSchema(1451, 1, C_18704686::new);
         dataFixerBuilder.addFixer(new C_36170522(schema39, true));
         Schema schema40 = dataFixerBuilder.addSchema(1451, 2, C_27908529::new);
@@ -238,7 +239,7 @@ public class DataFixes {
         dataFixerBuilder.addFixer(new C_66595058(schema42, true));
         dataFixerBuilder.addFixer(new C_37931705(schema42, false));
         Schema schema43 = dataFixerBuilder.addSchema(1451, 5, C_37350404::new);
-        dataFixerBuilder.addFixer(new C_08277653(schema43, "RemoveNoteBlockFlowerPotFix", DSL.BLOCK_ENTITY));
+        dataFixerBuilder.addFixer(new C_08277653(schema43, "RemoveNoteBlockFlowerPotFix", TypeReferences.BLOCK_ENTITY));
         dataFixerBuilder.addFixer(new C_11045438(schema43, false));
         dataFixerBuilder.addFixer(new C_37872322(schema43, false));
         dataFixerBuilder.addFixer(new C_23486015(schema43, false));
@@ -261,7 +262,7 @@ public class DataFixes {
         Schema schema50 = dataFixerBuilder.addSchema(1466, C_27997083::new);
         dataFixerBuilder.addFixer(new C_51231156(schema50, true));
         Schema schema51 = dataFixerBuilder.addSchema(1470, C_04409523::new);
-        dataFixerBuilder.addFixer(new C_08277653(schema51, "Add 1.13 entities fix", DSL.ENTITY));
+        dataFixerBuilder.addFixer(new C_08277653(schema51, "Add 1.13 entities fix", TypeReferences.ENTITY));
         Schema schema52 = dataFixerBuilder.addSchema(1474, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_25682980(schema52, false));
         dataFixerBuilder.addFixer(
@@ -291,7 +292,7 @@ public class DataFixes {
         dataFixerBuilder.addFixer(C_81767953.m_33050437(schema54, "Rename coral blocks", string -> C_33433138.f_13769836.getOrDefault(string, string)));
         dataFixerBuilder.addFixer(C_88295388.m_25520958(schema54, "Rename coral items", string -> C_33433138.f_13769836.getOrDefault(string, string)));
         Schema schema55 = dataFixerBuilder.addSchema(1481, C_15042954::new);
-        dataFixerBuilder.addFixer(new C_08277653(schema55, "Add conduit", DSL.BLOCK_ENTITY));
+        dataFixerBuilder.addFixer(new C_08277653(schema55, "Add conduit", TypeReferences.BLOCK_ENTITY));
         Schema schema56 = dataFixerBuilder.addSchema(1483, C_39700046::new);
         dataFixerBuilder.addFixer(new C_99289359(schema56, true));
         dataFixerBuilder.addFixer(C_88295388.m_25520958(schema56, "Rename pufferfish egg item", string -> C_99289359.f_92121447.getOrDefault(string, string)));
@@ -354,18 +355,22 @@ public class DataFixes {
         dataFixerBuilder.addFixer(
             C_88295388.m_25520958(schema60, "Rename kelptop", string -> Objects.equals(string, "minecraft:kelp_top") ? "minecraft:kelp" : string)
         );
-        dataFixerBuilder.addFixer(new C_44893374(schema60, false, "Command block block entity custom name fix", DSL.BLOCK_ENTITY, "minecraft:command_block") {
-            @Override
-            protected Typed<?> m_25970257(Typed<?> typed) {
-                return typed.update(DSL.remainderFinder(), C_62969989::m_09242472);
+        dataFixerBuilder.addFixer(
+            new C_44893374(schema60, false, "Command block block entity custom name fix", TypeReferences.BLOCK_ENTITY, "minecraft:command_block") {
+                @Override
+                protected Typed<?> m_25970257(Typed<?> typed) {
+                    return typed.update(DSL.remainderFinder(), C_62969989::m_09242472);
+                }
             }
-        });
-        dataFixerBuilder.addFixer(new C_44893374(schema60, false, "Command block minecart custom name fix", DSL.ENTITY, "minecraft:commandblock_minecart") {
-            @Override
-            protected Typed<?> m_25970257(Typed<?> typed) {
-                return typed.update(DSL.remainderFinder(), C_62969989::m_09242472);
+        );
+        dataFixerBuilder.addFixer(
+            new C_44893374(schema60, false, "Command block minecart custom name fix", TypeReferences.ENTITY, "minecraft:commandblock_minecart") {
+                @Override
+                protected Typed<?> m_25970257(Typed<?> typed) {
+                    return typed.update(DSL.remainderFinder(), C_62969989::m_09242472);
+                }
             }
-        });
+        );
         Schema schema61 = dataFixerBuilder.addSchema(1490, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(
             C_81767953.m_33050437(schema61, "Rename melon_block", string -> Objects.equals(string, "minecraft:melon_block") ? "minecraft:melon" : string)
@@ -404,7 +409,7 @@ public class DataFixes {
         Schema schema70 = dataFixerBuilder.addSchema(1510, C_64966468::new);
         dataFixerBuilder.addFixer(C_81767953.m_33050437(schema70, "Block renamening fix", string -> C_00119465.f_76383611.getOrDefault(string, string)));
         dataFixerBuilder.addFixer(C_88295388.m_25520958(schema70, "Item renamening fix", string -> C_00119465.f_00266730.getOrDefault(string, string)));
-        dataFixerBuilder.addFixer(new C_00119465(schema70, false));
+        dataFixerBuilder.addFixer(new C_00119465(schema70, true));
     }
 }
 

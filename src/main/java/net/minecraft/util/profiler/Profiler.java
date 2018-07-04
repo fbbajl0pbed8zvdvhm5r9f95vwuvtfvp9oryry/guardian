@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -44,7 +45,7 @@ public class Profiler {
             this.currentLocation = "";
             this.locations.clear();
             this.lastResetTicks = i;
-            this.lastResetTimeNanos = System.nanoTime();
+            this.lastResetTimeNanos = Utils.getTimeNanos();
         }
     }
 
@@ -56,7 +57,7 @@ public class Profiler {
 
             this.currentLocation = this.currentLocation + string;
             this.locations.add(this.currentLocation);
-            this.times.add(System.nanoTime());
+            this.times.add(Utils.getTimeNanos());
         }
     }
 
@@ -68,7 +69,7 @@ public class Profiler {
 
     public void pop() {
         if (this.profiling && !this.times.isEmpty()) {
-            long l = System.nanoTime();
+            long l = Utils.getTimeNanos();
             long m = this.times.remove(this.times.size() - 1);
             this.locations.remove(this.locations.size() - 1);
             long n = l - m;

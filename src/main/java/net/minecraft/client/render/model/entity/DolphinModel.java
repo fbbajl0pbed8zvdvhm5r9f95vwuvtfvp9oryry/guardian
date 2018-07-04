@@ -28,6 +28,7 @@ public class DolphinModel extends Model {
         modelPart.rotationX = (float) (Math.PI / 3);
         this.body.addChild(modelPart);
         ModelPart modelPart2 = new ModelPart(this, 48, 20);
+        modelPart2.flipped = true;
         modelPart2.addBox(-0.5F, -4.0F, 0.0F, 1, 4, 7);
         modelPart2.setPos(2.0F, -2.0F, 4.0F);
         modelPart2.rotationX = (float) (Math.PI / 3);

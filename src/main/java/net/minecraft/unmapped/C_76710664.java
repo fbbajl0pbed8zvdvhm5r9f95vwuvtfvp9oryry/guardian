@@ -8,6 +8,7 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import java.util.Optional;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_76710664 extends DataFix {
     public C_76710664(Schema schema, boolean bl) {
@@ -16,7 +17,7 @@ public class C_76710664 extends DataFix {
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.CHUNK);
+        Type<?> type = this.getInputSchema().getType(TypeReferences.CHUNK);
         OpticFinder<?> opticFinder = type.findField("Level");
         return this.fixTypeEverywhereTyped(
             "HeightmapRenamingFix", type, typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::m_22498019))

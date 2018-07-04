@@ -307,7 +307,7 @@ public class ServerPlayerInteractionManager {
 
             return InteractionResult.PASS;
         } else {
-            boolean bl = itemStack.isEmpty();
+            boolean bl = playerEntity.getItemInMainHand().isEmpty();
             if ((!playerEntity.isSneaking() || bl && playerEntity.getItemInOffHand().isEmpty())
                 && blockState.use(world, blockPos, playerEntity, interactionHand, direction, f, g, h)) {
                 return InteractionResult.SUCCESS;

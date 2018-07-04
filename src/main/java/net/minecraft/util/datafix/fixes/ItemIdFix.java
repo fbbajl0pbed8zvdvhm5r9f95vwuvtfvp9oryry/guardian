@@ -11,6 +11,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.minecraft.datafixer.TypeReferences;
 
 public class ItemIdFix extends DataFix {
     private static final Int2ObjectMap<String> IDS = DataFixUtils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
@@ -342,14 +343,16 @@ public class ItemIdFix extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<Either<Integer, Pair<String, String>>> type = DSL.or(DSL.intType(), DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
-        Type<Pair<String, String>> type2 = DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString());
+        Type<Either<Integer, Pair<String, String>>> type = DSL.or(DSL.intType(), DSL.named(TypeReferences.ITEM_NAME.typeName(), DSL.namespacedString()));
+        Type<Pair<String, String>> type2 = DSL.named(TypeReferences.ITEM_NAME.typeName(), DSL.namespacedString());
         OpticFinder<Either<Integer, Pair<String, String>>> opticFinder = DSL.fieldFinder("id", type);
         return this.fixTypeEverywhereTyped(
             "ItemIdFix",
-            this.getInputSchema().getType(DSL.ITEM_STACK),
-            this.getOutputSchema().getType(DSL.ITEM_STACK),
-            typed -> typed.update(opticFinder, type2, either -> either.map(integer -> Pair.of(DSL.ITEM_NAME.typeName(), m_54831254(integer)), pair -> pair))
+            this.getInputSchema().getType(TypeReferences.ITEM_STACK),
+            this.getOutputSchema().getType(TypeReferences.ITEM_STACK),
+            typed -> typed.update(
+                opticFinder, type2, either -> either.map(integer -> Pair.of(TypeReferences.ITEM_NAME.typeName(), m_54831254(integer)), pair -> pair)
+            )
         );
     }
 }

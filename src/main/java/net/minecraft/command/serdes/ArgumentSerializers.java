@@ -20,6 +20,7 @@ import net.minecraft.command.argument.BlockPredicateArgument;
 import net.minecraft.command.argument.ColorArgument;
 import net.minecraft.command.argument.EnchantmentArgument;
 import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.EntitySummonArgument;
 import net.minecraft.command.argument.FunctionArgument;
 import net.minecraft.command.argument.GameProfileArgument;
 import net.minecraft.command.argument.IdentifierArgument;
@@ -31,6 +32,7 @@ import net.minecraft.command.argument.NbtPathArgument;
 import net.minecraft.command.argument.ObjectiveArgument;
 import net.minecraft.command.argument.OperationArgument;
 import net.minecraft.command.argument.ParticleArgument;
+import net.minecraft.command.argument.RangeArgument;
 import net.minecraft.command.argument.RotationArgument;
 import net.minecraft.command.argument.ScoreHolderArgument;
 import net.minecraft.command.argument.ScoreboardCriterionArgument;
@@ -43,7 +45,6 @@ import net.minecraft.command.argument.Vec2fArgument;
 import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
-import net.minecraft.unmapped.C_26991301;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -106,8 +107,10 @@ public class ArgumentSerializers {
         register(new Identifier("minecraft:mob_effect"), StatusEffectArgument.class, new EmptyArgumentSerializer<>(StatusEffectArgument::effect));
         register(new Identifier("minecraft:function"), FunctionArgument.class, new EmptyArgumentSerializer<>(FunctionArgument::functions));
         register(new Identifier("minecraft:entity_anchor"), AnchorArgument.class, new EmptyArgumentSerializer<>(AnchorArgument::anchor));
-        register(new Identifier("minecraft:range"), C_26991301.class, new C_26991301.C_75102157());
+        register(new Identifier("minecraft:int_range"), RangeArgument.Ints.class, new RangeArgument.Ints.Serializer());
+        register(new Identifier("minecraft:float_range"), RangeArgument.Floats.class, new RangeArgument.Floats.Serializer());
         register(new Identifier("minecraft:item_enchantment"), EnchantmentArgument.class, new EmptyArgumentSerializer<>(EnchantmentArgument::enchantment));
+        register(new Identifier("minecraft:entity_summon"), EntitySummonArgument.class, new EmptyArgumentSerializer<>(EntitySummonArgument::entity));
     }
 
     @Nullable

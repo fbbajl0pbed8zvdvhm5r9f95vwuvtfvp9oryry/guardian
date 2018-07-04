@@ -78,6 +78,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_40247566;
 import net.minecraft.util.TypeInstanceMultiMap;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -1559,7 +1560,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
 
                 renderChunk.setNotDirty();
                 iterator.remove();
-                long m = l - System.nanoTime();
+                long m = l - Utils.getTimeNanos();
                 if (m < 0L) {
                     break;
                 }
@@ -1598,7 +1599,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             GlStateManager.alphaFunc(516, 0.1F);
             GlStateManager.enableAlphaTest();
             GlStateManager.disableCull();
-            float n = (float)(Minecraft.getTime() % 3000L) / 3000.0F;
+            float n = (float)(Utils.getTimeMillis() % 3000L) / 3000.0F;
             float o = 0.0F;
             float p = 0.0F;
             float q = 128.0F;
@@ -1683,7 +1684,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         );
         GlStateManager.enableBlend();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.5F);
-        GlStateManager.polygonOffset(-3.0F, -3.0F);
+        GlStateManager.polygonOffset(-1.0F, -10.0F);
         GlStateManager.enablePolygonOffset();
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.enableAlphaTest();

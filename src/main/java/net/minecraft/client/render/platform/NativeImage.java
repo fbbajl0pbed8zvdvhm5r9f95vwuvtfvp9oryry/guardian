@@ -214,22 +214,22 @@ public final class NativeImage implements AutoCloseable {
         return is;
     }
 
-    void upload(int i, int j, int k, boolean bl) {
+    public void upload(int i, int j, int k, boolean bl) {
         this.upload(i, j, k, 0, 0, this.width, this.height, bl);
     }
 
-    void upload(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
+    public void upload(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
         this.upload(i, j, k, l, m, n, o, false, false, bl);
     }
 
-    void upload(int i, int j, int k, int l, int m, int n, int o, boolean bl, boolean bl2, boolean bl3) {
+    public void upload(int i, int j, int k, int l, int m, int n, int o, boolean bl, boolean bl2, boolean bl3) {
         this.checkAllocated();
         setFilter(bl, bl3);
         setClamp(bl2);
         if (n == this.getWidth()) {
             GlStateManager.pixelStore(3314, 0);
         } else {
-            GlStateManager.pixelStore(3314, n);
+            GlStateManager.pixelStore(3314, this.getWidth());
         }
 
         GlStateManager.pixelStore(3316, l);

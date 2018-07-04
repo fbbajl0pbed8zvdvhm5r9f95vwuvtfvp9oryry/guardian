@@ -87,5 +87,20 @@ public class ConfirmScreen extends Screen {
             }
         }
     }
+
+    @Override
+    public boolean shouldCloseOnEsc() {
+        return false;
+    }
+
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        if (i == 256) {
+            this.listener.confirmResult(false, this.id);
+            return true;
+        } else {
+            return super.keyPressed(i, j, k);
+        }
+    }
 }
 

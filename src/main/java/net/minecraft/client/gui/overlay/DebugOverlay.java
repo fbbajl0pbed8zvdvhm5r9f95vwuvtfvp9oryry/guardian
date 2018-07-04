@@ -20,8 +20,10 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.network.Connection;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.BlockPos;
@@ -77,7 +79,7 @@ public class DebugOverlay extends GuiElement {
                 int l = 2;
                 int m = 2 + j * i;
                 fill(1, m - 1, 2 + k + 1, m + j - 1, -1873784752);
-                this.textRenderer.draw(string, 2, m, 14737632);
+                this.textRenderer.draw(string, 2.0F, m, 14737632);
             }
         }
     }
@@ -99,11 +101,23 @@ public class DebugOverlay extends GuiElement {
     }
 
     protected List<String> getGameInfo(@Nullable HitResult hitResult) {
+        IntegratedServer integratedServer = this.minecraft.getServer();
+        Connection connection = this.minecraft.getNetworkHandler().getConnection();
+        float f = connection.getAverageSent();
+        float g = connection.getAverageRecevied();
+        String string;
+        if (integratedServer != null) {
+            string = String.format("Integrated server @ %.0f ms ticks, %.0f tx, %.0f rx", integratedServer.getAverageTickTime(), f, g);
+        } else {
+            string = String.format("\"%s\" server, %.0f tx, %.0f rx", this.minecraft.player.getServerBrand(), f, g);
+        }
+
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 1.13-pre5 (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 1.13-pre6 (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
+                string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
                 "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -115,29 +129,30 @@ public class DebugOverlay extends GuiElement {
 
         Entity entity = this.minecraft.getCamera();
         Direction direction = entity.getHorizontalFacing();
-        String string = "Invalid";
+        String string3 = "Invalid";
         switch (direction) {
             case NORTH:
-                string = "Towards negative Z";
+                string3 = "Towards negative Z";
                 break;
             case SOUTH:
-                string = "Towards positive Z";
+                string3 = "Towards positive Z";
                 break;
             case WEST:
-                string = "Towards negative X";
+                string3 = "Towards negative X";
                 break;
             case EAST:
-                string = "Towards positive X";
+                string3 = "Towards positive X";
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 1.13-pre5 ("
+            "Minecraft 1.13-pre6 ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
                 + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType())
                 + ")",
             this.minecraft.fpsDebugInfo,
+            string,
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
@@ -157,7 +172,7 @@ public class DebugOverlay extends GuiElement {
                 blockPos.getZ() >> 4
             ),
             String.format(
-                Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string, MathHelper.wrapDegrees(entity.yaw), MathHelper.wrapDegrees(entity.pitch)
+                Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string3, MathHelper.wrapDegrees(entity.yaw), MathHelper.wrapDegrees(entity.pitch)
             )
         );
         if (this.minecraft.world != null) {
@@ -176,8 +191,8 @@ public class DebugOverlay extends GuiElement {
                         + " block)"
                 );
                 LocalDifficulty localDifficulty = this.minecraft.world.getLocalDifficulty(blockPos);
-                if (this.minecraft.isIntegratedServerRunning() && this.minecraft.getServer() != null) {
-                    ServerPlayerEntity serverPlayerEntity = this.minecraft.getServer().getPlayerManager().get(this.minecraft.player.getUuid());
+                if (this.minecraft.isIntegratedServerRunning() && integratedServer != null) {
+                    ServerPlayerEntity serverPlayerEntity = integratedServer.getPlayerManager().get(this.minecraft.player.getUuid());
                     if (serverPlayerEntity != null) {
                         localDifficulty = serverPlayerEntity.world.getLocalDifficulty(new BlockPos(serverPlayerEntity));
                     }
@@ -301,10 +316,10 @@ public class DebugOverlay extends GuiElement {
         }
 
         fill(1, m - 30 + 1, 14, m - 30 + 10, -1873784752);
-        this.textRenderer.draw("60", 2, m - 30 + 2, 14737632);
+        this.textRenderer.draw("60", 2.0F, m - 30 + 2, 14737632);
         this.drawHorizontalLine(0, 239, m - 30, -1);
         fill(1, m - 60 + 1, 14, m - 60 + 10, -1873784752);
-        this.textRenderer.draw("30", 2, m - 60 + 2, 14737632);
+        this.textRenderer.draw("30", 2.0F, m - 60 + 2, 14737632);
         this.drawHorizontalLine(0, 239, m - 60, -1);
         this.drawHorizontalLine(0, 239, m - 1, -1);
         this.drawVerticalLine(0, m - 60, m, -1);

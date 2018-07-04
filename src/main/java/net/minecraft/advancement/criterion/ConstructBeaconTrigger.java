@@ -51,8 +51,8 @@ public class ConstructBeaconTrigger implements CriterionTrigger<ConstructBeaconT
     }
 
     public ConstructBeaconTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-        NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("level"));
-        return new ConstructBeaconTrigger.Instance(numberPredicate);
+        NumberPredicate.Ints ints = NumberPredicate.Ints.fromJson(jsonObject.get("level"));
+        return new ConstructBeaconTrigger.Instance(ints);
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, BeaconBlockEntity beaconBlockEntity) {
@@ -63,19 +63,19 @@ public class ConstructBeaconTrigger implements CriterionTrigger<ConstructBeaconT
     }
 
     public static class Instance extends AbstractCriterionTriggerInstance {
-        private final NumberPredicate level;
+        private final NumberPredicate.Ints level;
 
-        public Instance(NumberPredicate numberPredicate) {
+        public Instance(NumberPredicate.Ints ints) {
             super(ConstructBeaconTrigger.ID);
-            this.level = numberPredicate;
+            this.level = ints;
         }
 
-        public static ConstructBeaconTrigger.Instance constructedBeacon(NumberPredicate numberPredicate) {
-            return new ConstructBeaconTrigger.Instance(numberPredicate);
+        public static ConstructBeaconTrigger.Instance constructedBeacon(NumberPredicate.Ints ints) {
+            return new ConstructBeaconTrigger.Instance(ints);
         }
 
         public boolean run(BeaconBlockEntity beaconBlockEntity) {
-            return this.level.matches(beaconBlockEntity.getLevel());
+            return this.level.test(beaconBlockEntity.getLevel());
         }
 
         @Override

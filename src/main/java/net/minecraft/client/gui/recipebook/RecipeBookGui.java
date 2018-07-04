@@ -408,7 +408,6 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
             languageManager.setLanguage(language);
             this.minecraft.options.language = language.getCode();
             this.minecraft.reloadResources();
-            this.minecraft.textRenderer.setUnicode(this.minecraft.getLanguageManager().isUnicode() || this.minecraft.options.forceUnicodeFont);
             this.minecraft.textRenderer.setBidirectional(languageManager.isBidirectional());
             this.minecraft.options.save();
         }

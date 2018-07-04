@@ -53,7 +53,7 @@ public class BucketItem extends Item {
                     Fluid fluid = ((Bucketable)blockState.getBlock()).takeLiquid(world, blockPos, blockState);
                     if (fluid != Fluids.EMPTY) {
                         playerEntity.incrementStat(Stats.USED.get(this));
-                        playerEntity.playSound(SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
+                        playerEntity.playSound(fluid.is(FluidTags.LAVA) ? SoundEvents.ITEM_BUCKET_FILL_LAVA : SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
                         ItemStack itemStack2 = this.fill(itemStack, playerEntity, fluid.asItem());
                         if (!world.isClient) {
                             CriterionTriggers.FILLED_BUCKET.run((ServerPlayerEntity)playerEntity, new ItemStack(fluid.asItem()));

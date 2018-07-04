@@ -202,8 +202,8 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
 
     @Nullable
     @Override
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl, int i) {
-        return !this.settings.getFeatures().keySet().contains(string) ? null : super.findNearestStructure(world, string, blockPos, bl, i);
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, int i) {
+        return !this.settings.getFeatures().keySet().contains(string) ? null : super.findNearestStructure(world, string, blockPos, i);
     }
 
     class FlatBiome extends Biome {

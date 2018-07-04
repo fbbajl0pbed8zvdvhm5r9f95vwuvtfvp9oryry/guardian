@@ -49,7 +49,7 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public final int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return 0;
     }
 }

@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -71,14 +72,14 @@ public class ClientChunkCache implements ChunkSource {
 
     @Override
     public boolean tick() {
-        long l = System.currentTimeMillis();
+        long l = Utils.getTimeMillis();
 
         for (WorldChunk worldChunk : this.chunks.values()) {
-            worldChunk.tick(System.currentTimeMillis() - l > 5L);
+            worldChunk.tick(Utils.getTimeMillis() - l > 5L);
         }
 
-        if (System.currentTimeMillis() - l > 100L) {
-            LOGGER.info("Warning: Clientside chunk ticking took {} ms", System.currentTimeMillis() - l);
+        if (Utils.getTimeMillis() - l > 100L) {
+            LOGGER.info("Warning: Clientside chunk ticking took {} ms", Utils.getTimeMillis() - l);
         }
 
         return false;

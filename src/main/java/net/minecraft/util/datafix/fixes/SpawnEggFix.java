@@ -12,6 +12,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.datafixer.TypeReferences;
 
 public class SpawnEggFix extends DataFix {
     private static final String[] ENTITIES = DataFixUtils.make(new String[256], strings -> {
@@ -91,12 +92,12 @@ public class SpawnEggFix extends DataFix {
     @Override
     public TypeRewriteRule makeRule() {
         Schema schema = this.getInputSchema();
-        Type<?> type = schema.getType(DSL.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(DSL.ITEM_NAME.typeName(), DSL.namespacedString()));
+        Type<?> type = schema.getType(TypeReferences.ITEM_STACK);
+        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(TypeReferences.ITEM_NAME.typeName(), DSL.namespacedString()));
         OpticFinder<String> opticFinder2 = DSL.fieldFinder("id", DSL.string());
         OpticFinder<?> opticFinder3 = type.findField("tag");
         OpticFinder<?> opticFinder4 = opticFinder3.type().findField("EntityTag");
-        OpticFinder<?> opticFinder5 = DSL.typeFinder(schema.getTypeRaw(DSL.ENTITY));
+        OpticFinder<?> opticFinder5 = DSL.typeFinder(schema.getTypeRaw(TypeReferences.ENTITY));
         return this.fixTypeEverywhereTyped(
             "ItemSpawnEggFix",
             type,
@@ -117,7 +118,7 @@ public class SpawnEggFix extends DataFix {
                         Typed<?> typed5 = typed4.getOrCreateTyped(opticFinder5);
                         Dynamic<?> dynamic2 = typed5.write().set("id", dynamic.createString(string));
                         Typed<?> typed6 = this.getOutputSchema()
-                            .getTypeRaw(DSL.ENTITY)
+                            .getTypeRaw(TypeReferences.ENTITY)
                             .readTyped(dynamic2)
                             .getSecond()
                             .orElseThrow(() -> new IllegalStateException("Could not parse new entity"));

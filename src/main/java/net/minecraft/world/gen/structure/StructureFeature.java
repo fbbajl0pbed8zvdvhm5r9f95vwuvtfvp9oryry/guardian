@@ -89,7 +89,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         return this.findStructure(worldAccess, blockPos).isValid();
     }
 
-    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, boolean bl, int i) {
+    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i) {
         int j = blockPos.getX() >> 4;
         int k = blockPos.getZ() >> 4;
         int l = 0;
@@ -97,22 +97,20 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
 
         while (l <= i) {
             for (int m = -l; m <= l; m++) {
-                boolean bl2 = m == -l || m == l;
+                boolean bl = m == -l || m == l;
 
                 for (int n = -l; n <= l; n++) {
-                    boolean bl3 = n == -l || n == l;
-                    if (bl2 || bl3) {
+                    boolean bl2 = n == -l || n == l;
+                    if (bl || bl2) {
                         int o = j + m;
                         int p = k + n;
-                        if (!bl || !world.doesChunkExist(o, p)) {
-                            StructureStart structureStart = this.getStructureFromReference(world, chunkGenerator, worldGenRandom, ChunkPos.toLong(o, p));
-                            if (structureStart != INVALID) {
-                                return structureStart.getLocatePos();
-                            }
+                        StructureStart structureStart = this.getStructureFromReference(world, chunkGenerator, worldGenRandom, ChunkPos.toLong(o, p));
+                        if (structureStart != INVALID) {
+                            return structureStart.getLocatePos();
+                        }
 
-                            if (l == 0) {
-                                break;
-                            }
+                        if (l == 0) {
+                            break;
                         }
                     }
                 }

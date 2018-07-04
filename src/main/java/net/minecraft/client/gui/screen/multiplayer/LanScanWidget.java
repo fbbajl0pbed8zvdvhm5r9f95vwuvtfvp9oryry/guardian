@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class LanScanWidget extends MultiplayerServerListWidget.C_41899503 {
@@ -21,7 +22,7 @@ public class LanScanWidget extends MultiplayerServerListWidget.C_41899503 {
                 16777215
             );
         String string;
-        switch ((int)(Minecraft.getTime() / 300L % 4L)) {
+        switch ((int)(Utils.getTimeMillis() / 300L % 4L)) {
             case 0:
             default:
                 string = "O o o";

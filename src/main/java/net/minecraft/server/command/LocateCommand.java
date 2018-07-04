@@ -39,7 +39,7 @@ public class LocateCommand {
     }
 
     private static int locate(CommandSourceStack commandSourceStack, String string) throws CommandSyntaxException {
-        BlockPos blockPos = commandSourceStack.getWorld().findNearestStructure(string, new BlockPos(commandSourceStack.getPos()), false, 100);
+        BlockPos blockPos = commandSourceStack.getWorld().findNearestStructure(string, new BlockPos(commandSourceStack.getPos()), 100);
         if (blockPos == null) {
             throw UNABLE_TO_LOCATE_EXCEPTION.create();
         }

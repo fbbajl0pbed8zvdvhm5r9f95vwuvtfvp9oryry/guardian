@@ -328,12 +328,12 @@ public class BookEditScreen extends Screen {
 
             String string2 = I18n.translate("book.editTitle");
             int m = this.textRenderer.getWidth(string2);
-            this.textRenderer.draw(string2, k + 36 + (116 - m) / 2, 34, 0);
+            this.textRenderer.draw(string2, k + 36 + (116 - m) / 2, 34.0F, 0);
             int n = this.textRenderer.getWidth(string);
-            this.textRenderer.draw(string, k + 36 + (116 - n) / 2, 50, 0);
+            this.textRenderer.draw(string, k + 36 + (116 - n) / 2, 50.0F, 0);
             String string3 = I18n.translate("book.byAuthor", this.reader.getName().getString());
             int o = this.textRenderer.getWidth(string3);
-            this.textRenderer.draw(Formatting.DARK_GRAY + string3, k + 36 + (116 - o) / 2, 60, 0);
+            this.textRenderer.draw(Formatting.DARK_GRAY + string3, k + 36 + (116 - o) / 2, 60.0F, 0);
             String string4 = I18n.translate("book.finalizeWarning");
             this.textRenderer.splitAndDraw(string4, k + 36, 82, 116, 0);
         } else {
@@ -368,7 +368,7 @@ public class BookEditScreen extends Screen {
             }
 
             int p = this.textRenderer.getWidth(string5);
-            this.textRenderer.draw(string5, k - p + 192 - 44, 18, 0);
+            this.textRenderer.draw(string5, k - p + 192 - 44, 18.0F, 0);
             if (this.lines == null) {
                 this.textRenderer.splitAndDraw(string6, k + 36, 34, 116, 0);
             } else {

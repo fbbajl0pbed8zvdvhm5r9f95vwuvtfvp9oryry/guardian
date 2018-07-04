@@ -7,16 +7,12 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
+import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.unmapped.C_41040413;
 
 public class HorseSplitFix extends C_41040413 {
     public HorseSplitFix(Schema schema, boolean bl) {
-        super(schema, bl);
-    }
-
-    @Override
-    protected String m_97614322() {
-        return "EntityHorseSplitFix";
+        super("EntityHorseSplitFix", schema, bl);
     }
 
     @Override
@@ -44,7 +40,7 @@ public class HorseSplitFix extends C_41040413 {
             }
 
             dynamic.remove("Type");
-            Type<?> type = this.getOutputSchema().findChoiceType(DSL.ENTITY).types().get(string2);
+            Type<?> type = this.getOutputSchema().findChoiceType(TypeReferences.ENTITY).types().get(string2);
             return Pair.of(string2, type.readTyped(typed.write()).getSecond().orElseThrow(() -> new IllegalStateException("Could not parse the new horse")));
         } else {
             return Pair.of(string, typed);

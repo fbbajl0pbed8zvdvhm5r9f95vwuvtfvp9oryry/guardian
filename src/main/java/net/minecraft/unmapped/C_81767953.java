@@ -10,6 +10,7 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import net.minecraft.datafixer.TypeReferences;
 
 public abstract class C_81767953 extends DataFix {
     private final String f_46772851;
@@ -21,15 +22,17 @@ public abstract class C_81767953 extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(DSL.BLOCK_NAME);
-        Type<Pair<String, String>> type2 = DSL.named(DSL.BLOCK_NAME.typeName(), DSL.namespacedString());
+        Type<?> type = this.getInputSchema().getType(TypeReferences.BLOCK_NAME);
+        Type<Pair<String, String>> type2 = DSL.named(TypeReferences.BLOCK_NAME.typeName(), DSL.namespacedString());
         if (!Objects.equals(type, type2)) {
             throw new IllegalStateException("block type is not what was expected.");
         }
 
         TypeRewriteRule typeRewriteRule = this.fixTypeEverywhere(this.f_46772851 + " for block", type2, dynamicOps -> pair -> pair.mapSecond(this::m_32223157));
         TypeRewriteRule typeRewriteRule2 = this.fixTypeEverywhereTyped(
-            this.f_46772851 + " for block_state", this.getInputSchema().getType(DSL.BLOCK_STATE), typed -> typed.update(DSL.remainderFinder(), dynamic -> {
+            this.f_46772851 + " for block_state",
+            this.getInputSchema().getType(TypeReferences.BLOCK_STATE),
+            typed -> typed.update(DSL.remainderFinder(), dynamic -> {
                 Optional<String> optional = dynamic.get("Name").flatMap(Dynamic::getStringValue);
                 return optional.isPresent() ? dynamic.set("Name", dynamic.createString(this.m_32223157(optional.get()))) : dynamic;
             })

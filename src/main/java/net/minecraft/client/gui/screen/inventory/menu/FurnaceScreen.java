@@ -76,8 +76,8 @@ public class FurnaceScreen extends InventoryMenuScreen implements RecipeUpdateLi
     @Override
     protected void renderLabels(int i, int j) {
         String string = this.inventory.getDisplayName().getString();
-        this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6, 4210752);
-        this.textRenderer.draw(this.playerInventory.getDisplayName().getString(), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6.0F, 4210752);
+        this.textRenderer.draw(this.playerInventory.getDisplayName().getString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

@@ -13,6 +13,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
@@ -71,7 +72,7 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
             GlStateManager.translatef(0.5F, 0.5F, 0.0F);
             GlStateManager.scalef(0.5F, 0.5F, 1.0F);
             float n = l + 1;
-            GlStateManager.translatef(17.0F / n, (2.0F + n / 1.5F) * ((float)Minecraft.getTime() % 800000.0F / 800000.0F), 0.0F);
+            GlStateManager.translatef(17.0F / n, (2.0F + n / 1.5F) * ((float)Utils.getTimeMillis() % 800000.0F / 800000.0F), 0.0F);
             GlStateManager.rotatef((n * n * 4321.0F + n * 9.0F) * 2.0F, 0.0F, 0.0F, 1.0F);
             GlStateManager.scalef(4.5F - n / 4.0F, 4.5F - n / 4.0F, 1.0F);
             GlStateManager.multMatrix(PROJECTION);

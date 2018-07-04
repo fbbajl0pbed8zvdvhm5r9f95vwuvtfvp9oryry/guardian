@@ -50,8 +50,8 @@ public class UsedEnderEyeTrigger implements CriterionTrigger<UsedEnderEyeTrigger
     }
 
     public UsedEnderEyeTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-        NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("distance"));
-        return new UsedEnderEyeTrigger.Instance(numberPredicate);
+        NumberPredicate.Floats floats = NumberPredicate.Floats.fromJson(jsonObject.get("distance"));
+        return new UsedEnderEyeTrigger.Instance(floats);
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, BlockPos blockPos) {
@@ -64,15 +64,15 @@ public class UsedEnderEyeTrigger implements CriterionTrigger<UsedEnderEyeTrigger
     }
 
     public static class Instance extends AbstractCriterionTriggerInstance {
-        private final NumberPredicate distance;
+        private final NumberPredicate.Floats distance;
 
-        public Instance(NumberPredicate numberPredicate) {
+        public Instance(NumberPredicate.Floats floats) {
             super(UsedEnderEyeTrigger.ID);
-            this.distance = numberPredicate;
+            this.distance = floats;
         }
 
         public boolean run(double d) {
-            return this.distance.matches(d);
+            return this.distance.test(d);
         }
     }
 

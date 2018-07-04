@@ -3,10 +3,11 @@ package net.minecraft.unmapped;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
+import net.minecraft.datafixer.TypeReferences;
 
 public class C_25682980 extends C_44893374 {
     public C_25682980(Schema schema, boolean bl) {
-        super(schema, bl, "Colorless shulker entity fix", DSL.ENTITY, "minecraft:shulker");
+        super(schema, bl, "Colorless shulker entity fix", TypeReferences.ENTITY, "minecraft:shulker");
     }
 
     @Override

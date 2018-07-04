@@ -2,6 +2,7 @@ package net.minecraft.util.datafix.fixes;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
@@ -10,6 +11,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.datafixer.TypeReferences;
 
 public class MobSpawnerEntityIdFix extends DataFix {
     public MobSpawnerEntityIdFix(Schema schema, boolean bl) {
@@ -23,7 +25,7 @@ public class MobSpawnerEntityIdFix extends DataFix {
 
         Optional<String> optional = dynamic.get("EntityId").flatMap(Dynamic::getStringValue);
         if (optional.isPresent()) {
-            Dynamic<?> dynamic2 = dynamic.getOrEmpty("SpawnData");
+            Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamic.get("SpawnData"), dynamic.emptyMap());
             dynamic2 = dynamic2.set("id", dynamic2.createString(optional.get().isEmpty() ? "Pig" : optional.get()));
             dynamic = dynamic.set("SpawnData", dynamic2);
             dynamic = dynamic.remove("EntityId");
@@ -31,15 +33,24 @@ public class MobSpawnerEntityIdFix extends DataFix {
 
         Optional<? extends Stream<? extends Dynamic<?>>> optional2 = dynamic.get("SpawnPotentials").flatMap(Dynamic::getStream);
         if (optional2.isPresent()) {
-            dynamic = dynamic.set("SpawnPotentials", dynamic.createList(optional2.get().map(dynamicx -> {
-                Optional<String> optionalx = dynamicx.get("Type").flatMap(Dynamic::getStringValue);
-                if (optionalx.isPresent()) {
-                    Dynamic<?> dynamic2 = dynamicx.getOrEmpty("Properties").set("id", dynamicx.createString(optionalx.get()));
-                    return dynamicx.set("Entity", dynamic2).remove("Type").remove("Properties");
-                } else {
-                    return dynamicx;
-                }
-            })));
+            dynamic = dynamic.set(
+                "SpawnPotentials",
+                dynamic.createList(
+                    optional2.get()
+                        .map(
+                            dynamicx -> {
+                                Optional<String> optionalx = dynamicx.get("Type").flatMap(Dynamic::getStringValue);
+                                if (optionalx.isPresent()) {
+                                    Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamicx.get("Properties"), dynamicx.emptyMap())
+                                        .set("id", dynamicx.createString(optionalx.get()));
+                                    return dynamicx.set("Entity", dynamic2).remove("Type").remove("Properties");
+                                } else {
+                                    return dynamicx;
+                                }
+                            }
+                        )
+                )
+            );
         }
 
         return dynamic;
@@ -47,8 +58,8 @@ public class MobSpawnerEntityIdFix extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getOutputSchema().getType(DSL.UNTAGGED_SPAWNER);
-        return this.fixTypeEverywhereTyped("MobSpawnerEntityIdentifiersFix", this.getInputSchema().getType(DSL.UNTAGGED_SPAWNER), type, typed -> {
+        Type<?> type = this.getOutputSchema().getType(TypeReferences.UNTAGGED_SPAWNER);
+        return this.fixTypeEverywhereTyped("MobSpawnerEntityIdentifiersFix", this.getInputSchema().getType(TypeReferences.UNTAGGED_SPAWNER), type, typed -> {
             Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
             dynamic = dynamic.set("id", dynamic.createString("MobSpawner"));
             Pair<?, ? extends Optional<? extends Typed<?>>> pair = type.readTyped(this.m_75042083(dynamic));

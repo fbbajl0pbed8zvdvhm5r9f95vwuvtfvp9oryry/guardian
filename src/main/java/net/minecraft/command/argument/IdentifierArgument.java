@@ -9,7 +9,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.entity.EntityType;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
@@ -24,9 +23,6 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
     );
     public static final DynamicCommandExceptionType UNKNOWN_RECIPE_EXCEPTION = new DynamicCommandExceptionType(
         object -> new TranslatableText("recipe.notFound", object)
-    );
-    public static final DynamicCommandExceptionType UNKNOWN_ENTITY_EXCEPTION = new DynamicCommandExceptionType(
-        object -> new TranslatableText("entity.notFound", object)
     );
 
     public static IdentifierArgument identifier() {
@@ -53,17 +49,7 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
         }
     }
 
-    public static Identifier getEntityType(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        Identifier identifier = commandContext.getArgument(string, Identifier.class);
-        EntityType<?> entityType = EntityType.REGISTRY.get(identifier);
-        if (entityType != null && entityType.isSummonable()) {
-            return identifier;
-        } else {
-            throw UNKNOWN_ENTITY_EXCEPTION.create(identifier);
-        }
-    }
-
-    public static Identifier getId(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+    public static Identifier getId(CommandContext<CommandSourceStack> commandContext, String string) {
         return commandContext.getArgument(string, Identifier.class);
     }
 

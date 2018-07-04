@@ -12,6 +12,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
+import net.minecraft.datafixer.TypeReferences;
 import org.apache.commons.lang3.math.NumberUtils;
 
 public class C_95290265 extends DataFix {
@@ -28,18 +29,16 @@ public class C_95290265 extends DataFix {
     @Override
     public TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            "LevelFlatGeneratorInfoFix", this.getInputSchema().getType(DSL.LEVEL), typed -> typed.update(DSL.remainderFinder(), this::m_02025380)
+            "LevelFlatGeneratorInfoFix", this.getInputSchema().getType(TypeReferences.LEVEL), typed -> typed.update(DSL.remainderFinder(), this::m_02025380)
         );
     }
 
     private Dynamic<?> m_02025380(Dynamic<?> dynamic) {
-        if (dynamic.getString("generatorName").equalsIgnoreCase("flat")) {
-            dynamic.update(
+        return dynamic.getString("generatorName").equalsIgnoreCase("flat")
+            ? dynamic.update(
                 "generatorOptions", dynamicx -> DataFixUtils.orElse(dynamicx.getStringValue().map(this::m_50426624).map(dynamicx::createString), dynamicx)
-            );
-        }
-
-        return dynamic;
+            )
+            : dynamic;
     }
 
     @VisibleForTesting

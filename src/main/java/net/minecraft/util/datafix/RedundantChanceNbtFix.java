@@ -8,6 +8,7 @@ import com.mojang.datafixers.schemas.Schema;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.datafixer.TypeReferences;
 
 public class RedundantChanceNbtFix extends DataFix {
     public RedundantChanceNbtFix(Schema schema, boolean bl) {
@@ -18,7 +19,7 @@ public class RedundantChanceNbtFix extends DataFix {
     public TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
             "EntityRedundantChanceTagsFix",
-            this.getInputSchema().getType(DSL.ENTITY),
+            this.getInputSchema().getType(TypeReferences.ENTITY),
             typed -> typed.update(
                 DSL.remainderFinder(),
                 dynamic -> {
