@@ -336,7 +336,7 @@ public class AreaEffectCloudEntity extends Entity {
             try {
                 this.setParticleType(ParticleArgument.parseParticle(new StringReader(nbtCompound.getString("Particle"))));
             } catch (CommandSyntaxException commandSyntaxException) {
-                LOGGER.warn("Couldn't load custom particle " + nbtCompound.getString("Particle"), commandSyntaxException);
+                LOGGER.warn("Couldn't load custom particle {}", nbtCompound.getString("Particle"), commandSyntaxException);
             }
         }
 

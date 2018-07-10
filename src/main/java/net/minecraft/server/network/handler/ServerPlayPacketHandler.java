@@ -30,6 +30,8 @@ import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
+import net.minecraft.network.packet.c2s.play.QueryBlockEntityNbtC2SPacket;
+import net.minecraft.network.packet.c2s.play.QueryEntityNbtC2SPacket;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.RenameItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
@@ -116,5 +118,9 @@ public interface ServerPlayPacketHandler extends PacketHandler {
     void handleSelectTrade(SelectTradeC2SPacket selectTradeC2SPacket);
 
     void handleEditBook(EditBookC2SPacket editBookC2SPacket);
+
+    void handleQueryEntityNbt(QueryEntityNbtC2SPacket queryEntityNbtC2SPacket);
+
+    void handleQueryBlockEntityNbt(QueryBlockEntityNbtC2SPacket queryBlockEntityNbtC2SPacket);
 }
 

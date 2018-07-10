@@ -66,7 +66,7 @@ public abstract class TagsProvider<T> implements DataProvider {
 
                 hashCache.put(path, string2);
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't save tags to " + path, iOException);
+                LOGGER.error("Couldn't save tags to {}", path, iOException);
             }
         }
     }

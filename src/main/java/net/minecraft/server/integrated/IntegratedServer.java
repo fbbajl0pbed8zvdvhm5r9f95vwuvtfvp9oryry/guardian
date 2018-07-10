@@ -8,6 +8,7 @@ import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.File;
 import java.io.IOException;
+import java.util.UUID;
 import java.util.concurrent.FutureTask;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -42,6 +43,7 @@ public class IntegratedServer extends MinecraftServer {
     private boolean paused;
     private int lanPort = -1;
     private LanServerPinger pinger;
+    private UUID localPlayerUuid;
 
     public IntegratedServer(
         Minecraft minecraft,
@@ -129,7 +131,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 1.13-pre6");
+        LOGGER.info("Starting integrated minecraft server version 1.13-pre7");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -315,7 +317,7 @@ public class IntegratedServer extends MinecraftServer {
     public void stop() {
         Futures.getUnchecked(this.execute(() -> {
             for (ServerPlayerEntity serverPlayerEntity : Lists.newArrayList(this.getPlayerManager().getAll())) {
-                if (!serverPlayerEntity.getUuid().equals(this.minecraft.player.getUuid())) {
+                if (!serverPlayerEntity.getUuid().equals(this.localPlayerUuid)) {
                     this.getPlayerManager().remove(serverPlayerEntity);
                 }
             }
@@ -351,6 +353,10 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public int getOpPermissionLevel() {
         return 2;
+    }
+
+    public void setLocalPlayerUuid(UUID uUID) {
+        this.localPlayerUuid = uUID;
     }
 }
 

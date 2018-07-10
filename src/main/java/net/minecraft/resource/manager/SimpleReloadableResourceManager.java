@@ -134,7 +134,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
 
         stopwatch.stop();
         LOGGER.info("----");
-        LOGGER.info("Complete resource reload took " + stopwatch.elapsed(TimeUnit.MILLISECONDS) + " ms");
+        LOGGER.info("Complete resource reload took {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
 
         for (String string : list) {
             LOGGER.info(string);

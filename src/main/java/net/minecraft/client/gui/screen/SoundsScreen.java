@@ -96,7 +96,7 @@ public class SoundsScreen extends Screen {
     class SoundSliderWidget extends ButtonWidget {
         private final SoundCategory soundCatergory;
         private final String widgetName;
-        public double sliderButtonPos = 1.0;
+        public double sliderButtonPos;
         public boolean dragging;
 
         public SoundSliderWidget(int i, int j, int k, SoundCategory soundCategory, boolean bl) {

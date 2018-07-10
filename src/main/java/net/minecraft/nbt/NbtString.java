@@ -62,12 +62,8 @@ public class NbtString implements NbtElement {
 
     @Override
     public Text getDisplayText(String string, int i) {
-        LiteralText literalText = new LiteralText("\"");
-        LiteralText literalText2 = new LiteralText(of(this.value, false));
-        literalText2.getStyle().setColor(SYNTAX_HIGHLIGHT_STRING);
-        literalText.append(literalText2);
-        literalText.append("\"");
-        return literalText;
+        Text text = new LiteralText(of(this.value, false)).setFormatting(SYNTAX_HIGHLIGHT_STRING);
+        return new LiteralText("\"").append(text).append("\"");
     }
 
     public static String of(String string, boolean bl) {

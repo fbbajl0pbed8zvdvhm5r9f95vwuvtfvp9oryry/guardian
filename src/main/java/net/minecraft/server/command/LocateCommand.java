@@ -45,10 +45,12 @@ public class LocateCommand {
         }
 
         int i = MathHelper.floor(blockPos.distanceTo(new BlockPos(commandSourceStack.getPos())));
-        Text text = TextUtils.wrapInSquareBrackets(new TranslatableText("chat.coordinates", blockPos.getX(), "~", blockPos.getZ()));
-        text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos.getX() + " ~ " + blockPos.getZ()));
-        text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableText("chat.coordinates.tooltip")));
-        text.getStyle().setColor(Formatting.GREEN);
+        Text text = TextUtils.wrapInSquareBrackets(new TranslatableText("chat.coordinates", blockPos.getX(), "~", blockPos.getZ()))
+            .withStyle(
+                style -> style.setColor(Formatting.GREEN)
+                    .setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos.getX() + " ~ " + blockPos.getZ()))
+                    .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableText("chat.coordinates.tooltip")))
+            );
         commandSourceStack.sendSuccess(new TranslatableText("commands.locate.success", string, text, i), false);
         return i;
     }

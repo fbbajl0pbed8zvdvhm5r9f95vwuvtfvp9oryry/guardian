@@ -23,19 +23,27 @@ public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfig
     private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.GUARDIAN, 1, 2, 4));
 
     @Override
+    protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
+        int m = chunkGenerator.getSettings().getMonumentsSpacing();
+        int n = chunkGenerator.getSettings().getMonumentsSeparation();
+        int o = i + m * k;
+        int p = j + m * l;
+        int q = o < 0 ? o - m - 1 : o;
+        int r = p < 0 ? p - m - 1 : p;
+        int s = q / m;
+        int t = r / m;
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), s, t, 10387313);
+        s *= m;
+        t *= m;
+        s += (random.nextInt(m - n) + random.nextInt(m - n)) / 2;
+        t += (random.nextInt(m - n) + random.nextInt(m - n)) / 2;
+        return new ChunkPos(s, t);
+    }
+
+    @Override
     protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
-        int k = chunkGenerator.getSettings().getMonumentsSpacing();
-        int l = chunkGenerator.getSettings().getMonumentsSeparation();
-        int m = i < 0 ? i - k - 1 : i;
-        int n = j < 0 ? j - k - 1 : j;
-        int o = m / k;
-        int p = n / k;
-        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), o, p, 10387313);
-        o *= k;
-        p *= k;
-        o += (random.nextInt(k - l) + random.nextInt(k - l)) / 2;
-        p += (random.nextInt(k - l) + random.nextInt(k - l)) / 2;
-        if (i == o && j == p) {
+        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, random, i, j, 0, 0);
+        if (i == chunkPos.x && j == chunkPos.z) {
             for (Biome biome : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, j * 16 + 9, 16)) {
                 if (!chunkGenerator.canGenerateStructure(biome, Feature.OCEAN_MONUMENT)) {
                     return false;

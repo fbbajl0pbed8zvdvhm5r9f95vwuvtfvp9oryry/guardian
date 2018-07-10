@@ -53,12 +53,8 @@ public class NbtLong extends NbtNumber {
 
     @Override
     public Text getDisplayText(String string, int i) {
-        Text text = new LiteralText(String.valueOf(this.value));
-        text.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER);
-        Text text2 = new LiteralText("L");
-        text2.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER_TYPE);
-        text.append(text2);
-        return text;
+        Text text = new LiteralText("L").setFormatting(SYNTAX_HIGHLIGHT_NUMBER_TYPE);
+        return new LiteralText(String.valueOf(this.value)).append(text).setFormatting(SYNTAX_HIGHLIGHT_NUMBER);
     }
 
     @Override

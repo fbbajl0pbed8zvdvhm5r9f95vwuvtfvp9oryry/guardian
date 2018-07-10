@@ -8,9 +8,12 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
+import net.minecraft.tag.Tag;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -89,9 +92,13 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected void jumpInLava() {
-        this.velocityY = 0.22F + this.getSize() * 0.05F;
-        this.velocityDirty = true;
+    protected void m_6877816(Tag<Fluid> tag) {
+        if (tag == FluidTags.LAVA) {
+            this.velocityY = 0.22F + this.getSize() * 0.05F;
+            this.velocityDirty = true;
+        } else {
+            super.m_6877816(tag);
+        }
     }
 
     @Override

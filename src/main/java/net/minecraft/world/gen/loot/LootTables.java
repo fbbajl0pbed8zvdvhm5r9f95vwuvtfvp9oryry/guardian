@@ -52,7 +52,7 @@ public class LootTables implements ResourceReloadListener {
                     this.tables.put(identifier2, lootTable);
                 }
             } catch (Throwable throwable) {
-                LOGGER.error("Couldn't read loot table " + identifier2 + " from " + identifier, throwable);
+                LOGGER.error("Couldn't read loot table {} from {}", identifier2, identifier, throwable);
             }
         }
     }

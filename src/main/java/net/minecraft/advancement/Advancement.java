@@ -22,6 +22,7 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -59,18 +60,11 @@ public class Advancement {
         if (advancementInfo == null) {
             this.displayName = new LiteralText(identifier.toString());
         } else {
-            this.displayName = new LiteralText("[");
-            this.displayName.getStyle().setColor(advancementInfo.getFrameType().getColor());
-            Text text = advancementInfo.getTitle().copy();
-            Text text2 = new LiteralText("");
-            Text text3 = text.copy();
-            text3.getStyle().setColor(advancementInfo.getFrameType().getColor());
-            text2.append(text3);
-            text2.append("\n");
-            text2.append(advancementInfo.getDescription());
-            text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2));
-            this.displayName.append(text);
-            this.displayName.append("]");
+            Text text = advancementInfo.getTitle();
+            Formatting formatting = advancementInfo.getFrameType().getColor();
+            Text text2 = text.copy().setFormatting(formatting).append("\n").append(advancementInfo.getDescription());
+            Text text3 = text.copy().withStyle(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2)));
+            this.displayName = new LiteralText("[").append(text3).append("]").setFormatting(formatting);
         }
     }
 

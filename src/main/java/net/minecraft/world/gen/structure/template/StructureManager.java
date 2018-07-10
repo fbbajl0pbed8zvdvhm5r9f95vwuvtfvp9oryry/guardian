@@ -92,7 +92,7 @@ public class StructureManager implements ResourceReloadListener {
         } catch (FileNotFoundException fileNotFoundException) {
             return null;
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't load structure from " + path, iOException);
+            LOGGER.error("Couldn't load structure from {}", path, iOException);
             return null;
         }
     }
@@ -123,7 +123,7 @@ public class StructureManager implements ResourceReloadListener {
         try {
             Files.createDirectories(path2);
         } catch (IOException iOException) {
-            LOGGER.error("Failed to create parent directory: " + path2);
+            LOGGER.error("Failed to create parent directory: {}", path2);
             return false;
         }
 

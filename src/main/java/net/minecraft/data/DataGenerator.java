@@ -35,11 +35,11 @@ public class DataGenerator {
         Stopwatch stopwatch = Stopwatch.createUnstarted();
 
         for (DataProvider dataProvider : this.providers) {
-            LOGGER.info("Starting provider: " + dataProvider.getName());
+            LOGGER.info("Starting provider: {}", dataProvider.getName());
             stopwatch.start();
             dataProvider.run(hashCache);
             stopwatch.stop();
-            LOGGER.info(dataProvider.getName() + " finished after " + stopwatch.elapsed(TimeUnit.MILLISECONDS) + " ms");
+            LOGGER.info("{} finished after {} ms", dataProvider.getName(), stopwatch.elapsed(TimeUnit.MILLISECONDS));
             stopwatch.reset();
         }
 

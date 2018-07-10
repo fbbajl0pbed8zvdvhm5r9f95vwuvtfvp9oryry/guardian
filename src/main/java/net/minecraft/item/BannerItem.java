@@ -9,6 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.World;
@@ -32,7 +33,7 @@ public class BannerItem extends WheatSeedsItem {
                 DyeColor dyeColor = DyeColor.byId(nbtCompound2.getInt("Color"));
                 BannerPattern bannerPattern = BannerPattern.byId(nbtCompound2.getString("Pattern"));
                 if (bannerPattern != null) {
-                    list.add(new TranslatableText("block.minecraft.banner." + bannerPattern.getName() + '.' + dyeColor.getKey()));
+                    list.add(new TranslatableText("block.minecraft.banner." + bannerPattern.getName() + '.' + dyeColor.getKey()).setFormatting(Formatting.GRAY));
                 }
             }
         }

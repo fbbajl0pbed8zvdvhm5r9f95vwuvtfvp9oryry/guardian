@@ -491,7 +491,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.13-pre6", 388));
+                this.status.setVersion(new ServerStatus.Version("1.13-pre7", 389));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -517,7 +517,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             }
         } catch (Throwable throwable2) {
             LOGGER.error("Encountered an unexpected exception", throwable2);
-            CrashReport crashReport = null;
+            CrashReport crashReport;
             if (throwable2 instanceof CrashException) {
                 crashReport = this.populateCrashReport(((CrashException)throwable2).getReport());
             } else {
@@ -561,7 +561,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                 Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
                 ImageIO.write(bufferedImage, "PNG", new ByteBufOutputStream(byteBuf));
                 ByteBuffer byteBuffer = Base64.getEncoder().encode(byteBuf.nioBuffer());
-                serverStatus.setFavicon("data:image/png;base64," + StandardCharsets.UTF_8.decode(byteBuffer).toString());
+                serverStatus.setFavicon("data:image/png;base64," + StandardCharsets.UTF_8.decode(byteBuffer));
             } catch (Exception exception) {
                 LOGGER.error("Couldn't load server icon", exception);
             } finally {
@@ -840,7 +840,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public String getGameVersion() {
-        return "1.13-pre6";
+        return "1.13-pre7";
     }
 
     public int getPlayerCount() {

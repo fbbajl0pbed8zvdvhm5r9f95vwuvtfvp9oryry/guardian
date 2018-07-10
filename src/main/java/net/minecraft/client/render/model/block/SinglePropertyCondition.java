@@ -27,7 +27,7 @@ public class SinglePropertyCondition implements Condition {
     public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> stateDefinition) {
         Property<?> property = stateDefinition.getProperty(this.key);
         if (property == null) {
-            throw new RuntimeException(this.toString() + ": Definition: " + stateDefinition + " has no property: " + this.key);
+            throw new RuntimeException(this + ": Definition: " + stateDefinition + " has no property: " + this.key);
         }
 
         String string = this.value;
@@ -38,7 +38,7 @@ public class SinglePropertyCondition implements Condition {
 
         List<String> list = SPLITTER.splitToList(string);
         if (list.isEmpty()) {
-            throw new RuntimeException(this.toString() + ": has an empty value: " + this.value);
+            throw new RuntimeException(this + ": has an empty value: " + this.value);
         }
 
         Predicate<BlockState> predicate;
@@ -54,7 +54,7 @@ public class SinglePropertyCondition implements Condition {
     private Predicate<BlockState> ofValue(Property<?> property, String string) {
         Optional<?> optional = property.getValue(string);
         if (!optional.isPresent()) {
-            throw new RuntimeException(this.toString() + ": has an unknown value: " + this.value);
+            throw new RuntimeException(this + ": has an unknown value: " + this.value);
         } else {
             return blockState -> blockState.get(property).equals(optional.get());
         }

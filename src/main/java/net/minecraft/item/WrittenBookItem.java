@@ -65,14 +65,10 @@ public class WrittenBookItem extends Item {
             NbtCompound nbtCompound = itemStack.getNbt();
             String string = nbtCompound.getString("author");
             if (!StringUtils.isStringEmpty(string)) {
-                Text text = new TranslatableText("book.byAuthor", string);
-                text.getStyle().setColor(Formatting.GRAY);
-                list.add(text);
+                list.add(new TranslatableText("book.byAuthor", string).setFormatting(Formatting.GRAY));
             }
 
-            Text text2 = new TranslatableText("book.generation." + nbtCompound.getInt("generation"));
-            text2.getStyle().setColor(Formatting.GRAY);
-            list.add(text2);
+            list.add(new TranslatableText("book.generation." + nbtCompound.getInt("generation")).setFormatting(Formatting.GRAY));
         }
     }
 

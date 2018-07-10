@@ -29,8 +29,7 @@ public class TextRenderUtils {
                 int l = string.indexOf(10);
                 String string2 = string.substring(l + 1);
                 string = string.substring(0, l + 1);
-                Text text4 = new LiteralText(string2);
-                text4.setStyle(text3.getStyle().deepCopy());
+                Text text4 = new LiteralText(string2).setStyle(text3.getStyle().deepCopy());
                 list2.add(k + 1, text4);
                 bl3 = true;
             }
@@ -38,8 +37,7 @@ public class TextRenderUtils {
             String string3 = prepareText(text3.getStyle().asString() + string, bl2);
             String string4 = string3.endsWith("\n") ? string3.substring(0, string3.length() - 1) : string3;
             int m = textRenderer.getWidth(string4);
-            LiteralText literalText = new LiteralText(string4);
-            literalText.setStyle(text3.getStyle().deepCopy());
+            Text text5 = new LiteralText(string4).setStyle(text3.getStyle().deepCopy());
             if (j + m > i) {
                 String string5 = textRenderer.trim(string3, i - j, false);
                 String string6 = string5.length() < string3.length() ? string3.substring(string5.length()) : null;
@@ -57,21 +55,20 @@ public class TextRenderUtils {
                         string6 = string3;
                     }
 
-                    LiteralText literalText2 = new LiteralText(string6);
-                    literalText2.setStyle(text3.getStyle().deepCopy());
-                    list2.add(k + 1, literalText2);
+                    Text text6 = new LiteralText(string6).setStyle(text3.getStyle().deepCopy());
+                    list2.add(k + 1, text6);
                 }
 
                 string3 = string5;
                 m = textRenderer.getWidth(string3);
-                literalText = new LiteralText(string3);
-                literalText.setStyle(text3.getStyle().deepCopy());
+                text5 = new LiteralText(string3);
+                text5.setStyle(text3.getStyle().deepCopy());
                 bl3 = true;
             }
 
             if (j + m <= i) {
                 j += m;
-                text2.append(literalText);
+                text2.append(text5);
             } else {
                 bl3 = true;
             }

@@ -52,9 +52,9 @@ public class NbtToSnbt implements DataProvider {
                 bufferedWriter.write(string2);
             }
 
-            LOGGER.info("Converted " + string + " from NBT to SNBT");
+            LOGGER.info("Converted {} from NBT to SNBT", string);
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't convert " + string + " from NBT to SNBT at " + path, iOException);
+            LOGGER.error("Couldn't convert {} from NBT to SNBT at {}", string, path, iOException);
         }
     }
 }

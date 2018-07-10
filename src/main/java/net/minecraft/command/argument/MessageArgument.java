@@ -45,27 +45,27 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
 
         public Text toText(CommandSourceStack commandSourceStack, boolean bl) throws CommandSyntaxException {
             if (this.parts.length != 0 && bl) {
-                LiteralText literalText = new LiteralText(this.text.substring(0, this.parts[0].getStart()));
+                Text text = new LiteralText(this.text.substring(0, this.parts[0].getStart()));
                 int i = this.parts[0].getStart();
 
                 for (MessageArgument.Part part : this.parts) {
-                    Text text = part.getText(commandSourceStack);
+                    Text text2 = part.getText(commandSourceStack);
                     if (i < part.getStart()) {
-                        literalText.append(this.text.substring(i, part.getStart()));
+                        text.append(this.text.substring(i, part.getStart()));
                     }
 
-                    if (text != null) {
-                        literalText.append(text);
+                    if (text2 != null) {
+                        text.append(text2);
                     }
 
                     i = part.getEnd();
                 }
 
                 if (i < this.text.length()) {
-                    literalText.append(this.text.substring(i, this.text.length()));
+                    text.append(this.text.substring(i, this.text.length()));
                 }
 
-                return literalText;
+                return text;
             } else {
                 return new LiteralText(this.text);
             }

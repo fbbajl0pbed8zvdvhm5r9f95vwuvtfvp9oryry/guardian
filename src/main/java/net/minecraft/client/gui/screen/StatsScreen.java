@@ -278,9 +278,8 @@ public class StatsScreen extends Screen implements StatsListener {
             }
 
             Stat<Identifier> stat = this.f_7650721.next();
-            TranslatableText translatableText = new TranslatableText("stat." + stat.getValue().toString().replace(':', '.'));
-            translatableText.getStyle().setColor(Formatting.GRAY);
-            this.drawString(StatsScreen.this.textRenderer, translatableText.getString(), j + 2, k + 1, i % 2 == 0 ? 16777215 : 9474192);
+            Text text = new TranslatableText("stat." + stat.getValue().toString().replace(':', '.')).setFormatting(Formatting.GRAY);
+            this.drawString(StatsScreen.this.textRenderer, text.getString(), j + 2, k + 1, i % 2 == 0 ? 16777215 : 9474192);
             String string = stat.format(StatsScreen.this.stats.get(stat));
             this.drawString(
                 StatsScreen.this.textRenderer, string, j + 2 + 213 - StatsScreen.this.textRenderer.getWidth(string), k + 1, i % 2 == 0 ? 16777215 : 9474192

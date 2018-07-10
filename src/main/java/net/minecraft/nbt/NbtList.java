@@ -263,27 +263,27 @@ public class NbtList extends NbtCollection<NbtElement> {
             return new LiteralText("[]");
         }
 
-        LiteralText literalText = new LiteralText("[");
+        Text text = new LiteralText("[");
         if (!string.isEmpty()) {
-            literalText.append("\n");
+            text.append("\n");
         }
 
         for (int j = 0; j < this.elements.size(); j++) {
-            Text text = new LiteralText(Strings.repeat(string, i + 1));
-            text.append(this.elements.get(j).getDisplayText(string, i + 1));
+            Text text2 = new LiteralText(Strings.repeat(string, i + 1));
+            text2.append(this.elements.get(j).getDisplayText(string, i + 1));
             if (j != this.elements.size() - 1) {
-                text.append(',' + (string.isEmpty() ? " " : "\n"));
+                text2.append(String.valueOf(',')).append(string.isEmpty() ? " " : "\n");
             }
 
-            literalText.append(text);
+            text.append(text2);
         }
 
         if (!string.isEmpty()) {
-            literalText.append("\n" + Strings.repeat(string, i));
+            text.append("\n").append(Strings.repeat(string, i));
         }
 
-        literalText.append("]");
-        return literalText;
+        text.append("]");
+        return text;
     }
 
     public int getElementType() {

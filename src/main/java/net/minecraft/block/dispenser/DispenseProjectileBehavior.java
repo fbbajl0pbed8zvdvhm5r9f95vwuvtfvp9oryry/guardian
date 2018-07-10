@@ -13,8 +13,9 @@ public abstract class DispenseProjectileBehavior extends DispenseItemBehavior {
     @Override
     public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
         World world = iBlockSource.getWorld();
+        IPosition iPosition = DispenserBlock.getDispensePos(iBlockSource);
         Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
-        Dispensable dispensable = this.createProjectile(world, iBlockSource, itemStack);
+        Dispensable dispensable = this.createProjectile(world, iPosition, itemStack);
         dispensable.dispense(direction.getOffsetX(), direction.getOffsetY() + 0.1F, direction.getOffsetZ(), this.getForce(), this.getVariation());
         world.addEntity((Entity)dispensable);
         itemStack.decrease(1);

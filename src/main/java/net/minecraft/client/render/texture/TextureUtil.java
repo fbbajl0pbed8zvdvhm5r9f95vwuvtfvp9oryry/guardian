@@ -31,10 +31,18 @@ public class TextureUtil {
     }
 
     public static void prepare(int i, int j, int k) {
-        prepare(i, 0, j, k);
+        prepare(NativeImage.InternalGlFormat.RGBA, i, 0, j, k);
     }
 
-    public static void prepare(int i, int j, int k, int l) {
+    public static void m_9065985(NativeImage.InternalGlFormat internalGlFormat, int i, int j, int k) {
+        prepare(internalGlFormat, i, 0, j, k);
+    }
+
+    public static void m_4864924(int i, int j, int k, int l) {
+        prepare(NativeImage.InternalGlFormat.RGBA, i, j, k, l);
+    }
+
+    public static void prepare(NativeImage.InternalGlFormat internalGlFormat, int i, int j, int k, int l) {
         bind(i);
         if (j >= 0) {
             GlStateManager.texParameter(3553, 33085, j);
@@ -44,7 +52,7 @@ public class TextureUtil {
         }
 
         for (int m = 0; m <= j; m++) {
-            GlStateManager.texImage2D(3553, m, 6408, k >> m, l >> m, 0, 6408, 5121, null);
+            GlStateManager.texImage2D(3553, m, internalGlFormat.glFormat(), k >> m, l >> m, 0, 6408, 5121, null);
         }
     }
 

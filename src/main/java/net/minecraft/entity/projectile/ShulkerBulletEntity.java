@@ -23,7 +23,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -62,10 +61,10 @@ public class ShulkerBulletEntity extends Entity {
     public ShulkerBulletEntity(World world, LivingEntity livingEntity, Entity entity, Direction.Axis axis) {
         this(world);
         this.owner = livingEntity;
-        Vec3d vec3d = livingEntity.getShape().center();
-        double d = MathHelper.floor(vec3d.x) + 0.5;
-        double e = MathHelper.floor(vec3d.y) + 0.5;
-        double f = MathHelper.floor(vec3d.z) + 0.5;
+        BlockPos blockPos = new BlockPos(livingEntity);
+        double d = blockPos.getX() + 0.5;
+        double e = blockPos.getY() + 0.5;
+        double f = blockPos.getZ() + 0.5;
         this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
         this.target = entity;
         this.direction = Direction.UP;

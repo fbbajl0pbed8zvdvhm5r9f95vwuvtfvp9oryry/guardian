@@ -9,6 +9,7 @@ import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
@@ -44,7 +45,7 @@ public class EnchantedBookItem extends Item {
             NbtCompound nbtCompound = nbtList.getCompound(i);
             Enchantment enchantment = Enchantment.REGISTRY.get(Identifier.parse(nbtCompound.getString("id")));
             if (enchantment != null) {
-                list.add(enchantment.getName(nbtCompound.getInt("lvl")));
+                list.add(enchantment.getName(nbtCompound.getInt("lvl")).setFormatting(Formatting.GRAY));
             }
         }
     }

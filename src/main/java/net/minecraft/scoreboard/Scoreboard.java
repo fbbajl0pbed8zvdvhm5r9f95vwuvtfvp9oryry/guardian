@@ -251,11 +251,10 @@ public class Scoreboard {
     public void onObjectiveCreated(ScoreboardObjective scoreboardObjective) {
     }
 
-    public void onObjectiveRemoved(ScoreboardObjective scoreboardObjective) {
+    public void onObjectiveChanged(ScoreboardObjective scoreboardObjective) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void onObjectiveChanged(ScoreboardObjective scoreboardObjective) {
+    public void onObjectiveRemoved(ScoreboardObjective scoreboardObjective) {
     }
 
     public void onScoreUpdated(ScoreboardScore scoreboardScore) {

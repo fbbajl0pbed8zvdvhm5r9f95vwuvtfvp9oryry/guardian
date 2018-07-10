@@ -485,7 +485,7 @@ public class EntityType<T extends Entity> {
             Type<?> type = null;
             if (this.serializable) {
                 try {
-                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1512)).getChoiceType(TypeReferences.ENTITY_TREE, string);
+                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1513)).getChoiceType(TypeReferences.ENTITY_TREE, string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

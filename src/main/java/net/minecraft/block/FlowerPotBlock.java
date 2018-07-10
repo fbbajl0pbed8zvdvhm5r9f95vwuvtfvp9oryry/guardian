@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
@@ -14,8 +12,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
-import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -32,12 +28,6 @@ public class FlowerPotBlock extends Block {
         super(properties);
         this.content = block;
         BLOCKS_BY_CONTENT.put(block, this);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Text getName() {
-        return new TranslatableText("item.flowerPot.name");
     }
 
     @Override

@@ -11,6 +11,14 @@ import net.minecraft.resource.Identifier;
 public interface GlyphInfo {
     float m_8530833();
 
+    default float m_6194748() {
+        return 1.0F;
+    }
+
+    default float m_0831354() {
+        return 1.0F;
+    }
+
     void render(TextureManager textureManager, boolean bl, float f, float g, BufferBuilder bufferBuilder, float h, float i, float j, float k);
 
     @Nullable

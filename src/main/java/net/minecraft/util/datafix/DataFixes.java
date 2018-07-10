@@ -76,6 +76,7 @@ import net.minecraft.unmapped.C_8473338;
 import net.minecraft.unmapped.C_8627378;
 import net.minecraft.unmapped.C_8761757;
 import net.minecraft.unmapped.C_8900454;
+import net.minecraft.unmapped.C_8958464;
 import net.minecraft.unmapped.C_9034910;
 import net.minecraft.unmapped.C_9154427;
 import net.minecraft.unmapped.C_9250564;
@@ -131,7 +132,7 @@ public class DataFixes {
             LOGGER.error("Unable to build datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setDaemon(true).setNameFormat("Bootstrap %d").build());
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1512);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1513);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(executorService);
     }
@@ -410,6 +411,7 @@ public class DataFixes {
         dataFixerBuilder.addFixer(C_8473338.m_7519824(schema70, "Block renamening fix", string -> C_0088668.f_9444932.getOrDefault(string, string)));
         dataFixerBuilder.addFixer(C_9500687.m_4073060(schema70, "Item renamening fix", string -> C_0088668.f_7730474.getOrDefault(string, string)));
         dataFixerBuilder.addFixer(new C_0088668(schema70, true));
+        dataFixerBuilder.addFixer(new C_8958464(schema70, false));
     }
 }
 

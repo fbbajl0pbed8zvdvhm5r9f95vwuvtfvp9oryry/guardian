@@ -29,7 +29,7 @@ public class Advancements {
             this.remove(advancement2);
         }
 
-        LOGGER.info("Forgot about advancement " + advancement.getId());
+        LOGGER.info("Forgot about advancement {}", advancement.getId());
         this.advancements.remove(advancement.getId());
         if (advancement.getParent() == null) {
             this.roots.remove(advancement);
@@ -49,7 +49,7 @@ public class Advancements {
         for (Identifier identifier : set) {
             Advancement advancement = this.advancements.get(identifier);
             if (advancement == null) {
-                LOGGER.warn("Told to remove advancement " + identifier + " but I don't know what that is");
+                LOGGER.warn("Told to remove advancement {} but I don't know what that is", identifier);
             } else {
                 this.remove(advancement);
             }
@@ -88,13 +88,13 @@ public class Advancements {
 
             if (!bl) {
                 for (Entry<Identifier, Advancement.Builder> entry2 : map.entrySet()) {
-                    LOGGER.error("Couldn't load advancement " + entry2.getKey() + ": " + entry2.getValue());
+                    LOGGER.error("Couldn't load advancement {}: {}", entry2.getKey(), entry2.getValue());
                 }
                 break;
             }
         }
 
-        LOGGER.info("Loaded " + this.advancements.size() + " advancements");
+        LOGGER.info("Loaded {} advancements", this.advancements.size());
     }
 
     public void clear() {

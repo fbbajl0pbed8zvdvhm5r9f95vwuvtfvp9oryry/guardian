@@ -10,13 +10,16 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.DebugMemoryUntracker;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.ARBDebugOutput;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GLCapabilities;
+import org.lwjgl.opengl.GLDebugMessageARBCallback;
 import org.lwjgl.opengl.GLDebugMessageCallback;
 import org.lwjgl.opengl.KHRDebug;
 
@@ -118,14 +121,14 @@ public class C_5385410 {
                     KHRDebug.glDebugMessageControl(4352, 4352, f_0030279.get(j), (int[])null, bl);
                 }
 
-                KHRDebug.glDebugMessageCallback(C_5385410::m_4511081, 0L);
+                KHRDebug.glDebugMessageCallback(Utils.make(GLDebugMessageCallback.create(C_5385410::m_4511081), DebugMemoryUntracker::untrack), 0L);
             } else if (gLCapabilities.GL_ARB_debug_output) {
                 for (int k = 0; k < f_9324160.size(); k++) {
                     boolean bl2 = k < i;
                     ARBDebugOutput.glDebugMessageControlARB(4352, 4352, f_9324160.get(k), (int[])null, bl2);
                 }
 
-                ARBDebugOutput.glDebugMessageCallbackARB(C_5385410::m_4511081, 0L);
+                ARBDebugOutput.glDebugMessageCallbackARB(Utils.make(GLDebugMessageARBCallback.create(C_5385410::m_4511081), DebugMemoryUntracker::untrack), 0L);
             }
         }
     }

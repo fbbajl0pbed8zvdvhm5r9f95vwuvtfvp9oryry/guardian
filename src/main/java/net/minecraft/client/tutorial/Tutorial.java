@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.Input;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.KeyBindingText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -105,9 +106,7 @@ public class Tutorial {
     }
 
     public static Text nameKey(String string) {
-        KeyBindingText keyBindingText = new KeyBindingText("key." + string);
-        keyBindingText.getStyle().setBold(true);
-        return keyBindingText;
+        return new KeyBindingText("key." + string).setFormatting(Formatting.BOLD);
     }
 }
 

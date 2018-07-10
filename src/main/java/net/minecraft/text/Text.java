@@ -19,6 +19,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map.Entry;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
@@ -43,6 +44,47 @@ public interface Text extends Message, Iterable<Text> {
     List<Text> getSiblings();
 
     Text copy();
+
+    default Text withStyle(Consumer<Style> consumer) {
+        consumer.accept(this.getStyle());
+        return this;
+    }
+
+    default Text setFormatting(Formatting... formattings) {
+        for (Formatting formatting : formattings) {
+            this.setFormatting(formatting);
+        }
+
+        return this;
+    }
+
+    default Text setFormatting(Formatting formatting) {
+        Style style = this.getStyle();
+        if (formatting.isColor()) {
+            style.setColor(formatting);
+        }
+
+        if (formatting.isModifier()) {
+            switch (formatting) {
+                case OBFUSCATED:
+                    style.setObfuscated(true);
+                    break;
+                case BOLD:
+                    style.setBold(true);
+                    break;
+                case STRIKETHROUGH:
+                    style.setStrikethrough(true);
+                    break;
+                case UNDERLINE:
+                    style.setUnderlined(true);
+                    break;
+                case ITALIC:
+                    style.setItalic(true);
+            }
+        }
+
+        return this;
+    }
 
     class Serializer implements JsonDeserializer<Text>, JsonSerializer<Text> {
         private static final Gson GSON = Utils.make(() -> {

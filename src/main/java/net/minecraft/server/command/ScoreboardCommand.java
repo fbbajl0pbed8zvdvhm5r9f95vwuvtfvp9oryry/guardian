@@ -89,6 +89,25 @@ public class ScoreboardCommand {
                                 )
                         )
                         .then(
+                            CommandManager.literal("modify")
+                                .then(
+                                    CommandManager.argument("objective", ObjectiveArgument.objective())
+                                        .then(
+                                            CommandManager.literal("displayname")
+                                                .then(
+                                                    CommandManager.argument("displayName", StringArgumentType.greedyString())
+                                                        .executes(
+                                                            commandContext -> setDisplayName(
+                                                                commandContext.getSource(),
+                                                                ObjectiveArgument.getObjective(commandContext, "objective"),
+                                                                StringArgumentType.getString(commandContext, "displayName")
+                                                            )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(
                             CommandManager.literal("remove")
                                 .then(
                                     CommandManager.argument("objective", ObjectiveArgument.objective())
@@ -148,11 +167,7 @@ public class ScoreboardCommand {
                                                         .executes(
                                                             commandContext -> set(
                                                                 commandContext.getSource(),
-                                                                ScoreHolderArgument.getNames(
-                                                                    commandContext,
-                                                                    "targets",
-                                                                    commandContext.getSource().getServer().getScoreboard()::getScoreOwners
-                                                                ),
+                                                                ScoreHolderArgument.getNamesOrDefault(commandContext, "targets"),
                                                                 ObjectiveArgument.getWritableObjective(commandContext, "objective"),
                                                                 IntegerArgumentType.getInteger(commandContext, "score")
                                                             )
@@ -190,11 +205,7 @@ public class ScoreboardCommand {
                                                         .executes(
                                                             commandContext -> add(
                                                                 commandContext.getSource(),
-                                                                ScoreHolderArgument.getNames(
-                                                                    commandContext,
-                                                                    "targets",
-                                                                    commandContext.getSource().getServer().getScoreboard()::getScoreOwners
-                                                                ),
+                                                                ScoreHolderArgument.getNamesOrDefault(commandContext, "targets"),
                                                                 ObjectiveArgument.getWritableObjective(commandContext, "objective"),
                                                                 IntegerArgumentType.getInteger(commandContext, "score")
                                                             )
@@ -215,11 +226,7 @@ public class ScoreboardCommand {
                                                         .executes(
                                                             commandContext -> remove(
                                                                 commandContext.getSource(),
-                                                                ScoreHolderArgument.getNames(
-                                                                    commandContext,
-                                                                    "targets",
-                                                                    commandContext.getSource().getServer().getScoreboard()::getScoreOwners
-                                                                ),
+                                                                ScoreHolderArgument.getNamesOrDefault(commandContext, "targets"),
                                                                 ObjectiveArgument.getWritableObjective(commandContext, "objective"),
                                                                 IntegerArgumentType.getInteger(commandContext, "score")
                                                             )
@@ -235,10 +242,7 @@ public class ScoreboardCommand {
                                         .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                         .executes(
                                             commandContext -> resetAll(
-                                                commandContext.getSource(),
-                                                ScoreHolderArgument.getNames(
-                                                    commandContext, "targets", commandContext.getSource().getServer().getScoreboard()::getScoreOwners
-                                                )
+                                                commandContext.getSource(), ScoreHolderArgument.getNamesOrDefault(commandContext, "targets")
                                             )
                                         )
                                         .then(
@@ -246,9 +250,7 @@ public class ScoreboardCommand {
                                                 .executes(
                                                     commandContext -> reset(
                                                         commandContext.getSource(),
-                                                        ScoreHolderArgument.getNames(
-                                                            commandContext, "targets", commandContext.getSource().getServer().getScoreboard()::getScoreOwners
-                                                        ),
+                                                        ScoreHolderArgument.getNamesOrDefault(commandContext, "targets"),
                                                         ObjectiveArgument.getObjective(commandContext, "objective")
                                                     )
                                                 )
@@ -265,18 +267,14 @@ public class ScoreboardCommand {
                                                 .suggests(
                                                     (commandContext, suggestionsBuilder) -> suggestTriggers(
                                                         commandContext.getSource(),
-                                                        ScoreHolderArgument.getNames(
-                                                            commandContext, "targets", commandContext.getSource().getServer().getScoreboard()::getScoreOwners
-                                                        ),
+                                                        ScoreHolderArgument.getNamesOrDefault(commandContext, "targets"),
                                                         suggestionsBuilder
                                                     )
                                                 )
                                                 .executes(
                                                     commandContext -> enableTrigger(
                                                         commandContext.getSource(),
-                                                        ScoreHolderArgument.getNames(
-                                                            commandContext, "targets", commandContext.getSource().getServer().getScoreboard()::getScoreOwners
-                                                        ),
+                                                        ScoreHolderArgument.getNamesOrDefault(commandContext, "targets"),
                                                         ObjectiveArgument.getObjective(commandContext, "objective")
                                                     )
                                                 )
@@ -300,10 +298,10 @@ public class ScoreboardCommand {
                                                                         .executes(
                                                                             commandContext -> operation(
                                                                                 commandContext.getSource(),
-                                                                                ScoreHolderArgument.getNames(commandContext, "targets"),
+                                                                                ScoreHolderArgument.getNamesOrDefault(commandContext, "targets"),
                                                                                 ObjectiveArgument.getWritableObjective(commandContext, "targetObjective"),
                                                                                 OperationArgument.getOperation(commandContext, "operation"),
-                                                                                ScoreHolderArgument.getNames(commandContext, "source"),
+                                                                                ScoreHolderArgument.getNamesOrDefault(commandContext, "source"),
                                                                                 ObjectiveArgument.getObjective(commandContext, "sourceObjective")
                                                                             )
                                                                         )
@@ -616,6 +614,20 @@ public class ScoreboardCommand {
         commandSourceStack.sendSuccess(
             new TranslatableText("commands.scoreboard.objectives.display.set", Scoreboard.getDisplayLocations()[i], scoreboardObjective.getDisplayName()), true
         );
+        return 0;
+    }
+
+    private static int setDisplayName(CommandSourceStack commandSourceStack, ScoreboardObjective scoreboardObjective, String string) {
+        if (!scoreboardObjective.getDisplayName().equals(string)) {
+            scoreboardObjective.setDisplayName(string);
+            commandSourceStack.sendSuccess(
+                new TranslatableText(
+                    "commands.scoreboard.objectives.modify.displayname", scoreboardObjective.getName(), scoreboardObjective.generateBracketedDisplayName()
+                ),
+                true
+            );
+        }
+
         return 0;
     }
 

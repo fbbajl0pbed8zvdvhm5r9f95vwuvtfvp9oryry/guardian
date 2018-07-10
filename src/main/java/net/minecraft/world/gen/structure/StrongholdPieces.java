@@ -242,10 +242,6 @@ public class StrongholdPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            if (this.bordersOnLiquids(worldAccess, structureBox)) {
-                return false;
-            }
-
             this.fill(worldAccess, structureBox, 0, 0, 0, 4, 4, 6, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(worldAccess, random, structureBox, this.entranceType, 1, 1, 0);
             this.generateEntrance(worldAccess, random, structureBox, StrongholdPieces.StrongholdPiece.EntranceType.OPENING, 1, 1, 6);
@@ -473,10 +469,6 @@ public class StrongholdPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            if (this.bordersOnLiquids(worldAccess, structureBox)) {
-                return false;
-            }
-
             this.fill(worldAccess, structureBox, 0, 0, 0, 9, 8, 10, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(worldAccess, random, structureBox, this.entranceType, 4, 3, 0);
             if (this.leftLow) {
@@ -556,10 +548,6 @@ public class StrongholdPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            if (this.bordersOnLiquids(worldAccess, structureBox)) {
-                return false;
-            }
-
             this.fill(worldAccess, structureBox, 0, 0, 0, 4, 4, 4, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(worldAccess, random, structureBox, this.entranceType, 1, 1, 0);
             Direction direction = this.getFacing();
@@ -613,10 +601,6 @@ public class StrongholdPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            if (this.bordersOnLiquids(worldAccess, structureBox)) {
-                return false;
-            }
-
             int i = 11;
             if (!this.tall) {
                 i = 6;
@@ -786,10 +770,6 @@ public class StrongholdPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            if (this.bordersOnLiquids(worldAccess, structureBox)) {
-                return false;
-            }
-
             for (int i = 0; i < this.steps; i++) {
                 this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 0, 0, i, structureBox);
                 this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 1, 0, i, structureBox);
@@ -841,10 +821,6 @@ public class StrongholdPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            if (this.bordersOnLiquids(worldAccess, structureBox)) {
-                return false;
-            }
-
             this.fill(worldAccess, structureBox, 0, 0, 0, 8, 4, 10, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(worldAccess, random, structureBox, this.entranceType, 1, 1, 0);
             this.fillWithOutline(worldAccess, structureBox, 1, 1, 10, 3, 3, 10, CAVE_AIR, CAVE_AIR, false);
@@ -908,10 +884,6 @@ public class StrongholdPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            if (this.bordersOnLiquids(worldAccess, structureBox)) {
-                return false;
-            }
-
             this.fill(worldAccess, structureBox, 0, 0, 0, 4, 4, 4, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(worldAccess, random, structureBox, this.entranceType, 1, 1, 0);
             Direction direction = this.getFacing();
@@ -967,10 +939,6 @@ public class StrongholdPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            if (this.bordersOnLiquids(worldAccess, structureBox)) {
-                return false;
-            }
-
             this.fill(worldAccess, structureBox, 0, 0, 0, 10, 6, 10, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(worldAccess, random, structureBox, this.entranceType, 4, 1, 0);
             this.fillWithOutline(worldAccess, structureBox, 4, 1, 10, 6, 3, 10, CAVE_AIR, CAVE_AIR, false);
@@ -1116,10 +1084,6 @@ public class StrongholdPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            if (this.bordersOnLiquids(worldAccess, structureBox)) {
-                return false;
-            }
-
             this.fill(worldAccess, structureBox, 0, 0, 0, 4, 10, 4, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(worldAccess, random, structureBox, this.entranceType, 1, 7, 0);
             this.generateEntrance(worldAccess, random, structureBox, StrongholdPieces.StrongholdPiece.EntranceType.OPENING, 1, 1, 4);
@@ -1231,10 +1195,6 @@ public class StrongholdPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            if (this.bordersOnLiquids(worldAccess, structureBox)) {
-                return false;
-            }
-
             this.fill(worldAccess, structureBox, 0, 0, 0, 4, 4, 6, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(worldAccess, random, structureBox, this.entranceType, 1, 1, 0);
             this.generateEntrance(worldAccess, random, structureBox, StrongholdPieces.StrongholdPiece.EntranceType.OPENING, 1, 1, 6);
@@ -1281,10 +1241,6 @@ public class StrongholdPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            if (this.bordersOnLiquids(worldAccess, structureBox)) {
-                return false;
-            }
-
             this.fill(worldAccess, structureBox, 0, 0, 0, 4, 10, 7, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(worldAccess, random, structureBox, this.entranceType, 1, 7, 0);
             this.generateEntrance(worldAccess, random, structureBox, StrongholdPieces.StrongholdPiece.EntranceType.OPENING, 1, 1, 7);

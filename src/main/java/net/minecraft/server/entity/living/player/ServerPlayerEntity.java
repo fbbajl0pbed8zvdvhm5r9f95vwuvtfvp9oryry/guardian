@@ -93,7 +93,6 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.MessageType;
-import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
@@ -114,7 +113,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuListener {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Text f_0067265 = new TranslatableText("multiplayer.message_not_delivered").setStyle(new Style().setColor(Formatting.RED));
+    private static final Text f_0067265 = new TranslatableText("multiplayer.message_not_delivered").setFormatting(Formatting.RED);
     private String language = "en_US";
     public ServerPlayNetworkHandler networkHandler;
     public final MinecraftServer server;
@@ -690,7 +689,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openMenu(MenuProvider menuProvider) {
         if (menuProvider instanceof Lootable && ((Lootable)menuProvider).getLootTableId() != null && this.isSpectator()) {
-            this.addMessage(new TranslatableText("container.spectatorCantOpen").setStyle(new Style().setColor(Formatting.RED)), true);
+            this.addMessage(new TranslatableText("container.spectatorCantOpen").setFormatting(Formatting.RED), true);
         } else {
             this.incrementSyncId();
             this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, menuProvider.getMenuType(), menuProvider.getDisplayName()));
@@ -703,7 +702,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openChestMenu(Inventory inventory) {
         if (inventory instanceof Lootable && ((Lootable)inventory).getLootTableId() != null && this.isSpectator()) {
-            this.addMessage(new TranslatableText("container.spectatorCantOpen").setStyle(new Style().setColor(Formatting.RED)), true);
+            this.addMessage(new TranslatableText("container.spectatorCantOpen").setFormatting(Formatting.RED), true);
         } else {
             if (this.menu != this.playerMenu) {
                 this.closeMenu();

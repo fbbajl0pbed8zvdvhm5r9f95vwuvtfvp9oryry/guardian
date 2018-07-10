@@ -74,17 +74,17 @@ public class TranslatableText extends BaseText {
                 int k = matcher.start();
                 int l = matcher.end();
                 if (k > j) {
-                    LiteralText literalText = new LiteralText(String.format(string.substring(j, k)));
-                    literalText.getStyle().setParent(this.getStyle());
-                    this.translations.add(literalText);
+                    Text text = new LiteralText(String.format(string.substring(j, k)));
+                    text.getStyle().setParent(this.getStyle());
+                    this.translations.add(text);
                 }
 
                 String string2 = matcher.group(2);
                 String string3 = string.substring(k, l);
                 if ("%".equals(string2) && "%%".equals(string3)) {
-                    LiteralText literalText2 = new LiteralText("%");
-                    literalText2.getStyle().setParent(this.getStyle());
-                    this.translations.add(literalText2);
+                    Text text2 = new LiteralText("%");
+                    text2.getStyle().setParent(this.getStyle());
+                    this.translations.add(text2);
                 } else {
                     if (!"s".equals(string2)) {
                         throw new TranslationException(this, "Unsupported format: '" + string3 + "'");
@@ -101,9 +101,9 @@ public class TranslatableText extends BaseText {
             }
 
             if (j < string.length()) {
-                LiteralText literalText3 = new LiteralText(String.format(string.substring(j)));
-                literalText3.getStyle().setParent(this.getStyle());
-                this.translations.add(literalText3);
+                Text text3 = new LiteralText(String.format(string.substring(j)));
+                text3.getStyle().setParent(this.getStyle());
+                this.translations.add(text3);
             }
         } catch (IllegalFormatException illegalFormatException) {
             throw new TranslationException(this, illegalFormatException);

@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.EnumSet;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureUtil;
@@ -20,6 +21,8 @@ import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.stb.STBImageResize;
 import org.lwjgl.stb.STBImageWrite;
+import org.lwjgl.stb.STBTTFontinfo;
+import org.lwjgl.stb.STBTruetype;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
@@ -28,6 +31,7 @@ public final class NativeImage implements AutoCloseable {
     private static final Set<StandardOpenOption> OPEN_OPTIONS = EnumSet.of(
         StandardOpenOption.WRITE, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING
     );
+    private final NativeImage.Format format;
     private final int width;
     private final int height;
     private final boolean useStbFree;
@@ -35,9 +39,14 @@ public final class NativeImage implements AutoCloseable {
     private final int size;
 
     public NativeImage(int i, int j, boolean bl) {
+        this(NativeImage.Format.RGBA, i, j, bl);
+    }
+
+    public NativeImage(NativeImage.Format format, int i, int j, boolean bl) {
+        this.format = format;
         this.width = i;
         this.height = j;
-        this.size = i * j * 4;
+        this.size = i * j * format.components();
         this.useStbFree = false;
         if (bl) {
             this.pixels = MemoryUtil.nmemCalloc(1L, this.size);
@@ -46,26 +55,31 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    private NativeImage(int i, int j, boolean bl, long l) {
+    private NativeImage(NativeImage.Format format, int i, int j, boolean bl, long l) {
+        this.format = format;
         this.width = i;
         this.height = j;
         this.useStbFree = bl;
         this.pixels = l;
-        this.size = i * j * 4;
+        this.size = i * j * format.components();
     }
 
     @Override
     public String toString() {
-        return "NativeImage[" + this.width + "x" + this.height + "@" + this.pixels + (this.useStbFree ? "S" : "N") + "]";
+        return "NativeImage[" + this.format + " " + this.width + "x" + this.height + "@" + this.pixels + (this.useStbFree ? "S" : "N") + "]";
     }
 
     public static NativeImage read(InputStream inputStream) throws IOException {
+        return read(NativeImage.Format.RGBA, inputStream);
+    }
+
+    public static NativeImage read(@Nullable NativeImage.Format format, InputStream inputStream) throws IOException {
         ByteBuffer byteBuffer = null;
 
         try {
             byteBuffer = TextureUtil.readResource(inputStream);
             ((Buffer)byteBuffer).rewind();
-            return read(byteBuffer);
+            return read(format, byteBuffer);
         } finally {
             MemoryUtil.memFree(byteBuffer);
             IOUtils.closeQuietly(inputStream);
@@ -73,6 +87,14 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public static NativeImage read(ByteBuffer byteBuffer) throws IOException {
+        return read(NativeImage.Format.RGBA, byteBuffer);
+    }
+
+    public static NativeImage read(@Nullable NativeImage.Format format, ByteBuffer byteBuffer) throws IOException {
+        if (format != null && !format.supportedByStb()) {
+            throw new UnsupportedOperationException("Don't know how to read format " + format);
+        }
+
         if (MemoryUtil.memAddress(byteBuffer) == 0L) {
             throw new IllegalArgumentException("Invalid buffer");
         }
@@ -81,11 +103,17 @@ public final class NativeImage implements AutoCloseable {
             IntBuffer intBuffer = memoryStack.mallocInt(1);
             IntBuffer intBuffer2 = memoryStack.mallocInt(1);
             IntBuffer intBuffer3 = memoryStack.mallocInt(1);
-            ByteBuffer byteBuffer2 = STBImage.stbi_load_from_memory(byteBuffer, intBuffer, intBuffer2, intBuffer3, 4);
+            ByteBuffer byteBuffer2 = STBImage.stbi_load_from_memory(byteBuffer, intBuffer, intBuffer2, intBuffer3, format == null ? 0 : format.components);
             if (byteBuffer2 == null) {
                 throw new IOException("Could not load image: " + STBImage.stbi_failure_reason());
             } else {
-                return new NativeImage(intBuffer.get(0), intBuffer2.get(0), true, MemoryUtil.memAddress(byteBuffer2));
+                return new NativeImage(
+                    format == null ? NativeImage.Format.getStbFormat(intBuffer3.get(0)) : format,
+                    intBuffer.get(0),
+                    intBuffer2.get(0),
+                    true,
+                    MemoryUtil.memAddress(byteBuffer2)
+                );
             }
         }
     }
@@ -137,8 +165,14 @@ public final class NativeImage implements AutoCloseable {
         return this.height;
     }
 
+    public NativeImage.Format getFormat() {
+        return this.format;
+    }
+
     public int getPixelRGBA(int i, int j) {
-        if (i <= this.width && j <= this.height) {
+        if (this.format != NativeImage.Format.RGBA) {
+            throw new IllegalArgumentException(String.format("getPixelRGBA only works on RGBA images; have %s", this.format));
+        } else if (i <= this.width && j <= this.height) {
             this.checkAllocated();
             return MemoryUtil.memIntBuffer(this.pixels, this.size).get(i + j * this.width);
         } else {
@@ -147,6 +181,10 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public void setPixelRGBA(int i, int j, int k) {
+        if (this.format != NativeImage.Format.RGBA) {
+            throw new IllegalArgumentException(String.format("getPixelRGBA only works on RGBA images; have %s", this.format));
+        }
+
         if (i <= this.width && j <= this.height) {
             this.checkAllocated();
             MemoryUtil.memIntBuffer(this.pixels, this.size).put(i + j * this.width, k);
@@ -155,7 +193,35 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
+    public void m_9086759(int i, int j, byte b) {
+        if (!this.format.m_2412400()) {
+            throw new IllegalArgumentException(String.format("setPixelLuminance only works on image with luminance; have %s", this.format));
+        }
+
+        if (i <= this.width && j <= this.height) {
+            this.checkAllocated();
+            MemoryUtil.memByteBuffer(this.pixels, this.size).put((i + j * this.width) * this.format.components() + this.format.m_2557748() / 8, b);
+        } else {
+            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
+        }
+    }
+
+    public byte getLuminanceOrAlpha(int i, int j) {
+        if (!this.format.hasLuminanceOrAlpha()) {
+            throw new IllegalArgumentException(String.format("no luminance or alpha in %s", this.format));
+        } else if (i <= this.width && j <= this.height) {
+            return MemoryUtil.memByteBuffer(this.pixels, this.size)
+                .get((i + j * this.width) * this.format.components() + this.format.luminanceOrAlphaOffset() / 8);
+        } else {
+            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
+        }
+    }
+
     public void blendPixel(int i, int j, int k) {
+        if (this.format != NativeImage.Format.RGBA) {
+            throw new UnsupportedOperationException("Can only call blendPixel with RGBA format");
+        }
+
         int l = this.getPixelRGBA(i, j);
         float f = (k >> 24 & 0xFF) / 255.0F;
         float g = (k >> 16 & 0xFF) / 255.0F;
@@ -196,6 +262,10 @@ public final class NativeImage implements AutoCloseable {
 
     @Deprecated
     public int[] makePixelArray() {
+        if (this.format != NativeImage.Format.RGBA) {
+            throw new UnsupportedOperationException("can only call makePixelArray for RGBA images.");
+        }
+
         this.checkAllocated();
         int[] is = new int[this.getWidth() * this.getHeight()];
 
@@ -234,18 +304,18 @@ public final class NativeImage implements AutoCloseable {
 
         GlStateManager.pixelStore(3316, l);
         GlStateManager.pixelStore(3315, m);
-        GlStateManager.pixelStore(3317, 4);
-        GlStateManager.texSubImage2D(3553, i, j, k, n, o, 6408, 5121, this.pixels);
+        this.format.setUnpackPixelStorageState();
+        GlStateManager.texSubImage2D(3553, i, j, k, n, o, this.format.glFormat(), 5121, this.pixels);
     }
 
     public void downloadTexture(int i, boolean bl) {
         this.checkAllocated();
-        GlStateManager.pixelStore(3333, 4);
-        GlStateManager.getTexImage(3553, i, 6408, 5121, this.pixels);
-        if (bl) {
+        this.format.setPackPixelStorageState();
+        GlStateManager.getTexImage(3553, i, this.format.glFormat(), 5121, this.pixels);
+        if (bl && this.format.hasAlpha()) {
             for (int j = 0; j < this.getHeight(); j++) {
                 for (int k = 0; k < this.getWidth(); k++) {
-                    this.setPixelRGBA(k, j, this.getPixelRGBA(k, j) | 0xFF000000);
+                    this.setPixelRGBA(k, j, this.getPixelRGBA(k, j) | 255 << this.format.alphaOffset());
                 }
             }
         }
@@ -253,12 +323,12 @@ public final class NativeImage implements AutoCloseable {
 
     public void downloadFrameBuffer(boolean bl) {
         this.checkAllocated();
-        GlStateManager.pixelStore(3333, 4);
+        this.format.setPackPixelStorageState();
         if (bl) {
             GlStateManager.pixelTransfer(3357, Float.MAX_VALUE);
         }
 
-        GlStateManager.readPixels(0, 0, this.width, this.height, 6408, 5121, this.pixels);
+        GlStateManager.readPixels(0, 0, this.width, this.height, this.format.glFormat(), 5121, this.pixels);
         if (bl) {
             GlStateManager.pixelTransfer(3357, 0.0F);
         }
@@ -268,15 +338,38 @@ public final class NativeImage implements AutoCloseable {
         this.write(file.toPath());
     }
 
+    public void copyFromFont(STBTTFontinfo sTBTTFontinfo, int i, int j, int k, float f, float g, float h, float l, int m, int n) {
+        if (m < 0 || m + j > this.getWidth() || n < 0 || n + k > this.getHeight()) {
+            throw new IllegalArgumentException(
+                String.format("Out of bounds: start: (%s, %s) (size: %sx%s); size: %sx%s", m, n, j, k, this.getWidth(), this.getHeight())
+            );
+        }
+
+        if (this.format.components() != 1) {
+            throw new IllegalArgumentException("Can only write fonts into 1-component images.");
+        }
+
+        STBTruetype.nstbtt_MakeGlyphBitmapSubpixel(sTBTTFontinfo.address(), this.pixels + m + n * this.getWidth(), j, k, this.getWidth(), f, g, h, l, i);
+    }
+
     public void write(Path path) throws IOException {
+        if (!this.format.supportedByStb()) {
+            throw new UnsupportedOperationException("Don't know how to write format " + this.format);
+        }
+
         this.checkAllocated();
 
         try (WritableByteChannel writableByteChannel = Files.newByteChannel(path, OPEN_OPTIONS)) {
             NativeImage.WriteCallback writeCallback = new NativeImage.WriteCallback(writableByteChannel);
-            if (!STBImageWrite.stbi_write_png_to_func(
-                writeCallback, 0L, this.getWidth(), this.getHeight(), 4, MemoryUtil.memByteBuffer(this.pixels, this.size), 0
-            )) {
-                throw new IOException("Could not write image to the PNG file \"" + path.toAbsolutePath() + "\": " + STBImage.stbi_failure_reason());
+
+            try {
+                if (!STBImageWrite.stbi_write_png_to_func(
+                    writeCallback, 0L, this.getWidth(), this.getHeight(), this.format.components(), MemoryUtil.memByteBuffer(this.pixels, this.size), 0
+                )) {
+                    throw new IOException("Could not write image to the PNG file \"" + path.toAbsolutePath() + "\": " + STBImage.stbi_failure_reason());
+                }
+            } finally {
+                writeCallback.free();
             }
 
             writeCallback.throwIfException();
@@ -284,18 +377,23 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public void copyFrom(NativeImage nativeImage) {
+        if (nativeImage.getFormat() != this.format) {
+            throw new UnsupportedOperationException("Image formats don't match.");
+        }
+
+        int i = this.format.components();
         this.checkAllocated();
         nativeImage.checkAllocated();
         if (this.width == nativeImage.width) {
             MemoryUtil.memCopy(nativeImage.pixels, this.pixels, Math.min(this.size, nativeImage.size));
         } else {
-            int i = Math.min(this.getWidth(), nativeImage.getWidth());
-            int j = Math.min(this.getHeight(), nativeImage.getHeight());
+            int j = Math.min(this.getWidth(), nativeImage.getWidth());
+            int k = Math.min(this.getHeight(), nativeImage.getHeight());
 
-            for (int k = 0; k < j; k++) {
-                int l = k * nativeImage.getWidth() * 4;
-                int m = k * this.getWidth() * 4;
-                MemoryUtil.memCopy(nativeImage.pixels + l, this.pixels + m, i);
+            for (int l = 0; l < k; l++) {
+                int m = l * nativeImage.getWidth() * i;
+                int n = l * this.getWidth() * i;
+                MemoryUtil.memCopy(nativeImage.pixels + m, this.pixels + n, j);
             }
         }
     }
@@ -323,28 +421,149 @@ public final class NativeImage implements AutoCloseable {
         this.checkAllocated();
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            int i = this.getWidth() * 4;
-            long l = memoryStack.nmalloc(i);
+            int i = this.format.components();
+            int j = this.getWidth() * i;
+            long l = memoryStack.nmalloc(j);
 
-            for (int j = 0; j < this.getHeight() / 2; j++) {
-                int k = j * this.getWidth() * 4;
-                int m = (this.getHeight() - 1 - j) * this.getWidth() * 4;
-                MemoryUtil.memCopy(this.pixels + k, l, i);
-                MemoryUtil.memCopy(this.pixels + m, this.pixels + k, i);
-                MemoryUtil.memCopy(l, this.pixels + m, i);
+            for (int k = 0; k < this.getHeight() / 2; k++) {
+                int m = k * this.getWidth() * i;
+                int n = (this.getHeight() - 1 - k) * this.getWidth() * i;
+                MemoryUtil.memCopy(this.pixels + m, l, j);
+                MemoryUtil.memCopy(this.pixels + n, this.pixels + m, j);
+                MemoryUtil.memCopy(l, this.pixels + n, j);
             }
         }
     }
 
     public void resizeSubRectTo(int i, int j, int k, int l, NativeImage nativeImage) {
         this.checkAllocated();
+        if (nativeImage.getFormat() != this.format) {
+            throw new UnsupportedOperationException("resizeSubRectTo only works for images of the same format.");
+        }
+
+        int m = this.format.components();
         STBImageResize.nstbir_resize_uint8(
-            this.pixels + (i + j * this.getWidth()) * 4, k, l, this.getWidth() * 4, nativeImage.pixels, nativeImage.getWidth(), nativeImage.getHeight(), 0, 4
+            this.pixels + (i + j * this.getWidth()) * m, k, l, this.getWidth() * m, nativeImage.pixels, nativeImage.getWidth(), nativeImage.getHeight(), 0, m
         );
     }
 
     public void untrack() {
         DebugMemoryUntracker.untrack(this.pixels);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Format {
+        RGBA(4, 6408, true, true, true, false, true, 0, 8, 16, 255, 24, true),
+        RGB(3, 6407, true, true, true, false, false, 0, 8, 16, 255, 255, true),
+        LUMINANCE_ALPHA(2, 6410, false, false, false, true, true, 255, 255, 255, 0, 8, true),
+        LUMINANCE(1, 6409, false, false, false, true, false, 0, 0, 0, 0, 255, true);
+
+        private final int components;
+        private final int glFormat;
+        private final boolean hasRed;
+        private final boolean hasGreen;
+        private final boolean hasBlue;
+        private final boolean hasLuminance;
+        private final boolean hasAlpha;
+        private final int redOffset;
+        private final int greenOffset;
+        private final int blueOffset;
+        private final int luminanceOffset;
+        private final int alphaOffset;
+        private final boolean supportedByStb;
+
+        Format(int i, int j, boolean bl, boolean bl2, boolean bl3, boolean bl4, boolean bl5, int k, int l, int m, int n, int o, boolean bl6) {
+            this.components = i;
+            this.glFormat = j;
+            this.hasRed = bl;
+            this.hasGreen = bl2;
+            this.hasBlue = bl3;
+            this.hasLuminance = bl4;
+            this.hasAlpha = bl5;
+            this.redOffset = k;
+            this.greenOffset = l;
+            this.blueOffset = m;
+            this.luminanceOffset = n;
+            this.alphaOffset = o;
+            this.supportedByStb = bl6;
+        }
+
+        public int components() {
+            return this.components;
+        }
+
+        public void setPackPixelStorageState() {
+            GlStateManager.pixelStore(3333, this.components());
+        }
+
+        public void setUnpackPixelStorageState() {
+            GlStateManager.pixelStore(3317, this.components());
+        }
+
+        public int glFormat() {
+            return this.glFormat;
+        }
+
+        public boolean m_2412400() {
+            return this.hasLuminance;
+        }
+
+        public boolean hasAlpha() {
+            return this.hasAlpha;
+        }
+
+        public int m_2557748() {
+            return this.luminanceOffset;
+        }
+
+        public int alphaOffset() {
+            return this.alphaOffset;
+        }
+
+        public boolean hasLuminanceOrAlpha() {
+            return this.hasLuminance || this.hasAlpha;
+        }
+
+        public int luminanceOrAlphaOffset() {
+            return this.hasLuminance ? this.luminanceOffset : this.alphaOffset;
+        }
+
+        public boolean supportedByStb() {
+            return this.supportedByStb;
+        }
+
+        private static NativeImage.Format getStbFormat(int i) {
+            switch (i) {
+                case 1:
+                    return LUMINANCE;
+                case 2:
+                    return LUMINANCE_ALPHA;
+                case 3:
+                    return RGB;
+                case 4:
+                default:
+                    return RGBA;
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum InternalGlFormat {
+        RGBA(6408),
+        RGB(6407),
+        LUMINANCE_ALPHA(6410),
+        LUMINANCE(6409),
+        INTENSITY(32841);
+
+        private final int glFormat;
+
+        InternalGlFormat(int i) {
+            this.glFormat = i;
+        }
+
+        int glFormat() {
+            return this.glFormat;
+        }
     }
 
     @Environment(EnvType.CLIENT)

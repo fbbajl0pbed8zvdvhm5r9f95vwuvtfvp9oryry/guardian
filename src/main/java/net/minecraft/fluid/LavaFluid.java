@@ -162,8 +162,8 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     @Override
-    public boolean canBeReplaced(Fluid fluid, Direction direction) {
-        return fluid.is(FluidTags.WATER);
+    public boolean canBeReplaced(FluidState fluidState, Fluid fluid, Direction direction) {
+        return fluidState.getHeight() >= 0.44444445F && fluid.is(FluidTags.WATER);
     }
 
     @Override

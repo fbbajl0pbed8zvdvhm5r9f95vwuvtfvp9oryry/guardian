@@ -35,7 +35,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.explosion.Explosion;
 
 public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvider {
     public static final EnumProperty<BedPart> PART = net.minecraft.state.property.Properties.BED_PART;
@@ -113,10 +112,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
                 world.removeBlock(blockPos2);
             }
 
-            Explosion explosion = new Explosion(world, null, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0F, true, true);
-            explosion.setDamageSource(DamageSource.m_4023993());
-            explosion.damageEntities();
-            explosion.damageBlocks(true);
+            world.explode(null, DamageSource.m_4023993(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0F, true, true);
             return true;
         }
     }

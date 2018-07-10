@@ -97,7 +97,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
             for (Block block : ((Tag.ValuesEntry)entry).values()) {
                 Item item = block.asItem();
                 if (item == Items.AIR) {
-                    LOGGER.warn("Itemless block copied to item tag: " + Block.REGISTRY.getKey(block));
+                    LOGGER.warn("Itemless block copied to item tag: {}", Block.REGISTRY.getKey(block));
                 } else {
                     list.add(item);
                 }

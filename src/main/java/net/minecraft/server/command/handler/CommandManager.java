@@ -167,12 +167,10 @@ public class CommandManager {
         this.dispatcher
             .findAmbiguities(
                 (commandNode, commandNode2, commandNode3, collection) -> LOGGER.warn(
-                    "Ambiguity between arguments "
-                        + this.dispatcher.getPath(commandNode2)
-                        + " and "
-                        + this.dispatcher.getPath(commandNode3)
-                        + " with inputs: "
-                        + collection
+                    "Ambiguity between arguments {} and {} with inputs: {}",
+                    this.dispatcher.getPath(commandNode2),
+                    this.dispatcher.getPath(commandNode3),
+                    collection
                 )
             );
         this.dispatcher.setConsumer((commandContext, blx, i) -> commandContext.getSource().onCommandComplete(commandContext, blx, i));
@@ -207,49 +205,42 @@ public class CommandManager {
             commandSourceStack.sendFailure(TextUtils.fromMessage(commandSyntaxException.getRawMessage()));
             if (commandSyntaxException.getInput() != null && commandSyntaxException.getCursor() >= 0) {
                 int i = Math.min(commandSyntaxException.getInput().length(), commandSyntaxException.getCursor());
-                Text text = new LiteralText("");
+                Text text = new LiteralText("")
+                    .setFormatting(Formatting.GRAY)
+                    .withStyle(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string2)));
                 if (i > 10) {
                     text.append("...");
                 }
 
                 text.append(commandSyntaxException.getInput().substring(Math.max(0, i - 10), i));
                 if (i < commandSyntaxException.getInput().length()) {
-                    Text text2 = new LiteralText(commandSyntaxException.getInput().substring(i));
-                    text2.getStyle().setColor(Formatting.RED);
-                    text2.getStyle().setUnderlined(true);
+                    Text text2 = new LiteralText(commandSyntaxException.getInput().substring(i)).setFormatting(Formatting.RED, Formatting.UNDERLINE);
                     text.append(text2);
                 }
 
-                Text text3 = new TranslatableText("command.context.here");
-                text3.getStyle().setItalic(true);
-                text3.getStyle().setColor(Formatting.RED);
-                text.append(text3);
-                text.getStyle().setColor(Formatting.GRAY);
-                text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string2));
+                text.append(new TranslatableText("command.context.here").setFormatting(Formatting.RED, Formatting.ITALIC));
                 commandSourceStack.sendFailure(text);
             }
 
             return 0;
         } catch (Exception exception) {
-            Text text4 = new TranslatableText("command.failed");
-            Text text5 = new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
+            Text text3 = new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
             if (LOGGER.isDebugEnabled()) {
                 StackTraceElement[] stackTraceElements = exception.getStackTrace();
 
                 for (int j = 0; j < Math.min(stackTraceElements.length, 3); j++) {
-                    text5.append(
-                        "\n\n"
-                            + stackTraceElements[j].getMethodName()
-                            + "\n "
-                            + stackTraceElements[j].getFileName()
-                            + ":"
-                            + stackTraceElements[j].getLineNumber()
-                    );
+                    text3.append("\n\n")
+                        .append(stackTraceElements[j].getMethodName())
+                        .append("\n ")
+                        .append(stackTraceElements[j].getFileName())
+                        .append(":")
+                        .append(String.valueOf(stackTraceElements[j].getLineNumber()));
                 }
             }
 
-            text4.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text5));
-            commandSourceStack.sendFailure(text4);
+            commandSourceStack.sendFailure(
+                new TranslatableText("command.failed").withStyle(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text3)))
+            );
             return 0;
         } finally {
             commandSourceStack.getServer().profiler.pop();

@@ -519,9 +519,6 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         }
 
         GlStateManager.translatef(0.0F, -g, 0.0F);
-        d = entity.lastX + (entity.x - entity.lastX) * f;
-        e = entity.lastY + (entity.y - entity.lastY) * f + g;
-        h = entity.lastZ + (entity.z - entity.lastZ) * f;
     }
 
     private void setupCamera(float f) {

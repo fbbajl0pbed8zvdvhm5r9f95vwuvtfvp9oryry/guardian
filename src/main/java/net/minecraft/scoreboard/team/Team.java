@@ -43,11 +43,13 @@ public class Team extends AbstractTeam {
     }
 
     public Text getDecoratedDisplayName() {
-        Text text = TextUtils.wrapInSquareBrackets(new LiteralText(this.displayName));
-        text.getStyle().setInsertion(this.name);
-        text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.name)));
-        if (this.color != Formatting.RESET) {
-            text.getStyle().setColor(this.getColor());
+        Text text = TextUtils.wrapInSquareBrackets(
+            new LiteralText(this.displayName)
+                .withStyle(style -> style.setInsertion(this.name).setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.name))))
+        );
+        Formatting formatting = this.getColor();
+        if (formatting != Formatting.RESET) {
+            text.setFormatting(formatting);
         }
 
         return text;
@@ -87,12 +89,13 @@ public class Team extends AbstractTeam {
 
     @Override
     public Text getMemberDisplayName(Text text) {
-        Text text2 = new LiteralText("");
-        if (this.color != Formatting.RESET) {
-            text2.getStyle().setColor(this.color);
+        Text text2 = new LiteralText("").append(this.prefix).append(text).append(this.suffix);
+        Formatting formatting = this.getColor();
+        if (formatting != Formatting.RESET) {
+            text2.setFormatting(formatting);
         }
 
-        return text2.append(this.prefix).append(text).append(this.suffix);
+        return text2;
     }
 
     public static Text getMemberDisplayName(@Nullable AbstractTeam abstractTeam, Text text) {

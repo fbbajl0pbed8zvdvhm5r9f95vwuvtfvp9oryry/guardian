@@ -103,7 +103,7 @@ public abstract class Enchantment {
     public Text getName(int i) {
         Text text = new TranslatableText(this.getTranslationKey());
         if (this.isCurse()) {
-            text.getStyle().setColor(Formatting.RED);
+            text.setFormatting(Formatting.RED);
         }
 
         if (i != 1 || this.getMaxLevel() != 1) {

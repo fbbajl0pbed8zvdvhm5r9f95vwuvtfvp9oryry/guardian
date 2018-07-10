@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -12,8 +13,6 @@ import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
 public class VillageStructure extends StructureFeature<VillageConfiguration> {
-    private final int minDistance = 8;
-
     @Override
     public String getName() {
         return "Village";
@@ -30,18 +29,27 @@ public class VillageStructure extends StructureFeature<VillageConfiguration> {
     }
 
     @Override
+    protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
+        int m = chunkGenerator.getSettings().getVillagesSpacing();
+        int n = chunkGenerator.getSettings().getVillagesSeparation();
+        int o = i + m * k;
+        int p = j + m * l;
+        int q = o < 0 ? o - m - 1 : o;
+        int r = p < 0 ? p - m - 1 : p;
+        int s = q / m;
+        int t = r / m;
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), s, t, 10387312);
+        s *= m;
+        t *= m;
+        s += random.nextInt(m - n);
+        t += random.nextInt(m - n);
+        return new ChunkPos(s, t);
+    }
+
+    @Override
     protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
-        int k = chunkGenerator.getSettings().getVillagesSpacing();
-        int l = i < 0 ? i - k - 1 : i;
-        int m = j < 0 ? j - k - 1 : j;
-        int n = l / k;
-        int o = m / k;
-        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), n, o, 10387312);
-        n *= k;
-        o *= k;
-        n += random.nextInt(k - 8);
-        o += random.nextInt(k - 8);
-        if (i == n && j == o) {
+        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, random, i, j, 0, 0);
+        if (i == chunkPos.x && j == chunkPos.z) {
             Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
             return chunkGenerator.canGenerateStructure(biome, Feature.VILLAGE);
         } else {

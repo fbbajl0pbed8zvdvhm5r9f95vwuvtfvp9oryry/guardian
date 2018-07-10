@@ -24,6 +24,7 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_9764232;
 import net.minecraft.util.Utils;
@@ -120,9 +121,8 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                 if (this.info.isOldCustomizedWorld()) {
                     GuiElement.drawTexture(n, m, 96.0F, p, 32, 32, 256.0F, 256.0F);
                     if (o < 32) {
-                        TranslatableText translatableText = new TranslatableText("selectWorld.tooltip.unsupported", this.info.getVersionName());
-                        translatableText.getStyle().setColor(Formatting.RED);
-                        this.screen.setTooltip(this.minecraft.textRenderer.insertLineBreaks(translatableText.getFormattedString(), 175));
+                        Text text = new TranslatableText("selectWorld.tooltip.unsupported", this.info.getVersionName()).setFormatting(Formatting.RED);
+                        this.screen.setTooltip(this.minecraft.textRenderer.insertLineBreaks(text.getFormattedString(), 175));
                     }
                 } else if (this.info.isTooNew()) {
                     GuiElement.drawTexture(n, m, 96.0F, p, 32, 32, 256.0F, 256.0F);
@@ -193,7 +193,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                             this.join();
                         },
                         I18n.translate("selectWorld.backupQuestion"),
-                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "1.13-pre6"),
+                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "1.13-pre7"),
                         I18n.translate("selectWorld.backupJoinConfirmButton"),
                         I18n.translate("selectWorld.backupJoinSkipButton"),
                         0
@@ -207,6 +207,16 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                                     minecraft.openScreen(WorldSelectionEntry.this.screen);
                                 }
                             });
+                        }
+
+                        @Override
+                        public boolean keyPressed(int i, int j, int k) {
+                            if (i == 256) {
+                                this.minecraft.openScreen(WorldSelectionEntry.this.screen);
+                                return true;
+                            } else {
+                                return super.keyPressed(i, j, k);
+                            }
                         }
                     }
                 );

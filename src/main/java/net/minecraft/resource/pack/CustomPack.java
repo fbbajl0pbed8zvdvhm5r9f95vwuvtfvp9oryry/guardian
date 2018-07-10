@@ -70,12 +70,11 @@ public abstract class CustomPack implements Pack {
 
     @Nullable
     public static <T> T getMetadataSection(ResourceMetadataSerializer<T> resourceMetadataSerializer, InputStream inputStream) {
-        JsonObject jsonObject = null;
-
+        JsonObject jsonObject;
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             jsonObject = new JsonParser().parse(bufferedReader).getAsJsonObject();
         } catch (IOException | JsonParseException exception) {
-            LOGGER.error("Couldn't load " + resourceMetadataSerializer.getName() + " metadata", exception);
+            LOGGER.error("Couldn't load {} metadata", resourceMetadataSerializer.getName(), exception);
             return null;
         }
 
@@ -86,7 +85,7 @@ public abstract class CustomPack implements Pack {
         try {
             return resourceMetadataSerializer.deserialize(JsonUtils.getJsonObject(jsonObject, resourceMetadataSerializer.getName()));
         } catch (JsonParseException jsonParseException) {
-            LOGGER.error("Couldn't load " + resourceMetadataSerializer.getName() + " metadata", jsonParseException);
+            LOGGER.error("Couldn't load {} metadata", resourceMetadataSerializer.getName(), jsonParseException);
             return null;
         }
     }

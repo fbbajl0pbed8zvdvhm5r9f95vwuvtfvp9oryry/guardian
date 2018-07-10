@@ -5,7 +5,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -18,6 +17,7 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.network.Connection;
@@ -26,6 +26,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.Formatting;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -40,6 +41,8 @@ import net.minecraft.world.chunk.WorldChunk;
 public class DebugOverlay extends GuiElement {
     private final Minecraft minecraft;
     private final TextRenderer textRenderer;
+    private HitResult f_3240358;
+    private HitResult f_2604303;
 
     public DebugOverlay(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -49,9 +52,11 @@ public class DebugOverlay extends GuiElement {
     public void render() {
         this.minecraft.profiler.push("debug");
         GlStateManager.pushMatrix();
-        HitResult hitResult = this.minecraft.getCamera().rayTrace(20.0, 0.0F, RayTraceFluidContext.ALWAYS);
-        this.drawGameInfo(hitResult);
-        this.drawSystemInfo(hitResult);
+        Entity entity = this.minecraft.getCamera();
+        this.f_3240358 = entity.rayTrace(20.0, 0.0F, RayTraceFluidContext.NEVER);
+        this.f_2604303 = entity.rayTrace(20.0, 0.0F, RayTraceFluidContext.ALWAYS);
+        this.drawGameInfo();
+        this.drawSystemInfo();
         GlStateManager.popMatrix();
         if (this.minecraft.options.debugTpsEnabled) {
             this.drawTpsChart();
@@ -60,8 +65,8 @@ public class DebugOverlay extends GuiElement {
         this.minecraft.profiler.pop();
     }
 
-    protected void drawGameInfo(@Nullable HitResult hitResult) {
-        List<String> list = this.getGameInfo(hitResult);
+    protected void drawGameInfo() {
+        List<String> list = this.getGameInfo();
         list.add("");
         list.add(
             "Debug: Pie [shift]: "
@@ -84,8 +89,8 @@ public class DebugOverlay extends GuiElement {
         }
     }
 
-    protected void drawSystemInfo(@Nullable HitResult hitResult) {
-        List<String> list = this.getSystemInfo(hitResult);
+    protected void drawSystemInfo() {
+        List<String> list = this.getSystemInfo();
 
         for (int i = 0; i < list.size(); i++) {
             String string = list.get(i);
@@ -100,7 +105,7 @@ public class DebugOverlay extends GuiElement {
         }
     }
 
-    protected List<String> getGameInfo(@Nullable HitResult hitResult) {
+    protected List<String> getGameInfo() {
         IntegratedServer integratedServer = this.minecraft.getServer();
         Connection connection = this.minecraft.getNetworkHandler().getConnection();
         float f = connection.getAverageSent();
@@ -115,7 +120,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 1.13-pre6 (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 1.13-pre7 (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
@@ -145,7 +150,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 1.13-pre6 ("
+            "Minecraft 1.13-pre7 ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -216,15 +221,20 @@ public class DebugOverlay extends GuiElement {
             list.add("Shader: " + this.minecraft.gameRenderer.getShader().getName());
         }
 
-        if (hitResult != null && hitResult.type == HitResult.Type.BLOCK && hitResult.getPos() != null) {
-            BlockPos blockPos2 = hitResult.getPos();
-            list.add(String.format("Looking at: %d %d %d", blockPos2.getX(), blockPos2.getY(), blockPos2.getZ()));
+        if (this.f_3240358 != null && this.f_3240358.type == HitResult.Type.BLOCK) {
+            BlockPos blockPos2 = this.f_3240358.getPos();
+            list.add(String.format("Looking at block: %d %d %d", blockPos2.getX(), blockPos2.getY(), blockPos2.getZ()));
+        }
+
+        if (this.f_2604303 != null && this.f_2604303.type == HitResult.Type.BLOCK) {
+            BlockPos blockPos3 = this.f_2604303.getPos();
+            list.add(String.format("Looking at liquid: %d %d %d", blockPos3.getX(), blockPos3.getY(), blockPos3.getZ()));
         }
 
         return list;
     }
 
-    protected <T extends Comparable<T>> List<String> getSystemInfo(@Nullable HitResult hitResult) {
+    protected List<String> getSystemInfo() {
         long l = Runtime.getRuntime().maxMemory();
         long m = Runtime.getRuntime().totalMemory();
         long n = Runtime.getRuntime().freeMemory();
@@ -246,54 +256,59 @@ public class DebugOverlay extends GuiElement {
             return list;
         }
 
-        if (hitResult != null && hitResult.type == HitResult.Type.BLOCK && hitResult.getPos() != null) {
-            BlockPos blockPos = hitResult.getPos();
+        if (this.f_3240358 != null && this.f_3240358.type == HitResult.Type.BLOCK) {
+            BlockPos blockPos = this.f_3240358.getPos();
             BlockState blockState = this.minecraft.world.getBlockState(blockPos);
-            FluidState fluidState = this.minecraft.world.getFluidState(blockPos);
             list.add("");
             list.add(Formatting.UNDERLINE + "Targeted Block");
             list.add(String.valueOf(Block.REGISTRY.getKey(blockState.getBlock())));
 
             for (Entry<Property<?>, Comparable<?>> entry : blockState.values().entrySet()) {
-                Property<T> property = (Property<T>)entry.getKey();
-                T comparable = (T)entry.getValue();
-                String string = property.getName(comparable);
-                if (Boolean.TRUE.equals(comparable)) {
-                    string = Formatting.GREEN + string;
-                } else if (Boolean.FALSE.equals(comparable)) {
-                    string = Formatting.RED + string;
-                }
-
-                list.add(property.getName() + ": " + string);
+                list.add(this.m_5271354(entry));
             }
 
             for (Identifier identifier : this.minecraft.getNetworkHandler().getTags().getBlockTags().getMatching(blockState.getBlock())) {
-                list.add("#" + identifier.toString());
+                list.add("#" + identifier);
             }
+        }
 
+        if (this.f_2604303 != null && this.f_2604303.type == HitResult.Type.BLOCK) {
+            BlockPos blockPos2 = this.f_2604303.getPos();
+            FluidState fluidState = this.minecraft.world.getFluidState(blockPos2);
             list.add("");
             list.add(Formatting.UNDERLINE + "Targeted Fluid");
             list.add(String.valueOf(Fluid.REGISTRY.getKey(fluidState.getFluid())));
 
             for (Entry<Property<?>, Comparable<?>> entry2 : fluidState.values().entrySet()) {
-                Property<T> property2 = (Property<T>)entry2.getKey();
-                T comparable2 = (T)entry2.getValue();
-                String string2 = property2.getName(comparable2);
-                if (Boolean.TRUE.equals(comparable2)) {
-                    string2 = Formatting.GREEN + string2;
-                } else if (Boolean.FALSE.equals(comparable2)) {
-                    string2 = Formatting.RED + string2;
-                }
-
-                list.add(property2.getName() + ": " + string2);
+                list.add(this.m_5271354(entry2));
             }
 
             for (Identifier identifier2 : this.minecraft.getNetworkHandler().getTags().getFluidTags().getMatching(fluidState.getFluid())) {
-                list.add("#" + identifier2.toString());
+                list.add("#" + identifier2);
             }
         }
 
+        Entity entity = this.minecraft.targetEntity;
+        if (entity != null) {
+            list.add("");
+            list.add(Formatting.UNDERLINE + "Targeted Entity");
+            list.add(String.valueOf(EntityType.REGISTRY.getKey(entity.getType())));
+        }
+
         return list;
+    }
+
+    private String m_5271354(Entry<Property<?>, Comparable<?>> entry) {
+        Property<?> property = entry.getKey();
+        Comparable<?> comparable = entry.getValue();
+        String string = Utils.getValueName(property, comparable);
+        if (Boolean.TRUE.equals(comparable)) {
+            string = Formatting.GREEN + string;
+        } else if (Boolean.FALSE.equals(comparable)) {
+            string = Formatting.RED + string;
+        }
+
+        return property.getName() + ": " + string;
     }
 
     private void drawTpsChart() {

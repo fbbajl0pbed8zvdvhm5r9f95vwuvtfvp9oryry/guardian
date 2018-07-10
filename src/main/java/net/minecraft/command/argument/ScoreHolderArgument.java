@@ -51,6 +51,10 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         return getNames(commandContext, string, Collections::emptyList);
     }
 
+    public static Collection<String> getNamesOrDefault(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        return getNames(commandContext, string, commandContext.getSource().getServer().getScoreboard()::getScoreOwners);
+    }
+
     public static Collection<String> getNames(CommandContext<CommandSourceStack> commandContext, String string, Supplier<Collection<String>> supplier) throws CommandSyntaxException {
         Collection<String> collection = commandContext.getArgument(string, ScoreHolderArgument.Result.class).getNames(commandContext.getSource(), supplier);
         if (collection.isEmpty()) {

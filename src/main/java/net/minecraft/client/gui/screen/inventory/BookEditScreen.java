@@ -360,8 +360,7 @@ public class BookEditScreen extends Screen {
                         this.lines = null;
                     }
                 } else {
-                    LiteralText literalText = new LiteralText(Formatting.DARK_RED + "* Invalid book tag *");
-                    this.lines = Lists.newArrayList(literalText);
+                    this.lines = Lists.newArrayList(new LiteralText("* Invalid book tag *").setFormatting(Formatting.DARK_RED));
                 }
 
                 this.loadedPage = this.currentPage;

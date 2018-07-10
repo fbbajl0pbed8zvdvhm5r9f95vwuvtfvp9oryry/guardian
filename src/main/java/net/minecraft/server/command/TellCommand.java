@@ -36,12 +36,15 @@ public class TellCommand {
 
     private static int tell(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, Text text) {
         for (ServerPlayerEntity serverPlayerEntity : collection) {
-            Text text2 = new TranslatableText("commands.message.display.incoming", commandSourceStack.getDisplayName(), text.copy());
-            Text text3 = new TranslatableText("commands.message.display.outgoing", serverPlayerEntity.getDisplayName(), text.copy());
-            text2.getStyle().setColor(Formatting.GRAY).setItalic(true);
-            text3.getStyle().setColor(Formatting.GRAY).setItalic(true);
-            serverPlayerEntity.sendMessage(text2);
-            commandSourceStack.sendSuccess(text3, false);
+            serverPlayerEntity.sendMessage(
+                new TranslatableText("commands.message.display.incoming", commandSourceStack.getDisplayName(), text.copy())
+                    .setFormatting(Formatting.GRAY, Formatting.ITALIC)
+            );
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.message.display.outgoing", serverPlayerEntity.getDisplayName(), text.copy())
+                    .setFormatting(Formatting.GRAY, Formatting.ITALIC),
+                false
+            );
         }
 
         return collection.size();

@@ -54,7 +54,7 @@ public class AdvancementManager implements ResourceReloadListener {
             try (Resource resource = resourceManager.getResource(identifier)) {
                 Advancement.Builder builder = JsonUtils.fromJson(GSON, IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8), Advancement.Builder.class);
                 if (builder == null) {
-                    LOGGER.error("Couldn't load custom advancement " + identifier2 + " from " + identifier + " as it's empty or null");
+                    LOGGER.error("Couldn't load custom advancement {} from {} as it's empty or null", identifier2, identifier);
                 } else {
                     map.put(identifier2, builder);
                 }
@@ -62,7 +62,7 @@ public class AdvancementManager implements ResourceReloadListener {
                 LOGGER.error("Parsing error loading custom advancement {}: {}", identifier2, runtimeException.getMessage());
                 this.error = true;
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't read custom advancement " + identifier2 + " from " + identifier, iOException);
+                LOGGER.error("Couldn't read custom advancement {} from {}", identifier2, identifier, iOException);
                 this.error = true;
             }
         }

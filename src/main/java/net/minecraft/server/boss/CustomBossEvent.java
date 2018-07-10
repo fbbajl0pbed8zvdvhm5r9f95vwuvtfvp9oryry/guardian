@@ -74,11 +74,12 @@ public class CustomBossEvent extends ServerBossEvent {
     }
 
     public final Text getDisplayName() {
-        Text text = TextUtils.wrapInSquareBrackets(this.getName());
-        text.getStyle().setColor(this.getColor().getColor());
-        text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.getKey().toString())));
-        text.getStyle().setInsertion(this.getKey().toString());
-        return text;
+        return TextUtils.wrapInSquareBrackets(this.getName())
+            .withStyle(
+                style -> style.setColor(this.getColor().getColor())
+                    .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.getKey().toString())))
+                    .setInsertion(this.getKey().toString())
+            );
     }
 
     public boolean setPlayers(Collection<ServerPlayerEntity> collection) {

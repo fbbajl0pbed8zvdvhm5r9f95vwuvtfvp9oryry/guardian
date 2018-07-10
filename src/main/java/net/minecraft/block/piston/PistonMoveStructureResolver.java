@@ -13,6 +13,7 @@ import net.minecraft.world.World;
 public class PistonMoveStructureResolver {
     private final World world;
     private final BlockPos pistonPos;
+    private final boolean extend;
     private final BlockPos startPos;
     private final Direction moveDir;
     private final List<BlockPos> toMove = Lists.newArrayList();
@@ -21,6 +22,7 @@ public class PistonMoveStructureResolver {
     public PistonMoveStructureResolver(World world, BlockPos blockPos, Direction direction, boolean bl) {
         this.world = world;
         this.pistonPos = blockPos;
+        this.extend = bl;
         if (bl) {
             this.moveDir = direction;
             this.startPos = blockPos.offset(direction);
@@ -35,7 +37,7 @@ public class PistonMoveStructureResolver {
         this.toBreak.clear();
         BlockState blockState = this.world.getBlockState(this.startPos);
         if (!PistonBaseBlock.canMoveBlock(blockState, this.world, this.startPos, this.moveDir, false, this.moveDir)) {
-            if (blockState.getPistonMoveBehavior() == PistonMoveBehavior.DESTROY) {
+            if (this.extend && blockState.getPistonMoveBehavior() == PistonMoveBehavior.DESTROY) {
                 this.toBreak.add(this.startPos);
                 return true;
             } else {

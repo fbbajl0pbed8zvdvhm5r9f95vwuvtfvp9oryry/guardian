@@ -68,7 +68,7 @@ public interface SuggestionProvider {
 
     static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder, String string) {
         String string2 = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
-        filterResources(iterable, string2, string, identifier -> identifier, identifier -> suggestionsBuilder.suggest(string + identifier.toString()));
+        filterResources(iterable, string2, string, identifier -> identifier, identifier -> suggestionsBuilder.suggest(string + identifier));
         return suggestionsBuilder.buildFuture();
     }
 

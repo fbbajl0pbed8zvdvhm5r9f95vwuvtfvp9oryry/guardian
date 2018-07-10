@@ -15,28 +15,35 @@ import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
 public class EndCityStructure extends StructureFeature<EndCityConfiguration> {
-    private final int f_0696146 = 11;
+    @Override
+    protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
+        int m = chunkGenerator.getSettings().getEndCitySpacing();
+        int n = chunkGenerator.getSettings().getEndCitySeparation();
+        int o = i + m * k;
+        int p = j + m * l;
+        int q = o < 0 ? o - m - 1 : o;
+        int r = p < 0 ? p - m - 1 : p;
+        int s = q / m;
+        int t = r / m;
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), s, t, 10387313);
+        s *= m;
+        t *= m;
+        s += (random.nextInt(m - n) + random.nextInt(m - n)) / 2;
+        t += (random.nextInt(m - n) + random.nextInt(m - n)) / 2;
+        return new ChunkPos(s, t);
+    }
 
     @Override
     protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
-        int k = chunkGenerator.getSettings().getEndCitySpacing();
-        int l = i < 0 ? i - k - 1 : i;
-        int m = j < 0 ? j - k - 1 : j;
-        int n = l / k;
-        int o = m / k;
-        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), n, o, 10387313);
-        n *= k;
-        o *= k;
-        n += (random.nextInt(k - 11) + random.nextInt(k - 11)) / 2;
-        o += (random.nextInt(k - 11) + random.nextInt(k - 11)) / 2;
-        if (i == n && j == o) {
+        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, random, i, j, 0, 0);
+        if (i == chunkPos.x && j == chunkPos.z) {
             Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
             if (!chunkGenerator.canGenerateStructure(biome, Feature.END_CITY)) {
                 return false;
             }
 
-            int p = getY(i, j, chunkGenerator);
-            return p >= 60;
+            int k = getY(i, j, chunkGenerator);
+            return k >= 60;
         } else {
             return false;
         }

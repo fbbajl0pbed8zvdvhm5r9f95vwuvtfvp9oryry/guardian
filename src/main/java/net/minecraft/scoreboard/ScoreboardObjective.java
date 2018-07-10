@@ -41,18 +41,15 @@ public class ScoreboardObjective {
     }
 
     public Text generateBracketedDisplayName() {
-        Text text = TextUtils.wrapInSquareBrackets(new LiteralText(this.displayName));
-        text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.getName())));
-        return text;
+        return TextUtils.wrapInSquareBrackets(new LiteralText(this.displayName))
+            .withStyle(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.getName()))));
     }
 
-    @Environment(EnvType.CLIENT)
     public void setDisplayName(String string) {
         this.displayName = string;
         this.scoreboard.onObjectiveChanged(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public ScoreboardCriterion.RenderType getRenderType() {
         return this.renderType;
     }

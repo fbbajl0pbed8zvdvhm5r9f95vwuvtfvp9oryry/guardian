@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
@@ -152,7 +153,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
                 String string = "" + u;
                 int v = 86 - this.textRenderer.getWidth(string);
                 String string2 = EnchantingPhrases.getInstance().getRandomPhrase(this.textRenderer, v);
-                TextRenderer textRenderer = this.minecraft.enchantingPhraseRenderer;
+                TextRenderer textRenderer = this.minecraft.getFontManager().getFont(Minecraft.ALT_FONT_LOCATION);
                 int w = 6839882;
                 if ((q < r + 1 || this.minecraft.player.xpLevel < u) && !this.minecraft.player.abilities.creativeMode) {
                     this.drawTexture(s, l + 14 + 19 * r, 0, 185, 108, 19);

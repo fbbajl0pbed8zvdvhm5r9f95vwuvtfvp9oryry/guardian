@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Utils;
+import org.lwjgl.system.Pointer;
 
 @Environment(EnvType.CLIENT)
 public class DebugMemoryUntracker {
@@ -31,11 +32,15 @@ public class DebugMemoryUntracker {
     public static void untrack(long l) {
         if (UNTRACK != null) {
             try {
-                UNTRACK.invokeExact((long)l);
+                UNTRACK.invoke((long)l);
             } catch (Throwable throwable) {
                 throw new RuntimeException(throwable);
             }
         }
+    }
+
+    public static void untrack(Pointer pointer) {
+        untrack(pointer.address());
     }
 }
 

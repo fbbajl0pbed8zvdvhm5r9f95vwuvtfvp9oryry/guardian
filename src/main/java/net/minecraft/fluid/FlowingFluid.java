@@ -10,6 +10,7 @@ import net.minecraft.block.FaceShape;
 import net.minecraft.block.LiquidBlockContainer;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.fluid.state.FluidState;
@@ -109,8 +110,7 @@ public abstract class FlowingFluid extends Fluid {
                 if (this.findNeighborSources(worldAccess, blockPos) >= 3) {
                     this.spreadToSides(worldAccess, blockPos, fluidState, blockState);
                 }
-            } else if (fluidState.isSource()
-                || !this.canHoldFluid(worldAccess, blockPos, blockState, Direction.DOWN, blockPos2, blockState2, fluidState2.getFluid())) {
+            } else if (fluidState.isSource() || !this.canFlowDownInto(worldAccess, fluidState2.getFluid(), blockPos, blockState, blockPos2, blockState2)) {
                 this.spreadToSides(worldAccess, blockPos, fluidState, blockState);
             }
         }
@@ -148,9 +148,7 @@ public abstract class FlowingFluid extends Fluid {
             BlockState blockState2 = worldView.getBlockState(blockPos2);
             FluidState fluidState = worldView.getFluidState(blockPos2);
             if (fluidState.getFluid().is(this)
-                && !VoxelShapes.adjacentSidesCoverSquare(
-                    blockState.getCollisionShape(worldView, blockPos), blockState2.getCollisionShape(worldView, blockPos2), direction
-                )) {
+                && this.m_9658234(direction, blockState.getCollisionShape(worldView, blockPos), blockState2.getCollisionShape(worldView, blockPos2))) {
                 if (fluidState.isSource()) {
                     j++;
                 }
@@ -162,24 +160,26 @@ public abstract class FlowingFluid extends Fluid {
         if (this.canConvertToSource() && j >= 2) {
             BlockState blockState3 = worldView.getBlockState(blockPos.down());
             FluidState fluidState2 = worldView.getFluidState(blockPos.down());
-            if (blockState3.getMaterial().isSolid() || fluidState2.getFluid().is(this) && fluidState2.isSource()) {
+            if (blockState3.getMaterial().isSolid() || this.isSourceOfThisType(fluidState2)) {
                 return this.asSource(false);
             }
         }
 
-        FluidState fluidState3 = worldView.getFluidState(blockPos.up());
+        BlockPos blockPos3 = blockPos.up();
+        BlockState blockState4 = worldView.getBlockState(blockPos3);
+        FluidState fluidState3 = blockState4.getFluidState();
         if (!fluidState3.isEmpty()
             && fluidState3.getFluid().is(this)
-            && !VoxelShapes.adjacentSidesCoverSquare(
-                blockState.getCollisionShape(worldView, blockPos),
-                worldView.getBlockState(blockPos.up()).getCollisionShape(worldView, blockPos.up()),
-                Direction.UP
-            )) {
+            && this.m_9658234(Direction.UP, blockState.getCollisionShape(worldView, blockPos), blockState4.getCollisionShape(worldView, blockPos3))) {
             return this.asFlowing(8, true);
         }
 
         int k = i - this.getLevelDrop(worldView);
         return k <= 0 ? Fluids.EMPTY.defaultState() : this.asFlowing(k, fluidState3.getFluid().is(this));
+    }
+
+    private boolean m_9658234(Direction direction, VoxelShape voxelShape, VoxelShape voxelShape2) {
+        return !VoxelShapes.adjacentSidesCoverSquare(voxelShape, voxelShape2, direction);
     }
 
     public abstract Fluid asFlowing();
@@ -218,11 +218,9 @@ public abstract class FlowingFluid extends Fluid {
                 BlockPos blockPos2 = blockPos.offset(direction2);
                 BlockState blockState2 = worldView.getBlockState(blockPos2);
                 FluidState fluidState = worldView.getFluidState(blockPos2);
-                if (this.canHoldFluid(worldView, blockPos, blockState, direction2, blockPos2, blockState2, this.asFlowing())
-                    && (!fluidState.getFluid().is(this) || !fluidState.isSource())) {
-                    if (this.canHoldFluid(
-                        worldView, blockPos2, blockState2, Direction.DOWN, blockPos2.down(), worldView.getBlockState(blockPos2.down()), this.asFlowing()
-                    )) {
+                if (this.canFlowThrough(worldView, this.asFlowing(), blockPos, blockState, direction2, blockPos2, blockState2, fluidState)) {
+                    BlockPos blockPos3 = blockPos2.down();
+                    if (this.canFlowDownInto(worldView, this.asFlowing(), blockPos2, blockState2, blockPos3, worldView.getBlockState(blockPos3))) {
                         return i;
                     }
 
@@ -239,6 +237,33 @@ public abstract class FlowingFluid extends Fluid {
         return j;
     }
 
+    private boolean canFlowDownInto(BlockView blockView, Fluid fluid, BlockPos blockPos, BlockState blockState, BlockPos blockPos2, BlockState blockState2) {
+        if (!this.m_9658234(Direction.DOWN, blockState.getCollisionShape(blockView, blockPos), blockState2.getCollisionShape(blockView, blockPos2))) {
+            return false;
+        } else {
+            return blockState2.getFluidState().getFluid().is(this) ? true : this.canHoldFluid(blockView, blockPos2, blockState2, fluid);
+        }
+    }
+
+    private boolean canFlowThrough(
+        BlockView blockView,
+        Fluid fluid,
+        BlockPos blockPos,
+        BlockState blockState,
+        Direction direction,
+        BlockPos blockPos2,
+        BlockState blockState2,
+        FluidState fluidState
+    ) {
+        return !this.isSourceOfThisType(fluidState)
+            && this.m_9658234(direction, blockState.getCollisionShape(blockView, blockPos), blockState2.getCollisionShape(blockView, blockPos2))
+            && this.canHoldFluid(blockView, blockPos2, blockState2, fluid);
+    }
+
+    private boolean isSourceOfThisType(FluidState fluidState) {
+        return fluidState.getFluid().is(this) && fluidState.isSource();
+    }
+
     protected abstract int getSlopeFindDistance(WorldView worldView);
 
     private int findNeighborSources(WorldView worldView, BlockPos blockPos) {
@@ -247,7 +272,7 @@ public abstract class FlowingFluid extends Fluid {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
             FluidState fluidState = worldView.getFluidState(blockPos2);
-            if (fluidState.getFluid().is(this) && fluidState.isSource()) {
+            if (this.isSourceOfThisType(fluidState)) {
                 i++;
             }
         }
@@ -264,12 +289,10 @@ public abstract class FlowingFluid extends Fluid {
             BlockState blockState2 = worldView.getBlockState(blockPos2);
             FluidState fluidState = worldView.getFluidState(blockPos2);
             FluidState fluidState2 = this.getSpreadFluid(worldView, blockPos2, blockState2);
-            if (this.canHoldFluid(worldView, blockPos, blockState, direction, blockPos2, blockState2, fluidState2.getFluid())
-                && (!fluidState.getFluid().is(this) || !fluidState.isSource())) {
+            if (this.canFlowThrough(worldView, fluidState2.getFluid(), blockPos, blockState, direction, blockPos2, blockState2, fluidState)) {
+                BlockPos blockPos3 = blockPos2.down();
                 int j;
-                if (this.canHoldFluid(
-                    worldView, blockPos2, blockState2, Direction.DOWN, blockPos2.down(), worldView.getBlockState(blockPos2.down()), this.asFlowing()
-                )) {
+                if (this.canFlowDownInto(worldView, this.asFlowing(), blockPos2, blockState2, blockPos3, worldView.getBlockState(blockPos3))) {
                     j = 0;
                 } else {
                     j = this.findDistanceToSlope(worldView, blockPos2, 1, direction.getOpposite(), blockState2);
@@ -289,22 +312,16 @@ public abstract class FlowingFluid extends Fluid {
         return map;
     }
 
-    protected boolean canHoldFluid(
-        BlockView blockView, BlockPos blockPos, BlockState blockState, Direction direction, BlockPos blockPos2, BlockState blockState2, Fluid fluid
-    ) {
-        Block block = blockState2.getBlock();
-        if (VoxelShapes.adjacentSidesCoverSquare(
-            blockState.getCollisionShape(blockView, blockPos), blockState2.getCollisionShape(blockView, blockPos2), direction
-        )) {
-            return false;
-        } else if (block instanceof LiquidBlockContainer) {
-            return ((LiquidBlockContainer)block).canPlaceLiquid(blockView, blockPos2, blockState2, fluid);
+    private boolean canHoldFluid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+        Block block = blockState.getBlock();
+        if (block instanceof LiquidBlockContainer) {
+            return ((LiquidBlockContainer)block).canPlaceLiquid(blockView, blockPos, blockState, fluid);
         } else if (!(block instanceof DoorBlock)
             && block != Blocks.STANDING_SIGN
             && block != Blocks.LADDER
             && block != Blocks.REEDS
             && block != Blocks.BUBBLE_COLUMN) {
-            Material material = blockState2.getMaterial();
+            Material material = blockState.getMaterial();
             return material != Material.PORTAL
                     && material != Material.STRUCTURE_VOID
                     && material != Material.WATER_PLANT
@@ -326,8 +343,9 @@ public abstract class FlowingFluid extends Fluid {
         FluidState fluidState,
         Fluid fluid
     ) {
-        return fluidState.getFluid().canBeReplaced(fluid, direction)
-            && this.canHoldFluid(blockView, blockPos, blockState, direction, blockPos2, blockState2, fluid);
+        return fluidState.canBeReplaced(fluid, direction)
+            && this.m_9658234(direction, blockState.getCollisionShape(blockView, blockPos), blockState2.getCollisionShape(blockView, blockPos2))
+            && this.canHoldFluid(blockView, blockPos2, blockState2, fluid);
     }
 
     protected abstract int getLevelDrop(WorldView worldView);

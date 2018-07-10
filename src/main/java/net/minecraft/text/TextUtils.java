@@ -84,11 +84,7 @@ public class TextUtils {
     }
 
     public static Text formatList(Collection<String> collection) {
-        return formatList(collection, string -> {
-            LiteralText literalText = new LiteralText(string);
-            literalText.getStyle().setColor(Formatting.GREEN);
-            return literalText;
-        });
+        return formatList(collection, string -> new LiteralText(string).setFormatting(Formatting.GREEN));
     }
 
     public static <T extends Comparable<T>> Text formatList(Collection<T> collection, Function<T, Text> function) {
@@ -119,9 +115,7 @@ public class TextUtils {
 
         for (T object : collection) {
             if (!bl) {
-                Text text2 = new LiteralText(", ");
-                text2.getStyle().setColor(Formatting.GRAY);
-                text.append(text2);
+                text.append(new LiteralText(", ").setFormatting(Formatting.GRAY));
             }
 
             text.append(function.apply(object));

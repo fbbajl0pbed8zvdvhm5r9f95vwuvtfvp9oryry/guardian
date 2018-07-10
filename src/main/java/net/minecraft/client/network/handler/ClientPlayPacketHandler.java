@@ -48,6 +48,7 @@ import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
 import net.minecraft.network.packet.s2c.play.LookAtS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
+import net.minecraft.network.packet.s2c.play.NbtQueryS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
@@ -248,5 +249,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleRecipes(RecipesS2CPacket recipesS2CPacket);
 
     void handleLookAt(LookAtS2CPacket lookAtS2CPacket);
+
+    void handleNbtQuery(NbtQueryS2CPacket nbtQueryS2CPacket);
 }
 

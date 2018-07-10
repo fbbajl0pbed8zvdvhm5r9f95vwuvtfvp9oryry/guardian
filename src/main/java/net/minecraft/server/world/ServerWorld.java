@@ -21,6 +21,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -818,8 +819,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     @Override
-    public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2) {
+    public Explosion explode(@Nullable Entity entity, DamageSource damageSource, double d, double e, double f, float g, boolean bl, boolean bl2) {
         Explosion explosion = new Explosion(this, entity, d, e, f, g, bl, bl2);
+        if (damageSource != null) {
+            explosion.setDamageSource(damageSource);
+        }
+
         explosion.damageEntities();
         explosion.damageBlocks(false);
         if (!bl2) {

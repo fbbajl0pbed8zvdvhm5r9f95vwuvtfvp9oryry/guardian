@@ -15,8 +15,6 @@ import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.Difficulty;
 
@@ -186,11 +184,7 @@ public class OptionsScreen extends Screen {
     }
 
     public String getButtonLabel(Difficulty difficulty) {
-        Text text = new LiteralText("");
-        text.append(new TranslatableText("options.difficulty"));
-        text.append(": ");
-        text.append(difficulty.getDisplayName());
-        return text.getFormattedString();
+        return new TranslatableText("options.difficulty").append(": ").append(difficulty.getDisplayName()).getFormattedString();
     }
 
     @Override

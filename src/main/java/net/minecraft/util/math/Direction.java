@@ -228,6 +228,18 @@ public enum Direction implements StringSerializable {
         return byIdHorizontal(MathHelper.floor(d / 90.0 + 0.5) & 3);
     }
 
+    public static Direction of(Direction.Axis axis, Direction.AxisDirection axisDirection) {
+        switch (axis) {
+            case X:
+                return axisDirection == Direction.AxisDirection.POSITIVE ? EAST : WEST;
+            case Y:
+                return axisDirection == Direction.AxisDirection.POSITIVE ? UP : DOWN;
+            case Z:
+            default:
+                return axisDirection == Direction.AxisDirection.POSITIVE ? SOUTH : NORTH;
+        }
+    }
+
     public float getRotation() {
         return (this.idHorizontal & 3) * 90;
     }

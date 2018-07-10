@@ -29,7 +29,6 @@ public class Locale {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern ILLEGAL_CHARACTERS_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
     Map<String, String> translations = Maps.newHashMap();
-    private boolean unicode;
 
     public synchronized void load(ResourceManager resourceManager, List<String> list) {
         this.translations.clear();
@@ -47,28 +46,6 @@ public class Locale {
                 }
             }
         }
-
-        this.checkUnicodeUsage();
-    }
-
-    private void checkUnicodeUsage() {
-        this.unicode = false;
-        int i = 0;
-        int j = 0;
-
-        for (String string : this.translations.values()) {
-            int k = string.length();
-            j += k;
-
-            for (int l = 0; l < k; l++) {
-                if (string.charAt(l) >= 256) {
-                    i++;
-                }
-            }
-        }
-
-        float f = (float)i / j;
-        this.unicode = f > 0.1;
     }
 
     private void load(List<Resource> list) {

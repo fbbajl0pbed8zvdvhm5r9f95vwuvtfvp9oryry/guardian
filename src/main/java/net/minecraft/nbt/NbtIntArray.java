@@ -97,24 +97,18 @@ public class NbtIntArray extends NbtCollection<NbtInt> {
 
     @Override
     public Text getDisplayText(String string, int i) {
-        LiteralText literalText = new LiteralText("[");
-        LiteralText literalText2 = new LiteralText("I");
-        literalText2.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER_TYPE);
-        literalText.append(literalText2);
-        literalText.append(";");
+        Text text = new LiteralText("I").setFormatting(SYNTAX_HIGHLIGHT_NUMBER_TYPE);
+        Text text2 = new LiteralText("[").append(text).append(";");
 
         for (int j = 0; j < this.value.length; j++) {
-            literalText.append(" ");
-            LiteralText literalText3 = new LiteralText(String.valueOf(this.value[j]));
-            literalText3.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER);
-            literalText.append(literalText3);
+            text2.append(" ").append(new LiteralText(String.valueOf(this.value[j])).setFormatting(SYNTAX_HIGHLIGHT_NUMBER));
             if (j != this.value.length - 1) {
-                literalText.append(",");
+                text2.append(",");
             }
         }
 
-        literalText.append("]");
-        return literalText;
+        text2.append("]");
+        return text2;
     }
 
     @Override

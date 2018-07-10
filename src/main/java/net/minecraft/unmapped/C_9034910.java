@@ -79,7 +79,7 @@ public class C_9034910 extends DataFix {
 
                             dynamic3 = typedx.set(DSL.remainderFinder(), dynamic).write();
                         } else {
-                            dynamic3 = dynamic.emptyMap();
+                            dynamic3 = dynamic;
                         }
 
                         return type4.readTyped(dynamic3).getSecond().orElseThrow(() -> new IllegalStateException("Could not read the new chunk"));

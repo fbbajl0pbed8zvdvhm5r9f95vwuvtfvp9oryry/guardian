@@ -40,6 +40,7 @@ import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.ClientAdvancements;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientPlayerInteractionManager;
+import net.minecraft.client.DebugQueryHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.command.ClientSuggestionProvider;
@@ -202,6 +203,7 @@ import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
 import net.minecraft.network.packet.s2c.play.LookAtS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
+import net.minecraft.network.packet.s2c.play.NbtQueryS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
@@ -286,6 +288,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private final ClientAdvancements advancements;
     private final ClientSuggestionProvider suggestionProvider;
     private TagManager tags = new TagManager();
+    private DebugQueryHandler debugQueryHandler = new DebugQueryHandler(this);
     private final Random random = new Random();
     private CommandDispatcher<SuggestionProvider> commands = new CommandDispatcher<>();
     private final CraftingManager craftingManager = new CraftingManager();
@@ -1388,6 +1391,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void handleNbtQuery(NbtQueryS2CPacket nbtQueryS2CPacket) {
+        PacketUtils.ensureOnSameThread(nbtQueryS2CPacket, this, this.minecraft);
+        if (!this.debugQueryHandler.handleResponse(nbtQueryS2CPacket.getId(), nbtQueryS2CPacket.getNbt())) {
+            LOGGER.debug("Got unhandled response to tag query {}", nbtQueryS2CPacket.getId());
+        }
+    }
+
+    @Override
     public void handleStats(StatsS2CPacket statsS2CPacket) {
         PacketUtils.ensureOnSameThread(statsS2CPacket, this, this.minecraft);
 
@@ -1888,7 +1899,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (scoreboardObjectiveS2CPacket.getAction() == 0) {
             scoreboard.createObjective(string, ScoreboardCriterion.DUMMY, scoreboardObjectiveS2CPacket.getDisplayName())
                 .setRenderType(scoreboardObjectiveS2CPacket.getRenderType());
-        } else if (scoreboardObjectiveS2CPacket.getAction() == 1 && scoreboard.containsObjective(string)) {
+        } else if (scoreboard.containsObjective(string)) {
             ScoreboardObjective scoreboardObjective = scoreboard.getObjective(string);
             if (scoreboardObjectiveS2CPacket.getAction() == 1) {
                 scoreboard.removeObjective(scoreboardObjective);
@@ -2109,6 +2120,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     public TagManager getTags() {
         return this.tags;
+    }
+
+    public DebugQueryHandler getDebugQueryHandler() {
+        return this.debugQueryHandler;
     }
 }
 

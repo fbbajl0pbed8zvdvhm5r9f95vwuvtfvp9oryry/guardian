@@ -11,6 +11,7 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.state.State;
 import net.minecraft.tag.Tag;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -92,6 +93,10 @@ public interface FluidState extends State<FluidState> {
 
     default float getBlastResistance() {
         return this.getFluid().getBlastResistance();
+    }
+
+    default boolean canBeReplaced(Fluid fluid, Direction direction) {
+        return this.getFluid().canBeReplaced(this, fluid, direction);
     }
 }
 

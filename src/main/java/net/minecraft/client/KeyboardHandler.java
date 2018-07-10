@@ -1,5 +1,7 @@
 package net.minecraft.client;
 
+import java.nio.Buffer;
+import java.nio.ByteBuffer;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -21,15 +23,16 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
-import net.minecraft.text.Style;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
+import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class KeyboardHandler {
@@ -39,6 +42,7 @@ public class KeyboardHandler {
     private long debugCrashKeyReportedTime = -1L;
     private long debugCrashKeyReportedCount = -1L;
     private boolean handledDebugKey;
+    private final ByteBuffer clipboardBuffer = ByteBuffer.allocateDirect(1024);
 
     public KeyboardHandler(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -50,7 +54,7 @@ public class KeyboardHandler {
             .getChat()
             .addMessage(
                 new LiteralText("")
-                    .append(new TranslatableText("debug.prefix").setStyle(new Style().setColor(Formatting.YELLOW).setBold(true)))
+                    .append(new TranslatableText("debug.prefix").setFormatting(Formatting.YELLOW, Formatting.BOLD))
                     .append(" ")
                     .append(new TranslatableText(string, objects))
             );
@@ -62,7 +66,7 @@ public class KeyboardHandler {
             .getChat()
             .addMessage(
                 new LiteralText("")
-                    .append(new TranslatableText("debug.prefix").setStyle(new Style().setColor(Formatting.RED).setBold(true)))
+                    .append(new TranslatableText("debug.prefix").setFormatting(Formatting.RED, Formatting.BOLD))
                     .append(" ")
                     .append(new TranslatableText(string, objects))
             );
@@ -133,15 +137,12 @@ public class KeyboardHandler {
                 return true;
             case 73:
                 if (!this.minecraft.player.hasReducedDebugInfo()) {
-                    String string = this.copyCommand(this.minecraft.player.getPermissions() >= 2);
-                    if (string != null) {
-                        this.setClipboard(string);
-                    }
+                    this.copyCommand(this.minecraft.player.hasPermissions(2), !Screen.isShiftDown());
                 }
 
                 return true;
             case 78:
-                if (this.minecraft.player.getPermissions() < 2) {
+                if (!this.minecraft.player.hasPermissions(2)) {
                     this.sendDebugInfo("debug.creative_spectator.error");
                 } else if (this.minecraft.player.isCreative()) {
                     this.minecraft.player.sendChat("/gamemode spectator");
@@ -178,57 +179,83 @@ public class KeyboardHandler {
         }
     }
 
-    @Nullable
-    private String copyCommand(boolean bl) {
-        if (this.minecraft.crosshairTarget == null) {
-            return null;
-        }
-
-        switch (this.minecraft.crosshairTarget.type) {
-            case BLOCK:
-                BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
-                BlockState blockState = this.minecraft.player.world.getBlockState(blockPos);
-                NbtCompound nbtCompound = null;
-                if (bl) {
-                    BlockEntity blockEntity = this.minecraft.player.world.getBlockEntity(blockPos);
-                    if (blockEntity != null) {
-                        nbtCompound = blockEntity.writeNbt(new NbtCompound());
-                        nbtCompound.remove("x");
-                        nbtCompound.remove("y");
-                        nbtCompound.remove("z");
-                        nbtCompound.remove("id");
+    private void copyCommand(boolean bl, boolean bl2) {
+        if (this.minecraft.crosshairTarget != null) {
+            switch (this.minecraft.crosshairTarget.type) {
+                case BLOCK:
+                    BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
+                    BlockState blockState = this.minecraft.player.world.getBlockState(blockPos);
+                    if (bl) {
+                        if (bl2) {
+                            this.minecraft.player.networkHandler.getDebugQueryHandler().queryBlockEntityNbt(blockPos, nbtCompound -> {
+                                this.copySetBlockCommand(blockState, blockPos, nbtCompound);
+                                this.sendDebugInfo("debug.inspect.server.block");
+                            });
+                        } else {
+                            BlockEntity blockEntity = this.minecraft.player.world.getBlockEntity(blockPos);
+                            NbtCompound nbtCompound = blockEntity != null ? blockEntity.writeNbt(new NbtCompound()) : null;
+                            this.copySetBlockCommand(blockState, blockPos, nbtCompound);
+                            this.sendDebugInfo("debug.inspect.client.block");
+                        }
+                    } else {
+                        this.copySetBlockCommand(blockState, blockPos, null);
+                        this.sendDebugInfo("debug.inspect.client.block");
                     }
-                }
+                    break;
+                case ENTITY:
+                    Entity entity = this.minecraft.crosshairTarget.entity;
+                    if (entity == null) {
+                        return;
+                    }
 
-                String string = BlockStateParser.serialize(blockState, nbtCompound);
-                String string2 = String.format(Locale.ROOT, "/setblock %d %d %d %s", blockPos.getX(), blockPos.getY(), blockPos.getZ(), string);
-                this.sendDebugInfo("debug.inspect.block");
-                return string2;
-            case ENTITY:
-                Entity entity = this.minecraft.crosshairTarget.entity;
-                if (entity == null) {
-                    return null;
-                }
-
-                Identifier identifier = EntityType.REGISTRY.getKey(entity.getType());
-                String string4;
-                if (bl) {
-                    NbtCompound nbtCompound2 = entity.writeNbtWithoutId(new NbtCompound());
-                    nbtCompound2.remove("UUIDMost");
-                    nbtCompound2.remove("UUIDLeast");
-                    nbtCompound2.remove("Pos");
-                    nbtCompound2.remove("Dimension");
-                    String string3 = nbtCompound2.getDisplayText().getString();
-                    string4 = String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f %s", identifier.toString(), entity.x, entity.y, entity.z, string3);
-                } else {
-                    string4 = String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f", identifier.toString(), entity.x, entity.y, entity.z);
-                }
-
-                this.sendDebugInfo("debug.inspect.entity");
-                return string4;
-            default:
-                return null;
+                    Identifier identifier = EntityType.REGISTRY.getKey(entity.getType());
+                    Vec3d vec3d = new Vec3d(entity.x, entity.y, entity.z);
+                    if (bl) {
+                        if (bl2) {
+                            this.minecraft.player.networkHandler.getDebugQueryHandler().queryEntityNbt(entity.getNetworkId(), nbtCompound -> {
+                                this.copySummonEntityCommand(identifier, vec3d, nbtCompound);
+                                this.sendDebugInfo("debug.inspect.server.entity");
+                            });
+                        } else {
+                            NbtCompound nbtCompound2 = entity.writeNbtWithoutId(new NbtCompound());
+                            this.copySummonEntityCommand(identifier, vec3d, nbtCompound2);
+                            this.sendDebugInfo("debug.inspect.client.entity");
+                        }
+                    } else {
+                        this.copySummonEntityCommand(identifier, vec3d, null);
+                        this.sendDebugInfo("debug.inspect.client.entity");
+                    }
+            }
         }
+    }
+
+    private void copySetBlockCommand(BlockState blockState, BlockPos blockPos, @Nullable NbtCompound nbtCompound) {
+        if (nbtCompound != null) {
+            nbtCompound.remove("x");
+            nbtCompound.remove("y");
+            nbtCompound.remove("z");
+            nbtCompound.remove("id");
+        }
+
+        String string = BlockStateParser.serialize(blockState, nbtCompound);
+        String string2 = String.format(Locale.ROOT, "/setblock %d %d %d %s", blockPos.getX(), blockPos.getY(), blockPos.getZ(), string);
+        this.setClipboard(string2);
+    }
+
+    private void copySummonEntityCommand(Identifier identifier, Vec3d vec3d, @Nullable NbtCompound nbtCompound) {
+        String string2;
+        if (nbtCompound != null) {
+            nbtCompound.remove("UUIDMost");
+            nbtCompound.remove("UUIDLeast");
+            nbtCompound.remove("Pos");
+            nbtCompound.remove("Dimension");
+            String string = nbtCompound.getDisplayText().getString();
+            string2 = String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f %s", identifier.toString(), vec3d.x, vec3d.y, vec3d.z, string);
+        } else {
+            string2 = String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f", identifier.toString(), vec3d.x, vec3d.y, vec3d.z);
+        }
+
+        this.setClipboard(string2);
     }
 
     public void keyPress(long l, int i, int j, int k, int m) {
@@ -386,8 +413,20 @@ public class KeyboardHandler {
         return string == null ? "" : string;
     }
 
+    private void setClipboard(ByteBuffer byteBuffer, String string) {
+        MemoryUtil.memUTF8(string, true, byteBuffer);
+        GLFW.glfwSetClipboardString(this.minecraft.window.getWindow(), byteBuffer);
+    }
+
     public void setClipboard(String string) {
-        GLFW.glfwSetClipboardString(this.minecraft.window.getWindow(), string);
+        int i = MemoryUtil.memLengthUTF8(string, true);
+        if (i < this.clipboardBuffer.capacity()) {
+            this.setClipboard(this.clipboardBuffer, string);
+            ((Buffer)this.clipboardBuffer).clear();
+        } else {
+            ByteBuffer byteBuffer = ByteBuffer.allocateDirect(i);
+            this.setClipboard(byteBuffer, string);
+        }
     }
 
     public void tick() {

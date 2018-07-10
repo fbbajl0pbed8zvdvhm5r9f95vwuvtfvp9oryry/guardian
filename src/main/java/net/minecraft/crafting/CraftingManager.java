@@ -47,15 +47,15 @@ public class CraftingManager implements ResourceReloadListener {
             try (Resource resource = resourceManager.getResource(identifier)) {
                 JsonObject jsonObject = JsonUtils.fromJson(gson, IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8), JsonObject.class);
                 if (jsonObject == null) {
-                    LOGGER.error("Couldn't load recipe " + identifier2 + " as it's null or empty");
+                    LOGGER.error("Couldn't load recipe {} as it's null or empty", identifier2);
                 } else {
                     this.register(RecipeSerializers.fromJson(identifier2, jsonObject));
                 }
             } catch (JsonParseException | IllegalArgumentException runtimeException) {
-                LOGGER.error("Parsing error loading recipe " + identifier2, runtimeException);
+                LOGGER.error("Parsing error loading recipe {}", identifier2, runtimeException);
                 this.loaded = true;
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't read custom advancement " + identifier2 + " from " + identifier, iOException);
+                LOGGER.error("Couldn't read custom advancement {} from {}", identifier2, identifier, iOException);
                 this.loaded = true;
             }
         }

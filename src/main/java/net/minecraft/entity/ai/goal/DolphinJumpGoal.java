@@ -8,6 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 public class DolphinJumpGoal extends Goal {
+    private static final int[] STEPS_TO_CHECK = new int[]{0, 1, 4, 5, 6, 7};
     private final DolphinEntity dolphin;
     private final int interval;
     private boolean breached;
@@ -25,25 +26,27 @@ public class DolphinJumpGoal extends Goal {
         }
 
         Direction direction = this.dolphin.getMovementDirection();
+        int i = direction.getOffsetX();
+        int j = direction.getOffsetZ();
         BlockPos blockPos = new BlockPos(this.dolphin);
-        boolean bl = true;
 
-        for (int i = 1; i < 6; i++) {
-            if (!this.dolphin.world.getFluidState(blockPos.offset(direction, i)).is(FluidTags.WATER)) {
-                bl = false;
+        for (int k : STEPS_TO_CHECK) {
+            if (!this.isWaterClear(blockPos, i, j, k) || !this.isSurfaceClear(blockPos, i, j, k)) {
+                return false;
             }
         }
 
-        return this.m_8519588() || bl && this.dolphin.world.getBlockState(new BlockPos(this.dolphin).up(2)).isAir();
+        return true;
     }
 
-    public boolean m_8519588() {
-        Direction direction = this.dolphin.getMovementDirection();
-        return this.dolphin.world.getBlockState(new BlockPos(this.dolphin).add(direction.getOffsetX() * 2, 0, direction.getOffsetZ() * 2)).blocksAmbientLight()
-            && this.dolphin.world.getFluidState(new BlockPos(this.dolphin).add(direction.getOffsetX(), 0, direction.getOffsetZ())).is(FluidTags.WATER)
-            && this.dolphin.world.getBlockState(new BlockPos(this.dolphin).add(direction.getOffsetX(), 1, direction.getOffsetZ())).isAir()
-            && this.dolphin.world.getBlockState(new BlockPos(this.dolphin).add(direction.getOffsetX(), 2, direction.getOffsetZ())).isAir()
-            && this.dolphin.world.getFluidState(new BlockPos(this.dolphin).add(direction.getOffsetX() * 4, 0, direction.getOffsetZ() * 4)).is(FluidTags.WATER);
+    private boolean isWaterClear(BlockPos blockPos, int i, int j, int k) {
+        BlockPos blockPos2 = blockPos.add(i * k, 0, j * k);
+        return this.dolphin.world.getFluidState(blockPos2).is(FluidTags.WATER) && !this.dolphin.world.getBlockState(blockPos2).getMaterial().blocksMovement();
+    }
+
+    private boolean isSurfaceClear(BlockPos blockPos, int i, int j, int k) {
+        return this.dolphin.world.getBlockState(blockPos.add(i * k, 1, j * k)).isAir()
+            && this.dolphin.world.getBlockState(blockPos.add(i * k, 2, j * k)).isAir();
     }
 
     @Override

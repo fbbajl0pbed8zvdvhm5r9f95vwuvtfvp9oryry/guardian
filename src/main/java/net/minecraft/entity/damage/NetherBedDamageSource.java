@@ -17,9 +17,11 @@ public class NetherBedDamageSource extends DamageSource {
 
     @Override
     public Text getDeathMessage(LivingEntity livingEntity) {
-        Text text = TextUtils.wrapInSquareBrackets(new TranslatableText("death.attack.netherBed.link"));
-        text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://bugs.mojang.com/browse/MCPE-28723"));
-        text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText("MCPE-28723")));
+        Text text = TextUtils.wrapInSquareBrackets(new TranslatableText("death.attack.netherBed.link"))
+            .withStyle(
+                style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://bugs.mojang.com/browse/MCPE-28723"))
+                    .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText("MCPE-28723")))
+            );
         return new TranslatableText("death.attack.netherBed.message", livingEntity.getDisplayName(), text);
     }
 }

@@ -4,6 +4,7 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.cache.RemovalNotification;
+import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
@@ -16,6 +17,7 @@ import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.util.JsonUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -27,10 +29,10 @@ public class C_3716885 implements GlyphProvider {
     private final String f_4277707;
     private final LoadingCache<Identifier, NativeImage> f_3865779 = CacheBuilder.newBuilder()
         .expireAfterAccess(1L, TimeUnit.SECONDS)
-        .removalListener(this::m_5501519)
+        .removalListener(C_3716885::m_5501519)
         .build(CacheLoader.from(this::m_8254676));
 
-    private void m_5501519(RemovalNotification<Identifier, NativeImage> removalNotification) {
+    private static void m_5501519(RemovalNotification<Identifier, NativeImage> removalNotification) {
         NativeImage nativeImage = removalNotification.getValue();
         if (nativeImage != null) {
             nativeImage.close();
@@ -43,24 +45,31 @@ public class C_3716885 implements GlyphProvider {
         this.f_4277707 = string;
     }
 
+    private Identifier m_1772315(char c) {
+        Identifier identifier = new Identifier(String.format(this.f_4277707, String.format("%02x", c / 256)));
+        return new Identifier(identifier.getNamespace(), "textures/" + identifier.getPath());
+    }
+
     @Nullable
-    public C_3716885.C_6708554 getGlyph(char c) {
+    @Override
+    public RawGlyph getGlyph(char c) {
         int i = this.f_7859901[c];
         int j = i >>> 4;
         int k = (i & 15) + 1;
         if (k != j && i != 0 && c != ' ') {
-            NativeImage nativeImage = this.f_3865779.getUnchecked(new Identifier(String.format(this.f_4277707, c / 256)));
+            NativeImage nativeImage = this.f_3865779.getUnchecked(this.m_1772315(c));
             return nativeImage != null ? new C_3716885.C_6708554(c % 16 * 16 + j, (c & 255) / 16 * 16, k - j, 16, nativeImage) : null;
         } else {
             return null;
         }
     }
 
+    @Nullable
     private NativeImage m_8254676(Identifier identifier) {
         try (Resource resource = this.f_0015081.getResource(identifier)) {
-            return NativeImage.read(resource.asStream());
+            return NativeImage.read(null, resource.asStream());
         } catch (IOException iOException) {
-            f_3040082.error("Couldn't load texture " + identifier, iOException);
+            f_3040082.error("Couldn't load texture {}", identifier, iOException);
             return null;
         }
     }
@@ -75,6 +84,10 @@ public class C_3716885 implements GlyphProvider {
             this.f_3663391 = string;
         }
 
+        public static C_5410101 m_7582560(JsonObject jsonObject) {
+            return new C_3716885.C_1486859(new Identifier(JsonUtils.getString(jsonObject, "sizes")), JsonUtils.getString(jsonObject, "template"));
+        }
+
         @Nullable
         @Override
         public GlyphProvider m_9673130(ResourceManager resourceManager) {
@@ -83,7 +96,7 @@ public class C_3716885 implements GlyphProvider {
                 resource.asStream().read(bs);
                 return new C_3716885(resourceManager, bs, this.f_3663391);
             } catch (IOException iOException) {
-                C_3716885.f_3040082.error("Cannot load font/glyph_sizes.bin, unicode glyphs will not render correctly");
+                C_3716885.f_3040082.error("Cannot load {}, unicode glyphs will not render correctly", this.f_6719238);
                 return null;
             }
         }
@@ -106,13 +119,13 @@ public class C_3716885 implements GlyphProvider {
         }
 
         @Override
-        public int getPixelWidth() {
-            return this.f_5980924;
+        public float getOversample() {
+            return 2.0F;
         }
 
         @Override
-        public float m_7423871() {
-            return this.f_5980924 / 2 + 1;
+        public int getPixelWidth() {
+            return this.f_5980924;
         }
 
         @Override
@@ -121,23 +134,28 @@ public class C_3716885 implements GlyphProvider {
         }
 
         @Override
-        public float getLeft() {
-            return this.f_5980924 / 2.0F;
+        public float m_7423871() {
+            return this.f_5980924 / 2 + 1;
         }
 
         @Override
-        public float getUp() {
-            return this.f_0799331 / 2.0F;
+        public void upload(int i, int j) {
+            this.f_7735913.upload(0, i, j, this.f_0863774, this.f_4596120, this.f_5980924, this.f_0799331, false);
         }
 
         @Override
-        public void upload(NativeImage nativeImage, int i, int j) {
-            for (int k = 0; k < this.f_5980924; k++) {
-                for (int l = 0; l < this.f_0799331; l++) {
-                    int m = this.f_7735913.getPixelRGBA(this.f_0863774 + k, this.f_4596120 + l);
-                    nativeImage.setPixelRGBA(i + k, j + l, m);
-                }
-            }
+        public boolean isColored() {
+            return this.f_7735913.getFormat().components() > 1;
+        }
+
+        @Override
+        public float m_4192644() {
+            return 0.5F;
+        }
+
+        @Override
+        public float m_1020198() {
+            return 0.5F;
         }
     }
 }

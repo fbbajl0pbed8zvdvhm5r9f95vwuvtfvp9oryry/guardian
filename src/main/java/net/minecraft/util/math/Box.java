@@ -225,6 +225,10 @@ public class Box {
         return (d + e + f) / 3.0;
     }
 
+    public Box contract(double d, double e, double f) {
+        return this.grown(-d, -e, -f);
+    }
+
     public Box contract(double d) {
         return this.expand(-d);
     }
@@ -251,7 +255,7 @@ public class Box {
     }
 
     @Nullable
-    public static HitResult clip(Iterable<Box> iterable, Vec3d vec3d, Vec3d vec3d2, @Nullable BlockPos blockPos) {
+    public static HitResult clip(Iterable<Box> iterable, Vec3d vec3d, Vec3d vec3d2, BlockPos blockPos) {
         double[] ds = new double[]{1.0};
         Direction direction = null;
         double d = vec3d2.x - vec3d.x;
@@ -259,7 +263,7 @@ public class Box {
         double f = vec3d2.z - vec3d.z;
 
         for (Box box : iterable) {
-            direction = m_3968379(blockPos == null ? box : box.move(blockPos), vec3d, ds, direction, d, e, f);
+            direction = m_3968379(box.move(blockPos), vec3d, ds, direction, d, e, f);
         }
 
         if (direction == null) {
@@ -267,7 +271,7 @@ public class Box {
         }
 
         double g = ds[0];
-        return new HitResult(vec3d.add(g * d, g * e, g * f), direction, blockPos == null ? BlockPos.ORIGIN : blockPos);
+        return new HitResult(vec3d.add(g * d, g * e, g * f), direction, blockPos);
     }
 
     @Nullable
@@ -326,10 +330,6 @@ public class Box {
         return "box[" + this.minX + ", " + this.minY + ", " + this.minZ + " -> " + this.maxX + ", " + this.maxY + ", " + this.maxZ + "]";
     }
 
-    public Vec3d center() {
-        return new Vec3d(this.minX + (this.maxX - this.minX) * 0.5, this.minY + (this.maxY - this.minY) * 0.5, this.minZ + (this.maxZ - this.minZ) * 0.5);
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isInvalid() {
         return Double.isNaN(this.minX)
@@ -338,6 +338,11 @@ public class Box {
             || Double.isNaN(this.maxX)
             || Double.isNaN(this.maxY)
             || Double.isNaN(this.maxZ);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d center() {
+        return new Vec3d(this.minX + (this.maxX - this.minX) * 0.5, this.minY + (this.maxY - this.minY) * 0.5, this.minZ + (this.maxZ - this.minZ) * 0.5);
     }
 }
 

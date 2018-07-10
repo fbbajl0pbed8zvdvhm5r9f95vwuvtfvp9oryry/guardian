@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 
 public class MinerItem extends ToolItem {
     private final Set<Block> effectiveBlocks;
-    protected float miningSpeed = 4.0F;
+    protected float miningSpeed;
     protected float attackDamage;
     protected float attackSpeed;
 

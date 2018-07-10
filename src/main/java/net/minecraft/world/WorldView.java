@@ -289,7 +289,7 @@ public interface WorldView extends BlockView {
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
                         BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
-                        if (blockState.getMaterial().isLiquid()) {
+                        if (!blockState.getFluidState().isEmpty()) {
                             return true;
                         }
                     }

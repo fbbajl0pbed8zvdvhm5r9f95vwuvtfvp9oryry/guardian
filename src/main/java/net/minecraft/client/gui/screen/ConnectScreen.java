@@ -78,10 +78,13 @@ public class ConnectScreen extends Screen {
 
                     ConnectScreen.LOGGER.error("Couldn't connect to server", unknownHostException);
                     ConnectScreen.this.minecraft
-                        .openScreen(
-                            new DisconnectedScreen(
-                                ConnectScreen.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", "Unknown host")
-                            )
+                        .execute(
+                            () -> ConnectScreen.this.minecraft
+                                .openScreen(
+                                    new DisconnectedScreen(
+                                        ConnectScreen.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", "Unknown host")
+                                    )
+                                )
                         );
                 } catch (Exception exception) {
                     if (ConnectScreen.this.aborted) {
@@ -89,15 +92,15 @@ public class ConnectScreen extends Screen {
                     }
 
                     ConnectScreen.LOGGER.error("Couldn't connect to server", exception);
-                    String stringx = exception.toString();
-                    if (inetAddress != null) {
-                        String string2 = inetAddress + ":" + i;
-                        stringx = stringx.replaceAll(string2, "");
-                    }
-
+                    String stringx = inetAddress == null ? exception.toString() : exception.toString().replaceAll(inetAddress + ":" + i, "");
                     ConnectScreen.this.minecraft
-                        .openScreen(
-                            new DisconnectedScreen(ConnectScreen.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", stringx))
+                        .execute(
+                            () -> ConnectScreen.this.minecraft
+                                .openScreen(
+                                    new DisconnectedScreen(
+                                        ConnectScreen.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", string)
+                                    )
+                                )
                         );
                 }
             }

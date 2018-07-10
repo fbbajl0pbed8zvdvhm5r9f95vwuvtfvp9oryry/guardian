@@ -17,6 +17,15 @@ public class EmptyMinecartSoundInstance extends AbstractTickableSoundInstance {
         this.minecart = minecartEntity;
         this.looping = true;
         this.period = 0;
+        this.pitch = 0.0F;
+        this.x = (float)minecartEntity.x;
+        this.y = (float)minecartEntity.y;
+        this.z = (float)minecartEntity.z;
+    }
+
+    @Override
+    public boolean canStartSilent() {
+        return true;
     }
 
     @Override

@@ -5,6 +5,8 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.BitSet;
+import java.util.List;
+import java.util.ListIterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
@@ -51,12 +53,17 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
 
         for (int l = j - 8; l <= j + 8; l++) {
             for (int m = k - 8; m <= k + 8; m++) {
-                for (ConfiguredWorldCarver<?> configuredWorldCarver : worldGenRegion.getChunkSource()
+                List<ConfiguredWorldCarver<?>> list = worldGenRegion.getChunkSource()
                     .getGenerator()
                     .getBiomeSource()
                     .getBiome(new BlockPos(l * 16, 0, m * 16), null)
-                    .getCarvers(carving)) {
-                    worldGenRandom.setLargeFeatureSeed(worldGenRegion.getWorld().getSeed(), l, m);
+                    .getCarvers(carving);
+                ListIterator<ConfiguredWorldCarver<?>> listIterator = list.listIterator();
+
+                while (listIterator.hasNext()) {
+                    int n = listIterator.nextIndex();
+                    ConfiguredWorldCarver<?> configuredWorldCarver = listIterator.next();
+                    worldGenRandom.setLargeFeatureSeed(worldGenRegion.getWorld().getSeed() + n, l, m);
                     if (configuredWorldCarver.isStartChunk(worldGenRegion, worldGenRandom, l, m, Configuration.NONE)) {
                         configuredWorldCarver.carve(worldGenRegion, worldGenRandom, l, m, j, k, bitSet, Configuration.NONE);
                     }

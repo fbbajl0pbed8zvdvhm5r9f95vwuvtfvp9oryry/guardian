@@ -95,15 +95,11 @@ public class TagCollection<T> {
                         JsonObject jsonObject = JsonUtils.fromJson(GSON, IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8), JsonObject.class);
                         if (jsonObject == null) {
                             LOGGER.error(
-                                "Couldn't load "
-                                    + this.name
-                                    + " tag list "
-                                    + identifier2
-                                    + " from "
-                                    + identifier
-                                    + " in data pack "
-                                    + resource.getSourceName()
-                                    + " as it's empty or null"
+                                "Couldn't load {} tag list {} from {} in data pack {} as it's empty or null",
+                                this.name,
+                                identifier2,
+                                identifier,
+                                resource.getSourceName()
                             );
                         } else {
                             Tag.Builder<T> builder = map.getOrDefault(identifier2, Tag.Builder.create());
@@ -112,15 +108,14 @@ public class TagCollection<T> {
                         }
                     } catch (IOException | RuntimeException exception) {
                         LOGGER.error(
-                            "Couldn't read " + this.name + " tag list " + identifier2 + " from " + identifier + " in data pack " + resource.getSourceName(),
-                            exception
+                            "Couldn't read {} tag list {} from {} in data pack {}", this.name, identifier2, identifier, resource.getSourceName(), exception
                         );
                     } finally {
                         IOUtils.closeQuietly(resource);
                     }
                 }
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't read " + this.name + " tag list " + identifier2 + " from " + identifier, iOException);
+                LOGGER.error("Couldn't read {} tag list {} from {}", this.name, identifier2, identifier, iOException);
             }
         }
 
@@ -140,11 +135,9 @@ public class TagCollection<T> {
             if (!bl) {
                 for (Entry<Identifier, Tag.Builder<T>> entry2 : map.entrySet()) {
                     LOGGER.error(
-                        "Couldn't load "
-                            + this.name
-                            + " tag "
-                            + entry2.getKey()
-                            + " as it either references another tag that doesn't exist, or ultimately references itself"
+                        "Couldn't load {} tag {} as it either references another tag that doesn't exist, or ultimately references itself",
+                        this.name,
+                        entry2.getKey()
                     );
                 }
                 break;

@@ -14,6 +14,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
@@ -68,7 +69,7 @@ public class MusicDiscItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
-        list.add(this.getDescription());
+        list.add(this.getDescription().setFormatting(Formatting.GRAY));
     }
 
     @Environment(EnvType.CLIENT)

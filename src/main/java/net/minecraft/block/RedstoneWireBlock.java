@@ -143,7 +143,7 @@ public class RedstoneWireBlock extends Block {
                     }
                 }
 
-                if (connectionSide == ConnectionSide.UP) {
+                if (connectionSide == ConnectionSide.SIDE) {
                     pooledMutable.set(blockPos).move(direction).move(Direction.UP);
                     BlockState blockState4 = worldAccess.getBlockState(pooledMutable);
                     BlockState blockState5 = blockState4.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);

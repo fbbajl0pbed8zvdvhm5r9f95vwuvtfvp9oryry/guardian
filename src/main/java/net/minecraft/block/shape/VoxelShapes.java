@@ -283,7 +283,20 @@ public final class VoxelShapes {
 
     @Nullable
     public static HitResult m_2116308(VoxelShape voxelShape, Vec3d vec3d, Vec3d vec3d2, BlockPos blockPos) {
-        return voxelShape.isEmpty() ? null : Box.clip(voxelShape.getBoundingBoxes(), vec3d, vec3d2, blockPos);
+        if (voxelShape.isEmpty()) {
+            return null;
+        }
+
+        Vec3d vec3d3 = vec3d2.subtract(vec3d);
+        if (vec3d3.squaredDistanceToOrigin() < 1.0E-7) {
+            return null;
+        }
+
+        Vec3d vec3d4 = vec3d.add(vec3d3.scale(0.001));
+        Vec3d vec3d5 = vec3d.add(vec3d3.scale(0.001)).subtract(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        return voxelShape.inBoundsAndContains(vec3d5.x, vec3d5.y, vec3d5.z)
+            ? new HitResult(vec3d4, Direction.getNearest(vec3d3.x, vec3d3.y, vec3d3.z), blockPos)
+            : Box.clip(voxelShape.getBoundingBoxes(), vec3d, vec3d2, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
