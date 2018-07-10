@@ -78,6 +78,8 @@ import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
+import net.minecraft.network.packet.c2s.play.QueryBlockEntityNbtC2SPacket;
+import net.minecraft.network.packet.c2s.play.QueryEntityNbtC2SPacket;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.RenameItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
@@ -94,6 +96,7 @@ import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuConfirmS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
+import net.minecraft.network.packet.s2c.play.NbtQueryS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
@@ -654,6 +657,28 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     }
 
     @Override
+    public void handleQueryEntityNbt(QueryEntityNbtC2SPacket queryEntityNbtC2SPacket) {
+        PacketUtils.ensureOnSameThread(queryEntityNbtC2SPacket, this, this.player.getServerWorld());
+        if (this.player.hasPermissions(2)) {
+            Entity entity = this.player.getServerWorld().getEntity(queryEntityNbtC2SPacket.getEntityId());
+            if (entity != null) {
+                NbtCompound nbtCompound = entity.writeNbtWithoutId(new NbtCompound());
+                this.player.networkHandler.sendPacket(new NbtQueryS2CPacket(queryEntityNbtC2SPacket.getTransactionId(), nbtCompound));
+            }
+        }
+    }
+
+    @Override
+    public void handleQueryBlockEntityNbt(QueryBlockEntityNbtC2SPacket queryBlockEntityNbtC2SPacket) {
+        PacketUtils.ensureOnSameThread(queryBlockEntityNbtC2SPacket, this, this.player.getServerWorld());
+        if (this.player.hasPermissions(2)) {
+            BlockEntity blockEntity = this.player.getServerWorld().getBlockEntity(queryBlockEntityNbtC2SPacket.getPos());
+            NbtCompound nbtCompound = blockEntity != null ? blockEntity.writeNbt(new NbtCompound()) : null;
+            this.player.networkHandler.sendPacket(new NbtQueryS2CPacket(queryBlockEntityNbtC2SPacket.getTransactionId(), nbtCompound));
+        }
+    }
+
+    @Override
     public void handlePlayerMove(PlayerMoveC2SPacket playerMoveC2SPacket) {
         PacketUtils.ensureOnSameThread(playerMoveC2SPacket, this, this.player.getServerWorld());
         if (isInvalidMove(playerMoveC2SPacket)) {
@@ -910,9 +935,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     );
             }
         } else {
-            TranslatableText translatableText = new TranslatableText("build.tooHigh", this.server.getWorldHeight());
-            translatableText.getStyle().setColor(Formatting.RED);
-            this.player.networkHandler.sendPacket(new ChatMessageS2CPacket(translatableText, MessageType.GAME_INFO));
+            Text text = new TranslatableText("build.tooHigh", this.server.getWorldHeight()).setFormatting(Formatting.RED);
+            this.player.networkHandler.sendPacket(new ChatMessageS2CPacket(text, MessageType.GAME_INFO));
         }
 
         this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos));
@@ -969,9 +993,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void onDisconnect(Text text) {
         LOGGER.info("{} lost connection: {}", this.player.getName().getString(), text.getString());
         this.server.forcePlayerSampleUpdate();
-        TranslatableText translatableText = new TranslatableText("multiplayer.player.left", this.player.getDisplayName());
-        translatableText.getStyle().setColor(Formatting.YELLOW);
-        this.server.getPlayerManager().sendSystemMessage(translatableText);
+        this.server
+            .getPlayerManager()
+            .sendSystemMessage(new TranslatableText("multiplayer.player.left", this.player.getDisplayName()).setFormatting(Formatting.YELLOW));
         this.player.onDisconnect();
         this.server.getPlayerManager().remove(this.player);
         if (this.server.isSingleplayer() && this.player.getName().getString().equals(this.server.getUsername())) {
@@ -1022,9 +1046,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void handleChatMessage(ChatMessageC2SPacket chatMessageC2SPacket) {
         PacketUtils.ensureOnSameThread(chatMessageC2SPacket, this, this.player.getServerWorld());
         if (this.player.getChatVisibility() == PlayerEntity.ChatVisibility.HIDDEN) {
-            TranslatableText translatableText = new TranslatableText("chat.cannotSend");
-            translatableText.getStyle().setColor(Formatting.RED);
-            this.sendPacket(new ChatMessageS2CPacket(translatableText));
+            this.sendPacket(new ChatMessageS2CPacket(new TranslatableText("chat.cannotSend").setFormatting(Formatting.RED)));
         } else {
             this.player.updateLastActionTime();
             String string = chatMessageC2SPacket.getMessage();

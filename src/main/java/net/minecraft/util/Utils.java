@@ -3,6 +3,8 @@ package net.minecraft.util;
 import com.google.common.collect.Iterators;
 import java.io.File;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
+import java.lang.management.RuntimeMXBean;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -26,6 +28,7 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -81,6 +84,11 @@ public class Utils {
         } else {
             return string.contains("unix") ? Utils.OperatingSystem.LINUX : Utils.OperatingSystem.UNKNOWN;
         }
+    }
+
+    public static Stream<String> getVmArguments() {
+        RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
+        return runtimeMXBean.getInputArguments().stream().filter(string -> string.startsWith("-X"));
     }
 
     public static boolean isNormalized(Path path) {
@@ -209,7 +217,7 @@ public class Utils {
                 process.getErrorStream().close();
                 process.getOutputStream().close();
             } catch (PrivilegedActionException | IOException exception) {
-                Utils.LOGGER.error("Couldn't open url '" + uRL + "'", exception);
+                Utils.LOGGER.error("Couldn't open url '{}'", uRL, exception);
             }
         }
 
@@ -218,7 +226,7 @@ public class Utils {
             try {
                 this.openUrl(uRI.toURL());
             } catch (MalformedURLException malformedURLException) {
-                Utils.LOGGER.error("Couldn't open uri '" + uRI + "'", malformedURLException);
+                Utils.LOGGER.error("Couldn't open uri '{}'", uRI, malformedURLException);
             }
         }
 
@@ -227,7 +235,7 @@ public class Utils {
             try {
                 this.openUrl(file.toURI().toURL());
             } catch (MalformedURLException malformedURLException) {
-                Utils.LOGGER.error("Couldn't open file '" + file + "'", malformedURLException);
+                Utils.LOGGER.error("Couldn't open file '{}'", file, malformedURLException);
             }
         }
 
@@ -246,7 +254,7 @@ public class Utils {
             try {
                 this.openUrl(new URI(string).toURL());
             } catch (URISyntaxException | MalformedURLException | IllegalArgumentException exception) {
-                Utils.LOGGER.error("Couldn't open uri '" + string + "'", exception);
+                Utils.LOGGER.error("Couldn't open uri '{}'", string, exception);
             }
         }
     }

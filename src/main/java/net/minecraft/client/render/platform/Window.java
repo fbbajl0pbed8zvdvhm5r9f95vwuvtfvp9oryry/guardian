@@ -83,7 +83,7 @@ public final class Window implements AutoCloseable {
         this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
         this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 1.13-pre6", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 1.13-pre7", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
         minecraft.focussed = true;
         this.findBestMonitor();
         GLFW.glfwMakeContextCurrent(this.window);

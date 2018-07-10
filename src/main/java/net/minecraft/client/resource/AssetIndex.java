@@ -10,8 +10,11 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,7 +26,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class AssetIndex {
-    private static final Logger LOGGER = LogManager.getLogger();
+    protected static final Logger LOGGER = LogManager.getLogger();
     private final Map<String, File> index = Maps.newHashMap();
 
     protected AssetIndex() {
@@ -67,6 +70,18 @@ public class AssetIndex {
     @Nullable
     public File getFile(String string) {
         return this.index.get(string);
+    }
+
+    public Collection<String> getFiles(String string, int i, Predicate<String> predicate) {
+        return this.index
+            .keySet()
+            .stream()
+            .filter(stringx -> !stringx.endsWith(".mcmeta"))
+            .map(Identifier::new)
+            .map(Identifier::getPath)
+            .filter(string2 -> string2.startsWith(string + "/"))
+            .filter(predicate)
+            .collect(Collectors.toList());
     }
 }
 

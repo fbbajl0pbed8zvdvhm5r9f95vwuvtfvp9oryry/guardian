@@ -113,6 +113,17 @@ public class LiquidBlock extends Block implements Bucketable {
     }
 
     @Override
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        if (blockState.getFluidState().isSource() || blockState2.getFluidState().isSource()) {
+            worldAccess.getFluidTicks().scheduleTick(blockPos, blockState.getFluidState().getFluid(), this.getTickRate(worldAccess));
+        }
+
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+    }
+
+    @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (this.checkSpreadCollisions(world, blockPos, blockState)) {
             world.getFluidTicks().scheduleTick(blockPos, blockState.getFluidState().getFluid(), this.getTickRate(world));

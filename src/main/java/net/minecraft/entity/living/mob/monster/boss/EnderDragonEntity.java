@@ -70,7 +70,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     public EnderCrystalEntity connectedCrystal;
     private final DragonFight fight;
     private final EnderDragonPhaseManager phaseManager;
-    private int ticksUntilNextGrowl = 200;
+    private int ticksUntilNextGrowl = 100;
     private int damageDuringSitting;
     private final PathNode[] pathNodes = new PathNode[24];
     private final int[] pathNodeConnections = new int[24];
@@ -91,7 +91,6 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         this.setSize(16.0F, 8.0F);
         this.noClip = true;
         this.immuneToFire = true;
-        this.ticksUntilNextGrowl = 100;
         this.ignoreCameraFrustum = true;
         if (!world.isClient && world.dimension instanceof TheEndDimension) {
             this.fight = ((TheEndDimension)world.dimension).getDragonFight();

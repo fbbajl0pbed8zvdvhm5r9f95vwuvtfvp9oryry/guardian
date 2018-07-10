@@ -117,7 +117,7 @@ public abstract class WaterFluid extends FlowingFluid {
     }
 
     @Override
-    public boolean canBeReplaced(Fluid fluid, Direction direction) {
+    public boolean canBeReplaced(FluidState fluidState, Fluid fluid, Direction direction) {
         return direction == Direction.DOWN && !fluid.is(FluidTags.WATER);
     }
 

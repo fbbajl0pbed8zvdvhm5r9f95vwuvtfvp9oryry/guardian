@@ -8,17 +8,21 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
@@ -121,37 +125,31 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     for (int y = 0; y < i; y++) {
                                         for (int z = 0; z < i; z++) {
                                             int ab = worldChunk.getHeight(HeightMap.Type.WORLD_SURFACE, y + u, z + v) + 1;
-                                            BlockState blockState4;
+                                            BlockState blockState3;
                                             if (ab <= 1) {
-                                                blockState4 = Blocks.BEDROCK.defaultState();
+                                                blockState3 = Blocks.BEDROCK.defaultState();
                                             } else {
-                                                BlockState blockState2;
                                                 do {
-                                                    blockState4 = worldChunk.getBlockState(y + u, --ab, z + v);
-                                                    blockState2 = worldChunk.getBlockState(y + u, ab - 1, z + v);
+                                                    blockState3 = worldChunk.getBlockState(y + u, --ab, z + v);
                                                     mutable.set((worldChunk.chunkX << 4) + y + u, ab, (worldChunk.chunkZ << 4) + z + v);
-                                                } while (
-                                                    (
-                                                            blockState4.getMapColor(world, mutable) == MapColor.AIR
-                                                                || !blockState2.blocksAmbientLight() && !blockState2.getMaterial().isLiquid()
-                                                        )
-                                                        && ab > 0
-                                                );
+                                                } while (blockState3.getMapColor(world, mutable) == MapColor.AIR && ab > 0);
 
-                                                if (ab > 0 && blockState4.getMaterial().isLiquid()) {
+                                                if (ab > 0 && !blockState3.getFluidState().isEmpty()) {
                                                     int bb = ab - 1;
 
-                                                    BlockState blockState3;
+                                                    BlockState blockState2;
                                                     do {
-                                                        blockState3 = worldChunk.getBlockState(y + u, bb--, z + v);
+                                                        blockState2 = worldChunk.getBlockState(y + u, bb--, z + v);
                                                         w++;
-                                                    } while (bb > 0 && blockState3.getMaterial().isLiquid());
+                                                    } while (bb > 0 && !blockState2.getFluidState().isEmpty());
+
+                                                    blockState3 = this.getStateForFluid(world, blockState3, mutable);
                                                 }
                                             }
 
                                             savedMapData.checkBanners(world, (worldChunk.chunkX << 4) + y + u, (worldChunk.chunkZ << 4) + z + v);
                                             e += (double)ab / (i * i);
-                                            multiset.add(blockState4.getMapColor(world, mutable));
+                                            multiset.add(blockState3.getMapColor(world, mutable));
                                         }
                                     }
                                 }
@@ -196,6 +194,13 @@ public class FilledMapItem extends NetworkSyncedItem {
                 }
             }
         }
+    }
+
+    private BlockState getStateForFluid(World world, BlockState blockState, BlockPos blockPos) {
+        FluidState fluidState = blockState.getFluidState();
+        return !fluidState.isEmpty() && !Block.isFaceFull(blockState.getCollisionShape(world, blockPos), Direction.UP)
+            ? fluidState.getLegacyBlockState()
+            : blockState;
     }
 
     private static boolean isLand(Biome[] biomes, int i, int j, int k) {
@@ -340,11 +345,11 @@ public class FilledMapItem extends NetworkSyncedItem {
         if (tooltipFlag.isAdvanced()) {
             SavedMapData savedMapData = world == null ? null : getSavedMapData(itemStack, world);
             if (savedMapData != null) {
-                list.add(new TranslatableText("filled_map.id", getMapId(itemStack)));
-                list.add(new TranslatableText("filled_map.scale", 1 << savedMapData.scale));
-                list.add(new TranslatableText("filled_map.level", savedMapData.scale, 4));
+                list.add(new TranslatableText("filled_map.id", getMapId(itemStack)).setFormatting(Formatting.GRAY));
+                list.add(new TranslatableText("filled_map.scale", 1 << savedMapData.scale).setFormatting(Formatting.GRAY));
+                list.add(new TranslatableText("filled_map.level", savedMapData.scale, 4).setFormatting(Formatting.GRAY));
             } else {
-                list.add(new TranslatableText("filled_map.unknown"));
+                list.add(new TranslatableText("filled_map.unknown").setFormatting(Formatting.GRAY));
             }
         }
     }

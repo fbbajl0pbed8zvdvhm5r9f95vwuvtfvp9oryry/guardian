@@ -23,7 +23,7 @@ public class SelectorText extends BaseText {
             EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(string));
             entitySelector = entitySelectorParser.parse();
         } catch (CommandSyntaxException commandSyntaxException) {
-            LOGGER.warn("Invalid selector component: " + string, commandSyntaxException.getMessage());
+            LOGGER.warn("Invalid selector component: {}", string, commandSyntaxException.getMessage());
         }
 
         this.selector = entitySelector;

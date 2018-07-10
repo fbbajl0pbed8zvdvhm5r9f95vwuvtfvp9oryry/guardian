@@ -38,6 +38,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.handler.LocalHandshakeNetworkHandler;
 import net.minecraft.server.network.handler.RemoteHandshakeNetworkHandler;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.LazySupplier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -162,8 +163,8 @@ public class ConnectionListener {
                             }
 
                             LOGGER.warn("Failed to handle packet for {}", connection.getAddress(), exception);
-                            LiteralText literalText = new LiteralText("Internal server error");
-                            connection.send(new DisconnectS2CPacket(literalText), future -> connection.disconnect(literalText));
+                            Text text = new LiteralText("Internal server error");
+                            connection.send(new DisconnectS2CPacket(text), future -> connection.disconnect(text));
                             connection.disableAutoRead();
                         }
                     } else {

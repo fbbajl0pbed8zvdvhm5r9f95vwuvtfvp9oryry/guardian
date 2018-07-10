@@ -13,6 +13,7 @@ import java.util.concurrent.Executors;
 import java.util.function.BiFunction;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.unmapped.C_00119465;
+import net.minecraft.unmapped.C_02338495;
 import net.minecraft.unmapped.C_04040474;
 import net.minecraft.unmapped.C_04409523;
 import net.minecraft.unmapped.C_04470497;
@@ -131,7 +132,7 @@ public class DataFixes {
             LOGGER.error("Unable to build datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setDaemon(true).setNameFormat("Bootstrap %d").build());
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1512);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1513);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(executorService);
     }
@@ -410,6 +411,7 @@ public class DataFixes {
         dataFixerBuilder.addFixer(C_81767953.m_33050437(schema70, "Block renamening fix", string -> C_00119465.f_76383611.getOrDefault(string, string)));
         dataFixerBuilder.addFixer(C_88295388.m_25520958(schema70, "Item renamening fix", string -> C_00119465.f_00266730.getOrDefault(string, string)));
         dataFixerBuilder.addFixer(new C_00119465(schema70, true));
+        dataFixerBuilder.addFixer(new C_02338495(schema70, false));
     }
 }
 

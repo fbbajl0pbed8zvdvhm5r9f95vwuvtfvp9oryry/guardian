@@ -495,7 +495,6 @@ public class TrackedEntity {
 
         if (this.entity instanceof ProjectileEntity) {
             ProjectileEntity projectileEntity = (ProjectileEntity)this.entity;
-            AddEntityS2CPacket addEntityS2CPacket = null;
             int i = 63;
             if (this.entity instanceof SmallFireballEntity) {
                 i = 64;
@@ -505,10 +504,11 @@ public class TrackedEntity {
                 i = 66;
             }
 
-            if (projectileEntity.shooter != null) {
-                addEntityS2CPacket = new AddEntityS2CPacket(this.entity, i, ((ProjectileEntity)this.entity).shooter.getNetworkId());
-            } else {
+            AddEntityS2CPacket addEntityS2CPacket;
+            if (projectileEntity.shooter == null) {
                 addEntityS2CPacket = new AddEntityS2CPacket(this.entity, i, 0);
+            } else {
+                addEntityS2CPacket = new AddEntityS2CPacket(this.entity, i, ((ProjectileEntity)this.entity).shooter.getNetworkId());
             }
 
             addEntityS2CPacket.setVelocityX((int)(projectileEntity.accelerationX * 8000.0));
@@ -516,11 +516,11 @@ public class TrackedEntity {
             addEntityS2CPacket.setVelocityZ((int)(projectileEntity.accelerationZ * 8000.0));
             return addEntityS2CPacket;
         } else if (this.entity instanceof ShulkerBulletEntity) {
-            AddEntityS2CPacket addEntityS2CPacket2 = new AddEntityS2CPacket(this.entity, 67, 0);
-            addEntityS2CPacket2.setVelocityX((int)(this.entity.velocityX * 8000.0));
-            addEntityS2CPacket2.setVelocityY((int)(this.entity.velocityY * 8000.0));
-            addEntityS2CPacket2.setVelocityZ((int)(this.entity.velocityZ * 8000.0));
-            return addEntityS2CPacket2;
+            AddEntityS2CPacket addEntityS2CPacket3 = new AddEntityS2CPacket(this.entity, 67, 0);
+            addEntityS2CPacket3.setVelocityX((int)(this.entity.velocityX * 8000.0));
+            addEntityS2CPacket3.setVelocityY((int)(this.entity.velocityY * 8000.0));
+            addEntityS2CPacket3.setVelocityZ((int)(this.entity.velocityZ * 8000.0));
+            return addEntityS2CPacket3;
         } else if (this.entity instanceof EggEntity) {
             return new AddEntityS2CPacket(this.entity, 62);
         } else if (this.entity instanceof EvokerFangsEntity) {

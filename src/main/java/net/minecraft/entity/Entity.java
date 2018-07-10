@@ -148,6 +148,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public int ticks;
     private int onFireTimer;
     protected boolean inWater;
+    protected double f_85121000;
     protected boolean submergedInWater;
     public int invulnerableTimer;
     protected boolean firstTick;
@@ -1058,7 +1059,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public boolean isInLava() {
-        return this.world.containsMaterial(this.getShape().grown(-0.1F, -0.4F, -0.1F), Material.LAVA);
+        return this.world.containsMaterial(this.getShape().contract(0.1F, 0.4F, 0.1F), Material.LAVA);
     }
 
     public void updateVelocity(float f, float g, float h, float i) {
@@ -1973,8 +1974,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     private static void removeClickEvents(Text text) {
-        text.getStyle().setClickEvent(null);
-        text.getSiblings().forEach(Entity::removeClickEvents);
+        text.withStyle(style -> style.setClickEvent(null)).getSiblings().forEach(Entity::removeClickEvents);
     }
 
     @Override
@@ -2207,10 +2207,8 @@ public abstract class Entity implements Nameable, CommandSource {
 
     @Override
     public Text getDisplayName() {
-        Text text = Team.getMemberDisplayName(this.getTeam(), this.getName());
-        text.getStyle().setHoverEvent(this.getHoverEvent());
-        text.getStyle().setInsertion(this.getUuidString());
-        return text;
+        return Team.getMemberDisplayName(this.getTeam(), this.getName())
+            .withStyle(style -> style.setHoverEvent(this.getHoverEvent()).setInsertion(this.getUuidString()));
     }
 
     public void setCustomName(@Nullable Text text) {
@@ -2506,6 +2504,10 @@ public abstract class Entity implements Nameable, CommandSource {
         return 0;
     }
 
+    public boolean hasPermissions(int i) {
+        return this.getPermissions() >= i;
+    }
+
     @Override
     public boolean sendCommandSuccess() {
         return this.world.getGameRules().getBoolean("sendCommandFeedback");
@@ -2546,6 +2548,7 @@ public abstract class Entity implements Nameable, CommandSource {
             return false;
         }
 
+        double d = 0.0;
         boolean bl = this.hasLiquidCollision();
         boolean bl2 = false;
         Vec3d vec3d = Vec3d.ZERO;
@@ -2557,14 +2560,14 @@ public abstract class Entity implements Nameable, CommandSource {
                         pooledMutable.set(o, p, q);
                         FluidState fluidState = this.world.getFluidState(pooledMutable);
                         if (fluidState.is(tag)) {
-                            double d = p + fluidState.getHeight();
-                            if (d >= box.minY) {
-                                if (!bl) {
-                                    return true;
+                            double e = p + fluidState.getHeight();
+                            if (e >= box.minY) {
+                                bl2 = true;
+                                if (bl) {
+                                    vec3d = vec3d.add(fluidState.getFlow(this.world, pooledMutable));
                                 }
 
-                                bl2 = true;
-                                vec3d = vec3d.add(fluidState.getFlow(this.world, pooledMutable));
+                                d = Math.max(e - box.minY, d);
                             }
                         }
                     }
@@ -2574,12 +2577,13 @@ public abstract class Entity implements Nameable, CommandSource {
 
         if (vec3d.length() > 0.0) {
             vec3d = vec3d.normalize();
-            double e = 0.014;
+            double f = 0.014;
             this.velocityX = this.velocityX + vec3d.x * 0.014;
             this.velocityY = this.velocityY + vec3d.y * 0.014;
             this.velocityZ = this.velocityZ + vec3d.z * 0.014;
         }
 
+        this.f_85121000 = d;
         return bl2;
     }
 }

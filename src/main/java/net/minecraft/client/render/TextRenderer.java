@@ -12,21 +12,20 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.font.FontSet;
 import net.minecraft.client.render.font.GlyphInfo;
+import net.minecraft.client.render.font.GlyphProvider;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.resource.Identifier;
-import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class TextRenderer implements ResourceReloadListener {
+public class TextRenderer implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     public int fontHeight = 9;
     public Random random = new Random();
@@ -39,9 +38,13 @@ public class TextRenderer implements ResourceReloadListener {
         this.fonts = fontSet;
     }
 
+    public void reload(List<GlyphProvider> list) {
+        this.fonts.reload(list);
+    }
+
     @Override
-    public void reload(ResourceManager resourceManager) {
-        this.fonts.closeTextures(resourceManager);
+    public void close() {
+        this.fonts.close();
     }
 
     public int drawWithShadow(String string, float f, float g, int i) {
@@ -142,20 +145,23 @@ public class TextRenderer implements ResourceReloadListener {
                         identifier = glyphInfo.getTextureLocation();
                     }
 
+                    float p = bl ? glyphInfo.m_68971395() : 0.0F;
+                    float q = bl3 ? glyphInfo.m_30993084() : 0.0F;
                     if (bl) {
-                        glyphInfo.render(this.textureManager, bl4, f + 1.0F, g + 1.0F, bufferBuilder, h / 4.0F, j / 4.0F, k / 4.0F, l);
+                        glyphInfo.render(this.textureManager, bl4, f + p, g + p, bufferBuilder, h / 4.0F, j / 4.0F, k / 4.0F, l);
                     }
 
                     glyphInfo.render(this.textureManager, bl4, f, g, bufferBuilder, h, j, k, l);
                     if (bl3) {
-                        f++;
+                        float r = f;
+                        f += q;
                         if (bl) {
-                            glyphInfo.render(this.textureManager, bl4, f + 1.0F, g + 1.0F, bufferBuilder, h / 4.0F, j / 4.0F, k / 4.0F, l);
+                            glyphInfo.render(this.textureManager, bl4, f + p, g + p, bufferBuilder, h / 4.0F, j / 4.0F, k / 4.0F, l);
                         }
 
                         glyphInfo.render(this.textureManager, bl4, f, g, bufferBuilder, h, j, k, l);
-                        f--;
-                        o++;
+                        f = r;
+                        o += q;
                     }
                 }
 
@@ -175,7 +181,7 @@ public class TextRenderer implements ResourceReloadListener {
                     list.add(new TextRenderer.Effect(f - 1.0F, g + this.fontHeight, f + o, g + this.fontHeight - 1.0F, h, j, k, l));
                 }
 
-                f += (int)o;
+                f += o;
             }
         }
 

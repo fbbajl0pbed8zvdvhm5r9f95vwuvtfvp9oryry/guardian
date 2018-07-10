@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -27,23 +28,23 @@ public class FireworksChargeItem extends Item {
     @Environment(EnvType.CLIENT)
     public static void addExplosionInfo(NbtCompound nbtCompound, List<Text> list) {
         FireworksItem.Shape shape = FireworksItem.Shape.byIdOrDefault(nbtCompound.getByte("Type"));
-        list.add(new TranslatableText("item.minecraft.firework_star.shape." + shape.getKey()));
+        list.add(new TranslatableText("item.minecraft.firework_star.shape." + shape.getKey()).setFormatting(Formatting.GRAY));
         int[] is = nbtCompound.getIntArray("Colors");
         if (is.length > 0) {
-            list.add(appendCustomColorInfo(new LiteralText(""), is));
+            list.add(appendCustomColorInfo(new LiteralText("").setFormatting(Formatting.GRAY), is));
         }
 
         int[] js = nbtCompound.getIntArray("FadeColors");
         if (js.length > 0) {
-            list.add(appendCustomColorInfo(new TranslatableText("item.minecraft.firework_star.fade_to").append(" "), js));
+            list.add(appendCustomColorInfo(new TranslatableText("item.minecraft.firework_star.fade_to").append(" ").setFormatting(Formatting.GRAY), js));
         }
 
         if (nbtCompound.getBoolean("Trail")) {
-            list.add(new TranslatableText("item.minecraft.firework_star.trail"));
+            list.add(new TranslatableText("item.minecraft.firework_star.trail").setFormatting(Formatting.GRAY));
         }
 
         if (nbtCompound.getBoolean("Flicker")) {
-            list.add(new TranslatableText("item.minecraft.firework_star.flicker"));
+            list.add(new TranslatableText("item.minecraft.firework_star.flicker").setFormatting(Formatting.GRAY));
         }
     }
 

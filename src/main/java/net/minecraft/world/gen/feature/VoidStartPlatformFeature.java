@@ -22,8 +22,8 @@ public class VoidStartPlatformFeature extends Feature<FeatureConfiguration> {
             return true;
         }
 
-        BlockPos blockPos3 = new BlockPos(blockPos2.getX() - 16, blockPos2.getY() - 1, blockPos2.getZ() - 16);
-        BlockPos blockPos4 = new BlockPos(blockPos2.getX() + 16, blockPos2.getY() - 1, blockPos2.getZ() + 16);
+        BlockPos blockPos3 = new BlockPos(blockPos2.getX() - 16, Math.max(blockPos2.getY(), 4) - 1, blockPos2.getZ() - 16);
+        BlockPos blockPos4 = new BlockPos(blockPos2.getX() + 16, Math.max(blockPos2.getY(), 4) - 1, blockPos2.getZ() + 16);
         BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos3);
 
         for (int j = blockPos.getZ(); j < blockPos.getZ() + 16; j++) {

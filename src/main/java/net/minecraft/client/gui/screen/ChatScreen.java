@@ -358,6 +358,7 @@ public class ChatScreen extends Screen {
                 this.chatField.setText(this.minecraft.gui.getChat().getRecentMessages().get(j));
                 this.suggestions = null;
                 this.messageHistorySize = j;
+                this.hasEdits = false;
             }
         }
     }

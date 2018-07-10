@@ -65,7 +65,7 @@ public abstract class Fluid {
     protected void randomTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
     }
 
-    protected abstract boolean canBeReplaced(Fluid fluid, Direction direction);
+    protected abstract boolean canBeReplaced(FluidState fluidState, Fluid fluid, Direction direction);
 
     @Nullable
     @Environment(EnvType.CLIENT)

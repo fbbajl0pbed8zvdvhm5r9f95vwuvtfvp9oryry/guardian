@@ -572,14 +572,11 @@ public class GameGui extends GuiElement {
     public void renderMainHandMessage() {
         this.minecraft.profiler.push("selectedItemName");
         if (this.mainHandMessageTimer > 0 && !this.itemInMainHand.isEmpty()) {
-            Text text = new LiteralText("");
-            Text text2 = this.itemInMainHand.getHoverName();
+            Text text = new LiteralText("").append(this.itemInMainHand.getHoverName()).setFormatting(this.itemInMainHand.getRarity().formatting);
             if (this.itemInMainHand.hasCustomHoverName()) {
-                text.getStyle().setItalic(true);
+                text.setFormatting(Formatting.ITALIC);
             }
 
-            text.append(text2);
-            text2.getStyle().setColor(this.itemInMainHand.getRarity().formatting);
             String string = text.getFormattedString();
             int i = (this.f_12095098 - this.getTextRenderer().getWidth(string)) / 2;
             int j = this.f_74935603 - 59;

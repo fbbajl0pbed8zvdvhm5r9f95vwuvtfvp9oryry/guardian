@@ -1,46 +1,52 @@
 package net.minecraft.client.render.font;
 
-import java.io.Closeable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.NativeImage;
 
 @Environment(EnvType.CLIENT)
-public interface RawGlyph extends Closeable {
+public interface RawGlyph {
     int getPixelWidth();
 
     int getPixelHeight();
 
     float m_92263145();
 
-    void upload(NativeImage nativeImage, int i, int j);
-
-    @Override
-    default void close() {
-    }
-
-    default float getLeft() {
-        return this.getPixelWidth();
-    }
-
-    default float getUp() {
-        return this.getPixelHeight();
-    }
-
     default float m_96805892() {
-        return 0.0F;
-    }
-
-    default float getRight() {
-        return this.getLeft();
+        return 1.0F;
     }
 
     default float m_32954847() {
-        return 0.0F;
+        return 1.0F;
+    }
+
+    void upload(int i, int j);
+
+    boolean isColored();
+
+    float getOversample();
+
+    default float getLeft() {
+        return this.m_60181920();
+    }
+
+    default float getRight() {
+        return this.getLeft() + this.getPixelWidth() / this.getOversample();
+    }
+
+    default float getUp() {
+        return this.getBearingY();
     }
 
     default float getDown() {
-        return this.getUp();
+        return this.getUp() + this.getPixelHeight() / this.getOversample();
+    }
+
+    default float m_60181920() {
+        return 0.0F;
+    }
+
+    default float getBearingY() {
+        return 3.0F;
     }
 }
 

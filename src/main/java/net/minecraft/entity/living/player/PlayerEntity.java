@@ -31,7 +31,6 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
-import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -774,7 +773,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1512);
+        nbtCompound.putInt("DataVersion", 1513);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1483,8 +1482,7 @@ public abstract class PlayerEntity extends LivingEntity {
         BlockPos blockPos2 = blockPos.up();
         if (this.abilities.flying) {
             this.setSwimming(false);
-        } else if (!this.isSwimming()
-            || this.doesNotSuffocate(blockPos) && this.world.getBlockState(blockPos2).canWalkThrough(this.world, blockPos2, EntityNavigationType.LAND)) {
+        } else if (!this.isSwimming() || this.doesNotSuffocate(blockPos) && !this.world.getBlockState(blockPos2).getMaterial().blocksMovement()) {
             super.updateSwimming();
         }
     }
@@ -1504,43 +1502,49 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public void tickNonRidingMovementRelatedStats(double d, double e, double f) {
         if (!this.isRiding()) {
-            if (this.isSubmergedIn(FluidTags.WATER)) {
+            if (this.isSwimming()) {
                 int i = Math.round(MathHelper.sqrt(d * d + e * e + f * f) * 100.0F);
                 if (i > 0) {
-                    this.incrementStat(Stats.CM_DIVEN, i);
+                    this.incrementStat(Stats.CM_SWUM, i);
                     this.addFatigue(0.01F * i * 0.01F);
                 }
-            } else if (this.isInWater()) {
-                int j = Math.round(MathHelper.sqrt(d * d + f * f) * 100.0F);
+            } else if (this.isSubmergedIn(FluidTags.WATER)) {
+                int j = Math.round(MathHelper.sqrt(d * d + e * e + f * f) * 100.0F);
                 if (j > 0) {
-                    this.incrementStat(Stats.CM_SWUM, j);
+                    this.incrementStat(Stats.CM_DIVEN, j);
                     this.addFatigue(0.01F * j * 0.01F);
+                }
+            } else if (this.isInWater()) {
+                int k = Math.round(MathHelper.sqrt(d * d + f * f) * 100.0F);
+                if (k > 0) {
+                    this.incrementStat(Stats.WALK_ON_WATER_ONE_CM, k);
+                    this.addFatigue(0.01F * k * 0.01F);
                 }
             } else if (this.isClimbing()) {
                 if (e > 0.0) {
                     this.incrementStat(Stats.CM_CLIMB, (int)Math.round(e * 100.0));
                 }
             } else if (this.onGround) {
-                int k = Math.round(MathHelper.sqrt(d * d + f * f) * 100.0F);
-                if (k > 0) {
+                int l = Math.round(MathHelper.sqrt(d * d + f * f) * 100.0F);
+                if (l > 0) {
                     if (this.isSprinting()) {
-                        this.incrementStat(Stats.SPRINT_ONE_CM, k);
-                        this.addFatigue(0.1F * k * 0.01F);
+                        this.incrementStat(Stats.SPRINT_ONE_CM, l);
+                        this.addFatigue(0.1F * l * 0.01F);
                     } else if (this.isSneaking()) {
-                        this.incrementStat(Stats.CROUCH_ONE_CM, k);
-                        this.addFatigue(0.0F * k * 0.01F);
+                        this.incrementStat(Stats.CROUCH_ONE_CM, l);
+                        this.addFatigue(0.0F * l * 0.01F);
                     } else {
-                        this.incrementStat(Stats.CM_WALKED, k);
-                        this.addFatigue(0.0F * k * 0.01F);
+                        this.incrementStat(Stats.CM_WALKED, l);
+                        this.addFatigue(0.0F * l * 0.01F);
                     }
                 }
             } else if (this.isFallFlying()) {
-                int l = Math.round(MathHelper.sqrt(d * d + e * e + f * f) * 100.0F);
-                this.incrementStat(Stats.CM_AVIATED, l);
+                int m = Math.round(MathHelper.sqrt(d * d + e * e + f * f) * 100.0F);
+                this.incrementStat(Stats.CM_AVIATED, m);
             } else {
-                int m = Math.round(MathHelper.sqrt(d * d + f * f) * 100.0F);
-                if (m > 25) {
-                    this.incrementStat(Stats.CM_FLOWN, m);
+                int n = Math.round(MathHelper.sqrt(d * d + f * f) * 100.0F);
+                if (n > 25) {
+                    this.incrementStat(Stats.CM_FLOWN, n);
                 }
             }
         }
@@ -1847,15 +1851,16 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public Text getDisplayNameWithUuid() {
-        return new LiteralText("").append(this.getDisplayName()).append(" (" + this.profile.getId() + ")");
+        return new LiteralText("").append(this.getDisplayName()).append(" (").append(this.profile.getId().toString()).append(")");
     }
 
     private Text m_02314333(Text text) {
         String string = this.getGameProfile().getName();
-        text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + string + " "));
-        text.getStyle().setHoverEvent(this.getHoverEvent());
-        text.getStyle().setInsertion(string);
-        return text;
+        return text.withStyle(
+            style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + string + " "))
+                .setHoverEvent(this.getHoverEvent())
+                .setInsertion(string)
+        );
     }
 
     @Override
@@ -1868,12 +1873,10 @@ public abstract class PlayerEntity extends LivingEntity {
         float f = 1.62F;
         if (this.isSleeping()) {
             f = 0.2F;
-        } else if (this.isSwimming()) {
-            f = 0.6F;
+        } else if (this.isSwimming() || this.isFallFlying() || this.height == 0.6F) {
+            f = 0.4F;
         } else if (this.isSneaking() || this.height == 1.65F) {
             f -= 0.08F;
-        } else if (this.isFallFlying() || this.height == 0.6F) {
-            f = 0.4F;
         }
 
         return f;

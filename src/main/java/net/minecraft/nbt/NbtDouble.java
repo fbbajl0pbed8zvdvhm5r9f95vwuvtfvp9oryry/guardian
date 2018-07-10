@@ -55,12 +55,8 @@ public class NbtDouble extends NbtNumber {
 
     @Override
     public Text getDisplayText(String string, int i) {
-        Text text = new LiteralText(String.valueOf(this.value));
-        text.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER);
-        Text text2 = new LiteralText("d");
-        text2.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER_TYPE);
-        text.append(text2);
-        return text;
+        Text text = new LiteralText("d").setFormatting(SYNTAX_HIGHLIGHT_NUMBER_TYPE);
+        return new LiteralText(String.valueOf(this.value)).append(text).setFormatting(SYNTAX_HIGHLIGHT_NUMBER);
     }
 
     @Override

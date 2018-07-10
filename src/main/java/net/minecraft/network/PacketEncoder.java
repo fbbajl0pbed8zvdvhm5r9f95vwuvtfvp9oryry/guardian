@@ -22,7 +22,7 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
     protected void encode(ChannelHandlerContext channelHandlerContext, Packet<?> packet, ByteBuf byteBuf) throws Exception {
         NetworkProtocol networkProtocol = channelHandlerContext.channel().attr(Connection.PROTOCOL).get();
         if (networkProtocol == null) {
-            throw new RuntimeException("ConnectionProtocol unknown: " + packet.toString());
+            throw new RuntimeException("ConnectionProtocol unknown: " + packet);
         }
 
         Integer integer = networkProtocol.getPacketId(this.flow, packet);

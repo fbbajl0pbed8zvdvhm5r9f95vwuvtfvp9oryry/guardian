@@ -25,6 +25,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -199,16 +200,14 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
                         if (i <= 4) {
                             i++;
                             Text text = itemStack2.getHoverName().copy();
-                            text.append(" x" + itemStack2.getSize());
+                            text.append(" x").append(String.valueOf(itemStack2.getSize()));
                             list.add(text);
                         }
                     }
                 }
 
                 if (j - i > 0) {
-                    Text text2 = new TranslatableText("container.shulkerBox.more", j - i);
-                    text2.getStyle().setItalic(true);
-                    list.add(text2);
+                    list.add(new TranslatableText("container.shulkerBox.more", j - i).setFormatting(Formatting.ITALIC));
                 }
             }
         }

@@ -61,7 +61,6 @@ public abstract class VoxelSet {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean contains(AxisCycle axisCycle, int i, int j, int k) {
         return this.contains(axisCycle.cycle(i, j, k, Direction.Axis.X), axisCycle.cycle(i, j, k, Direction.Axis.Y), axisCycle.cycle(i, j, k, Direction.Axis.Z));
     }
@@ -83,10 +82,6 @@ public abstract class VoxelSet {
     public abstract int min(Direction.Axis axis);
 
     public abstract int max(Direction.Axis axis);
-
-    public int size(Direction.Axis axis) {
-        return axis.choose(this.sizeX, this.sizeY, this.sizeZ);
-    }
 
     @Environment(EnvType.CLIENT)
     public int getStartingAxisCoord(Direction.Axis axis, int i, int j) {
@@ -136,6 +131,10 @@ public abstract class VoxelSet {
         }
     }
 
+    public int size(Direction.Axis axis) {
+        return axis.choose(this.sizeX, this.sizeY, this.sizeZ);
+    }
+
     public int sizeX() {
         return this.size(Direction.Axis.X);
     }
@@ -150,6 +149,16 @@ public abstract class VoxelSet {
 
     public static VoxelSet m_77102847() {
         return f_71568406;
+    }
+
+    protected boolean containsWithinBoundsZ(int i, int j, int k, int l) {
+        for (int m = i; m < j; m++) {
+            if (!this.containsWithinBounds(k, l, m)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -212,16 +221,6 @@ public abstract class VoxelSet {
                 }
             }
         }
-    }
-
-    protected boolean containsWithinBoundsZ(int i, int j, int k, int l) {
-        for (int m = i; m < j; m++) {
-            if (!this.containsWithinBounds(k, l, m)) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     protected void setZ(int i, int j, int k, int l, boolean bl) {
@@ -297,8 +296,57 @@ public abstract class VoxelSet {
         }
     }
 
-    interface EdgeConsumer {
+    public void forEachFace(VoxelSet.FaceConsumer faceConsumer) {
+        this.forEachDirection(faceConsumer, AxisCycle.NONE);
+        this.forEachDirection(faceConsumer, AxisCycle.FORWARD);
+        this.forEachDirection(faceConsumer, AxisCycle.BACKWARD);
+    }
+
+    private void forEachDirection(VoxelSet.FaceConsumer faceConsumer, AxisCycle axisCycle) {
+        AxisCycle axisCycle2 = axisCycle.inverse();
+        Direction.Axis axis = axisCycle2.cycle(Direction.Axis.Z);
+        int i = this.size(axisCycle2.cycle(Direction.Axis.X));
+        int j = this.size(axisCycle2.cycle(Direction.Axis.Y));
+        int k = this.size(axis);
+        Direction direction = Direction.of(axis, Direction.AxisDirection.NEGATIVE);
+        Direction direction2 = Direction.of(axis, Direction.AxisDirection.POSITIVE);
+
+        for (int l = 0; l < i; l++) {
+            for (int m = 0; m < j; m++) {
+                boolean bl = false;
+
+                for (int n = 0; n <= k; n++) {
+                    boolean bl2 = n != k && this.contains(axisCycle2, l, m, n);
+                    if (!bl && bl2) {
+                        faceConsumer.accept(
+                            direction,
+                            axisCycle2.cycle(l, m, n, Direction.Axis.X),
+                            axisCycle2.cycle(l, m, n, Direction.Axis.Y),
+                            axisCycle2.cycle(l, m, n, Direction.Axis.Z)
+                        );
+                    }
+
+                    if (bl && !bl2) {
+                        faceConsumer.accept(
+                            direction2,
+                            axisCycle2.cycle(l, m, n - 1, Direction.Axis.X),
+                            axisCycle2.cycle(l, m, n - 1, Direction.Axis.Y),
+                            axisCycle2.cycle(l, m, n - 1, Direction.Axis.Z)
+                        );
+                    }
+
+                    bl = bl2;
+                }
+            }
+        }
+    }
+
+    public interface EdgeConsumer {
         void accept(int i, int j, int k, int l, int m, int n);
+    }
+
+    public interface FaceConsumer {
+        void accept(Direction direction, int i, int j, int k);
     }
 }
 

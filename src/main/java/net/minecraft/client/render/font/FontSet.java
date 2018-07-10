@@ -1,74 +1,68 @@
 package net.minecraft.client.render.font;
 
 import com.google.common.collect.Lists;
+import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
+import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.resource.Identifier;
-import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.unmapped.C_57062284;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class FontSet {
+public class FontSet implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final EmptyGlyph f_09388975 = new EmptyGlyph(0);
     private final TextureManager textureManager;
     private final Identifier key;
-    private final List<C_57062284> glyphInfos = Lists.newArrayList();
+    private BakedGlyph missingGlyph;
     private final List<GlyphProvider> providers = Lists.newArrayList();
-    private final GlyphInfo[] f_90516155 = new GlyphInfo[65535];
+    private final Char2ObjectMap<GlyphInfo> glyphInfos = new Char2ObjectOpenHashMap<>();
     private final Int2ObjectMap<List<GlyphInfo>> glyphsByWidth = new Int2ObjectArrayMap<>();
     private final List<FontTexture> textures = Lists.newArrayList();
 
-    public FontSet(TextureManager textureManager, Identifier identifier, Collection<C_57062284> collection) {
+    public FontSet(TextureManager textureManager, Identifier identifier) {
         this.textureManager = textureManager;
         this.key = identifier;
-        this.glyphInfos.addAll(collection);
     }
 
-    public void closeTextures(ResourceManager resourceManager) {
+    public void reload(List<GlyphProvider> list) {
         for (GlyphProvider glyphProvider : this.providers) {
             glyphProvider.close();
         }
 
         this.providers.clear();
+        this.closeTextures();
+        this.textures.clear();
+        this.glyphInfos.clear();
+        this.glyphsByWidth.clear();
+        this.missingGlyph = this.stitch(MissingGlyph.INSTANCE);
+        this.providers.addAll(list);
+    }
 
+    @Override
+    public void close() {
+        this.closeTextures();
+    }
+
+    public void closeTextures() {
         for (FontTexture fontTexture : this.textures) {
             fontTexture.close();
-        }
-
-        this.textures.clear();
-
-        for (int i = 0; i < this.f_90516155.length; i++) {
-            this.f_90516155[i] = null;
-        }
-
-        this.glyphsByWidth.clear();
-
-        for (C_57062284 c_57062284 : this.glyphInfos) {
-            GlyphProvider glyphProvider2 = c_57062284.m_11575379(resourceManager);
-            if (glyphProvider2 != null) {
-                this.providers.add(glyphProvider2);
-            }
         }
     }
 
     public GlyphInfo getGlyphInfo(char c) {
-        GlyphInfo glyphInfo = this.f_90516155[c];
+        GlyphInfo glyphInfo = this.glyphInfos.get(c);
         if (glyphInfo == null) {
             glyphInfo = this.getRawGlyph(c);
-            this.f_90516155[c] = glyphInfo;
-            List<GlyphInfo> list = this.glyphsByWidth.computeIfAbsent(MathHelper.floor(glyphInfo.m_21097816()), integer -> new ArrayList<>());
+            this.glyphInfos.put(c, glyphInfo);
+            List<GlyphInfo> list = this.glyphsByWidth.computeIfAbsent(MathHelper.floor(glyphInfo.m_21097816()), integer -> Lists.newArrayList());
             list.add(glyphInfo);
         }
 
@@ -90,8 +84,8 @@ public class FontSet {
             }
         }
 
-        LOGGER.warn("Couldn't find glyph for character {}", c);
-        return f_09388975;
+        LOGGER.warn("Couldn't find glyph for character {} (\\u{})", c, String.format("%04x", Integer.valueOf(c)));
+        return this.missingGlyph;
     }
 
     @Nullable
@@ -103,7 +97,9 @@ public class FontSet {
             }
         }
 
-        FontTexture fontTexture2 = new FontTexture(new Identifier(this.key.getNamespace(), this.key.getPath() + "/" + this.textures.size()));
+        FontTexture fontTexture2 = new FontTexture(
+            new Identifier(this.key.getNamespace(), this.key.getPath() + "/" + this.textures.size()), rawGlyph.isColored()
+        );
         this.textures.add(fontTexture2);
         this.textureManager.register(fontTexture2.getKey(), fontTexture2);
         return fontTexture2.add(rawGlyph);
@@ -115,7 +111,7 @@ public class FontSet {
             int i = (int)(Utils.getTimeMillis() % 100L) + glyphInfo.hashCode();
             return list.get(i % list.size());
         } else {
-            return f_09388975;
+            return this.missingGlyph;
         }
     }
 }

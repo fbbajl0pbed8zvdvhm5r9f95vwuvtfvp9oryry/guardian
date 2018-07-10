@@ -26,6 +26,11 @@ public class OceanRuinStructure extends TempleFeature<OceanRuinConfiguration> {
     }
 
     @Override
+    protected int getSeparation(ChunkGenerator<?> chunkGenerator) {
+        return chunkGenerator.getSettings().getOceanRuinSeparation();
+    }
+
+    @Override
     protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
         return new OceanRuinStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);

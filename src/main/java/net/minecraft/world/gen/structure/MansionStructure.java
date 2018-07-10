@@ -18,21 +18,28 @@ import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
 public class MansionStructure extends StructureFeature<MansionConfiguration> {
-    private final int f_32293287 = 20;
+    @Override
+    protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
+        int m = chunkGenerator.getSettings().getWoodlandMansionSpacing();
+        int n = chunkGenerator.getSettings().getWoodlandMansionSeparation();
+        int o = i + m * k;
+        int p = j + m * l;
+        int q = o < 0 ? o - m - 1 : o;
+        int r = p < 0 ? p - m - 1 : p;
+        int s = q / m;
+        int t = r / m;
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), s, t, 10387319);
+        s *= m;
+        t *= m;
+        s += (random.nextInt(m - n) + random.nextInt(m - n)) / 2;
+        t += (random.nextInt(m - n) + random.nextInt(m - n)) / 2;
+        return new ChunkPos(s, t);
+    }
 
     @Override
     protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
-        int k = chunkGenerator.getSettings().getWoodlandMansionSpacing();
-        int l = i < 0 ? i - k - 1 : i;
-        int m = j < 0 ? j - k - 1 : j;
-        int n = l / k;
-        int o = m / k;
-        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), n, o, 10387319);
-        n *= k;
-        o *= k;
-        n += (random.nextInt(k - 20) + random.nextInt(k - 20)) / 2;
-        o += (random.nextInt(k - 20) + random.nextInt(k - 20)) / 2;
-        if (i == n && j == o) {
+        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, random, i, j, 0, 0);
+        if (i == chunkPos.x && j == chunkPos.z) {
             for (Biome biome : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, j * 16 + 9, 32)) {
                 if (!chunkGenerator.canGenerateStructure(biome, Feature.MANSION)) {
                     return false;

@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -89,7 +90,12 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         return this.findStructure(worldAccess, blockPos).isValid();
     }
 
+    @Nullable
     public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i) {
+        if (!chunkGenerator.getBiomeSource().canGenerateStructure(this)) {
+            return null;
+        }
+
         int j = blockPos.getX() >> 4;
         int k = blockPos.getZ() >> 4;
         int l = 0;
@@ -102,9 +108,8 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
                 for (int n = -l; n <= l; n++) {
                     boolean bl2 = n == -l || n == l;
                     if (bl || bl2) {
-                        int o = j + m;
-                        int p = k + n;
-                        StructureStart structureStart = this.getStructureFromReference(world, chunkGenerator, worldGenRandom, ChunkPos.toLong(o, p));
+                        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, worldGenRandom, j, k, m, n);
+                        StructureStart structureStart = this.getStructureFromReference(world, chunkGenerator, worldGenRandom, chunkPos.toLong());
                         if (structureStart != INVALID) {
                             return structureStart.getLocatePos();
                         }
@@ -190,6 +195,10 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
 
         long2ObjectMap.put(l, structureStart);
         return structureStart;
+    }
+
+    protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
+        return new ChunkPos(i + k, j + l);
     }
 
     protected abstract boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j);

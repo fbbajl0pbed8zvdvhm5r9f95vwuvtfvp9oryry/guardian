@@ -93,7 +93,7 @@ public class RecipesProvider implements DataProvider {
 
             hashCache.put(path, string2);
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't save recipe " + path, iOException);
+            LOGGER.error("Couldn't save recipe {}", path, iOException);
         }
     }
 
@@ -111,7 +111,7 @@ public class RecipesProvider implements DataProvider {
 
             hashCache.put(path, string2);
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't save recipe advancement " + path, iOException);
+            LOGGER.error("Couldn't save recipe advancement {}", path, iOException);
         }
     }
 

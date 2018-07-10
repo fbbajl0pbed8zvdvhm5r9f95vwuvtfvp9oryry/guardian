@@ -21,7 +21,7 @@ public class ScoreboardObjectiveS2CPacket implements Packet<ClientPlayPacketHand
     public ScoreboardObjectiveS2CPacket(ScoreboardObjective scoreboardObjective, int i) {
         this.name = scoreboardObjective.getName();
         this.displayName = scoreboardObjective.getDisplayName();
-        this.renderType = scoreboardObjective.getCriterion().getRenderType();
+        this.renderType = scoreboardObjective.getRenderType();
         this.action = i;
     }
 

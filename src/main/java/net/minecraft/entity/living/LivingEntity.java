@@ -58,6 +58,7 @@ import net.minecraft.entity.particle.ItemParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ElytraItem;
 import net.minecraft.item.Item;
@@ -78,6 +79,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.tag.Tag;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -537,7 +539,7 @@ public abstract class LivingEntity extends Entity {
             Team team = this.world.getScoreboard().getTeam(string);
             boolean bl = team != null && this.world.getScoreboard().addMemberToTeam(this.getUuidString(), team);
             if (!bl) {
-                LOGGER.warn("Unable to add mob to team \"" + string + "\" (that team probably doesn't exist)");
+                LOGGER.warn("Unable to add mob to team \"{}\" (that team probably doesn't exist)", string);
             }
         }
 
@@ -1452,17 +1454,13 @@ public abstract class LivingEntity extends Entity {
         this.velocityDirty = true;
     }
 
-    protected void jumpInWater() {
+    protected void m_74407200(Tag<Fluid> tag) {
         this.velocityY += 0.04F;
     }
 
     @Environment(EnvType.CLIENT)
     protected void knockDownwards() {
         this.velocityY -= 0.04F;
-    }
-
-    protected void jumpInLava() {
-        this.velocityY += 0.04F;
     }
 
     protected float getBaseMovementSpeedMultiplier() {
@@ -1896,13 +1894,15 @@ public abstract class LivingEntity extends Entity {
         this.world.profiler.pop();
         this.world.profiler.push("jump");
         if (this.jumping) {
-            if (this.isInWater()) {
-                this.jumpInWater();
-            } else if (this.isInLava()) {
-                this.jumpInLava();
-            } else if (this.onGround && this.jumpingCooldown == 0) {
-                this.jump();
-                this.jumpingCooldown = 10;
+            if (!this.isInWater() || this.onGround && !(this.f_85121000 > 0.4)) {
+                if (this.isInLava()) {
+                    this.m_74407200(FluidTags.LAVA);
+                } else if (this.onGround && this.jumpingCooldown == 0) {
+                    this.jump();
+                    this.jumpingCooldown = 10;
+                }
+            } else {
+                this.m_74407200(FluidTags.WATER);
             }
         } else {
             this.jumpingCooldown = 0;
@@ -2035,6 +2035,10 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
+    public void setJumping(boolean bl) {
+        this.jumping = bl;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -2051,10 +2055,6 @@ public abstract class LivingEntity extends Entity {
     public void updateTrackedHeadRotation(float f, int i) {
         this.f_37357557 = f;
         this.f_50629512 = i;
-    }
-
-    public void setJumping(boolean bl) {
-        this.jumping = bl;
     }
 
     public void sendPickup(Entity entity, int i) {
@@ -2083,6 +2083,10 @@ public abstract class LivingEntity extends Entity {
         return f == 1.0F ? this.headYaw : this.lastHeadYaw + (this.headYaw - this.lastHeadYaw) * f;
     }
 
+    public boolean isLocallyControlled() {
+        return !this.world.isClient;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float f) {
         float g = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -2091,10 +2095,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.lastAttackAnimationProgress + g * f;
-    }
-
-    public boolean isLocallyControlled() {
-        return !this.world.isClient;
     }
 
     @Override
@@ -2310,6 +2310,11 @@ public abstract class LivingEntity extends Entity {
         return this.getFlag(7);
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getFlyingTicks() {
+        return this.flyingTicks;
+    }
+
     public boolean tryTeleport(double d, double e, double f) {
         double g = this.x;
         double h = this.y;
@@ -2366,11 +2371,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getFlyingTicks() {
-        return this.flyingTicks;
     }
 
     public boolean isAffectedBySplashPotions() {

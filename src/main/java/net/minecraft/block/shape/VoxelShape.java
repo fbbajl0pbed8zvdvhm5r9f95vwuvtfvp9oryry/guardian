@@ -134,6 +134,11 @@ public abstract class VoxelShape {
         return MathHelper.binarySearch(0, this.voxels.size(axis) + 1, i -> d < this.m_74844992(axis, i)) - 1;
     }
 
+    public boolean inBoundsAndContains(double d, double e, double f) {
+        return this.voxels
+            .containsWithinBounds(this.getCoordIndex(Direction.Axis.X, d), this.getCoordIndex(Direction.Axis.Y, e), this.getCoordIndex(Direction.Axis.Z, f));
+    }
+
     @Override
     public String toString() {
         return this.isEmpty() ? "EMPTY" : "VoxelShape[" + this.bounds() + "]";

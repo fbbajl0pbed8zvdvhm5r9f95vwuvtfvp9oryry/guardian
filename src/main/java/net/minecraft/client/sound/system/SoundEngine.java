@@ -109,7 +109,7 @@ public class SoundEngine {
                         @Override
                         public void importantMessage(String string, int i) {
                             if (string.startsWith("Author:")) {
-                                SoundEngine.LOGGER.info("SoundSystem " + string);
+                                SoundEngine.LOGGER.info("SoundSystem {}", string);
                             } else if (!string.isEmpty()) {
                                 SoundEngine.LOGGER.warn(string);
                             }
@@ -317,7 +317,7 @@ public class SoundEngine {
                         SoundCategory soundCategory = soundInstance.getCategory();
                         float h = this.getVolume(soundInstance);
                         float i = this.getPitch(soundInstance);
-                        if (h == 0.0F) {
+                        if (h == 0.0F && !soundInstance.canStartSilent()) {
                             LOGGER.debug(MARKER, "Skipped playing sound {}, volume was zero.", sound.getLocation());
                         } else {
                             boolean bl = soundInstance.isLooping() && soundInstance.getPeriod() == 0;

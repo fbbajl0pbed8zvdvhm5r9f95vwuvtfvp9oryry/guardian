@@ -41,7 +41,7 @@ public class SimpleTexture extends AbstractTexture {
             }
 
             this.bind();
-            TextureUtil.prepare(this.getGlId(), 0, nativeImage.getWidth(), nativeImage.getHeight());
+            TextureUtil.m_46691186(this.getGlId(), 0, nativeImage.getWidth(), nativeImage.getHeight());
             nativeImage.upload(0, 0, 0, 0, 0, nativeImage.getWidth(), nativeImage.getHeight(), bl, bl2, false);
         }
     }

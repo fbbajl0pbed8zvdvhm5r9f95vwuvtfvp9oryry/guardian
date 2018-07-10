@@ -13,14 +13,14 @@ import net.minecraft.resource.manager.ResourceManager;
 @Environment(EnvType.CLIENT)
 public class FontTexture extends AbstractTexture implements Closeable {
     private final Identifier key;
-    private final NativeImage f_22220705;
+    private final boolean colored;
     private final FontTexture.Node root;
 
-    public FontTexture(Identifier identifier) {
+    public FontTexture(Identifier identifier, boolean bl) {
         this.key = identifier;
-        this.f_22220705 = new NativeImage(512, 512, true);
-        this.root = new FontTexture.Node(0, 0, 512, 512);
-        TextureUtil.prepare(this.getGlId(), this.f_22220705.getWidth(), this.f_22220705.getHeight());
+        this.colored = bl;
+        this.root = new FontTexture.Node(0, 0, 256, 256);
+        TextureUtil.m_31947251(bl ? NativeImage.InternalGlFormat.RGBA : NativeImage.InternalGlFormat.INTENSITY, this.getGlId(), 256, 256);
     }
 
     @Override
@@ -30,32 +30,37 @@ public class FontTexture extends AbstractTexture implements Closeable {
     @Override
     public void close() {
         this.clearGlId();
-        this.f_22220705.close();
     }
 
     @Nullable
     public BakedGlyph add(RawGlyph rawGlyph) {
-        FontTexture.Node node = this.root.insert(rawGlyph);
-        if (node != null) {
-            rawGlyph.upload(this.f_22220705, node.x, node.y);
-            this.bind();
-            this.f_22220705.upload(0, node.x, node.y, node.x, node.y, node.width, node.height, false, false, false);
-            float f = this.f_22220705.getWidth();
-            float g = this.f_22220705.getHeight();
-            return new BakedGlyph(
-                this.key,
-                node.x / f,
-                (node.x + rawGlyph.getPixelWidth()) / f,
-                node.y / g,
-                (node.y + rawGlyph.getPixelHeight()) / g,
-                rawGlyph.m_96805892(),
-                rawGlyph.getRight(),
-                rawGlyph.m_32954847(),
-                rawGlyph.getDown(),
-                rawGlyph.m_92263145()
-            );
-        } else {
+        if (rawGlyph.isColored() != this.colored) {
             return null;
+        } else {
+            FontTexture.Node node = this.root.insert(rawGlyph);
+            if (node != null) {
+                this.bind();
+                rawGlyph.upload(node.x, node.y);
+                float f = 256.0F;
+                float g = 256.0F;
+                float h = 0.01F;
+                return new BakedGlyph(
+                    this.key,
+                    (node.x + 0.01F) / 256.0F,
+                    (node.x - 0.01F + rawGlyph.getPixelWidth()) / 256.0F,
+                    (node.y + 0.01F) / 256.0F,
+                    (node.y - 0.01F + rawGlyph.getPixelHeight()) / 256.0F,
+                    rawGlyph.getLeft(),
+                    rawGlyph.getRight(),
+                    rawGlyph.getUp(),
+                    rawGlyph.getDown(),
+                    rawGlyph.m_92263145(),
+                    rawGlyph.m_96805892(),
+                    rawGlyph.m_32954847()
+                );
+            } else {
+                return null;
+            }
         }
     }
 
@@ -94,23 +99,25 @@ public class FontTexture extends AbstractTexture implements Closeable {
                     return null;
                 }
 
-                if (rawGlyph.getPixelWidth() > this.width || rawGlyph.getPixelHeight() > this.height) {
+                int i = rawGlyph.getPixelWidth();
+                int j = rawGlyph.getPixelHeight();
+                if (i > this.width || j > this.height) {
                     return null;
                 }
 
-                if (rawGlyph.getPixelWidth() == this.width && rawGlyph.getPixelHeight() == this.height) {
+                if (i == this.width && j == this.height) {
                     this.occupied = true;
                     return this;
                 }
 
-                int i = this.width - rawGlyph.getPixelWidth();
-                int j = this.height - rawGlyph.getPixelHeight();
-                if (i > j) {
-                    this.left = new FontTexture.Node(this.x, this.y, rawGlyph.getPixelWidth(), this.height);
-                    this.right = new FontTexture.Node(this.x + rawGlyph.getPixelWidth() + 1, this.y, this.width - rawGlyph.getPixelWidth() - 1, this.height);
+                int k = this.width - i;
+                int l = this.height - j;
+                if (k > l) {
+                    this.left = new FontTexture.Node(this.x, this.y, i, this.height);
+                    this.right = new FontTexture.Node(this.x + i + 1, this.y, this.width - i - 1, this.height);
                 } else {
-                    this.left = new FontTexture.Node(this.x, this.y, this.width, rawGlyph.getPixelHeight());
-                    this.right = new FontTexture.Node(this.x, this.y + rawGlyph.getPixelHeight() + 1, this.width, this.height - rawGlyph.getPixelHeight() - 1);
+                    this.left = new FontTexture.Node(this.x, this.y, this.width, j);
+                    this.right = new FontTexture.Node(this.x, this.y + j + 1, this.width, this.height - j - 1);
                 }
 
                 return this.left.insert(rawGlyph);

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -73,8 +74,13 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
         return 8;
     }
 
+    @Nullable
     @Override
     public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i) {
+        if (!chunkGenerator.getBiomeSource().canGenerateStructure(this)) {
+            return null;
+        }
+
         if (this.currentSeed != world.getSeed()) {
             this.reset();
         }

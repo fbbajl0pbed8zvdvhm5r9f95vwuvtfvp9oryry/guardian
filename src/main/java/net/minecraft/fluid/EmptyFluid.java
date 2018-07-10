@@ -26,7 +26,7 @@ public class EmptyFluid extends Fluid {
     }
 
     @Override
-    public boolean canBeReplaced(Fluid fluid, Direction direction) {
+    public boolean canBeReplaced(FluidState fluidState, Fluid fluid, Direction direction) {
         return true;
     }
 

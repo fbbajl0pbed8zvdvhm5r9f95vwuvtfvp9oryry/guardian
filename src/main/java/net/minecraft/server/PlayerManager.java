@@ -151,15 +151,14 @@ public abstract class PlayerManager {
         serverPlayerEntity.getRecipeBook().sendInitRecipes(serverPlayerEntity);
         this.updateScoreboard(serverWorld.getScoreboard(), serverPlayerEntity);
         this.server.forcePlayerSampleUpdate();
-        TranslatableText translatableText;
+        Text text;
         if (serverPlayerEntity.getGameProfile().getName().equalsIgnoreCase(string)) {
-            translatableText = new TranslatableText("multiplayer.player.joined", serverPlayerEntity.getDisplayName());
+            text = new TranslatableText("multiplayer.player.joined", serverPlayerEntity.getDisplayName());
         } else {
-            translatableText = new TranslatableText("multiplayer.player.joined.renamed", serverPlayerEntity.getDisplayName(), string);
+            text = new TranslatableText("multiplayer.player.joined.renamed", serverPlayerEntity.getDisplayName(), string);
         }
 
-        translatableText.getStyle().setColor(Formatting.YELLOW);
-        this.sendSystemMessage(translatableText);
+        this.sendSystemMessage(text.setFormatting(Formatting.YELLOW));
         this.add(serverPlayerEntity);
         serverPlayNetworkHandler.teleport(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
         this.sendWorldInfo(serverPlayerEntity, serverWorld);

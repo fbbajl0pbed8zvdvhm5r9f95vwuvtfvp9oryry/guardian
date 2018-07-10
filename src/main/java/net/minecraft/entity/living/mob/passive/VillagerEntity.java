@@ -725,10 +725,8 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         AbstractTeam abstractTeam = this.getTeam();
         Text text = this.getCustomName();
         if (text != null) {
-            Text text2 = Team.getMemberDisplayName(abstractTeam, text);
-            text2.getStyle().setHoverEvent(this.getHoverEvent());
-            text2.getStyle().setInsertion(this.getUuidString());
-            return text2;
+            return Team.getMemberDisplayName(abstractTeam, text)
+                .withStyle(style -> style.setHoverEvent(this.getHoverEvent()).setInsertion(this.getUuidString()));
         }
 
         if (this.traderOffers == null) {
@@ -779,14 +777,13 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         }
 
         if (string != null) {
-            Text text3 = new TranslatableText(this.getType().getTranslationKey() + '.' + string);
-            text3.getStyle().setHoverEvent(this.getHoverEvent());
-            text3.getStyle().setInsertion(this.getUuidString());
+            Text text2 = new TranslatableText(this.getType().getTranslationKey() + '.' + string)
+                .withStyle(style -> style.setHoverEvent(this.getHoverEvent()).setInsertion(this.getUuidString()));
             if (abstractTeam != null) {
-                text3.getStyle().setColor(abstractTeam.getColor());
+                text2.setFormatting(abstractTeam.getColor());
             }
 
-            return text3;
+            return text2;
         } else {
             return super.getDisplayName();
         }

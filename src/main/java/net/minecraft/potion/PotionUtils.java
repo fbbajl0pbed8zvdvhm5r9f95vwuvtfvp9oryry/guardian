@@ -151,12 +151,10 @@ public class PotionUtils {
         List<StatusEffectInstance> list2 = getPotionEffects(itemStack);
         List<Pair<String, AttributeModifier>> list3 = Lists.newArrayList();
         if (list2.isEmpty()) {
-            Text text = new TranslatableText("effect.none");
-            text.getStyle().setColor(Formatting.GRAY);
-            list.add(text);
+            list.add(new TranslatableText("effect.none").setFormatting(Formatting.GRAY));
         } else {
             for (StatusEffectInstance statusEffectInstance : list2) {
-                Text text2 = new TranslatableText(statusEffectInstance.getName());
+                Text text = new TranslatableText(statusEffectInstance.getName());
                 StatusEffect statusEffect = statusEffectInstance.getEffect();
                 Map<EntityAttribute, AttributeModifier> map = statusEffect.getModifiers();
                 if (!map.isEmpty()) {
@@ -172,28 +170,20 @@ public class PotionUtils {
                 }
 
                 if (statusEffectInstance.getAmplifier() > 0) {
-                    text2.append(" ").append(new TranslatableText("potion.potency." + statusEffectInstance.getAmplifier()));
+                    text.append(" ").append(new TranslatableText("potion.potency." + statusEffectInstance.getAmplifier()));
                 }
 
                 if (statusEffectInstance.getDuration() > 20) {
-                    text2.append(" (" + StatusEffectUtils.getDurationText(statusEffectInstance, f) + ")");
+                    text.append(" (").append(StatusEffectUtils.getDurationText(statusEffectInstance, f)).append(")");
                 }
 
-                if (statusEffect.isHarmful()) {
-                    text2.getStyle().setColor(Formatting.RED);
-                } else {
-                    text2.getStyle().setColor(Formatting.BLUE);
-                }
-
-                list.add(text2);
+                list.add(text.setFormatting(statusEffect.isHarmful() ? Formatting.RED : Formatting.BLUE));
             }
         }
 
         if (!list3.isEmpty()) {
             list.add(new LiteralText(""));
-            TranslatableText translatableText = new TranslatableText("potion.whenDrank");
-            translatableText.getStyle().setColor(Formatting.DARK_PURPLE);
-            list.add(translatableText);
+            list.add(new TranslatableText("potion.whenDrank").setFormatting(Formatting.DARK_PURPLE));
 
             for (Pair<String, AttributeModifier> pair : list3) {
                 AttributeModifier attributeModifier3 = pair.getRight();
@@ -206,22 +196,24 @@ public class PotionUtils {
                 }
 
                 if (d > 0.0) {
-                    Text text3 = new TranslatableText(
-                        "attribute.modifier.plus." + attributeModifier3.getOperation(),
-                        ItemStack.MODIFIER_FORMAT.format(g),
-                        new TranslatableText("attribute.name." + pair.getLeft())
+                    list.add(
+                        new TranslatableText(
+                                "attribute.modifier.plus." + attributeModifier3.getOperation(),
+                                ItemStack.MODIFIER_FORMAT.format(g),
+                                new TranslatableText("attribute.name." + pair.getLeft())
+                            )
+                            .setFormatting(Formatting.BLUE)
                     );
-                    text3.getStyle().setColor(Formatting.BLUE);
-                    list.add(text3);
                 } else if (d < 0.0) {
                     g *= -1.0;
-                    Text text4 = new TranslatableText(
-                        "attribute.modifier.take." + attributeModifier3.getOperation(),
-                        ItemStack.MODIFIER_FORMAT.format(g),
-                        new TranslatableText("attribute.name." + pair.getLeft())
+                    list.add(
+                        new TranslatableText(
+                                "attribute.modifier.take." + attributeModifier3.getOperation(),
+                                ItemStack.MODIFIER_FORMAT.format(g),
+                                new TranslatableText("attribute.name." + pair.getLeft())
+                            )
+                            .setFormatting(Formatting.RED)
                     );
-                    text4.getStyle().setColor(Formatting.RED);
-                    list.add(text4);
                 }
             }
         }

@@ -154,24 +154,22 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
 
     public void load() throws FileNotFoundException {
         if (this.file.exists()) {
-            Collection<StoredUserEntry<K>> collection = null;
             BufferedReader bufferedReader = null;
 
             try {
                 bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8);
-                collection = JsonUtils.fromJson(this.gson, bufferedReader, ENTRY_TYPE);
-            } finally {
-                IOUtils.closeQuietly(bufferedReader);
-            }
+                Collection<StoredUserEntry<K>> collection = JsonUtils.fromJson(this.gson, bufferedReader, ENTRY_TYPE);
+                if (collection != null) {
+                    this.users.clear();
 
-            if (collection != null) {
-                this.users.clear();
-
-                for (StoredUserEntry<K> storedUserEntry : collection) {
-                    if (storedUserEntry.getUser() != null) {
-                        this.users.put(this.getKey(storedUserEntry.getUser()), (V)storedUserEntry);
+                    for (StoredUserEntry<K> storedUserEntry : collection) {
+                        if (storedUserEntry.getUser() != null) {
+                            this.users.put(this.getKey(storedUserEntry.getUser()), (V)storedUserEntry);
+                        }
                     }
                 }
+            } finally {
+                IOUtils.closeQuietly(bufferedReader);
             }
         }
     }

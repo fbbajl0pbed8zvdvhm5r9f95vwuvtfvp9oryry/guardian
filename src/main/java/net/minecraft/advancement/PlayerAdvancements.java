@@ -126,7 +126,7 @@ public class PlayerAdvancements {
                     dynamic = dynamic.set("DataVersion", dynamic.createInt(1343));
                 }
 
-                dynamic = this.server.getDataFixerUpper().update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.getInt("DataVersion"), 1512);
+                dynamic = this.server.getDataFixerUpper().update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.getInt("DataVersion"), 1513);
                 dynamic = dynamic.remove("DataVersion");
                 Map<Identifier, AdvancementProgress> map = GSON.getAdapter(TYPE_TOKEN).fromJsonTree(dynamic.getValue());
                 if (map == null) {
@@ -138,15 +138,15 @@ public class PlayerAdvancements {
                 for (Entry<Identifier, AdvancementProgress> entry : stream.collect(Collectors.toList())) {
                     Advancement advancement = this.server.getAdvancements().get(entry.getKey());
                     if (advancement == null) {
-                        LOGGER.warn("Ignored advancement '" + entry.getKey() + "' in progress file " + this.file + " - it doesn't exist anymore?");
+                        LOGGER.warn("Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", entry.getKey(), this.file);
                     } else {
                         this.startProgress(advancement, entry.getValue());
                     }
                 }
             } catch (JsonParseException jsonParseException) {
-                LOGGER.error("Couldn't parse player advancements in " + this.file, jsonParseException);
+                LOGGER.error("Couldn't parse player advancements in {}", this.file, jsonParseException);
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't access player advancements in " + this.file, iOException);
+                LOGGER.error("Couldn't access player advancements in {}", this.file, iOException);
             }
         }
 
@@ -172,7 +172,7 @@ public class PlayerAdvancements {
         try {
             Files.write(GSON.toJson(map), this.file, StandardCharsets.UTF_8);
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't save player advancements to " + this.file, iOException);
+            LOGGER.error("Couldn't save player advancements to {}", this.file, iOException);
         }
     }
 

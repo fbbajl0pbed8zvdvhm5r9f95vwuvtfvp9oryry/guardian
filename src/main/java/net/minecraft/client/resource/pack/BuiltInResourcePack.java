@@ -4,6 +4,9 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.util.Collection;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -49,6 +52,13 @@ public class BuiltInResourcePack extends BuiltInPack {
         }
 
         return super.openResource(string);
+    }
+
+    @Override
+    public Collection<Identifier> findResources(PackType packType, String string, int i, Predicate<String> predicate) {
+        Collection<Identifier> collection = super.findResources(packType, string, i, predicate);
+        collection.addAll(this.assets.getFiles(string, i, predicate).stream().map(Identifier::new).collect(Collectors.toList()));
+        return collection;
     }
 }
 

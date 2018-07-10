@@ -11,6 +11,7 @@ import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -69,7 +70,12 @@ public class FireworksItem extends Item {
         NbtCompound nbtCompound = itemStack.getNbt("Fireworks");
         if (nbtCompound != null) {
             if (nbtCompound.contains("Flight", 99)) {
-                list.add(new TranslatableText("item.minecraft.firework_rocket.flight").append(" " + nbtCompound.getByte("Flight")));
+                list.add(
+                    new TranslatableText("item.minecraft.firework_rocket.flight")
+                        .append(" ")
+                        .append(String.valueOf(nbtCompound.getByte("Flight")))
+                        .setFormatting(Formatting.GRAY)
+                );
             }
 
             NbtList nbtList = nbtCompound.getList("Explosions", 10);
@@ -80,7 +86,7 @@ public class FireworksItem extends Item {
                     FireworksChargeItem.addExplosionInfo(nbtCompound2, list2);
                     if (!list2.isEmpty()) {
                         for (int j = 1; j < list2.size(); j++) {
-                            list2.set(j, new LiteralText("  ").append(list2.get(j)));
+                            list2.set(j, new LiteralText("  ").append(list2.get(j)).setFormatting(Formatting.GRAY));
                         }
 
                         list.addAll(list2);

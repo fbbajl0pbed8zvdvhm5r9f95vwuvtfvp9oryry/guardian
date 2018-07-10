@@ -8,7 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.FaceShape;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles;
@@ -20,6 +21,7 @@ import net.minecraft.client.world.storage.ClientSavedDataStorage;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.fluid.Fluid;
@@ -37,6 +39,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
@@ -302,20 +305,44 @@ public class ClientWorld extends World {
         FluidState fluidState = this.getFluidState(mutable);
         if (!fluidState.isEmpty()) {
             fluidState.randomDisplayTick(this, mutable, random);
-            if (fluidState.getDripParticle() != null && this.random.nextInt(10) == 0 && this.getBlockState(mutable.down()).isFullBlock()) {
-                Material material = this.getBlockState(mutable.down(2)).getMaterial();
-                if (!material.blocksMovement() && !material.isLiquid()) {
-                    double d = m + this.random.nextFloat();
-                    double e = n - 1.05;
-                    double f = o + this.random.nextFloat();
-                    this.addParticle(fluidState.getDripParticle(), d, e, f, 0.0, 0.0, 0.0);
-                }
+            ParticleOptions particleOptions = fluidState.getDripParticle();
+            if (particleOptions != null && this.random.nextInt(10) == 0) {
+                boolean bl2 = blockState.getFaceShape(this, mutable, Direction.DOWN) == FaceShape.SOLID;
+                BlockPos blockPos = mutable.down();
+                this.addDripParticles(blockPos, this.getBlockState(blockPos), particleOptions, bl2);
             }
         }
 
         if (bl && blockState.getBlock() == Blocks.BARRIER) {
             this.addParticle(ParticleTypes.BARRIER, m + 0.5F, n + 0.5F, o + 0.5F, 0.0, 0.0, 0.0);
         }
+    }
+
+    private void addDripParticles(BlockPos blockPos, BlockState blockState, ParticleOptions particleOptions, boolean bl) {
+        VoxelShape voxelShape = blockState.getCollisionShape(this, blockPos);
+        double d = voxelShape.max(Direction.Axis.Y);
+        if (d < 1.0) {
+            if (bl) {
+                this.addDripParticle(blockPos.getX(), blockPos.getY() + 1 - 0.05, blockPos.getZ(), particleOptions);
+            }
+        } else {
+            double e = voxelShape.min(Direction.Axis.Y);
+            if (e > 0.0) {
+                this.addDripParticle(blockPos.getX(), blockPos.getY() + e - 0.05, blockPos.getZ(), particleOptions);
+            } else {
+                BlockPos blockPos2 = blockPos.down();
+                BlockState blockState2 = this.getBlockState(blockPos2);
+                VoxelShape voxelShape2 = blockState2.getCollisionShape(this, blockPos2);
+                double f = voxelShape2.max(Direction.Axis.Y);
+                if (f < 1.0 && blockState2.getFluidState().isEmpty()) {
+                    this.addDripParticle(blockPos.getX(), blockPos.getY() - 0.05, blockPos.getZ(), particleOptions);
+                }
+            }
+        }
+    }
+
+    private void addDripParticle(double d, double e, double f, ParticleOptions particleOptions) {
+        this.addParticle(particleOptions, d + this.random.nextFloat(), e, f + this.random.nextFloat(), 0.0, 0.0, 0.0);
     }
 
     public void unloadEntities() {

@@ -15,15 +15,21 @@ public class SeedCommand {
         commandDispatcher.register(
             CommandManager.literal("seed")
                 .requires(commandSourceStack -> commandSourceStack.getServer().isSingleplayer() || commandSourceStack.hasPermissions(2))
-                .executes(commandContext -> {
-                    long l = commandContext.getSource().getWorld().getSeed();
-                    Text text = TextUtils.wrapInSquareBrackets(new LiteralText(String.valueOf(l)));
-                    text.getStyle().setColor(Formatting.GREEN);
-                    text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, String.valueOf(l)));
-                    text.getStyle().setInsertion(String.valueOf(l));
-                    commandContext.getSource().sendSuccess(new TranslatableText("commands.seed.success", text), false);
-                    return (int)l;
-                })
+                .executes(
+                    commandContext -> {
+                        long l = commandContext.getSource().getWorld().getSeed();
+                        Text text = TextUtils.wrapInSquareBrackets(
+                            new LiteralText(String.valueOf(l))
+                                .withStyle(
+                                    style -> style.setColor(Formatting.GREEN)
+                                        .setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, String.valueOf(l)))
+                                        .setInsertion(String.valueOf(l))
+                                )
+                        );
+                        commandContext.getSource().sendSuccess(new TranslatableText("commands.seed.success", text), false);
+                        return (int)l;
+                    }
+                )
         );
     }
 }

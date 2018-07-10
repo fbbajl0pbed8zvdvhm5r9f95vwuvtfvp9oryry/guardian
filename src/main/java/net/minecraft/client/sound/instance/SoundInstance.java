@@ -38,6 +38,10 @@ public interface SoundInstance {
 
     SoundInstance.Attenuation getAttenuationType();
 
+    default boolean canStartSilent() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     enum Attenuation {
         NONE(0),

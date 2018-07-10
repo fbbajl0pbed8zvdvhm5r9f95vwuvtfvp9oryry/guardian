@@ -266,7 +266,7 @@ public class ItemFrameEntity extends DecorationEntity {
         if (nbtCompound2 != null && !nbtCompound2.isEmpty()) {
             ItemStack itemStack = ItemStack.fromNbt(nbtCompound2);
             if (itemStack.isEmpty()) {
-                f_96223273.warn("Unable to load item from: " + nbtCompound2);
+                f_96223273.warn("Unable to load item from: {}", nbtCompound2);
             }
 
             this.setDisplayItem(itemStack, false);

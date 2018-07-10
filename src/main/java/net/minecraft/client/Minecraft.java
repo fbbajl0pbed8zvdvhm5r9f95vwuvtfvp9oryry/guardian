@@ -73,7 +73,6 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.ItemRenderer;
-import net.minecraft.client.render.font.FontSet;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -149,11 +148,8 @@ import net.minecraft.text.KeyBindingText;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.unmapped.C_00334684;
-import net.minecraft.unmapped.C_05165548;
 import net.minecraft.unmapped.C_43624480;
 import net.minecraft.unmapped.C_67120990;
-import net.minecraft.unmapped.C_76617746;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
@@ -189,6 +185,8 @@ import org.lwjgl.glfw.GLFWErrorCallback;
 public class Minecraft implements BlockableEventLoop, SnooperPopulator, ContainerEventHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
+    public static final Identifier DEFAULT_FONT_LOCATION = new Identifier("default");
+    public static final Identifier ALT_FONT_LOCATION = new Identifier("alt");
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
     private static int f_08985350 = -1;
     private final File resourcePacksDir;
@@ -214,6 +212,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     public LocalClientPlayerEntity player;
     @Nullable
     private Entity camera;
+    @Nullable
     public Entity targetEntity;
     public ParticleManager particleManager;
     private final SearchRegistry searchRegistry = new SearchRegistry();
@@ -221,7 +220,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private boolean paused;
     private float pauseTickDelta;
     public TextRenderer textRenderer;
-    public TextRenderer enchantingPhraseRenderer;
     @Nullable
     public Screen screen;
     public GameRenderer gameRenderer;
@@ -265,6 +263,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private TextureAtlas blocksAtlas;
     private SoundManager soundManager;
     private MusicManager musicManager;
+    private FontManager fontManager;
     private final MinecraftSessionService sessionService;
     private SkinManager skinManager;
     private final Queue<FutureTask<?>> tasks = Queues.newConcurrentLinkedQueue();
@@ -394,32 +393,13 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.addListener(this.soundManager);
         this.musicManager = new MusicManager(this);
-        this.textRenderer = new TextRenderer(
-            this.textureManager,
-            new FontSet(
-                this.textureManager,
-                new Identifier("default_font"),
-                Lists.newArrayList(
-                    new C_05165548.C_45981850(new Identifier("textures/font/ascii.png")),
-                    new C_00334684.C_08493715(new Identifier("font/seven.ttf"), 11, 2.0F),
-                    new C_76617746.C_82072875(new Identifier("font/glyph_sizes.bin"), "minecraft:textures/font/unicode_page_%02x.png")
-                )
-            )
-        );
+        this.fontManager = new FontManager(this.textureManager);
+        this.resourceManager.addListener(this.fontManager);
+        this.textRenderer = this.fontManager.getFont(DEFAULT_FONT_LOCATION);
         if (this.options.language != null) {
             this.textRenderer.setBidirectional(this.languageManager.isBidirectional());
         }
 
-        this.enchantingPhraseRenderer = new TextRenderer(
-            this.textureManager,
-            new FontSet(
-                this.textureManager,
-                new Identifier("alt_font"),
-                Collections.singleton(new C_05165548.C_45981850(new Identifier("textures/font/ascii_sga.png")))
-            )
-        );
-        this.resourceManager.addListener(this.textRenderer);
-        this.resourceManager.addListener(this.enchantingPhraseRenderer);
         this.resourceManager.addListener(new GrassColorReloader());
         this.resourceManager.addListener(new FoliageColorReloader());
         this.window.setGlErrorSection("Startup");
@@ -691,6 +671,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             }
 
             this.blocksAtlas.clear();
+            this.textRenderer.close();
             this.gameRenderer.close();
             this.worldRenderer.close();
             this.soundManager.close();
@@ -1438,6 +1419,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             if (this.player == null) {
                 this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats(), new ClientRecipeBook(clientWorld.getCraftingManager()));
                 this.interactionManager.initPlayer(this.player);
+                if (this.server != null) {
+                    this.server.setLocalPlayerUuid(this.player.getUuid());
+                }
             }
 
             this.player.resetPos();
@@ -1988,6 +1972,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
     public ModelManager getModelManager() {
         return this.modelManager;
+    }
+
+    public FontManager getFontManager() {
+        return this.fontManager;
     }
 }
 

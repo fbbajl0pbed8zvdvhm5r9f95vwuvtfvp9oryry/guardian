@@ -107,7 +107,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
         }
 
         LOGGER.info("Created: {}x{} {}-atlas", stitcher.getWidth(), stitcher.getHeight(), this.path);
-        TextureUtil.prepare(this.getGlId(), this.maxMipLevel, stitcher.getWidth(), stitcher.getHeight());
+        TextureUtil.m_46691186(this.getGlId(), this.maxMipLevel, stitcher.getWidth(), stitcher.getHeight());
 
         for (TextureAtlasSprite textureAtlasSprite4 : stitcher.collectSprites()) {
             if (textureAtlasSprite4 == this.missingSprite || this.loadSprite(resourceManager, textureAtlasSprite4)) {
@@ -200,12 +200,11 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
     }
 
     public void clear() {
-        this.stitchedSprites.clear();
-
-        for (TextureAtlasSprite textureAtlasSprite : this.animatedSprites) {
+        for (TextureAtlasSprite textureAtlasSprite : this.stitchedSprites.values()) {
             textureAtlasSprite.clear();
         }
 
+        this.stitchedSprites.clear();
         this.animatedSprites.clear();
     }
 }

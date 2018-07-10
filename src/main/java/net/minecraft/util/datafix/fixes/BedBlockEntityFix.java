@@ -83,8 +83,9 @@ public class BedBlockEntityFix extends DataFix {
                                         .getSecond()
                                         .orElseThrow(() -> new IllegalStateException("Could not parse newly created bed block entity."))
                                 );
-                                m++;
                             }
+
+                            m++;
                         }
                     }
 

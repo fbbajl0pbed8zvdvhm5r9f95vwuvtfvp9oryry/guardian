@@ -73,6 +73,7 @@ public class BlockStateParser {
         return this.properties;
     }
 
+    @Nullable
     public BlockState getState() {
         return this.state;
     }
@@ -82,6 +83,7 @@ public class BlockStateParser {
         return this.nbt;
     }
 
+    @Nullable
     public Identifier getTag() {
         return this.tag;
     }
@@ -428,7 +430,7 @@ public class BlockStateParser {
         }
 
         if (nbtCompound != null) {
-            stringBuilder.append(nbtCompound.toString());
+            stringBuilder.append(nbtCompound);
         }
 
         return stringBuilder.toString();

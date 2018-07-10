@@ -56,7 +56,7 @@ public class HugeRedMushroomFeature extends Feature<FeatureConfiguration> {
 
             for (int o = i - 3; o <= i; o++) {
                 int p = o < i ? 2 : 1;
-                int q = p - 2;
+                int q = 0;
 
                 for (int r = -p; r <= p; r++) {
                     for (int s = -p; s <= p; s++) {
@@ -73,10 +73,10 @@ public class HugeRedMushroomFeature extends Feature<FeatureConfiguration> {
                                     worldAccess,
                                     mutable,
                                     blockState2.set(MushroomBlock.UP, o >= i - 1)
-                                        .set(MushroomBlock.WEST, r < -q)
-                                        .set(MushroomBlock.EAST, r > q)
-                                        .set(MushroomBlock.NORTH, s < -q)
-                                        .set(MushroomBlock.SOUTH, s > q)
+                                        .set(MushroomBlock.WEST, r < 0)
+                                        .set(MushroomBlock.EAST, r > 0)
+                                        .set(MushroomBlock.NORTH, s < 0)
+                                        .set(MushroomBlock.SOUTH, s > 0)
                                 );
                             }
                         }

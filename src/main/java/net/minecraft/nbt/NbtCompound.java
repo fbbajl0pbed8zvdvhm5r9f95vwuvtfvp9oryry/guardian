@@ -423,17 +423,11 @@ public class NbtCompound implements NbtElement {
 
     protected static Text handleQuotesAndEscapesPretty(String string) {
         if (SIMPLE_VALUE_PATTERN.matcher(string).matches()) {
-            LiteralText literalText = new LiteralText(string);
-            literalText.getStyle().setColor(SYNTAX_HIGHLIGHT_KEY);
-            return literalText;
-        } else {
-            LiteralText literalText2 = new LiteralText("\"");
-            LiteralText literalText3 = new LiteralText(NbtString.of(string, false));
-            literalText3.getStyle().setColor(SYNTAX_HIGHLIGHT_KEY);
-            literalText2.append(literalText3);
-            literalText2.append("\"");
-            return literalText2;
+            return new LiteralText(string).setFormatting(SYNTAX_HIGHLIGHT_KEY);
         }
+
+        Text text = new LiteralText(NbtString.of(string, false)).setFormatting(SYNTAX_HIGHLIGHT_KEY);
+        return new LiteralText("\"").append(text).append("\"");
     }
 
     @Override
@@ -442,7 +436,7 @@ public class NbtCompound implements NbtElement {
             return new LiteralText("{}");
         }
 
-        LiteralText literalText = new LiteralText("{");
+        Text text = new LiteralText("{");
         Collection<String> collection = this.elements.keySet();
         if (LOGGER.isDebugEnabled()) {
             List<String> list = Lists.newArrayList(this.elements.keySet());
@@ -451,30 +445,31 @@ public class NbtCompound implements NbtElement {
         }
 
         if (!string.isEmpty()) {
-            literalText.append("\n");
+            text.append("\n");
         }
 
         Iterator<String> iterator = collection.iterator();
 
         while (iterator.hasNext()) {
             String string2 = iterator.next();
-            LiteralText literalText2 = new LiteralText(Strings.repeat(string, i + 1));
-            literalText2.append(handleQuotesAndEscapesPretty(string2));
-            literalText2.append(": ");
-            literalText2.append(this.elements.get(string2).getDisplayText(string, i + 1));
+            Text text2 = new LiteralText(Strings.repeat(string, i + 1))
+                .append(handleQuotesAndEscapesPretty(string2))
+                .append(String.valueOf(':'))
+                .append(" ")
+                .append(this.elements.get(string2).getDisplayText(string, i + 1));
             if (iterator.hasNext()) {
-                literalText2.append(',' + (string.isEmpty() ? " " : "\n"));
+                text2.append(String.valueOf(',')).append(string.isEmpty() ? " " : "\n");
             }
 
-            literalText.append(literalText2);
+            text.append(text2);
         }
 
         if (!string.isEmpty()) {
-            literalText.append("\n" + Strings.repeat(string, i));
+            text.append("\n").append(Strings.repeat(string, i));
         }
 
-        literalText.append("}");
-        return literalText;
+        text.append("}");
+        return text;
     }
 }
 

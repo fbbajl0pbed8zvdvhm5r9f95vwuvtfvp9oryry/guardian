@@ -63,9 +63,9 @@ public class SnbtToNbt implements DataProvider {
                 hashCache.put(path3, string3);
             }
         } catch (CommandSyntaxException commandSyntaxException) {
-            LOGGER.error("Couldn't convert " + string + " from SNBT to NBT at " + path + " as it's invalid SNBT", commandSyntaxException);
+            LOGGER.error("Couldn't convert {} from SNBT to NBT at {} as it's invalid SNBT", string, path, commandSyntaxException);
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't convert " + string + " from SNBT to NBT at " + path, iOException);
+            LOGGER.error("Couldn't convert {} from SNBT to NBT at {}", string, path, iOException);
         }
     }
 }

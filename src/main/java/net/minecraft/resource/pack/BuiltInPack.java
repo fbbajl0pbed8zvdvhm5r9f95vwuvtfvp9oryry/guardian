@@ -32,6 +32,7 @@ import org.apache.logging.log4j.Logger;
 public class BuiltInPack implements Pack {
     public static Path generatedDir;
     private static final Logger LOGGER = LogManager.getLogger();
+    public static Object clientClass;
     public final Set<String> namespaces;
 
     public BuiltInPack(String... strings) {
@@ -70,7 +71,17 @@ public class BuiltInPack implements Pack {
         if (generatedDir != null) {
             try {
                 set.addAll(this.getResources(i, "minecraft", generatedDir.resolve(packType.getDirectory()).resolve("minecraft"), string, predicate));
-            } catch (IOException var22) {
+            } catch (IOException var24) {
+            }
+
+            if (packType == PackType.CLIENT_RESOURCES) {
+                try {
+                    URI uRI = clientClass.getClass().getResource("/" + packType.getDirectory() + "/minecraft").toURI();
+                    if ("file".equals(uRI.getScheme())) {
+                        set.addAll(this.getResources(i, "minecraft", Paths.get(uRI), string, predicate));
+                    }
+                } catch (URISyntaxException | IOException var23) {
+                }
             }
         }
 
@@ -81,8 +92,8 @@ public class BuiltInPack implements Pack {
                 return set;
             }
 
-            URI uRI = uRL.toURI();
-            if ("file".equals(uRI.getScheme())) {
+            URI uRI2 = uRL.toURI();
+            if ("file".equals(uRI2.getScheme())) {
                 URL uRL2 = new URL(uRL.toString().substring(0, uRL.toString().length() - ".mcassetsroot".length()) + "minecraft");
                 if (uRL2 == null) {
                     return set;
@@ -90,15 +101,15 @@ public class BuiltInPack implements Pack {
 
                 Path path = Paths.get(uRL2.toURI());
                 set.addAll(this.getResources(i, "minecraft", path, string, predicate));
-            } else if ("jar".equals(uRI.getScheme())) {
-                try (FileSystem fileSystem = FileSystems.newFileSystem(uRI, Collections.emptyMap())) {
+            } else if ("jar".equals(uRI2.getScheme())) {
+                try (FileSystem fileSystem = FileSystems.newFileSystem(uRI2, Collections.emptyMap())) {
                     Path path2 = fileSystem.getPath("/" + packType.getDirectory() + "/minecraft");
                     set.addAll(this.getResources(i, "minecraft", path2, string, predicate));
                 }
             } else {
-                LOGGER.error("Unsupported scheme " + uRI + " trying to list vanilla resources (NYI?)");
+                LOGGER.error("Unsupported scheme {} trying to list vanilla resources (NYI?)", uRI2);
             }
-        } catch (FileNotFoundException | NoSuchFileException var24) {
+        } catch (FileNotFoundException | NoSuchFileException var26) {
         } catch (URISyntaxException | IOException exception) {
             LOGGER.error("Couldn't get a list of all vanilla resources", exception);
         }

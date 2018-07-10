@@ -85,7 +85,7 @@ public class SoundManager implements Tickable, ResourceReloadListener {
                             this.load(new Identifier(string, entry.getKey()), entry.getValue());
                         }
                     } catch (RuntimeException runtimeException) {
-                        LOGGER.warn("Invalid sounds.json", runtimeException);
+                        LOGGER.warn("Invalid sounds.json in resourcepack: '{}'", resource.getSourceName(), runtimeException);
                     }
                 }
             } catch (IOException var11) {

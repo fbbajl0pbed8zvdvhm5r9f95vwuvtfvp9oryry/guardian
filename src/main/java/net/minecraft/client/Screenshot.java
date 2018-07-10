@@ -12,6 +12,7 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.text.ClickEvent;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -39,9 +40,9 @@ public class Screenshot {
             }
 
             nativeImage.write(file3);
-            Text text = new LiteralText(file3.getName());
-            text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file3.getAbsolutePath()));
-            text.getStyle().setUnderlined(true);
+            Text text = new LiteralText(file3.getName())
+                .setFormatting(Formatting.UNDERLINE)
+                .withStyle(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file3.getAbsolutePath())));
             return new TranslatableText("screenshot.success", text);
         } catch (Exception exception) {
             LOGGER.warn("Couldn't save screenshot", exception);

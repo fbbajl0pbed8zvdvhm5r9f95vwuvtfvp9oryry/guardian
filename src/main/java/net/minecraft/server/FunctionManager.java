@@ -148,7 +148,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
 
         CompletableFuture.allOf(list.toArray(new CompletableFuture[0])).join();
         if (!this.customFunctions.isEmpty()) {
-            LOGGER.info("Loaded " + this.customFunctions.size() + " custom command functions");
+            LOGGER.info("Loaded {} custom command functions", this.customFunctions.size());
         }
 
         this.tags.load(resourceManager);
@@ -159,7 +159,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
     @Nullable
     private CommandFunction loadFunction(CommandFunction commandFunction, @Nullable Throwable throwable, Identifier identifier) {
         if (throwable != null) {
-            LOGGER.error("Couldn't load function at " + identifier.toString(), throwable);
+            LOGGER.error("Couldn't load function at {}", identifier, throwable);
             return null;
         }
 

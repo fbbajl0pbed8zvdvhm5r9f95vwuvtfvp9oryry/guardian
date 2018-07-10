@@ -1,116 +1,166 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Lists;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
+import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import java.io.IOException;
-import java.nio.Buffer;
-import java.nio.ByteBuffer;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.font.GlyphProvider;
 import net.minecraft.client.render.font.RawGlyph;
 import net.minecraft.client.render.platform.NativeImage;
-import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.util.JsonUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.stb.STBTTFontinfo;
-import org.lwjgl.stb.STBTruetype;
 
 @Environment(EnvType.CLIENT)
 public class C_00334684 implements GlyphProvider {
     private static final Logger f_40138145 = LogManager.getLogger();
-    private final STBTTFontinfo f_39460383;
-    private final float f_32701602;
-    private final float f_04247556;
+    private final NativeImage f_05234342;
+    private final Char2ObjectMap<C_00334684.C_10637460> f_52292124;
 
-    protected C_00334684(STBTTFontinfo sTBTTFontinfo, int i, float f) {
-        this.f_39460383 = sTBTTFontinfo;
-        this.f_32701602 = f;
-        this.f_04247556 = STBTruetype.stbtt_ScaleForPixelHeight(sTBTTFontinfo, i * f);
+    public C_00334684(NativeImage nativeImage, Char2ObjectMap<C_00334684.C_10637460> char2ObjectMap) {
+        this.f_05234342 = nativeImage;
+        this.f_52292124 = char2ObjectMap;
+    }
+
+    @Override
+    public void close() {
+        this.f_05234342.close();
     }
 
     @Nullable
-    public C_00334684.C_10637460 getGlyph(char c) {
-        int i = STBTruetype.stbtt_FindGlyphIndex(this.f_39460383, c);
-        if (i == 0) {
-            return null;
-        } else {
-            int[] is = new int[]{0};
-            int[] js = new int[]{0};
-            int[] ks = new int[]{0};
-            int[] ls = new int[]{0};
-            ByteBuffer byteBuffer = STBTruetype.stbtt_GetGlyphBitmap(this.f_39460383, this.f_04247556, this.f_04247556, i, is, js, ks, ls);
-            if (byteBuffer != null) {
-                int[] ms = new int[]{0};
-                int[] ns = new int[]{0};
-                int[] os = new int[]{0};
-                int[] ps = new int[]{0};
-                int[] qs = new int[]{0};
-                int[] rs = new int[]{0};
-                STBTruetype.stbtt_GetGlyphHMetrics(this.f_39460383, i, ms, ns);
-                STBTruetype.stbtt_GetGlyphBitmapBox(this.f_39460383, i, this.f_04247556, this.f_04247556, os, ps, qs, rs);
-                return new C_00334684.C_10637460(is[0], js[0], os[0], qs[0], ps[0], rs[0], ms[0] * this.f_04247556, byteBuffer);
-            } else {
-                return null;
-            }
-        }
+    @Override
+    public RawGlyph getGlyph(char c) {
+        return this.f_52292124.get(c);
     }
 
     @Environment(EnvType.CLIENT)
     public static class C_08493715 implements C_57062284 {
         private final Identifier f_49790993;
+        private final List<String> f_27704373;
         private final int f_27920769;
-        private final float f_86329040;
+        private final int f_86329040;
 
-        public C_08493715(Identifier identifier, int i, float f) {
-            this.f_49790993 = identifier;
+        public C_08493715(Identifier identifier, int i, int j, List<String> list) {
+            this.f_49790993 = new Identifier(identifier.getNamespace(), "textures/" + identifier.getPath());
+            this.f_27704373 = list;
             this.f_27920769 = i;
-            this.f_86329040 = f;
+            this.f_86329040 = j;
+        }
+
+        public static C_00334684.C_08493715 m_00934090(JsonObject jsonObject) {
+            int i = JsonUtils.getIntegerOrDefault(jsonObject, "height", 8);
+            int j = JsonUtils.getInteger(jsonObject, "ascent");
+            if (j > i) {
+                throw new JsonParseException("Ascent " + j + " higher than height " + i);
+            }
+
+            List<String> list = Lists.newArrayList();
+            JsonArray jsonArray = JsonUtils.getJsonArray(jsonObject, "chars");
+
+            for (int k = 0; k < jsonArray.size(); k++) {
+                String string = JsonUtils.asString(jsonArray.get(k), "chars[" + k + "]");
+                if (k > 0) {
+                    int l = string.length();
+                    int m = list.get(0).length();
+                    if (l != m) {
+                        throw new JsonParseException(
+                            "Elements of chars have to be the same lenght (found: " + l + ", expected: " + m + "), pad with space or \\u0000"
+                        );
+                    }
+                }
+
+                list.add(string);
+            }
+
+            if (!list.isEmpty() && !list.get(0).isEmpty()) {
+                return new C_00334684.C_08493715(new Identifier(JsonUtils.getString(jsonObject, "file")), i, j, list);
+            } else {
+                throw new JsonParseException("Expected to find data in chars, found none.");
+            }
         }
 
         @Nullable
         @Override
         public GlyphProvider m_11575379(ResourceManager resourceManager) {
             try (Resource resource = resourceManager.getResource(this.f_49790993)) {
-                C_00334684.f_40138145.info("Loading font");
-                ByteBuffer byteBuffer = TextureUtil.readResource(resource.asStream());
-                ((Buffer)byteBuffer).flip();
-                STBTTFontinfo sTBTTFontinfo = STBTTFontinfo.create();
-                C_00334684.f_40138145.info("Reading font");
-                if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
-                    throw new IOException("Invalid ttf");
-                } else {
-                    return new C_00334684(sTBTTFontinfo, this.f_27920769, this.f_86329040);
+                NativeImage nativeImage = NativeImage.read(null, resource.asStream());
+                int i = nativeImage.getWidth();
+                int j = nativeImage.getHeight();
+                int k = i / this.f_27704373.get(0).length();
+                int l = j / this.f_27704373.size();
+                float f = (float)this.f_27920769 / l;
+                Char2ObjectMap<C_00334684.C_10637460> char2ObjectMap = new Char2ObjectOpenHashMap<>();
+
+                for (int m = 0; m < this.f_27704373.size(); m++) {
+                    String string = this.f_27704373.get(m);
+
+                    for (int n = 0; n < string.length(); n++) {
+                        char c = string.charAt(n);
+                        if (c != 0 && c != ' ') {
+                            int o = this.m_03383341(nativeImage, k, l, n, m);
+                            char2ObjectMap.put(c, new C_00334684.C_10637460(f, nativeImage, n * k, m * l, k, l, (int)(0.5 + o * f) + 1, this.f_86329040));
+                        }
+                    }
                 }
+
+                return new C_00334684(nativeImage, char2ObjectMap);
             } catch (IOException iOException) {
-                C_00334684.f_40138145.error("Couldn't load truetype font " + this.f_49790993, iOException);
-                return null;
+                throw new RuntimeException(iOException.getMessage());
             }
+        }
+
+        private int m_03383341(NativeImage nativeImage, int i, int j, int k, int l) {
+            int m;
+            for (m = i - 1; m >= 0; m--) {
+                int n = k * i + m;
+
+                for (int o = 0; o < j; o++) {
+                    int p = l * j + o;
+                    if (nativeImage.getLuminanceOrAlpha(n, p) != 0) {
+                        return m + 1;
+                    }
+                }
+            }
+
+            return m + 1;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class C_10637460 implements RawGlyph {
+    static final class C_10637460 implements RawGlyph {
+        private final float f_80066110;
+        private final NativeImage f_73351575;
+        private final int f_62771387;
+        private final int f_29912943;
         private final int f_18309348;
         private final int f_75288014;
-        private final float f_80066110;
-        private final float f_29912943;
-        private final float f_62771387;
-        private final float f_01218526;
-        private final float f_60323770;
-        private final ByteBuffer f_92680532;
+        private final int f_01218526;
+        private final int f_60323770;
 
-        private C_10637460(int i, int j, float f, float g, float h, float k, float l, ByteBuffer byteBuffer) {
-            this.f_18309348 = i;
-            this.f_75288014 = j;
+        private C_10637460(float f, NativeImage nativeImage, int i, int j, int k, int l, int m, int n) {
             this.f_80066110 = f;
-            this.f_29912943 = g;
-            this.f_62771387 = h;
-            this.f_01218526 = k;
-            this.f_60323770 = l;
-            this.f_92680532 = byteBuffer;
+            this.f_73351575 = nativeImage;
+            this.f_62771387 = i;
+            this.f_29912943 = j;
+            this.f_18309348 = k;
+            this.f_75288014 = l;
+            this.f_01218526 = m;
+            this.f_60323770 = n;
+        }
+
+        @Override
+        public float getOversample() {
+            return 1.0F / this.f_80066110;
         }
 
         @Override
@@ -124,53 +174,23 @@ public class C_00334684 implements GlyphProvider {
         }
 
         @Override
-        public float getLeft() {
-            return this.f_18309348 / C_00334684.this.f_32701602;
-        }
-
-        @Override
-        public float getUp() {
-            return this.f_75288014 / C_00334684.this.f_32701602;
-        }
-
-        @Override
         public float m_92263145() {
-            return this.f_60323770 / C_00334684.this.f_32701602;
+            return this.f_01218526;
         }
 
         @Override
-        public float m_96805892() {
-            return this.f_80066110 / C_00334684.this.f_32701602;
+        public float getBearingY() {
+            return RawGlyph.super.getBearingY() + 7.0F - this.f_60323770;
         }
 
         @Override
-        public float getRight() {
-            return this.f_29912943 / C_00334684.this.f_32701602;
+        public void upload(int i, int j) {
+            this.f_73351575.upload(0, i, j, this.f_62771387, this.f_29912943, this.f_18309348, this.f_75288014, false);
         }
 
         @Override
-        public float m_32954847() {
-            return this.f_62771387 / C_00334684.this.f_32701602 + 7.0F;
-        }
-
-        @Override
-        public float getDown() {
-            return this.f_01218526 / C_00334684.this.f_32701602 + 7.0F;
-        }
-
-        @Override
-        public void upload(NativeImage nativeImage, int i, int j) {
-            for (int k = 0; k < this.f_18309348; k++) {
-                for (int l = 0; l < this.f_75288014; l++) {
-                    int m = this.f_92680532.get(k + this.f_18309348 * l) & 255;
-                    nativeImage.setPixelRGBA(i + k, j + l, m << 24 | m << 16 | m << 8 | m);
-                }
-            }
-        }
-
-        @Override
-        public void close() {
-            STBTruetype.stbtt_FreeBitmap(this.f_92680532);
+        public boolean isColored() {
+            return this.f_73351575.getFormat().components() > 1;
         }
     }
 }

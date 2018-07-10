@@ -356,9 +356,7 @@ public class CommandSourceStack implements SuggestionProvider {
     }
 
     private void broadcastToOps(Text text) {
-        Text text2 = new TranslatableText("chat.type.admin", this.getDisplayName(), text);
-        text2.getStyle().setColor(Formatting.GRAY);
-        text2.getStyle().setItalic(true);
+        Text text2 = new TranslatableText("chat.type.admin", this.getDisplayName(), text).setFormatting(Formatting.GRAY, Formatting.ITALIC);
         if (this.server.getGameRules().getBoolean("sendCommandFeedback")) {
             for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getAll()) {
                 if (serverPlayerEntity != this.source && this.server.getPlayerManager().isOp(serverPlayerEntity.getGameProfile())) {
@@ -374,9 +372,7 @@ public class CommandSourceStack implements SuggestionProvider {
 
     public void sendFailure(Text text) {
         if (this.source.sendCommandFailure() && !this.silent) {
-            Text text2 = new LiteralText("").append(text);
-            text2.getStyle().setColor(Formatting.RED);
-            this.source.sendMessage(text2);
+            this.source.sendMessage(new LiteralText("").append(text).setFormatting(Formatting.RED));
         }
     }
 

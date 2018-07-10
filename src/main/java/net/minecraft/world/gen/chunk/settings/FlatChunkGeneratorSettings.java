@@ -350,18 +350,29 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
 
     public static FlatChunkGeneratorSettings m_26458840(Dynamic<?> dynamic) {
         FlatChunkGeneratorSettings flatChunkGeneratorSettings = ChunkGeneratorType.FLAT.createSettings();
-        List<FlatWorldLayer> list = dynamic.get("layers")
+        List<Pair<Integer, Block>> list = dynamic.get("layers")
             .flatMap(Dynamic::getStream)
             .orElse(Stream.empty())
-            .<FlatWorldLayer>map(dynamicx -> new FlatWorldLayer(dynamicx.getInt("height", 1), Block.byKey(dynamicx.getString("block"))))
+            .<Pair<Integer, Block>>map(dynamicx -> Pair.of(dynamicx.getInt("height", 1), Block.byKey(dynamicx.getString("block"))))
             .collect(Collectors.toList());
-        if (list.isEmpty()) {
+        if (list.stream().anyMatch(pair -> pair.getSecond() == null)) {
             return ofDefault();
         }
 
-        flatChunkGeneratorSettings.getLayers().addAll(list);
+        List<FlatWorldLayer> list2 = list.stream().map(pair -> new FlatWorldLayer(pair.getFirst(), pair.getSecond())).collect(Collectors.toList());
+        if (list2.isEmpty()) {
+            return ofDefault();
+        }
+
+        flatChunkGeneratorSettings.getLayers().addAll(list2);
         flatChunkGeneratorSettings.processLayers();
         flatChunkGeneratorSettings.setBiome(Biome.REGISTRY.get(new Identifier(dynamic.getString("biome"))));
+        dynamic.get("structures")
+            .flatMap(Dynamic::getMapValues)
+            .ifPresent(
+                map -> map.keySet()
+                    .forEach(dynamicx -> dynamicx.getStringValue().map(string -> flatChunkGeneratorSettings.getFeatures().put(string, Maps.newHashMap())))
+            );
         return flatChunkGeneratorSettings;
     }
 

@@ -68,7 +68,7 @@ public class AdvancementsProvider implements DataProvider {
 
             hashCache.put(path, string2);
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't save advancement " + path, iOException);
+            LOGGER.error("Couldn't save advancement {}", path, iOException);
         }
     }
 

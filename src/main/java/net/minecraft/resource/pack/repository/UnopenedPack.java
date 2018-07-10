@@ -40,7 +40,7 @@ public class UnopenedPack {
                 return factory.create(string, bl, supplier, pack, packMetadataSection, position);
             }
 
-            LOGGER.warn("Couldn't find pack meta for pack " + string);
+            LOGGER.warn("Couldn't find pack meta for pack {}", string);
         } catch (IOException iOException) {
             LOGGER.warn("Couldn't get pack info for: {}", iOException.toString());
         }
@@ -92,12 +92,12 @@ public class UnopenedPack {
     }
 
     public Text getFormattedId(boolean bl) {
-        Text text = TextUtils.wrapInSquareBrackets(new LiteralText(this.id));
-        text.getStyle().setColor(bl ? Formatting.GREEN : Formatting.RED);
-        text.getStyle().setInsertion(StringArgumentType.escapeIfRequired(this.id));
-        text.getStyle()
-            .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText("").append(this.title).append("\n").append(this.description)));
-        return text;
+        return TextUtils.wrapInSquareBrackets(new LiteralText(this.id))
+            .withStyle(
+                style -> style.setColor(bl ? Formatting.GREEN : Formatting.RED)
+                    .setInsertion(StringArgumentType.escapeIfRequired(this.id))
+                    .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText("").append(this.title).append("\n").append(this.description)))
+            );
     }
 
     public PackCompatibility getCompatibility() {

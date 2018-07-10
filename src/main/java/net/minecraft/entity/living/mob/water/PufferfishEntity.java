@@ -165,6 +165,7 @@ public class PufferfishEntity extends FishEntity {
         int i = this.getPuffState();
         if (mobEntity.takeDamage(DamageSource.mob(this), 1 + i)) {
             mobEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 60 * i, 0));
+            this.playSound(SoundEvents.ENTITY_PUFFER_FISH_STING, 1.0F, 1.0F);
         }
     }
 

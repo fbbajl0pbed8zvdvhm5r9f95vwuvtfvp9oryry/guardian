@@ -5,6 +5,8 @@ import net.minecraft.block.state.BlockState;
 public interface ChunkGeneratorSettings {
     int getVillagesSpacing();
 
+    int getVillagesSeparation();
+
     int getMonumentsSpacing();
 
     int getMonumentsSeparation();
@@ -17,13 +19,23 @@ public interface ChunkGeneratorSettings {
 
     int getTemplesSpacing();
 
-    int getEndCitySeparation();
+    int getTemplesSeparation();
+
+    int getShipwreckSpacing();
+
+    int getShipwreckSeparation();
 
     int getOceanRuinSpacing();
 
+    int getOceanRuinSeparation();
+
     int getEndCitySpacing();
 
+    int getEndCitySeparation();
+
     int getWoodlandMansionSpacing();
+
+    int getWoodlandMansionSeparation();
 
     BlockState getDefaultBlock();
 

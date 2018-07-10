@@ -70,8 +70,7 @@ public class ClientSuggestionProvider implements SuggestionProvider {
     @Override
     public boolean hasPermissions(int i) {
         LocalClientPlayerEntity localClientPlayerEntity = this.minecraft.player;
-        int j = localClientPlayerEntity != null ? localClientPlayerEntity.getPermissions() : 0;
-        return j >= i;
+        return localClientPlayerEntity != null ? localClientPlayerEntity.hasPermissions(i) : i == 0;
     }
 
     @Override

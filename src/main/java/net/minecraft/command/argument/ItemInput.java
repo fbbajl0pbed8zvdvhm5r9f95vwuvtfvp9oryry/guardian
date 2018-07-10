@@ -47,7 +47,7 @@ public class ItemInput implements Predicate<ItemStack> {
     public String serialize() {
         StringBuilder stringBuilder = new StringBuilder(Item.REGISTRY.getId(this.item));
         if (this.nbt != null) {
-            stringBuilder.append(this.nbt.toString());
+            stringBuilder.append(this.nbt);
         }
 
         return stringBuilder.toString();

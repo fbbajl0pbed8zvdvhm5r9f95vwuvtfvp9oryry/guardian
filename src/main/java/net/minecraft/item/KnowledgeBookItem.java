@@ -39,7 +39,7 @@ public class KnowledgeBookItem extends Item {
                     String string = nbtList.getString(i);
                     Recipe recipe = world.getServer().getCraftingManager().getRecipe(new Identifier(string));
                     if (recipe == null) {
-                        LOGGER.error("Invalid recipe: " + string);
+                        LOGGER.error("Invalid recipe: {}", string);
                         return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
                     }
 
@@ -52,7 +52,7 @@ public class KnowledgeBookItem extends Item {
 
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
-            LOGGER.error("Tag not valid: " + nbtCompound);
+            LOGGER.error("Tag not valid: {}", nbtCompound);
             return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
     }

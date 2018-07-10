@@ -31,13 +31,13 @@ public class ShipwreckStructure extends TempleFeature<ShipwreckConfiguration> {
     }
 
     @Override
-    protected int m_64104604() {
-        return 8;
+    protected int getSpacing(ChunkGenerator<?> chunkGenerator) {
+        return chunkGenerator.getSettings().getShipwreckSpacing();
     }
 
     @Override
-    protected int getSpacing(ChunkGenerator<?> chunkGenerator) {
-        return chunkGenerator.getSettings().getEndCitySeparation();
+    protected int getSeparation(ChunkGenerator<?> chunkGenerator) {
+        return chunkGenerator.getSettings().getShipwreckSeparation();
     }
 
     public static class Start extends StructureStart {

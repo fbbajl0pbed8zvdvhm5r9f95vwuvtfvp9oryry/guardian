@@ -53,9 +53,7 @@ public class NbtInt extends NbtNumber {
 
     @Override
     public Text getDisplayText(String string, int i) {
-        Text text = new LiteralText(String.valueOf(this.value));
-        text.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER);
-        return text;
+        return new LiteralText(String.valueOf(this.value)).setFormatting(SYNTAX_HIGHLIGHT_NUMBER);
     }
 
     @Override

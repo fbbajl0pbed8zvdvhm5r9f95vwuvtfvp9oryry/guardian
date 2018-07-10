@@ -381,7 +381,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public int getPermissions() {
+    protected int getPermissions() {
         return this.clientPermissionLevel;
     }
 
@@ -721,7 +721,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.pushAwayFrom(this.x + this.width * 0.35, box.minY + 0.5, this.z - this.width * 0.35);
         this.pushAwayFrom(this.x + this.width * 0.35, box.minY + 0.5, this.z + this.width * 0.35);
         boolean bl5 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
-        if ((this.onGround || this.isInWater())
+        if ((this.onGround || this.isSubmergedInWater())
             && !bl2
             && !bl3
             && this.input.movementForward >= 0.8F
@@ -747,7 +747,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
         if (this.isSprinting()) {
             boolean bl6 = this.input.movementForward < 0.8F || !bl5;
-            boolean bl7 = bl6 || this.collidingHorizontally;
+            boolean bl7 = bl6 || this.collidingHorizontally || !this.onGround && this.isInWater() && !this.isSubmergedInWater();
             if (this.isSwimming()) {
                 if (!this.onGround && !this.input.sneaking && bl6 || !this.isInWater()) {
                     this.setSprinting(false);

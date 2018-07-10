@@ -7,12 +7,11 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.io.Writer;
-import java.lang.management.ManagementFactory;
-import java.lang.management.RuntimeMXBean;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Utils;
@@ -38,7 +37,7 @@ public class CrashReport {
     }
 
     private void fillSystemDetails() {
-        this.systemDetails.add("Minecraft Version", () -> "1.13-pre6");
+        this.systemDetails.add("Minecraft Version", () -> "1.13-pre7");
         this.systemDetails
             .add(
                 "Operating System",
@@ -61,22 +60,8 @@ public class CrashReport {
             return n + " bytes (" + q + " MB) / " + m + " bytes (" + p + " MB) up to " + l + " bytes (" + o + " MB)";
         });
         this.systemDetails.add("JVM Flags", () -> {
-            RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
-            List<String> list = runtimeMXBean.getInputArguments();
-            int i = 0;
-            StringBuilder stringBuilder = new StringBuilder();
-
-            for (String string : list) {
-                if (string.startsWith("-X")) {
-                    if (i++ > 0) {
-                        stringBuilder.append(" ");
-                    }
-
-                    stringBuilder.append(string);
-                }
-            }
-
-            return String.format("%d total; %s", i, stringBuilder.toString());
+            List<String> list = Utils.getVmArguments().collect(Collectors.toList());
+            return String.format("%d total; %s", list.size(), list.stream().collect(Collectors.joining(" ")));
         });
     }
 
@@ -130,19 +115,15 @@ public class CrashReport {
             throwable.setStackTrace(this.exception.getStackTrace());
         }
 
-        String string = throwable.toString();
-
         try {
             stringWriter = new StringWriter();
             printWriter = new PrintWriter(stringWriter);
             throwable.printStackTrace(printWriter);
-            string = stringWriter.toString();
+            return stringWriter.toString();
         } finally {
             IOUtils.closeQuietly(stringWriter);
             IOUtils.closeQuietly(printWriter);
         }
-
-        return string;
     }
 
     public String build() {

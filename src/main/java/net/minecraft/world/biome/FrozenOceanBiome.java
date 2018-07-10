@@ -55,10 +55,10 @@ public final class FrozenOceanBiome extends Biome {
         this.addStructure(Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.SHIPWRECK, new ShipwreckConfiguration(false));
-        this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.2F)));
+        this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.06666667F)));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
         this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(UNDERWATER_RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
-        this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(UNDERWATER_CAVE, new ProbabilityFeatureConfiguration(0.2F)));
+        this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(UNDERWATER_CAVE, new ProbabilityFeatureConfiguration(0.06666667F)));
         this.addDefaultFeatures();
         this.addFeature(
             GenerationStep.Decoration.LOCAL_MODIFICATIONS,
