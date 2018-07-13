@@ -138,16 +138,22 @@ public class RedstoneWireBlock extends Block {
                     pooledMutable.move(Direction.DOWN);
                     BlockState blockState2 = worldAccess.getBlockState(pooledMutable);
                     if (blockState2.getBlock() != Blocks.OBSERVER) {
-                        BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);
+                        BlockPos blockPos2 = pooledMutable.offset(direction.getOpposite());
+                        BlockState blockState3 = blockState2.updateShape(
+                            direction.getOpposite(), worldAccess.getBlockState(blockPos2), worldAccess, pooledMutable, blockPos2
+                        );
                         updateOrBreak(blockState2, blockState3, worldAccess, pooledMutable, i);
                     }
-                }
 
-                if (connectionSide == ConnectionSide.SIDE) {
                     pooledMutable.set(blockPos).move(direction).move(Direction.UP);
                     BlockState blockState4 = worldAccess.getBlockState(pooledMutable);
-                    BlockState blockState5 = blockState4.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);
-                    updateOrBreak(blockState4, blockState5, worldAccess, pooledMutable, i);
+                    if (blockState4.getBlock() != Blocks.OBSERVER) {
+                        BlockPos blockPos3 = pooledMutable.offset(direction.getOpposite());
+                        BlockState blockState5 = blockState4.updateShape(
+                            direction.getOpposite(), worldAccess.getBlockState(blockPos3), worldAccess, pooledMutable, blockPos3
+                        );
+                        updateOrBreak(blockState4, blockState5, worldAccess, pooledMutable, i);
+                    }
                 }
             }
         }
@@ -156,24 +162,22 @@ public class RedstoneWireBlock extends Block {
     private ConnectionSide getConnection(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
         BlockState blockState = blockView.getBlockState(blockPos.offset(direction));
-        if (!shouldConnectTo(blockView.getBlockState(blockPos2), direction)
-            && (blockState.isSolid() || !shouldConnectTo(blockView.getBlockState(blockPos2.down())))) {
-            BlockState blockState2 = blockView.getBlockState(blockPos.up());
-            if (!blockState2.isSolid()) {
-                boolean bl = blockView.getBlockState(blockPos2).isFullBlock() || blockView.getBlockState(blockPos2).getBlock() == Blocks.GLOWSTONE;
-                if (bl && shouldConnectTo(blockView.getBlockState(blockPos2.up()))) {
-                    if (blockState.blocksAmbientLight()) {
-                        return ConnectionSide.UP;
-                    }
-
-                    return ConnectionSide.SIDE;
+        BlockState blockState2 = blockView.getBlockState(blockPos.up());
+        if (!blockState2.isSolid()) {
+            boolean bl = blockView.getBlockState(blockPos2).isFullBlock() || blockView.getBlockState(blockPos2).getBlock() == Blocks.GLOWSTONE;
+            if (bl && shouldConnectTo(blockView.getBlockState(blockPos2.up()))) {
+                if (blockState.blocksAmbientLight()) {
+                    return ConnectionSide.UP;
                 }
-            }
 
-            return ConnectionSide.NONE;
-        } else {
-            return ConnectionSide.SIDE;
+                return ConnectionSide.SIDE;
+            }
         }
+
+        return !shouldConnectTo(blockView.getBlockState(blockPos2), direction)
+                && (blockState.isSolid() || !shouldConnectTo(blockView.getBlockState(blockPos2.down())))
+            ? ConnectionSide.NONE
+            : ConnectionSide.SIDE;
     }
 
     @Override

@@ -39,20 +39,27 @@ public class LocateCommand {
     }
 
     private static int locate(CommandSourceStack commandSourceStack, String string) throws CommandSyntaxException {
-        BlockPos blockPos = commandSourceStack.getWorld().findNearestStructure(string, new BlockPos(commandSourceStack.getPos()), 100);
-        if (blockPos == null) {
+        BlockPos blockPos = new BlockPos(commandSourceStack.getPos());
+        BlockPos blockPos2 = commandSourceStack.getWorld().findNearestStructure(string, blockPos, 100);
+        if (blockPos2 == null) {
             throw UNABLE_TO_LOCATE_EXCEPTION.create();
         }
 
-        int i = MathHelper.floor(blockPos.distanceTo(new BlockPos(commandSourceStack.getPos())));
-        Text text = TextUtils.wrapInSquareBrackets(new TranslatableText("chat.coordinates", blockPos.getX(), "~", blockPos.getZ()))
+        int i = MathHelper.floor(squaredDistance(blockPos.getX(), blockPos.getZ(), blockPos2.getX(), blockPos2.getZ()));
+        Text text = TextUtils.wrapInSquareBrackets(new TranslatableText("chat.coordinates", blockPos2.getX(), "~", blockPos2.getZ()))
             .withStyle(
                 style -> style.setColor(Formatting.GREEN)
-                    .setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos.getX() + " ~ " + blockPos.getZ()))
+                    .setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos2.getX() + " ~ " + blockPos2.getZ()))
                     .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableText("chat.coordinates.tooltip")))
             );
         commandSourceStack.sendSuccess(new TranslatableText("commands.locate.success", string, text, i), false);
         return i;
+    }
+
+    private static float squaredDistance(int i, int j, int k, int l) {
+        int m = k - i;
+        int n = l - j;
+        return MathHelper.sqrt(m * m + n * n);
     }
 }
 

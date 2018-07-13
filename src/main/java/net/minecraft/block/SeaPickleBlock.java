@@ -13,6 +13,7 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -47,7 +48,8 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
         }
 
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
-        return super.getPlacementState(blockPlaceContext).set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
+        boolean bl = fluidState.is(FluidTags.WATER) && fluidState.getLevel() == 8;
+        return super.getPlacementState(blockPlaceContext).set(WATERLOGGED, bl);
     }
 
     private boolean isDead(BlockState blockState) {
@@ -158,7 +160,7 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
 
     @Override
     public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
-        if (!this.isDead(blockState) && world.getBlockState(blockPos.down()).is(BlockTags.LIVE_CORAL_BLOCKS)) {
+        if (!this.isDead(blockState) && world.getBlockState(blockPos.down()).is(BlockTags.CORAL_BLOCKS)) {
             int i = 5;
             int j = 1;
             int k = 2;
@@ -174,7 +176,7 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
                         BlockPos blockPos2 = new BlockPos(m + o, r, blockPos.getZ() - n + p);
                         if (blockPos2 != blockPos && random.nextInt(6) == 0 && world.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
                             BlockState blockState2 = world.getBlockState(blockPos2.down());
-                            if (blockState2.is(BlockTags.LIVE_CORAL_BLOCKS)) {
+                            if (blockState2.is(BlockTags.CORAL_BLOCKS)) {
                                 world.setBlockState(blockPos2, Blocks.SEA_PICKLE.defaultState().set(PICKLES, random.nextInt(4) + 1), 3);
                             }
                         }

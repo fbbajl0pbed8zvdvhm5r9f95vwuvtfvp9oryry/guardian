@@ -18,10 +18,12 @@ public class PistonMoveStructureResolver {
     private final Direction moveDir;
     private final List<BlockPos> toMove = Lists.newArrayList();
     private final List<BlockPos> toBreak = Lists.newArrayList();
+    private final Direction pistonDir;
 
     public PistonMoveStructureResolver(World world, BlockPos blockPos, Direction direction, boolean bl) {
         this.world = world;
         this.pistonPos = blockPos;
+        this.pistonDir = direction;
         this.extend = bl;
         if (bl) {
             this.moveDir = direction;
@@ -36,7 +38,7 @@ public class PistonMoveStructureResolver {
         this.toMove.clear();
         this.toBreak.clear();
         BlockState blockState = this.world.getBlockState(this.startPos);
-        if (!PistonBaseBlock.canMoveBlock(blockState, this.world, this.startPos, this.moveDir, false, this.moveDir)) {
+        if (!PistonBaseBlock.canMoveBlock(blockState, this.world, this.startPos, this.moveDir, false, this.pistonDir)) {
             if (this.extend && blockState.getPistonMoveBehavior() == PistonMoveBehavior.DESTROY) {
                 this.toBreak.add(this.startPos);
                 return true;

@@ -9,8 +9,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.Language;
@@ -22,7 +22,8 @@ public class LanguageOptionsScreen extends Screen {
     private LanguageOptionsScreen.LanguageSelectionListWidget languageSelectionListWidget;
     private final GameOptions options;
     private final LanguageManager languageManager;
-    private ButtonWidget doneButton;
+    private OptionButtonWidget f_51203792;
+    private OptionButtonWidget doneButton;
 
     public LanguageOptionsScreen(Screen screen, GameOptions gameOptions, LanguageManager languageManager) {
         this.parent = screen;
@@ -39,7 +40,23 @@ public class LanguageOptionsScreen extends Screen {
     protected void init() {
         this.languageSelectionListWidget = new LanguageOptionsScreen.LanguageSelectionListWidget(this.minecraft);
         this.children.add(this.languageSelectionListWidget);
-        this.doneButton = this.addButton(new ButtonWidget(6, this.width / 2 - 100, this.height - 38, I18n.translate("gui.done")) {
+        this.f_51203792 = this.addButton(
+            new OptionButtonWidget(
+                100,
+                this.width / 2 - 155,
+                this.height - 38,
+                GameOptions.Option.FORCE_UNICODE_FONT,
+                this.options.getAsString(GameOptions.Option.FORCE_UNICODE_FONT)
+            ) {
+                @Override
+                public void click(double d, double e) {
+                    LanguageOptionsScreen.this.options.set(this.getOption(), 1);
+                    this.message = LanguageOptionsScreen.this.options.getAsString(GameOptions.Option.FORCE_UNICODE_FONT);
+                    LanguageOptionsScreen.this.m_42796362();
+                }
+            }
+        );
+        this.doneButton = this.addButton(new OptionButtonWidget(6, this.width / 2 - 155 + 160, this.height - 38, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
                 LanguageOptionsScreen.this.minecraft.openScreen(LanguageOptionsScreen.this.parent);
@@ -87,6 +104,7 @@ public class LanguageOptionsScreen extends Screen {
             this.minecraft.reloadResources();
             LanguageOptionsScreen.this.textRenderer.setBidirectional(LanguageOptionsScreen.this.languageManager.isBidirectional());
             LanguageOptionsScreen.this.doneButton.message = I18n.translate("gui.done");
+            LanguageOptionsScreen.this.f_51203792.message = LanguageOptionsScreen.this.options.getAsString(GameOptions.Option.FORCE_UNICODE_FONT);
             LanguageOptionsScreen.this.options.save();
             LanguageOptionsScreen.this.m_42796362();
             return true;

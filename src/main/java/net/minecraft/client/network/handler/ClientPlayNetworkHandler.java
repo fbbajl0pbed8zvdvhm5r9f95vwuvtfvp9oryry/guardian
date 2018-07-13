@@ -1897,8 +1897,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         Scoreboard scoreboard = this.world.getScoreboard();
         String string = scoreboardObjectiveS2CPacket.getName();
         if (scoreboardObjectiveS2CPacket.getAction() == 0) {
-            scoreboard.createObjective(string, ScoreboardCriterion.DUMMY, scoreboardObjectiveS2CPacket.getDisplayName())
-                .setRenderType(scoreboardObjectiveS2CPacket.getRenderType());
+            scoreboard.createObjective(
+                string, ScoreboardCriterion.DUMMY, scoreboardObjectiveS2CPacket.getDisplayName(), scoreboardObjectiveS2CPacket.getRenderType()
+            );
         } else if (scoreboard.containsObjective(string)) {
             ScoreboardObjective scoreboardObjective = scoreboard.getObjective(string);
             if (scoreboardObjectiveS2CPacket.getAction() == 1) {

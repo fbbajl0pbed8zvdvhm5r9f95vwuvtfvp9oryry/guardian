@@ -307,15 +307,13 @@ public class ServerPlayerInteractionManager {
 
             return InteractionResult.PASS;
         } else {
-            boolean bl = playerEntity.getItemInMainHand().isEmpty();
-            if ((!playerEntity.isSneaking() || bl && playerEntity.getItemInOffHand().isEmpty())
-                && blockState.use(world, blockPos, playerEntity, interactionHand, direction, f, g, h)) {
+            boolean bl = !playerEntity.getItemInMainHand().isEmpty() || !playerEntity.getItemInOffHand().isEmpty();
+            boolean bl2 = playerEntity.isSneaking() && bl;
+            if (!bl2 && blockState.use(world, blockPos, playerEntity, interactionHand, direction, f, g, h)) {
                 return InteractionResult.SUCCESS;
-            } else if (bl) {
-                return InteractionResult.PASS;
-            } else if (playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
-                return InteractionResult.PASS;
-            } else {
+            }
+
+            if (!itemStack.isEmpty() && !playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
                 ItemUseContext itemUseContext = new ItemUseContext(playerEntity, playerEntity.getItemInHand(interactionHand), blockPos, direction, f, g, h);
                 if (this.isCreative()) {
                     int i = itemStack.getSize();
@@ -325,6 +323,8 @@ public class ServerPlayerInteractionManager {
                 } else {
                     return itemStack.useOn(itemUseContext);
                 }
+            } else {
+                return InteractionResult.PASS;
             }
         }
     }

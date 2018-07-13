@@ -229,7 +229,7 @@ public class TitleScreen extends Screen {
                                 new ConfirmScreen(
                                     TitleScreen.this,
                                     I18n.translate("selectWorld.deleteQuestion"),
-                                    "'" + worldData.getName() + "' " + I18n.translate("selectWorld.deleteWarning"),
+                                    I18n.translate("selectWorld.deleteWarning", worldData.getName()),
                                     I18n.translate("selectWorld.deleteButton"),
                                     I18n.translate("gui.cancel"),
                                     12
@@ -300,7 +300,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.13-pre7";
+        String string = "Minecraft 1.13-pre8";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {

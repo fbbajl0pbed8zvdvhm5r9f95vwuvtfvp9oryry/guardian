@@ -2552,22 +2552,28 @@ public abstract class Entity implements Nameable, CommandSource {
         boolean bl = this.hasLiquidCollision();
         boolean bl2 = false;
         Vec3d vec3d = Vec3d.ZERO;
+        int o = 0;
 
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
-            for (int o = i; o < j; o++) {
-                for (int p = k; p < l; p++) {
-                    for (int q = m; q < n; q++) {
-                        pooledMutable.set(o, p, q);
+            for (int p = i; p < j; p++) {
+                for (int q = k; q < l; q++) {
+                    for (int r = m; r < n; r++) {
+                        pooledMutable.set(p, q, r);
                         FluidState fluidState = this.world.getFluidState(pooledMutable);
                         if (fluidState.is(tag)) {
-                            double e = p + fluidState.getHeight();
+                            double e = q + fluidState.getHeight();
                             if (e >= box.minY) {
                                 bl2 = true;
-                                if (bl) {
-                                    vec3d = vec3d.add(fluidState.getFlow(this.world, pooledMutable));
-                                }
-
                                 d = Math.max(e - box.minY, d);
+                                if (bl) {
+                                    Vec3d vec3d2 = fluidState.getFlow(this.world, pooledMutable);
+                                    if (d < 0.4) {
+                                        vec3d2 = vec3d2.scale(d);
+                                    }
+
+                                    vec3d = vec3d.add(vec3d2);
+                                    o++;
+                                }
                             }
                         }
                     }
@@ -2576,7 +2582,10 @@ public abstract class Entity implements Nameable, CommandSource {
         }
 
         if (vec3d.length() > 0.0) {
-            vec3d = vec3d.normalize();
+            if (o > 0) {
+                vec3d = vec3d.scale(1.0 / o);
+            }
+
             double f = 0.014;
             this.velocityX = this.velocityX + vec3d.x * 0.014;
             this.velocityY = this.velocityY + vec3d.y * 0.014;

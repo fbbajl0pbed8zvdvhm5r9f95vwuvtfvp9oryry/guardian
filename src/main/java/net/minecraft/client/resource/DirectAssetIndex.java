@@ -3,6 +3,7 @@ package net.minecraft.client.resource;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
@@ -40,12 +41,15 @@ public class DirectAssetIndex extends AssetIndex {
                 .filter(pathx -> !pathx.endsWith(".mcmeta"))
                 .map(path::relativize)
                 .map(Object::toString)
+                .map(stringx -> stringx.replaceAll("\\\\", "/"))
                 .filter(predicate)
                 .collect(Collectors.toList());
+        } catch (NoSuchFileException var20) {
         } catch (IOException iOException) {
             LOGGER.warn("Unable to getFiles on {}", string, iOException);
-            return Collections.emptyList();
         }
+
+        return Collections.emptyList();
     }
 }
 

@@ -1,6 +1,8 @@
 package net.minecraft.scoreboard.criterion;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
@@ -107,8 +109,33 @@ public class ScoreboardCriterion {
     }
 
     public enum RenderType {
-        INTEGER,
-        HEARTS;
+        INTEGER("integer"),
+        HEARTS("hearts");
+
+        private final String key;
+        private static final Map<String, ScoreboardCriterion.RenderType> BY_KEY;
+
+        RenderType(String string) {
+            this.key = string;
+        }
+
+        public String getKey() {
+            return this.key;
+        }
+
+        public static ScoreboardCriterion.RenderType byKey(String string) {
+            return BY_KEY.getOrDefault(string, INTEGER);
+        }
+
+        static {
+            Builder<String, ScoreboardCriterion.RenderType> builder = ImmutableMap.builder();
+
+            for (ScoreboardCriterion.RenderType renderType : values()) {
+                builder.put(renderType.key, renderType);
+            }
+
+            BY_KEY = builder.build();
+        }
     }
 }
 

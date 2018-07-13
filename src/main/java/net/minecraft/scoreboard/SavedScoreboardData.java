@@ -58,12 +58,11 @@ public class SavedScoreboardData extends SavedData {
             }
 
             Team team = this.scoreboard.addTeam(string);
-            String string2 = nbtCompound.getString("DisplayName");
-            if (string2.length() > 32) {
-                string2 = string2.substring(0, 32);
+            Text text = Text.Serializer.fromJson(nbtCompound.getString("DisplayName"));
+            if (text != null) {
+                team.setDisplayName(text);
             }
 
-            team.setDisplayName(string2);
             if (nbtCompound.contains("TeamColor", 8)) {
                 team.setColor(Formatting.byName(nbtCompound.getString("TeamColor")));
             }
@@ -77,16 +76,16 @@ public class SavedScoreboardData extends SavedData {
             }
 
             if (nbtCompound.contains("MemberNamePrefix", 8)) {
-                Text text = Text.Serializer.fromJson(nbtCompound.getString("MemberNamePrefix"));
-                if (text != null) {
-                    team.setPrefix(text);
+                Text text2 = Text.Serializer.fromJson(nbtCompound.getString("MemberNamePrefix"));
+                if (text2 != null) {
+                    team.setPrefix(text2);
                 }
             }
 
             if (nbtCompound.contains("MemberNameSuffix", 8)) {
-                Text text2 = Text.Serializer.fromJson(nbtCompound.getString("MemberNameSuffix"));
-                if (text2 != null) {
-                    team.setSuffix(text2);
+                Text text3 = Text.Serializer.fromJson(nbtCompound.getString("MemberNameSuffix"));
+                if (text3 != null) {
+                    team.setSuffix(text3);
                 }
             }
 
@@ -141,7 +140,9 @@ public class SavedScoreboardData extends SavedData {
                     string = string.substring(0, 16);
                 }
 
-                this.scoreboard.createObjective(string, scoreboardCriterion, nbtCompound.getString("DisplayName"));
+                Text text = Text.Serializer.fromJson(nbtCompound.getString("DisplayName"));
+                ScoreboardCriterion.RenderType renderType = ScoreboardCriterion.RenderType.byKey(nbtCompound.getString("RenderType"));
+                this.scoreboard.createObjective(string, scoreboardCriterion, text, renderType);
             }
         }
     }
@@ -166,7 +167,7 @@ public class SavedScoreboardData extends SavedData {
         for (Team team : this.scoreboard.getTeams()) {
             NbtCompound nbtCompound = new NbtCompound();
             nbtCompound.putString("Name", team.getName());
-            nbtCompound.putString("DisplayName", team.getDisplayName());
+            nbtCompound.putString("DisplayName", Text.Serializer.toJson(team.getDisplayName()));
             if (team.getColor().getId() >= 0) {
                 nbtCompound.putString("TeamColor", team.getColor().getName());
             }
@@ -216,7 +217,8 @@ public class SavedScoreboardData extends SavedData {
                 NbtCompound nbtCompound = new NbtCompound();
                 nbtCompound.putString("Name", scoreboardObjective.getName());
                 nbtCompound.putString("CriteriaName", scoreboardObjective.getCriterion().getName());
-                nbtCompound.putString("DisplayName", scoreboardObjective.getDisplayName());
+                nbtCompound.putString("DisplayName", Text.Serializer.toJson(scoreboardObjective.getDisplayName()));
+                nbtCompound.putString("RenderType", scoreboardObjective.getRenderType().getKey());
                 nbtList.add(nbtCompound);
             }
         }

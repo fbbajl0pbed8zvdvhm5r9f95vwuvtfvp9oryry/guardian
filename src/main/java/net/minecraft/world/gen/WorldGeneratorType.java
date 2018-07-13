@@ -9,12 +9,13 @@ public class WorldGeneratorType {
     public static final WorldGeneratorType FLAT = new WorldGeneratorType(1, "flat").setCustomizable(true);
     public static final WorldGeneratorType LARGE_BIOMES = new WorldGeneratorType(2, "largeBiomes");
     public static final WorldGeneratorType AMPLIFIED = new WorldGeneratorType(3, "amplified").setHasInfo();
-    public static final WorldGeneratorType CUSTOMIZED = new WorldGeneratorType(4, "customized").setCustomizable(true).setVisible(false);
+    public static final WorldGeneratorType CUSTOMIZED = new WorldGeneratorType(4, "customized", "normal", 0).setCustomizable(true).setVisible(false);
     public static final WorldGeneratorType BUFFET = new WorldGeneratorType(5, "buffet").setCustomizable(true);
     public static final WorldGeneratorType DEBUG_ALL_BLOCK_STATES = new WorldGeneratorType(6, "debug_all_block_states");
     public static final WorldGeneratorType DEFAULT_1_1 = new WorldGeneratorType(8, "default_1_1", 0).setVisible(false);
     private final int id;
     private final String key;
+    private final String name;
     private final int version;
     private boolean visible;
     private boolean versioned;
@@ -22,11 +23,16 @@ public class WorldGeneratorType {
     private boolean customizable;
 
     private WorldGeneratorType(int i, String string) {
-        this(i, string, 0);
+        this(i, string, string, 0);
     }
 
     private WorldGeneratorType(int i, String string, int j) {
+        this(i, string, string, j);
+    }
+
+    private WorldGeneratorType(int i, String string, String string2, int j) {
         this.key = string;
+        this.name = string2;
         this.version = j;
         this.visible = true;
         this.id = i;
@@ -35,6 +41,10 @@ public class WorldGeneratorType {
 
     public String getKey() {
         return this.key;
+    }
+
+    public String getName() {
+        return this.name;
     }
 
     @Environment(EnvType.CLIENT)

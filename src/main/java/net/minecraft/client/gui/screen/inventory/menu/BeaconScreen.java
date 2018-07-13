@@ -221,7 +221,7 @@ public class BeaconScreen extends InventoryMenuScreen {
         public void click(double d, double e) {
             BeaconScreen.this.minecraft
                 .getNetworkHandler()
-                .sendPacket(new BeaconC2SPacket(BeaconScreen.this.inventory.getData(1), BeaconScreen.this.inventory.getData(1)));
+                .sendPacket(new BeaconC2SPacket(BeaconScreen.this.inventory.getData(1), BeaconScreen.this.inventory.getData(2)));
             BeaconScreen.this.minecraft.player.networkHandler.sendPacket(new CloseInventoryMenuC2SPacket(BeaconScreen.this.minecraft.player.menu.networkId));
             BeaconScreen.this.minecraft.openScreen(null);
         }

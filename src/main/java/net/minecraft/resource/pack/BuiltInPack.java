@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -32,7 +33,7 @@ import org.apache.logging.log4j.Logger;
 public class BuiltInPack implements Pack {
     public static Path generatedDir;
     private static final Logger LOGGER = LogManager.getLogger();
-    public static Object clientClass;
+    public static Class<?> clientClass;
     public final Set<String> namespaces;
 
     public BuiltInPack(String... strings) {
@@ -71,16 +72,25 @@ public class BuiltInPack implements Pack {
         if (generatedDir != null) {
             try {
                 set.addAll(this.getResources(i, "minecraft", generatedDir.resolve(packType.getDirectory()).resolve("minecraft"), string, predicate));
-            } catch (IOException var24) {
+            } catch (IOException var26) {
             }
 
             if (packType == PackType.CLIENT_RESOURCES) {
+                Enumeration<URL> enumeration = null;
+
                 try {
-                    URI uRI = clientClass.getClass().getResource("/" + packType.getDirectory() + "/minecraft").toURI();
-                    if ("file".equals(uRI.getScheme())) {
-                        set.addAll(this.getResources(i, "minecraft", Paths.get(uRI), string, predicate));
+                    enumeration = clientClass.getClassLoader().getResources(packType.getDirectory() + "/minecraft");
+                } catch (IOException var25) {
+                }
+
+                while (enumeration != null && enumeration.hasMoreElements()) {
+                    try {
+                        URI uRI = enumeration.nextElement().toURI();
+                        if ("file".equals(uRI.getScheme())) {
+                            set.addAll(this.getResources(i, "minecraft", Paths.get(uRI), string, predicate));
+                        }
+                    } catch (URISyntaxException | IOException var24) {
                     }
-                } catch (URISyntaxException | IOException var23) {
                 }
             }
         }
@@ -109,7 +119,7 @@ public class BuiltInPack implements Pack {
             } else {
                 LOGGER.error("Unsupported scheme {} trying to list vanilla resources (NYI?)", uRI2);
             }
-        } catch (FileNotFoundException | NoSuchFileException var26) {
+        } catch (FileNotFoundException | NoSuchFileException var28) {
         } catch (URISyntaxException | IOException exception) {
             LOGGER.error("Couldn't get a list of all vanilla resources", exception);
         }

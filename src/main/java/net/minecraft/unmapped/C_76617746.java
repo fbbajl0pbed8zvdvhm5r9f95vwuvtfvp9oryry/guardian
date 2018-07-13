@@ -1,12 +1,9 @@
 package net.minecraft.unmapped;
 
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
-import com.google.common.cache.RemovalNotification;
+import com.google.common.collect.Maps;
 import com.google.gson.JsonObject;
 import java.io.IOException;
-import java.util.concurrent.TimeUnit;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,22 +24,17 @@ public class C_76617746 implements GlyphProvider {
     private final ResourceManager f_94754153;
     private final byte[] f_89320061;
     private final String f_83553796;
-    private final LoadingCache<Identifier, NativeImage> f_72925232 = CacheBuilder.newBuilder()
-        .expireAfterAccess(1L, TimeUnit.SECONDS)
-        .removalListener(C_76617746::m_94823475)
-        .build(CacheLoader.from(this::m_27460685));
-
-    private static void m_94823475(RemovalNotification<Identifier, NativeImage> removalNotification) {
-        NativeImage nativeImage = removalNotification.getValue();
-        if (nativeImage != null) {
-            nativeImage.close();
-        }
-    }
+    private final Map<Identifier, NativeImage> f_72925232 = Maps.newHashMap();
 
     public C_76617746(ResourceManager resourceManager, byte[] bs, String string) {
         this.f_94754153 = resourceManager;
         this.f_89320061 = bs;
         this.f_83553796 = string;
+    }
+
+    @Override
+    public void close() {
+        this.f_72925232.values().forEach(NativeImage::close);
     }
 
     private Identifier m_61284237(char c) {
@@ -56,8 +48,8 @@ public class C_76617746 implements GlyphProvider {
         int i = this.f_89320061[c];
         int j = i >>> 4;
         int k = (i & 15) + 1;
-        if (k != j && i != 0 && c != ' ') {
-            NativeImage nativeImage = this.f_72925232.getUnchecked(this.m_61284237(c));
+        if (k != j && i != 0 && c != ' ' && k - j >= 0) {
+            NativeImage nativeImage = this.f_72925232.computeIfAbsent(this.m_61284237(c), this::m_27460685);
             return nativeImage != null ? new C_76617746.C_08641718(c % 16 * 16 + j, (c & 255) / 16 * 16, k - j, 16, nativeImage) : null;
         } else {
             return null;

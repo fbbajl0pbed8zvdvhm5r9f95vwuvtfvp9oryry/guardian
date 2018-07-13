@@ -737,6 +737,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
 
         if (!this.isSprinting()
+            && (!this.isInWater() || this.isSubmergedInWater())
             && this.input.movementForward >= 0.8F
             && bl5
             && !this.isUsingItem()
@@ -747,7 +748,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
         if (this.isSprinting()) {
             boolean bl6 = this.input.movementForward < 0.8F || !bl5;
-            boolean bl7 = bl6 || this.collidingHorizontally || !this.onGround && this.isInWater() && !this.isSubmergedInWater();
+            boolean bl7 = bl6 || this.collidingHorizontally || this.isInWater() && !this.isSubmergedInWater();
             if (this.isSwimming()) {
                 if (!this.onGround && !this.input.sneaking && bl6 || !this.isInWater()) {
                     this.setSprinting(false);

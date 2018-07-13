@@ -21,18 +21,6 @@ public class CoralBlock extends Block {
         this.deadBlock = block;
     }
 
-    @Nullable
-    @Override
-    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        if (!this.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())) {
-            blockPlaceContext.getWorld()
-                .getBlockTicks()
-                .scheduleTick(blockPlaceContext.getPos(), this, 60 + blockPlaceContext.getWorld().getRandom().nextInt(40));
-        }
-
-        return this.defaultState();
-    }
-
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!this.canSurvive(world, blockPos)) {
@@ -51,7 +39,7 @@ public class CoralBlock extends Block {
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
-    private boolean canSurvive(BlockView blockView, BlockPos blockPos) {
+    protected boolean canSurvive(BlockView blockView, BlockPos blockPos) {
         for (Direction direction : Direction.values()) {
             FluidState fluidState = blockView.getFluidState(blockPos.offset(direction));
             if (fluidState.is(FluidTags.WATER)) {
@@ -62,14 +50,26 @@ public class CoralBlock extends Block {
         return false;
     }
 
+    @Nullable
     @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return this.deadBlock;
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        if (!this.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())) {
+            blockPlaceContext.getWorld()
+                .getBlockTicks()
+                .scheduleTick(blockPlaceContext.getPos(), this, 60 + blockPlaceContext.getWorld().getRandom().nextInt(40));
+        }
+
+        return this.defaultState();
     }
 
     @Override
     protected boolean hasSilkTouchDrops() {
         return true;
+    }
+
+    @Override
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return this.deadBlock;
     }
 }
 

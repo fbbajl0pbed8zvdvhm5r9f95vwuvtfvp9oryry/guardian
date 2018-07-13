@@ -1,12 +1,16 @@
 package net.minecraft.client.gui.spectator;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.minecraft.MinecraftProfileTexture;
+import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.resource.skin.DefaultSkinUtils;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.LiteralText;
@@ -19,8 +23,13 @@ public class PlayerMenuItem implements SpectatorMenuItem {
 
     public PlayerMenuItem(GameProfile gameProfile) {
         this.profile = gameProfile;
-        this.texture = ClientPlayerEntity.getSkinTextureLocation(gameProfile.getName());
-        ClientPlayerEntity.loadSkinTexture(this.texture, gameProfile.getName());
+        Minecraft minecraft = Minecraft.getInstance();
+        Map<Type, MinecraftProfileTexture> map = minecraft.getSkinManager().getTextures(gameProfile);
+        if (map.containsKey(Type.SKIN)) {
+            this.texture = minecraft.getSkinManager().register(map.get(Type.SKIN), Type.SKIN);
+        } else {
+            this.texture = DefaultSkinUtils.getDefaultSkin(PlayerEntity.getUuid(gameProfile));
+        }
     }
 
     @Override

@@ -6,9 +6,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.Fluids;
-import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
@@ -18,7 +16,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class BaseCoralWallFanBlock extends Block {
+public class BaseCoralWallFanBlock extends BaseCoralPlantTypeBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
         ImmutableMap.of(
@@ -35,32 +33,12 @@ public class BaseCoralWallFanBlock extends Block {
 
     protected BaseCoralWallFanBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(WATERLOGGED, true));
     }
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPES.get(blockState.get(FACING));
-    }
-
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
-    public FluidState getFluidState(BlockState blockState) {
-        return Fluids.WATER.asSource(false);
-    }
-
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
     }
 
     @Override
@@ -75,19 +53,18 @@ public class BaseCoralWallFanBlock extends Block {
 
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, WATERLOGGED);
     }
 
     @Override
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        if (direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(worldAccess, blockPos)) {
-            return Blocks.AIR.defaultState();
+        if (blockState.get(WATERLOGGED)) {
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         }
 
-        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
-        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(worldAccess, blockPos) ? Blocks.AIR.defaultState() : blockState;
     }
 
     @Override
@@ -101,20 +78,14 @@ public class BaseCoralWallFanBlock extends Block {
     @Nullable
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = this.defaultState();
+        BlockState blockState = super.getPlacementState(blockPlaceContext);
         WorldView worldView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
-        FluidState fluidState = worldView.getFluidState(blockPos);
-        if (fluidState.getFluid() != Fluids.WATER) {
-            return null;
-        }
-
         Direction[] directions = blockPlaceContext.getNearestLookingDirections();
 
         for (Direction direction : directions) {
             if (direction.getAxis().isHorizontal()) {
-                Direction direction2 = direction.getOpposite();
-                blockState = blockState.set(FACING, direction2);
+                blockState = blockState.set(FACING, direction.getOpposite());
                 if (blockState.canSurvive(worldView, blockPos)) {
                     return blockState;
                 }

@@ -496,12 +496,7 @@ public abstract class PlayerManager {
 
     public void updatePermissions(ServerPlayerEntity serverPlayerEntity) {
         GameProfile gameProfile = serverPlayerEntity.getGameProfile();
-        int i = this.isOp(gameProfile) ? this.ops.getOpPermissionLevel(gameProfile) : 0;
-        boolean bl = this.server.isSingleplayer();
-        boolean bl2 = bl && this.server.getUsername().equalsIgnoreCase(serverPlayerEntity.getGameProfile().getName());
-        int j = bl2 ? 4 : 2;
-        i = bl && this.server.worlds[0].getData().allowCommands() ? j : i;
-        i = this.allowCommands ? j : i;
+        int i = this.server.getPermissions(gameProfile);
         this.updatePermissions(serverPlayerEntity, i);
     }
 
@@ -658,11 +653,10 @@ public abstract class PlayerManager {
     }
 
     public void addOp(GameProfile gameProfile) {
-        int i = this.server.getOpPermissionLevel();
         this.ops.add(new OpEntry(gameProfile, this.server.getOpPermissionLevel(), this.ops.bypassesPlayerLimit(gameProfile)));
         ServerPlayerEntity serverPlayerEntity = this.get(gameProfile.getId());
         if (serverPlayerEntity != null) {
-            this.updatePermissions(serverPlayerEntity, i);
+            this.updatePermissions(serverPlayerEntity);
         }
     }
 
@@ -670,7 +664,7 @@ public abstract class PlayerManager {
         this.ops.remove(gameProfile);
         ServerPlayerEntity serverPlayerEntity = this.get(gameProfile.getId());
         if (serverPlayerEntity != null) {
-            this.updatePermissions(serverPlayerEntity, 0);
+            this.updatePermissions(serverPlayerEntity);
         }
     }
 

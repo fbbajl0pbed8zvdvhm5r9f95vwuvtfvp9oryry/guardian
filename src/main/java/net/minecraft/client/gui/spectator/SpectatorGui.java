@@ -108,7 +108,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
                 : spectatorMenuItem.getDisplayName().getFormattedString();
             if (string != null) {
                 int j = (this.minecraft.window.getGuiScaledWidth() - this.minecraft.textRenderer.getWidth(string)) / 2;
-                int k = this.minecraft.window.getScreenHeight() - 35;
+                int k = this.minecraft.window.getGuiScaledHeight() - 35;
                 GlStateManager.pushMatrix();
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(

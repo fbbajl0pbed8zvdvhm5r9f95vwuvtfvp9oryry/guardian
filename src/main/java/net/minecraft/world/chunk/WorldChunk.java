@@ -497,7 +497,7 @@ public class WorldChunk implements ChunkAccess {
                 return lightType == LightType.BLOCK ? worldChunkSection.getBlockLight(i, j & 15, k) : lightType.defaultValue;
             }
         } else {
-            return 0;
+            return (lightType != LightType.SKY || !bl) && lightType != LightType.BLOCK ? 0 : lightType.defaultValue;
         }
     }
 

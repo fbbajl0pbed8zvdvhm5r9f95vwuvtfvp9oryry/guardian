@@ -20,7 +20,7 @@ public abstract class CoralFeature extends Feature<FeatureConfiguration> {
         BlockPos blockPos,
         FeatureConfiguration featureConfiguration
     ) {
-        BlockState blockState = BlockTags.LIVE_CORAL_BLOCKS.pick(random).defaultState();
+        BlockState blockState = BlockTags.CORAL_BLOCKS.pick(random).defaultState();
         return this.doPlace(worldAccess, random, blockPos, blockState);
     }
 

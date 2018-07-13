@@ -5,7 +5,6 @@ import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -49,12 +48,12 @@ public class TextRenderer implements AutoCloseable {
 
     public int drawWithShadow(String string, float f, float g, int i) {
         GlStateManager.enableAlphaTest();
-        return this.drawLayer(string, f, g, i, true);
+        return this.draw(string, f, g, i, true);
     }
 
     public int draw(String string, float f, float g, int i) {
         GlStateManager.enableAlphaTest();
-        return this.drawLayer(string, f, g, i, false);
+        return this.draw(string, f, g, i, false);
     }
 
     private String bidirectionalShaping(String string) {
@@ -67,7 +66,7 @@ public class TextRenderer implements AutoCloseable {
         }
     }
 
-    private int drawLayer(String string, float f, float g, int i, boolean bl) {
+    private int draw(String string, float f, float g, int i, boolean bl) {
         if (string == null) {
             return 0;
         }
@@ -80,10 +79,23 @@ public class TextRenderer implements AutoCloseable {
             i |= -16777216;
         }
 
-        float h = (i >> 16 & 0xFF) / 255.0F;
-        float j = (i >> 8 & 0xFF) / 255.0F;
-        float k = (i & 0xFF) / 255.0F;
-        float l = (i >> 24 & 0xFF) / 255.0F;
+        if (bl) {
+            this.drawLayer(string, f, g, i, true);
+        }
+
+        f = this.drawLayer(string, f, g, i, false);
+        return (int)f + (bl ? 1 : 0);
+    }
+
+    private float drawLayer(String string, float f, float g, int i, boolean bl) {
+        float h = bl ? 0.25F : 1.0F;
+        float j = (i >> 16 & 0xFF) / 255.0F * h;
+        float k = (i >> 8 & 0xFF) / 255.0F * h;
+        float l = (i & 0xFF) / 255.0F * h;
+        float m = j;
+        float n = k;
+        float o = l;
+        float p = (i >> 24 & 0xFF) / 255.0F;
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         Identifier identifier = null;
@@ -93,12 +105,12 @@ public class TextRenderer implements AutoCloseable {
         boolean bl4 = false;
         boolean bl5 = false;
         boolean bl6 = false;
-        List<TextRenderer.Effect> list = Collections.emptyList();
+        List<TextRenderer.Effect> list = Lists.newArrayList();
 
-        for (int m = 0; m < string.length(); m++) {
-            char c = string.charAt(m);
-            if (c == 167 && m + 1 < string.length()) {
-                Formatting formatting = Formatting.byCode(string.charAt(m + 1));
+        for (int q = 0; q < string.length(); q++) {
+            char c = string.charAt(q);
+            if (c == 167 && q + 1 < string.length()) {
+                Formatting formatting = Formatting.byCode(string.charAt(q + 1));
                 if (formatting != null) {
                     if (formatting.shouldReset()) {
                         bl2 = false;
@@ -106,16 +118,16 @@ public class TextRenderer implements AutoCloseable {
                         bl6 = false;
                         bl5 = false;
                         bl4 = false;
-                        h = (i >> 16 & 0xFF) / 255.0F;
-                        j = (i >> 8 & 0xFF) / 255.0F;
-                        k = (i & 0xFF) / 255.0F;
+                        m = j;
+                        n = k;
+                        o = l;
                     }
 
                     if (formatting.getColor() != null) {
-                        int n = formatting.getColor();
-                        h = (n >> 16 & 0xFF) / 255.0F;
-                        j = (n >> 8 & 0xFF) / 255.0F;
-                        k = (n & 0xFF) / 255.0F;
+                        int r = formatting.getColor();
+                        m = (r >> 16 & 0xFF) / 255.0F * h;
+                        n = (r >> 8 & 0xFF) / 255.0F * h;
+                        o = (r & 0xFF) / 255.0F * h;
                     } else if (formatting == Formatting.OBFUSCATED) {
                         bl2 = true;
                     } else if (formatting == Formatting.BOLD) {
@@ -129,59 +141,41 @@ public class TextRenderer implements AutoCloseable {
                     }
                 }
 
-                m++;
+                q++;
             } else {
                 GlyphInfo glyphInfo = this.fonts.getGlyphInfo(c);
                 if (bl2 && c != ' ') {
                     glyphInfo = this.fonts.getRandomGlyph(glyphInfo);
                 }
 
-                float o = glyphInfo.m_21097816();
-                if (glyphInfo.getTextureLocation() != null) {
-                    if (glyphInfo.getTextureLocation() != identifier) {
+                float s = glyphInfo.m_21097816();
+                Identifier identifier2 = glyphInfo.getTextureLocation();
+                if (identifier2 != null) {
+                    if (identifier != identifier2) {
                         tesselator.end();
-                        this.textureManager.bind(glyphInfo.getTextureLocation());
+                        this.textureManager.bind(identifier2);
                         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-                        identifier = glyphInfo.getTextureLocation();
+                        identifier = identifier2;
                     }
 
-                    float p = bl ? glyphInfo.m_68971395() : 0.0F;
-                    float q = bl3 ? glyphInfo.m_30993084() : 0.0F;
-                    if (bl) {
-                        glyphInfo.render(this.textureManager, bl4, f + p, g + p, bufferBuilder, h / 4.0F, j / 4.0F, k / 4.0F, l);
-                    }
-
-                    glyphInfo.render(this.textureManager, bl4, f, g, bufferBuilder, h, j, k, l);
-                    if (bl3) {
-                        float r = f;
-                        f += q;
-                        if (bl) {
-                            glyphInfo.render(this.textureManager, bl4, f + p, g + p, bufferBuilder, h / 4.0F, j / 4.0F, k / 4.0F, l);
-                        }
-
-                        glyphInfo.render(this.textureManager, bl4, f, g, bufferBuilder, h, j, k, l);
-                        f = r;
-                        o += q;
-                    }
+                    float t = bl3 ? glyphInfo.m_30993084() : 0.0F;
+                    float u = bl ? glyphInfo.m_68971395() : 0.0F;
+                    this.drawGlyph(glyphInfo, bl3, bl4, t, f + u, g + u, bufferBuilder, m, n, o, p);
+                    s += t;
                 }
 
+                float v = bl ? 1.0F : 0.0F;
                 if (bl6) {
-                    if (list.isEmpty()) {
-                        list = Lists.newArrayList();
-                    }
-
-                    list.add(new TextRenderer.Effect(f, g + this.fontHeight / 2.0F, f + o, g + this.fontHeight / 2.0F - 1.0F, h, j, k, l));
+                    list.add(
+                        new TextRenderer.Effect(f + v - 1.0F, g + v + this.fontHeight / 2.0F, f + v + s, g + v + this.fontHeight / 2.0F - 1.0F, m, n, o, p)
+                    );
                 }
 
                 if (bl5) {
-                    if (list.isEmpty()) {
-                        list = Lists.newArrayList();
-                    }
-
-                    list.add(new TextRenderer.Effect(f - 1.0F, g + this.fontHeight, f + o, g + this.fontHeight - 1.0F, h, j, k, l));
+                    list.add(new TextRenderer.Effect(f + v - 1.0F, g + v + this.fontHeight, f + v + s, g + v + this.fontHeight - 1.0F, m, n, o, p));
                 }
 
-                f += o;
+                f += s;
             }
         }
 
@@ -198,7 +192,16 @@ public class TextRenderer implements AutoCloseable {
             GlStateManager.enableTexture();
         }
 
-        return (int)f + (bl ? 1 : 0);
+        return f;
+    }
+
+    private void drawGlyph(
+        GlyphInfo glyphInfo, boolean bl, boolean bl2, float f, float g, float h, BufferBuilder bufferBuilder, float i, float j, float k, float l
+    ) {
+        glyphInfo.render(this.textureManager, bl2, g, h, bufferBuilder, i, j, k, l);
+        if (bl) {
+            glyphInfo.render(this.textureManager, bl2, g + f, h, bufferBuilder, i, j, k, l);
+        }
     }
 
     public int getWidth(String string) {
@@ -299,7 +302,7 @@ public class TextRenderer implements AutoCloseable {
                 f += k - m;
             }
 
-            this.drawLayer(string2, f, j, l, false);
+            this.draw(string2, f, j, l, false);
             j += this.fontHeight;
         }
     }

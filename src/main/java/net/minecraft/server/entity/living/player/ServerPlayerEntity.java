@@ -80,7 +80,6 @@ import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.OpEntry;
 import net.minecraft.server.ServerPlayerInteractionManager;
 import net.minecraft.server.crafting.ServerRecipeBook;
 import net.minecraft.server.network.ServerItemCooldownManager;
@@ -1090,24 +1089,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     protected int getPermissions() {
-        if (this.server.getPlayerManager().isOp(this.getGameProfile())) {
-            OpEntry opEntry = this.server.getPlayerManager().getOps().get(this.getGameProfile());
-            if (opEntry != null) {
-                return opEntry.getPermissionLevel();
-            }
-
-            if (this.server.isSingleplayer()) {
-                if (this.server.getUsername().equals(this.getGameProfile().getName())) {
-                    return 4;
-                } else {
-                    return this.server.getPlayerManager().allowCommands() ? 4 : 0;
-                }
-            } else {
-                return this.server.getOpPermissionLevel();
-            }
-        } else {
-            return 0;
-        }
+        return this.server.getPermissions(this.getGameProfile());
     }
 
     public void updateLastActionTime() {

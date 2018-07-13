@@ -633,40 +633,40 @@ public class GameGui extends GuiElement {
             collection = list;
         }
 
-        int i = this.getTextRenderer().getWidth(scoreboardObjective.getDisplayName());
+        String string = scoreboardObjective.getDisplayName().getFormattedString();
+        int i = this.getTextRenderer().getWidth(string);
+        int j = i;
 
         for (ScoreboardScore scoreboardScore : collection) {
             Team team = scoreboard.getTeamOfMember(scoreboardScore.getOwner());
-            String string = Team.getMemberDisplayName(team, new LiteralText(scoreboardScore.getOwner())).getFormattedString()
+            String string2 = Team.getMemberDisplayName(team, new LiteralText(scoreboardScore.getOwner())).getFormattedString()
                 + ": "
                 + Formatting.RED
                 + scoreboardScore.get();
-            i = Math.max(i, this.getTextRenderer().getWidth(string));
+            j = Math.max(j, this.getTextRenderer().getWidth(string2));
         }
 
-        int j = collection.size() * this.getTextRenderer().fontHeight;
-        int k = this.f_74935603 / 2 + j / 3;
-        int l = 3;
-        int m = this.f_12095098 - i - 3;
-        int n = 0;
+        int k = collection.size() * this.getTextRenderer().fontHeight;
+        int l = this.f_74935603 / 2 + k / 3;
+        int m = 3;
+        int n = this.f_12095098 - j - 3;
+        int o = 0;
 
         for (ScoreboardScore scoreboardScore2 : collection) {
-            n++;
+            o++;
             Team team2 = scoreboard.getTeamOfMember(scoreboardScore2.getOwner());
-            String string2 = Team.getMemberDisplayName(team2, new LiteralText(scoreboardScore2.getOwner())).getFormattedString();
-            String string3 = Formatting.RED + "" + scoreboardScore2.get();
-            int o = m;
-            int p = k - n * this.getTextRenderer().fontHeight;
-            int q = this.f_12095098 - 3 + 2;
-            fill(o - 2, p, q, p + this.getTextRenderer().fontHeight, 1342177280);
-            this.getTextRenderer().draw(string2, o, p, 553648127);
-            this.getTextRenderer().draw(string3, q - this.getTextRenderer().getWidth(string3), p, 553648127);
-            if (n == collection.size()) {
-                String string4 = scoreboardObjective.getDisplayName();
-                fill(o - 2, p - this.getTextRenderer().fontHeight - 1, q, p - 1, 1610612736);
-                fill(o - 2, p - 1, q, p, 1342177280);
-                this.getTextRenderer()
-                    .draw(string4, o + i / 2 - this.getTextRenderer().getWidth(string4) / 2, p - this.getTextRenderer().fontHeight, 553648127);
+            String string3 = Team.getMemberDisplayName(team2, new LiteralText(scoreboardScore2.getOwner())).getFormattedString();
+            String string4 = Formatting.RED + "" + scoreboardScore2.get();
+            int p = n;
+            int q = l - o * this.getTextRenderer().fontHeight;
+            int r = this.f_12095098 - 3 + 2;
+            fill(p - 2, q, r, q + this.getTextRenderer().fontHeight, 1342177280);
+            this.getTextRenderer().draw(string3, p, q, 553648127);
+            this.getTextRenderer().draw(string4, r - this.getTextRenderer().getWidth(string4), q, 553648127);
+            if (o == collection.size()) {
+                fill(p - 2, q - this.getTextRenderer().fontHeight - 1, r, q - 1, 1610612736);
+                fill(p - 2, q - 1, r, q, 1342177280);
+                this.getTextRenderer().draw(string, p + j / 2 - i / 2, q - this.getTextRenderer().fontHeight, 553648127);
             }
         }
     }

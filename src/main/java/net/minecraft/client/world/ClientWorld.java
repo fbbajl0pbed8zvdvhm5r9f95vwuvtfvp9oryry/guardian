@@ -33,6 +33,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.crash.CrashReport;
@@ -323,26 +324,37 @@ public class ClientWorld extends World {
         double d = voxelShape.max(Direction.Axis.Y);
         if (d < 1.0) {
             if (bl) {
-                this.addDripParticle(blockPos.getX(), blockPos.getY() + 1 - 0.05, blockPos.getZ(), particleOptions);
+                this.addDripParticle(blockPos.getX(), blockPos.getX() + 1, blockPos.getZ(), blockPos.getZ() + 1, blockPos.getY() + 1 - 0.05, particleOptions);
             }
-        } else {
+        } else if (!blockState.is(BlockTags.IMPERMEABLE)) {
             double e = voxelShape.min(Direction.Axis.Y);
             if (e > 0.0) {
-                this.addDripParticle(blockPos.getX(), blockPos.getY() + e - 0.05, blockPos.getZ(), particleOptions);
+                this.addDripParticle(blockPos, particleOptions, voxelShape, blockPos.getY() + e - 0.05);
             } else {
                 BlockPos blockPos2 = blockPos.down();
                 BlockState blockState2 = this.getBlockState(blockPos2);
                 VoxelShape voxelShape2 = blockState2.getCollisionShape(this, blockPos2);
                 double f = voxelShape2.max(Direction.Axis.Y);
                 if (f < 1.0 && blockState2.getFluidState().isEmpty()) {
-                    this.addDripParticle(blockPos.getX(), blockPos.getY() - 0.05, blockPos.getZ(), particleOptions);
+                    this.addDripParticle(blockPos, particleOptions, voxelShape, blockPos.getY() - 0.05);
                 }
             }
         }
     }
 
-    private void addDripParticle(double d, double e, double f, ParticleOptions particleOptions) {
-        this.addParticle(particleOptions, d + this.random.nextFloat(), e, f + this.random.nextFloat(), 0.0, 0.0, 0.0);
+    private void addDripParticle(BlockPos blockPos, ParticleOptions particleOptions, VoxelShape voxelShape, double d) {
+        this.addDripParticle(
+            blockPos.getX() + voxelShape.min(Direction.Axis.X),
+            blockPos.getX() + voxelShape.max(Direction.Axis.X),
+            blockPos.getZ() + voxelShape.min(Direction.Axis.Z),
+            blockPos.getZ() + voxelShape.max(Direction.Axis.Z),
+            d,
+            particleOptions
+        );
+    }
+
+    private void addDripParticle(double d, double e, double f, double g, double h, ParticleOptions particleOptions) {
+        this.addParticle(particleOptions, d + (e - d) * this.random.nextDouble(), h, f + (g - f) * this.random.nextDouble(), 0.0, 0.0, 0.0);
     }
 
     public void unloadEntities() {

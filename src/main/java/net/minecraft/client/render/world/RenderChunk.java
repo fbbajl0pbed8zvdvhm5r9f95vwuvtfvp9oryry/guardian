@@ -57,7 +57,6 @@ public class RenderChunk {
         }
     });
     private boolean playerChanged;
-    private WorldRegion region;
 
     public RenderChunk(World world, WorldRenderer worldRenderer, int i) {
         this.world = world;
@@ -111,6 +110,7 @@ public class RenderChunk {
         int i = 1;
         BlockPos blockPos = this.origin;
         BlockPos blockPos2 = blockPos.add(15, 15, 15);
+        WorldRegion worldRegion = new WorldRegion(this.world, blockPos.add(-1, -1, -1), blockPos.add(16, 16, 16), 1);
         chunkCompileTask.getLock().lock();
 
         try {
@@ -125,21 +125,22 @@ public class RenderChunk {
 
         ChunkOcclusionGraph chunkOcclusionGraph = new ChunkOcclusionGraph();
         Set<BlockEntity> set = Sets.newHashSet();
-        if (!this.region.isEmpty()) {
+        if (!worldRegion.isEmpty()) {
             updateCounter++;
             boolean[] bls = new boolean[BlockLayer.values().length];
+            BlockModelRenderer.enableLightColorCache();
             Random random = new Random();
             BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
 
             for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
-                BlockState blockState = this.region.getBlockState(mutable);
+                BlockState blockState = worldRegion.getBlockState(mutable);
                 Block block = blockState.getBlock();
-                if (blockState.isSolidRender(this.region, mutable)) {
+                if (blockState.isSolidRender(worldRegion, mutable)) {
                     chunkOcclusionGraph.close(mutable);
                 }
 
                 if (block.hasBlockEntity()) {
-                    BlockEntity blockEntity = this.region.getBlockEntity(mutable, WorldChunk.BlockEntityCreationType.CHECK);
+                    BlockEntity blockEntity = worldRegion.getBlockEntity(mutable, WorldChunk.BlockEntityCreationType.CHECK);
                     if (blockEntity != null) {
                         BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.INSTANCE.getRenderer(blockEntity);
                         if (blockEntityRenderer != null) {
@@ -151,7 +152,7 @@ public class RenderChunk {
                     }
                 }
 
-                FluidState fluidState = this.region.getFluidState(mutable);
+                FluidState fluidState = worldRegion.getFluidState(mutable);
                 if (!fluidState.isEmpty()) {
                     BlockLayer blockLayer = fluidState.getRenderLayer();
                     int j = blockLayer.ordinal();
@@ -161,7 +162,7 @@ public class RenderChunk {
                         this.beginLayer(bufferBuilder, blockPos);
                     }
 
-                    bls[j] |= blockRenderDispatcher.tesselateLiquid(mutable, this.region, bufferBuilder, fluidState);
+                    bls[j] |= blockRenderDispatcher.tesselateLiquid(mutable, worldRegion, bufferBuilder, fluidState);
                 }
 
                 if (blockState.getRenderType() != RenderType.INVISIBLE) {
@@ -173,7 +174,7 @@ public class RenderChunk {
                         this.beginLayer(bufferBuilder2, blockPos);
                     }
 
-                    bls[k] |= blockRenderDispatcher.render(blockState, mutable, this.region, bufferBuilder2, random);
+                    bls[k] |= blockRenderDispatcher.render(blockState, mutable, worldRegion, bufferBuilder2, random);
                 }
             }
 
@@ -229,16 +230,10 @@ public class RenderChunk {
         try {
             this.cancelCompile();
             this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.REBUILD_CHUNK, this.squaredDistanceToPlayer());
-            this.createRegion();
             return this.pendingTask;
         } finally {
             this.taskLock.unlock();
         }
-    }
-
-    private void createRegion() {
-        int i = 1;
-        this.region = new WorldRegion(this.world, this.origin.add(-1, -1, -1), this.origin.add(16, 16, 16), 1);
     }
 
     @Nullable

@@ -491,7 +491,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.13-pre7", 389));
+                this.status.setVersion(new ServerStatus.Version("1.13-pre8", 390));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -840,7 +840,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public String getGameVersion() {
-        return "1.13-pre7";
+        return "1.13-pre8";
     }
 
     public int getPlayerCount() {
@@ -1388,6 +1388,27 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
 
     public void setEnforceWhitelist(boolean bl) {
         this.enforceWhitelist = bl;
+    }
+
+    public int getPermissions(GameProfile gameProfile) {
+        if (this.getPlayerManager().isOp(gameProfile)) {
+            OpEntry opEntry = this.getPlayerManager().getOps().get(gameProfile);
+            if (opEntry != null) {
+                return opEntry.getPermissionLevel();
+            }
+
+            if (this.isSingleplayer()) {
+                if (this.getUsername().equals(gameProfile.getName())) {
+                    return 4;
+                } else {
+                    return this.getPlayerManager().allowCommands() ? 4 : 0;
+                }
+            } else {
+                return this.getOpPermissionLevel();
+            }
+        } else {
+            return 0;
+        }
     }
 
     @Environment(EnvType.CLIENT)
