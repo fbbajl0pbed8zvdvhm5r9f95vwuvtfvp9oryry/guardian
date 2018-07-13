@@ -194,7 +194,7 @@ public class PistonBaseBlock extends FacingBlock {
             if (this.sticky && i == 1) {
                 BlockPos blockPos2 = blockPos.offset(direction);
                 if (world.getBlockState(blockPos2).getBlock() == Blocks.PISTON_HEAD) {
-                    world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 20);
+                    world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 21);
                 }
 
                 this.move(world, blockPos, direction, false);

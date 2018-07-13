@@ -23,6 +23,8 @@ public class TypeReferences {
     public static final TypeReference ITEM_NAME = () -> "item_name";
     public static final TypeReference UNTAGGED_SPAWNER = () -> "untagged_spawner";
     public static final TypeReference STRUCTURE_FEATURE = () -> "structure_feature";
+    public static final TypeReference OBJECTIVE = () -> "objective";
+    public static final TypeReference TEAM = () -> "team";
     public static final TypeReference RECIPE = () -> "recipe";
     public static final TypeReference BIOME = () -> "biome";
 }

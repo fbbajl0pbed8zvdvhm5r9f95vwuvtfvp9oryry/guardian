@@ -27,6 +27,7 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.concurrent.FutureTask;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -88,6 +89,7 @@ import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.resource.model.ModelManager;
+import net.minecraft.client.resource.pack.LegacyResourcePackAdapter;
 import net.minecraft.client.resource.pack.ResourcePacks;
 import net.minecraft.client.resource.pack.UnopenedResourcePack;
 import net.minecraft.client.resource.skin.SkinManager;
@@ -290,7 +292,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.versionType = runArgs.game.versionType;
         this.profileProperties = runArgs.user.profileProperties;
         this.resourcePacks = new ResourcePacks(new File(this.gameDir, "server-resource-packs"), runArgs.location.getAssetIndex());
-        this.packRepository = new PackRepository<>(UnopenedResourcePack::new);
+        this.packRepository = new PackRepository<>((string, bl, supplier, pack, packMetadataSection, position) -> {
+            Supplier<Pack> supplier2;
+            if (packMetadataSection.getFormat() < 4) {
+                supplier2 = () -> new LegacyResourcePackAdapter((Pack)supplier.get(), LegacyResourcePackAdapter.PATCHES);
+            } else {
+                supplier2 = supplier;
+            }
+
+            return new UnopenedResourcePack(string, bl, supplier2, pack, packMetadataSection, position);
+        });
         this.packRepository.addSource(this.resourcePacks);
         this.packRepository.addSource(new DirectoryRepositorySource(this.resourcePacksDir));
         this.proxy = runArgs.user.proxy == null ? Proxy.NO_PROXY : runArgs.user.proxy;
@@ -393,7 +404,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.addListener(this.soundManager);
         this.musicManager = new MusicManager(this);
-        this.fontManager = new FontManager(this.textureManager);
+        this.fontManager = new FontManager(this.textureManager, this.isUnicode());
         this.resourceManager.addListener(this.fontManager);
         this.textRenderer = this.fontManager.getFont(DEFAULT_FONT_LOCATION);
         if (this.options.language != null) {
@@ -573,6 +584,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             Bootstrap.sysout("#@?@# Game crashed! Crash report could not be saved. #@?@#");
             System.exit(-2);
         }
+    }
+
+    public boolean isUnicode() {
+        return this.options.forceUnicodeFont;
     }
 
     public void reloadResources() {

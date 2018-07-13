@@ -452,7 +452,10 @@ public class CreateWorldScreen extends Screen {
     public void copyWorld(WorldData worldData) {
         this.worldName = I18n.translate("selectWorld.newWorld.copyOf", worldData.getName());
         this.seed = worldData.getSeed() + "";
-        this.generatorType = worldData.getGeneratorType().getId();
+        WorldGeneratorType worldGeneratorType = worldData.getGeneratorType() == WorldGeneratorType.CUSTOMIZED
+            ? WorldGeneratorType.DEFAULT
+            : worldData.getGeneratorType();
+        this.generatorType = worldGeneratorType.getId();
         this.generatorOptions = worldData.getGeneratorOptions();
         this.structures = worldData.allowStructures();
         this.allowCommands = worldData.allowCommands();

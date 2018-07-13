@@ -244,7 +244,7 @@ public final class NbtUtils {
     }
 
     public static NbtCompound fix(DataFixer dataFixer, TypeReference typeReference, NbtCompound nbtCompound, int i) {
-        return fix(dataFixer, typeReference, nbtCompound, i, 1513);
+        return fix(dataFixer, typeReference, nbtCompound, i, 1516);
     }
 
     public static NbtCompound fix(DataFixer dataFixer, TypeReference typeReference, NbtCompound nbtCompound, int i, int j) {

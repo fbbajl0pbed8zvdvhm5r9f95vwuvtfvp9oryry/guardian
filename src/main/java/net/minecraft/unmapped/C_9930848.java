@@ -337,7 +337,17 @@ public class C_9930848 extends NamespacedSchema {
         schema.registerType(
             false,
             TypeReferences.SAVED_DATA,
-            () -> DSL.optionalFields("data", DSL.optionalFields("Features", DSL.compoundList(TypeReferences.STRUCTURE_FEATURE.in(schema))))
+            () -> DSL.optionalFields(
+                "data",
+                DSL.optionalFields(
+                    "Features",
+                    DSL.compoundList(TypeReferences.STRUCTURE_FEATURE.in(schema)),
+                    "Objectives",
+                    DSL.list(TypeReferences.OBJECTIVE.in(schema)),
+                    "Teams",
+                    DSL.list(TypeReferences.TEAM.in(schema))
+                )
+            )
         );
         schema.registerType(
             false,
@@ -358,6 +368,8 @@ public class C_9930848 extends NamespacedSchema {
                 )
             )
         );
+        schema.registerType(false, TypeReferences.OBJECTIVE, DSL::remainder);
+        schema.registerType(false, TypeReferences.TEAM, DSL::remainder);
         schema.registerType(
             true,
             TypeReferences.UNTAGGED_SPAWNER,

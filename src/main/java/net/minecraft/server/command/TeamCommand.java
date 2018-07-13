@@ -19,6 +19,7 @@ import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
@@ -30,11 +31,11 @@ public class TeamCommand {
     private static final DynamicCommandExceptionType TEAM_NAME_TOO_LONG_EXCEPTION = new DynamicCommandExceptionType(
         object -> new TranslatableText("commands.team.add.longName", object)
     );
-    private static final DynamicCommandExceptionType TEAM_NAME_UNCHANGED_EXCEPTION = new DynamicCommandExceptionType(
-        object -> new TranslatableText("commands.team.add.longDisplayName", object)
-    );
     private static final SimpleCommandExceptionType TEAM_ALREADY_EMPTY_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.team.empty.unchanged")
+    );
+    private static final SimpleCommandExceptionType TEAM_NAME_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
+        new TranslatableText("commands.team.option.name.unchanged")
     );
     private static final SimpleCommandExceptionType TEAM_COLOR_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.team.option.color.unchanged")
@@ -77,20 +78,14 @@ public class TeamCommand {
                     CommandManager.literal("add")
                         .then(
                             CommandManager.argument("team", StringArgumentType.word())
-                                .executes(
-                                    commandContext -> addTeam(
-                                        commandContext.getSource(),
-                                        StringArgumentType.getString(commandContext, "team"),
-                                        StringArgumentType.getString(commandContext, "team")
-                                    )
-                                )
+                                .executes(commandContext -> addTeam(commandContext.getSource(), StringArgumentType.getString(commandContext, "team")))
                                 .then(
-                                    CommandManager.argument("displayName", StringArgumentType.greedyString())
+                                    CommandManager.argument("displayName", TextArgument.text())
                                         .executes(
                                             commandContext -> addTeam(
                                                 commandContext.getSource(),
                                                 StringArgumentType.getString(commandContext, "team"),
-                                                StringArgumentType.getString(commandContext, "displayName")
+                                                TextArgument.getText(commandContext, "displayName")
                                             )
                                         )
                                 )
@@ -145,9 +140,22 @@ public class TeamCommand {
                         )
                 )
                 .then(
-                    CommandManager.literal("option")
+                    CommandManager.literal("modify")
                         .then(
                             CommandManager.argument("team", TeamArgument.team())
+                                .then(
+                                    CommandManager.literal("displayName")
+                                        .then(
+                                            CommandManager.argument("displayName", TextArgument.text())
+                                                .executes(
+                                                    commandContext -> setDisplayName(
+                                                        commandContext.getSource(),
+                                                        TeamArgument.getTeam(commandContext, "team"),
+                                                        TextArgument.getText(commandContext, "displayName")
+                                                    )
+                                                )
+                                        )
+                                )
                                 .then(
                                     CommandManager.literal("color")
                                         .then(
@@ -445,6 +453,16 @@ public class TeamCommand {
         }
     }
 
+    private static int setDisplayName(CommandSourceStack commandSourceStack, Team team, Text text) throws CommandSyntaxException {
+        if (team.getDisplayName().equals(text)) {
+            throw TEAM_NAME_UNCHANGED_EXCEPTION.create();
+        }
+
+        team.setDisplayName(text);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.team.option.name.success", team.getDecoratedDisplayName()), true);
+        return 0;
+    }
+
     private static int setColor(CommandSourceStack commandSourceStack, Team team, Formatting formatting) throws CommandSyntaxException {
         if (team.getColor() == formatting) {
             throw TEAM_COLOR_UNCHANGED_EXCEPTION.create();
@@ -477,7 +495,11 @@ public class TeamCommand {
         return scoreboard.getTeams().size();
     }
 
-    private static int addTeam(CommandSourceStack commandSourceStack, String string, String string2) throws CommandSyntaxException {
+    private static int addTeam(CommandSourceStack commandSourceStack, String string) throws CommandSyntaxException {
+        return addTeam(commandSourceStack, string, new LiteralText(string));
+    }
+
+    private static int addTeam(CommandSourceStack commandSourceStack, String string, Text text) throws CommandSyntaxException {
         Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         if (scoreboard.getTeam(string) != null) {
             throw TEAM_ALREADY_EXISTS_EXCEPTION.create();
@@ -487,12 +509,8 @@ public class TeamCommand {
             throw TEAM_NAME_TOO_LONG_EXCEPTION.create(16);
         }
 
-        if (string2.length() > 32) {
-            throw TEAM_NAME_UNCHANGED_EXCEPTION.create(32);
-        }
-
         Team team = scoreboard.addTeam(string);
-        team.setDisplayName(string2);
+        team.setDisplayName(text);
         commandSourceStack.sendSuccess(new TranslatableText("commands.team.add.success", team.getDecoratedDisplayName()), true);
         return scoreboard.getTeams().size();
     }

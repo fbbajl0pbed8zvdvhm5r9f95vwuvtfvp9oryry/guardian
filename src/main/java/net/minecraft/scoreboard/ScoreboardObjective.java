@@ -12,15 +12,17 @@ public class ScoreboardObjective {
     private final Scoreboard scoreboard;
     private final String name;
     private final ScoreboardCriterion criterion;
-    private String displayName;
+    private Text displayName;
     private ScoreboardCriterion.RenderType renderType;
 
-    public ScoreboardObjective(Scoreboard scoreboard, String string, ScoreboardCriterion scoreboardCriterion, String string2) {
+    public ScoreboardObjective(
+        Scoreboard scoreboard, String string, ScoreboardCriterion scoreboardCriterion, Text text, ScoreboardCriterion.RenderType renderType
+    ) {
         this.scoreboard = scoreboard;
         this.name = string;
         this.criterion = scoreboardCriterion;
-        this.displayName = string2;
-        this.renderType = scoreboardCriterion.getRenderType();
+        this.displayName = text;
+        this.renderType = renderType;
     }
 
     @Environment(EnvType.CLIENT)
@@ -36,17 +38,18 @@ public class ScoreboardObjective {
         return this.criterion;
     }
 
-    public String getDisplayName() {
+    public Text getDisplayName() {
         return this.displayName;
     }
 
     public Text generateBracketedDisplayName() {
-        return TextUtils.wrapInSquareBrackets(new LiteralText(this.displayName))
-            .withStyle(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.getName()))));
+        return TextUtils.wrapInSquareBrackets(
+            this.displayName.copy().withStyle(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.getName()))))
+        );
     }
 
-    public void setDisplayName(String string) {
-        this.displayName = string;
+    public void setDisplayName(Text text) {
+        this.displayName = text;
         this.scoreboard.onObjectiveChanged(this);
     }
 
@@ -54,7 +57,6 @@ public class ScoreboardObjective {
         return this.renderType;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setRenderType(ScoreboardCriterion.RenderType renderType) {
         this.renderType = renderType;
         this.scoreboard.onObjectiveChanged(this);

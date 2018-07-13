@@ -1,7 +1,7 @@
 package net.minecraft.item;
 
-import com.google.common.collect.HashMultiset;
 import com.google.common.collect.Iterables;
+import com.google.common.collect.LinkedHashMultiset;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
 import java.util.List;
@@ -102,7 +102,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                             boolean bl2 = q * q + r * r > (n - 2) * (n - 2);
                             int s = (j / i + o - 64) * i;
                             int t = (k / i + p - 64) * i;
-                            Multiset<MapColor> multiset = HashMultiset.create();
+                            Multiset<MapColor> multiset = LinkedHashMultiset.create();
                             WorldChunk worldChunk = world.getChunk(new BlockPos(s, 0, t));
                             if (!worldChunk.isEmpty()) {
                                 int u = s & 15;

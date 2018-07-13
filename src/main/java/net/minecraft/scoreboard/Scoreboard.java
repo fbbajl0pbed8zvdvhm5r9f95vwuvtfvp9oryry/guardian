@@ -17,6 +17,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 
 public class Scoreboard {
     private final Map<String, ScoreboardObjective> objectivesByName = Maps.newHashMap();
@@ -41,7 +42,7 @@ public class Scoreboard {
         return this.objectivesByName.get(string);
     }
 
-    public ScoreboardObjective createObjective(String string, ScoreboardCriterion scoreboardCriterion, String string2) {
+    public ScoreboardObjective createObjective(String string, ScoreboardCriterion scoreboardCriterion, Text text, ScoreboardCriterion.RenderType renderType) {
         if (string.length() > 16) {
             throw new IllegalArgumentException("The objective name '" + string + "' is too long!");
         }
@@ -50,7 +51,7 @@ public class Scoreboard {
             throw new IllegalArgumentException("An objective with the name '" + string + "' already exists!");
         }
 
-        ScoreboardObjective scoreboardObjective = new ScoreboardObjective(this, string, scoreboardCriterion, string2);
+        ScoreboardObjective scoreboardObjective = new ScoreboardObjective(this, string, scoreboardCriterion, text, renderType);
         this.objectivesByCriterion.computeIfAbsent(scoreboardCriterion, scoreboardCriterionx -> Lists.newArrayList()).add(scoreboardObjective);
         this.objectivesByName.put(string, scoreboardObjective);
         this.onObjectiveCreated(scoreboardObjective);

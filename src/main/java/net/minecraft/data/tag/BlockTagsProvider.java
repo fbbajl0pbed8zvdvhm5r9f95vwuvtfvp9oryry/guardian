@@ -223,26 +223,49 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.PRISMARINE_BRICK_SLAB,
                 Blocks.DARK_PRISMARINE_SLAB
             );
-        this.getBuilder(BlockTags.CORALS).add(Blocks.TUBE_CORAL, Blocks.BRAIN_CORAL, Blocks.BUBBLE_CORAL, Blocks.FIRE_CORAL, Blocks.HORN_CORAL);
+        this.getBuilder(BlockTags.CORALS)
+            .add(
+                Blocks.TUBE_CORAL,
+                Blocks.BRAIN_CORAL,
+                Blocks.BUBBLE_CORAL,
+                Blocks.FIRE_CORAL,
+                Blocks.HORN_CORAL,
+                Blocks.TUBE_CORAL_FAN,
+                Blocks.BRAIN_CORAL_FAN,
+                Blocks.BUBBLE_CORAL_FAN,
+                Blocks.FIRE_CORAL_FAN,
+                Blocks.HORN_CORAL_FAN
+            );
         this.getBuilder(BlockTags.WALL_CORALS)
-            .add(Blocks.TUBE_CORAL_FAN, Blocks.BRAIN_CORAL_FAN, Blocks.BUBBLE_CORAL_FAN, Blocks.FIRE_CORAL_FAN, Blocks.HORN_CORAL_FAN);
+            .add(Blocks.TUBE_CORAL_WALL_FAN, Blocks.BRAIN_CORAL_WALL_FAN, Blocks.BUBBLE_CORAL_WALL_FAN, Blocks.FIRE_CORAL_WALL_FAN, Blocks.HORN_CORAL_WALL_FAN);
         this.getBuilder(BlockTags.SAND).add(Blocks.SAND, Blocks.RED_SAND);
         this.getBuilder(BlockTags.RAILS).add(Blocks.RAIL, Blocks.POWERED_RAIL, Blocks.DETECTOR_RAIL, Blocks.ACTIVATOR_RAIL);
-        this.getBuilder(BlockTags.f_0392384)
+        this.getBuilder(BlockTags.CORAL_BLOCKS)
             .add(Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.BUBBLE_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK, Blocks.HORN_CORAL_BLOCK);
-        this.getBuilder(BlockTags.f_9345819)
-            .add(
-                Blocks.DEAD_TUBE_CORAL_BLOCK,
-                Blocks.DEAD_BRAIN_CORAL_BLOCK,
-                Blocks.DEAD_BUBBLE_CORAL_BLOCK,
-                Blocks.DEAD_FIRE_CORAL_BLOCK,
-                Blocks.DEAD_HORN_CORAL_BLOCK
-            );
-        this.getBuilder(BlockTags.CORAL_BLOCKS).add(BlockTags.f_9345819).add(BlockTags.f_0392384);
         this.getBuilder(BlockTags.ICE).add(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.FROSTED_ICE);
         this.getBuilder(BlockTags.VALID_SPAWN).add(Blocks.GRASS_BLOCK, Blocks.PODZOL);
         this.getBuilder(BlockTags.LEAVES)
             .add(Blocks.JUNGLE_LEAVES, Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.ACACIA_LEAVES, Blocks.BIRCH_LEAVES);
+        this.getBuilder(BlockTags.IMPERMEABLE)
+            .add(
+                Blocks.GLASS,
+                Blocks.WHITE_STAINED_GLASS,
+                Blocks.ORANGE_STAINED_GLASS,
+                Blocks.MAGENTA_STAINED_GLASS,
+                Blocks.LIGHT_BLUE_STAINED_GLASS,
+                Blocks.YELLOW_STAINED_GLASS,
+                Blocks.LIME_STAINED_GLASS,
+                Blocks.PINK_STAINED_GLASS,
+                Blocks.GRAY_STAINED_GLASS,
+                Blocks.LIGHT_GRAY_STAINED_GLASS,
+                Blocks.CYAN_STAINED_GLASS,
+                Blocks.PURPLE_STAINED_GLASS,
+                Blocks.BLUE_STAINED_GLASS,
+                Blocks.BROWN_STAINED_GLASS,
+                Blocks.GREEN_STAINED_GLASS,
+                Blocks.RED_STAINED_GLASS,
+                Blocks.BLACK_STAINED_GLASS
+            );
     }
 
     @Override

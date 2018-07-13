@@ -32,11 +32,6 @@ public class ItemTags {
     public static final Tag<Item> SLABS = register("slabs");
     public static final Tag<Item> ANVIL = register("anvil");
     public static final Tag<Item> RAILS = register("rails");
-    public static final Tag<Item> f_2195231 = register("live_coral_blocks");
-    public static final Tag<Item> f_3284813 = register("dead_coral_blocks");
-    public static final Tag<Item> f_1646881 = register("coral_blocks");
-    public static final Tag<Item> f_1413205 = register("corals");
-    public static final Tag<Item> f_7125223 = register("coral_fans");
     public static final Tag<Item> LEAVES = register("leaves");
     public static final Tag<Item> BOATS = register("boats");
     public static final Tag<Item> FISHES = register("fishes");

@@ -117,14 +117,16 @@ public class ZippedPack extends CustomPack {
             ZipEntry zipEntry = enumeration.nextElement();
             if (!zipEntry.isDirectory() && zipEntry.getName().startsWith(string2)) {
                 String string3 = zipEntry.getName().substring(string2.length());
-                int j = string3.indexOf(47);
-                if (j >= 0) {
-                    String string4 = string3.substring(0, j);
-                    String string5 = string3.substring(j + 1);
-                    if (string5.startsWith(string + "/")) {
-                        String[] strings = string5.substring(string.length() + 2).split("/");
-                        if (strings.length >= i + 1 && !string3.endsWith(".mcmeta") && predicate.test(string5)) {
-                            list.add(new Identifier(string4, string5));
+                if (!string3.endsWith(".mcmeta")) {
+                    int j = string3.indexOf(47);
+                    if (j >= 0) {
+                        String string4 = string3.substring(j + 1);
+                        if (string4.startsWith(string + "/")) {
+                            String[] strings = string4.substring(string.length() + 2).split("/");
+                            if (strings.length >= i + 1 && predicate.test(string4)) {
+                                String string5 = string3.substring(0, j);
+                                list.add(new Identifier(string5, string4));
+                            }
                         }
                     }
                 }

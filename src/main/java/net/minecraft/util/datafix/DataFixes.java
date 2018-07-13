@@ -24,12 +24,14 @@ import net.minecraft.unmapped.C_1104906;
 import net.minecraft.unmapped.C_1234609;
 import net.minecraft.unmapped.C_1585647;
 import net.minecraft.unmapped.C_1688157;
+import net.minecraft.unmapped.C_2191368;
 import net.minecraft.unmapped.C_2271508;
 import net.minecraft.unmapped.C_2371978;
 import net.minecraft.unmapped.C_2428791;
 import net.minecraft.unmapped.C_2492004;
 import net.minecraft.unmapped.C_2512127;
 import net.minecraft.unmapped.C_2825543;
+import net.minecraft.unmapped.C_2945241;
 import net.minecraft.unmapped.C_2984396;
 import net.minecraft.unmapped.C_3173200;
 import net.minecraft.unmapped.C_3245010;
@@ -39,12 +41,15 @@ import net.minecraft.unmapped.C_3486144;
 import net.minecraft.unmapped.C_3611179;
 import net.minecraft.unmapped.C_3668844;
 import net.minecraft.unmapped.C_3683466;
+import net.minecraft.unmapped.C_3729037;
 import net.minecraft.unmapped.C_3880928;
 import net.minecraft.unmapped.C_3933389;
 import net.minecraft.unmapped.C_3989423;
+import net.minecraft.unmapped.C_4054306;
 import net.minecraft.unmapped.C_4177363;
 import net.minecraft.unmapped.C_4416677;
 import net.minecraft.unmapped.C_4434994;
+import net.minecraft.unmapped.C_4630589;
 import net.minecraft.unmapped.C_4676145;
 import net.minecraft.unmapped.C_4835723;
 import net.minecraft.unmapped.C_5323928;
@@ -65,6 +70,7 @@ import net.minecraft.unmapped.C_6984930;
 import net.minecraft.unmapped.C_7254174;
 import net.minecraft.unmapped.C_7316932;
 import net.minecraft.unmapped.C_7347232;
+import net.minecraft.unmapped.C_7377706;
 import net.minecraft.unmapped.C_7659113;
 import net.minecraft.unmapped.C_7684347;
 import net.minecraft.unmapped.C_8037344;
@@ -132,7 +138,7 @@ public class DataFixes {
             LOGGER.error("Unable to build datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setDaemon(true).setNameFormat("Bootstrap %d").build());
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1513);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1516);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(executorService);
     }
@@ -372,6 +378,7 @@ public class DataFixes {
                 }
             }
         );
+        dataFixerBuilder.addFixer(new C_7377706(schema60, false));
         Schema schema61 = dataFixerBuilder.addSchema(1490, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(
             C_8473338.m_7519824(schema61, "Rename melon_block", string -> Objects.equals(string, "minecraft:melon_block") ? "minecraft:melon" : string)
@@ -410,8 +417,15 @@ public class DataFixes {
         Schema schema70 = dataFixerBuilder.addSchema(1510, C_6093461::new);
         dataFixerBuilder.addFixer(C_8473338.m_7519824(schema70, "Block renamening fix", string -> C_0088668.f_9444932.getOrDefault(string, string)));
         dataFixerBuilder.addFixer(C_9500687.m_4073060(schema70, "Item renamening fix", string -> C_0088668.f_7730474.getOrDefault(string, string)));
+        dataFixerBuilder.addFixer(new C_3729037(schema70, false));
         dataFixerBuilder.addFixer(new C_0088668(schema70, true));
         dataFixerBuilder.addFixer(new C_8958464(schema70, false));
+        Schema schema71 = dataFixerBuilder.addSchema(1514, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_2945241(schema71, false));
+        dataFixerBuilder.addFixer(new C_4630589(schema71, false));
+        dataFixerBuilder.addFixer(new C_4054306(schema71, false));
+        Schema schema72 = dataFixerBuilder.addSchema(1515, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(C_8473338.m_7519824(schema72, "Rename coral fan blocks", string -> C_2191368.f_9210537.getOrDefault(string, string)));
     }
 }
 

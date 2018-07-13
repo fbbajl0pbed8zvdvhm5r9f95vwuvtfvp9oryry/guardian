@@ -171,62 +171,62 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
     }
 
     public void select() {
-        if (this.info.isOldCustomizedWorld()) {
-            this.minecraft
-                .openScreen(
-                    new C_9764232(
-                        () -> this.minecraft.openScreen(this.screen),
-                        new TranslatableText("selectWorld.unsupported.customized.title"),
-                        new TranslatableText("selectWorld.unsupported.customized.text", this.info.getVersionName().getFormattedString())
-                    )
-                );
-        } else if (this.info.isOutdated()) {
-            this.minecraft
-                .openScreen(
-                    new ConfirmScreen(
-                        (bl, i) -> {
-                            if (bl) {
-                                String string = this.info.getSaveName();
-                                EditWorldScreen.m_9348861(this.minecraft.getWorldStorageSource(), string);
-                            }
+        if (this.info.isOutdated() || this.info.isOldCustomizedWorld()) {
+            String string = I18n.translate("selectWorld.backupQuestion");
+            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "1.13-pre8");
+            if (this.info.isOldCustomizedWorld()) {
+                string = I18n.translate("selectWorld.backupQuestion.customized");
+                string2 = I18n.translate("selectWorld.backupWarning.customized");
+            }
 
-                            this.join();
-                        },
-                        I18n.translate("selectWorld.backupQuestion"),
-                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "1.13-pre7"),
-                        I18n.translate("selectWorld.backupJoinConfirmButton"),
-                        I18n.translate("selectWorld.backupJoinSkipButton"),
-                        0
-                    ) {
-                        @Override
-                        protected void init() {
-                            super.init();
-                            this.addButton(new ButtonWidget(1, this.width / 2 - 155 + 80, this.height / 6 + 120, 150, 20, I18n.translate("gui.cancel")) {
-                                @Override
-                                public void click(double d, double e) {
-                                    minecraft.openScreen(WorldSelectionEntry.this.screen);
-                                }
-                            });
-                        }
+            this.minecraft.openScreen(new ConfirmScreen((bl, i) -> {
+                if (bl) {
+                    String stringx = this.info.getSaveName();
+                    EditWorldScreen.m_9348861(this.minecraft.getWorldStorageSource(), stringx);
+                }
 
+                this.join();
+            }, string, string2, I18n.translate("selectWorld.backupJoinConfirmButton"), I18n.translate("selectWorld.backupJoinSkipButton"), 0) {
+                @Override
+                protected void init() {
+                    super.init();
+                    this.addButton(new ButtonWidget(1, this.width / 2 - 155 + 80, this.height / 6 + 120, 150, 20, I18n.translate("gui.cancel")) {
                         @Override
-                        public boolean keyPressed(int i, int j, int k) {
-                            if (i == 256) {
-                                this.minecraft.openScreen(WorldSelectionEntry.this.screen);
-                                return true;
-                            } else {
-                                return super.keyPressed(i, j, k);
-                            }
+                        public void click(double d, double e) {
+                            minecraft.openScreen(WorldSelectionEntry.this.screen);
                         }
+                    });
+                }
+
+                @Override
+                public boolean keyPressed(int i, int j, int k) {
+                    if (i == 256) {
+                        this.minecraft.openScreen(WorldSelectionEntry.this.screen);
+                        return true;
+                    } else {
+                        return super.keyPressed(i, j, k);
                     }
-                );
+                }
+            });
         } else if (this.info.isTooNew()) {
             this.minecraft
                 .openScreen(
                     new ConfirmScreen(
                         (bl, i) -> {
                             if (bl) {
-                                this.join();
+                                try {
+                                    this.join();
+                                } catch (Exception exception) {
+                                    LOGGER.error("Failure to open 'future world'", exception);
+                                    this.minecraft
+                                        .openScreen(
+                                            new C_9764232(
+                                                () -> this.minecraft.openScreen(this.screen),
+                                                new TranslatableText("selectWorld.futureworld.error.title"),
+                                                new TranslatableText("selectWorld.futureworld.error.text")
+                                            )
+                                        );
+                                }
                             } else {
                                 this.minecraft.openScreen(this.screen);
                             }
@@ -259,7 +259,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                         this.minecraft.openScreen(this.screen);
                     },
                     I18n.translate("selectWorld.deleteQuestion"),
-                    "'" + this.info.getName() + "' " + I18n.translate("selectWorld.deleteWarning"),
+                    I18n.translate("selectWorld.deleteWarning", this.info.getName()),
                     I18n.translate("selectWorld.deleteButton"),
                     I18n.translate("gui.cancel"),
                     0
@@ -272,14 +272,46 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
     }
 
     public void recreate() {
-        this.minecraft.openScreen(new ProgressScreen());
-        CreateWorldScreen createWorldScreen = new CreateWorldScreen(this.screen);
-        WorldStorage worldStorage = this.minecraft.getWorldStorageSource().get(this.info.getSaveName(), null);
-        WorldData worldData = worldStorage.loadData();
-        worldStorage.forceSave();
-        if (worldData != null) {
-            createWorldScreen.copyWorld(worldData);
-            this.minecraft.openScreen(createWorldScreen);
+        try {
+            this.minecraft.openScreen(new ProgressScreen());
+            CreateWorldScreen createWorldScreen = new CreateWorldScreen(this.screen);
+            WorldStorage worldStorage = this.minecraft.getWorldStorageSource().get(this.info.getSaveName(), null);
+            WorldData worldData = worldStorage.loadData();
+            worldStorage.forceSave();
+            if (worldData != null) {
+                createWorldScreen.copyWorld(worldData);
+                if (this.info.isOldCustomizedWorld()) {
+                    this.minecraft
+                        .openScreen(
+                            new ConfirmScreen(
+                                (bl, i) -> {
+                                    if (bl) {
+                                        this.minecraft.openScreen(createWorldScreen);
+                                    } else {
+                                        this.minecraft.openScreen(this.screen);
+                                    }
+                                },
+                                I18n.translate("selectWorld.recreate.customized.title"),
+                                I18n.translate("selectWorld.recreate.customized.text"),
+                                I18n.translate("gui.proceed"),
+                                I18n.translate("gui.cancel"),
+                                0
+                            )
+                        );
+                } else {
+                    this.minecraft.openScreen(createWorldScreen);
+                }
+            }
+        } catch (Exception exception) {
+            LOGGER.error("Unable to recreate world", exception);
+            this.minecraft
+                .openScreen(
+                    new C_9764232(
+                        () -> this.minecraft.openScreen(this.screen),
+                        new TranslatableText("selectWorld.recreate.error.title"),
+                        new TranslatableText("selectWorld.recreate.error.text")
+                    )
+                );
         }
     }
 

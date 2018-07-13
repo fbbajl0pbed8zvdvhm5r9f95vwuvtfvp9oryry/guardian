@@ -87,13 +87,10 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
             }
 
             if (bl) {
-                int l = 0xFF000000 | (k & 16579836) >> 2 | k & 0xFF000000;
-                int m = this.backgroundWidth - 8 - this.textRenderer.getWidth(string);
-                int n = 67;
-                this.textRenderer.draw(string, m, 68.0F, l);
-                this.textRenderer.draw(string, m + 1, 67.0F, l);
-                this.textRenderer.draw(string, m + 1, 68.0F, l);
-                this.textRenderer.draw(string, m, 67.0F, k);
+                int l = this.backgroundWidth - 8 - this.textRenderer.getWidth(string) - 2;
+                int m = 69;
+                fill(l - 2, 67, this.backgroundWidth - 8, 79, 1325400064);
+                this.textRenderer.drawWithShadow(string, l, 69.0F, k);
             }
         }
 

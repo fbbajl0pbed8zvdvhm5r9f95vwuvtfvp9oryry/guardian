@@ -17,7 +17,7 @@ public class Team extends AbstractTeam {
     private final Scoreboard scoreboard;
     private final String name;
     private final Set<String> members = Sets.newHashSet();
-    private String displayName;
+    private Text displayName;
     private Text prefix = new LiteralText("");
     private Text suffix = new LiteralText("");
     private boolean allowFriendlyFire = true;
@@ -30,7 +30,7 @@ public class Team extends AbstractTeam {
     public Team(Scoreboard scoreboard, String string) {
         this.scoreboard = scoreboard;
         this.name = string;
-        this.displayName = string;
+        this.displayName = new LiteralText(string);
     }
 
     @Override
@@ -38,13 +38,14 @@ public class Team extends AbstractTeam {
         return this.name;
     }
 
-    public String getDisplayName() {
+    public Text getDisplayName() {
         return this.displayName;
     }
 
     public Text getDecoratedDisplayName() {
         Text text = TextUtils.wrapInSquareBrackets(
-            new LiteralText(this.displayName)
+            this.displayName
+                .copy()
                 .withStyle(style -> style.setInsertion(this.name).setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.name))))
         );
         Formatting formatting = this.getColor();
@@ -55,12 +56,12 @@ public class Team extends AbstractTeam {
         return text;
     }
 
-    public void setDisplayName(String string) {
-        if (string == null) {
+    public void setDisplayName(Text text) {
+        if (text == null) {
             throw new IllegalArgumentException("Name cannot be null");
         }
 
-        this.displayName = string;
+        this.displayName = text;
         this.scoreboard.onTeamUpdated(this);
     }
 

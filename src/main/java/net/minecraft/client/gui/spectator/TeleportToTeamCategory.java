@@ -13,7 +13,6 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
@@ -100,7 +99,7 @@ public class TeleportToTeamCategory implements SpectatorMenuCategory, SpectatorM
 
         @Override
         public Text getDisplayName() {
-            return new LiteralText(this.team.getDisplayName());
+            return this.team.getDisplayName();
         }
 
         @Override

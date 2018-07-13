@@ -16,7 +16,7 @@ import net.minecraft.text.Text;
 
 public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
     private String name = "";
-    private String displayName = "";
+    private Text displayName = new LiteralText("");
     private Text prefix = new LiteralText("");
     private Text suffix = new LiteralText("");
     private String nameTagVisibility = AbstractTeam.Visibility.ALWAYS.key;
@@ -66,10 +66,10 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.name = packetByteBuf.readString(16);
         this.action = packetByteBuf.readByte();
         if (this.action == 0 || this.action == 2) {
-            this.displayName = packetByteBuf.readString(32);
+            this.displayName = packetByteBuf.readText();
             this.flags = packetByteBuf.readByte();
-            this.nameTagVisibility = packetByteBuf.readString(32);
-            this.collisionRule = packetByteBuf.readString(32);
+            this.nameTagVisibility = packetByteBuf.readString(40);
+            this.collisionRule = packetByteBuf.readString(40);
             this.color = packetByteBuf.readEnum(Formatting.class);
             this.prefix = packetByteBuf.readText();
             this.suffix = packetByteBuf.readText();
@@ -89,7 +89,7 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeString(this.name);
         packetByteBuf.writeByte(this.action);
         if (this.action == 0 || this.action == 2) {
-            packetByteBuf.writeString(this.displayName);
+            packetByteBuf.writeText(this.displayName);
             packetByteBuf.writeByte(this.flags);
             packetByteBuf.writeString(this.nameTagVisibility);
             packetByteBuf.writeString(this.collisionRule);
@@ -117,7 +117,7 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public String getDisplayName() {
+    public Text getDisplayName() {
         return this.displayName;
     }
 

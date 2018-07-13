@@ -39,6 +39,7 @@ public class BlockModelRenderer {
         object2IntLinkedOpenHashMap.defaultReturnValue(Integer.MAX_VALUE);
         return object2IntLinkedOpenHashMap;
     });
+    private static final ThreadLocal<Boolean> LIGHT_COLOR_CACHE_ENABLED = ThreadLocal.withInitial(() -> false);
 
     public BlockModelRenderer(BlockColors blockColors) {
         this.colors = blockColors;
@@ -345,23 +346,35 @@ public class BlockModelRenderer {
         }
     }
 
+    public static void enableLightColorCache() {
+        LIGHT_COLOR_CACHE_ENABLED.set(true);
+    }
+
     public static void clearLightColorCache() {
         LIGHT_COLOR_CACHE.get().clear();
+        LIGHT_COLOR_CACHE_ENABLED.set(false);
     }
 
     private static int getLightColor(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
-        Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = LIGHT_COLOR_CACHE.get();
-        int i = object2IntLinkedOpenHashMap.getInt(blockPos);
-        if (i != Integer.MAX_VALUE) {
-            return i;
+        Boolean boolean_ = LIGHT_COLOR_CACHE_ENABLED.get();
+        Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = null;
+        if (boolean_) {
+            object2IntLinkedOpenHashMap = LIGHT_COLOR_CACHE.get();
+            int i = object2IntLinkedOpenHashMap.getInt(blockPos);
+            if (i != Integer.MAX_VALUE) {
+                return i;
+            }
         }
 
         int j = blockState.getLightColor(blockLightView, blockPos);
-        if (object2IntLinkedOpenHashMap.size() == 50) {
-            object2IntLinkedOpenHashMap.removeFirstInt();
+        if (object2IntLinkedOpenHashMap != null) {
+            if (object2IntLinkedOpenHashMap.size() == 50) {
+                object2IntLinkedOpenHashMap.removeFirstInt();
+            }
+
+            object2IntLinkedOpenHashMap.put(blockPos.immutable(), j);
         }
 
-        object2IntLinkedOpenHashMap.put(blockPos.immutable(), j);
         return j;
     }
 

@@ -19,10 +19,14 @@ public class C_9764232 extends Screen {
     private int f_2959518;
 
     public C_9764232(Runnable runnable, Text text, Text text2) {
+        this(runnable, text, text2, "gui.back");
+    }
+
+    public C_9764232(Runnable runnable, Text text, Text text2, String string) {
         this.f_2747065 = runnable;
         this.f_3269878 = text;
         this.f_7730990 = text2;
-        this.f_4185907 = I18n.translate("gui.back");
+        this.f_4185907 = I18n.translate(string);
     }
 
     @Override

@@ -31,6 +31,8 @@ public class WorldData {
     private long seed;
     private WorldGeneratorType generatorType = WorldGeneratorType.DEFAULT;
     private NbtCompound generatorOptions = new NbtCompound();
+    @Nullable
+    private String legacyGeneratorOptions;
     private int spawnX;
     private int spawnY;
     private int spawnZ;
@@ -75,7 +77,7 @@ public class WorldData {
 
     protected WorldData() {
         this.dataFixer = null;
-        this.playerDataVersion = 1513;
+        this.playerDataVersion = 1516;
         this.setGeneratorOptions(new NbtCompound());
     }
 
@@ -94,6 +96,8 @@ public class WorldData {
             this.generatorType = WorldGeneratorType.byKey(string);
             if (this.generatorType == null) {
                 this.generatorType = WorldGeneratorType.DEFAULT;
+            } else if (this.generatorType == WorldGeneratorType.CUSTOMIZED) {
+                this.legacyGeneratorOptions = nbtCompound.getString("generatorOptions");
             } else if (this.generatorType.isVersioned()) {
                 int j = 0;
                 if (nbtCompound.contains("generatorVersion", 99)) {
@@ -107,6 +111,10 @@ public class WorldData {
         }
 
         this.defaultGameMode = GameMode.byId(nbtCompound.getInt("GameType"));
+        if (nbtCompound.contains("legacy_custom_options", 8)) {
+            this.legacyGeneratorOptions = nbtCompound.getString("legacy_custom_options");
+        }
+
         if (nbtCompound.contains("MapFeatures", 99)) {
             this.allowStructures = nbtCompound.getBoolean("MapFeatures");
         } else {
@@ -228,7 +236,7 @@ public class WorldData {
 
     public WorldData(WorldSettings worldSettings, String string) {
         this.dataFixer = null;
-        this.playerDataVersion = 1513;
+        this.playerDataVersion = 1516;
         this.setSettings(worldSettings);
         this.name = string;
         this.difficulty = DEFAULT_DIFFICULTY;
@@ -258,16 +266,20 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "1.13-pre7");
-        nbtCompound3.putInt("Id", 1513);
+        nbtCompound3.putString("Name", "1.13-pre8");
+        nbtCompound3.putInt("Id", 1516);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1513);
+        nbtCompound.putInt("DataVersion", 1516);
         nbtCompound.putLong("RandomSeed", this.seed);
-        nbtCompound.putString("generatorName", this.generatorType.getKey());
+        nbtCompound.putString("generatorName", this.generatorType.getName());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
         if (!this.generatorOptions.isEmpty()) {
             nbtCompound.put("generatorOptions", this.generatorOptions);
+        }
+
+        if (this.legacyGeneratorOptions != null) {
+            nbtCompound.putString("legacy_custom_options", this.legacyGeneratorOptions);
         }
 
         nbtCompound.putInt("GameType", this.defaultGameMode.getId());
@@ -367,7 +379,7 @@ public class WorldData {
 
     private void upgradePlayerData() {
         if (!this.upgradedPlayerData && this.playerData != null) {
-            if (this.playerDataVersion < 1513) {
+            if (this.playerDataVersion < 1516) {
                 if (this.dataFixer == null) {
                     throw new NullPointerException("Fixer Upper not set inside LevelData, and the player tag is not upgraded.");
                 }

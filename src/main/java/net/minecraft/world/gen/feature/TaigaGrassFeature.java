@@ -11,7 +11,7 @@ import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class TaigaGrassFeature extends Feature<FeatureConfiguration> {
     public BlockState pickPlant(Random random) {
-        return random.nextInt(5) > 0 ? Blocks.LARGE_FERN.defaultState() : Blocks.TALL_GRASS.defaultState();
+        return random.nextInt(5) > 0 ? Blocks.FERN.defaultState() : Blocks.GRASS.defaultState();
     }
 
     public boolean place(

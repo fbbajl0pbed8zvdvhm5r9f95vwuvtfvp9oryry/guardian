@@ -1,0 +1,47 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+
+public class CoralFanBlock extends BaseCoralPlantTypeBlock {
+    private final Block deadBlock;
+
+    protected CoralFanBlock(Block block, Block.Properties properties) {
+        super(properties);
+        this.deadBlock = block;
+    }
+
+    @Override
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        this.checkLivingConditions(world, blockPos);
+    }
+
+    @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        if (!canSurvive(world, blockPos)) {
+            world.setBlockState(blockPos, this.deadBlock.defaultState().set(WATERLOGGED, false), 2);
+        }
+    }
+
+    @Override
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        if (direction == Direction.DOWN && !blockState.canSurvive(worldAccess, blockPos)) {
+            return Blocks.AIR.defaultState();
+        }
+
+        this.checkLivingConditions(worldAccess, blockPos);
+        if (blockState.get(WATERLOGGED)) {
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
+        }
+
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+    }
+}
+

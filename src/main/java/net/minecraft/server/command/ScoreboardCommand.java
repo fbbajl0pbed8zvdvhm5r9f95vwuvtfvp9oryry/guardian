@@ -4,9 +4,9 @@ import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -21,21 +21,21 @@ import net.minecraft.command.argument.OperationArgument;
 import net.minecraft.command.argument.ScoreHolderArgument;
 import net.minecraft.command.argument.ScoreboardCriterionArgument;
 import net.minecraft.command.argument.ScoreboardDisplaySlotArgument;
+import net.minecraft.command.argument.TextArgument;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
 
 public class ScoreboardCommand {
     private static final SimpleCommandExceptionType OBJECTIVE_ALREADY_EXISTS_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.scoreboard.objectives.add.duplicate")
-    );
-    private static final DynamicCommandExceptionType f_6370808 = new DynamicCommandExceptionType(
-        object -> new TranslatableText("commands.scoreboard.objectives.add.longDisplayName", object)
     );
     private static final SimpleCommandExceptionType DISPLAY_SLOT_ALREADY_EMPTY_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.scoreboard.objectives.display.alreadyEmpty")
@@ -71,17 +71,17 @@ public class ScoreboardCommand {
                                                         commandContext.getSource(),
                                                         StringArgumentType.getString(commandContext, "objective"),
                                                         ScoreboardCriterionArgument.getCriterion(commandContext, "criteria"),
-                                                        StringArgumentType.getString(commandContext, "objective")
+                                                        new LiteralText(StringArgumentType.getString(commandContext, "objective"))
                                                     )
                                                 )
                                                 .then(
-                                                    CommandManager.argument("displayName", StringArgumentType.greedyString())
+                                                    CommandManager.argument("displayName", TextArgument.text())
                                                         .executes(
                                                             commandContext -> addObjective(
                                                                 commandContext.getSource(),
                                                                 StringArgumentType.getString(commandContext, "objective"),
                                                                 ScoreboardCriterionArgument.getCriterion(commandContext, "criteria"),
-                                                                StringArgumentType.getString(commandContext, "displayName")
+                                                                TextArgument.getText(commandContext, "displayName")
                                                             )
                                                         )
                                                 )
@@ -95,16 +95,17 @@ public class ScoreboardCommand {
                                         .then(
                                             CommandManager.literal("displayname")
                                                 .then(
-                                                    CommandManager.argument("displayName", StringArgumentType.greedyString())
+                                                    CommandManager.argument("displayName", TextArgument.text())
                                                         .executes(
                                                             commandContext -> setDisplayName(
                                                                 commandContext.getSource(),
                                                                 ObjectiveArgument.getObjective(commandContext, "objective"),
-                                                                StringArgumentType.getString(commandContext, "displayName")
+                                                                TextArgument.getText(commandContext, "displayName")
                                                             )
                                                         )
                                                 )
                                         )
+                                        .then(renderType())
                                 )
                         )
                         .then(
@@ -313,6 +314,21 @@ public class ScoreboardCommand {
                         )
                 )
         );
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> renderType() {
+        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = CommandManager.literal("rendertype");
+
+        for (ScoreboardCriterion.RenderType renderType : ScoreboardCriterion.RenderType.values()) {
+            literalArgumentBuilder.then(
+                CommandManager.literal(renderType.getKey())
+                    .executes(
+                        commandContext -> setRenderType(commandContext.getSource(), ObjectiveArgument.getObjective(commandContext, "objective"), renderType)
+                    )
+            );
+        }
+
+        return literalArgumentBuilder;
     }
 
     private static CompletableFuture<Suggestions> suggestTriggers(
@@ -617,14 +633,25 @@ public class ScoreboardCommand {
         return 0;
     }
 
-    private static int setDisplayName(CommandSourceStack commandSourceStack, ScoreboardObjective scoreboardObjective, String string) {
-        if (!scoreboardObjective.getDisplayName().equals(string)) {
-            scoreboardObjective.setDisplayName(string);
+    private static int setDisplayName(CommandSourceStack commandSourceStack, ScoreboardObjective scoreboardObjective, Text text) {
+        if (!scoreboardObjective.getDisplayName().equals(text)) {
+            scoreboardObjective.setDisplayName(text);
             commandSourceStack.sendSuccess(
                 new TranslatableText(
                     "commands.scoreboard.objectives.modify.displayname", scoreboardObjective.getName(), scoreboardObjective.generateBracketedDisplayName()
                 ),
                 true
+            );
+        }
+
+        return 0;
+    }
+
+    private static int setRenderType(CommandSourceStack commandSourceStack, ScoreboardObjective scoreboardObjective, ScoreboardCriterion.RenderType renderType) {
+        if (scoreboardObjective.getRenderType() != renderType) {
+            scoreboardObjective.setRenderType(renderType);
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.scoreboard.objectives.modify.rendertype", scoreboardObjective.generateBracketedDisplayName()), true
             );
         }
 
@@ -640,7 +667,7 @@ public class ScoreboardCommand {
         return scoreboard.getObjectives().size();
     }
 
-    private static int addObjective(CommandSourceStack commandSourceStack, String string, ScoreboardCriterion scoreboardCriterion, String string2) throws CommandSyntaxException {
+    private static int addObjective(CommandSourceStack commandSourceStack, String string, ScoreboardCriterion scoreboardCriterion, Text text) throws CommandSyntaxException {
         Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         if (scoreboard.getObjective(string) != null) {
             throw OBJECTIVE_ALREADY_EXISTS_EXCEPTION.create();
@@ -650,11 +677,7 @@ public class ScoreboardCommand {
             throw ObjectiveArgument.NAME_TOO_LONG_EXCEPTION.create(16);
         }
 
-        if (string2.length() > 32) {
-            throw f_6370808.create(32);
-        }
-
-        scoreboard.createObjective(string, scoreboardCriterion, string2);
+        scoreboard.createObjective(string, scoreboardCriterion, text, scoreboardCriterion.getRenderType());
         ScoreboardObjective scoreboardObjective = scoreboard.getObjective(string);
         commandSourceStack.sendSuccess(
             new TranslatableText("commands.scoreboard.objectives.add.success", scoreboardObjective.generateBracketedDisplayName()), true

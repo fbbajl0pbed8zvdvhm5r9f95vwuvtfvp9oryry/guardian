@@ -24,6 +24,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.unmapped.C_5752173;
 import net.minecraft.unmapped.C_9641655;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
@@ -35,9 +36,11 @@ public class FontManager implements ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map<Identifier, TextRenderer> fonts = Maps.newHashMap();
     private final TextureManager textureManager;
+    private boolean forceUnicode;
 
-    public FontManager(TextureManager textureManager) {
+    public FontManager(TextureManager textureManager, boolean bl) {
         this.textureManager = textureManager;
+        this.forceUnicode = bl;
     }
 
     @Override
@@ -48,6 +51,7 @@ public class FontManager implements ResourceReloadListener {
         for (Identifier identifier : resourceManager.listResources("font", stringx -> stringx.endsWith(".json"))) {
             String string = identifier.getPath();
             Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring("font/".length(), string.length() - ".json".length()));
+            List<GlyphProvider> list = map.computeIfAbsent(identifier2, identifierx -> Lists.newArrayList(new C_5752173()));
 
             try {
                 for (Resource resource : resourceManager.getResources(identifier)) {
@@ -60,16 +64,17 @@ public class FontManager implements ResourceReloadListener {
                             JsonObject jsonObject = JsonUtils.asJsonObject(jsonArray.get(i), "providers[" + i + "]");
 
                             try {
-                                GlyphProvider glyphProvider = C_9641655.m_0652664(JsonUtils.getString(jsonObject, "type"))
-                                    .m_6335352(jsonObject)
-                                    .m_9673130(resourceManager);
-                                if (glyphProvider != null) {
-                                    map.computeIfAbsent(identifier2, identifierx -> Lists.newArrayList()).add(glyphProvider);
+                                C_9641655 c_9641655 = C_9641655.m_0652664(JsonUtils.getString(jsonObject, "type"));
+                                if (!this.forceUnicode || c_9641655 == C_9641655.f_4406676 || !identifier2.equals(Minecraft.DEFAULT_FONT_LOCATION)) {
+                                    GlyphProvider glyphProvider = c_9641655.m_6335352(jsonObject).m_9673130(resourceManager);
+                                    if (glyphProvider != null) {
+                                        list.add(glyphProvider);
+                                    }
                                 }
                             } catch (RuntimeException runtimeException) {
                                 LOGGER.warn(
                                     "Unable to read definition '{}' in fonts.json in resourcepack: '{}': {}",
-                                    identifier,
+                                    identifier2,
                                     resource.getSourceName(),
                                     runtimeException.getMessage()
                                 );
@@ -77,11 +82,15 @@ public class FontManager implements ResourceReloadListener {
                         }
                     } catch (RuntimeException runtimeException2) {
                         LOGGER.warn(
-                            "Unable to font '{}' in fonts.json in resourcepack: '{}': {}", identifier, resource.getSourceName(), runtimeException2.getMessage()
+                            "Unable to load font '{}' in fonts.json in resourcepack: '{}': {}",
+                            identifier2,
+                            resource.getSourceName(),
+                            runtimeException2.getMessage()
                         );
                     }
                 }
-            } catch (IOException var30) {
+            } catch (IOException iOException) {
+                LOGGER.warn("Unable to load font '{}' in fonts.json: {}", identifier2, iOException.getMessage());
             }
         }
 
@@ -89,11 +98,11 @@ public class FontManager implements ResourceReloadListener {
             .distinct()
             .forEach(
                 identifierx -> {
-                    List<GlyphProvider> list = map.getOrDefault(identifierx, Collections.emptyList());
-                    Collections.reverse(list);
+                    List<GlyphProvider> listx = map.getOrDefault(identifierx, Collections.emptyList());
+                    Collections.reverse(listx);
                     this.fonts
                         .computeIfAbsent(identifierx, identifierxx -> new TextRenderer(this.textureManager, new FontSet(this.textureManager, identifierxx)))
-                        .reload(list);
+                        .reload(listx);
                 }
             );
     }
@@ -101,6 +110,13 @@ public class FontManager implements ResourceReloadListener {
     @Nullable
     public TextRenderer getFont(Identifier identifier) {
         return this.fonts.get(identifier);
+    }
+
+    public void setForceUnicode(boolean bl) {
+        if (bl != this.forceUnicode) {
+            this.forceUnicode = bl;
+            this.reload(Minecraft.getInstance().getResourceManager());
+        }
     }
 }
 

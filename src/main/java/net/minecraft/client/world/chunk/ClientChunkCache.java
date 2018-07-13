@@ -2,6 +2,7 @@ package net.minecraft.client.world.chunk;
 
 import com.google.common.base.MoreObjects;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -22,14 +23,14 @@ import org.apache.logging.log4j.Logger;
 public class ClientChunkCache implements ChunkSource {
     private static final Logger LOGGER = LogManager.getLogger();
     private final WorldChunk empty;
-    private final Long2ObjectMap<WorldChunk> chunks = new Long2ObjectOpenHashMap<WorldChunk>(8192) {
+    private final Long2ObjectMap<WorldChunk> chunks = Long2ObjectMaps.synchronize(new Long2ObjectOpenHashMap<WorldChunk>(8192) {
         @Override
         protected void rehash(int i) {
             if (i > this.key.length) {
                 super.rehash(i);
             }
         }
-    };
+    });
     private final World world;
 
     public ClientChunkCache(World world) {

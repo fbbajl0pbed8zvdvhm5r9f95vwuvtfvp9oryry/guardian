@@ -753,11 +753,30 @@ public class Item implements ItemLike {
         register(Blocks.BUBBLE_CORAL, CreativeModeTab.DECORATIONS);
         register(Blocks.FIRE_CORAL, CreativeModeTab.DECORATIONS);
         register(Blocks.HORN_CORAL, CreativeModeTab.DECORATIONS);
-        register(Blocks.TUBE_CORAL_FAN, CreativeModeTab.DECORATIONS);
-        register(Blocks.BRAIN_CORAL_FAN, CreativeModeTab.DECORATIONS);
-        register(Blocks.BUBBLE_CORAL_FAN, CreativeModeTab.DECORATIONS);
-        register(Blocks.FIRE_CORAL_FAN, CreativeModeTab.DECORATIONS);
-        register(Blocks.HORN_CORAL_FAN, CreativeModeTab.DECORATIONS);
+        register(new WheatSeedsItem(Blocks.TUBE_CORAL_FAN, Blocks.TUBE_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
+        register(new WheatSeedsItem(Blocks.BRAIN_CORAL_FAN, Blocks.BRAIN_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
+        register(new WheatSeedsItem(Blocks.BUBBLE_CORAL_FAN, Blocks.BUBBLE_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
+        register(new WheatSeedsItem(Blocks.FIRE_CORAL_FAN, Blocks.FIRE_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
+        register(new WheatSeedsItem(Blocks.HORN_CORAL_FAN, Blocks.HORN_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
+        register(
+            new WheatSeedsItem(Blocks.DEAD_TUBE_CORAL_FAN, Blocks.DEAD_TUBE_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS))
+        );
+        register(
+            new WheatSeedsItem(
+                Blocks.DEAD_BRAIN_CORAL_FAN, Blocks.DEAD_BRAIN_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)
+            )
+        );
+        register(
+            new WheatSeedsItem(
+                Blocks.DEAD_BUBBLE_CORAL_FAN, Blocks.DEAD_BUBBLE_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)
+            )
+        );
+        register(
+            new WheatSeedsItem(Blocks.DEAD_FIRE_CORAL_FAN, Blocks.DEAD_FIRE_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS))
+        );
+        register(
+            new WheatSeedsItem(Blocks.DEAD_HORN_CORAL_FAN, Blocks.DEAD_HORN_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS))
+        );
         register(Blocks.BLUE_ICE, CreativeModeTab.BUILDING_BLOCKS);
         register(new BlockItem(Blocks.CONDUIT, new Item.Properties().creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE)));
         register(new DoubleBlockItem(Blocks.IRON_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
