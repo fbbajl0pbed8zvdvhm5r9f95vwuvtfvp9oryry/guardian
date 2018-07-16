@@ -36,7 +36,7 @@ import net.minecraft.world.chunk.WorldChunk;
 
 @Environment(EnvType.CLIENT)
 public class RenderChunk {
-    private World world;
+    private volatile World world;
     private final WorldRenderer renderer;
     public static int updateCounter;
     public CompiledChunk compiled = CompiledChunk.UNCOMPILED;
@@ -110,100 +110,103 @@ public class RenderChunk {
         int i = 1;
         BlockPos blockPos = this.origin;
         BlockPos blockPos2 = blockPos.add(15, 15, 15);
-        WorldRegion worldRegion = new WorldRegion(this.world, blockPos.add(-1, -1, -1), blockPos.add(16, 16, 16), 1);
-        chunkCompileTask.getLock().lock();
+        World world = this.world;
+        if (world != null) {
+            chunkCompileTask.getLock().lock();
 
-        try {
-            if (chunkCompileTask.getStatus() != ChunkCompileTask.Status.COMPILING) {
-                return;
-            }
-
-            chunkCompileTask.setCompiledChunk(compiledChunk);
-        } finally {
-            chunkCompileTask.getLock().unlock();
-        }
-
-        ChunkOcclusionGraph chunkOcclusionGraph = new ChunkOcclusionGraph();
-        Set<BlockEntity> set = Sets.newHashSet();
-        if (!worldRegion.isEmpty()) {
-            updateCounter++;
-            boolean[] bls = new boolean[BlockLayer.values().length];
-            BlockModelRenderer.enableLightColorCache();
-            Random random = new Random();
-            BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
-
-            for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
-                BlockState blockState = worldRegion.getBlockState(mutable);
-                Block block = blockState.getBlock();
-                if (blockState.isSolidRender(worldRegion, mutable)) {
-                    chunkOcclusionGraph.close(mutable);
+            try {
+                if (chunkCompileTask.getStatus() != ChunkCompileTask.Status.COMPILING) {
+                    return;
                 }
 
-                if (block.hasBlockEntity()) {
-                    BlockEntity blockEntity = worldRegion.getBlockEntity(mutable, WorldChunk.BlockEntityCreationType.CHECK);
-                    if (blockEntity != null) {
-                        BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.INSTANCE.getRenderer(blockEntity);
-                        if (blockEntityRenderer != null) {
-                            compiledChunk.addRenderableBlockEntity(blockEntity);
-                            if (blockEntityRenderer.shouldRenderOffScreen(blockEntity)) {
-                                set.add(blockEntity);
+                chunkCompileTask.setCompiledChunk(compiledChunk);
+            } finally {
+                chunkCompileTask.getLock().unlock();
+            }
+
+            WorldRegion worldRegion = new WorldRegion(world, blockPos.add(-1, -1, -1), blockPos.add(16, 16, 16), 1);
+            ChunkOcclusionGraph chunkOcclusionGraph = new ChunkOcclusionGraph();
+            Set<BlockEntity> set = Sets.newHashSet();
+            if (!worldRegion.isEmpty()) {
+                updateCounter++;
+                boolean[] bls = new boolean[BlockLayer.values().length];
+                BlockModelRenderer.enableLightColorCache();
+                Random random = new Random();
+                BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
+
+                for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
+                    BlockState blockState = worldRegion.getBlockState(mutable);
+                    Block block = blockState.getBlock();
+                    if (blockState.isSolidRender(worldRegion, mutable)) {
+                        chunkOcclusionGraph.close(mutable);
+                    }
+
+                    if (block.hasBlockEntity()) {
+                        BlockEntity blockEntity = worldRegion.getBlockEntity(mutable, WorldChunk.BlockEntityCreationType.CHECK);
+                        if (blockEntity != null) {
+                            BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.INSTANCE.getRenderer(blockEntity);
+                            if (blockEntityRenderer != null) {
+                                compiledChunk.addRenderableBlockEntity(blockEntity);
+                                if (blockEntityRenderer.shouldRenderOffScreen(blockEntity)) {
+                                    set.add(blockEntity);
+                                }
                             }
                         }
                     }
-                }
 
-                FluidState fluidState = worldRegion.getFluidState(mutable);
-                if (!fluidState.isEmpty()) {
-                    BlockLayer blockLayer = fluidState.getRenderLayer();
-                    int j = blockLayer.ordinal();
-                    BufferBuilder bufferBuilder = chunkCompileTask.getBuffers().get(j);
-                    if (!compiledChunk.hasLayer(blockLayer)) {
-                        compiledChunk.setLayer(blockLayer);
-                        this.beginLayer(bufferBuilder, blockPos);
+                    FluidState fluidState = worldRegion.getFluidState(mutable);
+                    if (!fluidState.isEmpty()) {
+                        BlockLayer blockLayer = fluidState.getRenderLayer();
+                        int j = blockLayer.ordinal();
+                        BufferBuilder bufferBuilder = chunkCompileTask.getBuffers().get(j);
+                        if (!compiledChunk.hasLayer(blockLayer)) {
+                            compiledChunk.setLayer(blockLayer);
+                            this.beginLayer(bufferBuilder, blockPos);
+                        }
+
+                        bls[j] |= blockRenderDispatcher.tesselateLiquid(mutable, worldRegion, bufferBuilder, fluidState);
                     }
 
-                    bls[j] |= blockRenderDispatcher.tesselateLiquid(mutable, worldRegion, bufferBuilder, fluidState);
+                    if (blockState.getRenderType() != RenderType.INVISIBLE) {
+                        BlockLayer blockLayer2 = block.getRenderLayer();
+                        int k = blockLayer2.ordinal();
+                        BufferBuilder bufferBuilder2 = chunkCompileTask.getBuffers().get(k);
+                        if (!compiledChunk.hasLayer(blockLayer2)) {
+                            compiledChunk.setLayer(blockLayer2);
+                            this.beginLayer(bufferBuilder2, blockPos);
+                        }
+
+                        bls[k] |= blockRenderDispatcher.render(blockState, mutable, worldRegion, bufferBuilder2, random);
+                    }
                 }
 
-                if (blockState.getRenderType() != RenderType.INVISIBLE) {
-                    BlockLayer blockLayer2 = block.getRenderLayer();
-                    int k = blockLayer2.ordinal();
-                    BufferBuilder bufferBuilder2 = chunkCompileTask.getBuffers().get(k);
-                    if (!compiledChunk.hasLayer(blockLayer2)) {
-                        compiledChunk.setLayer(blockLayer2);
-                        this.beginLayer(bufferBuilder2, blockPos);
+                for (BlockLayer blockLayer3 : BlockLayer.values()) {
+                    if (bls[blockLayer3.ordinal()]) {
+                        compiledChunk.setBlock(blockLayer3);
                     }
 
-                    bls[k] |= blockRenderDispatcher.render(blockState, mutable, worldRegion, bufferBuilder2, random);
+                    if (compiledChunk.hasLayer(blockLayer3)) {
+                        this.endLayer(blockLayer3, f, g, h, chunkCompileTask.getBuffers().get(blockLayer3), compiledChunk);
+                    }
                 }
+
+                BlockModelRenderer.clearLightColorCache();
             }
 
-            for (BlockLayer blockLayer3 : BlockLayer.values()) {
-                if (bls[blockLayer3.ordinal()]) {
-                    compiledChunk.setBlock(blockLayer3);
-                }
+            compiledChunk.setOcclusionData(chunkOcclusionGraph.resolve());
+            this.taskLock.lock();
 
-                if (compiledChunk.hasLayer(blockLayer3)) {
-                    this.endLayer(blockLayer3, f, g, h, chunkCompileTask.getBuffers().get(blockLayer3), compiledChunk);
-                }
+            try {
+                Set<BlockEntity> set2 = Sets.newHashSet(set);
+                Set<BlockEntity> set3 = Sets.newHashSet(this.globalBlockEntities);
+                set2.removeAll(this.globalBlockEntities);
+                set3.removeAll(set);
+                this.globalBlockEntities.clear();
+                this.globalBlockEntities.addAll(set);
+                this.renderer.updateGlobalBlockEntities(set3, set2);
+            } finally {
+                this.taskLock.unlock();
             }
-
-            BlockModelRenderer.clearLightColorCache();
-        }
-
-        compiledChunk.setOcclusionData(chunkOcclusionGraph.resolve());
-        this.taskLock.lock();
-
-        try {
-            Set<BlockEntity> set2 = Sets.newHashSet(set);
-            Set<BlockEntity> set3 = Sets.newHashSet(this.globalBlockEntities);
-            set2.removeAll(this.globalBlockEntities);
-            set3.removeAll(set);
-            this.globalBlockEntities.clear();
-            this.globalBlockEntities.addAll(set);
-            this.renderer.updateGlobalBlockEntities(set3, set2);
-        } finally {
-            this.taskLock.unlock();
         }
     }
 

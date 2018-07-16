@@ -164,9 +164,8 @@ public final class NaturalSpawner {
         WorldChunk worldChunk = world.getChunkAt(i, j);
         int k = i * 16 + world.random.nextInt(16);
         int l = j * 16 + world.random.nextInt(16);
-        int m = MathHelper.roundUp(worldChunk.getHeight(HeightMap.Type.LIGHT_BLOCKING, k, l) + 1, 16);
-        int n = world.random.nextInt(m > 0 ? m : worldChunk.getHighestSectionOffset() + 16 - 1);
-        return new BlockPos(k, n, l);
+        int m = world.random.nextInt(worldChunk.getHeight(HeightMap.Type.LIGHT_BLOCKING, k, l) + 1) + 1;
+        return new BlockPos(k, m, l);
     }
 
     public static boolean canSpawnInside(BlockState blockState, FluidState fluidState) {

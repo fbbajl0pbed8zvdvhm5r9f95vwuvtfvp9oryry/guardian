@@ -209,15 +209,18 @@ public interface WorldView extends BlockView {
 
         VoxelShape voxelShape3 = this.getBlockCollisions(voxelShape, voxelShape2, bl, bl3);
         if ((!bl || voxelShape3.isEmpty()) && entity != null) {
-            return voxelShape.isEmpty() ? VoxelShapes.empty() : this.m_19803363(entity, voxelShape, bl, set, voxelShape3);
+            return voxelShape.isEmpty()
+                ? VoxelShapes.empty()
+                : VoxelShapes.joinUnoptimized(voxelShape3, this.m_19803363(entity, voxelShape, bl, set), BooleanOp.OR);
         } else {
             return voxelShape3;
         }
     }
 
-    default VoxelShape m_19803363(@Nullable Entity entity, VoxelShape voxelShape, boolean bl, Set<Entity> set, VoxelShape voxelShape2) {
+    default VoxelShape m_19803363(@Nullable Entity entity, VoxelShape voxelShape, boolean bl, Set<Entity> set) {
         Box box = voxelShape.bounds();
         List<Entity> list = this.getEntities(entity, box.expand(0.25));
+        VoxelShape voxelShape2 = VoxelShapes.empty();
 
         for (int i = 0; i < list.size(); i++) {
             Entity entity2 = list.get(i);

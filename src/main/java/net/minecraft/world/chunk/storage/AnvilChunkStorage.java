@@ -100,8 +100,9 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
 
         nbtCompound = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound, Math.max(1493, k));
-        if (k < 1516) {
-            nbtCompound.getCompound("Level").putBoolean("shouldSave", true);
+        if (k < 1517) {
+            nbtCompound.putInt("DataVersion", 1517);
+            this.queueChunkSave(new ChunkPos(i, j), nbtCompound);
         }
 
         return nbtCompound;
@@ -201,14 +202,14 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1516);
+            nbtCompound.putInt("DataVersion", 1517);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
-            if (chunkAccess instanceof WorldChunk) {
+            if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.WORLD_CHUNK) {
                 this.writeChunkToNbt((WorldChunk)chunkAccess, world, nbtCompound2);
             } else {
-                if (this.chunkSaveQueue.containsKey(chunkPos) && this.getChunkType(this.chunkSaveQueue.get(chunkPos)) == ChunkStatus.ChunkType.WORLD_CHUNK
-                    || this.getChunkType(this.upgradeChunkNbt(world, chunkPos.x, chunkPos.z)) == ChunkStatus.ChunkType.WORLD_CHUNK) {
+                NbtCompound nbtCompound3 = this.getChunkNbt(world, chunkPos.x, chunkPos.z);
+                if (nbtCompound3 != null && this.getChunkType(nbtCompound3) == ChunkStatus.ChunkType.WORLD_CHUNK) {
                     return;
                 }
 
@@ -636,10 +637,6 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         for (String string2 : nbtCompound5.getKeys()) {
             GenerationStep.Carving carving = GenerationStep.Carving.valueOf(string2);
             protoChunk.setCarvingMask(carving, BitSet.valueOf(nbtCompound5.getByteArray(string2)));
-        }
-
-        if (nbtCompound.getBoolean("shouldSave")) {
-            protoChunk.setDirty(true);
         }
 
         return protoChunk;

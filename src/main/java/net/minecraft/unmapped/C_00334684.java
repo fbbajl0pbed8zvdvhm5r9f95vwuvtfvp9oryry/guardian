@@ -93,7 +93,7 @@ public class C_00334684 implements GlyphProvider {
         @Override
         public GlyphProvider m_11575379(ResourceManager resourceManager) {
             try (Resource resource = resourceManager.getResource(this.f_49790993)) {
-                NativeImage nativeImage = NativeImage.read(null, resource.asStream());
+                NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, resource.asStream());
                 int i = nativeImage.getWidth();
                 int j = nativeImage.getHeight();
                 int k = i / this.f_27704373.get(0).length();

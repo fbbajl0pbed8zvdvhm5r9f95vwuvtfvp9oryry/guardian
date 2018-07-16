@@ -167,9 +167,10 @@ public class ChatScreen extends Screen {
                     i = Math.max(i, this.textRenderer.getWidth(suggestion.getText()));
                 }
 
-                int j = MathHelper.clamp(this.chatField.getScreenX(suggestions.getRange().getStart() + 1), 0, this.width - i);
+                int j = this.m_99247910() ? 1 : 0;
+                int k = MathHelper.clamp(this.chatField.getScreenX(suggestions.getRange().getStart() + j), 0, this.width - i);
                 this.suggestions = new ChatScreen.SuggestionsList(
-                    j, this.height - 12, i, suggestions, this.m_99247910() ? new ChatScreen.C_02365426() : new ChatScreen.C_78637641()
+                    k, this.height - 12, i, suggestions, this.m_99247910() ? new ChatScreen.C_02365426() : new ChatScreen.C_78637641()
                 );
             }
         }

@@ -193,19 +193,6 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    public void m_38414216(int i, int j, byte b) {
-        if (!this.format.m_21739716()) {
-            throw new IllegalArgumentException(String.format("setPixelLuminance only works on image with luminance; have %s", this.format));
-        }
-
-        if (i <= this.width && j <= this.height) {
-            this.checkAllocated();
-            MemoryUtil.memByteBuffer(this.pixels, this.size).put((i + j * this.width) * this.format.components() + this.format.m_62374598() / 8, b);
-        } else {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
-        }
-    }
-
     public byte getLuminanceOrAlpha(int i, int j) {
         if (!this.format.hasLuminanceOrAlpha()) {
             throw new IllegalArgumentException(String.format("no luminance or alpha in %s", this.format));
@@ -504,16 +491,8 @@ public final class NativeImage implements AutoCloseable {
             return this.glFormat;
         }
 
-        public boolean m_21739716() {
-            return this.hasLuminance;
-        }
-
         public boolean hasAlpha() {
             return this.hasAlpha;
-        }
-
-        public int m_62374598() {
-            return this.luminanceOffset;
         }
 
         public int alphaOffset() {
