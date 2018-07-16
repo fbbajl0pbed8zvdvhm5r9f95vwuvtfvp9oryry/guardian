@@ -9,11 +9,11 @@ import net.minecraft.util.Utils;
 public enum MissingGlyph implements RawGlyph {
     INSTANCE;
 
-    private static final NativeImage IMAGE_DATA = Utils.make(new NativeImage(NativeImage.Format.LUMINANCE, 5, 8, false), nativeImage -> {
+    private static final NativeImage IMAGE_DATA = Utils.make(new NativeImage(NativeImage.Format.RGBA, 5, 8, false), nativeImage -> {
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 5; j++) {
                 boolean bl = j == 0 || j + 1 == 5 || i == 0 || i + 1 == 8;
-                nativeImage.m_9086759(j, i, (byte)(bl ? 255 : 0));
+                nativeImage.setPixelRGBA(j, i, bl ? -1 : -16777216);
             }
         }
 
@@ -47,7 +47,7 @@ public enum MissingGlyph implements RawGlyph {
 
     @Override
     public boolean isColored() {
-        return false;
+        return true;
     }
 }
 

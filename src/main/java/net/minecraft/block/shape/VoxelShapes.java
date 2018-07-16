@@ -374,10 +374,20 @@ public final class VoxelShapes {
 
         if (doubleList.getDouble(doubleList.size() - 1) < doubleList2.getDouble(0) - 1.0E-7) {
             return new DisjointIndexMerger(doubleList, doubleList2, false);
-        } else if (doubleList2.getDouble(doubleList2.size() - 1) < doubleList.getDouble(0) - 1.0E-7) {
+        }
+
+        if (doubleList2.getDouble(doubleList2.size() - 1) < doubleList.getDouble(0) - 1.0E-7) {
             return new DisjointIndexMerger(doubleList2, doubleList, true);
+        }
+
+        if (Objects.equals(doubleList, doubleList2)) {
+            if (doubleList instanceof IdentityIndexMerger) {
+                return (IndexMerger)doubleList;
+            } else {
+                return doubleList2 instanceof IdentityIndexMerger ? (IndexMerger)doubleList2 : new IdentityIndexMerger(doubleList);
+            }
         } else {
-            return Objects.equals(doubleList, doubleList2) ? new IdentityIndexMerger(doubleList) : new SimpleIndexMerger(doubleList, doubleList2, bl, bl2);
+            return new SimpleIndexMerger(doubleList, doubleList2, bl, bl2);
         }
     }
 

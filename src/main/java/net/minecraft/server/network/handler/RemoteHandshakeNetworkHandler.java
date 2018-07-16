@@ -22,12 +22,12 @@ public class RemoteHandshakeNetworkHandler implements ServerHandshakePacketHandl
         switch (handshakeC2SPacket.getUsername()) {
             case LOGIN:
                 this.connection.setProtocol(NetworkProtocol.LOGIN);
-                if (handshakeC2SPacket.getVersion() > 390) {
-                    Text text = new TranslatableText("multiplayer.disconnect.outdated_server", "1.13-pre8");
+                if (handshakeC2SPacket.getVersion() > 391) {
+                    Text text = new TranslatableText("multiplayer.disconnect.outdated_server", "1.13-pre9");
                     this.connection.send(new LoginFailS2CPacket(text));
                     this.connection.disconnect(text);
-                } else if (handshakeC2SPacket.getVersion() < 390) {
-                    Text text2 = new TranslatableText("multiplayer.disconnect.outdated_client", "1.13-pre8");
+                } else if (handshakeC2SPacket.getVersion() < 391) {
+                    Text text2 = new TranslatableText("multiplayer.disconnect.outdated_client", "1.13-pre9");
                     this.connection.send(new LoginFailS2CPacket(text2));
                     this.connection.disconnect(text2);
                 } else {

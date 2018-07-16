@@ -150,15 +150,13 @@ public class C_6267884 extends DataFix {
                         }
 
                         return Pair.of(entry.getKey(), entry.getValue().createString(string));
-                    }
-
-                    if (f_9053278.containsKey(i)) {
-                        String string5 = f_9053278.get(i);
+                    } else {
+                        String string5 = f_9053278.getOrDefault(i, "key.unknown");
                         return Pair.of(entry.getKey(), entry.getValue().createString(string5));
                     }
+                } else {
+                    return Pair.of(entry.getKey(), entry.getValue());
                 }
-
-                return Pair.of(entry.getKey(), entry.getValue());
             }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond)))).orElse(dynamic))
         );
     }

@@ -59,7 +59,7 @@ public class C_3716885 implements GlyphProvider {
     @Nullable
     private NativeImage m_8254676(Identifier identifier) {
         try (Resource resource = this.f_0015081.getResource(identifier)) {
-            return NativeImage.read(null, resource.asStream());
+            return NativeImage.read(NativeImage.Format.RGBA, resource.asStream());
         } catch (IOException iOException) {
             f_3040082.error("Couldn't load texture {}", identifier, iOException);
             return null;

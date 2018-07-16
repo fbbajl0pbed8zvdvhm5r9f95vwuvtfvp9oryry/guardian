@@ -12,6 +12,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -269,8 +270,8 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public VoxelShape m_8800941(@Nullable Entity entity, VoxelShape voxelShape, boolean bl, Set<Entity> set, VoxelShape voxelShape2) {
-        return voxelShape2;
+    public VoxelShape m_8800941(@Nullable Entity entity, VoxelShape voxelShape, boolean bl, Set<Entity> set) {
+        return VoxelShapes.empty();
     }
 
     @Override

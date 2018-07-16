@@ -11,7 +11,9 @@ import com.mojang.datafixers.util.Pair;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
@@ -111,7 +113,9 @@ public class NbtOps implements DynamicOps<NbtElement> {
             if (nbtElement instanceof NbtEnd) {
                 throw new IllegalArgumentException("mergeInto called with a null input.");
             } else if (nbtElement instanceof NbtCollection) {
-                NbtCollection<NbtElement> nbtCollection = (NbtCollection<NbtElement>)nbtElement.copy();
+                NbtCollection<NbtElement> nbtCollection = new NbtList();
+                NbtCollection<?> nbtCollection2 = (NbtCollection<?>)nbtElement;
+                nbtCollection.addAll((Collection<? extends NbtElement>)nbtCollection2);
                 nbtCollection.add(nbtElement2);
                 return nbtCollection;
             } else {
@@ -148,7 +152,9 @@ public class NbtOps implements DynamicOps<NbtElement> {
                 return nbtElement;
             }
 
-            nbtCompound = (NbtCompound)nbtElement.copy();
+            NbtCompound nbtCompound2 = (NbtCompound)nbtElement;
+            nbtCompound = new NbtCompound();
+            nbtCompound2.getKeys().forEach(string -> nbtCompound.put(string, nbtCompound2.get(string)));
         }
 
         nbtCompound.put(nbtElement2.asString(), nbtElement3);
@@ -165,9 +171,11 @@ public class NbtOps implements DynamicOps<NbtElement> {
         }
 
         if (nbtElement instanceof NbtCompound && nbtElement2 instanceof NbtCompound) {
-            NbtCompound nbtCompound = (NbtCompound)nbtElement.copy();
+            NbtCompound nbtCompound = (NbtCompound)nbtElement;
             NbtCompound nbtCompound2 = (NbtCompound)nbtElement2;
-            nbtCompound2.getKeys().forEach(string -> nbtCompound.put(string, nbtCompound2.get(string)));
+            NbtCompound nbtCompound3 = new NbtCompound();
+            nbtCompound.getKeys().forEach(string -> nbtCompound3.put(string, nbtCompound.get(string)));
+            nbtCompound2.getKeys().forEach(string -> nbtCompound3.put(string, nbtCompound2.get(string)));
         }
 
         if (nbtElement instanceof NbtCollection && nbtElement2 instanceof NbtCollection) {
@@ -274,9 +282,13 @@ public class NbtOps implements DynamicOps<NbtElement> {
 
     public NbtElement remove(NbtElement nbtElement, String string) {
         if (nbtElement instanceof NbtCompound) {
-            NbtCompound nbtCompound = (NbtCompound)nbtElement.copy();
-            nbtCompound.remove(string);
-            return nbtCompound;
+            NbtCompound nbtCompound = (NbtCompound)nbtElement;
+            NbtCompound nbtCompound2 = new NbtCompound();
+            nbtCompound.getKeys()
+                .stream()
+                .filter(string2 -> !Objects.equals(string2, string))
+                .forEach(stringx -> nbtCompound2.put(stringx, nbtCompound.get(stringx)));
+            return nbtCompound2;
         } else {
             return nbtElement;
         }

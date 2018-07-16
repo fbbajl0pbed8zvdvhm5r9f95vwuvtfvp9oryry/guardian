@@ -24,6 +24,7 @@ import net.minecraft.block.state.predicate.MaterialPredicate;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -1153,7 +1154,9 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
             if (entity.isRiding()) {
                 entity.rideTick();
             } else {
+                this.profiler.push(() -> EntityType.REGISTRY.getKey(entity.getType()).toString());
                 entity.tick();
+                this.profiler.pop();
             }
         }
 

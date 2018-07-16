@@ -31,7 +31,7 @@ public abstract class C_7825919 extends DataFix {
                     String string2 = this.m_4199826(string);
                     Type<?> typex = taggedChoiceType.types().get(string);
                     Type<?> type2 = taggedChoiceType2.types().get(string2);
-                    if (!type2.equals(typex, true)) {
+                    if (!type2.equals(typex, true, true)) {
                         throw new IllegalStateException(String.format("Dynamic type check failed: %s not equal to %s", type2, typex));
                     } else {
                         return string2;

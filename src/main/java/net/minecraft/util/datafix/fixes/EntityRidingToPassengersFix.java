@@ -47,7 +47,7 @@ public class EntityRidingToPassengersFix extends DataFix {
             throw new IllegalStateException("Old entity type is not what was expected.");
         }
 
-        if (!type7.equals(type5, true)) {
+        if (!type7.equals(type5, true, true)) {
             throw new IllegalStateException("New entity type is not what was expected.");
         }
 

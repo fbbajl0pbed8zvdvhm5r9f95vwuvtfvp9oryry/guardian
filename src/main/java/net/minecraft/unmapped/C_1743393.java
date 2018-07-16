@@ -27,7 +27,7 @@ public abstract class C_1743393 extends DataFix {
             Type<?> type = taggedChoiceType.types().get(string);
             Pair<String, Typed<?>> pair2 = this.m_7154868(string, this.m_2642680(pair.getSecond(), dynamicOps, type));
             Type<?> type2 = taggedChoiceType2.types().get(pair2.getFirst());
-            if (!type2.equals(pair2.getSecond().getType(), true)) {
+            if (!type2.equals(pair2.getSecond().getType(), true, true)) {
                 throw new IllegalStateException(String.format("Dynamic type check failed: %s not equal to %s", type2, pair2.getSecond().getType()));
             } else {
                 return Pair.of(pair2.getFirst(), pair2.getSecond().getValue());
