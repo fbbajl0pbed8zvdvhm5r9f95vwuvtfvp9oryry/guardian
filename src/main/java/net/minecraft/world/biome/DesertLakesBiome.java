@@ -245,7 +245,7 @@ public final class DesertLakesBiome extends Biome {
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
-            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_7396959, DecoratorConfiguration.NONE)
+            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.RABBIT, 4, 2, 3));
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 1, 2));

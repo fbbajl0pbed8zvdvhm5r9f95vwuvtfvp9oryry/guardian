@@ -15,6 +15,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_8714735;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
@@ -81,15 +82,42 @@ public class EditWorldScreen extends Screen {
                 Utils.getOS().openFile(path.toFile());
             }
         });
-        this.f_1862906 = this.addButton(
-            new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 20, 98, 20, I18n.translate("selectWorld.edit.save")) {
+        this.addButton(
+            new ButtonWidget(7, this.width / 2 - 100, this.height / 4 + 120 + 5, I18n.translate("selectWorld.edit.optimize")) {
                 @Override
                 public void click(double d, double e) {
-                    EditWorldScreen.this.m_2468591();
+                    EditWorldScreen.this.minecraft
+                        .openScreen(
+                            new C_8714735(
+                                EditWorldScreen.this,
+                                bl -> {
+                                    if (bl) {
+                                        EditWorldScreen.m_9348861(EditWorldScreen.this.minecraft.getWorldStorageSource(), EditWorldScreen.this.worldName);
+                                    }
+
+                                    EditWorldScreen.this.minecraft
+                                        .openScreen(
+                                            new OptimizeWorldScreen(
+                                                EditWorldScreen.this.parent,
+                                                EditWorldScreen.this.worldName,
+                                                EditWorldScreen.this.minecraft.getWorldStorageSource()
+                                            )
+                                        );
+                                },
+                                I18n.translate("optimizeWorld.confirm.title"),
+                                I18n.translate("optimizeWorld.confirm.description")
+                            )
+                        );
                 }
             }
         );
-        this.addButton(new ButtonWidget(1, this.width / 2 + 2, this.height / 4 + 120 + 20, 98, 20, I18n.translate("gui.cancel")) {
+        this.f_1862906 = this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, I18n.translate("selectWorld.edit.save")) {
+            @Override
+            public void click(double d, double e) {
+                EditWorldScreen.this.m_2468591();
+            }
+        });
+        this.addButton(new ButtonWidget(1, this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {
                 EditWorldScreen.this.minecraft.openScreen(EditWorldScreen.this.parent);

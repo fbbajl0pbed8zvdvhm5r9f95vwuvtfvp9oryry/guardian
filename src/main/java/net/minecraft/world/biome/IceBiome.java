@@ -242,7 +242,7 @@ public final class IceBiome extends Biome {
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
-            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_7396959, DecoratorConfiguration.NONE)
+            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.RABBIT, 10, 2, 3));
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.POLAR_BEAR, 1, 1, 2));

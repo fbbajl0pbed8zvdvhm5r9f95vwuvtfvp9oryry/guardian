@@ -44,6 +44,11 @@ public class BaseCoralPlantTypeBlock extends Block implements Bucketable, Liquid
     }
 
     @Override
+    protected boolean hasSilkTouchDrops() {
+        return true;
+    }
+
+    @Override
     public int getBaseDropCount(BlockState blockState, Random random) {
         return 0;
     }

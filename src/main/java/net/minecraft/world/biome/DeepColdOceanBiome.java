@@ -280,7 +280,7 @@ public class DeepColdOceanBiome extends Biome {
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
-            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_7396959, DecoratorConfiguration.NONE)
+            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 3, 1, 4));
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.COD, 15, 3, 6));

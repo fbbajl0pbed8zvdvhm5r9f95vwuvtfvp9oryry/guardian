@@ -16,6 +16,7 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.function.BiPredicate;
 import java.util.function.BinaryOperator;
 import java.util.function.IntFunction;
@@ -552,34 +553,8 @@ public class ExecuteCommand {
                                 CommandManager.argument("end", BlockPosArgument.blockPos())
                                     .then(
                                         CommandManager.argument("destination", BlockPosArgument.blockPos())
-                                            .then(
-                                                addConditional(
-                                                    commandNode,
-                                                    CommandManager.literal("all"),
-                                                    bl,
-                                                    commandContext -> testBlocksCondition(
-                                                        commandContext.getSource().getWorld(),
-                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "start"),
-                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
-                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
-                                                        false
-                                                    )
-                                                )
-                                            )
-                                            .then(
-                                                addConditional(
-                                                    commandNode,
-                                                    CommandManager.literal("masked"),
-                                                    bl,
-                                                    commandContext -> testBlocksCondition(
-                                                        commandContext.getSource().getWorld(),
-                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "start"),
-                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
-                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
-                                                        true
-                                                    )
-                                                )
-                                            )
+                                            .then(addBlocksConditionLogic(commandNode, CommandManager.literal("all"), bl, false))
+                                            .then(addBlocksConditionLogic(commandNode, CommandManager.literal("masked"), bl, true))
                                     )
                             )
                     )
@@ -658,7 +633,50 @@ public class ExecuteCommand {
             });
     }
 
-    private static boolean testBlocksCondition(ServerWorld serverWorld, BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, boolean bl) throws CommandSyntaxException {
+    private static ArgumentBuilder<CommandSourceStack, ?> addBlocksConditionLogic(
+        CommandNode<CommandSourceStack> commandNode, ArgumentBuilder<CommandSourceStack, ?> argumentBuilder, boolean bl, boolean bl2
+    ) {
+        return argumentBuilder.fork(
+                commandNode, commandContext -> getSourceOrEmptyForConditionFork(commandContext, bl, testBlocksCondition(commandContext, bl2).isPresent())
+            )
+            .executes(
+                bl
+                    ? commandContext -> executePositiveBlockCondition(commandContext, bl2)
+                    : commandContext -> executeNegativeBlockCondition(commandContext, bl2)
+            );
+    }
+
+    private static int executePositiveBlockCondition(CommandContext<CommandSourceStack> commandContext, boolean bl) throws CommandSyntaxException {
+        OptionalInt optionalInt = testBlocksCondition(commandContext, bl);
+        if (optionalInt.isPresent()) {
+            commandContext.getSource().sendSuccess(new TranslatableText("commands.execute.conditional.pass_count", optionalInt.getAsInt()), false);
+            return optionalInt.getAsInt();
+        } else {
+            throw CONDITIONAL_FAILED_EXCEPTION.create();
+        }
+    }
+
+    private static int executeNegativeBlockCondition(CommandContext<CommandSourceStack> commandContext, boolean bl) throws CommandSyntaxException {
+        OptionalInt optionalInt = testBlocksCondition(commandContext, bl);
+        if (!optionalInt.isPresent()) {
+            commandContext.getSource().sendSuccess(new TranslatableText("commands.execute.conditional.pass"), false);
+            return 1;
+        } else {
+            throw CONDITIONAL_FAILED_COUNT_EXCEPTION.create(optionalInt.getAsInt());
+        }
+    }
+
+    private static OptionalInt testBlocksCondition(CommandContext<CommandSourceStack> commandContext, boolean bl) throws CommandSyntaxException {
+        return testBlocksCondition(
+            commandContext.getSource().getWorld(),
+            BlockPosArgument.getLoadedBlockPos(commandContext, "start"),
+            BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+            BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+            bl
+        );
+    }
+
+    private static OptionalInt testBlocksCondition(ServerWorld serverWorld, BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, boolean bl) throws CommandSyntaxException {
         StructureBox structureBox = new StructureBox(blockPos, blockPos2);
         StructureBox structureBox2 = new StructureBox(blockPos3, blockPos3.add(structureBox.getDiagonal()));
         BlockPos blockPos4 = new BlockPos(
@@ -669,22 +687,24 @@ public class ExecuteCommand {
             throw TOO_MANY_BLOCKS_EXCEPTION.create(32768, i);
         }
 
-        for (int j = structureBox.minZ; j <= structureBox.maxZ; j++) {
-            for (int k = structureBox.minY; k <= structureBox.maxY; k++) {
-                for (int l = structureBox.minX; l <= structureBox.maxX; l++) {
-                    BlockPos blockPos5 = new BlockPos(l, k, j);
+        int j = 0;
+
+        for (int k = structureBox.minZ; k <= structureBox.maxZ; k++) {
+            for (int l = structureBox.minY; l <= structureBox.maxY; l++) {
+                for (int m = structureBox.minX; m <= structureBox.maxX; m++) {
+                    BlockPos blockPos5 = new BlockPos(m, l, k);
                     BlockPos blockPos6 = blockPos5.add(blockPos4);
                     BlockState blockState = serverWorld.getBlockState(blockPos5);
                     if (!bl || blockState.getBlock() != Blocks.AIR) {
                         if (blockState != serverWorld.getBlockState(blockPos6)) {
-                            return false;
+                            return OptionalInt.empty();
                         }
 
                         BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos5);
                         BlockEntity blockEntity2 = serverWorld.getBlockEntity(blockPos6);
                         if (blockEntity != null) {
                             if (blockEntity2 == null) {
-                                return false;
+                                return OptionalInt.empty();
                             }
 
                             NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
@@ -696,15 +716,17 @@ public class ExecuteCommand {
                             nbtCompound2.remove("y");
                             nbtCompound2.remove("z");
                             if (!nbtCompound.equals(nbtCompound2)) {
-                                return false;
+                                return OptionalInt.empty();
                             }
                         }
+
+                        j++;
                     }
                 }
             }
         }
 
-        return true;
+        return OptionalInt.of(j);
     }
 
     @FunctionalInterface

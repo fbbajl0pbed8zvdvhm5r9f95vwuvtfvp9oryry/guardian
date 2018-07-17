@@ -2586,6 +2586,10 @@ public abstract class Entity implements Nameable, CommandSource {
                 vec3d = vec3d.scale(1.0 / o);
             }
 
+            if (!(this instanceof PlayerEntity)) {
+                vec3d = vec3d.normalize();
+            }
+
             double f = 0.014;
             this.velocityX = this.velocityX + vec3d.x * 0.014;
             this.velocityY = this.velocityY + vec3d.y * 0.014;
@@ -2594,6 +2598,10 @@ public abstract class Entity implements Nameable, CommandSource {
 
         this.f_6144386 = d;
         return bl2;
+    }
+
+    public double m_7604535() {
+        return this.f_6144386;
     }
 }
 

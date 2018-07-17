@@ -266,6 +266,9 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.RED_STAINED_GLASS,
                 Blocks.BLACK_STAINED_GLASS
             );
+        this.getBuilder(BlockTags.WOODEN_TRAPDOORS)
+            .add(Blocks.ACACIA_TRAPDOOR, Blocks.BIRCH_TRAPDOOR, Blocks.DARK_OAK_TRAPDOOR, Blocks.JUNGLE_TRAPDOOR, Blocks.OAK_TRAPDOOR, Blocks.SPRUCE_TRAPDOOR);
+        this.getBuilder(BlockTags.TRAPDOORS).add(BlockTags.WOODEN_TRAPDOORS).add(Blocks.IRON_TRAPDOOR);
     }
 
     @Override

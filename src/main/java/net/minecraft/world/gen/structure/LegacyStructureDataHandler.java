@@ -8,11 +8,12 @@ import it.unimi.dsi.fastutil.longs.LongList;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.storage.SavedDataStorage;
 import org.apache.logging.log4j.LogManager;
@@ -43,8 +44,8 @@ public abstract class LegacyStructureDataHandler {
     private final Map<String, Long2ObjectMap<NbtCompound>> data = Maps.newHashMap();
     private final Map<String, SavedStructureIndexData> indices = Maps.newHashMap();
 
-    public LegacyStructureDataHandler(WorldAccess worldAccess) {
-        this.populateCaches(worldAccess);
+    public LegacyStructureDataHandler(@Nullable SavedDataStorage savedDataStorage) {
+        this.populateCaches(savedDataStorage);
         boolean bl = false;
 
         for (String string : this.getLegacyKeys()) {
@@ -64,11 +65,11 @@ public abstract class LegacyStructureDataHandler {
         }
     }
 
-    public NbtCompound update(WorldAccess worldAccess, NbtCompound nbtCompound) {
+    public NbtCompound update(NbtCompound nbtCompound) {
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Level");
         ChunkPos chunkPos = new ChunkPos(nbtCompound2.getInt("xPos"), nbtCompound2.getInt("zPos"));
         if (this.hasUnhandledLegacyStructure(chunkPos.x, chunkPos.z)) {
-            nbtCompound = this.updateStructure(worldAccess, nbtCompound, chunkPos);
+            nbtCompound = this.updateStructure(nbtCompound, chunkPos);
         }
 
         NbtCompound nbtCompound3 = nbtCompound2.getCompound("Structures");
@@ -120,7 +121,7 @@ public abstract class LegacyStructureDataHandler {
         return false;
     }
 
-    private NbtCompound updateStructure(WorldAccess worldAccess, NbtCompound nbtCompound, ChunkPos chunkPos) {
+    private NbtCompound updateStructure(NbtCompound nbtCompound, ChunkPos chunkPos) {
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Level");
         NbtCompound nbtCompound3 = nbtCompound2.getCompound("Structures");
         NbtCompound nbtCompound4 = nbtCompound3.getCompound("Starts");
@@ -132,10 +133,7 @@ public abstract class LegacyStructureDataHandler {
                 if (this.indices.get(CURRENT_TO_LEGACY.get(string)).containsUnhandled(l)) {
                     NbtCompound nbtCompound5 = long2ObjectMap.get(l);
                     if (nbtCompound5 != null) {
-                        StructureStart structureStart = StructureRegistry.getStartFromNbt(nbtCompound5, worldAccess);
-                        if (structureStart != null) {
-                            nbtCompound4.put(string, nbtCompound5);
-                        }
+                        nbtCompound4.put(string, nbtCompound5);
                     }
                 }
             }
@@ -147,8 +145,7 @@ public abstract class LegacyStructureDataHandler {
         return nbtCompound;
     }
 
-    private void populateCaches(WorldAccess worldAccess) {
-        SavedDataStorage savedDataStorage = worldAccess.getSavedDataStorage();
+    private void populateCaches(@Nullable SavedDataStorage savedDataStorage) {
         if (savedDataStorage != null) {
             for (String string : this.getCurrentKeys()) {
                 NbtCompound nbtCompound;
@@ -178,7 +175,7 @@ public abstract class LegacyStructureDataHandler {
                 }
 
                 String string6 = string + "_index";
-                SavedStructureIndexData savedStructureIndexData = worldAccess.loadSavedData(SavedStructureIndexData::new, string6);
+                SavedStructureIndexData savedStructureIndexData = savedDataStorage.load(SavedStructureIndexData::new, string6);
                 if (savedStructureIndexData != null && !savedStructureIndexData.getAll().isEmpty()) {
                     this.indices.put(string, savedStructureIndexData);
                 } else {
@@ -190,31 +187,31 @@ public abstract class LegacyStructureDataHandler {
                         savedStructureIndexData2.add(ChunkPos.toLong(nbtCompound4.getInt("ChunkX"), nbtCompound4.getInt("ChunkZ")));
                     }
 
-                    worldAccess.setSavedData(string6, savedStructureIndexData2);
+                    savedDataStorage.set(string6, savedStructureIndexData2);
                     savedStructureIndexData2.markDirty();
                 }
             }
         }
     }
 
-    public static LegacyStructureDataHandler forDimension(WorldAccess worldAccess) {
-        switch (worldAccess.getDimension().getType()) {
+    public static LegacyStructureDataHandler forDimension(DimensionType dimensionType, @Nullable SavedDataStorage savedDataStorage) {
+        switch (dimensionType) {
             case OVERWORLD:
-                return new LegacyStructureDataHandler.Overworld(worldAccess);
+                return new LegacyStructureDataHandler.Overworld(savedDataStorage);
             case NETHER:
-                return new LegacyStructureDataHandler.Nether(worldAccess);
+                return new LegacyStructureDataHandler.Nether(savedDataStorage);
             case THE_END:
-                return new LegacyStructureDataHandler.TheEnd(worldAccess);
+                return new LegacyStructureDataHandler.TheEnd(savedDataStorage);
             default:
-                throw new RuntimeException(String.format("Unknown dimension type : %s", worldAccess.getDimension().getType()));
+                throw new RuntimeException(String.format("Unknown dimension type : %s", dimensionType));
         }
     }
 
     public static class Nether extends LegacyStructureDataHandler {
         private static final String[] KEYS = new String[]{"Fortress"};
 
-        public Nether(WorldAccess worldAccess) {
-            super(worldAccess);
+        public Nether(@Nullable SavedDataStorage savedDataStorage) {
+            super(savedDataStorage);
         }
 
         @Override
@@ -234,8 +231,8 @@ public abstract class LegacyStructureDataHandler {
             "Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument"
         };
 
-        public Overworld(WorldAccess worldAccess) {
-            super(worldAccess);
+        public Overworld(@Nullable SavedDataStorage savedDataStorage) {
+            super(savedDataStorage);
         }
 
         @Override
@@ -252,8 +249,8 @@ public abstract class LegacyStructureDataHandler {
     public static class TheEnd extends LegacyStructureDataHandler {
         private static final String[] KEYS = new String[]{"EndCity"};
 
-        public TheEnd(WorldAccess worldAccess) {
-            super(worldAccess);
+        public TheEnd(@Nullable SavedDataStorage savedDataStorage) {
+            super(savedDataStorage);
         }
 
         @Override

@@ -54,6 +54,7 @@ public class ArmorItem extends Item {
         livingEntity.setEquipment(equipmentSlot, itemStack2);
         if (livingEntity instanceof MobEntity) {
             ((MobEntity)livingEntity).setInventoryDropChances(equipmentSlot, 2.0F);
+            ((MobEntity)livingEntity).setPersistent();
         }
 
         return itemStack;

@@ -17,6 +17,7 @@ public class BlockTags {
     public static final Tag<Block> WOODEN_STAIRS = register("wooden_stairs");
     public static final Tag<Block> WOODEN_SLABS = register("wooden_slabs");
     public static final Tag<Block> WOODEN_PRESSURE_PLATES = register("wooden_pressure_plates");
+    public static final Tag<Block> WOODEN_TRAPDOORS = register("wooden_trapdoors");
     public static final Tag<Block> DOORS = register("doors");
     public static final Tag<Block> SAPLINGS = register("saplings");
     public static final Tag<Block> LOGS = register("logs");
@@ -36,6 +37,7 @@ public class BlockTags {
     public static final Tag<Block> CORALS = register("corals");
     public static final Tag<Block> WALL_CORALS = register("wall_corals");
     public static final Tag<Block> LEAVES = register("leaves");
+    public static final Tag<Block> TRAPDOORS = register("trapdoors");
     public static final Tag<Block> FLOWER_POTS = register("flower_pots");
     public static final Tag<Block> ENDERMAN_HOLDABLE = register("enderman_holdable");
     public static final Tag<Block> ICE = register("ice");

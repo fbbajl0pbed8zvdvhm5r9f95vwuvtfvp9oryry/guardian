@@ -43,22 +43,28 @@ public abstract class FlowingFluid extends Fluid {
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 pooledMutable.set(blockPos).move(direction);
-                float f = worldView.getFluidState(pooledMutable).getHeight();
-                float g = 0.0F;
-                if (f == 0.0F) {
-                    if (!worldView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
-                        f = worldView.getFluidState(pooledMutable.down()).getHeight();
-                        if (f > 0.0F) {
-                            g = f - fluidState.getHeight();
+                FluidState fluidState2 = worldView.getFluidState(pooledMutable);
+                if (this.canFlowInto(fluidState2)) {
+                    float f = fluidState2.getHeight();
+                    float g = 0.0F;
+                    if (f == 0.0F) {
+                        if (!worldView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
+                            FluidState fluidState3 = worldView.getFluidState(pooledMutable.down());
+                            if (this.canFlowInto(fluidState3)) {
+                                f = fluidState3.getHeight();
+                                if (f > 0.0F) {
+                                    g = fluidState.getHeight() - (f - 0.8888889F);
+                                }
+                            }
                         }
+                    } else if (f > 0.0F) {
+                        g = fluidState.getHeight() - f;
                     }
-                } else if (f > 0.0F) {
-                    g = fluidState.getHeight() - f;
-                }
 
-                if (g != 0.0F) {
-                    d += direction.getOffsetX() * g;
-                    e += direction.getOffsetZ() * g;
+                    if (g != 0.0F) {
+                        d += direction.getOffsetX() * g;
+                        e += direction.getOffsetZ() * g;
+                    }
                 }
             }
 
@@ -75,6 +81,10 @@ public abstract class FlowingFluid extends Fluid {
 
             return vec3d.normalize();
         }
+    }
+
+    private boolean canFlowInto(FluidState fluidState) {
+        return fluidState.isEmpty() || fluidState.getFluid().is(this);
     }
 
     protected boolean isSolidFace(BlockView blockView, BlockPos blockPos, Direction direction) {

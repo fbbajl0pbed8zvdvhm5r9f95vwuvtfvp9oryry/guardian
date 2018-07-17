@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -7,6 +8,7 @@ import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
+import java.util.List;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.EntityArgument;
@@ -123,7 +125,7 @@ public class ReplaceItemCommand {
     }
 
     private static int replaceInEntity(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, int i, ItemStack itemStack) throws CommandSyntaxException {
-        int j = 0;
+        List<Entity> list = Lists.newArrayListWithCapacity(collection.size());
 
         for (Entity entity : collection) {
             if (entity instanceof ServerPlayerEntity) {
@@ -131,29 +133,26 @@ public class ReplaceItemCommand {
             }
 
             if (entity.replaceItem(i, itemStack.copy())) {
-                j++;
+                list.add(entity);
                 if (entity instanceof ServerPlayerEntity) {
                     ((ServerPlayerEntity)entity).playerMenu.updateListeners();
                 }
             }
         }
 
-        if (j == 0) {
+        if (list.isEmpty()) {
             throw ENTITY_SLOT_FAILED_EXCEPTION.create(itemStack.getDisplayName(), i);
         }
 
-        if (collection.size() == 1) {
+        if (list.size() == 1) {
             commandSourceStack.sendSuccess(
-                new TranslatableText("commands.replaceitem.entity.success.single", collection.iterator().next().getDisplayName(), itemStack.getDisplayName()),
-                true
+                new TranslatableText("commands.replaceitem.entity.success.single", list.iterator().next().getDisplayName(), itemStack.getDisplayName()), true
             );
         } else {
-            commandSourceStack.sendSuccess(
-                new TranslatableText("commands.replaceitem.entity.success.multiple", collection.size(), itemStack.getDisplayName()), true
-            );
+            commandSourceStack.sendSuccess(new TranslatableText("commands.replaceitem.entity.success.multiple", list.size(), itemStack.getDisplayName()), true);
         }
 
-        return j;
+        return list.size();
     }
 }
 

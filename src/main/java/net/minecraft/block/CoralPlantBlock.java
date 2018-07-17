@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
@@ -19,6 +20,16 @@ public class CoralPlantBlock extends Block {
 
     protected CoralPlantBlock(Block.Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected boolean hasSilkTouchDrops() {
+        return true;
+    }
+
+    @Override
+    public int getBaseDropCount(BlockState blockState, Random random) {
+        return 0;
     }
 
     @Override

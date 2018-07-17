@@ -79,10 +79,12 @@ public class C_6267884 extends DataFix {
         int2ObjectOpenHashMap.put(72, "key.keypad.8");
         int2ObjectOpenHashMap.put(73, "key.keypad.9");
         int2ObjectOpenHashMap.put(78, "key.keypad.add");
-        int2ObjectOpenHashMap.put(179, "key.keypad.decimal");
+        int2ObjectOpenHashMap.put(83, "key.keypad.decimal");
+        int2ObjectOpenHashMap.put(181, "key.keypad.divide");
         int2ObjectOpenHashMap.put(156, "key.keypad.enter");
         int2ObjectOpenHashMap.put(141, "key.keypad.equal");
         int2ObjectOpenHashMap.put(55, "key.keypad.multiply");
+        int2ObjectOpenHashMap.put(74, "key.keypad.subtract");
         int2ObjectOpenHashMap.put(38, "key.l");
         int2ObjectOpenHashMap.put(203, "key.left");
         int2ObjectOpenHashMap.put(56, "key.left.alt");
@@ -100,6 +102,7 @@ public class C_6267884 extends DataFix {
         int2ObjectOpenHashMap.put(201, "key.page.up");
         int2ObjectOpenHashMap.put(197, "key.pause");
         int2ObjectOpenHashMap.put(52, "key.period");
+        int2ObjectOpenHashMap.put(183, "key.print.screen");
         int2ObjectOpenHashMap.put(16, "key.q");
         int2ObjectOpenHashMap.put(19, "key.r");
         int2ObjectOpenHashMap.put(205, "key.right");
