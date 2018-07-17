@@ -323,11 +323,6 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public void setSavedData(String string, SavedData savedData) {
-        this.world.setSavedData(string, savedData);
-    }
-
-    @Override
     public ChunkSource getChunkSource() {
         return this.world.getChunkSource();
     }

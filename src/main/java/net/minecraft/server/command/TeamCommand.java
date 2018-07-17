@@ -170,7 +170,7 @@ public class TeamCommand {
                                         )
                                 )
                                 .then(
-                                    CommandManager.literal("friendlyfire")
+                                    CommandManager.literal("friendlyFire")
                                         .then(
                                             CommandManager.argument("allowed", BoolArgumentType.bool())
                                                 .executes(

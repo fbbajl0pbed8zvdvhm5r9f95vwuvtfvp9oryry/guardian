@@ -24,7 +24,6 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.unmapped.C_86737639;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.Utils;
 import net.minecraft.util.WeightedPicker;
@@ -159,7 +158,6 @@ public abstract class Biome {
     public static final FeatureDecorator<NoiseDecoratorConfiguration> NOISE_HEIGHT_MAP_32_DECORATOR = new NoiseHeightMap32Decorator();
     public static final FeatureDecorator<NoiseDecoratorConfiguration> NOISE_HEIGHT_MAP_DOUBLE_DECORATOR = new NoiseHeightMapDoubleDecorator();
     public static final FeatureDecorator<NoneDecoratorConfiguration> NOPE_DECORATOR = new NopeDecorator();
-    public static final FeatureDecorator<NoneDecoratorConfiguration> f_08660455 = new C_86737639();
     public static final FeatureDecorator<ChanceDecoratorConfiguration> CHANCE_HEIGHT_MAP_DECORATOR = new ChanceHeightMapDecorator();
     public static final FeatureDecorator<ChanceDecoratorConfiguration> CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR = new ChanceHeightMapDoubleDecorator();
     public static final FeatureDecorator<ChanceDecoratorConfiguration> CHANCE_PASSTHROUGH_DECORATOR = new ChancePassthroughDecorator();

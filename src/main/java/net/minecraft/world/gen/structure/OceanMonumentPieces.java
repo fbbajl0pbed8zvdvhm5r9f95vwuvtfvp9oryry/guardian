@@ -1,9 +1,12 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
@@ -1275,6 +1278,12 @@ public class OceanMonumentPieces {
         protected static final BlockState BASE_DECO = BASE_LIGHT;
         protected static final BlockState LIGHT_SOURCE = Blocks.SEA_LANTERN.defaultState();
         protected static final BlockState FILLER = Blocks.WATER.defaultState();
+        protected static final Set<Block> f_24912291 = ImmutableSet.<Block>builder()
+            .add(Blocks.ICE)
+            .add(Blocks.PACKED_ICE)
+            .add(Blocks.BLUE_ICE)
+            .add(FILLER.getBlock())
+            .build();
         protected static final int SOURCE_INDEX = getPieceIndex(2, 0, 0);
         protected static final int TOP_CONNECT_INDEX = getPieceIndex(2, 2, 0);
         protected static final int LEFT_CONNECT_INDEX = getPieceIndex(0, 1, 0);
@@ -1340,10 +1349,13 @@ public class OceanMonumentPieces {
             for (int o = j; o <= m; o++) {
                 for (int p = i; p <= l; p++) {
                     for (int q = k; q <= n; q++) {
-                        if (this.transformY(o) >= worldAccess.getSeaLevel() && this.getBlockState(worldAccess, p, o, q, structureBox) != FILLER) {
-                            this.setBlockState(worldAccess, Blocks.AIR.defaultState(), p, o, q, structureBox);
-                        } else {
-                            this.setBlockState(worldAccess, FILLER, p, o, q, structureBox);
+                        BlockState blockState = this.getBlockState(worldAccess, p, o, q, structureBox);
+                        if (!f_24912291.contains(blockState.getBlock())) {
+                            if (this.transformY(o) >= worldAccess.getSeaLevel() && blockState != FILLER) {
+                                this.setBlockState(worldAccess, Blocks.AIR.defaultState(), p, o, q, structureBox);
+                            } else {
+                                this.setBlockState(worldAccess, FILLER, p, o, q, structureBox);
+                            }
                         }
                     }
                 }

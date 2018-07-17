@@ -15,6 +15,8 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.InflaterInputStream;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.util.Utils;
 
 public class RegionFile {
@@ -119,6 +121,32 @@ public class RegionFile {
             }
         } catch (IOException iOException) {
             return null;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean doesChunkExist(int i, int j) {
+        if (this.isOutsideRegion(i, j)) {
+            return false;
+        }
+
+        int k = this.getChunkBlockInfo(i, j);
+        if (k == 0) {
+            return false;
+        }
+
+        int l = k >> 8;
+        int m = k & 0xFF;
+        if (l + m > this.blockEmptyFlags.size()) {
+            return false;
+        }
+
+        try {
+            this.randomAccessFile.seek(l * 4096);
+            int n = this.randomAccessFile.readInt();
+            return n > 4096 * m ? false : n > 0;
+        } catch (IOException iOException) {
+            return false;
         }
     }
 

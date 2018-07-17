@@ -244,7 +244,7 @@ public final class FrozenRiverBiome extends Biome {
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
-            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_08660455, DecoratorConfiguration.NONE)
+            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 2, 1, 4));
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SALMON, 5, 1, 5));

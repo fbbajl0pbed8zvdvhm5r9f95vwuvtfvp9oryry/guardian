@@ -307,9 +307,6 @@ public class Bootstrap {
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                 if (FlintAndSteelItem.canLightFire(world, blockPos)) {
                     world.setBlockState(blockPos, Blocks.FIRE.defaultState());
-                    if (itemStack.takeDamage(1, world.random, null)) {
-                        itemStack.setSize(0);
-                    }
                 } else {
                     Block block = world.getBlockState(blockPos).getBlock();
                     if (block instanceof TntBlock) {
@@ -318,6 +315,10 @@ public class Bootstrap {
                     } else {
                         this.success = false;
                     }
+                }
+
+                if (this.success && itemStack.takeDamage(1, world.random, null)) {
+                    itemStack.setSize(0);
                 }
 
                 return itemStack;

@@ -19,6 +19,8 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
@@ -51,10 +53,12 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.chunk.storage.io.ChunkIo;
 import net.minecraft.world.chunk.storage.io.ChunkIoTask;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.structure.LegacyStructureDataHandler;
 import net.minecraft.world.gen.structure.StructureRegistry;
 import net.minecraft.world.gen.structure.StructureStart;
+import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
 import net.minecraft.world.tick.ProtoTickList;
 import org.apache.logging.log4j.LogManager;
@@ -76,32 +80,33 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     @Nullable
     private synchronized NbtCompound getChunkNbt(WorldAccess worldAccess, int i, int j) throws IOException {
         NbtCompound nbtCompound = this.chunkSaveQueue.get(new ChunkPos(i, j));
-        return nbtCompound != null ? nbtCompound : this.upgradeChunkNbt(worldAccess, i, j);
+        return nbtCompound != null ? nbtCompound : this.upgradeChunkNbt(worldAccess.getDimension().getType(), worldAccess.getSavedDataStorage(), i, j);
     }
 
     @Nullable
-    private NbtCompound upgradeChunkNbt(WorldAccess worldAccess, int i, int j) throws IOException {
+    private NbtCompound upgradeChunkNbt(DimensionType dimensionType, @Nullable SavedDataStorage savedDataStorage, int i, int j) throws IOException {
         DataInputStream dataInputStream = RegionIo.getChunkInputStream(this.dir, i, j);
         if (dataInputStream == null) {
             return null;
         }
 
         NbtCompound nbtCompound = NbtIo.read(dataInputStream);
+        dataInputStream.close();
         int k = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : -1;
         if (k < 1493) {
             nbtCompound = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound, k, 1493);
             if (nbtCompound.getCompound("Level").getBoolean("hasLegacyStructureData")) {
                 if (this.legacyStructureData == null) {
-                    this.legacyStructureData = LegacyStructureDataHandler.forDimension(worldAccess);
+                    this.legacyStructureData = LegacyStructureDataHandler.forDimension(dimensionType, savedDataStorage);
                 }
 
-                nbtCompound = this.legacyStructureData.update(worldAccess, nbtCompound);
+                nbtCompound = this.legacyStructureData.update(nbtCompound);
             }
         }
 
         nbtCompound = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound, Math.max(1493, k));
-        if (k < 1517) {
-            nbtCompound.putInt("DataVersion", 1517);
+        if (k < 1518) {
+            nbtCompound.putInt("DataVersion", 1518);
             this.queueChunkSave(new ChunkPos(i, j), nbtCompound);
         }
 
@@ -202,7 +207,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1517);
+            nbtCompound.putInt("DataVersion", 1518);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.WORLD_CHUNK) {
@@ -803,6 +808,17 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             for (Entity entity2 : entity.getPassengers()) {
                 addEntityWithPassengers(entity2, worldAccess);
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void upgradeChunk(ChunkPos chunkPos, DimensionType dimensionType, SavedDataStorage savedDataStorage) {
+        try {
+            NbtCompound nbtCompound = this.upgradeChunkNbt(dimensionType, savedDataStorage, chunkPos.x, chunkPos.z);
+            if (nbtCompound != null) {
+                this.saveChunk(chunkPos, nbtCompound);
+            }
+        } catch (IOException var5) {
         }
     }
 }

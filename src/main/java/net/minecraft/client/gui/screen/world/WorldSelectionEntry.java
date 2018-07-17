@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ProgressScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.NativeImage;
@@ -26,6 +25,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_16027341;
 import net.minecraft.unmapped.C_52910124;
 import net.minecraft.util.Utils;
 import net.minecraft.world.WorldData;
@@ -173,41 +173,20 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
     public void select() {
         if (this.info.isOutdated() || this.info.isOldCustomizedWorld()) {
             String string = I18n.translate("selectWorld.backupQuestion");
-            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "1.13-pre9");
+            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "1.13-pre10");
             if (this.info.isOldCustomizedWorld()) {
                 string = I18n.translate("selectWorld.backupQuestion.customized");
                 string2 = I18n.translate("selectWorld.backupWarning.customized");
             }
 
-            this.minecraft.openScreen(new ConfirmScreen((bl, i) -> {
+            this.minecraft.openScreen(new C_16027341(this.screen, bl -> {
                 if (bl) {
                     String stringx = this.info.getSaveName();
                     EditWorldScreen.m_32128473(this.minecraft.getWorldStorageSource(), stringx);
                 }
 
                 this.join();
-            }, string, string2, I18n.translate("selectWorld.backupJoinConfirmButton"), I18n.translate("selectWorld.backupJoinSkipButton"), 0) {
-                @Override
-                protected void init() {
-                    super.init();
-                    this.addButton(new ButtonWidget(1, this.width / 2 - 155 + 80, this.height / 6 + 120, 150, 20, I18n.translate("gui.cancel")) {
-                        @Override
-                        public void click(double d, double e) {
-                            minecraft.openScreen(WorldSelectionEntry.this.screen);
-                        }
-                    });
-                }
-
-                @Override
-                public boolean keyPressed(int i, int j, int k) {
-                    if (i == 256) {
-                        this.minecraft.openScreen(WorldSelectionEntry.this.screen);
-                        return true;
-                    } else {
-                        return super.keyPressed(i, j, k);
-                    }
-                }
-            });
+            }, string, string2));
         } else if (this.info.isTooNew()) {
             this.minecraft
                 .openScreen(

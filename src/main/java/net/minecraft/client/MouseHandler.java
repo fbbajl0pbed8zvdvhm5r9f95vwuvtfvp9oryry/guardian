@@ -18,6 +18,7 @@ public class MouseHandler {
     private boolean isRightPressed;
     private double xpos;
     private double ypos;
+    private int fakeRightMouse;
     private int activeButton = -1;
     private boolean ignoreFirstMove = true;
     private int clickDepth;
@@ -37,12 +38,25 @@ public class MouseHandler {
     private void onPress(long l, int i, int j, int k) {
         if (l == this.minecraft.window.getWindow()) {
             boolean bl = j == 1;
+            if (Minecraft.IS_MAC && i == 0) {
+                if (bl) {
+                    if ((k & 2) == 2) {
+                        i = 1;
+                        this.fakeRightMouse++;
+                    }
+                } else if (this.fakeRightMouse > 0) {
+                    i = 1;
+                    this.fakeRightMouse--;
+                }
+            }
+
+            int m = i;
             if (bl) {
                 if (this.minecraft.options.touchscreen && this.clickDepth++ > 0) {
                     return;
                 }
 
-                this.activeButton = i;
+                this.activeButton = m;
                 this.mousePressedTime = GLFW.glfwGetTime();
             } else if (this.activeButton != -1) {
                 if (this.minecraft.options.touchscreen && --this.clickDepth > 0) {
@@ -62,13 +76,13 @@ public class MouseHandler {
                 double e = this.ypos * this.minecraft.window.getGuiScaledHeight() / this.minecraft.window.getScreenHeight();
                 if (bl) {
                     Screen.wrapScreenError(
-                        () -> bls[0] = this.minecraft.screen.mouseClicked(d, e, i),
+                        () -> bls[0] = this.minecraft.screen.mouseClicked(d, e, m),
                         "mouseClicked event handler",
                         this.minecraft.screen.getClass().getCanonicalName()
                     );
                 } else {
                     Screen.wrapScreenError(
-                        () -> bls[0] = this.minecraft.screen.mouseReleased(d, e, i),
+                        () -> bls[0] = this.minecraft.screen.mouseReleased(d, e, m),
                         "mouseReleased event handler",
                         this.minecraft.screen.getClass().getCanonicalName()
                     );
@@ -76,20 +90,20 @@ public class MouseHandler {
             }
 
             if (!bls[0] && (this.minecraft.screen == null || this.minecraft.screen.passEvents)) {
-                if (i == 0) {
+                if (m == 0) {
                     this.isLeftPressed = bl;
-                } else if (i == 2) {
+                } else if (m == 2) {
                     this.isMiddlePressed = bl;
-                } else if (i == 1) {
+                } else if (m == 1) {
                     this.isRightPressed = bl;
                 }
 
-                KeyBinding.set(InputConstants.Type.MOUSE.getOrCreate(i), bl);
+                KeyBinding.set(InputConstants.Type.MOUSE.getOrCreate(m), bl);
                 if (bl) {
-                    if (this.minecraft.player.isSpectator() && i == 2) {
+                    if (this.minecraft.player.isSpectator() && m == 2) {
                         this.minecraft.gui.getSpectatorGui().mouseMiddleClicked();
                     } else {
-                        KeyBinding.click(InputConstants.Type.MOUSE.getOrCreate(i));
+                        KeyBinding.click(InputConstants.Type.MOUSE.getOrCreate(m));
                     }
                 }
             }

@@ -17,6 +17,7 @@ public class ItemTags {
     public static final Tag<Item> WOODEN_STAIRS = register("wooden_stairs");
     public static final Tag<Item> WOODEN_SLABS = register("wooden_slabs");
     public static final Tag<Item> WOODEN_PRESSURE_PLATES = register("wooden_pressure_plates");
+    public static final Tag<Item> WOODEN_TRAPDOORS = register("wooden_trapdoors");
     public static final Tag<Item> DOORS = register("doors");
     public static final Tag<Item> SAPLINGS = register("saplings");
     public static final Tag<Item> LOGS = register("logs");
@@ -33,6 +34,7 @@ public class ItemTags {
     public static final Tag<Item> ANVIL = register("anvil");
     public static final Tag<Item> RAILS = register("rails");
     public static final Tag<Item> LEAVES = register("leaves");
+    public static final Tag<Item> TRAPDOORS = register("trapdoors");
     public static final Tag<Item> BOATS = register("boats");
     public static final Tag<Item> FISHES = register("fishes");
 

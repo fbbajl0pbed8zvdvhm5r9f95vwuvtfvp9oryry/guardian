@@ -58,8 +58,6 @@ public interface WorldAccess extends WorldView, ModifiableWorld {
     @Nullable
     SavedDataStorage getSavedDataStorage();
 
-    void setSavedData(String string, SavedData savedData);
-
     default Difficulty getDifficulty() {
         return this.getData().getDifficulty();
     }

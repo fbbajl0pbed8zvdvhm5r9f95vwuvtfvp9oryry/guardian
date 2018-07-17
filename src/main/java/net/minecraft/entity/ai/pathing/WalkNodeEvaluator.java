@@ -16,6 +16,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -48,6 +49,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             for (Block block = this.world.getBlockState(mutable).getBlock(); block == Blocks.WATER; block = this.world.getBlockState(mutable).getBlock()) {
                 mutable.set(MathHelper.floor(this.mob.x), ++i, MathHelper.floor(this.mob.z));
             }
+
+            i--;
         } else if (this.mob.onGround) {
             i = MathHelper.floor(this.mob.getShape().minY + 0.5);
         } else {
@@ -394,7 +397,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             return PathBlockingType.OPEN;
         }
 
-        if (block == Blocks.OAK_TRAPDOOR || block == Blocks.IRON_TRAPDOOR || block == Blocks.LILY_PAD) {
+        if (block.is(BlockTags.TRAPDOORS) || block == Blocks.LILY_PAD) {
             return PathBlockingType.TRAPDOOR;
         }
 

@@ -90,6 +90,16 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     }
 
     @Override
+    public boolean replaceItem(int i, ItemStack itemStack) {
+        if (i >= 0 && i < this.getSize()) {
+            this.setItem(i, itemStack);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
     public void markDirty() {
     }
 

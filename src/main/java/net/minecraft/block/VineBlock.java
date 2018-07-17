@@ -16,6 +16,7 @@ import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -131,7 +132,7 @@ public class VineBlock extends Block {
             || block == Blocks.PISTON
             || block == Blocks.STICKY_PISTON
             || block == Blocks.PISTON_HEAD
-            || block == Blocks.OAK_TRAPDOOR;
+            || block.is(BlockTags.WOODEN_TRAPDOORS);
     }
 
     private BlockState updateConnections(BlockState blockState, BlockView blockView, BlockPos blockPos) {

@@ -19,7 +19,7 @@ public class SwimGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return this.entity.isInWater() || this.entity.isInLava();
+        return this.entity.isInWater() && this.entity.m_02485546() > 0.4 || this.entity.isInLava();
     }
 
     @Override

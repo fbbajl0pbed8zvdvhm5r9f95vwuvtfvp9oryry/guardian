@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -47,6 +48,7 @@ import net.minecraft.item.TooltipFlag;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
@@ -67,7 +69,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
-import org.apache.commons.lang3.tuple.Triple;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -90,19 +91,15 @@ public class Block implements ItemLike {
     private final boolean dynamicShape;
     @Nullable
     private String key;
-    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Triple<BlockState, BlockState, Direction>>> OCCLUSION_CACHE = ThreadLocal.withInitial(
-        () -> {
-            Object2ByteLinkedOpenHashMap<Triple<BlockState, BlockState, Direction>> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Triple<BlockState, BlockState, Direction>>(
-                200
-            ) {
-                @Override
-                protected void rehash(int i) {
-                }
-            };
-            object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
-            return object2ByteLinkedOpenHashMap;
-        }
-    );
+    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.StatePair>> OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
+        Object2ByteLinkedOpenHashMap<Block.StatePair> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Block.StatePair>(200) {
+            @Override
+            protected void rehash(int i) {
+            }
+        };
+        object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
+        return object2ByteLinkedOpenHashMap;
+    });
 
     public static int serialize(@Nullable BlockState blockState) {
         if (blockState == null) {
@@ -264,7 +261,7 @@ public class Block implements ItemLike {
     protected static boolean isExceptionForPlacement(Block block) {
         return block instanceof ShulkerBoxBlock
             || block instanceof LeavesBlock
-            || block instanceof TrapdoorBlock
+            || block.is(BlockTags.TRAPDOORS)
             || block instanceof StainedGlassBlock
             || block == Blocks.BEACON
             || block == Blocks.CAULDRON
@@ -379,9 +376,9 @@ public class Block implements ItemLike {
         }
 
         if (blockState2.hasAmbientOcclusion()) {
-            Triple<BlockState, BlockState, Direction> triple = Triple.of(blockState, blockState2, direction);
-            Object2ByteLinkedOpenHashMap<Triple<BlockState, BlockState, Direction>> object2ByteLinkedOpenHashMap = OCCLUSION_CACHE.get();
-            byte b = object2ByteLinkedOpenHashMap.getByte(triple);
+            Block.StatePair statePair = new Block.StatePair(blockState, blockState2, direction);
+            Object2ByteLinkedOpenHashMap<Block.StatePair> object2ByteLinkedOpenHashMap = OCCLUSION_CACHE.get();
+            byte b = object2ByteLinkedOpenHashMap.getAndMoveToFirst(statePair);
             if (b != 127) {
                 return b != 0;
             }
@@ -390,10 +387,10 @@ public class Block implements ItemLike {
             VoxelShape voxelShape2 = blockState2.getOcclusionShape(blockView, blockPos2);
             boolean bl = !VoxelShapes.isSideCovered(voxelShape, voxelShape2, direction);
             if (object2ByteLinkedOpenHashMap.size() == 200) {
-                object2ByteLinkedOpenHashMap.removeFirstByte();
+                object2ByteLinkedOpenHashMap.removeLastByte();
             }
 
-            object2ByteLinkedOpenHashMap.put(triple, (byte)(bl ? 1 : 0));
+            object2ByteLinkedOpenHashMap.putAndMoveToFirst(statePair, (byte)(bl ? 1 : 0));
             return bl;
         } else {
             return true;
@@ -2020,6 +2017,38 @@ public class Block implements ItemLike {
         protected Block.Properties dynamicShape() {
             this.dynamicShape = true;
             return this;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static final class StatePair {
+        private final BlockState from;
+        private final BlockState to;
+        private final Direction dir;
+
+        private StatePair(BlockState blockState, BlockState blockState2, Direction direction) {
+            this.from = blockState;
+            this.to = blockState2;
+            this.dir = direction;
+        }
+
+        @Override
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            }
+
+            if (!(object instanceof Block.StatePair)) {
+                return false;
+            }
+
+            Block.StatePair statePair = (Block.StatePair)object;
+            return this.from == statePair.from && this.to == statePair.to && this.dir == statePair.dir;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(this.from, this.to, this.dir);
         }
     }
 }

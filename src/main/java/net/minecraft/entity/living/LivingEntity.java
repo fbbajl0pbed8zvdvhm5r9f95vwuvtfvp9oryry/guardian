@@ -1894,10 +1894,10 @@ public abstract class LivingEntity extends Entity {
         this.world.profiler.pop();
         this.world.profiler.push("jump");
         if (this.jumping) {
-            if (!this.isInWater() || this.onGround && !(this.f_85121000 > 0.4)) {
+            if (!(this.f_85121000 > 0.0) || this.onGround && !(this.f_85121000 > 0.4)) {
                 if (this.isInLava()) {
                     this.m_74407200(FluidTags.LAVA);
-                } else if (this.onGround && this.jumpingCooldown == 0) {
+                } else if ((this.onGround || this.f_85121000 > 0.0 && this.f_85121000 <= 0.4) && this.jumpingCooldown == 0) {
                     this.jump();
                     this.jumpingCooldown = 10;
                 }

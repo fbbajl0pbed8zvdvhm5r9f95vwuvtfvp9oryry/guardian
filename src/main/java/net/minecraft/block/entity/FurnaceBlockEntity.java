@@ -73,12 +73,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         setFuelTime(map, ItemTags.PLANKS, 300);
         setFuelTime(map, ItemTags.WOODEN_STAIRS, 300);
         setFuelTime(map, ItemTags.WOODEN_SLABS, 150);
-        setFuelTime(map, Blocks.OAK_TRAPDOOR, 300);
-        setFuelTime(map, Blocks.ACACIA_TRAPDOOR, 300);
-        setFuelTime(map, Blocks.BIRCH_TRAPDOOR, 300);
-        setFuelTime(map, Blocks.DARK_OAK_TRAPDOOR, 300);
-        setFuelTime(map, Blocks.JUNGLE_TRAPDOOR, 300);
-        setFuelTime(map, Blocks.SPRUCE_TRAPDOOR, 300);
+        setFuelTime(map, ItemTags.WOODEN_TRAPDOORS, 300);
         setFuelTime(map, ItemTags.WOODEN_PRESSURE_PLATES, 300);
         setFuelTime(map, Blocks.FENCE, 300);
         setFuelTime(map, Blocks.BIRCH_FENCE, 300);
