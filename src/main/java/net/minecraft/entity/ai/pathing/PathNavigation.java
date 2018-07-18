@@ -305,5 +305,13 @@ public abstract class PathNavigation {
     public NodeEvaluator getNodeEvaluator() {
         return this.nodeEvaluator;
     }
+
+    public void setCanFloat(boolean bl) {
+        this.nodeEvaluator.setCanFloat(bl);
+    }
+
+    public boolean canFloat() {
+        return this.nodeEvaluator.canFloat();
+    }
 }
 

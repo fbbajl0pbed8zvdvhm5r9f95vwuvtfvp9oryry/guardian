@@ -77,6 +77,7 @@ import net.minecraft.tag.TagManager;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_63795010;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Tickable;
@@ -177,6 +178,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     private final AdvancementManager advancements = new AdvancementManager();
     private final FunctionManager functions = new FunctionManager(this);
     private boolean enforceWhitelist;
+    private boolean forceUpgrade;
     private float averageTickTime;
 
     public MinecraftServer(
@@ -241,6 +243,38 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                 public void setDone() {
                 }
             });
+        }
+
+        if (this.forceUpgrade) {
+            LOGGER.info("Forcing world upgrade!");
+            WorldData worldData = this.getWorldStorageSource().getData(this.getWorldSaveName());
+            if (worldData != null) {
+                C_63795010 c_63795010 = new C_63795010(this.getWorldSaveName(), this.getWorldStorageSource(), worldData);
+                Text text = null;
+
+                while (!c_63795010.m_39023156()) {
+                    Text text2 = c_63795010.m_25779707();
+                    if (text != text2) {
+                        text = text2;
+                        LOGGER.info(c_63795010.m_25779707().getString());
+                    }
+
+                    int i = c_63795010.m_94735791();
+                    if (i > 0) {
+                        int j = c_63795010.m_63432642() + c_63795010.m_44556679();
+                        LOGGER.info("{}% completed ({} / {} chunks)...", MathHelper.floor((float)j / i * 100.0F), j, i);
+                    }
+
+                    if (this.hasStopped()) {
+                        c_63795010.m_67141268();
+                    } else {
+                        try {
+                            Thread.sleep(1000L);
+                        } catch (InterruptedException var8) {
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -491,7 +525,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.13-pre10", 392));
+                this.status.setVersion(new ServerStatus.Version("1.13", 393));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -725,37 +759,40 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             String string3 = null;
             boolean bl2 = false;
             boolean bl3 = false;
+            boolean bl4 = false;
             int i = -1;
 
             for (int j = 0; j < strings.length; j++) {
                 String string4 = strings[j];
                 String string5 = j == strings.length - 1 ? null : strings[j + 1];
-                boolean bl4 = false;
+                boolean bl5 = false;
                 if ("nogui".equals(string4) || "--nogui".equals(string4)) {
                     bl = false;
                 } else if ("--port".equals(string4) && string5 != null) {
-                    bl4 = true;
+                    bl5 = true;
 
                     try {
                         i = Integer.parseInt(string5);
-                    } catch (NumberFormatException var14) {
+                    } catch (NumberFormatException var15) {
                     }
                 } else if ("--singleplayer".equals(string4) && string5 != null) {
-                    bl4 = true;
+                    bl5 = true;
                     string = string5;
                 } else if ("--universe".equals(string4) && string5 != null) {
-                    bl4 = true;
+                    bl5 = true;
                     string2 = string5;
                 } else if ("--world".equals(string4) && string5 != null) {
-                    bl4 = true;
+                    bl5 = true;
                     string3 = string5;
                 } else if ("--demo".equals(string4)) {
                     bl2 = true;
                 } else if ("--bonusChest".equals(string4)) {
                     bl3 = true;
+                } else if ("--forceUpgrade".equals(string4)) {
+                    bl4 = true;
                 }
 
-                if (bl4) {
+                if (bl5) {
                     j++;
                 }
             }
@@ -791,6 +828,10 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                 dedicatedServer.createGui();
             }
 
+            if (bl4) {
+                dedicatedServer.setForceUpgrade(true);
+            }
+
             dedicatedServer.start();
             Thread thread = new Thread("Server Shutdown Thread") {
                 @Override
@@ -803,6 +844,10 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         } catch (Exception exception) {
             LOGGER.fatal("Failed to start the minecraft server", exception);
         }
+    }
+
+    protected void setForceUpgrade(boolean bl) {
+        this.forceUpgrade = bl;
     }
 
     public void start() {
@@ -840,7 +885,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public String getGameVersion() {
-        return "1.13-pre10";
+        return "1.13";
     }
 
     public int getPlayerCount() {
@@ -940,10 +985,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         this.worldSaveName = string;
     }
 
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setWorldName(String string) {
         this.worldName = string;
@@ -952,6 +993,10 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
+    }
+
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty) {
@@ -1137,13 +1182,13 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         return this.connection;
     }
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract boolean publish(GameMode gameMode, boolean bl, int i);
@@ -1156,13 +1201,13 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         this.profiling = true;
     }
 
+    public int getSpawnProtectionRadius() {
+        return 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
-    }
-
-    public int getSpawnProtectionRadius() {
-        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1320,10 +1365,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         return this.packRepository;
     }
 
-    public CommandManager getCommandHandler() {
-        return this.commandHandler;
-    }
-
     @Environment(EnvType.CLIENT)
     public Text getProgressType() {
         return this.progressType;
@@ -1332,6 +1373,10 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     @Environment(EnvType.CLIENT)
     public int getProgress() {
         return this.progress;
+    }
+
+    public CommandManager getCommandHandler() {
+        return this.commandHandler;
     }
 
     public CommandSourceStack createCommandSourceStack() {
@@ -1390,6 +1435,11 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         this.enforceWhitelist = bl;
     }
 
+    @Environment(EnvType.CLIENT)
+    public float getAverageTickTime() {
+        return this.averageTickTime;
+    }
+
     public int getPermissions(GameProfile gameProfile) {
         if (this.getPlayerManager().isOp(gameProfile)) {
             OpEntry opEntry = this.getPlayerManager().getOps().get(gameProfile);
@@ -1409,11 +1459,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         } else {
             return 0;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getAverageTickTime() {
-        return this.averageTickTime;
     }
 }
 

@@ -228,7 +228,9 @@ public class UpgradeData {
             Blocks.DRAGON_EGG,
             Blocks.GRAVEL,
             Blocks.SAND,
-            Blocks.RED_SAND
+            Blocks.RED_SAND,
+            Blocks.STANDING_SIGN,
+            Blocks.WALL_SIGN
         ) {
             @Override
             public BlockState updateShape(

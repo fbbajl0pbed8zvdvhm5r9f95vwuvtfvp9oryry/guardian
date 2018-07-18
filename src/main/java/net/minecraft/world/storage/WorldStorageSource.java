@@ -82,17 +82,14 @@ public interface WorldStorageSource {
 
     WorldStorage get(String string, @Nullable MinecraftServer minecraftServer);
 
-    boolean needsConversion(String string);
+    @Nullable
+    WorldData getData(String string);
 
     @Environment(EnvType.CLIENT)
     List<WorldSaveInfo> getAll() throws WorldStorageException;
 
     @Environment(EnvType.CLIENT)
     void flush();
-
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    WorldData getData(String string);
 
     @Environment(EnvType.CLIENT)
     boolean canCreate(String string);
@@ -106,12 +103,14 @@ public interface WorldStorageSource {
     @Environment(EnvType.CLIENT)
     boolean isConvertible(String string);
 
-    boolean convert(String string, ProgressListener progressListener);
+    boolean needsConversion(String string);
 
-    File getFile(String string, String string2);
+    boolean convert(String string, ProgressListener progressListener);
 
     @Environment(EnvType.CLIENT)
     boolean exists(String string);
+
+    File getFile(String string, String string2);
 
     @Environment(EnvType.CLIENT)
     Path getPath(String string);

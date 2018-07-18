@@ -18,12 +18,12 @@ public class CoralWallFanBlock extends BaseCoralWallFanBlock {
 
     @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        this.checkLivingConditions(world, blockPos);
+        this.checkLivingConditions(blockState, world, blockPos);
     }
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (!canSurvive(world, blockPos)) {
+        if (!canSurvive(blockState, world, blockPos)) {
             world.setBlockState(blockPos, this.deadBlock.defaultState().set(WATERLOGGED, false).set(FACING, blockState.get(FACING)), 2);
         }
     }
@@ -40,7 +40,7 @@ public class CoralWallFanBlock extends BaseCoralWallFanBlock {
             worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         }
 
-        this.checkLivingConditions(worldAccess, blockPos);
+        this.checkLivingConditions(blockState, worldAccess, blockPos);
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 }

@@ -147,7 +147,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     protected PathNavigation createNavigation(World world) {
         AirPathNavigation airPathNavigation = new AirPathNavigation(this, world);
         airPathNavigation.setCanOpenDoors(false);
-        airPathNavigation.setCanSwim(true);
+        airPathNavigation.setCanFloat(true);
         airPathNavigation.setCanPassThroughDoors(true);
         return airPathNavigation;
     }

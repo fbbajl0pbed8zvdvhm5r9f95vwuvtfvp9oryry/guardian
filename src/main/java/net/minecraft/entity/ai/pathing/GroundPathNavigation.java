@@ -237,14 +237,6 @@ public class GroundPathNavigation extends PathNavigation {
         return this.nodeEvaluator.canPassThroughDoors();
     }
 
-    public void setCanFloat(boolean bl) {
-        this.nodeEvaluator.setCanFloat(bl);
-    }
-
-    public boolean canFloat() {
-        return this.nodeEvaluator.canFloat();
-    }
-
     public void setAvoidSunLight(boolean bl) {
         this.avoidSunLight = bl;
     }

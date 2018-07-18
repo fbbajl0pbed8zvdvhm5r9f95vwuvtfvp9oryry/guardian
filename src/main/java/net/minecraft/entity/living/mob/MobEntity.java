@@ -40,6 +40,7 @@ import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.BlockItem;
@@ -55,6 +56,7 @@ import net.minecraft.network.packet.s2c.play.AttachEntityS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.tag.Tag;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -1197,6 +1199,15 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         return false;
+    }
+
+    @Override
+    protected void m_74407200(Tag<Fluid> tag) {
+        if (this.getNavigation().canFloat()) {
+            super.m_74407200(tag);
+        } else {
+            this.velocityY += 0.3F;
+        }
     }
 }
 

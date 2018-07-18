@@ -7,13 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.storage.RegionFile;
 import net.minecraft.world.dimension.DimensionType;
 
-@Environment(EnvType.CLIENT)
 public class C_98440235 {
     private static final Pattern f_37762240 = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     private final File f_48284085;
@@ -48,10 +45,13 @@ public class C_98440235 {
                 return arrayList;
         }
 
-        for (File file5 : this.m_38525446(file)) {
+        List<File> list = this.m_38525446(file);
+
+        for (File file5 : list) {
             arrayList.addAll(this.m_94406659(file5));
         }
 
+        list.sort(File::compareTo);
         return arrayList;
     }
 

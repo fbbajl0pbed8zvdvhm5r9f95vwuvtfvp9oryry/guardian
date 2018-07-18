@@ -66,6 +66,7 @@ dependencies {
     implementation("org.lwjgl:lwjgl-opengl:3.1.6")
     implementation("org.lwjgl:lwjgl-glfw:3.1.6")
     implementation("org.lwjgl:lwjgl-stb:3.1.6")
+    implementation("com.mojang:realms:1.13.4")
     implementation("com.mojang:text2speech:1.10.3")
 
     if (os_name == "osx") {
