@@ -19,8 +19,6 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
@@ -105,8 +103,8 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
 
         nbtCompound = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound, Math.max(1493, k));
-        if (k < 1518) {
-            nbtCompound.putInt("DataVersion", 1518);
+        if (k < 1519) {
+            nbtCompound.putInt("DataVersion", 1519);
             this.queueChunkSave(new ChunkPos(i, j), nbtCompound);
         }
 
@@ -207,7 +205,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1518);
+            nbtCompound.putInt("DataVersion", 1519);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.WORLD_CHUNK) {
@@ -811,15 +809,20 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void upgradeChunk(ChunkPos chunkPos, DimensionType dimensionType, SavedDataStorage savedDataStorage) {
+    public boolean upgradeChunk(ChunkPos chunkPos, DimensionType dimensionType, SavedDataStorage savedDataStorage) {
+        boolean bl = false;
+
         try {
-            NbtCompound nbtCompound = this.upgradeChunkNbt(dimensionType, savedDataStorage, chunkPos.x, chunkPos.z);
-            if (nbtCompound != null) {
-                this.saveChunk(chunkPos, nbtCompound);
+            this.upgradeChunkNbt(dimensionType, savedDataStorage, chunkPos.x, chunkPos.z);
+
+            while (!this.chunkSaveQueue.isEmpty()) {
+                this.run();
+                bl = true;
             }
-        } catch (IOException var5) {
+        } catch (IOException var6) {
         }
+
+        return bl;
     }
 }
 

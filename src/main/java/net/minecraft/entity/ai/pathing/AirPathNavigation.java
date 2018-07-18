@@ -21,7 +21,7 @@ public class AirPathNavigation extends PathNavigation {
 
     @Override
     protected boolean canUpdatePath() {
-        return this.canSwim() && this.isInLiquid() || !this.mob.isRiding();
+        return this.canFloat() && this.isInLiquid() || !this.mob.isRiding();
     }
 
     @Override
@@ -134,14 +134,6 @@ public class AirPathNavigation extends PathNavigation {
 
     public void setCanPassThroughDoors(boolean bl) {
         this.nodeEvaluator.setCanPassThroughDoors(bl);
-    }
-
-    public void setCanSwim(boolean bl) {
-        this.nodeEvaluator.setCanFloat(bl);
-    }
-
-    public boolean canSwim() {
-        return this.nodeEvaluator.canFloat();
     }
 
     @Override

@@ -17,7 +17,7 @@ public class C_9364822 extends Schema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        m_0343148(schema, map, "Guardian");
+        m_0343148(schema, map, "ElderGuardian");
         return map;
     }
 }

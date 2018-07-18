@@ -26,7 +26,6 @@ public class PlayerStatsGui extends JComponent {
 
     private void update() {
         long l = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-        System.gc();
         this.lines[0] = "Memory use: " + l / 1024L / 1024L + " mb (" + Runtime.getRuntime().freeMemory() * 100L / Runtime.getRuntime().maxMemory() + "% free)";
         this.lines[1] = "Avg tick: " + AVG_TICK_FORMAT.format(this.average(this.server.averageTickTimes) * 1.0E-6) + " ms";
         this.memoryUsePercentage[this.memoryUsage++ & 0xFF] = (int)(l * 100L / Runtime.getRuntime().maxMemory());

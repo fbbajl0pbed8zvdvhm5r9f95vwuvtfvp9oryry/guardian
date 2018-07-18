@@ -27,13 +27,17 @@ public class BaseCoralPlantTypeBlock extends Block implements Bucketable, Liquid
         this.setDefaultState(this.stateDefinition.any().set(WATERLOGGED, true));
     }
 
-    protected void checkLivingConditions(WorldAccess worldAccess, BlockPos blockPos) {
-        if (!canSurvive(worldAccess, blockPos)) {
+    protected void checkLivingConditions(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos) {
+        if (!canSurvive(blockState, worldAccess, blockPos)) {
             worldAccess.getBlockTicks().scheduleTick(blockPos, this, 60 + worldAccess.getRandom().nextInt(40));
         }
     }
 
-    protected static boolean canSurvive(BlockView blockView, BlockPos blockPos) {
+    protected static boolean canSurvive(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        if (blockState.get(WATERLOGGED)) {
+            return true;
+        }
+
         for (Direction direction : Direction.values()) {
             if (blockView.getFluidState(blockPos.offset(direction)).is(FluidTags.WATER)) {
                 return true;

@@ -136,5 +136,9 @@ public class WaterPathNavigation extends PathNavigation {
     public boolean isStableDestination(BlockPos blockPos) {
         return !this.world.getBlockState(blockPos).isSolidRender(this.world, blockPos);
     }
+
+    @Override
+    public void setCanFloat(boolean bl) {
+    }
 }
 

@@ -15,8 +15,6 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.InflaterInputStream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.Utils;
 
 public class RegionFile {
@@ -124,7 +122,6 @@ public class RegionFile {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean doesChunkExist(int i, int j) {
         if (this.isOutsideRegion(i, j)) {
             return false;

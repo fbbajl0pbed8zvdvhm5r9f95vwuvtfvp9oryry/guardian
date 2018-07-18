@@ -15,7 +15,7 @@ public class MovementControl {
     protected double speed;
     protected float strafeForward;
     protected float strafeRight;
-    public MovementControl.Operation operation = MovementControl.Operation.WAIT;
+    protected MovementControl.Operation operation = MovementControl.Operation.WAIT;
 
     public MovementControl(MobEntity mobEntity) {
         this.mob = mobEntity;
@@ -34,7 +34,9 @@ public class MovementControl {
         this.y = e;
         this.z = f;
         this.speed = g;
-        this.operation = MovementControl.Operation.MOVE_TO;
+        if (this.operation != MovementControl.Operation.JUMPING) {
+            this.operation = MovementControl.Operation.MOVE_TO;
+        }
     }
 
     public void strafe(float f, float g) {
