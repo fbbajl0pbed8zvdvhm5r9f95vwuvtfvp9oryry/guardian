@@ -82,34 +82,8 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             playerModel.leftSleeve.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.LEFT_SLEEVE);
             playerModel.rightSleeve.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.RIGHT_SLEEVE);
             playerModel.sneaking = clientPlayerEntity.isSneaking();
-            HumanoidModel.ArmPose armPose = HumanoidModel.ArmPose.EMPTY;
-            HumanoidModel.ArmPose armPose2 = HumanoidModel.ArmPose.EMPTY;
-            if (!itemStack.isEmpty()) {
-                armPose = HumanoidModel.ArmPose.ITEM;
-                if (clientPlayerEntity.getItemInUseDuration() > 0) {
-                    UseAction useAction = itemStack.getUseAction();
-                    if (useAction == UseAction.BLOCK) {
-                        armPose = HumanoidModel.ArmPose.BLOCK;
-                    } else if (useAction == UseAction.BOW) {
-                        armPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
-                    } else if (useAction == UseAction.SPEAR) {
-                        armPose = HumanoidModel.ArmPose.THROW_SPEAR;
-                    }
-                }
-            }
-
-            if (!itemStack2.isEmpty()) {
-                armPose2 = HumanoidModel.ArmPose.ITEM;
-                if (clientPlayerEntity.getItemInUseDuration() > 0) {
-                    UseAction useAction2 = itemStack2.getUseAction();
-                    if (useAction2 == UseAction.BLOCK) {
-                        armPose2 = HumanoidModel.ArmPose.BLOCK;
-                    } else if (useAction2 == UseAction.SPEAR) {
-                        armPose2 = HumanoidModel.ArmPose.THROW_SPEAR;
-                    }
-                }
-            }
-
+            HumanoidModel.ArmPose armPose = this.getArmPose(clientPlayerEntity, itemStack);
+            HumanoidModel.ArmPose armPose2 = this.getArmPose(clientPlayerEntity, itemStack2);
             if (clientPlayerEntity.getMainArm() == Arm.RIGHT) {
                 playerModel.rightArmPose = armPose;
                 playerModel.leftArmPose = armPose2;
@@ -233,6 +207,29 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
 
     private float lerpAngle(float f, float g, float h) {
         return f + (g - f) * h;
+    }
+
+    private HumanoidModel.ArmPose getArmPose(ClientPlayerEntity clientPlayerEntity, ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
+            return HumanoidModel.ArmPose.EMPTY;
+        }
+
+        if (clientPlayerEntity.getItemInUseDuration() > 0) {
+            UseAction useAction = itemStack.getUseAction();
+            if (useAction == UseAction.BLOCK) {
+                return HumanoidModel.ArmPose.BLOCK;
+            }
+
+            if (useAction == UseAction.BOW) {
+                return HumanoidModel.ArmPose.BOW_AND_ARROW;
+            }
+
+            if (useAction == UseAction.SPEAR) {
+                return HumanoidModel.ArmPose.THROW_SPEAR;
+            }
+        }
+
+        return HumanoidModel.ArmPose.ITEM;
     }
 }
 

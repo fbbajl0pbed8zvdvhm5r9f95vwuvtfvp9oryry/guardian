@@ -355,7 +355,14 @@ public class ModelBakery {
         set.forEach(string -> LOGGER.warn("Unable to resolve texture reference: {}", string));
         this.blockAtlas.load(this.resourceManager, set2);
         map.forEach((modelIdentifier, model) -> {
-            BakedModel bakedModel = model.bake(this::getModel, this.blockAtlas::getSprite, ModelRotation.X0_Y0, false);
+            BakedModel bakedModel = null;
+
+            try {
+                bakedModel = model.bake(this::getModel, this.blockAtlas::getSprite, ModelRotation.X0_Y0, false);
+            } catch (Exception exception) {
+                LOGGER.warn("Unable to bake model: '{}': {}", modelIdentifier, exception);
+            }
+
             if (bakedModel != null) {
                 this.bakedRegistry.put(modelIdentifier, bakedModel);
             }

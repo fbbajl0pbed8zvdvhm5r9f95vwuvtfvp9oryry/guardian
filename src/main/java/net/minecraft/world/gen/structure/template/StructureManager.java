@@ -121,7 +121,7 @@ public class StructureManager implements ResourceReloadListener {
         }
 
         try {
-            Files.createDirectories(path2);
+            Files.createDirectories(Files.exists(path2) ? path2.toRealPath() : path2);
         } catch (IOException iOException) {
             LOGGER.error("Failed to create parent directory: {}", path2);
             return false;

@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
@@ -23,6 +22,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.util.Utils;
 
 public class C_41215634 extends DataFix {
@@ -117,7 +117,7 @@ public class C_41215634 extends DataFix {
                 String string = optional.orElse("");
                 dynamic2 = dynamic.set("generatorOptions", m_68434608(string, dynamic.getOps()));
             } else if ("buffet".equalsIgnoreCase(dynamic.getString("generatorName")) && optional.isPresent()) {
-                Dynamic<JsonElement> dynamic3 = new Dynamic<>(JsonOps.INSTANCE, new JsonParser().parse(optional.get()));
+                Dynamic<JsonElement> dynamic3 = new Dynamic<>(JsonOps.INSTANCE, JsonUtils.getJsonObject(optional.get(), true));
                 dynamic2 = dynamic.set("generatorOptions", dynamic3.convert(dynamic.getOps()));
             } else {
                 dynamic2 = dynamic;

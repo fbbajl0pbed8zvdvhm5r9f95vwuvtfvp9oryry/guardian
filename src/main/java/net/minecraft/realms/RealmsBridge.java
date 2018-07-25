@@ -69,7 +69,7 @@ public class RealmsBridge extends RealmsScreen {
         Minecraft.getInstance()
             .openScreen(
                 new C_52910124(
-                    () -> Minecraft.getInstance().openScreen(this.parent), new LiteralText(""), new TranslatableText("realms.missing.module.error.text")
+                    () -> Minecraft.getInstance().openScreen(this.parent), new LiteralText(""), new TranslatableText("realms.missing.snapshot.error.text")
                 )
             );
     }

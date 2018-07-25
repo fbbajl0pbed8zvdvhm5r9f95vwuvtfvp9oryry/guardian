@@ -264,7 +264,7 @@ public abstract class PlayerManager {
         }
 
         serverWorld2.getChunkMap().addPlayer(serverPlayerEntity);
-        serverWorld2.getChunkSource().getChunk((int)serverPlayerEntity.x >> 4, (int)serverPlayerEntity.z >> 4);
+        serverWorld2.getChunkSource().getChunk((int)serverPlayerEntity.x >> 4, (int)serverPlayerEntity.z >> 4, true, true);
         if (serverWorld != null) {
             CriterionTriggers.CHANGED_DIMENSION.run(serverPlayerEntity, serverWorld.dimension.getType(), serverWorld2.dimension.getType());
             if (serverWorld.dimension.getType() == DimensionType.NETHER
@@ -462,7 +462,7 @@ public abstract class PlayerManager {
             }
         }
 
-        serverWorld.getChunkSource().getChunk((int)serverPlayerEntity2.x >> 4, (int)serverPlayerEntity2.z >> 4);
+        serverWorld.getChunkSource().getChunk((int)serverPlayerEntity2.x >> 4, (int)serverPlayerEntity2.z >> 4, true, true);
 
         while (!serverWorld.hasNoCollisions(serverPlayerEntity2, serverPlayerEntity2.getShape()) && serverPlayerEntity2.y < 256.0) {
             serverPlayerEntity2.setPosition(serverPlayerEntity2.x, serverPlayerEntity2.y + 1.0, serverPlayerEntity2.z);

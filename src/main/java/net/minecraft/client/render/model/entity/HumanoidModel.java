@@ -170,10 +170,6 @@ public class HumanoidModel extends Model {
             case ITEM:
                 this.leftArm.rotationX = this.leftArm.rotationX * 0.5F - (float) (Math.PI / 10);
                 this.leftArm.rotationY = 0.0F;
-                break;
-            case THROW_SPEAR:
-                this.leftArm.rotationX = this.leftArm.rotationX * 0.5F - (float) Math.PI;
-                this.leftArm.rotationY = 0.0F;
         }
 
         switch (this.rightArmPose) {
@@ -191,6 +187,14 @@ public class HumanoidModel extends Model {
             case THROW_SPEAR:
                 this.rightArm.rotationX = this.rightArm.rotationX * 0.5F - (float) Math.PI;
                 this.rightArm.rotationY = 0.0F;
+        }
+
+        if (this.leftArmPose == HumanoidModel.ArmPose.THROW_SPEAR
+            && this.rightArmPose != HumanoidModel.ArmPose.BLOCK
+            && this.rightArmPose != HumanoidModel.ArmPose.THROW_SPEAR
+            && this.rightArmPose != HumanoidModel.ArmPose.BOW_AND_ARROW) {
+            this.leftArm.rotationX = this.leftArm.rotationX * 0.5F - (float) Math.PI;
+            this.leftArm.rotationY = 0.0F;
         }
 
         if (this.attackAnimationProgress > 0.0F) {
@@ -247,7 +251,9 @@ public class HumanoidModel extends Model {
             this.leftArm.rotationY = 0.1F + this.head.rotationY + 0.4F;
             this.rightArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
             this.leftArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
-        } else if (this.leftArmPose == HumanoidModel.ArmPose.BOW_AND_ARROW) {
+        } else if (this.leftArmPose == HumanoidModel.ArmPose.BOW_AND_ARROW
+            && this.rightArmPose != HumanoidModel.ArmPose.THROW_SPEAR
+            && this.rightArmPose != HumanoidModel.ArmPose.BLOCK) {
             this.rightArm.rotationY = -0.1F + this.head.rotationY - 0.4F;
             this.leftArm.rotationY = 0.1F + this.head.rotationY;
             this.rightArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;

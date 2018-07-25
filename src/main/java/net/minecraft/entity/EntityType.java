@@ -4,6 +4,7 @@ import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.types.Type;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -377,8 +378,8 @@ public class EntityType<T extends Entity> {
             box2 = box2.expanded(0.0, -1.0, 0.0);
         }
 
-        VoxelShape voxelShape = worldView.getCollisions(null, box2);
-        return !bl && voxelShape.isEmpty() ? 0.0 : 1.0 + VoxelShapes.m_84966497(Direction.Axis.Y, box, voxelShape, bl ? -2.0 : -1.0);
+        Stream<VoxelShape> stream = worldView.getCollisions(null, box2);
+        return 1.0 + VoxelShapes.calculateMaxOffset(Direction.Axis.Y, box, stream, bl ? -2.0 : -1.0);
     }
 
     public static void m_40551340(World world, @Nullable PlayerEntity playerEntity, @Nullable Entity entity, @Nullable NbtCompound nbtCompound) {
@@ -485,7 +486,7 @@ public class EntityType<T extends Entity> {
             Type<?> type = null;
             if (this.serializable) {
                 try {
-                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1519)).getChoiceType(TypeReferences.ENTITY_TREE, string);
+                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1620)).getChoiceType(TypeReferences.ENTITY_TREE, string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

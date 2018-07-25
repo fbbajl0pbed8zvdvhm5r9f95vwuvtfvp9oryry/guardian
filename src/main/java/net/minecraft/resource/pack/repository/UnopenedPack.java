@@ -16,11 +16,15 @@ import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
+import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class UnopenedPack {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final PackMetadataSection DEFAULT_METADATA = new PackMetadataSection(
+        new TranslatableText("resourcePack.broken_assets").setFormatting(Formatting.RED, Formatting.ITALIC), 4
+    );
     private final String id;
     private final Supplier<Pack> builder;
     private final Text title;
@@ -36,6 +40,13 @@ public class UnopenedPack {
     ) {
         try (Pack pack = supplier.get()) {
             PackMetadataSection packMetadataSection = pack.getMetadataSection(PackMetadataSection.SERIALIZER);
+            if (bl && packMetadataSection == null) {
+                LOGGER.error(
+                    "Broken/missing pack.mcmeta detected, fudging it into existance. Please check that your launcher has downloaded all assets for the game correctly!"
+                );
+                packMetadataSection = DEFAULT_METADATA;
+            }
+
             if (packMetadataSection != null) {
                 return factory.create(string, bl, supplier, pack, packMetadataSection, position);
             }

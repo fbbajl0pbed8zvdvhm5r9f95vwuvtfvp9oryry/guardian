@@ -89,7 +89,7 @@ public class Selector {
                     return createCondition(set.iterator().next());
                 }
             } else {
-                return new AndChainedCondition(set.stream().map(Selector.Serializer::createCondition).collect(Collectors.toList()));
+                return new AndChainedCondition(set.stream().map(entry -> createCondition((Entry<String, JsonElement>)entry)).collect(Collectors.toList()));
             }
         }
 

@@ -49,7 +49,7 @@ dependencies {
     implementation("commons-codec:commons-codec:1.10")
     implementation("net.java.jinput:jinput:2.0.5")
     implementation("net.java.jutils:jutils:1.0.0")
-    implementation("com.mojang:brigadier:0.1.27")
+    implementation("com.mojang:brigadier:1.0.14")
     implementation("com.mojang:datafixerupper:1.0.16")
     implementation("com.google.code.gson:gson:2.8.0")
     implementation("com.mojang:authlib:1.5.25")
@@ -60,13 +60,13 @@ dependencies {
     implementation("it.unimi.dsi:fastutil:7.1.0")
     implementation("org.apache.logging.log4j:log4j-api:2.8.1")
     implementation("org.apache.logging.log4j:log4j-core:2.8.1")
+    implementation("com.mojang:realms:1.13.3")
     implementation("org.lwjgl:lwjgl:3.1.6")
     implementation("org.lwjgl:lwjgl-jemalloc:3.1.6")
     implementation("org.lwjgl:lwjgl-openal:3.1.6")
     implementation("org.lwjgl:lwjgl-opengl:3.1.6")
     implementation("org.lwjgl:lwjgl-glfw:3.1.6")
     implementation("org.lwjgl:lwjgl-stb:3.1.6")
-    implementation("com.mojang:realms:1.13.4")
     implementation("com.mojang:text2speech:1.10.3")
 
     if (os_name == "osx") {

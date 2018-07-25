@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.io.Files;
 import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -189,15 +190,15 @@ public class CommandManager {
     }
 
     public int run(CommandSourceStack commandSourceStack, String string) {
-        String string2 = string;
-        if (string.startsWith("/")) {
-            string = string.substring(1);
+        StringReader stringReader = new StringReader(string);
+        if (stringReader.canRead() && stringReader.peek() == '/') {
+            stringReader.skip();
         }
 
         commandSourceStack.getServer().profiler.push(string);
 
         try {
-            return this.dispatcher.execute(string, commandSourceStack);
+            return this.dispatcher.execute(stringReader, commandSourceStack);
         } catch (CommandRuntimeException commandRuntimeException) {
             commandSourceStack.sendFailure(commandRuntimeException.getMessage());
             return 0;
@@ -207,7 +208,7 @@ public class CommandManager {
                 int i = Math.min(commandSyntaxException.getInput().length(), commandSyntaxException.getCursor());
                 Text text = new LiteralText("")
                     .setFormatting(Formatting.GRAY)
-                    .withStyle(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string2)));
+                    .withStyle(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string)));
                 if (i > 10) {
                     text.append("...");
                 }

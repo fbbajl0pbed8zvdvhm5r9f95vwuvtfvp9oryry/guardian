@@ -1,6 +1,8 @@
 package net.minecraft.entity.projectile;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -27,6 +29,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -40,6 +43,7 @@ import net.minecraft.world.World;
 public abstract class AbstractArrowEntity extends Entity implements Dispensable {
     private static final Predicate<Entity> TARGETS = EntityFilter.NOT_SPECTATOR.and(EntityFilter.ALIVE.and(Entity::hasCollision));
     private static final DataAttribute<Byte> PROJECTILE_FLAGS = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.BYTE);
+    protected static final DataAttribute<Optional<UUID>> OWNER_UUID = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.UUID);
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
@@ -49,7 +53,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     protected int inGroundTicks;
     public AbstractArrowEntity.Pickup pickup = AbstractArrowEntity.Pickup.DISALLOWED;
     public int shake;
-    public Entity shooter;
+    public UUID shooter;
     private int inBlockTicks;
     private int inAirTicks;
     private double damage = 2.0;
@@ -67,7 +71,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
     protected AbstractArrowEntity(EntityType<?> entityType, LivingEntity livingEntity, World world) {
         this(entityType, livingEntity.x, livingEntity.y + livingEntity.getEyeHeight() - 0.1F, livingEntity.z, world);
-        this.shooter = livingEntity;
+        this.setOwner(livingEntity);
         if (livingEntity instanceof PlayerEntity) {
             this.pickup = AbstractArrowEntity.Pickup.ALLOWED;
         }
@@ -88,6 +92,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     @Override
     protected void registerSyncedData() {
         this.syncedData.register(PROJECTILE_FLAGS, (byte)0);
+        this.syncedData.register(OWNER_UUID, Optional.empty());
     }
 
     public void shoot(Entity entity, float f, float g, float h, float i, float j) {
@@ -191,7 +196,8 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
             if (hitResult != null && hitResult.entity instanceof PlayerEntity) {
                 PlayerEntity playerEntity = (PlayerEntity)hitResult.entity;
-                if (this.shooter instanceof PlayerEntity && !((PlayerEntity)this.shooter).canAttack(playerEntity)) {
+                Entity entity2 = this.getEntity();
+                if (entity2 instanceof PlayerEntity && !((PlayerEntity)entity2).canAttack(playerEntity)) {
                     hitResult = null;
                 }
             }
@@ -344,11 +350,12 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             i += this.random.nextInt(i / 2 + 2);
         }
 
+        Entity entity2 = this.getEntity();
         DamageSource damageSource;
-        if (this.shooter == null) {
+        if (entity2 == null) {
             damageSource = DamageSource.arrow(this, this);
         } else {
-            damageSource = DamageSource.arrow(this, this.shooter);
+            damageSource = DamageSource.arrow(this, entity2);
         }
 
         if (this.isOnFire() && !(entity instanceof EndermanEntity)) {
@@ -369,14 +376,14 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                     }
                 }
 
-                if (this.shooter instanceof LivingEntity) {
-                    EnchantmentHelper.applyProtectionWildcard(livingEntity, this.shooter);
-                    EnchantmentHelper.applyDamageWildcard((LivingEntity)this.shooter, livingEntity);
+                if (entity2 instanceof LivingEntity) {
+                    EnchantmentHelper.applyProtectionWildcard(livingEntity, entity2);
+                    EnchantmentHelper.applyDamageWildcard((LivingEntity)entity2, livingEntity);
                 }
 
                 this.onHit(livingEntity);
-                if (this.shooter != null && livingEntity != this.shooter && livingEntity instanceof PlayerEntity && this.shooter instanceof ServerPlayerEntity) {
-                    ((ServerPlayerEntity)this.shooter).networkHandler.sendPacket(new GameEventS2CPacket(6, 0.0F));
+                if (entity2 != null && livingEntity != entity2 && livingEntity instanceof PlayerEntity && entity2 instanceof ServerPlayerEntity) {
+                    ((ServerPlayerEntity)entity2).networkHandler.sendPacket(new GameEventS2CPacket(6, 0.0F));
                 }
             }
 
@@ -426,7 +433,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
         for (int i = 0; i < list.size(); i++) {
             Entity entity2 = list.get(i);
-            if (entity2 != this.shooter || this.inAirTicks >= 5) {
+            if (entity2 != this.getEntity() || this.inAirTicks >= 5) {
                 Box box = entity2.getShape().expand(0.3F);
                 HitResult hitResult = box.clip(vec3d, vec3d2);
                 if (hitResult != null) {
@@ -457,6 +464,9 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         nbtCompound.putByte("pickup", (byte)this.pickup.ordinal());
         nbtCompound.putDouble("damage", this.damage);
         nbtCompound.putBoolean("crit", this.isCritical());
+        if (this.shooter != null) {
+            nbtCompound.putUuid("OwnerUUID", this.shooter);
+        }
     }
 
     @Override
@@ -482,6 +492,18 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         this.setCritical(nbtCompound.getBoolean("crit"));
+        if (nbtCompound.hasUuid("OwnerUUID")) {
+            this.shooter = nbtCompound.getUuid("OwnerUUID");
+        }
+    }
+
+    public void setOwner(@Nullable Entity entity) {
+        this.shooter = entity == null ? null : entity.getUuid();
+    }
+
+    @Nullable
+    public Entity getEntity() {
+        return this.shooter != null && this.world instanceof ServerWorld ? ((ServerWorld)this.world).getEntity(this.shooter) : null;
     }
 
     @Override
@@ -489,7 +511,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         if (!this.world.isClient && (this.inGround || this.isNoClip()) && this.shake <= 0) {
             boolean bl = this.pickup == AbstractArrowEntity.Pickup.ALLOWED
                 || this.pickup == AbstractArrowEntity.Pickup.CREATIVE_ONLY && playerEntity.abilities.creativeMode
-                || this.isNoClip() && this.shooter == playerEntity;
+                || this.isNoClip() && this.getEntity().getUuid() == playerEntity.getUuid();
             if (this.pickup == AbstractArrowEntity.Pickup.ALLOWED && !playerEntity.inventory.addItem(this.asItemStack())) {
                 bl = false;
             }

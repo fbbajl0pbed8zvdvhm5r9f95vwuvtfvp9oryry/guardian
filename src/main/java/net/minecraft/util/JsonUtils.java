@@ -1,6 +1,7 @@
 package net.minecraft.util;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonElement;
@@ -22,6 +23,8 @@ import net.minecraft.resource.Identifier;
 import org.apache.commons.lang3.StringUtils;
 
 public class JsonUtils {
+    private static final Gson GSON = new GsonBuilder().create();
+
     public static boolean hasString(JsonObject jsonObject, String string) {
         return !hasJsonPrimitive(jsonObject, string) ? false : jsonObject.getAsJsonPrimitive(string).isString();
     }
@@ -319,6 +322,22 @@ public class JsonUtils {
     @Nullable
     public static <T> T fromJson(Gson gson, String string, Class<T> class_) {
         return fromJson(gson, string, class_, false);
+    }
+
+    public static JsonObject getJsonObject(String string, boolean bl) {
+        return getJsonObject(new StringReader(string), bl);
+    }
+
+    public static JsonObject getJsonObject(Reader reader, boolean bl) {
+        return fromJson(GSON, reader, JsonObject.class, bl);
+    }
+
+    public static JsonObject getJsonObject(String string) {
+        return getJsonObject(string, false);
+    }
+
+    public static JsonObject getJsonObject(Reader reader) {
+        return getJsonObject(reader, false);
     }
 }
 

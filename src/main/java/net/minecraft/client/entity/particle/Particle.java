@@ -8,6 +8,7 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_70593968;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -289,15 +290,15 @@ public class Particle {
         double h = e;
         double i = f;
         if (this.hasPhysics && (d != 0.0 || e != 0.0 || f != 0.0)) {
-            VoxelShape voxelShape = this.world.getCollisions(null, this.getShape(), d, e, f);
-            e = VoxelShapes.m_84966497(Direction.Axis.Y, this.getShape(), voxelShape, e);
+            C_70593968<VoxelShape> c_70593968 = new C_70593968<>(this.world.getCollisions(null, this.getShape(), d, e, f));
+            e = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, this.getShape(), c_70593968.m_11038035(), e);
             this.setShape(this.getShape().moved(0.0, e, 0.0));
-            d = VoxelShapes.m_84966497(Direction.Axis.X, this.getShape(), voxelShape, d);
+            d = VoxelShapes.calculateMaxOffset(Direction.Axis.X, this.getShape(), c_70593968.m_11038035(), d);
             if (d != 0.0) {
                 this.setShape(this.getShape().moved(d, 0.0, 0.0));
             }
 
-            f = VoxelShapes.m_84966497(Direction.Axis.Z, this.getShape(), voxelShape, f);
+            f = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, this.getShape(), c_70593968.m_11038035(), f);
             if (f != 0.0) {
                 this.setShape(this.getShape().moved(0.0, 0.0, f));
             }

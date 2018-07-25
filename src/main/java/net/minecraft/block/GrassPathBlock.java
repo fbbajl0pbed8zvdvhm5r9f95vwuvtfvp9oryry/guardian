@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
@@ -35,9 +36,16 @@ public class GrassPathBlock extends Block {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        return direction == Direction.UP && !blockState.canSurvive(worldAccess, blockPos)
-            ? Block.pushEntitiesUp(blockState, Blocks.DIRT.defaultState(), worldAccess, blockPos)
-            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+        if (direction == Direction.UP && !blockState.canSurvive(worldAccess, blockPos)) {
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
+        }
+
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+    }
+
+    @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        FarmlandBlock.setDirt(blockState, world, blockPos);
     }
 
     @Override

@@ -5,12 +5,9 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.concurrent.CompletableFuture;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -57,20 +54,6 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
 
     public static Collection<CommandFunction> getFunctions(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         return commandContext.getArgument(string, FunctionArgument.Result.class).getFunctions(commandContext);
-    }
-
-    @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
-        stringReader.setCursor(suggestionsBuilder.getStart());
-        ItemParser itemParser = new ItemParser(stringReader, true);
-
-        try {
-            itemParser.parse();
-        } catch (CommandSyntaxException var6) {
-        }
-
-        return itemParser.addSuggestions(suggestionsBuilder);
     }
 
     @Override

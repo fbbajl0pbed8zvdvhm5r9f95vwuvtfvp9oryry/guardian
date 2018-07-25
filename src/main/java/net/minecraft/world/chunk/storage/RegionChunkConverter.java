@@ -108,6 +108,8 @@ public class RegionChunkConverter {
         if (regionChunk.scheduledTicks != null) {
             nbtCompound.put("TileTicks", regionChunk.scheduledTicks);
         }
+
+        nbtCompound.putBoolean("convertedFromAlphaFormat", true);
     }
 
     public static class RegionChunk {

@@ -53,10 +53,7 @@ public class FontTexture extends AbstractTexture implements Closeable {
                     rawGlyph.getLeft(),
                     rawGlyph.getRight(),
                     rawGlyph.getUp(),
-                    rawGlyph.getDown(),
-                    rawGlyph.m_92263145(),
-                    rawGlyph.m_96805892(),
-                    rawGlyph.m_32954847()
+                    rawGlyph.getDown()
                 );
             } else {
                 return null;

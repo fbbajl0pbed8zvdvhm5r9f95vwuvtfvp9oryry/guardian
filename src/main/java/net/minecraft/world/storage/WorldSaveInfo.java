@@ -85,11 +85,11 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean markInWorldList() {
-        return this.isTooNew() || this.isOutdated() || this.isOldCustomizedWorld();
+        return this.isTooNew() || !this.versionSnapshot || this.isOutdated() || this.isOldCustomizedWorld();
     }
 
     public boolean isTooNew() {
-        return this.versionId > 1519;
+        return this.versionId > 1620;
     }
 
     public boolean isOldCustomizedWorld() {
@@ -97,7 +97,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean isOutdated() {
-        return this.versionId < 1519;
+        return this.versionId < 1620;
     }
 }
 

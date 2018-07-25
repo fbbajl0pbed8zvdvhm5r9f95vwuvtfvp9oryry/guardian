@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
@@ -58,7 +57,7 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
 
     @Override
     protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return !VoxelShapes.m_34236037(blockState.getCollisionShape(blockView, blockPos), Direction.UP).isEmpty();
+        return !blockState.getCollisionShape(blockView, blockPos).getFaceShape(Direction.UP).isEmpty();
     }
 
     @Override

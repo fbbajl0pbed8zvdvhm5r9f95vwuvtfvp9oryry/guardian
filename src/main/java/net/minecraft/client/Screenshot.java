@@ -4,6 +4,7 @@ import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,6 +12,7 @@ import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.NativeImage;
+import net.minecraft.resource.SimpleResource;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
@@ -24,30 +26,38 @@ public class Screenshot {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
 
-    public static Text take(File file, int i, int j, RenderTarget renderTarget) {
-        return take(file, null, i, j, renderTarget);
+    public static void take(File file, int i, int j, RenderTarget renderTarget, Consumer<Text> consumer) {
+        take(file, null, i, j, renderTarget, consumer);
     }
 
-    public static Text take(File file, @Nullable String string, int i, int j, RenderTarget renderTarget) {
-        try (NativeImage nativeImage = take(i, j, renderTarget)) {
-            File file2 = new File(file, "screenshots");
-            file2.mkdir();
-            File file3;
-            if (string == null) {
-                file3 = nextScreenshotFile(file2);
-            } else {
-                file3 = new File(file2, string);
-            }
-
-            nativeImage.write(file3);
-            Text text = new LiteralText(file3.getName())
-                .setFormatting(Formatting.UNDERLINE)
-                .withStyle(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file3.getAbsolutePath())));
-            return new TranslatableText("screenshot.success", text);
-        } catch (Exception exception) {
-            LOGGER.warn("Couldn't save screenshot", exception);
-            return new TranslatableText("screenshot.failure", exception.getMessage());
+    public static void take(File file, @Nullable String string, int i, int j, RenderTarget renderTarget, Consumer<Text> consumer) {
+        NativeImage nativeImage = take(i, j, renderTarget);
+        File file2 = new File(file, "screenshots");
+        file2.mkdir();
+        File file3;
+        if (string == null) {
+            file3 = nextScreenshotFile(file2);
+        } else {
+            file3 = new File(file2, string);
         }
+
+        SimpleResource.RESOURCE_IO
+            .execute(
+                () -> {
+                    try {
+                        nativeImage.write(file3);
+                        Text text = new LiteralText(file3.getName())
+                            .setFormatting(Formatting.UNDERLINE)
+                            .withStyle(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file3.getAbsolutePath())));
+                        consumer.accept(new TranslatableText("screenshot.success", text));
+                    } catch (Exception exception) {
+                        LOGGER.warn("Couldn't save screenshot", exception);
+                        consumer.accept(new TranslatableText("screenshot.failure", exception.getMessage()));
+                    } finally {
+                        nativeImage.close();
+                    }
+                }
+            );
     }
 
     public static NativeImage take(int i, int j, RenderTarget renderTarget) {

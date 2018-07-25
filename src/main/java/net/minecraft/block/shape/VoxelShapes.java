@@ -3,49 +3,25 @@ package net.minecraft.block.shape;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.math.DoubleMath;
 import com.google.common.math.IntMath;
+import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
-import it.unimi.dsi.fastutil.doubles.DoubleLists;
+import java.util.Iterator;
 import java.util.Objects;
-import javax.annotation.Nullable;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.AxisCycle;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
 
 public final class VoxelShapes {
-    private static final VoxelShape EMPTY = new VoxelShape(VoxelSet.m_77102847()) {
-        @Override
-        protected DoubleList getCoordinates(Direction.Axis axis) {
-            return DoubleLists.EMPTY_LIST;
-        }
-
-        @Override
-        public double min(Direction.Axis axis) {
-            return Double.MAX_VALUE;
-        }
-
-        @Override
-        public double max(Direction.Axis axis) {
-            return -Double.MAX_VALUE;
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
-        public double getStartingCoord(Direction.Axis axis, double d, double e) {
-            return Double.MAX_VALUE;
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
-        public double getEndingCoord(Direction.Axis axis, double d, double e) {
-            return -Double.MAX_VALUE;
-        }
-    };
+    private static final VoxelShape EMPTY = new ArrayVoxelShape(
+        new BitSetVoxelSet(0, 0, 0),
+        new DoubleArrayList(new double[]{Double.MAX_VALUE}),
+        new DoubleArrayList(new double[]{Double.MAX_VALUE}),
+        new DoubleArrayList(new double[]{Double.MAX_VALUE})
+    );
     private static final VoxelShape BLOCK = Utils.make(() -> {
         VoxelSet voxelSet = new BitSetVoxelSet(1, 1, 1);
         voxelSet.set(0, 0, 0, true, true);
@@ -220,83 +196,18 @@ public final class VoxelShapes {
         );
     }
 
-    public static double m_84966497(Direction.Axis axis, Box box, VoxelShape voxelShape, double d) {
-        return m_14725303(AxisCycle.of(axis, Direction.Axis.X), box, voxelShape, d);
-    }
+    public static double calculateMaxOffset(Direction.Axis axis, Box box, Stream<VoxelShape> stream, double d) {
+        Iterator<VoxelShape> iterator = stream.iterator();
 
-    private static double m_14725303(AxisCycle axisCycle, Box box, VoxelShape voxelShape, double d) {
-        if (voxelShape.isEmpty()) {
-            return d;
-        }
-
-        if (Math.abs(d) < 1.0E-7) {
-            return 0.0;
-        }
-
-        AxisCycle axisCycle2 = axisCycle.inverse();
-        Direction.Axis axis = axisCycle2.cycle(Direction.Axis.X);
-        Direction.Axis axis2 = axisCycle2.cycle(Direction.Axis.Y);
-        Direction.Axis axis3 = axisCycle2.cycle(Direction.Axis.Z);
-        double e = box.max(axis);
-        double f = box.min(axis);
-        int i = voxelShape.getCoordIndex(axis, f + 1.0E-7);
-        int j = voxelShape.getCoordIndex(axis, e - 1.0E-7);
-        int k = Math.max(0, voxelShape.getCoordIndex(axis2, box.min(axis2) + 1.0E-7));
-        int l = Math.min(voxelShape.voxels.size(axis2), voxelShape.getCoordIndex(axis2, box.max(axis2) - 1.0E-7) + 1);
-        int m = Math.max(0, voxelShape.getCoordIndex(axis3, box.min(axis3) + 1.0E-7));
-        int n = Math.min(voxelShape.voxels.size(axis3), voxelShape.getCoordIndex(axis3, box.max(axis3) - 1.0E-7) + 1);
-        int o = voxelShape.voxels.size(axis);
-        if (d > 0.0) {
-            for (int p = j + 1; p < o; p++) {
-                for (int q = k; q < l; q++) {
-                    for (int r = m; r < n; r++) {
-                        if (voxelShape.voxels.containsWithinBounds(axisCycle2, p, q, r)) {
-                            double g = voxelShape.get(axis, p) - e;
-                            if (g >= -1.0E-7) {
-                                d = Math.min(d, g);
-                            }
-
-                            return d;
-                        }
-                    }
-                }
+        while (iterator.hasNext()) {
+            if (Math.abs(d) < 1.0E-7) {
+                return 0.0;
             }
-        } else if (d < 0.0) {
-            for (int s = i - 1; s >= 0; s--) {
-                for (int t = k; t < l; t++) {
-                    for (int u = m; u < n; u++) {
-                        if (voxelShape.voxels.containsWithinBounds(axisCycle2, s, t, u)) {
-                            double h = voxelShape.get(axis, s + 1) - f;
-                            if (h <= 1.0E-7) {
-                                d = Math.max(d, h);
-                            }
 
-                            return d;
-                        }
-                    }
-                }
-            }
+            d = iterator.next().calculateMaxDistance(axis, box, d);
         }
 
         return d;
-    }
-
-    @Nullable
-    public static HitResult m_78713367(VoxelShape voxelShape, Vec3d vec3d, Vec3d vec3d2, BlockPos blockPos) {
-        if (voxelShape.isEmpty()) {
-            return null;
-        }
-
-        Vec3d vec3d3 = vec3d2.subtract(vec3d);
-        if (vec3d3.squaredDistanceToOrigin() < 1.0E-7) {
-            return null;
-        }
-
-        Vec3d vec3d4 = vec3d.add(vec3d3.scale(0.001));
-        Vec3d vec3d5 = vec3d.add(vec3d3.scale(0.001)).subtract(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-        return voxelShape.inBoundsAndContains(vec3d5.x, vec3d5.y, vec3d5.z)
-            ? new HitResult(vec3d4, Direction.getNearest(vec3d3.x, vec3d3.y, vec3d3.z), blockPos)
-            : Box.clip(voxelShape.getBoundingBoxes(), vec3d, vec3d2, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -340,24 +251,6 @@ public final class VoxelShapes {
             );
         } else {
             return true;
-        }
-    }
-
-    public static VoxelShape m_34236037(VoxelShape voxelShape, Direction direction) {
-        if (!voxelShape.isEmpty() && voxelShape != block()) {
-            Direction.Axis axis = direction.getAxis();
-            Direction.AxisDirection axisDirection = direction.getAxisDirection();
-            DoubleList doubleList = voxelShape.getCoordinates(axis);
-            if (doubleList.size() == 2
-                && DoubleMath.fuzzyEquals(doubleList.getDouble(0), 0.0, 1.0E-7)
-                && DoubleMath.fuzzyEquals(doubleList.getDouble(1), 1.0, 1.0E-7)) {
-                return voxelShape;
-            }
-
-            int i = voxelShape.getCoordIndex(axis, axisDirection == Direction.AxisDirection.POSITIVE ? 0.9999999 : 1.0E-7);
-            return new SliceShape(voxelShape, axis, i);
-        } else {
-            return voxelShape;
         }
     }
 

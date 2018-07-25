@@ -5,8 +5,8 @@ import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.context.CommandContextBuilder;
-import com.mojang.brigadier.context.ParsedArgument;
 import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestion;
@@ -47,7 +47,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     protected ParseResults<SuggestionProvider> currentParse;
     protected CompletableFuture<Suggestions> pendingSuggestions;
     protected CommandBlockMinecartScreen.SuggestionsList suggestions;
-    protected String f_22499615 = "";
+    private boolean keepSuggestions;
 
     @Override
     public void tick() {
@@ -158,9 +158,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     }
 
     private void m_07993107(int i, String string) {
-        if (!this.input.getText().equals(this.f_22499615)) {
-            this.updateCommandInfo();
-        }
+        this.updateCommandInfo();
     }
 
     @Override
@@ -193,24 +191,40 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
     protected void updateCommandInfo() {
         this.currentParse = null;
-        this.f_22499615 = this.input.getText();
-        this.input.setSuggestion(null);
-        this.suggestions = null;
+        if (!this.keepSuggestions) {
+            this.input.setSuggestion(null);
+            this.suggestions = null;
+        }
+
         this.commandUsage.clear();
         CommandDispatcher<SuggestionProvider> commandDispatcher = this.minecraft.player.networkHandler.getCommands();
         String string = this.input.getText();
-        string = string.startsWith("/") ? string.substring(1) : string;
-        this.currentParse = commandDispatcher.parse(string, this.minecraft.player.networkHandler.getSuggestionProvider());
-        this.pendingSuggestions = commandDispatcher.getCompletionSuggestions(this.currentParse);
-        this.pendingSuggestions.thenRun(() -> {
-            if (this.pendingSuggestions.isDone()) {
-                this.m_76660388();
+        StringReader stringReader = new StringReader(string);
+        if (stringReader.canRead() && stringReader.peek() == '/') {
+            stringReader.skip();
+        }
+
+        this.currentParse = commandDispatcher.parse(stringReader, this.minecraft.player.networkHandler.getSuggestionProvider());
+        if (this.suggestions == null || !this.keepSuggestions) {
+            StringReader stringReader2 = new StringReader(string.substring(0, Math.min(string.length(), this.input.getCursor())));
+            if (stringReader2.canRead() && stringReader2.peek() == '/') {
+                stringReader2.skip();
             }
-        });
+
+            ParseResults<SuggestionProvider> parseResults = commandDispatcher.parse(stringReader2, this.minecraft.player.networkHandler.getSuggestionProvider());
+            this.pendingSuggestions = commandDispatcher.getCompletionSuggestions(parseResults);
+            this.pendingSuggestions.thenRun(() -> {
+                if (this.pendingSuggestions.isDone()) {
+                    this.m_76660388();
+                }
+            });
+        }
     }
 
     private void m_76660388() {
-        if (this.pendingSuggestions.join().isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
+        if (this.pendingSuggestions.join().isEmpty() && !this.currentParse.getExceptions().isEmpty() && this.input.getCursor() == this.input.getText().length()
+            )
+         {
             int i = 0;
 
             for (Entry<CommandNode<SuggestionProvider>, CommandSyntaxException> entry : this.currentParse.getExceptions().entrySet()) {
@@ -240,54 +254,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     }
 
     private String m_10245591(String string, int i) {
-        if (this.input.getText().startsWith("/")) {
-            i--;
-        }
-
-        if (this.currentParse == null) {
-            return string;
-        }
-
-        Formatting[] formattings = new Formatting[]{Formatting.AQUA, Formatting.YELLOW, Formatting.GREEN, Formatting.LIGHT_PURPLE, Formatting.GOLD};
-        String string2 = Formatting.GRAY.toString();
-        StringBuilder stringBuilder = new StringBuilder(string2);
-        int j = 0;
-        int k = -1;
-        CommandContextBuilder<SuggestionProvider> commandContextBuilder = this.currentParse.getContext().getLastChild();
-
-        for (ParsedArgument<SuggestionProvider, ?> parsedArgument : commandContextBuilder.getArguments().values()) {
-            if (++k >= formattings.length) {
-                k = 0;
-            }
-
-            int l = Math.max(parsedArgument.getRange().getStart() - i, 0);
-            if (l >= string.length()) {
-                break;
-            }
-
-            int m = Math.min(parsedArgument.getRange().getEnd() - i, string.length());
-            if (m > 0) {
-                stringBuilder.append(string, j, l);
-                stringBuilder.append(formattings[k]);
-                stringBuilder.append(string, l, m);
-                stringBuilder.append(string2);
-                j = m;
-            }
-        }
-
-        if (this.currentParse.getReader().canRead()) {
-            int n = Math.max(this.currentParse.getReader().getCursor() - i, 0);
-            if (n < string.length()) {
-                int o = Math.min(n + this.currentParse.getReader().getRemainingLength(), string.length());
-                stringBuilder.append(string, j, n);
-                stringBuilder.append(Formatting.RED);
-                stringBuilder.append(string, n, o);
-                j = o;
-            }
-        }
-
-        stringBuilder.append(string, j, string.length());
-        return stringBuilder.toString();
+        return this.currentParse != null ? ChatScreen.m_03341061(this.currentParse, string, i) : string;
     }
 
     private void m_73129581(Formatting formatting) {
@@ -385,71 +352,34 @@ public abstract class CommandBlockMinecartScreen extends Screen {
                     0,
                     this.input.getScreenX(0) + this.textRenderer.getWidth(" ") + this.input.getInnerWidth() - i
                 );
-                this.suggestions = new CommandBlockMinecartScreen.SuggestionsList(j, 72, i, suggestions, new CommandBlockMinecartScreen.C_89510710());
+                this.suggestions = new CommandBlockMinecartScreen.SuggestionsList(j, 72, i, suggestions);
             }
         }
     }
 
     protected void m_63133396(String string) {
-        this.f_22499615 = string;
         this.input.setText(string);
     }
 
-    @Environment(EnvType.CLIENT)
-    abstract class C_12734566 {
-        private final String f_15134360;
-
-        public C_12734566(String string) {
-            this.f_15134360 = string.startsWith("/") ? string.substring(1) : string;
-        }
-
-        protected abstract void m_44330867(Suggestion suggestion);
-
-        protected abstract void m_01045392(Suggestion suggestion);
-
-        protected String m_01174558(Suggestion suggestion) {
-            return suggestion.apply(this.f_15134360);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class C_89510710 extends CommandBlockMinecartScreen.C_12734566 {
-        public C_89510710() {
-            super(CommandBlockMinecartScreen.this.input.getText());
-        }
-
-        @Nullable
-        private String m_36809386(String string, String string2) {
-            String string3 = string.startsWith("/") ? string.substring(1) : string;
-            return string2.startsWith(string3) ? string2.substring(string3.length()) : null;
-        }
-
-        @Override
-        protected void m_44330867(Suggestion suggestion) {
-            CommandBlockMinecartScreen.this.input.setSuggestion(this.m_36809386(CommandBlockMinecartScreen.this.input.getText(), this.m_01174558(suggestion)));
-        }
-
-        @Override
-        protected void m_01045392(Suggestion suggestion) {
-            String string = CommandBlockMinecartScreen.this.input.getText().startsWith("/") ? "/" : "";
-            CommandBlockMinecartScreen.this.m_63133396(string + this.m_01174558(suggestion));
-        }
+    @Nullable
+    private static String m_29856232(String string, String string2) {
+        return string2.startsWith(string) ? string2.substring(string.length()) : null;
     }
 
     @Environment(EnvType.CLIENT)
     class SuggestionsList {
         private final C_64846225 f_19163889;
         private final Suggestions f_56230606;
-        private final CommandBlockMinecartScreen.C_12734566 f_02293817;
+        private final String f_02293817;
         private int f_26716284;
         private int f_90390771;
         private Vec2f f_75339776 = Vec2f.ZERO;
         private boolean f_54563013;
 
-        private SuggestionsList(int i, int j, int k, Suggestions suggestions, CommandBlockMinecartScreen.C_12734566 c_12734566) {
-            this.f_02293817 = c_12734566;
+        private SuggestionsList(int i, int j, int k, Suggestions suggestions) {
             this.f_19163889 = new C_64846225(i - 1, j, k + 1, Math.min(suggestions.getList().size(), 7) * 12);
             this.f_56230606 = suggestions;
+            this.f_02293817 = CommandBlockMinecartScreen.this.input.getText();
             this.m_18406209(0);
         }
 
@@ -610,7 +540,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
             if (this.f_90390771 < j) {
                 this.f_26716284 = MathHelper.clamp(this.f_90390771, 0, Math.max(this.f_56230606.getList().size() - 7, 0));
             } else if (this.f_90390771 > k) {
-                this.f_26716284 = MathHelper.clamp(this.f_90390771 + 1 - 7, 0, Math.max(this.f_56230606.getList().size() - 7, 0));
+                this.f_26716284 = MathHelper.clamp(this.f_90390771 - 7, 0, Math.max(this.f_56230606.getList().size() - 7, 0));
             }
         }
 
@@ -625,13 +555,19 @@ public abstract class CommandBlockMinecartScreen extends Screen {
             }
 
             Suggestion suggestion = this.f_56230606.getList().get(this.f_90390771);
-            this.f_02293817.m_44330867(suggestion);
+            CommandBlockMinecartScreen.this.input
+                .setSuggestion(CommandBlockMinecartScreen.m_29856232(CommandBlockMinecartScreen.this.input.getText(), suggestion.apply(this.f_02293817)));
         }
 
         public void m_76726662() {
             Suggestion suggestion = this.f_56230606.getList().get(this.f_90390771);
-            this.f_02293817.m_01045392(suggestion);
+            CommandBlockMinecartScreen.this.keepSuggestions = true;
+            CommandBlockMinecartScreen.this.m_63133396(suggestion.apply(this.f_02293817));
+            int i = suggestion.getRange().getStart() + suggestion.getText().length();
+            CommandBlockMinecartScreen.this.input.setSelectionStart(i);
+            CommandBlockMinecartScreen.this.input.setSelectionEnd(i);
             this.m_18406209(this.f_90390771);
+            CommandBlockMinecartScreen.this.keepSuggestions = false;
             this.f_54563013 = true;
         }
 

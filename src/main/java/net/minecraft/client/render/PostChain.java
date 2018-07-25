@@ -5,10 +5,10 @@ import com.google.common.collect.Maps;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -54,12 +54,11 @@ public class PostChain implements AutoCloseable {
     }
 
     private void load(TextureManager textureManager, Identifier identifier) throws IOException, JsonSyntaxException {
-        JsonParser jsonParser = new JsonParser();
         Resource resource = null;
 
         try {
             resource = this.resourceManager.getResource(identifier);
-            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject jsonObject = JsonUtils.getJsonObject(new InputStreamReader(resource.asStream(), StandardCharsets.UTF_8));
             if (JsonUtils.hasJsonArray(jsonObject, "targets")) {
                 JsonArray jsonArray = jsonObject.getAsJsonArray("targets");
                 int i = 0;

@@ -1,17 +1,17 @@
 package net.minecraft.client.world.chunk;
 
-import com.google.common.base.MoreObjects;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.EmptyChunk;
@@ -39,40 +39,28 @@ public class ClientChunkCache implements ChunkSource {
     }
 
     public void unloadChunk(int i, int j) {
-        WorldChunk worldChunk = this.getChunk(i, j);
-        if (!worldChunk.isEmpty()) {
-            worldChunk.unload();
-        }
-
-        this.chunks.remove(ChunkPos.toLong(i, j));
+        this.chunks.remove(ChunkPos.toLong(i, j)).unload();
     }
 
     @Nullable
     @Override
-    public WorldChunk getLoadedChunk(int i, int j) {
-        return this.chunks.get(ChunkPos.toLong(i, j));
+    public WorldChunk getChunk(int i, int j, boolean bl, boolean bl2) {
+        WorldChunk worldChunk = this.chunks.get(ChunkPos.toLong(i, j));
+        return bl2 && worldChunk == null ? this.empty : worldChunk;
     }
 
-    public WorldChunk loadChunk(int i, int j) {
-        WorldChunk worldChunk = new WorldChunk(this.world, i, j, new Biome[256]);
-        this.chunks.put(ChunkPos.toLong(i, j), worldChunk);
-        worldChunk.setLoaded(true);
-        return worldChunk;
-    }
-
-    @Override
-    public WorldChunk getChunk(int i, int j) {
-        return MoreObjects.firstNonNull(this.getLoadedChunk(i, j), this.empty);
-    }
-
-    @Override
-    public ChunkAccess getChunkForWorldGen(int i, int j) {
-        ChunkAccess chunkAccess = this.chunks.get(ChunkPos.toLong(i, j));
-        return chunkAccess != null ? chunkAccess : this.empty;
+    public WorldChunk replaceChunk(int i, int j, PacketByteBuf packetByteBuf, int k, boolean bl) {
+        synchronized (this.chunks) {
+            long l = ChunkPos.toLong(i, j);
+            WorldChunk worldChunk = this.chunks.computeIfAbsent(l, long_ -> new WorldChunk(this.world, i, j, new Biome[256]));
+            worldChunk.update(packetByteBuf, k, bl);
+            worldChunk.setLoaded(true);
+            return worldChunk;
+        }
     }
 
     @Override
-    public boolean tick() {
+    public boolean tick(BooleanSupplier booleanSupplier) {
         long l = Utils.getTimeMillis();
 
         for (WorldChunk worldChunk : this.chunks.values()) {
@@ -94,11 +82,6 @@ public class ClientChunkCache implements ChunkSource {
     @Override
     public ChunkGenerator<?> getGenerator() {
         return null;
-    }
-
-    @Override
-    public boolean doesChunkExist(int i, int j) {
-        return this.chunks.containsKey(ChunkPos.toLong(i, j));
     }
 }
 

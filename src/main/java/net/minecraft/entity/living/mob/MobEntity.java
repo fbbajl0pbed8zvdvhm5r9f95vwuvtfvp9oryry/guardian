@@ -765,9 +765,9 @@ public abstract class MobEntity extends LivingEntity {
     protected void dropEquipment(boolean bl, int i) {
         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
             ItemStack itemStack = this.getEquipment(equipmentSlot);
-            double d = this.m_77872251(equipmentSlot);
-            boolean bl2 = d > 1.0;
-            if (!itemStack.isEmpty() && !EnchantmentHelper.getVanishingCurseLevel(itemStack) && (bl || bl2) && this.random.nextFloat() - i * 0.01F < d) {
+            float f = this.m_77872251(equipmentSlot);
+            boolean bl2 = f > 1.0F;
+            if (!itemStack.isEmpty() && !EnchantmentHelper.getVanishingCurseLevel(itemStack) && (bl || bl2) && this.random.nextFloat() - i * 0.01F < f) {
                 if (!bl2 && itemStack.isDamageable()) {
                     itemStack.setDamage(itemStack.getMaxDamage() - this.random.nextInt(1 + this.random.nextInt(Math.max(itemStack.getMaxDamage() - 3, 1))));
                 }
@@ -777,20 +777,20 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    protected double m_77872251(EquipmentSlot equipmentSlot) {
-        double d;
+    protected float m_77872251(EquipmentSlot equipmentSlot) {
+        float f;
         switch (equipmentSlot.getType()) {
             case HAND:
-                d = this.handDropChances[equipmentSlot.getId()];
+                f = this.handDropChances[equipmentSlot.getId()];
                 break;
             case ARMOR:
-                d = this.armorDropChances[equipmentSlot.getId()];
+                f = this.armorDropChances[equipmentSlot.getId()];
                 break;
             default:
-                d = 0.0;
+                f = 0.0F;
         }
 
-        return d;
+        return f;
     }
 
     protected void addRandomEquipment(LocalDifficulty localDifficulty) {

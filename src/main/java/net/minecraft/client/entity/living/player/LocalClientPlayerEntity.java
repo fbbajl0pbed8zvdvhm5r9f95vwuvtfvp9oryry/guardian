@@ -1,6 +1,7 @@
 package net.minecraft.client.entity.living.player;
 
 import com.google.common.collect.Lists;
+import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -568,7 +569,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public void openEditBookScreen(ItemStack itemStack, InteractionHand interactionHand) {
         Item item = itemStack.getItem();
         if (item == Items.WRITABLE_BOOK) {
-            this.minecraft.openScreen(new BookEditScreen(this, itemStack, true));
+            this.minecraft.openScreen(new BookEditScreen(this, itemStack, true, interactionHand));
         }
     }
 
@@ -933,10 +934,14 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                                 Vec3d vec3d11 = vec3d7.subtract(vec3d9);
                                 Vec3d vec3d12 = vec3d6.add(vec3d9);
                                 Vec3d vec3d13 = vec3d7.add(vec3d9);
-                                VoxelShape voxelShape = this.world.getCollisions(this, box);
+                                Iterator<Box> iterator = this.world
+                                    .getCollisions(this, box)
+                                    .flatMap(voxelShapex -> voxelShapex.getBoundingBoxes().stream())
+                                    .iterator();
                                 float u = Float.MIN_VALUE;
 
-                                for (Box box2 : voxelShape.getBoundingBoxes()) {
+                                while (iterator.hasNext()) {
+                                    Box box2 = iterator.next();
                                     if (box2.insersects(vec3d10, vec3d11) || box2.insersects(vec3d12, vec3d13)) {
                                         u = (float)box2.maxY;
                                         Vec3d vec3d14 = box2.center();
@@ -945,9 +950,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                                         for (int v = 1; v < q; v++) {
                                             BlockPos blockPos3 = blockPos2.up(v);
                                             BlockState blockState3 = this.world.getBlockState(blockPos3);
-                                            VoxelShape voxelShape2;
-                                            if (!(voxelShape2 = blockState3.getCollisionShape(this.world, blockPos3)).isEmpty()) {
-                                                u = (float)voxelShape2.max(Direction.Axis.Y) + blockPos3.getY();
+                                            VoxelShape voxelShape;
+                                            if (!(voxelShape = blockState3.getCollisionShape(this.world, blockPos3)).isEmpty()) {
+                                                u = (float)voxelShape.max(Direction.Axis.Y) + blockPos3.getY();
                                                 if (u - this.getShape().minY > q) {
                                                     return;
                                                 }

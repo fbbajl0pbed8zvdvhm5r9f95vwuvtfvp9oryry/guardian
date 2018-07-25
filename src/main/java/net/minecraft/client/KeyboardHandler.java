@@ -285,14 +285,13 @@ public class KeyboardHandler {
                     if (Screen.isControlDown()) {
                     }
 
-                    this.minecraft
-                        .gui
-                        .getChat()
-                        .addMessage(
-                            Screenshot.take(
-                                this.minecraft.gameDir, this.minecraft.window.getWidth(), this.minecraft.window.getHeight(), this.minecraft.getRenderTarget()
-                            )
-                        );
+                    Screenshot.take(
+                        this.minecraft.gameDir,
+                        this.minecraft.window.getWidth(),
+                        this.minecraft.window.getHeight(),
+                        this.minecraft.getRenderTarget(),
+                        text -> this.minecraft.executeTask(() -> this.minecraft.gui.getChat().addMessage(text))
+                    );
                     return;
                 }
             }
@@ -435,6 +434,10 @@ public class KeyboardHandler {
             long m = 10000L - (l - this.debugCrashKeyTime);
             long n = l - this.debugCrashKeyReportedTime;
             if (m < 0L) {
+                if (Screen.isControlDown()) {
+                    MemoryUtil.memSet(0L, 0, 1L);
+                }
+
                 throw new CrashException(new CrashReport("Manually triggered debug crash", new Throwable()));
             }
 

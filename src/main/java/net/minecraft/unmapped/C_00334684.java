@@ -174,7 +174,7 @@ public class C_00334684 implements GlyphProvider {
         }
 
         @Override
-        public float m_92263145() {
+        public float getWidth() {
             return this.f_01218526;
         }
 

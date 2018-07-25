@@ -24,6 +24,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     private static final Identifier f_14515554 = new Identifier("textures/gui/recipe_button.png");
     private final RecipeBookGui recipeBook = new RecipeBookGui();
     private boolean f_39130147;
+    private final PlayerInventory f_53675942;
 
     public CraftingTableScreen(PlayerInventory playerInventory, World world) {
         this(playerInventory, world, BlockPos.ORIGIN);
@@ -31,6 +32,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
 
     public CraftingTableScreen(PlayerInventory playerInventory, World world, BlockPos blockPos) {
         super(new CraftingTableMenu(playerInventory, world, blockPos));
+        this.f_53675942 = playerInventory;
     }
 
     @Override
@@ -85,7 +87,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     @Override
     protected void renderLabels(int i, int j) {
         this.textRenderer.draw(I18n.translate("container.crafting"), 28.0F, 6.0F, 4210752);
-        this.textRenderer.draw(I18n.translate("container.inventory"), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_53675942.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

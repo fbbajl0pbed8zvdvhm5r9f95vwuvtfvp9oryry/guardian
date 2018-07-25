@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -166,9 +167,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     @Override
-    public void tick() {
+    public void tick(BooleanSupplier booleanSupplier) {
         this.ticking = true;
-        super.tick();
+        super.tick(booleanSupplier);
         if (this.getData().isHardcore() && this.getDifficulty() != Difficulty.HARD) {
             this.getData().setDifficulty(Difficulty.HARD);
         }
@@ -190,7 +191,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         }
 
         this.profiler.swap("chunkSource");
-        this.chunkSource.tick();
+        this.chunkSource.tick(booleanSupplier);
         int i = this.calculateAmbientDarkness(1.0F);
         if (i != this.getAmbientDarkness()) {
             this.setAmbientDarkness(i);

@@ -57,17 +57,18 @@ public class TridentEntity extends AbstractArrowEntity {
             this.dealtDamage = true;
         }
 
-        if ((this.dealtDamage || this.isNoClip()) && this.shooter != null) {
+        Entity entity = this.getEntity();
+        if ((this.dealtDamage || this.isNoClip()) && entity != null) {
             int i = this.syncedData.get(LOYALTY);
             if (i > 0 && !this.isOwnerAlive()) {
-                if (this.pickup == AbstractArrowEntity.Pickup.ALLOWED) {
+                if (!this.world.isClient && this.pickup == AbstractArrowEntity.Pickup.ALLOWED) {
                     this.dropItem(this.asItemStack(), 0.1F);
                 }
 
                 this.remove();
             } else if (i > 0) {
                 this.setNoClip(true);
-                Vec3d vec3d = new Vec3d(this.shooter.x - this.x, this.shooter.y + this.shooter.getEyeHeight() - this.y, this.shooter.z - this.z);
+                Vec3d vec3d = new Vec3d(entity.x - this.x, entity.y + entity.getEyeHeight() - this.y, entity.z - this.z);
                 this.y = this.y + vec3d.y * 0.015 * i;
                 if (this.world.isClient) {
                     this.prevY = this.y;
@@ -90,9 +91,8 @@ public class TridentEntity extends AbstractArrowEntity {
     }
 
     private boolean isOwnerAlive() {
-        return this.shooter == null || !this.shooter.isAlive()
-            ? false
-            : !(this.shooter instanceof ServerPlayerEntity) || !((ServerPlayerEntity)this.shooter).isSpectator();
+        Entity entity = this.getEntity();
+        return entity == null || !entity.isAlive() ? false : !(entity instanceof ServerPlayerEntity) || !((ServerPlayerEntity)entity).isSpectator();
     }
 
     @Override
@@ -115,14 +115,15 @@ public class TridentEntity extends AbstractArrowEntity {
             f += EnchantmentHelper.modifyDamage(this.item, livingEntity.getMobType());
         }
 
-        DamageSource damageSource = DamageSource.trident(this, this.shooter == null ? this : this.shooter);
+        Entity entity2 = this.getEntity();
+        DamageSource damageSource = DamageSource.trident(this, entity2 == null ? this : entity2);
         this.dealtDamage = true;
         SoundEvent soundEvent = SoundEvents.ITEM_TRIDENT_HIT;
         if (entity.takeDamage(damageSource, f) && entity instanceof LivingEntity) {
             LivingEntity livingEntity2 = (LivingEntity)entity;
-            if (this.shooter instanceof LivingEntity) {
-                EnchantmentHelper.applyProtectionWildcard(livingEntity2, this.shooter);
-                EnchantmentHelper.applyDamageWildcard((LivingEntity)this.shooter, livingEntity2);
+            if (entity2 instanceof LivingEntity) {
+                EnchantmentHelper.applyProtectionWildcard(livingEntity2, entity2);
+                EnchantmentHelper.applyDamageWildcard((LivingEntity)entity2, livingEntity2);
             }
 
             this.onHit(livingEntity2);
@@ -136,7 +137,7 @@ public class TridentEntity extends AbstractArrowEntity {
             BlockPos blockPos = entity.getSourceBlockPos();
             if (this.world.hasSkyAccess(blockPos)) {
                 LightningBoltEntity lightningBoltEntity = new LightningBoltEntity(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), false);
-                lightningBoltEntity.setChanneller(this.shooter instanceof ServerPlayerEntity ? (ServerPlayerEntity)this.shooter : null);
+                lightningBoltEntity.setChanneller(entity2 instanceof ServerPlayerEntity ? (ServerPlayerEntity)entity2 : null);
                 this.world.addGlobalEntity(lightningBoltEntity);
                 soundEvent = SoundEvents.ITEM_TRIDENT_THUNDER;
                 g = 5.0F;
@@ -153,7 +154,8 @@ public class TridentEntity extends AbstractArrowEntity {
 
     @Override
     public void onPlayerCollision(PlayerEntity playerEntity) {
-        if (this.shooter == null || this.shooter == playerEntity) {
+        Entity entity = this.getEntity();
+        if (entity == null || entity.getUuid() == playerEntity.getUuid()) {
             super.onPlayerCollision(playerEntity);
         }
     }
@@ -177,7 +179,8 @@ public class TridentEntity extends AbstractArrowEntity {
 
     @Override
     protected void age() {
-        if (this.pickup != AbstractArrowEntity.Pickup.ALLOWED) {
+        int i = this.syncedData.get(LOYALTY);
+        if (this.pickup != AbstractArrowEntity.Pickup.ALLOWED || i <= 0) {
             super.age();
         }
     }

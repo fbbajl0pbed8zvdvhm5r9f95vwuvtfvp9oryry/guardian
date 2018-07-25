@@ -17,6 +17,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -72,7 +73,12 @@ public abstract class Scheduler<K, T extends Task<K, T>, R> {
         return completableFuture2;
     }
 
-    protected abstract Scheduler.Tasks getTasks(K object);
+    protected Scheduler.Tasks getTasks(K object) {
+        return this.getTasks(object, true);
+    }
+
+    @Nullable
+    protected abstract Scheduler.Tasks getTasks(K object, boolean bl);
 
     public void close() throws InterruptedException {
         this.scheduler.shutdown();
@@ -83,8 +89,10 @@ public abstract class Scheduler<K, T extends Task<K, T>, R> {
 
     protected abstract R runTask(K object, T task, Map<K, R> map);
 
-    public R getResult(K object) {
-        return (R)this.getTasks(object).getResult();
+    @Nullable
+    public R getResult(K object, boolean bl) {
+        Scheduler<K, T, R>.Tasks tasks = this.getTasks(object, bl);
+        return (R)(tasks != null ? tasks.getResult() : null);
     }
 
     public CompletableFuture<R> lastBatch() {

@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
 import java.util.concurrent.FutureTask;
+import java.util.function.BooleanSupplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientBrandRetriever;
@@ -131,7 +132,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 1.13");
+        LOGGER.info("Starting integrated minecraft server version 18w30a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -147,7 +148,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    protected void tick() {
+    protected void tick(BooleanSupplier booleanSupplier) {
         boolean bl = this.paused;
         this.paused = Minecraft.getInstance().getNetworkHandler() != null && Minecraft.getInstance().isPaused();
         if (!bl && this.paused) {
@@ -162,7 +163,7 @@ public class IntegratedServer extends MinecraftServer {
                 Utils.run(futureTask, LOGGER);
             }
         } else {
-            super.tick();
+            super.tick(booleanSupplier);
             if (this.minecraft.options.viewDistance != this.getPlayerManager().getChunkViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", this.minecraft.options.viewDistance, this.getPlayerManager().getChunkViewDistance());
                 this.getPlayerManager().updateViewDistance(this.minecraft.options.viewDistance);

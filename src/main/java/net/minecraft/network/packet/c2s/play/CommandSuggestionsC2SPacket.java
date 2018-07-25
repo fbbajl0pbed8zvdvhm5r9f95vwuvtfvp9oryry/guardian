@@ -23,13 +23,13 @@ public class CommandSuggestionsC2SPacket implements Packet<ServerPlayPacketHandl
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.id = packetByteBuf.readVarInt();
-        this.command = packetByteBuf.readString(256);
+        this.command = packetByteBuf.readString(32500);
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(this.id);
-        packetByteBuf.writeString(this.command);
+        packetByteBuf.writeString(this.command, 32500);
     }
 
     public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {

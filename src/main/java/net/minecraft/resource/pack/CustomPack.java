@@ -2,7 +2,6 @@ package net.minecraft.resource.pack;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -72,7 +71,7 @@ public abstract class CustomPack implements Pack {
     public static <T> T getMetadataSection(ResourceMetadataSerializer<T> resourceMetadataSerializer, InputStream inputStream) {
         JsonObject jsonObject;
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
-            jsonObject = new JsonParser().parse(bufferedReader).getAsJsonObject();
+            jsonObject = JsonUtils.getJsonObject(bufferedReader);
         } catch (IOException | JsonParseException exception) {
             LOGGER.error("Couldn't load {} metadata", resourceMetadataSerializer.getName(), exception);
             return null;

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -18,7 +19,7 @@ public class ConcretePowderBlock extends FallingBlock {
 
     @Override
     public void land(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
-        if (blockState2.getMaterial().isLiquid()) {
+        if (canHardenConcrete(blockState2)) {
             world.setBlockState(blockPos, this.concrete, 3);
         }
     }
@@ -27,7 +28,7 @@ public class ConcretePowderBlock extends FallingBlock {
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockView blockView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
-        return !blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos()).getMaterial().isLiquid() && !isNextToLiquid(blockView, blockPos)
+        return !canHardenConcrete(blockView.getBlockState(blockPos)) && !isNextToLiquid(blockView, blockPos)
             ? super.getPlacementState(blockPlaceContext)
             : this.concrete;
     }
@@ -37,9 +38,11 @@ public class ConcretePowderBlock extends FallingBlock {
         BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
 
         for (Direction direction : Direction.values()) {
-            if (direction != Direction.DOWN) {
+            BlockState blockState = blockView.getBlockState(mutable);
+            if (direction != Direction.DOWN || canHardenConcrete(blockState)) {
                 mutable.set(blockPos).move(direction);
-                if (blockView.getBlockState(mutable).getMaterial().isLiquid()) {
+                blockState = blockView.getBlockState(mutable);
+                if (canHardenConcrete(blockState) && !Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), direction.getOpposite())) {
                     bl = true;
                     break;
                 }
@@ -47,6 +50,10 @@ public class ConcretePowderBlock extends FallingBlock {
         }
 
         return bl;
+    }
+
+    private static boolean canHardenConcrete(BlockState blockState) {
+        return blockState.getFluidState().is(FluidTags.WATER);
     }
 
     @Override

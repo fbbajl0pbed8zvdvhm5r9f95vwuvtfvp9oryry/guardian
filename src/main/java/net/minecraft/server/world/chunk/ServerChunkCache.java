@@ -1,6 +1,5 @@
 package net.minecraft.server.world.chunk;
 
-import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -10,7 +9,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -60,7 +59,6 @@ public class ServerChunkCache implements ChunkSource {
     public void unloadChunk(WorldChunk worldChunk) {
         if (this.world.dimension.canChunkUnload(worldChunk.chunkX, worldChunk.chunkZ)) {
             this.chunksToUnload.add(ChunkPos.toLong(worldChunk.chunkX, worldChunk.chunkZ));
-            worldChunk.removed = true;
         }
     }
 
@@ -72,69 +70,57 @@ public class ServerChunkCache implements ChunkSource {
 
     @Nullable
     @Override
-    public WorldChunk getLoadedChunk(int i, int j) {
-        long l = ChunkPos.toLong(i, j);
-        WorldChunk worldChunk = this.chunks.get(l);
-        if (worldChunk != null) {
-            worldChunk.removed = false;
-        }
-
-        return worldChunk;
-    }
-
-    @Nullable
-    private WorldChunk loadChunkFromStorage(int i, int j) {
-        try {
-            WorldChunk worldChunk = this.storage.loadChunk(this.world, i, j, worldChunkx -> {
-                worldChunkx.setLastSaveTime(this.world.getTime());
-                this.chunks.put(ChunkPos.toLong(i, j), worldChunkx);
-            });
+    public WorldChunk getChunk(int i, int j, boolean bl, boolean bl2) {
+        WorldChunk worldChunk;
+        synchronized (this.storage) {
+            long l = ChunkPos.toLong(i, j);
+            worldChunk = this.chunks.get(l);
             if (worldChunk != null) {
-                worldChunk.load();
+                return worldChunk;
             }
 
+            if (bl) {
+                try {
+                    worldChunk = this.storage.loadChunk(this.world, i, j, worldChunkx -> {
+                        worldChunkx.setLastSaveTime(this.world.getTime());
+                        this.chunks.put(ChunkPos.toLong(i, j), worldChunkx);
+                    });
+                } catch (Exception exception) {
+                    LOGGER.error("Couldn't load chunk", exception);
+                }
+            }
+        }
+
+        if (worldChunk != null) {
+            worldChunk.load();
             return worldChunk;
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't load chunk", exception);
+        }
+
+        if (bl2) {
+            try {
+                this.taskManager.startBatch();
+                this.taskManager.addToBatch(new ChunkPos(i, j));
+                CompletableFuture<ProtoChunk> completableFuture = this.taskManager.endBatch();
+                return completableFuture.thenApply(this::finalizeChunk).join();
+            } catch (RuntimeException runtimeException) {
+                throw this.createChunkGenerationCrashException(i, j, runtimeException);
+            }
+        } else {
             return null;
         }
     }
 
-    @Nullable
-    public WorldChunk getGeneratedChunk(int i, int j) {
-        synchronized (this.chunks) {
-            WorldChunk worldChunk = this.getLoadedChunk(i, j);
-            return worldChunk != null ? worldChunk : this.loadChunkFromStorage(i, j);
-        }
-    }
-
     @Override
-    public WorldChunk getChunk(int i, int j) {
-        WorldChunk worldChunk = this.getGeneratedChunk(i, j);
-        if (worldChunk != null) {
-            return worldChunk;
-        }
-
-        try {
-            return this.getChunkGenerationFuture(i, j).get();
-        } catch (InterruptedException | ExecutionException exception) {
-            throw this.createChunkGenerationCrashException(i, j, exception);
-        }
-    }
-
-    @Override
-    public ChunkAccess getChunkForWorldGen(int i, int j) {
-        synchronized (this.chunks) {
-            ChunkAccess chunkAccess = this.chunks.get(ChunkPos.toLong(i, j));
-            return chunkAccess != null ? chunkAccess : this.scheduler.getResult(new ChunkPos(i, j));
-        }
+    public ChunkAccess getChunkForWorldGen(int i, int j, boolean bl) {
+        ChunkAccess chunkAccess = this.getChunk(i, j, true, false);
+        return chunkAccess != null ? chunkAccess : this.scheduler.getResult(new ChunkPos(i, j), bl);
     }
 
     public CompletableFuture<ProtoChunk> generateChunks(Iterable<ChunkPos> iterable, Consumer<WorldChunk> consumer) {
         this.taskManager.startBatch();
 
         for (ChunkPos chunkPos : iterable) {
-            WorldChunk worldChunk = this.getGeneratedChunk(chunkPos.x, chunkPos.z);
+            WorldChunk worldChunk = this.getChunk(chunkPos.x, chunkPos.z, true, false);
             if (worldChunk != null) {
                 consumer.accept(worldChunk);
             } else {
@@ -143,13 +129,6 @@ public class ServerChunkCache implements ChunkSource {
         }
 
         return this.taskManager.endBatch();
-    }
-
-    private CompletableFuture<WorldChunk> getChunkGenerationFuture(int i, int j) {
-        this.taskManager.startBatch();
-        this.taskManager.addToBatch(new ChunkPos(i, j));
-        CompletableFuture<ProtoChunk> completableFuture = this.taskManager.endBatch();
-        return completableFuture.thenApply(this::finalizeChunk);
     }
 
     private CrashException createChunkGenerationCrashException(int i, int j, Throwable throwable) {
@@ -190,14 +169,6 @@ public class ServerChunkCache implements ChunkSource {
         return worldChunk2;
     }
 
-    private void saveEntities(WorldChunk worldChunk) {
-        try {
-            this.storage.saveEntities(this.world, worldChunk);
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't save entities", exception);
-        }
-    }
-
     private void saveChunk(ChunkAccess chunkAccess) {
         try {
             chunkAccess.setLastSaveTime(this.world.getTime());
@@ -211,23 +182,20 @@ public class ServerChunkCache implements ChunkSource {
 
     public boolean save(boolean bl) {
         int i = 0;
-        this.scheduler.tick();
-
-        for (WorldChunk worldChunk : Lists.newArrayList(this.chunks.values())) {
-            if (bl) {
-                this.saveEntities(worldChunk);
-            }
-
-            if (worldChunk.shouldSave(bl)) {
-                this.saveChunk(worldChunk);
-                worldChunk.setDirty(false);
-                if (++i == 24 && !bl) {
-                    return false;
+        this.scheduler.tick(() -> true);
+        synchronized (this.storage) {
+            for (WorldChunk worldChunk : this.chunks.values()) {
+                if (worldChunk.shouldSave(bl)) {
+                    this.saveChunk(worldChunk);
+                    worldChunk.setDirty(false);
+                    if (++i == 24 && !bl) {
+                        return false;
+                    }
                 }
             }
-        }
 
-        return true;
+            return true;
+        }
     }
 
     @Override
@@ -240,30 +208,32 @@ public class ServerChunkCache implements ChunkSource {
     }
 
     public void flush() {
-        this.storage.flush();
+        synchronized (this.storage) {
+            this.storage.flush();
+        }
     }
 
     @Override
-    public boolean tick() {
+    public boolean tick(BooleanSupplier booleanSupplier) {
         if (!this.world.savingDisabled) {
             if (!this.chunksToUnload.isEmpty()) {
                 Iterator<Long> iterator = this.chunksToUnload.iterator();
 
-                for (int i = 0; i < 100 && iterator.hasNext(); iterator.remove()) {
+                for (int i = 0; iterator.hasNext() && (booleanSupplier.getAsBoolean() || i < 200 || this.chunksToUnload.size() > 2000); iterator.remove()) {
                     Long long_ = iterator.next();
-                    WorldChunk worldChunk = this.chunks.get(long_);
-                    if (worldChunk != null && worldChunk.removed) {
-                        worldChunk.unload();
-                        this.saveChunk(worldChunk);
-                        this.saveEntities(worldChunk);
-                        this.chunks.remove(long_);
-                        i++;
+                    synchronized (this.storage) {
+                        WorldChunk worldChunk = this.chunks.get(long_);
+                        if (worldChunk != null) {
+                            worldChunk.unload();
+                            this.saveChunk(worldChunk);
+                            this.chunks.remove(long_);
+                            i++;
+                        }
                     }
                 }
             }
 
-            this.scheduler.tick();
-            this.storage.tick();
+            this.scheduler.tick(booleanSupplier);
         }
 
         return false;
@@ -302,11 +272,6 @@ public class ServerChunkCache implements ChunkSource {
 
     public boolean isChunkLoaded(int i, int j) {
         return this.chunks.containsKey(ChunkPos.toLong(i, j));
-    }
-
-    @Override
-    public boolean doesChunkExist(int i, int j) {
-        return this.chunks.containsKey(ChunkPos.toLong(i, j)) || this.storage.doesChunkExist(i, j);
     }
 }
 

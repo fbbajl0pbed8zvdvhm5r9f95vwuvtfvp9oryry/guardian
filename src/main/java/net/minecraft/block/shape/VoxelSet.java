@@ -6,36 +6,6 @@ import net.minecraft.util.math.AxisCycle;
 import net.minecraft.util.math.Direction;
 
 public abstract class VoxelSet {
-    public static final VoxelSet f_71568406 = new VoxelSet(0, 0, 0) {
-        @Override
-        public void forEachBox(VoxelSet.EdgeConsumer edgeConsumer, boolean bl) {
-        }
-
-        @Override
-        public boolean contains(int i, int j, int k) {
-            return false;
-        }
-
-        @Override
-        public boolean set(int i, int j, int k, boolean bl, boolean bl2) {
-            throw new IllegalArgumentException();
-        }
-
-        @Override
-        public boolean isEmpty() {
-            return true;
-        }
-
-        @Override
-        public int min(Direction.Axis axis) {
-            return 0;
-        }
-
-        @Override
-        public int max(Direction.Axis axis) {
-            return -1;
-        }
-    };
     private static final Direction.Axis[] AXES = Direction.Axis.values();
     protected final int sizeX;
     protected final int sizeY;
@@ -147,20 +117,6 @@ public abstract class VoxelSet {
         return this.size(Direction.Axis.Z);
     }
 
-    public static VoxelSet m_77102847() {
-        return f_71568406;
-    }
-
-    protected boolean containsWithinBoundsZ(int i, int j, int k, int l) {
-        for (int m = i; m < j; m++) {
-            if (!this.containsWithinBounds(k, l, m)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     public void forEachEdge(VoxelSet.EdgeConsumer edgeConsumer, boolean bl) {
         this.forEachEdge(edgeConsumer, AxisCycle.NONE, bl);
@@ -221,6 +177,16 @@ public abstract class VoxelSet {
                 }
             }
         }
+    }
+
+    protected boolean containsWithinBoundsZ(int i, int j, int k, int l) {
+        for (int m = i; m < j; m++) {
+            if (!this.containsWithinBounds(k, l, m)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     protected void setZ(int i, int j, int k, int l, boolean bl) {

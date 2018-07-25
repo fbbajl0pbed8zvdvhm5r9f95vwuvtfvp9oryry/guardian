@@ -12,6 +12,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -19,8 +21,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
 public class TntBlock extends Block {
+    public static final BooleanProperty UNSTABLE = net.minecraft.state.property.Properties.UNSTABLE;
+
     public TntBlock(Block.Properties properties) {
         super(properties);
+        this.setDefaultState(this.defaultState().set(UNSTABLE, false));
     }
 
     @Override
@@ -39,6 +44,22 @@ public class TntBlock extends Block {
             this.ignite(world, blockPos);
             world.removeBlock(blockPos);
         }
+    }
+
+    @Override
+    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
+        if (!blockState.get(UNSTABLE)) {
+            super.dropItems(blockState, world, blockPos, f, i);
+        }
+    }
+
+    @Override
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (blockState.get(UNSTABLE)) {
+            this.ignite(world, blockPos);
+        }
+
+        super.onRemoved(blockState, world, blockPos, blockState2, bl);
     }
 
     @Override
@@ -95,8 +116,9 @@ public class TntBlock extends Block {
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         if (!world.isClient && entity instanceof AbstractArrowEntity) {
             AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
+            Entity entity2 = abstractArrowEntity.getEntity();
             if (abstractArrowEntity.isOnFire()) {
-                this.ignite(world, blockPos, abstractArrowEntity.shooter instanceof LivingEntity ? (LivingEntity)abstractArrowEntity.shooter : null);
+                this.ignite(world, blockPos, entity2 instanceof LivingEntity ? (LivingEntity)entity2 : null);
                 world.removeBlock(blockPos);
             }
         }
@@ -105,6 +127,11 @@ public class TntBlock extends Block {
     @Override
     public boolean shouldDropItemsOnExplosion(Explosion explosion) {
         return false;
+    }
+
+    @Override
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(UNSTABLE);
     }
 }
 

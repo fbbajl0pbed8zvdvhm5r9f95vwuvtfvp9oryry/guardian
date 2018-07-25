@@ -139,6 +139,7 @@ import net.minecraft.resource.pack.Pack;
 import net.minecraft.resource.pack.PackType;
 import net.minecraft.resource.pack.repository.DirectoryRepositorySource;
 import net.minecraft.resource.pack.repository.PackRepository;
+import net.minecraft.resource.pack.repository.UnopenedPack;
 import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
@@ -591,9 +592,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     }
 
     public void reloadResources() {
-        List<Pack> list = Lists.newArrayList();
         this.packRepository.reload();
-        this.packRepository.getSelected().forEach(unopenedResourcePack -> list.add(unopenedResourcePack.build()));
+        List<Pack> list = this.packRepository.getSelected().stream().map(UnopenedPack::build).collect(Collectors.toList());
         if (this.server != null) {
             this.server.reloadResources();
         }
@@ -602,9 +602,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             this.resourceManager.reload(list);
         } catch (RuntimeException runtimeException) {
             LOGGER.info("Caught error stitching, removing all assigned resourcepacks", runtimeException);
-            list.clear();
             this.packRepository.select(Collections.emptyList());
-            this.resourceManager.reload(list);
+            List<Pack> list2 = this.packRepository.getSelected().stream().map(UnopenedPack::build).collect(Collectors.toList());
+            this.resourceManager.reload(list2);
             this.options.resourcePacks.clear();
             this.options.incompatibleResourcePacks.clear();
             this.options.save();
@@ -1160,7 +1160,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
                 this.tutorial.tick();
 
                 try {
-                    this.world.tick();
+                    this.world.tick(() -> true);
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.of(throwable, "Exception in world tick");
                     if (this.world == null) {

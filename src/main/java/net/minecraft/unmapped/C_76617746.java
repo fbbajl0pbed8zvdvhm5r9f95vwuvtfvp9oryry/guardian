@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonObject;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -30,6 +31,29 @@ public class C_76617746 implements GlyphProvider {
         this.f_94754153 = resourceManager;
         this.f_89320061 = bs;
         this.f_83553796 = string;
+
+        for (int i = 0; i < 256; i++) {
+            char c = (char)(i * 256);
+            Identifier identifier = this.m_61284237(c);
+
+            try (
+                Resource resource = this.f_94754153.getResource(identifier);
+                NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, resource.asStream());
+            ) {
+                if (nativeImage.getWidth() == 256 && nativeImage.getHeight() == 256) {
+                    for (int j = 0; j < 256; j++) {
+                        byte b = bs[c + j];
+                        if (b != 0 && m_96273557(b) > m_26478126(b)) {
+                            bs[c + j] = 0;
+                        }
+                    }
+                    continue;
+                }
+            } catch (IOException var43) {
+            }
+
+            Arrays.fill(bs, c, c + 256, (byte)0);
+        }
     }
 
     @Override
@@ -45,15 +69,16 @@ public class C_76617746 implements GlyphProvider {
     @Nullable
     @Override
     public RawGlyph getGlyph(char c) {
-        int i = this.f_89320061[c];
-        int j = i >>> 4;
-        int k = (i & 15) + 1;
-        if (k != j && i != 0 && c != ' ' && k - j >= 0) {
+        byte b = this.f_89320061[c];
+        if (b != 0) {
             NativeImage nativeImage = this.f_72925232.computeIfAbsent(this.m_61284237(c), this::m_27460685);
-            return nativeImage != null ? new C_76617746.C_08641718(c % 16 * 16 + j, (c & 255) / 16 * 16, k - j, 16, nativeImage) : null;
-        } else {
-            return null;
+            if (nativeImage != null) {
+                int i = m_96273557(b);
+                return new C_76617746.C_08641718(c % 16 * 16 + i, (c & 255) / 16 * 16, m_26478126(b) - i, 16, nativeImage);
+            }
         }
+
+        return null;
     }
 
     @Nullable
@@ -64,6 +89,14 @@ public class C_76617746 implements GlyphProvider {
             f_16626811.error("Couldn't load texture {}", identifier, iOException);
             return null;
         }
+    }
+
+    private static int m_96273557(byte b) {
+        return b >> 4 & 15;
+    }
+
+    private static int m_26478126(byte b) {
+        return (b & 15) + 1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -98,7 +131,7 @@ public class C_76617746 implements GlyphProvider {
         }
 
         @Override
-        public float m_92263145() {
+        public float getWidth() {
             return this.f_82353816 / 2 + 1;
         }
 
@@ -113,12 +146,12 @@ public class C_76617746 implements GlyphProvider {
         }
 
         @Override
-        public float m_96805892() {
+        public float getShadowOffset() {
             return 0.5F;
         }
 
         @Override
-        public float m_32954847() {
+        public float getBoldOffset() {
             return 0.5F;
         }
     }

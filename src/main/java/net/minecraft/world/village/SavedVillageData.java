@@ -123,17 +123,21 @@ public class SavedVillageData extends SavedData {
         int i = 16;
         int j = 4;
         int k = 16;
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
-            blockPos.getX() - 16, blockPos.getY() - 4, blockPos.getZ() - 16, blockPos.getX() + 16, blockPos.getY() + 4, blockPos.getZ() + 16
-        )) {
-            BlockState blockState = this.world.getBlockState(mutable);
-            if (this.isWoodenDoor(blockState)) {
-                VillageDoor villageDoor = this.getDoor(mutable);
-                if (villageDoor == null) {
-                    this.addDoor(blockState, mutable);
-                } else {
-                    villageDoor.setLastUpdateTick(this.ticks);
+        for (int l = -16; l < 16; l++) {
+            for (int m = -4; m < 4; m++) {
+                for (int n = -16; n < 16; n++) {
+                    mutable.set(blockPos).move(l, m, n);
+                    BlockState blockState = this.world.getBlockState(mutable);
+                    if (this.isWoodenDoor(blockState)) {
+                        VillageDoor villageDoor = this.getDoor(mutable);
+                        if (villageDoor == null) {
+                            this.addDoor(blockState, mutable);
+                        } else {
+                            villageDoor.setLastUpdateTick(this.ticks);
+                        }
+                    }
                 }
             }
         }

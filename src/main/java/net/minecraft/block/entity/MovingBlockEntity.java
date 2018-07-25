@@ -58,6 +58,10 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         return this.extending;
     }
 
+    public Direction getFacing() {
+        return this.facing;
+    }
+
     public boolean isSource() {
         return this.source;
     }

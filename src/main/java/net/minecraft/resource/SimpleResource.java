@@ -2,7 +2,6 @@ package net.minecraft.resource;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -77,7 +76,7 @@ public class SimpleResource implements Resource {
 
             try {
                 bufferedReader = new BufferedReader(new InputStreamReader(this.metadata, StandardCharsets.UTF_8));
-                this.metadataJson = new JsonParser().parse(bufferedReader).getAsJsonObject();
+                this.metadataJson = JsonUtils.getJsonObject(bufferedReader);
             } finally {
                 IOUtils.closeQuietly(bufferedReader);
             }

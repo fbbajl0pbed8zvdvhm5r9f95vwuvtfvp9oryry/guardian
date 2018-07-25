@@ -268,6 +268,7 @@ public class ZombieEntity extends MonsterEntity {
                 ItemStack itemStack = this.getEquipment(equipmentSlot);
                 if (!itemStack.isEmpty()) {
                     zombieEntity.setEquipment(equipmentSlot, itemStack);
+                    zombieEntity.setInventoryDropChances(equipmentSlot, this.m_77872251(equipmentSlot));
                 }
             }
 

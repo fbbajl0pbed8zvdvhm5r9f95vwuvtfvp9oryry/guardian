@@ -511,7 +511,7 @@ public final class ItemStack {
                     NbtCompound nbtCompound = nbtList.getCompound(j);
                     Enchantment enchantment = Enchantment.REGISTRY.get(Identifier.parse(nbtCompound.getString("id")));
                     if (enchantment != null) {
-                        list.add(enchantment.getName(nbtCompound.getInt("lvl")).setFormatting(Formatting.GRAY));
+                        list.add(enchantment.getName(nbtCompound.getInt("lvl")));
                     }
                 }
             }

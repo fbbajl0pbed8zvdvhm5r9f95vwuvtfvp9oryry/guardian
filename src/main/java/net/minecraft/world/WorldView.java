@@ -1,8 +1,8 @@
 package net.minecraft.world;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.BitSetVoxelSet;
 import net.minecraft.block.shape.BooleanOp;
@@ -93,8 +93,6 @@ public interface WorldView extends BlockView {
 
     boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape);
 
-    List<Entity> getEntities(@Nullable Entity entity, Box box);
-
     int getDirectSignal(BlockPos blockPos, Direction direction);
 
     boolean isClient();
@@ -184,11 +182,11 @@ public interface WorldView extends BlockView {
         return VoxelShapes.joinUnoptimized(voxelShape3, voxelShape10, BooleanOp.OR);
     }
 
-    default VoxelShape getCollisions(@Nullable Entity entity, Box box, double d, double e, double f) {
+    default Stream<VoxelShape> getCollisions(@Nullable Entity entity, Box box, double d, double e, double f) {
         return this.getCollisions(entity, box, Collections.emptySet(), d, e, f);
     }
 
-    default VoxelShape getCollisions(@Nullable Entity entity, Box box, Set<Entity> set, double d, double e, double f) {
+    default Stream<VoxelShape> getCollisions(@Nullable Entity entity, Box box, Set<Entity> set, double d, double e, double f) {
         double g = 1.0E-7;
         VoxelShape voxelShape = VoxelShapes.block(box);
         VoxelShape voxelShape2 = VoxelShapes.block(box.moved(d > 0.0 ? -1.0E-7 : 1.0E-7, e > 0.0 ? -1.0E-7 : 1.0E-7, f > 0.0 ? -1.0E-7 : 1.0E-7));
@@ -196,11 +194,11 @@ public interface WorldView extends BlockView {
         return this.getCollisions(entity, voxelShape3, voxelShape, set, false);
     }
 
-    default VoxelShape getCollisions(@Nullable Entity entity, Box box) {
+    default Stream<VoxelShape> getCollisions(@Nullable Entity entity, Box box) {
         return this.getCollisions(entity, VoxelShapes.block(box), VoxelShapes.empty(), Collections.emptySet(), false);
     }
 
-    default VoxelShape getCollisions(@Nullable Entity entity, VoxelShape voxelShape, VoxelShape voxelShape2, Set<Entity> set, boolean bl) {
+    default Stream<VoxelShape> getCollisions(@Nullable Entity entity, VoxelShape voxelShape, VoxelShape voxelShape2, Set<Entity> set, boolean bl) {
         boolean bl2 = entity != null && entity.isOutsideWorldBorder();
         boolean bl3 = entity != null && this.collidesWithBorder(entity);
         if (entity != null && bl2 == bl3) {
@@ -209,41 +207,10 @@ public interface WorldView extends BlockView {
 
         VoxelShape voxelShape3 = this.getBlockCollisions(voxelShape, voxelShape2, bl, bl3);
         if ((!bl || voxelShape3.isEmpty()) && entity != null) {
-            return voxelShape.isEmpty()
-                ? VoxelShapes.empty()
-                : VoxelShapes.joinUnoptimized(voxelShape3, this.m_19803363(entity, voxelShape, bl, set), BooleanOp.OR);
+            return voxelShape.isEmpty() ? Stream.empty() : Stream.of(voxelShape3);
         } else {
-            return voxelShape3;
+            return Stream.of(voxelShape3);
         }
-    }
-
-    default VoxelShape m_19803363(@Nullable Entity entity, VoxelShape voxelShape, boolean bl, Set<Entity> set) {
-        Box box = voxelShape.bounds();
-        List<Entity> list = this.getEntities(entity, box.expand(0.25));
-        VoxelShape voxelShape2 = VoxelShapes.empty();
-
-        for (int i = 0; i < list.size(); i++) {
-            Entity entity2 = list.get(i);
-            if (!set.contains(entity2) && !entity.hasSameVehicle(entity2)) {
-                Box box2 = entity2.getCollisionShape();
-                if (box2 != null && box2.intersects(box)) {
-                    voxelShape2 = VoxelShapes.joinUnoptimized(voxelShape2, VoxelShapes.block(box2), BooleanOp.OR);
-                    if (bl) {
-                        break;
-                    }
-                }
-
-                box2 = entity.getCollisionAgainstShape(entity2);
-                if (box2 != null && box2.intersects(box)) {
-                    voxelShape2 = VoxelShapes.joinUnoptimized(voxelShape2, VoxelShapes.block(box2), BooleanOp.OR);
-                    if (bl) {
-                        break;
-                    }
-                }
-            }
-        }
-
-        return voxelShape2;
     }
 
     default boolean collidesWithBorder(Entity entity) {
@@ -268,11 +235,11 @@ public interface WorldView extends BlockView {
     }
 
     default boolean hasNoCollisions(@Nullable Entity entity, Box box, Set<Entity> set) {
-        return this.getCollisions(entity, VoxelShapes.block(box), VoxelShapes.empty(), set, true).isEmpty();
+        return this.getCollisions(entity, VoxelShapes.block(box), VoxelShapes.empty(), set, true).allMatch(VoxelShape::isEmpty);
     }
 
     default boolean hasNoCollisions(@Nullable Entity entity, Box box) {
-        return this.getCollisions(entity, VoxelShapes.block(box), VoxelShapes.empty(), Collections.emptySet(), true).isEmpty();
+        return this.getCollisions(entity, VoxelShapes.block(box), VoxelShapes.empty(), Collections.emptySet(), true).allMatch(VoxelShape::isEmpty);
     }
 
     default boolean isWater(BlockPos blockPos) {

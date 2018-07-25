@@ -10,10 +10,13 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsScreenProxy extends Screen {
     private final RealmsScreen delegate;
+    private static final Logger f_37798251 = LogManager.getLogger();
 
     public RealmsScreenProxy(RealmsScreen realmsScreen) {
         this.delegate = realmsScreen;
@@ -120,14 +123,19 @@ public class RealmsScreenProxy extends Screen {
     }
 
     public void m_63970678(RealmsGuiEventListener realmsGuiEventListener) {
-        this.children.add(realmsGuiEventListener.m_32960168());
+        if (this.m_69629986(realmsGuiEventListener) || !this.children.add(realmsGuiEventListener.m_32960168())) {
+            f_37798251.error("Tried to add the same widget multiple times: " + realmsGuiEventListener);
+        }
     }
 
     public void m_31192194(RealmsGuiEventListener realmsGuiEventListener) {
-        boolean bl = this.children.remove(realmsGuiEventListener.m_32960168());
-        if (!bl) {
-            throw new IllegalStateException("Child not present in child list:" + realmsGuiEventListener);
+        if (!this.m_69629986(realmsGuiEventListener) || !this.children.remove(realmsGuiEventListener.m_32960168())) {
+            f_37798251.error("Tried to add the same widget multiple times: " + realmsGuiEventListener);
         }
+    }
+
+    public boolean m_69629986(RealmsGuiEventListener realmsGuiEventListener) {
+        return this.children.contains(realmsGuiEventListener.m_32960168());
     }
 
     public void removeButton(RealmsButton realmsButton) {

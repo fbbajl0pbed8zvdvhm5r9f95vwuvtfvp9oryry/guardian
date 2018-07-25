@@ -237,9 +237,9 @@ public final class NaturalSpawner {
                                 continue;
                             }
 
-                            float f = MathHelper.clamp(n, k + mobEntity.width, k + 16 - mobEntity.width);
-                            float g = MathHelper.clamp(o, l + mobEntity.width, l + 16 - mobEntity.width);
-                            mobEntity.setPositionAndAngles(f, blockPos.getY(), g, random.nextFloat() * 360.0F, 0.0F);
+                            double d = MathHelper.clamp(n, (double)k + mobEntity.width, k + 16.0 - mobEntity.width);
+                            double e = MathHelper.clamp(o, (double)l + mobEntity.width, l + 16.0 - mobEntity.width);
+                            mobEntity.setPositionAndAngles(d, blockPos.getY(), e, random.nextFloat() * 360.0F, 0.0F);
                             if (mobEntity.m_73413713(worldAccess) && mobEntity.isUnobstructed(worldAccess)) {
                                 entityData = mobEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
                                 worldAccess.addEntity(mobEntity);

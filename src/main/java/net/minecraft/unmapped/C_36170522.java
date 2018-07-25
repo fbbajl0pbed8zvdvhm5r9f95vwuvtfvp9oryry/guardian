@@ -694,6 +694,7 @@ public class C_36170522 extends DataFix {
                         }
                     )
                 );
+            boolean bl = dynamic.getBoolean("convertedFromAlphaFormat");
             dynamic.get("Sections").flatMap(Dynamic::getStream).ifPresent(stream -> stream.forEach(dynamicx -> {
                 C_36170522.C_41900556 c_41900556x = new C_36170522.C_41900556(dynamicx);
                 this.f_99989449 = c_41900556x.m_99127153(this.f_99989449);
@@ -778,8 +779,8 @@ public class C_36170522 extends DataFix {
                                             if (string13.equals(C_36170522.m_86949038(dynamic15))) {
                                                 String string14 = C_36170522.m_55291565(dynamic14, "facing");
                                                 String string15 = C_36170522.m_55291565(dynamic14, "open");
-                                                String string16 = C_36170522.m_55291565(dynamic15, "hinge");
-                                                String string17 = C_36170522.m_55291565(dynamic15, "powered");
+                                                String string16 = bl ? "left" : C_36170522.m_55291565(dynamic15, "hinge");
+                                                String string17 = bl ? "false" : C_36170522.m_55291565(dynamic15, "powered");
                                                 this.m_55588420(u, C_36170522.f_05072788.get(string13 + string14 + "lower" + string16 + string15 + string17));
                                                 this.m_55588420(v, C_36170522.f_05072788.get(string13 + string14 + "upper" + string16 + string15 + string17));
                                             }

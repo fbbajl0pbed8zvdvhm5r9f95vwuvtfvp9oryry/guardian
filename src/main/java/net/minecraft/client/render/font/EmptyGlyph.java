@@ -8,16 +8,9 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class EmptyGlyph implements GlyphInfo {
-    private final int f_36394231;
-
-    public EmptyGlyph(int i) {
-        this.f_36394231 = i;
-    }
-
-    @Override
-    public float m_21097816() {
-        return this.f_36394231;
+public class EmptyGlyph extends BakedGlyph {
+    public EmptyGlyph() {
+        super(new Identifier(""), 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
     }
 
     @Override

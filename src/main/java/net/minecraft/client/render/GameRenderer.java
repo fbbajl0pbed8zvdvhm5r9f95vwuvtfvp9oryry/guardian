@@ -45,6 +45,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.SimpleResource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.sound.SoundCategory;
@@ -711,10 +712,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         if (this.minecraft.worldRenderer.countRenderedChunks() > 10
             && this.minecraft.worldRenderer.hasRenderedAllChunks()
             && !this.minecraft.getServer().hasIcon()) {
-            try (
-                NativeImage nativeImage = Screenshot.take(this.minecraft.window.getWidth(), this.minecraft.window.getHeight(), this.minecraft.getRenderTarget());
-                NativeImage nativeImage2 = new NativeImage(64, 64, false);
-            ) {
+            NativeImage nativeImage = Screenshot.take(this.minecraft.window.getWidth(), this.minecraft.window.getHeight(), this.minecraft.getRenderTarget());
+            SimpleResource.RESOURCE_IO.execute(() -> {
                 int i = nativeImage.getWidth();
                 int j = nativeImage.getHeight();
                 int k = 0;
@@ -727,11 +726,15 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     j = i;
                 }
 
-                nativeImage.resizeSubRectTo(k, l, i, j, nativeImage2);
-                nativeImage2.write(this.minecraft.getServer().getIcon());
-            } catch (IOException iOException) {
-                LOGGER.warn("Couldn't save auto screenshot", iOException);
-            }
+                try (NativeImage nativeImage2 = new NativeImage(64, 64, false)) {
+                    nativeImage.resizeSubRectTo(k, l, i, j, nativeImage2);
+                    nativeImage2.write(this.minecraft.getServer().getIcon());
+                } catch (IOException iOException) {
+                    LOGGER.warn("Couldn't save auto screenshot", iOException);
+                } finally {
+                    nativeImage.close();
+                }
+            });
         }
     }
 
