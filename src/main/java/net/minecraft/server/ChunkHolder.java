@@ -34,7 +34,7 @@ public class ChunkHolder {
     public ChunkHolder(ChunkMap chunkMap, int i, int j) {
         this.chunkMap = chunkMap;
         this.pos = new ChunkPos(i, j);
-        this.chunk = chunkMap.getWorld().getChunkSource().getGeneratedChunk(i, j);
+        this.chunk = chunkMap.getWorld().getChunkSource().getChunk(i, j, true, false);
     }
 
     public ChunkPos getPos() {
@@ -74,12 +74,7 @@ public class ChunkHolder {
             return true;
         }
 
-        if (bl) {
-            this.chunk = this.chunkMap.getWorld().getChunkSource().getChunk(this.pos.x, this.pos.z);
-        } else {
-            this.chunk = this.chunkMap.getWorld().getChunkSource().getGeneratedChunk(this.pos.x, this.pos.z);
-        }
-
+        this.chunk = this.chunkMap.getWorld().getChunkSource().getChunk(this.pos.x, this.pos.z, true, bl);
         return this.chunk != null;
     }
 

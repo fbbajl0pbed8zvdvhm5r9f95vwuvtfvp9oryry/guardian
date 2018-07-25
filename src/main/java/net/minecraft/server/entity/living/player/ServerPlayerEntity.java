@@ -513,7 +513,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
             if (entity instanceof AbstractArrowEntity) {
                 AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
-                if (abstractArrowEntity.shooter instanceof PlayerEntity && !this.canAttack((PlayerEntity)abstractArrowEntity.shooter)) {
+                Entity entity2 = abstractArrowEntity.getEntity();
+                if (entity2 instanceof PlayerEntity && !this.canAttack((PlayerEntity)entity2)) {
                     return false;
                 }
             }

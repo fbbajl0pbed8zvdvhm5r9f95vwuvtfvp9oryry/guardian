@@ -537,8 +537,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.entityRenderDispatcher.setCameraPos(h, i, j);
             this.minecraft.gameRenderer.enableLightMap();
             this.world.profiler.swap("global");
-            List<Entity> list = this.world.getEntities();
-            this.entityCount = list.size();
+            this.entityCount = this.world.getEntityCount();
 
             for (int k = 0; k < this.world.globalEntities.size(); k++) {
                 Entity entity3 = this.world.globalEntities.get(k);
@@ -549,8 +548,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             }
 
             this.world.profiler.swap("entities");
+            List<Entity> list = Lists.newArrayList();
             List<Entity> list2 = Lists.newArrayList();
-            List<Entity> list3 = Lists.newArrayList();
 
             try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
                 for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
@@ -566,11 +565,11 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                                     this.renderedEntityCount++;
                                     this.entityRenderDispatcher.render(entity4, f, false);
                                     if (this.shouldRenderEntity(entity4, entity2, culler)) {
-                                        list2.add(entity4);
+                                        list.add(entity4);
                                     }
 
                                     if (this.entityRenderDispatcher.shouldRenderSecondPass(entity4)) {
-                                        list3.add(entity4);
+                                        list2.add(entity4);
                                     }
                                 }
                             }
@@ -579,25 +578,25 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 }
             }
 
-            if (!list3.isEmpty()) {
-                for (Entity entity5 : list3) {
+            if (!list2.isEmpty()) {
+                for (Entity entity5 : list2) {
                     this.entityRenderDispatcher.renderSecondPass(entity5, f);
                 }
             }
 
-            if (this.shouldRenderEntityOutlines() && (!list2.isEmpty() || this.hasEntityOutlines)) {
+            if (this.shouldRenderEntityOutlines() && (!list.isEmpty() || this.hasEntityOutlines)) {
                 this.world.profiler.swap("entityOutlines");
                 this.entityOutlineRenderTarget.clear();
-                this.hasEntityOutlines = !list2.isEmpty();
-                if (!list2.isEmpty()) {
+                this.hasEntityOutlines = !list.isEmpty();
+                if (!list.isEmpty()) {
                     GlStateManager.depthFunc(519);
                     GlStateManager.disableFog();
                     this.entityOutlineRenderTarget.bindWrite(false);
                     Lighting.turnOff();
                     this.entityRenderDispatcher.setSolidRender(true);
 
-                    for (int l = 0; l < list2.size(); l++) {
-                        this.entityRenderDispatcher.render(list2.get(l), f, false);
+                    for (int l = 0; l < list.size(); l++) {
+                        this.entityRenderDispatcher.render(list.get(l), f, false);
                     }
 
                     this.entityRenderDispatcher.setSolidRender(false);
@@ -621,9 +620,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             Lighting.turnOn();
 
             for (WorldRenderer.RenderChunkInfo renderChunkInfo2 : this.compiledChunks) {
-                List<BlockEntity> list4 = renderChunkInfo2.chunk.getCompiledChunk().getRenderableBlockEntities();
-                if (!list4.isEmpty()) {
-                    for (BlockEntity blockEntity : list4) {
+                List<BlockEntity> list3 = renderChunkInfo2.chunk.getCompiledChunk().getRenderableBlockEntities();
+                if (!list3.isEmpty()) {
+                    for (BlockEntity blockEntity : list3) {
                         BlockEntityRenderDispatcher.INSTANCE.render(blockEntity, f, -1);
                     }
                 }

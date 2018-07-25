@@ -1,7 +1,6 @@
 package net.minecraft.client.resource.model;
 
 import com.google.common.collect.Lists;
-import it.unimi.dsi.fastutil.Hash.Strategy;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 import java.util.BitSet;
 import java.util.Collections;
@@ -16,6 +15,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.model.block.ItemOverrides;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.Direction;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -27,7 +27,7 @@ public class MultiPartBakedModel implements BakedModel {
     protected final TextureAtlasSprite particleIcon;
     protected final ModelTransformations transforms;
     protected final ItemOverrides overrides;
-    private final Map<BlockState, BitSet> selectorCache = new Object2ObjectOpenCustomHashMap<>(MultiPartBakedModel.C_4847718.f_3799678);
+    private final Map<BlockState, BitSet> selectorCache = new Object2ObjectOpenCustomHashMap<>(Utils.identityStrategy());
 
     public MultiPartBakedModel(List<Pair<Predicate<BlockState>, BakedModel>> list) {
         this.selectors = list;
@@ -111,19 +111,6 @@ public class MultiPartBakedModel implements BakedModel {
 
         public BakedModel build() {
             return new MultiPartBakedModel(this.selectors);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    enum C_4847718 implements Strategy<BlockState> {
-        f_3799678;
-
-        public int hashCode(BlockState blockState) {
-            return System.identityHashCode(blockState);
-        }
-
-        public boolean equals(BlockState blockState, BlockState blockState2) {
-            return blockState == blockState2;
         }
     }
 }

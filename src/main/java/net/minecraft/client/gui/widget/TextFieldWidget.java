@@ -46,12 +46,19 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
     private BiFunction<String, Integer, String> formatter = (string, integer) -> string;
 
     public TextFieldWidget(int i, TextRenderer textRenderer, int j, int k, int l, int m) {
+        this(i, textRenderer, j, k, l, m, null);
+    }
+
+    public TextFieldWidget(int i, TextRenderer textRenderer, int j, int k, int l, int m, @Nullable TextFieldWidget textFieldWidget) {
         this.id = i;
         this.textRenderer = textRenderer;
         this.x = j;
         this.y = k;
         this.width = l;
         this.height = m;
+        if (textFieldWidget != null) {
+            this.setText(textFieldWidget.getText());
+        }
     }
 
     public void setResponder(BiConsumer<Integer, String> biConsumer) {
@@ -211,10 +218,13 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
     }
 
     public void setCursor(int i) {
-        this.selectionStart = i;
-        int j = this.text.length();
-        this.selectionStart = MathHelper.clamp(this.selectionStart, 0, j);
+        this.setSelectionStart(i);
         this.setSelectionEnd(this.selectionStart);
+        this.onTextChanged(this.id, this.text);
+    }
+
+    public void setSelectionStart(int i) {
+        this.selectionStart = MathHelper.clamp(i, 0, this.text.length());
     }
 
     public void setCursorToStart() {

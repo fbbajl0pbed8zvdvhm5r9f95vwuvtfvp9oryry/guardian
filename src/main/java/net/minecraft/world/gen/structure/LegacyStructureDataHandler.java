@@ -148,30 +148,30 @@ public abstract class LegacyStructureDataHandler {
     private void populateCaches(@Nullable SavedDataStorage savedDataStorage) {
         if (savedDataStorage != null) {
             for (String string : this.getCurrentKeys()) {
-                NbtCompound nbtCompound;
+                NbtCompound nbtCompound = new NbtCompound();
+
                 try {
                     nbtCompound = savedDataStorage.fixData(string, 1493).getCompound("data").getCompound("Features");
                     if (nbtCompound.isEmpty()) {
                         continue;
                     }
-                } catch (IOException iOException) {
-                    continue;
+                } catch (IOException var15) {
                 }
 
                 for (String string2 : nbtCompound.getKeys()) {
-                    NbtCompound nbtCompound3 = nbtCompound.getCompound(string2);
-                    long l = ChunkPos.toLong(nbtCompound3.getInt("ChunkX"), nbtCompound3.getInt("ChunkZ"));
-                    NbtList nbtList = nbtCompound3.getList("Children", 10);
+                    NbtCompound nbtCompound2 = nbtCompound.getCompound(string2);
+                    long l = ChunkPos.toLong(nbtCompound2.getInt("ChunkX"), nbtCompound2.getInt("ChunkZ"));
+                    NbtList nbtList = nbtCompound2.getList("Children", 10);
                     if (!nbtList.isEmpty()) {
                         String string3 = nbtList.getCompound(0).getString("id");
                         String string4 = LEGACY_TO_CURRENT.get(string3);
                         if (string4 != null) {
-                            nbtCompound3.putString("id", string4);
+                            nbtCompound2.putString("id", string4);
                         }
                     }
 
-                    String string5 = nbtCompound3.getString("id");
-                    this.data.computeIfAbsent(string5, stringx -> new Long2ObjectOpenHashMap<>()).put(l, nbtCompound3);
+                    String string5 = nbtCompound2.getString("id");
+                    this.data.computeIfAbsent(string5, stringx -> new Long2ObjectOpenHashMap<>()).put(l, nbtCompound2);
                 }
 
                 String string6 = string + "_index";
@@ -179,12 +179,12 @@ public abstract class LegacyStructureDataHandler {
                 if (savedStructureIndexData != null && !savedStructureIndexData.getAll().isEmpty()) {
                     this.indices.put(string, savedStructureIndexData);
                 } else {
-                    this.indices.put(string, new SavedStructureIndexData(string6));
-                    SavedStructureIndexData savedStructureIndexData2 = this.indices.get(string);
+                    SavedStructureIndexData savedStructureIndexData2 = new SavedStructureIndexData(string6);
+                    this.indices.put(string, savedStructureIndexData2);
 
                     for (String string7 : nbtCompound.getKeys()) {
-                        NbtCompound nbtCompound4 = nbtCompound.getCompound(string7);
-                        savedStructureIndexData2.add(ChunkPos.toLong(nbtCompound4.getInt("ChunkX"), nbtCompound4.getInt("ChunkZ")));
+                        NbtCompound nbtCompound3 = nbtCompound.getCompound(string7);
+                        savedStructureIndexData2.add(ChunkPos.toLong(nbtCompound3.getInt("ChunkX"), nbtCompound3.getInt("ChunkZ")));
                     }
 
                     savedDataStorage.set(string6, savedStructureIndexData2);

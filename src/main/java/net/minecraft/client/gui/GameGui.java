@@ -136,7 +136,7 @@ public class GameGui extends GuiElement {
         TextRenderer textRenderer = this.getTextRenderer();
         GlStateManager.enableBlend();
         if (Minecraft.isFancyGraphicsEnabled()) {
-            this.renderVignette(this.minecraft.player.getBrightness());
+            this.renderVignette(this.minecraft.getCamera());
         } else {
             GlStateManager.enableDepthTest();
             GlStateManager.blendFuncSeparate(
@@ -455,10 +455,10 @@ public class GameGui extends GuiElement {
     }
 
     protected void renderHotbar(float f) {
-        if (this.minecraft.getCamera() instanceof PlayerEntity) {
+        PlayerEntity playerEntity = this.m_8164791();
+        if (playerEntity != null) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-            PlayerEntity playerEntity = (PlayerEntity)this.minecraft.getCamera();
             ItemStack itemStack = playerEntity.getItemInOffHand();
             Arm arm = playerEntity.getMainArm().opposite();
             int i = this.f_2748637 / 2;
@@ -671,9 +671,47 @@ public class GameGui extends GuiElement {
         }
     }
 
+    private PlayerEntity m_8164791() {
+        return !(this.minecraft.getCamera() instanceof PlayerEntity) ? null : (PlayerEntity)this.minecraft.getCamera();
+    }
+
+    private LivingEntity m_9010480() {
+        PlayerEntity playerEntity = this.m_8164791();
+        if (playerEntity != null) {
+            Entity entity = playerEntity.getMount();
+            if (entity == null) {
+                return null;
+            }
+
+            if (entity instanceof LivingEntity) {
+                return (LivingEntity)entity;
+            }
+        }
+
+        return null;
+    }
+
+    private int m_1909000(LivingEntity livingEntity) {
+        if (livingEntity != null && livingEntity.isLiving()) {
+            float f = livingEntity.getMaxHealth();
+            int i = (int)(f + 0.5F) / 2;
+            if (i > 30) {
+                i = 30;
+            }
+
+            return i;
+        } else {
+            return 0;
+        }
+    }
+
+    private int m_0766981(int i) {
+        return (int)Math.ceil(i / 10.0);
+    }
+
     private void renderStatusBars() {
-        if (this.minecraft.getCamera() instanceof PlayerEntity) {
-            PlayerEntity playerEntity = (PlayerEntity)this.minecraft.getCamera();
+        PlayerEntity playerEntity = this.m_8164791();
+        if (playerEntity != null) {
             int i = MathHelper.ceil(playerEntity.getHealth());
             boolean bl = this.lastHealthAnimationTime > this.ticks && (this.lastHealthAnimationTime - this.ticks) / 3L % 2L == 1L;
             long l = Utils.getTimeMillis();
@@ -793,54 +831,52 @@ public class GameGui extends GuiElement {
                 }
             }
 
-            Entity entity = playerEntity.getMount();
-            if (entity == null || !(entity instanceof LivingEntity)) {
+            LivingEntity livingEntity = this.m_9010480();
+            int gb = this.m_1909000(livingEntity);
+            if (gb == 0) {
                 this.minecraft.profiler.swap("food");
 
-                for (int gb = 0; gb < 10; gb++) {
-                    int hb = o;
-                    int ib = 16;
-                    int jb = 0;
+                for (int hb = 0; hb < 10; hb++) {
+                    int ib = o;
+                    int jb = 16;
+                    int kb = 0;
                     if (playerEntity.hasStatusEffect(StatusEffects.HUNGER)) {
-                        ib += 36;
-                        jb = 13;
+                        jb += 36;
+                        kb = 13;
                     }
 
                     if (playerEntity.getHungerManager().getSaturationLevel() <= 0.0F && this.ticks % (k * 3 + 1) == 0) {
-                        hb += this.random.nextInt(3) - 1;
+                        ib += this.random.nextInt(3) - 1;
                     }
 
-                    int kb = n - gb * 8 - 9;
-                    this.drawTexture(kb, hb, 16 + jb * 9, 27, 9, 9);
-                    if (gb * 2 + 1 < k) {
-                        this.drawTexture(kb, hb, ib + 36, 27, 9, 9);
+                    int lb = n - hb * 8 - 9;
+                    this.drawTexture(lb, ib, 16 + kb * 9, 27, 9, 9);
+                    if (hb * 2 + 1 < k) {
+                        this.drawTexture(lb, ib, jb + 36, 27, 9, 9);
                     }
 
-                    if (gb * 2 + 1 == k) {
-                        this.drawTexture(kb, hb, ib + 45, 27, 9, 9);
+                    if (hb * 2 + 1 == k) {
+                        this.drawTexture(lb, ib, jb + 45, 27, 9, 9);
                     }
                 }
+
+                t -= 10;
             }
 
             this.minecraft.profiler.swap("air");
-            int lb = this.minecraft.player.getBreath();
-            if (playerEntity.isSubmergedIn(FluidTags.WATER) || lb < 300) {
-                int mb = MathHelper.ceil((lb - 2) * 10.0 / 300.0);
-                int nb = MathHelper.ceil(lb * 10.0 / 300.0) - mb;
-                if (entity != null && entity.isLiving()) {
-                    LivingEntity livingEntity = (LivingEntity)entity;
-                    int ob = (int)Math.ceil(livingEntity.getHealth());
-                    int pb = MathHelper.ceil(ob / 10);
-                    if (pb > 1) {
-                        t -= 10;
-                    }
-                }
+            int mb = playerEntity.getBreath();
+            int nb = playerEntity.getMaxBreath();
+            if (playerEntity.isSubmergedIn(FluidTags.WATER) || mb < nb) {
+                int ob = this.m_0766981(gb) - 1;
+                t -= ob * 10;
+                int pb = MathHelper.ceil((mb - 2) * 10.0 / nb);
+                int qb = MathHelper.ceil(mb * 10.0 / nb) - pb;
 
-                for (int qb = 0; qb < mb + nb; qb++) {
-                    if (qb < mb) {
-                        this.drawTexture(n - qb * 8 - 9, t, 16, 18, 9, 9);
+                for (int rb = 0; rb < pb + qb; rb++) {
+                    if (rb < pb) {
+                        this.drawTexture(n - rb * 8 - 9, t, 16, 18, 9, 9);
                     } else {
-                        this.drawTexture(n - qb * 8 - 9, t, 25, 18, 9, 9);
+                        this.drawTexture(n - rb * 8 - 9, t, 25, 18, 9, 9);
                     }
                 }
             }
@@ -850,47 +886,38 @@ public class GameGui extends GuiElement {
     }
 
     private void renderVehicleHealth() {
-        if (this.minecraft.getCamera() instanceof PlayerEntity) {
-            PlayerEntity playerEntity = (PlayerEntity)this.minecraft.getCamera();
-            Entity entity = playerEntity.getMount();
-            if (entity != null) {
-                if (entity.isLiving()) {
-                    this.minecraft.profiler.swap("mountHealth");
-                    LivingEntity livingEntity = (LivingEntity)entity;
-                    int i = (int)Math.ceil(livingEntity.getHealth());
-                    float f = livingEntity.getMaxHealth();
-                    int j = (int)(f + 0.5F) / 2;
-                    if (j > 30) {
-                        j = 30;
-                    }
+        LivingEntity livingEntity = this.m_9010480();
+        if (livingEntity != null) {
+            int i = this.m_1909000(livingEntity);
+            if (i != 0) {
+                int j = (int)Math.ceil(livingEntity.getHealth());
+                this.minecraft.profiler.swap("mountHealth");
+                int k = this.f_0390887 - 39;
+                int l = this.f_2748637 / 2 + 91;
+                int m = k;
+                int n = 0;
+                boolean bl = false;
 
-                    int k = this.f_0390887 - 39;
-                    int l = this.f_2748637 / 2 + 91;
-                    int m = k;
-                    int n = 0;
-                    boolean bl = false;
+                while (i > 0) {
+                    int o = Math.min(i, 10);
+                    i -= o;
 
-                    while (j > 0) {
-                        int o = Math.min(j, 10);
-                        j -= o;
-
-                        for (int p = 0; p < o; p++) {
-                            int q = 52;
-                            int r = 0;
-                            int s = l - p * 8 - 9;
-                            this.drawTexture(s, m, 52 + r * 9, 9, 9, 9);
-                            if (p * 2 + 1 + n < i) {
-                                this.drawTexture(s, m, 88, 9, 9, 9);
-                            }
-
-                            if (p * 2 + 1 + n == i) {
-                                this.drawTexture(s, m, 97, 9, 9, 9);
-                            }
+                    for (int p = 0; p < o; p++) {
+                        int q = 52;
+                        int r = 0;
+                        int s = l - p * 8 - 9;
+                        this.drawTexture(s, m, 52 + r * 9, 9, 9, 9);
+                        if (p * 2 + 1 + n < j) {
+                            this.drawTexture(s, m, 88, 9, 9, 9);
                         }
 
-                        m -= 10;
-                        n += 20;
+                        if (p * 2 + 1 + n == j) {
+                            this.drawTexture(s, m, 97, 9, 9, 9);
+                        }
                     }
+
+                    m -= 10;
+                    n += 20;
                 }
             }
         }
@@ -922,29 +949,33 @@ public class GameGui extends GuiElement {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private void renderVignette(float f) {
-        f = 1.0F - f;
-        f = MathHelper.clamp(f, 0.0F, 1.0F);
+    private void m_9585496(Entity entity) {
+        if (entity != null) {
+            float f = MathHelper.clamp(1.0F - entity.getBrightness(), 0.0F, 1.0F);
+            this.vignetteBrightness = (float)(this.vignetteBrightness + (f - this.vignetteBrightness) * 0.01);
+        }
+    }
+
+    private void renderVignette(Entity entity) {
         WorldBorder worldBorder = this.minecraft.world.getWorldBorder();
-        float g = (float)worldBorder.getDistanceFrom(this.minecraft.player);
+        float f = (float)worldBorder.getDistanceFrom(entity);
         double d = Math.min(
             worldBorder.getSizeChangeSpeed() * worldBorder.getWarningTime() * 1000.0, Math.abs(worldBorder.getSizeLerpTarget() - worldBorder.getLerpSize())
         );
         double e = Math.max(worldBorder.getWarningDistance(), d);
-        if (g < e) {
-            g = 1.0F - (float)(g / e);
+        if (f < e) {
+            f = 1.0F - (float)(f / e);
         } else {
-            g = 0.0F;
+            f = 0.0F;
         }
 
-        this.vignetteBrightness = (float)(this.vignetteBrightness + (f - this.vignetteBrightness) * 0.01);
         GlStateManager.disableDepthTest();
         GlStateManager.depthMask(false);
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
         );
-        if (g > 0.0F) {
-            GlStateManager.color4f(0.0F, g, g, 1.0F);
+        if (f > 0.0F) {
+            GlStateManager.color4f(0.0F, f, f, 1.0F);
         } else {
             GlStateManager.color4f(this.vignetteBrightness, this.vignetteBrightness, this.vignetteBrightness, 1.0F);
         }
@@ -1040,6 +1071,11 @@ public class GameGui extends GuiElement {
         }
 
         this.ticks++;
+        Entity entity = this.minecraft.getCamera();
+        if (entity != null) {
+            this.m_9585496(entity);
+        }
+
         if (this.minecraft.player != null) {
             ItemStack itemStack = this.minecraft.player.inventory.getSelectedItem();
             if (itemStack.isEmpty()) {

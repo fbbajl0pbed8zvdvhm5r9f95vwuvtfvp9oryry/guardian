@@ -51,7 +51,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
                 StructureStart structureStart = this.getStructureFromReference(worldAccess, chunkGenerator, (WorldGenRandom)random, q);
                 if (structureStart != INVALID && structureStart.getBounds().intersects(l, m, l + 15, m + 15)) {
                     chunkGenerator.getStructureReferences(this).computeIfAbsent(n, long_ -> new LongOpenHashSet()).add(q);
-                    worldAccess.getChunkSource().getChunkForWorldGen(j, k).addStructureReference(this.getName(), q);
+                    worldAccess.getChunkSource().getChunkForWorldGen(j, k, true).addStructureReference(this.getName(), q);
                     structureStart.postProcess(worldAccess, random, new StructureBox(l, m, l + 15, m + 15), new ChunkPos(j, k));
                     structureStart.postPlacement(new ChunkPos(j, k));
                     bl = true;
@@ -138,7 +138,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         long l = ChunkPos.toLong(i, j);
         LongSet longSet = long2ObjectMap2.get(l);
         if (longSet == null) {
-            longSet = worldAccess.getChunkSource().getChunkForWorldGen(i, j).getStructureReferences(this.getName());
+            longSet = worldAccess.getChunkSource().getChunkForWorldGen(i, j, true).getStructureReferences(this.getName());
             long2ObjectMap2.put(l, longSet);
         }
 
@@ -148,7 +148,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
                 list.add(structureStart);
             } else {
                 ChunkPos chunkPos = new ChunkPos(long_);
-                ChunkAccess chunkAccess = worldAccess.getChunkSource().getChunkForWorldGen(chunkPos.x, chunkPos.z);
+                ChunkAccess chunkAccess = worldAccess.getChunkSource().getChunkForWorldGen(chunkPos.x, chunkPos.z, true);
                 structureStart = chunkAccess.getStructureStart(this.getName());
                 if (structureStart != null) {
                     long2ObjectMap.put(long_, structureStart);
@@ -174,8 +174,9 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         }
 
         ChunkPos chunkPos = new ChunkPos(l);
-        if (worldAccess.getChunkSource().doesChunkExist(chunkPos.x, chunkPos.z)) {
-            structureStart = worldAccess.getChunkSource().getChunkForWorldGen(chunkPos.x, chunkPos.z).getStructureStart(this.getName());
+        ChunkAccess chunkAccess = worldAccess.getChunkSource().getChunkForWorldGen(chunkPos.x, chunkPos.z, false);
+        if (chunkAccess != null) {
+            structureStart = chunkAccess.getStructureStart(this.getName());
             if (structureStart != null) {
                 long2ObjectMap.put(l, structureStart);
                 return structureStart;
@@ -190,7 +191,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         }
 
         if (structureStart.isValid()) {
-            worldAccess.getChunkSource().getChunkForWorldGen(chunkPos.x, chunkPos.z).setStructureStart(this.getName(), structureStart);
+            worldAccess.getChunkSource().getChunkForWorldGen(chunkPos.x, chunkPos.z, true).setStructureStart(this.getName(), structureStart);
         }
 
         long2ObjectMap.put(l, structureStart);

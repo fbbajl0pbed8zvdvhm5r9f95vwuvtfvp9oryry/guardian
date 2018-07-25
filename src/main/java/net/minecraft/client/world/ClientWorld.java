@@ -1,8 +1,10 @@
 package net.minecraft.client.world;
 
 import com.google.common.collect.Sets;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -81,8 +83,8 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    public void tick(BooleanSupplier booleanSupplier) {
+        super.tick(booleanSupplier);
         this.setTime(this.getTime() + 1L);
         if (this.getGameRules().getBoolean("doDaylightCycle")) {
             this.setTimeOfDay(this.getTimeOfDay() + 1L);
@@ -99,7 +101,7 @@ public class ClientWorld extends World {
         }
 
         this.profiler.swap("chunkCache");
-        this.chunkCache.tick();
+        this.chunkCache.tick(booleanSupplier);
         this.profiler.swap("blocks");
         this.tickChunks();
         this.profiler.pop();
@@ -113,7 +115,7 @@ public class ClientWorld extends World {
 
     @Override
     public boolean isChunkLoaded(int i, int j, boolean bl) {
-        return bl || !this.getChunkSource().getChunk(i, j).isEmpty();
+        return bl || this.getChunkSource().getChunk(i, j, true, false) != null;
     }
 
     protected void purgeTickingChunks() {
@@ -159,15 +161,6 @@ public class ClientWorld extends World {
                     return;
                 }
             }
-        }
-    }
-
-    public void updateChunk(int i, int j, boolean bl) {
-        if (bl) {
-            this.chunkCache.loadChunk(i, j);
-        } else {
-            this.chunkCache.unloadChunk(i, j);
-            this.notifyRegionChanged(i * 16, 0, j * 16, i * 16 + 15, 256, j * 16 + 15);
         }
     }
 
@@ -360,41 +353,41 @@ public class ClientWorld extends World {
     public void unloadEntities() {
         this.entities.removeAll(this.entitiesToRemove);
 
-        for (int i = 0; i < this.entitiesToRemove.size(); i++) {
-            Entity entity = this.entitiesToRemove.get(i);
-            int j = entity.chunkX;
-            int k = entity.chunkZ;
-            if (entity.inChunk && this.isChunkLoaded(j, k, true)) {
-                this.getChunkAt(j, k).removeEntity(entity);
+        for (Entity entity : this.entitiesToRemove) {
+            int i = entity.chunkX;
+            int j = entity.chunkZ;
+            if (entity.inChunk && this.isChunkLoaded(i, j, true)) {
+                this.getChunkAt(i, j).removeEntity(entity);
             }
         }
 
-        for (int l = 0; l < this.entitiesToRemove.size(); l++) {
-            this.notifyEntityRemoved(this.entitiesToRemove.get(l));
+        for (Entity entity2 : this.entitiesToRemove) {
+            this.notifyEntityRemoved(entity2);
         }
 
         this.entitiesToRemove.clear();
+        ObjectIterator<Entity> objectIterator = this.entities.iterator();
 
-        for (int m = 0; m < this.entities.size(); m++) {
-            Entity entity2 = this.entities.get(m);
-            Entity entity3 = entity2.getMount();
-            if (entity3 != null) {
-                if (!entity3.removed && entity3.hasPassenger(entity2)) {
+        while (objectIterator.hasNext()) {
+            Entity entity3 = objectIterator.next();
+            Entity entity4 = entity3.getMount();
+            if (entity4 != null) {
+                if (!entity4.removed && entity4.hasPassenger(entity3)) {
                     continue;
                 }
 
-                entity2.stopRiding();
+                entity3.stopRiding();
             }
 
-            if (entity2.removed) {
-                int n = entity2.chunkX;
-                int o = entity2.chunkZ;
-                if (entity2.inChunk && this.isChunkLoaded(n, o, true)) {
-                    this.getChunkAt(n, o).removeEntity(entity2);
+            if (entity3.removed) {
+                int k = entity3.chunkX;
+                int l = entity3.chunkZ;
+                if (entity3.inChunk && this.isChunkLoaded(k, l, true)) {
+                    this.getChunkAt(k, l).removeEntity(entity3);
                 }
 
-                this.entities.remove(m--);
-                this.notifyEntityRemoved(entity2);
+                objectIterator.remove();
+                this.notifyEntityRemoved(entity3);
             }
         }
     }

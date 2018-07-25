@@ -5,7 +5,6 @@ import com.google.common.io.Files;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -39,7 +38,7 @@ public class AssetIndex {
 
         try {
             bufferedReader = Files.newReader(file3, StandardCharsets.UTF_8);
-            JsonObject jsonObject = new JsonParser().parse(bufferedReader).getAsJsonObject();
+            JsonObject jsonObject = JsonUtils.getJsonObject(bufferedReader);
             JsonObject jsonObject2 = JsonUtils.getJsonObjectOrDefault(jsonObject, "objects", null);
             if (jsonObject2 != null) {
                 for (Entry<String, JsonElement> entry : jsonObject2.entrySet()) {

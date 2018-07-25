@@ -451,12 +451,12 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof SpectralArrowEntity) {
-            Entity entity2 = ((SpectralArrowEntity)this.entity).shooter;
+            Entity entity2 = ((SpectralArrowEntity)this.entity).getEntity();
             return new AddEntityS2CPacket(this.entity, 91, 1 + (entity2 == null ? this.entity.getNetworkId() : entity2.getNetworkId()));
         }
 
         if (this.entity instanceof ArrowEntity) {
-            Entity entity3 = ((AbstractArrowEntity)this.entity).shooter;
+            Entity entity3 = ((AbstractArrowEntity)this.entity).getEntity();
             return new AddEntityS2CPacket(this.entity, 60, 1 + (entity3 == null ? this.entity.getNetworkId() : entity3.getNetworkId()));
         }
 
@@ -465,7 +465,7 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof TridentEntity) {
-            Entity entity4 = ((AbstractArrowEntity)this.entity).shooter;
+            Entity entity4 = ((AbstractArrowEntity)this.entity).getEntity();
             return new AddEntityS2CPacket(this.entity, 94, 1 + (entity4 == null ? this.entity.getNetworkId() : entity4.getNetworkId()));
         }
 

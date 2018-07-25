@@ -1,7 +1,9 @@
 package net.minecraft.client.render.model.block;
 
 import com.google.common.collect.Streams;
+import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -18,7 +20,10 @@ public class AndChainedCondition implements Condition {
 
     @Override
     public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> stateDefinition) {
-        return blockState -> Streams.stream(this.conditions).allMatch(condition -> condition.getPredicate(stateDefinition).test(blockState));
+        List<Predicate<BlockState>> list = Streams.stream(this.conditions)
+            .map(condition -> condition.getPredicate(stateDefinition))
+            .collect(Collectors.toList());
+        return blockState -> list.stream().allMatch(predicate -> predicate.test(blockState));
     }
 }
 

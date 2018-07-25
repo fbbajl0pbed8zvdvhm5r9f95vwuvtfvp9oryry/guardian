@@ -108,7 +108,7 @@ public class MultiplayerScreen extends Screen {
                         if (string != null) {
                             MultiplayerScreen.this.deleteServerConfirmationDialogOpen = true;
                             String string2 = I18n.translate("selectServer.deleteQuestion");
-                            String string3 = "'" + string + "' " + I18n.translate("selectServer.deleteWarning");
+                            String string3 = I18n.translate("selectServer.deleteWarning", string);
                             String string4 = I18n.translate("selectServer.deleteButton");
                             String string5 = I18n.translate("gui.cancel");
                             ConfirmScreen confirmScreen = new ConfirmScreen(

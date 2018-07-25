@@ -44,7 +44,7 @@ public class SavedMapData extends SavedData {
         this.dimension = (byte)l;
         this.trackingPosition = bl;
         this.unlimitedTracking = bl2;
-        this.isDirty();
+        this.markDirty();
     }
 
     public void updateCenter(double d, double e, int i) {

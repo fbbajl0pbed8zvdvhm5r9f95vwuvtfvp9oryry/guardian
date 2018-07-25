@@ -1,6 +1,5 @@
 package net.minecraft.world;
 
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,7 +12,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.border.WorldBorder;
@@ -170,11 +168,6 @@ public class WorldRegion implements BlockLightView {
         throw new RuntimeException("This method should never be called here. No entity logic inside Region");
     }
 
-    @Override
-    public List<Entity> getEntities(@Nullable Entity entity, Box box) {
-        throw new RuntimeException("This method should never be called here. No entity logic inside Region");
-    }
-
     @Nullable
     @Override
     public PlayerEntity getNearestPlayer(double d, double e, double f, double g, java.util.function.Predicate<Entity> predicate) {
@@ -225,6 +218,11 @@ public class WorldRegion implements BlockLightView {
         return this.chunks[i][j].getBiome(blockPos);
     }
 
+    @Override
+    public boolean isAir(BlockPos blockPos) {
+        return this.getBlockState(blockPos).isAir();
+    }
+
     @Environment(EnvType.CLIENT)
     private int getBrightness(LightType lightType, BlockPos blockPos) {
         if (lightType == LightType.SKY && !this.world.getDimension().hasSkyLight()) {
@@ -255,11 +253,6 @@ public class WorldRegion implements BlockLightView {
         } else {
             return lightType.defaultValue;
         }
-    }
-
-    @Override
-    public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).isAir();
     }
 
     @Override

@@ -2,6 +2,7 @@ package net.minecraft.server.command.function;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayDeque;
 import java.util.List;
@@ -32,23 +33,24 @@ public class CommandFunction {
 
         for (int i = 0; i < list.size(); i++) {
             String string = list.get(i).trim();
-            if (!string.startsWith("#") && !string.isEmpty()) {
-                String[] strings = string.split(" ", 2);
-                String string2 = strings[0];
-                if (string2.startsWith("//")) {
-                    throw new IllegalArgumentException(
-                        "Unknown or invalid command '" + string2 + "' on line " + i + " (if you intended to make a comment, use '#' not '//')"
-                    );
-                }
+            StringReader stringReader = new StringReader(string);
+            if (stringReader.canRead() && stringReader.peek() != '#') {
+                if (stringReader.peek() == '/') {
+                    stringReader.skip();
+                    if (stringReader.peek() == '/') {
+                        throw new IllegalArgumentException(
+                            "Unknown or invalid command '" + string + "' on line " + i + " (if you intended to make a comment, use '#' not '//')"
+                        );
+                    }
 
-                if (string2.startsWith("/") && string2.length() > 1) {
+                    String string2 = stringReader.readUnquotedString();
                     throw new IllegalArgumentException(
                         "Unknown or invalid command '"
-                            + string2
+                            + string
                             + "' on line "
                             + i
                             + " (did you mean '"
-                            + string2.substring(1)
+                            + string2
                             + "'? Do not use a preceding forwards slash.)"
                     );
                 }
@@ -57,7 +59,7 @@ public class CommandFunction {
                     ParseResults<CommandSourceStack> parseResults = functionManager.getServer()
                         .getCommandHandler()
                         .getDispatcher()
-                        .parse(string, functionManager.getCommandHandler());
+                        .parse(stringReader, functionManager.getCommandHandler());
                     if (parseResults.getReader().canRead()) {
                         if (parseResults.getExceptions().size() == 1) {
                             throw (CommandSyntaxException)parseResults.getExceptions().values().iterator().next();
@@ -90,7 +92,14 @@ public class CommandFunction {
         @Override
         public void run(FunctionManager functionManager, CommandSourceStack commandSourceStack, ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) throws CommandSyntaxException {
             functionManager.getCommandDispatcher()
-                .execute(new ParseResults<>(this.results.getContext().withSource(commandSourceStack), this.results.getReader(), this.results.getExceptions()));
+                .execute(
+                    new ParseResults<>(
+                        this.results.getContext().withSource(commandSourceStack),
+                        this.results.getStartIndex(),
+                        this.results.getReader(),
+                        this.results.getExceptions()
+                    )
+                );
         }
 
         @Override

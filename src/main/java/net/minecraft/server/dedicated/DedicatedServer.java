@@ -2,7 +2,6 @@ package net.minecraft.server.dedicated;
 
 import com.google.common.collect.Lists;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
@@ -19,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -37,6 +37,7 @@ import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
@@ -120,7 +121,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version 1.13");
+        LOGGER.info("Starting minecraft server version 18w30a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -242,7 +243,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         if (worldGeneratorType == WorldGeneratorType.FLAT) {
             jsonObject.addProperty("flat_world_options", string3);
         } else if (!string3.isEmpty()) {
-            jsonObject = new JsonParser().parse(string3).getAsJsonObject();
+            jsonObject = JsonUtils.getJsonObject(string3);
         }
 
         this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), m, worldGeneratorType, jsonObject);
@@ -347,8 +348,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    protected void tickWorlds() {
-        super.tickWorlds();
+    protected void tickWorlds(BooleanSupplier booleanSupplier) {
+        super.tickWorlds(booleanSupplier);
         this.runPendingCommands();
     }
 

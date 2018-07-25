@@ -82,7 +82,6 @@ public class WorldChunk implements ChunkAccess {
     private long inhabitedTime;
     private int nextBorderLightCheck = 4096;
     private final ConcurrentLinkedQueue<BlockPos> blockEntitiesToCreate = Queues.newConcurrentLinkedQueue();
-    public boolean removed;
     private ChunkStatus status = ChunkStatus.EMPTY;
     private int neighbors;
     private final AtomicInteger tasks = new AtomicInteger();
@@ -1054,7 +1053,6 @@ public class WorldChunk implements ChunkAccess {
     }
 
     public void doPostProcessing() {
-        this.upgradeData.upgrade(this);
         if (!this.status.isAtLeast(ChunkStatus.POST_PROCESSED) && this.neighbors == 8) {
             ChunkPos chunkPos = this.getPos();
 
@@ -1111,6 +1109,7 @@ public class WorldChunk implements ChunkAccess {
 
             this.pendingBlockEntities.clear();
             this.setStatus(ChunkStatus.POST_PROCESSED);
+            this.upgradeData.upgrade(this);
         }
     }
 

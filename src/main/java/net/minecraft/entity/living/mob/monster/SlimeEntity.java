@@ -235,7 +235,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     protected boolean isBig() {
-        return !this.isTiny();
+        return !this.isTiny() && this.isLocallyControlled();
     }
 
     protected int getDamageAmount() {

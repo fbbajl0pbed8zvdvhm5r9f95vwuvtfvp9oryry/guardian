@@ -99,23 +99,17 @@ public class C_3133390 implements GlyphProvider {
     class C_6583539 implements RawGlyph {
         private final int f_4330525;
         private final int f_2614469;
-        private final float f_6135174;
         private final float f_2529192;
-        private final float f_4409487;
         private final float f_1035191;
-        private final float f_4158232;
         private final float f_2438363;
         private final int f_0383468;
 
         private C_6583539(int i, int j, int k, int l, float f, float g, int m) {
             this.f_4330525 = j - i;
             this.f_2614469 = k - l;
-            this.f_2438363 = f;
-            this.f_6135174 = g;
-            this.f_2529192 = i;
-            this.f_4409487 = j;
-            this.f_1035191 = k;
-            this.f_4158232 = l;
+            this.f_2438363 = f / C_3133390.this.f_4824026;
+            this.f_2529192 = (g + i + C_3133390.this.f_6003537) / C_3133390.this.f_4824026;
+            this.f_1035191 = (C_3133390.this.f_0696110 - k + C_3133390.this.f_0867679) / C_3133390.this.f_4824026;
             this.f_0383468 = m;
         }
 
@@ -135,18 +129,18 @@ public class C_3133390 implements GlyphProvider {
         }
 
         @Override
-        public float m_7423871() {
-            return this.f_2438363 / C_3133390.this.f_4824026;
+        public float getAdvance() {
+            return this.f_2438363;
         }
 
         @Override
-        public float m_7032718() {
-            return (this.f_6135174 + this.f_2529192 + C_3133390.this.f_6003537) / C_3133390.this.f_4824026;
+        public float getBearingX() {
+            return this.f_2529192;
         }
 
         @Override
         public float getBearingY() {
-            return (C_3133390.this.f_0696110 - this.f_1035191 + C_3133390.this.f_0867679) / C_3133390.this.f_4824026;
+            return this.f_1035191;
         }
 
         @Override

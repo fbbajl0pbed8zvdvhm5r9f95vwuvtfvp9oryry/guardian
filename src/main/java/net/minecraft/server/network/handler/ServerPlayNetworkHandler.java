@@ -629,7 +629,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         ItemStack itemStack = editBookC2SPacket.getBook();
         if (!itemStack.isEmpty()) {
             if (BookAndQuillItem.isValid(itemStack.getNbt())) {
-                ItemStack itemStack2 = this.player.getItemInMainHand();
+                ItemStack itemStack2 = this.player.getItemInHand(editBookC2SPacket.getHand());
                 if (!itemStack2.isEmpty()) {
                     if (itemStack.getItem() == Items.WRITABLE_BOOK && itemStack2.getItem() == Items.WRITABLE_BOOK) {
                         if (editBookC2SPacket.getSign()) {
@@ -646,7 +646,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             }
 
                             itemStack3.addToNbt("pages", nbtList);
-                            this.player.setEquipment(EquipmentSlot.MAIN_HAND, itemStack3);
+                            EquipmentSlot equipmentSlot = editBookC2SPacket.getHand() == InteractionHand.MAIN_HAND
+                                ? EquipmentSlot.MAIN_HAND
+                                : EquipmentSlot.OFF_HAND;
+                            this.player.setEquipment(equipmentSlot, itemStack3);
                         } else {
                             itemStack2.addToNbt("pages", itemStack.getNbt().getList("pages", 8));
                         }

@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -77,6 +78,9 @@ public class Block implements ItemLike {
     private static final Identifier AIR_KEY = new Identifier("air");
     public static final DefaultedIdRegistry<Identifier, Block> REGISTRY = new DefaultedIdRegistry<>(AIR_KEY);
     public static final Id2ObjectBiMap<BlockState> STATE_REGISTRY = new Id2ObjectBiMap<>();
+    private static final Direction[] UPDATE_SHAPE_ORDER = new Direction[]{
+        Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP
+    };
     protected final int light;
     protected final float miningTime;
     protected final float blastResistance;
@@ -137,14 +141,14 @@ public class Block implements ItemLike {
         return null;
     }
 
-    public static BlockState pushEntitiesUp(BlockState blockState, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos) {
+    public static BlockState pushEntitiesUp(BlockState blockState, BlockState blockState2, World world, BlockPos blockPos) {
         VoxelShape voxelShape = VoxelShapes.joinUnoptimized(
-                blockState.getCollisionShape(worldAccess, blockPos), blockState2.getCollisionShape(worldAccess, blockPos), BooleanOp.ONLY_SECOND
+                blockState.getCollisionShape(world, blockPos), blockState2.getCollisionShape(world, blockPos), BooleanOp.ONLY_SECOND
             )
             .move(blockPos.getX(), blockPos.getY(), blockPos.getZ());
 
-        for (Entity entity : worldAccess.getEntities(null, voxelShape.bounds())) {
-            double d = VoxelShapes.m_8409842(Direction.Axis.Y, entity.getShape().moved(0.0, 1.0, 0.0), voxelShape, -1.0);
+        for (Entity entity : world.getEntities(null, voxelShape.bounds())) {
+            double d = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, entity.getShape().moved(0.0, 1.0, 0.0), Stream.of(voxelShape), -1.0);
             entity.teleport(entity.x, entity.y + 1.0 + d, entity.z);
         }
 
@@ -183,7 +187,7 @@ public class Block implements ItemLike {
     @Deprecated
     public void updateNeighborShapes(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, int i) {
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
-            for (Direction direction : Direction.values()) {
+            for (Direction direction : UPDATE_SHAPE_ORDER) {
                 pooledMutable.set(blockPos).move(direction);
                 BlockState blockState2 = worldAccess.getBlockState(pooledMutable);
                 BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);
@@ -200,7 +204,7 @@ public class Block implements ItemLike {
         BlockState blockState2 = blockState;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : UPDATE_SHAPE_ORDER) {
             mutable.set(blockPos).move(direction);
             blockState2 = blockState2.updateShape(direction, worldAccess.getBlockState(mutable), worldAccess, blockPos, mutable);
         }
@@ -429,7 +433,7 @@ public class Block implements ItemLike {
     }
 
     public static boolean isFaceFull(VoxelShape voxelShape, Direction direction) {
-        VoxelShape voxelShape2 = VoxelShapes.m_8263899(voxelShape, direction);
+        VoxelShape voxelShape2 = voxelShape.getFaceShape(direction);
         return isShapeFullBlock(voxelShape2);
     }
 
@@ -565,9 +569,9 @@ public class Block implements ItemLike {
 
     @Nullable
     public static HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        HitResult hitResult = VoxelShapes.m_2116308(blockState.getShape(world, blockPos), vec3d, vec3d2, blockPos);
+        HitResult hitResult = blockState.getShape(world, blockPos).raycast(vec3d, vec3d2, blockPos);
         if (hitResult != null) {
-            HitResult hitResult2 = VoxelShapes.m_2116308(blockState.getInteractionShape(world, blockPos), vec3d, vec3d2, blockPos);
+            HitResult hitResult2 = blockState.getInteractionShape(world, blockPos).raycast(vec3d, vec3d2, blockPos);
             if (hitResult2 != null
                 && hitResult2.facePos.subtract(vec3d).squaredDistanceToOrigin() < hitResult.facePos.subtract(vec3d).squaredDistanceToOrigin()) {
                 hitResult.face = hitResult2.face;

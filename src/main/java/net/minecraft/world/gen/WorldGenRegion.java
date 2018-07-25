@@ -1,9 +1,6 @@
 package net.minecraft.world.gen;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Random;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -12,7 +9,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -23,7 +19,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
@@ -267,17 +262,6 @@ public class WorldGenRegion implements WorldAccess {
     @Override
     public boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
         return true;
-    }
-
-    @Override
-    public VoxelShape m_8800941(@Nullable Entity entity, VoxelShape voxelShape, boolean bl, Set<Entity> set) {
-        return VoxelShapes.empty();
-    }
-
-    @Override
-    public List<Entity> getEntities(@Nullable Entity entity, Box box) {
-        LOGGER.warn("Trying to get a list of entities during worldgen. Entities are not instanciated during worldgen, ignoring.");
-        return Collections.emptyList();
     }
 
     @Override

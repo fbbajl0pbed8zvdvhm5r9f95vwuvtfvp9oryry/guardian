@@ -72,6 +72,7 @@ import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_5953599;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -586,21 +587,21 @@ public abstract class Entity implements Nameable, CommandSource {
 
             Box box = this.getShape();
             if (d != 0.0 || e != 0.0 || f != 0.0) {
-                VoxelShape voxelShape = this.world.getCollisions(this, this.getShape(), d, e, f);
+                C_5953599<VoxelShape> c_5953599 = new C_5953599<>(this.world.getCollisions(this, this.getShape(), d, e, f));
                 if (e != 0.0) {
-                    e = VoxelShapes.m_8409842(Direction.Axis.Y, this.getShape(), voxelShape, e);
+                    e = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, this.getShape(), c_5953599.m_6651471(), e);
                     this.setShape(this.getShape().moved(0.0, e, 0.0));
                 }
 
                 if (d != 0.0) {
-                    d = VoxelShapes.m_8409842(Direction.Axis.X, this.getShape(), voxelShape, d);
+                    d = VoxelShapes.calculateMaxOffset(Direction.Axis.X, this.getShape(), c_5953599.m_6651471(), d);
                     if (d != 0.0) {
                         this.setShape(this.getShape().moved(d, 0.0, 0.0));
                     }
                 }
 
                 if (f != 0.0) {
-                    f = VoxelShapes.m_8409842(Direction.Axis.Z, this.getShape(), voxelShape, f);
+                    f = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, this.getShape(), c_5953599.m_6651471(), f);
                     if (f != 0.0) {
                         this.setShape(this.getShape().moved(0.0, 0.0, f));
                     }
@@ -618,36 +619,36 @@ public abstract class Entity implements Nameable, CommandSource {
                 e = this.stepHeight;
                 f = s;
                 if (d != 0.0 || e != 0.0 || f != 0.0) {
-                    VoxelShape voxelShape2 = this.world.getCollisions(this, this.getShape(), d, e, f);
+                    C_5953599<VoxelShape> c_59535992 = new C_5953599<>(this.world.getCollisions(this, this.getShape(), d, e, f));
                     Box box3 = this.getShape();
                     Box box4 = box3.expanded(d, 0.0, f);
-                    double x = VoxelShapes.m_8409842(Direction.Axis.Y, box4, voxelShape2, e);
+                    double x = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, box4, c_59535992.m_6651471(), e);
                     if (x != 0.0) {
                         box3 = box3.moved(0.0, x, 0.0);
                     }
 
-                    double y = VoxelShapes.m_8409842(Direction.Axis.X, box3, voxelShape2, d);
+                    double y = VoxelShapes.calculateMaxOffset(Direction.Axis.X, box3, c_59535992.m_6651471(), d);
                     if (y != 0.0) {
                         box3 = box3.moved(y, 0.0, 0.0);
                     }
 
-                    double z = VoxelShapes.m_8409842(Direction.Axis.Z, box3, voxelShape2, f);
+                    double z = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, box3, c_59535992.m_6651471(), f);
                     if (z != 0.0) {
                         box3 = box3.moved(0.0, 0.0, z);
                     }
 
                     Box box5 = this.getShape();
-                    double ab = VoxelShapes.m_8409842(Direction.Axis.Y, box5, voxelShape2, e);
+                    double ab = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, box5, c_59535992.m_6651471(), e);
                     if (ab != 0.0) {
                         box5 = box5.moved(0.0, ab, 0.0);
                     }
 
-                    double bb = VoxelShapes.m_8409842(Direction.Axis.X, box5, voxelShape2, d);
+                    double bb = VoxelShapes.calculateMaxOffset(Direction.Axis.X, box5, c_59535992.m_6651471(), d);
                     if (bb != 0.0) {
                         box5 = box5.moved(bb, 0.0, 0.0);
                     }
 
-                    double cb = VoxelShapes.m_8409842(Direction.Axis.Z, box5, voxelShape2, f);
+                    double cb = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, box5, c_59535992.m_6651471(), f);
                     if (cb != 0.0) {
                         box5 = box5.moved(0.0, 0.0, cb);
                     }
@@ -666,7 +667,7 @@ public abstract class Entity implements Nameable, CommandSource {
                         this.setShape(box5);
                     }
 
-                    e = VoxelShapes.m_8409842(Direction.Axis.Y, this.getShape(), voxelShape2, e);
+                    e = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, this.getShape(), c_59535992.m_6651471(), e);
                     if (e != 0.0) {
                         this.setShape(this.getShape().moved(0.0, e, 0.0));
                     }

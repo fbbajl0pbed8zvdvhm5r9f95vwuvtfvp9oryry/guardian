@@ -81,7 +81,7 @@ public class C_6283012 implements GlyphProvider {
         }
 
         @Override
-        public float m_7423871() {
+        public float getAdvance() {
             return this.f_1851345;
         }
 

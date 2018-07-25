@@ -489,7 +489,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 if (addEntityS2CPacket.getType() == 60 || addEntityS2CPacket.getType() == 91 || addEntityS2CPacket.getType() == 94) {
                     Entity entity4 = this.world.getEntity(addEntityS2CPacket.getData() - 1);
                     if (entity4 instanceof LivingEntity && entity instanceof AbstractArrowEntity) {
-                        ((AbstractArrowEntity)entity).shooter = entity4;
+                        AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
+                        abstractArrowEntity.setOwner(entity4);
+                        if (entity4 instanceof PlayerEntity) {
+                            abstractArrowEntity.pickup = AbstractArrowEntity.Pickup.ALLOWED;
+                            if (((PlayerEntity)entity4).abilities.creativeMode) {
+                                abstractArrowEntity.pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
+                            }
+                        }
                     }
                 }
 
@@ -726,21 +733,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleWorldChunk(WorldChunkS2CPacket worldChunkS2CPacket) {
         PacketUtils.ensureOnSameThread(worldChunkS2CPacket, this, this.minecraft);
-        if (worldChunkS2CPacket.isFull()) {
-            this.world.updateChunk(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ(), true);
-        }
-
-        WorldChunk worldChunk = this.world.getChunkAt(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ());
-        worldChunk.update(worldChunkS2CPacket.getReadBuffer(), worldChunkS2CPacket.getSections(), worldChunkS2CPacket.isFull());
-        this.world
-            .notifyRegionChanged(
-                worldChunkS2CPacket.getChunkX() << 4,
-                0,
-                worldChunkS2CPacket.getChunkZ() << 4,
-                (worldChunkS2CPacket.getChunkX() << 4) + 15,
-                256,
-                (worldChunkS2CPacket.getChunkZ() << 4) + 15
-            );
+        int i = worldChunkS2CPacket.getChunkZ();
+        int j = worldChunkS2CPacket.getChunkX();
+        WorldChunk worldChunk = this.world
+            .getChunkSource()
+            .replaceChunk(i, j, worldChunkS2CPacket.getReadBuffer(), worldChunkS2CPacket.getSections(), worldChunkS2CPacket.isFull());
+        this.world.notifyRegionChanged(i << 4, 0, j << 4, (i << 4) + 15, 256, (j << 4) + 15);
         if (!worldChunkS2CPacket.isFull() || !(this.world.dimension instanceof OverworldDimension)) {
             worldChunk.resetBorderLightChecks();
         }
@@ -757,7 +755,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleForgetWorldChunk(ForgetWorldChunkS2CPacket forgetWorldChunkS2CPacket) {
         PacketUtils.ensureOnSameThread(forgetWorldChunkS2CPacket, this, this.minecraft);
-        this.world.updateChunk(forgetWorldChunkS2CPacket.getChunkX(), forgetWorldChunkS2CPacket.getChunkZ(), false);
+        int i = forgetWorldChunkS2CPacket.getChunkX();
+        int j = forgetWorldChunkS2CPacket.getChunkZ();
+        this.world.getChunkSource().unloadChunk(i, j);
+        this.world.notifyRegionChanged(i << 4, 0, j << 4, (i << 4) + 15, 256, (j << 4) + 15);
     }
 
     @Override
@@ -1818,7 +1819,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     ? this.minecraft.player.getItemInOffHand()
                     : this.minecraft.player.getItemInMainHand();
                 if (itemStack.getItem() == Items.WRITTEN_BOOK) {
-                    this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false));
+                    this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false, interactionHand));
                 }
             } else if (CustomPayloadS2CPacket.DEBUG_PATH.equals(identifier)) {
                 int j = packetByteBuf.readInt();

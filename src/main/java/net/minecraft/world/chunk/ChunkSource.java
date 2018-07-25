@@ -1,22 +1,27 @@
 package net.minecraft.world.chunk;
 
+import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 
 public interface ChunkSource extends AutoCloseable {
     @Nullable
-    WorldChunk getLoadedChunk(int i, int j);
+    WorldChunk getChunk(int i, int j, boolean bl, boolean bl2);
 
-    WorldChunk getChunk(int i, int j);
+    @Nullable
+    default ChunkAccess getChunkForWorldGen(int i, int j, boolean bl) {
+        WorldChunk worldChunk = this.getChunk(i, j, true, false);
+        if (worldChunk == null && bl) {
+            throw new UnsupportedOperationException("Could not create an empty chunk");
+        } else {
+            return worldChunk;
+        }
+    }
 
-    ChunkAccess getChunkForWorldGen(int i, int j);
-
-    boolean tick();
+    boolean tick(BooleanSupplier booleanSupplier);
 
     String getDebugInfo();
 
     ChunkGenerator<?> getGenerator();
-
-    boolean doesChunkExist(int i, int j);
 
     @Override
     default void close() {

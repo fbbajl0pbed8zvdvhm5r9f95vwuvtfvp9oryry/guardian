@@ -71,7 +71,7 @@ public class CloneMapRecipe extends CustomRecipe {
 
         if (!itemStack.isEmpty() && i >= 1) {
             ItemStack itemStack3 = itemStack.copy();
-            itemStack3.increase(1);
+            itemStack3.setSize(i + 1);
             return itemStack3;
         } else {
             return ItemStack.EMPTY;

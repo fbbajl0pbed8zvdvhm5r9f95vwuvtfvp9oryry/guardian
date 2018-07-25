@@ -287,6 +287,7 @@ public class EntitySelectorParser {
 
         if (this.reader.canRead()) {
             this.reader.skip();
+            this.suggestions = NO_SUGGESTIONS;
         } else {
             throw UNTERMINATED_OPTIONS_EXCEPTION.createWithContext(this.reader);
         }

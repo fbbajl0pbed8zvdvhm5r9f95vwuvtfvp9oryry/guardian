@@ -154,6 +154,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FeatureConfiguratio
             return false;
         }
 
+        this.placeDirt(worldAccess, blockPos.down());
         int j = (int)(i * 0.618);
         if (j >= i) {
             j = i - 1;

@@ -4,20 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface RawGlyph {
+public interface RawGlyph extends GlyphInfo {
     int getPixelWidth();
 
     int getPixelHeight();
-
-    float m_7423871();
-
-    default float m_4192644() {
-        return 1.0F;
-    }
-
-    default float m_1020198() {
-        return 1.0F;
-    }
 
     void upload(int i, int j);
 
@@ -26,7 +16,7 @@ public interface RawGlyph {
     float getOversample();
 
     default float getLeft() {
-        return this.m_7032718();
+        return this.getBearingX();
     }
 
     default float getRight() {
@@ -39,10 +29,6 @@ public interface RawGlyph {
 
     default float getDown() {
         return this.getUp() + this.getPixelHeight() / this.getOversample();
-    }
-
-    default float m_7032718() {
-        return 0.0F;
     }
 
     default float getBearingY() {

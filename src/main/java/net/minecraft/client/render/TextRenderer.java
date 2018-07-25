@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.font.BakedGlyph;
 import net.minecraft.client.render.font.FontSet;
 import net.minecraft.client.render.font.GlyphInfo;
 import net.minecraft.client.render.font.GlyphProvider;
@@ -144,12 +145,8 @@ public class TextRenderer implements AutoCloseable {
                 q++;
             } else {
                 GlyphInfo glyphInfo = this.fonts.getGlyphInfo(c);
-                if (bl2 && c != ' ') {
-                    glyphInfo = this.fonts.getRandomGlyph(glyphInfo);
-                }
-
-                float s = glyphInfo.m_8530833();
-                Identifier identifier2 = glyphInfo.getTextureLocation();
+                BakedGlyph bakedGlyph = bl2 && c != ' ' ? this.fonts.getRandomGlyph(glyphInfo) : this.fonts.getGlyph(c);
+                Identifier identifier2 = bakedGlyph.getTextureLocation();
                 if (identifier2 != null) {
                     if (identifier != identifier2) {
                         tesselator.end();
@@ -158,24 +155,24 @@ public class TextRenderer implements AutoCloseable {
                         identifier = identifier2;
                     }
 
-                    float t = bl3 ? glyphInfo.m_0831354() : 0.0F;
-                    float u = bl ? glyphInfo.m_6194748() : 0.0F;
-                    this.drawGlyph(glyphInfo, bl3, bl4, t, f + u, g + u, bufferBuilder, m, n, o, p);
-                    s += t;
+                    float s = bl3 ? glyphInfo.getBoldOffset() : 0.0F;
+                    float t = bl ? glyphInfo.getShadowOffset() : 0.0F;
+                    this.drawGlyph(bakedGlyph, bl3, bl4, s, f + t, g + t, bufferBuilder, m, n, o, p);
                 }
 
+                float u = glyphInfo.getAdvance(bl3);
                 float v = bl ? 1.0F : 0.0F;
                 if (bl6) {
                     list.add(
-                        new TextRenderer.Effect(f + v - 1.0F, g + v + this.fontHeight / 2.0F, f + v + s, g + v + this.fontHeight / 2.0F - 1.0F, m, n, o, p)
+                        new TextRenderer.Effect(f + v - 1.0F, g + v + this.fontHeight / 2.0F, f + v + u, g + v + this.fontHeight / 2.0F - 1.0F, m, n, o, p)
                     );
                 }
 
                 if (bl5) {
-                    list.add(new TextRenderer.Effect(f + v - 1.0F, g + v + this.fontHeight, f + v + s, g + v + this.fontHeight - 1.0F, m, n, o, p));
+                    list.add(new TextRenderer.Effect(f + v - 1.0F, g + v + this.fontHeight, f + v + u, g + v + this.fontHeight - 1.0F, m, n, o, p));
                 }
 
-                f += s;
+                f += u;
             }
         }
 
@@ -196,11 +193,11 @@ public class TextRenderer implements AutoCloseable {
     }
 
     private void drawGlyph(
-        GlyphInfo glyphInfo, boolean bl, boolean bl2, float f, float g, float h, BufferBuilder bufferBuilder, float i, float j, float k, float l
+        BakedGlyph bakedGlyph, boolean bl, boolean bl2, float f, float g, float h, BufferBuilder bufferBuilder, float i, float j, float k, float l
     ) {
-        glyphInfo.render(this.textureManager, bl2, g, h, bufferBuilder, i, j, k, l);
+        bakedGlyph.render(this.textureManager, bl2, g, h, bufferBuilder, i, j, k, l);
         if (bl) {
-            glyphInfo.render(this.textureManager, bl2, g + f, h, bufferBuilder, i, j, k, l);
+            bakedGlyph.render(this.textureManager, bl2, g + f, h, bufferBuilder, i, j, k, l);
         }
     }
 
@@ -222,10 +219,7 @@ public class TextRenderer implements AutoCloseable {
                     bl = false;
                 }
             } else {
-                f += this.getWidth(c);
-                if (bl) {
-                    f++;
-                }
+                f += this.fonts.getGlyphInfo(c).getAdvance(bl);
             }
         }
 
@@ -233,7 +227,7 @@ public class TextRenderer implements AutoCloseable {
     }
 
     private float getWidth(char c) {
-        return c == 167 ? 0.0F : MathHelper.ceil(this.fonts.getGlyphInfo(c).m_8530833());
+        return c == 167 ? 0.0F : MathHelper.ceil(this.fonts.getGlyphInfo(c).getAdvance(false));
     }
 
     public String trim(String string, int i) {

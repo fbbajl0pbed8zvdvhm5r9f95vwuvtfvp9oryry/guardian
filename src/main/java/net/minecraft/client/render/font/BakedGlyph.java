@@ -1,5 +1,6 @@
 package net.minecraft.client.render.font;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureManager;
@@ -7,7 +8,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class BakedGlyph implements GlyphInfo {
+public class BakedGlyph {
     private final Identifier location;
     private final float uMin;
     private final float uMax;
@@ -17,11 +18,8 @@ public class BakedGlyph implements GlyphInfo {
     private final float right;
     private final float up;
     private final float down;
-    private final float f_9199125;
-    private final float f_4521128;
-    private final float f_9409841;
 
-    public BakedGlyph(Identifier identifier, float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p) {
+    public BakedGlyph(Identifier identifier, float f, float g, float h, float i, float j, float k, float l, float m) {
         this.location = identifier;
         this.uMin = f;
         this.uMax = g;
@@ -31,27 +29,8 @@ public class BakedGlyph implements GlyphInfo {
         this.right = k;
         this.up = l;
         this.down = m;
-        this.f_9199125 = n;
-        this.f_4521128 = o;
-        this.f_9409841 = p;
     }
 
-    @Override
-    public float m_8530833() {
-        return this.f_9199125;
-    }
-
-    @Override
-    public float m_6194748() {
-        return this.f_4521128;
-    }
-
-    @Override
-    public float m_0831354() {
-        return this.f_9409841;
-    }
-
-    @Override
     public void render(TextureManager textureManager, boolean bl, float f, float g, BufferBuilder bufferBuilder, float h, float i, float j, float k) {
         int l = 3;
         float m = f + this.left;
@@ -68,7 +47,7 @@ public class BakedGlyph implements GlyphInfo {
         bufferBuilder.vertex(n + s, q, 0.0).texture(this.uMax, this.vMin).color(h, i, j, k).nextVertex();
     }
 
-    @Override
+    @Nullable
     public Identifier getTextureLocation() {
         return this.location;
     }

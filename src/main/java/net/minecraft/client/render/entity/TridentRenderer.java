@@ -45,7 +45,7 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
     }
 
     protected void renderLeash(TridentEntity tridentEntity, double d, double e, double f, float g, float h) {
-        Entity entity = tridentEntity.shooter;
+        Entity entity = tridentEntity.getEntity();
         if (entity != null && tridentEntity.isNoClip()) {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();

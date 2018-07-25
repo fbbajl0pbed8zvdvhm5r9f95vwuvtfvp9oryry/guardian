@@ -6,6 +6,7 @@ import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedArgument;
 import com.mojang.brigadier.context.StringRange;
@@ -50,8 +51,8 @@ public class ChatScreen extends Screen {
     private ParseResults<SuggestionProvider> currentParse;
     private CompletableFuture<Suggestions> pendingSuggestions;
     private ChatScreen.SuggestionsList suggestions;
-    private String f_9725944 = "";
     private boolean hasEdits;
+    private boolean keepSuggestions;
 
     public ChatScreen() {
     }
@@ -104,9 +105,7 @@ public class ChatScreen extends Screen {
     private void onEdited(int i, String string) {
         String string2 = this.chatField.getText();
         this.hasEdits = !string2.equals(this.initialChatText);
-        if (!string2.equals(this.f_9725944)) {
-            this.updateCommandInfo();
-        }
+        this.updateCommandInfo();
     }
 
     @Override
@@ -167,11 +166,8 @@ public class ChatScreen extends Screen {
                     i = Math.max(i, this.textRenderer.getWidth(suggestion.getText()));
                 }
 
-                int j = this.m_2635915() ? 1 : 0;
-                int k = MathHelper.clamp(this.chatField.getScreenX(suggestions.getRange().getStart() + j), 0, this.width - i);
-                this.suggestions = new ChatScreen.SuggestionsList(
-                    k, this.height - 12, i, suggestions, this.m_2635915() ? new ChatScreen.C_4453468() : new ChatScreen.C_4400091()
-                );
+                int j = MathHelper.clamp(this.chatField.getScreenX(suggestions.getRange().getStart()), 0, this.width - i);
+                this.suggestions = new ChatScreen.SuggestionsList(j, this.height - 12, i, suggestions);
             }
         }
     }
@@ -193,33 +189,45 @@ public class ChatScreen extends Screen {
 
     private void updateCommandInfo() {
         this.currentParse = null;
-        this.f_9725944 = this.chatField.getText();
-        this.chatField.setSuggestion(null);
-        this.suggestions = null;
+        if (!this.keepSuggestions) {
+            this.chatField.setSuggestion(null);
+            this.suggestions = null;
+        }
+
         this.commandUsage.clear();
-        if (this.m_2635915()) {
+        String string = this.chatField.getText();
+        StringReader stringReader = new StringReader(string);
+        if (stringReader.canRead() && stringReader.peek() == '/') {
+            stringReader.skip();
             CommandDispatcher<SuggestionProvider> commandDispatcher = this.minecraft.player.networkHandler.getCommands();
-            String string = this.chatField.getText().substring(1);
-            this.currentParse = commandDispatcher.parse(string, this.minecraft.player.networkHandler.getSuggestionProvider());
-            this.pendingSuggestions = commandDispatcher.getCompletionSuggestions(this.currentParse);
-            this.pendingSuggestions.thenRun(() -> {
-                if (this.pendingSuggestions.isDone()) {
-                    this.m_7853319();
+            this.currentParse = commandDispatcher.parse(stringReader, this.minecraft.player.networkHandler.getSuggestionProvider());
+            if (this.suggestions == null || !this.keepSuggestions) {
+                StringReader stringReader2 = new StringReader(string.substring(0, Math.min(string.length(), this.chatField.getCursor())));
+                if (stringReader2.canRead() && stringReader2.peek() == '/') {
+                    stringReader2.skip();
+                    ParseResults<SuggestionProvider> parseResults = commandDispatcher.parse(
+                        stringReader2, this.minecraft.player.networkHandler.getSuggestionProvider()
+                    );
+                    this.pendingSuggestions = commandDispatcher.getCompletionSuggestions(parseResults);
+                    this.pendingSuggestions.thenRun(() -> {
+                        if (this.pendingSuggestions.isDone()) {
+                            this.m_7853319();
+                        }
+                    });
                 }
-            });
+            }
         } else {
-            int i = getIndexOfLastWord(this.f_9725944);
+            String string2 = string;
+            int i = getIndexOfLastWord(string2);
             Collection<String> collection = this.minecraft.player.networkHandler.getSuggestionProvider().getPlayerNames();
-            this.pendingSuggestions = SuggestionProvider.suggestMatching(collection, new SuggestionsBuilder(this.f_9725944, i));
+            this.pendingSuggestions = SuggestionProvider.suggestMatching(collection, new SuggestionsBuilder(string2, i));
         }
     }
 
-    private boolean m_2635915() {
-        return this.chatField.getText().startsWith("/");
-    }
-
     private void m_7853319() {
-        if (this.pendingSuggestions.join().isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
+        if (this.pendingSuggestions.join().isEmpty()
+            && !this.currentParse.getExceptions().isEmpty()
+            && this.chatField.getCursor() == this.chatField.getText().length()) {
             int i = 0;
 
             for (Entry<CommandNode<SuggestionProvider>, CommandSyntaxException> entry : this.currentParse.getExceptions().entrySet()) {
@@ -249,17 +257,16 @@ public class ChatScreen extends Screen {
     }
 
     private String formatChat(String string, int i) {
-        i--;
-        if (this.currentParse == null) {
-            return string;
-        }
+        return this.currentParse != null ? m_3747576(this.currentParse, string, i) : string;
+    }
 
+    public static String m_3747576(ParseResults<SuggestionProvider> parseResults, String string, int i) {
         Formatting[] formattings = new Formatting[]{Formatting.AQUA, Formatting.YELLOW, Formatting.GREEN, Formatting.LIGHT_PURPLE, Formatting.GOLD};
         String string2 = Formatting.GRAY.toString();
         StringBuilder stringBuilder = new StringBuilder(string2);
         int j = 0;
         int k = -1;
-        CommandContextBuilder<SuggestionProvider> commandContextBuilder = this.currentParse.getContext().getLastChild();
+        CommandContextBuilder<SuggestionProvider> commandContextBuilder = parseResults.getContext().getLastChild();
 
         for (ParsedArgument<SuggestionProvider, ?> parsedArgument : commandContextBuilder.getArguments().values()) {
             if (++k >= formattings.length) {
@@ -281,10 +288,10 @@ public class ChatScreen extends Screen {
             }
         }
 
-        if (this.currentParse.getReader().canRead()) {
-            int n = Math.max(this.currentParse.getReader().getCursor() - i, 0);
+        if (parseResults.getReader().canRead()) {
+            int n = Math.max(parseResults.getReader().getCursor() - i, 0);
             if (n < string.length()) {
-                int o = Math.min(n + this.currentParse.getReader().getRemainingLength(), string.length());
+                int o = Math.min(n + parseResults.getReader().getRemainingLength(), string.length());
                 stringBuilder.append(string, j, n);
                 stringBuilder.append(Formatting.RED);
                 stringBuilder.append(string, n, o);
@@ -454,75 +461,23 @@ public class ChatScreen extends Screen {
     }
 
     private void setChatLine(String string) {
-        this.f_9725944 = string;
         this.chatField.setText(string);
-    }
-
-    @Environment(EnvType.CLIENT)
-    class C_4400091 extends ChatScreen.C_8555704 {
-        public C_4400091() {
-            super(ChatScreen.this.chatField.getText());
-        }
-
-        @Override
-        protected void m_2167523(Suggestion suggestion) {
-            ChatScreen.this.chatField.setSuggestion(ChatScreen.m_5217954(ChatScreen.this.chatField.getText(), this.m_5721935(suggestion)));
-        }
-
-        @Override
-        public void m_1714741(Suggestion suggestion) {
-            ChatScreen.this.setChatLine(this.m_5721935(suggestion));
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class C_4453468 extends ChatScreen.C_8555704 {
-        public C_4453468() {
-            super(ChatScreen.this.chatField.getText().substring(1));
-        }
-
-        @Override
-        protected void m_2167523(Suggestion suggestion) {
-            ChatScreen.this.chatField.setSuggestion(ChatScreen.m_5217954(ChatScreen.this.chatField.getText(), "/" + this.m_5721935(suggestion)));
-        }
-
-        @Override
-        protected void m_1714741(Suggestion suggestion) {
-            ChatScreen.this.setChatLine("/" + this.m_5721935(suggestion));
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    abstract class C_8555704 {
-        private final String f_5467968;
-
-        public C_8555704(String string) {
-            this.f_5467968 = string;
-        }
-
-        protected abstract void m_2167523(Suggestion suggestion);
-
-        protected abstract void m_1714741(Suggestion suggestion);
-
-        protected String m_5721935(Suggestion suggestion) {
-            return suggestion.apply(this.f_5467968);
-        }
     }
 
     @Environment(EnvType.CLIENT)
     class SuggestionsList {
         private final C_4431058 box;
         private final Suggestions suggestions;
-        private final ChatScreen.C_8555704 input;
+        private final String input;
         private int offset;
         private int current;
         private Vec2f mousePos = Vec2f.ZERO;
         private boolean cycle;
 
-        private SuggestionsList(int i, int j, int k, Suggestions suggestions, ChatScreen.C_8555704 c_8555704) {
-            this.input = c_8555704;
+        private SuggestionsList(int i, int j, int k, Suggestions suggestions) {
             this.box = new C_4431058(i - 1, j - 3 - Math.min(suggestions.getList().size(), 10) * 12, k + 1, Math.min(suggestions.getList().size(), 10) * 12);
             this.suggestions = suggestions;
+            this.input = ChatScreen.this.chatField.getText();
             this.select(0);
         }
 
@@ -677,13 +632,18 @@ public class ChatScreen extends Screen {
             }
 
             Suggestion suggestion = this.suggestions.getList().get(this.current);
-            this.input.m_2167523(suggestion);
+            ChatScreen.this.chatField.setSuggestion(ChatScreen.m_5217954(ChatScreen.this.chatField.getText(), suggestion.apply(this.input)));
         }
 
         public void useSuggestion() {
             Suggestion suggestion = this.suggestions.getList().get(this.current);
-            this.input.m_1714741(suggestion);
+            ChatScreen.this.keepSuggestions = true;
+            ChatScreen.this.setChatLine(suggestion.apply(this.input));
+            int i = suggestion.getRange().getStart() + suggestion.getText().length();
+            ChatScreen.this.chatField.setSelectionStart(i);
+            ChatScreen.this.chatField.setSelectionEnd(i);
             this.select(this.current);
+            ChatScreen.this.keepSuggestions = false;
             this.cycle = true;
         }
 

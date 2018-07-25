@@ -109,7 +109,11 @@ public class FontManager implements ResourceReloadListener {
 
     @Nullable
     public TextRenderer getFont(Identifier identifier) {
-        return this.fonts.get(identifier);
+        return this.fonts.computeIfAbsent(identifier, identifierx -> {
+            TextRenderer textRenderer = new TextRenderer(this.textureManager, new FontSet(this.textureManager, identifierx));
+            textRenderer.reload(Lists.newArrayList(new C_5752173()));
+            return textRenderer;
+        });
     }
 
     public void setForceUnicode(boolean bl) {

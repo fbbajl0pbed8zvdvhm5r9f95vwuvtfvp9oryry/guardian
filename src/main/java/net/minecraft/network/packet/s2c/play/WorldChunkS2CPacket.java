@@ -156,12 +156,12 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getChunkX() {
+    public int getChunkZ() {
         return this.chunkX;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getChunkZ() {
+    public int getChunkX() {
         return this.chunkZ;
     }
 

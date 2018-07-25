@@ -59,7 +59,9 @@ public class EvokerFangsEntity extends Entity {
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
         this.warmupTicks = nbtCompound.getInt("Warmup");
-        this.ownerUuid = nbtCompound.getUuid("OwnerUUID");
+        if (nbtCompound.hasUuid("OwnerUUID")) {
+            this.ownerUuid = nbtCompound.getUuid("OwnerUUID");
+        }
     }
 
     @Override

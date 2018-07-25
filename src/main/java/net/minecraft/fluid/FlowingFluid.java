@@ -185,7 +185,7 @@ public abstract class FlowingFluid extends Fluid {
         }
 
         int k = i - this.getLevelDrop(worldView);
-        return k <= 0 ? Fluids.EMPTY.defaultState() : this.asFlowing(k, fluidState3.getFluid().is(this));
+        return k <= 0 ? Fluids.EMPTY.defaultState() : this.asFlowing(k, false);
     }
 
     private boolean m_9658234(Direction direction, VoxelShape voxelShape, VoxelShape voxelShape2) {

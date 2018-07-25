@@ -5,8 +5,8 @@ import com.google.common.collect.Maps;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -54,14 +54,13 @@ public class Effect implements AutoCloseable {
     private final Program fragmentProgram;
 
     public Effect(ResourceManager resourceManager, String string) throws IOException {
-        JsonParser jsonParser = new JsonParser();
         Identifier identifier = new Identifier("shaders/program/" + string + ".json");
         this.name = string;
         Resource resource = null;
 
         try {
             resource = resourceManager.getResource(identifier);
-            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject jsonObject = JsonUtils.getJsonObject(new InputStreamReader(resource.asStream(), StandardCharsets.UTF_8));
             String string2 = JsonUtils.getString(jsonObject, "vertex");
             String string3 = JsonUtils.getString(jsonObject, "fragment");
             JsonArray jsonArray = JsonUtils.getJsonArrayOrDefault(jsonObject, "samplers", null);

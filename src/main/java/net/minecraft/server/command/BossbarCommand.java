@@ -401,7 +401,7 @@ public class BossbarCommand {
 
         if (customBossEvent.getPlayers().isEmpty()) {
             commandSourceStack.sendSuccess(new TranslatableText("commands.bossbar.set.players.success.none", customBossEvent.getDisplayName()), true);
-        } else if (customBossEvent.getPlayers().isEmpty()) {
+        } else {
             commandSourceStack.sendSuccess(
                 new TranslatableText(
                     "commands.bossbar.set.players.success.some",

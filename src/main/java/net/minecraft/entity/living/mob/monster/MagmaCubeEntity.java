@@ -107,7 +107,7 @@ public class MagmaCubeEntity extends SlimeEntity {
 
     @Override
     protected boolean isBig() {
-        return true;
+        return this.isLocallyControlled();
     }
 
     @Override

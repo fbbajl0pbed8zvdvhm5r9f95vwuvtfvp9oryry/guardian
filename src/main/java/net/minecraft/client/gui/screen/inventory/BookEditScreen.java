@@ -25,7 +25,9 @@ import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -53,11 +55,13 @@ public class BookEditScreen extends Screen {
     private ButtonWidget signButton;
     private ButtonWidget finalizeButton;
     private ButtonWidget cancelButton;
+    private final InteractionHand f_7608009;
 
-    public BookEditScreen(PlayerEntity playerEntity, ItemStack itemStack, boolean bl) {
+    public BookEditScreen(PlayerEntity playerEntity, ItemStack itemStack, boolean bl, InteractionHand interactionHand) {
         this.reader = playerEntity;
         this.book = itemStack;
         this.unsigned = bl;
+        this.f_7608009 = interactionHand;
         if (itemStack.hasNbt()) {
             NbtCompound nbtCompound = itemStack.getNbt();
             this.pagesNbt = nbtCompound.getList("pages", 8).copy();
@@ -193,7 +197,7 @@ public class BookEditScreen extends Screen {
                     this.book.addToNbt("title", new NbtString(this.title.trim()));
                 }
 
-                this.minecraft.getNetworkHandler().sendPacket(new EditBookC2SPacket(this.book, bl));
+                this.minecraft.getNetworkHandler().sendPacket(new EditBookC2SPacket(this.book, bl, this.f_7608009));
             }
         }
     }
@@ -360,7 +364,7 @@ public class BookEditScreen extends Screen {
                         this.lines = null;
                     }
                 } else {
-                    this.lines = Lists.newArrayList(new LiteralText("* Invalid book tag *").setFormatting(Formatting.DARK_RED));
+                    this.lines = Lists.newArrayList(new TranslatableText("book.invalid.tag").setFormatting(Formatting.DARK_RED));
                 }
 
                 this.loadedPage = this.currentPage;
@@ -375,7 +379,7 @@ public class BookEditScreen extends Screen {
 
                 for (int r = 0; r < q; r++) {
                     Text text2 = this.lines.get(r);
-                    this.textRenderer.draw(text2.getString(), k + 36, 34 + r * this.textRenderer.fontHeight, 0);
+                    this.textRenderer.draw(text2.getFormattedString(), k + 36, 34 + r * this.textRenderer.fontHeight, 0);
                 }
 
                 Text text3 = this.getHoveredText(i, j);
@@ -449,7 +453,7 @@ public class BookEditScreen extends Screen {
 
                     for (Text text2 : text) {
                         if (text2 instanceof LiteralText) {
-                            m += this.minecraft.textRenderer.getWidth(((LiteralText)text2).getRawString());
+                            m += this.minecraft.textRenderer.getWidth(text2.getFormattedString());
                             if (m > i) {
                                 return text2;
                             }

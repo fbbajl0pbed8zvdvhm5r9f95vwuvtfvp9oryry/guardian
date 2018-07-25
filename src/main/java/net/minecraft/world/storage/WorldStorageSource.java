@@ -49,7 +49,7 @@ public interface WorldStorageSource {
         Path path2 = this.getBackupDir();
 
         try {
-            Files.createDirectories(path2);
+            Files.createDirectories(Files.exists(path2) ? path2.toRealPath() : path2);
         } catch (IOException iOException) {
             throw new RuntimeException(iOException);
         }

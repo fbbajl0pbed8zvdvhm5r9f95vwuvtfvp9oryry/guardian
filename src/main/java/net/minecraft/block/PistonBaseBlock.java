@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.piston.PistonMoveStructureResolver;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -191,22 +192,33 @@ public class PistonBaseBlock extends FacingBlock {
                 3
             );
             world.setBlockEntity(blockPos, MovingBlock.createMovingBlockEntity(this.defaultState().set(FACING, Direction.byId(j & 7)), direction, false, true));
-            if (this.sticky && i == 1) {
-                BlockPos blockPos2 = blockPos.offset(direction);
-                if (world.getBlockState(blockPos2).getBlock() == Blocks.PISTON_HEAD) {
-                    world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 21);
-                }
-
-                this.move(world, blockPos, direction, false);
-            } else {
-                if (i == 2) {
-                    BlockPos blockPos3 = blockPos.offset(direction, 2);
-                    BlockEntity blockEntity2 = world.getBlockEntity(blockPos3);
+            if (this.sticky) {
+                BlockPos blockPos2 = blockPos.add(direction.getOffsetX() * 2, direction.getOffsetY() * 2, direction.getOffsetZ() * 2);
+                BlockState blockState2 = world.getBlockState(blockPos2);
+                Block block = blockState2.getBlock();
+                boolean bl2 = false;
+                if (block == Blocks.MOVING_BLOCK) {
+                    BlockEntity blockEntity2 = world.getBlockEntity(blockPos2);
                     if (blockEntity2 instanceof MovingBlockEntity) {
-                        ((MovingBlockEntity)blockEntity2).finish();
+                        MovingBlockEntity movingBlockEntity = (MovingBlockEntity)blockEntity2;
+                        if (movingBlockEntity.getFacing() == direction && movingBlockEntity.isExtending()) {
+                            movingBlockEntity.finish();
+                            bl2 = true;
+                        }
                     }
                 }
 
+                if (!bl2) {
+                    if (i != 1
+                        || blockState2.isAir()
+                        || !canMoveBlock(blockState2, world, blockPos2, direction.getOpposite(), false, direction)
+                        || blockState2.getPistonMoveBehavior() != PistonMoveBehavior.NORMAL && block != Blocks.PISTON && block != Blocks.STICKY_PISTON) {
+                        world.removeBlock(blockPos.offset(direction));
+                    } else {
+                        this.move(world, blockPos, direction, false);
+                    }
+                }
+            } else {
                 world.removeBlock(blockPos.offset(direction));
             }
 
@@ -260,6 +272,11 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     private boolean move(World world, BlockPos blockPos, Direction direction, boolean bl) {
+        BlockPos blockPos2 = blockPos.offset(direction);
+        if (!bl && world.getBlockState(blockPos2).getBlock() == Blocks.PISTON_HEAD) {
+            world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 20);
+        }
+
         PistonMoveStructureResolver pistonMoveStructureResolver = new PistonMoveStructureResolver(world, blockPos, direction, bl);
         if (!pistonMoveStructureResolver.resolve()) {
             return false;
@@ -269,8 +286,8 @@ public class PistonBaseBlock extends FacingBlock {
         List<BlockState> list2 = Lists.newArrayList();
 
         for (int i = 0; i < list.size(); i++) {
-            BlockPos blockPos2 = list.get(i);
-            list2.add(world.getBlockState(blockPos2));
+            BlockPos blockPos3 = list.get(i);
+            list2.add(world.getBlockState(blockPos3));
         }
 
         List<BlockPos> list3 = pistonMoveStructureResolver.getToBreak();
@@ -280,24 +297,23 @@ public class PistonBaseBlock extends FacingBlock {
         Set<BlockPos> set = Sets.newHashSet(list);
 
         for (int k = list3.size() - 1; k >= 0; k--) {
-            BlockPos blockPos3 = list3.get(k);
-            BlockState blockState = world.getBlockState(blockPos3);
-            blockState.dropItems(world, blockPos3, 0);
-            world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 18);
+            BlockPos blockPos4 = list3.get(k);
+            BlockState blockState = world.getBlockState(blockPos4);
+            blockState.dropItems(world, blockPos4, 0);
+            world.setBlockState(blockPos4, Blocks.AIR.defaultState(), 18);
             blockStates[--j] = blockState;
         }
 
         for (int l = list.size() - 1; l >= 0; l--) {
-            BlockPos blockPos4 = list.get(l);
-            BlockState blockState2 = world.getBlockState(blockPos4);
-            blockPos4 = blockPos4.offset(direction2);
-            set.remove(blockPos4);
-            world.setBlockState(blockPos4, Blocks.MOVING_BLOCK.defaultState().set(FACING, direction), 84);
-            world.setBlockEntity(blockPos4, MovingBlock.createMovingBlockEntity(list2.get(l), direction, bl, false));
+            BlockPos blockPos5 = list.get(l);
+            BlockState blockState2 = world.getBlockState(blockPos5);
+            blockPos5 = blockPos5.offset(direction2);
+            set.remove(blockPos5);
+            world.setBlockState(blockPos5, Blocks.MOVING_BLOCK.defaultState().set(FACING, direction), 68);
+            world.setBlockEntity(blockPos5, MovingBlock.createMovingBlockEntity(list2.get(l), direction, bl, false));
             blockStates[--j] = blockState2;
         }
 
-        BlockPos blockPos5 = blockPos.offset(direction);
         if (bl) {
             PistonType pistonType = this.sticky ? PistonType.STICKY : PistonType.NORMAL;
             BlockState blockState3 = Blocks.PISTON_HEAD.defaultState().set(PistonHeadBlock.FACING, direction).set(PistonHeadBlock.TYPE, pistonType);
@@ -305,9 +321,9 @@ public class PistonBaseBlock extends FacingBlock {
                 .defaultState()
                 .set(MovingBlock.FACING, direction)
                 .set(MovingBlock.TYPE, this.sticky ? PistonType.STICKY : PistonType.NORMAL);
-            set.remove(blockPos5);
-            world.setBlockState(blockPos5, blockState4, 4);
-            world.setBlockEntity(blockPos5, MovingBlock.createMovingBlockEntity(blockState3, direction, true, true));
+            set.remove(blockPos2);
+            world.setBlockState(blockPos2, blockState4, 4);
+            world.setBlockEntity(blockPos2, MovingBlock.createMovingBlockEntity(blockState3, direction, true, true));
         }
 
         for (BlockPos blockPos6 : set) {
@@ -326,7 +342,7 @@ public class PistonBaseBlock extends FacingBlock {
         }
 
         if (bl) {
-            world.updateNeighbors(blockPos5, Blocks.PISTON_HEAD);
+            world.updateNeighbors(blockPos2, Blocks.PISTON_HEAD);
         }
 
         return true;

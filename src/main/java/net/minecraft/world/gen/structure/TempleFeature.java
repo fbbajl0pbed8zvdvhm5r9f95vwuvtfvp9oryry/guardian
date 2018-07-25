@@ -16,8 +16,8 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
         int n = this.getSeparation(chunkGenerator);
         int o = i + m * k;
         int p = j + m * l;
-        int q = o < 0 ? o - m - 1 : o;
-        int r = p < 0 ? p - m - 1 : p;
+        int q = o < 0 ? o - m + 1 : o;
+        int r = p < 0 ? p - m + 1 : p;
         int s = q / m;
         int t = r / m;
         ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), s, t, this.getRandomSalt());

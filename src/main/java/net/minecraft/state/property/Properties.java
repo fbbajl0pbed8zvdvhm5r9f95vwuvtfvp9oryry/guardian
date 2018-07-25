@@ -40,6 +40,7 @@ public class Properties {
     public static final BooleanProperty SHORT = BooleanProperty.of("short");
     public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
     public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
+    public static final BooleanProperty UNSTABLE = BooleanProperty.of("unstable");
     public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
     public static final EnumProperty<Direction.Axis> HORIZONTAL_AXIS = EnumProperty.of("axis", Direction.Axis.class, Direction.Axis.X, Direction.Axis.Z);
     public static final EnumProperty<Direction.Axis> AXIS = EnumProperty.of("axis", Direction.Axis.class);

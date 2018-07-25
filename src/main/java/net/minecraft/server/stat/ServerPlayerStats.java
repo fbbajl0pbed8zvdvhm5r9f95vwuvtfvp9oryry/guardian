@@ -121,7 +121,12 @@ public class ServerPlayerStats extends PlayerStats {
 
     @Nullable
     private <T> Stat<T> createStat(StatType<T> statType, String string) {
-        T object = statType.getRegistry().get(new Identifier(string));
+        Identifier identifier = Identifier.parse(string);
+        if (identifier == null) {
+            return null;
+        }
+
+        T object = statType.getRegistry().get(identifier);
         return object == null ? null : statType.get(object);
     }
 
@@ -159,7 +164,7 @@ public class ServerPlayerStats extends PlayerStats {
 
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", 1519);
+        jsonObject2.addProperty("DataVersion", 1620);
         return jsonObject2.toString();
     }
 

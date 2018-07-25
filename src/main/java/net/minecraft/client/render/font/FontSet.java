@@ -1,17 +1,20 @@
 package net.minecraft.client.render.font;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
+import it.unimi.dsi.fastutil.chars.CharArrayList;
+import it.unimi.dsi.fastutil.chars.CharList;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.List;
-import javax.annotation.Nullable;
+import java.util.Random;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -19,12 +22,16 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class FontSet implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final EmptyGlyph SPACE_GLYPH = new EmptyGlyph();
+    private static final GlyphInfo SPACE_INFO = () -> 4.0F;
+    private static final Random RANDOM = new Random();
     private final TextureManager textureManager;
     private final Identifier key;
     private BakedGlyph missingGlyph;
     private final List<GlyphProvider> providers = Lists.newArrayList();
+    private final Char2ObjectMap<BakedGlyph> glyphs = new Char2ObjectOpenHashMap<>();
     private final Char2ObjectMap<GlyphInfo> glyphInfos = new Char2ObjectOpenHashMap<>();
-    private final Int2ObjectMap<List<GlyphInfo>> glyphsByWidth = new Int2ObjectArrayMap<>();
+    private final Int2ObjectMap<CharList> glyphsByWidth = new Int2ObjectOpenHashMap<>();
     private final List<FontTexture> textures = Lists.newArrayList();
 
     public FontSet(TextureManager textureManager, Identifier identifier) {
@@ -40,10 +47,26 @@ public class FontSet implements AutoCloseable {
         this.providers.clear();
         this.closeTextures();
         this.textures.clear();
+        this.glyphs.clear();
         this.glyphInfos.clear();
         this.glyphsByWidth.clear();
         this.missingGlyph = this.stitch(MissingGlyph.INSTANCE);
-        this.providers.addAll(list);
+        Set<GlyphProvider> set = Sets.newHashSet();
+
+        for (char c = 0; c < '\uffff'; c++) {
+            for (GlyphProvider glyphProvider2 : list) {
+                GlyphInfo glyphInfo = c == ' ' ? SPACE_INFO : glyphProvider2.getGlyph(c);
+                if (glyphInfo != null) {
+                    set.add(glyphProvider2);
+                    if (glyphInfo != MissingGlyph.INSTANCE) {
+                        this.glyphsByWidth.computeIfAbsent(MathHelper.ceil(glyphInfo.getAdvance(false)), integer -> new CharArrayList()).add(c);
+                    }
+                    break;
+                }
+            }
+        }
+
+        list.stream().filter(set::contains).forEach(this.providers::add);
     }
 
     @Override
@@ -58,37 +81,24 @@ public class FontSet implements AutoCloseable {
     }
 
     public GlyphInfo getGlyphInfo(char c) {
-        GlyphInfo glyphInfo = this.glyphInfos.get(c);
-        if (glyphInfo == null) {
-            glyphInfo = this.getRawGlyph(c);
-            this.glyphInfos.put(c, glyphInfo);
-            List<GlyphInfo> list = this.glyphsByWidth.computeIfAbsent(MathHelper.floor(glyphInfo.m_8530833()), integer -> Lists.newArrayList());
-            list.add(glyphInfo);
-        }
-
-        return glyphInfo;
+        return this.glyphInfos.computeIfAbsent(c, character -> character == ' ' ? SPACE_INFO : this.getRawGlyph(character));
     }
 
-    private GlyphInfo getRawGlyph(char c) {
-        if (c == ' ') {
-            return new EmptyGlyph(4);
-        }
-
+    private RawGlyph getRawGlyph(char c) {
         for (GlyphProvider glyphProvider : this.providers) {
             RawGlyph rawGlyph = glyphProvider.getGlyph(c);
             if (rawGlyph != null) {
-                GlyphInfo glyphInfo = this.stitch(rawGlyph);
-                if (glyphInfo != null) {
-                    return glyphInfo;
-                }
+                return rawGlyph;
             }
         }
 
-        LOGGER.warn("Couldn't find glyph for character {} (\\u{})", c, String.format("%04x", Integer.valueOf(c)));
-        return this.missingGlyph;
+        return MissingGlyph.INSTANCE;
     }
 
-    @Nullable
+    public BakedGlyph getGlyph(char c) {
+        return this.glyphs.computeIfAbsent(c, character -> character == ' ' ? SPACE_GLYPH : this.stitch(this.getRawGlyph(character)));
+    }
+
     private BakedGlyph stitch(RawGlyph rawGlyph) {
         for (FontTexture fontTexture : this.textures) {
             BakedGlyph bakedGlyph = fontTexture.add(rawGlyph);
@@ -102,17 +112,13 @@ public class FontSet implements AutoCloseable {
         );
         this.textures.add(fontTexture2);
         this.textureManager.register(fontTexture2.getKey(), fontTexture2);
-        return fontTexture2.add(rawGlyph);
+        BakedGlyph bakedGlyph2 = fontTexture2.add(rawGlyph);
+        return bakedGlyph2 == null ? this.missingGlyph : bakedGlyph2;
     }
 
-    public GlyphInfo getRandomGlyph(GlyphInfo glyphInfo) {
-        List<GlyphInfo> list = this.glyphsByWidth.get(MathHelper.floor(glyphInfo.m_8530833()));
-        if (list != null && !list.isEmpty()) {
-            int i = (int)(Utils.getTimeMillis() % 100L) + glyphInfo.hashCode();
-            return list.get(i % list.size());
-        } else {
-            return this.missingGlyph;
-        }
+    public BakedGlyph getRandomGlyph(GlyphInfo glyphInfo) {
+        CharList charList = this.glyphsByWidth.get(MathHelper.ceil(glyphInfo.getAdvance(false)));
+        return charList != null && !charList.isEmpty() ? this.getGlyph(charList.get(RANDOM.nextInt(charList.size()))) : this.missingGlyph;
     }
 }
 

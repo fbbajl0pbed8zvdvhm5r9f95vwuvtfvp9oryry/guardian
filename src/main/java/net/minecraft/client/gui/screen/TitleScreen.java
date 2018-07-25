@@ -300,7 +300,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.13";
+        String string = "Minecraft 18w30a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {
@@ -345,8 +345,8 @@ public class TitleScreen extends Screen {
             }
         }
 
-        if (this.areRealmsNotificationsEnabled()) {
-            return this.realmsNotifScreen.mouseClicked(d, e, i);
+        if (this.areRealmsNotificationsEnabled() && this.realmsNotifScreen.mouseClicked(d, e, i)) {
+            return true;
         }
 
         if (d > this.copyrightTextX && d < this.copyrightTextX + this.copyrightTextWidth && e > this.height - 10 && e < this.height) {

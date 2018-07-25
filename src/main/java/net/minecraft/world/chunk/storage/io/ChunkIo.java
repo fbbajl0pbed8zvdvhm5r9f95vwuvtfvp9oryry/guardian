@@ -36,7 +36,11 @@ public class ChunkIo implements Runnable {
     private void runTasks() {
         for (int i = 0; i < this.tasks.size(); i++) {
             ChunkIoTask chunkIoTask = this.tasks.get(i);
-            boolean bl = chunkIoTask.run();
+            boolean bl;
+            synchronized (chunkIoTask) {
+                bl = chunkIoTask.run();
+            }
+
             if (!bl) {
                 this.tasks.remove(i--);
                 this.completed++;

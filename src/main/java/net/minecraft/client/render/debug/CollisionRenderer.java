@@ -1,9 +1,11 @@
 package net.minecraft.client.render.debug;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.world.WorldRenderer;
@@ -14,7 +16,7 @@ import net.minecraft.util.Utils;
 public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft minecraft;
     private double lastUpdateTime = Double.MIN_VALUE;
-    private VoxelShape collisions = VoxelShapes.empty();
+    private List<VoxelShape> collisions = Collections.emptyList();
 
     public CollisionRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -26,7 +28,7 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
         double d = Utils.getTimeNanos();
         if (d - this.lastUpdateTime > 1.0E8) {
             this.lastUpdateTime = d;
-            this.collisions = playerEntity.world.getCollisions(playerEntity, playerEntity.getShape().expand(6.0));
+            this.collisions = playerEntity.world.getCollisions(playerEntity, playerEntity.getShape().expand(6.0)).collect(Collectors.toList());
         }
 
         double e = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
@@ -42,7 +44,11 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
         GlStateManager.lineWidth(2.0F);
         GlStateManager.disableTexture();
         GlStateManager.depthMask(false);
-        WorldRenderer.m_5361183(this.collisions, -e, -g, -h, 1.0F, 1.0F, 1.0F, 1.0F);
+
+        for (VoxelShape voxelShape : this.collisions) {
+            WorldRenderer.m_5361183(voxelShape, -e, -g, -h, 1.0F, 1.0F, 1.0F, 1.0F);
+        }
+
         GlStateManager.depthMask(true);
         GlStateManager.enableTexture();
         GlStateManager.disableBlend();

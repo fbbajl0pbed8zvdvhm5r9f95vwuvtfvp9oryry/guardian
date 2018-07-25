@@ -33,7 +33,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
         this.datafixer = dataFixer;
 
         try {
-            Files.createDirectories(path);
+            Files.createDirectories(Files.exists(path) ? path.toRealPath() : path);
         } catch (IOException iOException) {
             throw new RuntimeException(iOException);
         }

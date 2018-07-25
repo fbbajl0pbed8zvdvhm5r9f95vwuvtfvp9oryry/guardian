@@ -29,11 +29,13 @@ public class VillagerScreen extends InventoryMenuScreen {
     private VillagerScreen.PaginationButton buttonBack;
     private int currentPage;
     private final Text name;
+    private final PlayerInventory f_5877378;
 
     public VillagerScreen(PlayerInventory playerInventory, Trader trader, World world) {
         super(new TraderMenu(playerInventory, trader, world));
         this.trader = trader;
         this.name = trader.getDisplayName();
+        this.f_5877378 = playerInventory;
     }
 
     private void m_8591688() {
@@ -75,9 +77,9 @@ public class VillagerScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int i, int j) {
-        String string = this.name.getString();
+        String string = this.name.getFormattedString();
         this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6.0F, 4210752);
-        this.textRenderer.draw(I18n.translate("container.inventory"), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_5877378.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

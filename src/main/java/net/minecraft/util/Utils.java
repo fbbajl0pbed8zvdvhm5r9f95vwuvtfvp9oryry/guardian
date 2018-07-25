@@ -1,6 +1,7 @@
 package net.minecraft.util;
 
 import com.google.common.collect.Iterators;
+import it.unimi.dsi.fastutil.Hash.Strategy;
 import java.io.File;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -180,6 +181,26 @@ public class Utils {
     public static <T> T make(T object, Consumer<T> consumer) {
         consumer.accept(object);
         return object;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static <K> Strategy<K> identityStrategy() {
+        return Utils.IdentityStrategy.INSTANCE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum IdentityStrategy implements Strategy<Object> {
+        INSTANCE;
+
+        @Override
+        public int hashCode(Object object) {
+            return System.identityHashCode(object);
+        }
+
+        @Override
+        public boolean equals(Object object, Object object2) {
+            return object == object2;
+        }
     }
 
     public enum OperatingSystem {

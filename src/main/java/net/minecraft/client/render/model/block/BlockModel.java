@@ -68,7 +68,7 @@ public class BlockModel implements Model {
     Identifier parentLocation;
 
     public static BlockModel fromJson(Reader reader) {
-        return JsonUtils.fromJson(GSON, reader, BlockModel.class, false);
+        return JsonUtils.fromJson(GSON, reader, BlockModel.class);
     }
 
     public static BlockModel fromJson(String string) {

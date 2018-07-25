@@ -2,6 +2,8 @@ package net.minecraft.client.gui.screen.world;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,30 +22,50 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
     private static final Logger LOGGER = LogManager.getLogger();
     private final SelectWorldScreen screen;
     private int selected = -1;
+    @Nullable
+    private List<WorldSaveInfo> f_8436787 = null;
 
-    public WorldSelectionList(SelectWorldScreen selectWorldScreen, Minecraft minecraft, int i, int j, int k, int l, int m) {
+    public WorldSelectionList(
+        SelectWorldScreen selectWorldScreen,
+        Minecraft minecraft,
+        int i,
+        int j,
+        int k,
+        int l,
+        int m,
+        Supplier<String> supplier,
+        @Nullable WorldSelectionList worldSelectionList
+    ) {
         super(minecraft, i, j, k, l, m);
         this.screen = selectWorldScreen;
-        this.load();
-    }
-
-    public void load() {
-        this.clear();
-        WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
-
-        List<WorldSaveInfo> list;
-        try {
-            list = worldStorageSource.getAll();
-        } catch (WorldStorageException worldStorageException) {
-            LOGGER.error("Couldn't load level list", worldStorageException);
-            this.minecraft.openScreen(new FatalErrorScreen(I18n.translate("selectWorld.unable_to_load"), worldStorageException.getMessage()));
-            return;
+        if (worldSelectionList != null) {
+            this.f_8436787 = worldSelectionList.f_8436787;
         }
 
-        Collections.sort(list);
+        this.load(supplier);
+    }
 
-        for (WorldSaveInfo worldSaveInfo : list) {
-            this.add(new WorldSelectionEntry(this, worldSaveInfo, this.minecraft.getWorldStorageSource()));
+    public void load(Supplier<String> supplier) {
+        this.clear();
+        WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
+        if (this.f_8436787 == null) {
+            try {
+                this.f_8436787 = worldStorageSource.getAll();
+            } catch (WorldStorageException worldStorageException) {
+                LOGGER.error("Couldn't load level list", worldStorageException);
+                this.minecraft.openScreen(new FatalErrorScreen(I18n.translate("selectWorld.unable_to_load"), worldStorageException.getMessage()));
+                return;
+            }
+
+            Collections.sort(this.f_8436787);
+        }
+
+        String string = supplier.get().toLowerCase(Locale.ROOT);
+
+        for (WorldSaveInfo worldSaveInfo : this.f_8436787) {
+            if (worldSaveInfo.getName().toLowerCase(Locale.ROOT).contains(string) || worldSaveInfo.getSaveName().toLowerCase(Locale.ROOT).contains(string)) {
+                this.add(new WorldSelectionEntry(this, worldSaveInfo, this.minecraft.getWorldStorageSource()));
+            }
         }
     }
 

@@ -2,12 +2,17 @@ package net.minecraft.world;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -67,16 +72,16 @@ import net.minecraft.world.village.SavedVillageData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class World implements WorldAccess, BlockLightView, AutoCloseable {
+public abstract class World implements EntityView, WorldAccess, BlockLightView, AutoCloseable {
     protected static final Logger LOGGER = LogManager.getLogger();
     private static final Direction[] DIRECTIONS = Direction.values();
     private int seaLevel = 63;
-    public final List<Entity> entities = Lists.newArrayList();
-    protected final List<Entity> entitiesToRemove = Lists.newArrayList();
-    public final List<BlockEntity> blockEntities = Lists.newArrayList();
-    public final List<BlockEntity> tickingBlockEntities = Lists.newArrayList();
-    private final List<BlockEntity> pendingBlockEntities = Lists.newArrayList();
-    private final List<BlockEntity> removedBlockEntities = Lists.newArrayList();
+    protected final ObjectLinkedOpenHashSet<Entity> entities = new ObjectLinkedOpenHashSet<>();
+    protected final ObjectLinkedOpenHashSet<Entity> entitiesToRemove = new ObjectLinkedOpenHashSet<>();
+    private final ObjectLinkedOpenHashSet<BlockEntity> blockEntities = new ObjectLinkedOpenHashSet<>();
+    private final ObjectLinkedOpenHashSet<BlockEntity> tickingBlockEntities = new ObjectLinkedOpenHashSet<>();
+    private final ObjectLinkedOpenHashSet<BlockEntity> pendingBlockEntities = new ObjectLinkedOpenHashSet<>();
+    private final ObjectLinkedOpenHashSet<BlockEntity> removedBlockEntities = new ObjectLinkedOpenHashSet<>();
     public final List<PlayerEntity> players = Lists.newArrayList();
     public final List<Entity> globalEntities = Lists.newArrayList();
     protected final Int2ObjectHashMap<Entity> entitiesById = new Int2ObjectHashMap<>();
@@ -190,7 +195,12 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     }
 
     public WorldChunk getChunkAt(int i, int j) {
-        return this.chunkSource.getChunk(i, j);
+        WorldChunk worldChunk = this.chunkSource.getChunk(i, j, true, true);
+        if (worldChunk == null) {
+            throw new IllegalStateException("Should always be able to create a chunk!");
+        } else {
+            return worldChunk;
+        }
     }
 
     @Override
@@ -568,7 +578,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                     }
 
                     if (hitResult == null && bl4) {
-                        hitResult = VoxelShapes.m_2116308(VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidState.getHeight(), 1.0), vec3d, vec3d2, blockPos);
+                        hitResult = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidState.getHeight(), 1.0).raycast(vec3d, vec3d2, blockPos);
                     }
 
                     if (hitResult != null) {
@@ -685,7 +695,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                         }
 
                         if (hitResult3 == null && bl9) {
-                            hitResult3 = VoxelShapes.m_2116308(VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidState2.getHeight(), 1.0), vec3d, vec3d2, blockPos);
+                            hitResult3 = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidState2.getHeight(), 1.0).raycast(vec3d, vec3d2, blockPos);
                         }
 
                         if (hitResult3 != null) {
@@ -983,57 +993,57 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         this.profiler.swap("remove");
         this.entities.removeAll(this.entitiesToRemove);
 
-        for (int j = 0; j < this.entitiesToRemove.size(); j++) {
-            Entity entity2 = this.entitiesToRemove.get(j);
-            int k = entity2.chunkX;
-            int l = entity2.chunkZ;
-            if (entity2.inChunk && this.isChunkLoaded(k, l, true)) {
-                this.getChunkAt(k, l).removeEntity(entity2);
+        for (Entity entity2 : this.entitiesToRemove) {
+            int j = entity2.chunkX;
+            int k = entity2.chunkZ;
+            if (entity2.inChunk && this.isChunkLoaded(j, k, true)) {
+                this.getChunkAt(j, k).removeEntity(entity2);
             }
         }
 
-        for (int m = 0; m < this.entitiesToRemove.size(); m++) {
-            this.notifyEntityRemoved(this.entitiesToRemove.get(m));
+        for (Entity entity3 : this.entitiesToRemove) {
+            this.notifyEntityRemoved(entity3);
         }
 
         this.entitiesToRemove.clear();
         this.tickPlayers();
         this.profiler.swap("regular");
+        ObjectIterator<Entity> objectIterator = this.entities.iterator();
 
-        for (int n = 0; n < this.entities.size(); n++) {
-            Entity entity3 = this.entities.get(n);
-            Entity entity4 = entity3.getMount();
-            if (entity4 != null) {
-                if (!entity4.removed && entity4.hasPassenger(entity3)) {
+        while (objectIterator.hasNext()) {
+            Entity entity4 = objectIterator.next();
+            Entity entity5 = entity4.getMount();
+            if (entity5 != null) {
+                if (!entity5.removed && entity5.hasPassenger(entity4)) {
                     continue;
                 }
 
-                entity3.stopRiding();
+                entity4.stopRiding();
             }
 
             this.profiler.push("tick");
-            if (!entity3.removed && !(entity3 instanceof ServerPlayerEntity)) {
+            if (!entity4.removed && !(entity4 instanceof ServerPlayerEntity)) {
                 try {
-                    this.tickEntity(entity3);
+                    this.tickEntity(entity4);
                 } catch (Throwable throwable2) {
                     CrashReport crashReport2 = CrashReport.of(throwable2, "Ticking entity");
                     CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Entity being ticked");
-                    entity3.populateCrashReport(crashReportCategory2);
+                    entity4.populateCrashReport(crashReportCategory2);
                     throw new CrashException(crashReport2);
                 }
             }
 
             this.profiler.pop();
             this.profiler.push("remove");
-            if (entity3.removed) {
-                int o = entity3.chunkX;
-                int p = entity3.chunkZ;
-                if (entity3.inChunk && this.isChunkLoaded(o, p, true)) {
-                    this.getChunkAt(o, p).removeEntity(entity3);
+            if (entity4.removed) {
+                int l = entity4.chunkX;
+                int m = entity4.chunkZ;
+                if (entity4.inChunk && this.isChunkLoaded(l, m, true)) {
+                    this.getChunkAt(l, m).removeEntity(entity4);
                 }
 
-                this.entities.remove(n--);
-                this.notifyEntityRemoved(entity3);
+                objectIterator.remove();
+                this.notifyEntityRemoved(entity4);
             }
 
             this.profiler.pop();
@@ -1047,10 +1057,10 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         }
 
         this.isTickingBlockEntities = true;
-        Iterator<BlockEntity> iterator = this.tickingBlockEntities.iterator();
+        ObjectIterator<BlockEntity> objectIterator2 = this.tickingBlockEntities.iterator();
 
-        while (iterator.hasNext()) {
-            BlockEntity blockEntity = iterator.next();
+        while (objectIterator2.hasNext()) {
+            BlockEntity blockEntity = objectIterator2.next();
             if (!blockEntity.isRemoved() && blockEntity.hasWorld()) {
                 BlockPos blockPos = blockEntity.getPos();
                 if (this.isChunkLoaded(blockPos) && this.worldBorder.contains(blockPos)) {
@@ -1068,7 +1078,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
             }
 
             if (blockEntity.isRemoved()) {
-                iterator.remove();
+                objectIterator2.remove();
                 this.blockEntities.remove(blockEntity);
                 if (this.isChunkLoaded(blockEntity.getPos())) {
                     this.getChunk(blockEntity.getPos()).removeBlockEntity(blockEntity.getPos());
@@ -1078,24 +1088,21 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
 
         this.isTickingBlockEntities = false;
         this.profiler.swap("pendingBlockEntities");
-        if (!this.pendingBlockEntities.isEmpty()) {
-            for (int q = 0; q < this.pendingBlockEntities.size(); q++) {
-                BlockEntity blockEntity2 = this.pendingBlockEntities.get(q);
-                if (!blockEntity2.isRemoved()) {
-                    if (!this.blockEntities.contains(blockEntity2)) {
-                        this.addBlockEntity(blockEntity2);
-                    }
 
-                    if (this.isChunkLoaded(blockEntity2.getPos())) {
-                        WorldChunk worldChunk = this.getChunk(blockEntity2.getPos());
-                        BlockState blockState = worldChunk.getBlockState(blockEntity2.getPos());
-                        worldChunk.setBlockEntity(blockEntity2.getPos(), blockEntity2);
-                        this.notifyBlockChanged(blockEntity2.getPos(), blockState, blockState, 3);
-                    }
+        while (!this.pendingBlockEntities.isEmpty()) {
+            BlockEntity blockEntity2 = this.pendingBlockEntities.removeFirst();
+            if (!blockEntity2.isRemoved()) {
+                if (!this.blockEntities.contains(blockEntity2)) {
+                    this.addBlockEntity(blockEntity2);
+                }
+
+                if (this.isChunkLoaded(blockEntity2.getPos())) {
+                    WorldChunk worldChunk = this.getChunk(blockEntity2.getPos());
+                    BlockState blockState = worldChunk.getBlockState(blockEntity2.getPos());
+                    worldChunk.setBlockEntity(blockEntity2.getPos(), blockEntity2);
+                    this.notifyBlockChanged(blockEntity2.getPos(), blockState, blockState, 3);
                 }
             }
-
-            this.pendingBlockEntities.clear();
         }
 
         this.profiler.pop();
@@ -1425,8 +1432,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
 
     @Nullable
     private BlockEntity getPendingBlockEntity(BlockPos blockPos) {
-        for (int i = 0; i < this.pendingBlockEntities.size(); i++) {
-            BlockEntity blockEntity = this.pendingBlockEntities.get(i);
+        for (BlockEntity blockEntity : this.pendingBlockEntities) {
             if (!blockEntity.isRemoved() && blockEntity.getPos().equals(blockPos)) {
                 return blockEntity;
             }
@@ -1488,7 +1494,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
             return false;
         }
 
-        WorldChunk worldChunk = this.chunkSource.getLoadedChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+        WorldChunk worldChunk = this.chunkSource.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4, false, false);
         return worldChunk != null && !worldChunk.isEmpty();
     }
 
@@ -1508,7 +1514,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         this.spawnMonsters = bl2;
     }
 
-    public void tick() {
+    public void tick(BooleanSupplier booleanSupplier) {
         this.tickWeather();
     }
 
@@ -1751,10 +1757,11 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     }
 
     @Override
-    public List<Entity> getEntities(@Nullable Entity entity, Box box) {
-        return this.getEntities(entity, box, EntityFilter.NOT_SPECTATOR);
+    public Stream<VoxelShape> getCollisions(@Nullable Entity entity, VoxelShape voxelShape, VoxelShape voxelShape2, Set<Entity> set, boolean bl) {
+        return Stream.concat(WorldAccess.super.getCollisions(entity, voxelShape, voxelShape2, set, bl), this.getEntityCollisions(entity, voxelShape, bl, set));
     }
 
+    @Override
     public List<Entity> getEntities(@Nullable Entity entity, Box box, @Nullable java.util.function.Predicate<? super Entity> predicate) {
         List<Entity> list = Lists.newArrayList();
         int i = MathHelper.floor((box.minX - 2.0) / 16.0);
@@ -1845,8 +1852,8 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     }
 
     @Environment(EnvType.CLIENT)
-    public List<Entity> getEntities() {
-        return this.entities;
+    public int getEntityCount() {
+        return this.entities.size();
     }
 
     public void notifyBlockEntityChanged(BlockPos blockPos, BlockEntity blockEntity) {

@@ -98,7 +98,7 @@ public class FarmlandBlock extends Block {
         super.onFallenOn(world, blockPos, entity, f);
     }
 
-    protected static void setDirt(BlockState blockState, World world, BlockPos blockPos) {
+    public static void setDirt(BlockState blockState, World world, BlockPos blockPos) {
         world.setBlockState(blockPos, pushEntitiesUp(blockState, Blocks.DIRT.defaultState(), world, blockPos));
     }
 
