@@ -19,8 +19,8 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class LanguageManager implements ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
-    private String currentCode;
     protected static final Locale LOCALE = new Locale();
+    private String currentCode;
     private final Map<String, Language> languages = Maps.newHashMap();
 
     public LanguageManager(String string) {

@@ -1,7 +1,6 @@
 package net.minecraft.client.world;
 
 import com.google.common.collect.Sets;
-import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -95,7 +94,7 @@ public class ClientWorld extends World {
         for (int i = 0; i < 10 && !this.pendingEntities.isEmpty(); i++) {
             Entity entity = this.pendingEntities.iterator().next();
             this.pendingEntities.remove(entity);
-            if (!this.entities.contains(entity)) {
+            if (!this.f_87158035.contains(entity)) {
                 this.addEntity(entity);
             }
         }
@@ -211,13 +210,13 @@ public class ClientWorld extends World {
             this.removeEntity(entity2);
         }
 
-        this.forcedEntities.add(entity);
         entity.setNetworkId(i);
+        this.forcedEntities.add(entity);
         if (!this.addEntity(entity)) {
             this.pendingEntities.add(entity);
         }
 
-        this.entitiesById.put(i, entity);
+        this.f_13243528.put(i, entity);
     }
 
     @Nullable
@@ -227,7 +226,7 @@ public class ClientWorld extends World {
     }
 
     public Entity removeEntity(int i) {
-        Entity entity = this.entitiesById.remove(i);
+        Entity entity = this.f_13243528.remove(i);
         if (entity != null) {
             this.forcedEntities.remove(entity);
             this.removeEntity(entity);
@@ -351,45 +350,29 @@ public class ClientWorld extends World {
     }
 
     public void unloadEntities() {
-        this.entities.removeAll(this.entitiesToRemove);
-
-        for (Entity entity : this.entitiesToRemove) {
-            int i = entity.chunkX;
-            int j = entity.chunkZ;
-            if (entity.inChunk && this.isChunkLoaded(i, j, true)) {
-                this.getChunkAt(i, j).removeEntity(entity);
-            }
-        }
-
-        for (Entity entity2 : this.entitiesToRemove) {
-            this.notifyEntityRemoved(entity2);
-        }
-
-        this.entitiesToRemove.clear();
-        ObjectIterator<Entity> objectIterator = this.entities.iterator();
-
-        while (objectIterator.hasNext()) {
-            Entity entity3 = objectIterator.next();
-            Entity entity4 = entity3.getMount();
-            if (entity4 != null) {
-                if (!entity4.removed && entity4.hasPassenger(entity3)) {
-                    continue;
+        this.f_87158035.m_65677514(entity -> {
+            Entity entity2 = entity.getMount();
+            if (entity2 != null) {
+                if (!entity2.removed && entity2.hasPassenger(entity)) {
+                    return true;
                 }
 
-                entity3.stopRiding();
+                entity.stopRiding();
             }
 
-            if (entity3.removed) {
-                int k = entity3.chunkX;
-                int l = entity3.chunkZ;
-                if (entity3.inChunk && this.isChunkLoaded(k, l, true)) {
-                    this.getChunkAt(k, l).removeEntity(entity3);
+            if (entity.removed) {
+                int i = entity.chunkX;
+                int j = entity.chunkZ;
+                if (entity.inChunk && this.isChunkLoaded(i, j, true)) {
+                    this.getChunkAt(i, j).removeEntity(entity);
                 }
 
-                objectIterator.remove();
-                this.notifyEntityRemoved(entity3);
+                this.notifyEntityRemoved(entity);
+                return false;
+            } else {
+                return true;
             }
-        }
+        });
     }
 
     @Override

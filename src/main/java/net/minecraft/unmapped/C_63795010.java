@@ -2,7 +2,7 @@ package net.minecraft.unmapped;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import java.io.File;
-import java.util.List;
+import java.util.ListIterator;
 import java.util.concurrent.ThreadFactory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -22,23 +22,20 @@ import org.apache.logging.log4j.Logger;
 public class C_63795010 {
     private static final Logger f_91175281 = LogManager.getLogger();
     private static final ThreadFactory f_90642022 = new ThreadFactoryBuilder().setDaemon(true).build();
+    private final String f_15835245;
     private final WorldStorage f_36233940;
     private final SavedDataStorage f_70966317;
     private final Thread f_15886208;
-    private boolean f_98932242 = true;
-    private boolean f_27652231 = false;
-    private float f_30578621;
-    private float f_33865367;
-    private float f_13425431;
-    private int f_54102430;
-    private int f_70467412;
-    private int f_02251182;
-    private float f_91251397;
-    private int f_18627379;
-    private int f_81309529 = 0;
-    private int f_58463210 = 0;
-    private Text f_85152595 = new TranslatableText("optimizeWorld.stage.counting");
-    private final String f_15835245;
+    private volatile boolean f_98932242 = true;
+    private volatile boolean f_27652231 = false;
+    private volatile float f_30578621;
+    private volatile float f_33865367;
+    private volatile float f_13425431;
+    private volatile float f_91251397;
+    private volatile int f_18627379;
+    private volatile int f_81309529 = 0;
+    private volatile int f_58463210 = 0;
+    private volatile Text f_85152595 = new TranslatableText("optimizeWorld.stage.counting");
 
     public C_63795010(String string, WorldStorageSource worldStorageSource, WorldData worldData) {
         this.f_15835245 = worldData.getName();
@@ -73,49 +70,27 @@ public class C_63795010 {
         AnvilChunkStorage anvilChunkStorage2 = new AnvilChunkStorage(new File(file, "DIM-1"), this.f_36233940.getDataFixer());
         AnvilChunkStorage anvilChunkStorage3 = new AnvilChunkStorage(new File(file, "DIM1"), this.f_36233940.getDataFixer());
         long l = Utils.getTimeMillis();
-        List<ChunkPos> list = c_98440235.m_13522879();
-        List<ChunkPos> list2 = c_98440235.m_26147951();
-        List<ChunkPos> list3 = c_98440235.m_58497869();
+        ListIterator<ChunkPos> listIterator = c_98440235.m_13522879().listIterator();
+        ListIterator<ChunkPos> listIterator2 = c_98440235.m_26147951().listIterator();
+        ListIterator<ChunkPos> listIterator3 = c_98440235.m_58497869().listIterator();
         this.f_18627379 = c_98440235.m_13522879().size() + c_98440235.m_26147951().size() + c_98440235.m_58497869().size();
-        float f = list.size() + list2.size() + list3.size();
+        float f = this.f_18627379;
+        this.f_85152595 = new TranslatableText("optimizeWorld.stage.structures");
+        anvilChunkStorage.getDataVersion(DimensionType.OVERWORLD, this.f_70966317);
+        anvilChunkStorage2.getDataVersion(DimensionType.NETHER, this.f_70966317);
+        anvilChunkStorage3.getDataVersion(DimensionType.THE_END, this.f_70966317);
+        this.f_70966317.save();
         this.f_85152595 = new TranslatableText("optimizeWorld.stage.upgrading");
 
         while (this.f_98932242) {
             boolean bl = false;
-            if (this.f_54102430 < list.size()) {
-                if (anvilChunkStorage.upgradeChunk(list.get(this.f_54102430++), DimensionType.OVERWORLD, this.f_70966317)) {
-                    this.f_81309529++;
-                } else {
-                    this.f_58463210++;
-                }
-
-                bl = true;
-            }
-
-            if (this.f_70467412 < list2.size()) {
-                if (anvilChunkStorage2.upgradeChunk(list2.get(this.f_70467412++), DimensionType.NETHER, this.f_70966317)) {
-                    this.f_81309529++;
-                } else {
-                    this.f_58463210++;
-                }
-
-                bl = true;
-            }
-
-            if (this.f_02251182 < list3.size()) {
-                if (anvilChunkStorage3.upgradeChunk(list3.get(this.f_02251182++), DimensionType.THE_END, this.f_70966317)) {
-                    this.f_81309529++;
-                } else {
-                    this.f_58463210++;
-                }
-
-                bl = true;
-            }
-
+            bl |= this.m_06843301(anvilChunkStorage, listIterator, DimensionType.OVERWORLD);
+            bl |= this.m_06843301(anvilChunkStorage2, listIterator2, DimensionType.NETHER);
+            bl |= this.m_06843301(anvilChunkStorage3, listIterator3, DimensionType.THE_END);
             if (f > 0.0F) {
-                this.f_30578621 = this.f_54102430 / f;
-                this.f_33865367 = this.f_70467412 / f;
-                this.f_13425431 = this.f_02251182 / f;
+                this.f_30578621 = listIterator.nextIndex() / f;
+                this.f_33865367 = listIterator2.nextIndex() / f;
+                this.f_13425431 = listIterator2.nextIndex() / f;
             } else {
                 this.f_30578621 = 0.33333334F;
                 this.f_33865367 = 0.33333334F;
@@ -137,6 +112,25 @@ public class C_63795010 {
         this.f_70966317.save();
         this.f_36233940.forceSave();
         this.f_27652231 = true;
+    }
+
+    private boolean m_06843301(AnvilChunkStorage anvilChunkStorage, ListIterator<ChunkPos> listIterator, DimensionType dimensionType) {
+        if (listIterator.hasNext()) {
+            boolean bl;
+            synchronized (anvilChunkStorage) {
+                bl = anvilChunkStorage.upgradeChunk(listIterator.next(), dimensionType, this.f_70966317);
+            }
+
+            if (bl) {
+                this.f_81309529++;
+            } else {
+                this.f_58463210++;
+            }
+
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public boolean m_39023156() {

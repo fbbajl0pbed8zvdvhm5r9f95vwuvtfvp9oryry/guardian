@@ -10,11 +10,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -89,9 +91,10 @@ public class ChunkRenderWorker implements Runnable {
             chunkCompileTask.cancel();
         } else {
             chunkCompileTask.setBuffers(this.takeBuffers());
-            float f = (float)entity.x;
-            float g = (float)entity.y + entity.getEyeHeight();
-            float h = (float)entity.z;
+            Vec3d vec3d = Camera.getPos(entity, 1.0);
+            float f = (float)vec3d.x;
+            float g = (float)vec3d.y;
+            float h = (float)vec3d.z;
             ChunkCompileTask.Type type = chunkCompileTask.getType();
             if (type == ChunkCompileTask.Type.REBUILD_CHUNK) {
                 chunkCompileTask.getChunk().compile(f, g, h, chunkCompileTask);

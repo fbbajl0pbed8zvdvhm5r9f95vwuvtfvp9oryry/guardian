@@ -23,9 +23,9 @@ public class GameMenuScreen extends Screen {
                     this.active = false;
                     GameMenuScreen.this.minecraft.world.disconnect();
                     if (bl) {
-                        GameMenuScreen.this.minecraft.setWorld(null, new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
+                        GameMenuScreen.this.minecraft.m_64640926(new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
                     } else {
-                        GameMenuScreen.this.minecraft.setWorld(null);
+                        GameMenuScreen.this.minecraft.m_28596771();
                     }
 
                     if (bl) {

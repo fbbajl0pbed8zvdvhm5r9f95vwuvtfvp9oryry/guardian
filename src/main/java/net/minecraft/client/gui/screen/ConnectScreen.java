@@ -34,7 +34,7 @@ public class ConnectScreen extends Screen {
         this.minecraft = minecraft;
         this.parent = screen;
         ServerAddress serverAddress = ServerAddress.parse(serverListEntry.ip);
-        minecraft.setWorld(null);
+        minecraft.m_28596771();
         minecraft.setCurrentServerEntry(serverListEntry);
         this.connect(serverAddress.getAddress(), serverAddress.getPort());
     }
@@ -42,7 +42,7 @@ public class ConnectScreen extends Screen {
     public ConnectScreen(Screen screen, Minecraft minecraft, String string, int i) {
         this.minecraft = minecraft;
         this.parent = screen;
-        minecraft.setWorld(null);
+        minecraft.m_28596771();
         this.connect(string, i);
     }
 

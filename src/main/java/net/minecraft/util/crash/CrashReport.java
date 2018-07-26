@@ -37,7 +37,7 @@ public class CrashReport {
     }
 
     private void fillSystemDetails() {
-        this.systemDetails.add("Minecraft Version", () -> "18w30a");
+        this.systemDetails.add("Minecraft Version", () -> "18w30b");
         this.systemDetails
             .add(
                 "Operating System",

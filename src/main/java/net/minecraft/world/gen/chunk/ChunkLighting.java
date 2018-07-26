@@ -15,8 +15,8 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class ChunkLighting implements Lighting {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final IntPriorityQueue queue = new IntArrayFIFOQueue(786);
     private static final Direction[] DIRECTIONS = Direction.values();
+    private final IntPriorityQueue queue = new IntArrayFIFOQueue(786);
 
     public int getLight(WorldView worldView, BlockPos blockPos) {
         return worldView.getLight(this.getType(), blockPos);

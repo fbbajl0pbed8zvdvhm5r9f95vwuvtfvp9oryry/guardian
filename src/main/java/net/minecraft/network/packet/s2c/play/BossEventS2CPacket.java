@@ -68,7 +68,7 @@ public class BossEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     private void decodeProperties(int i) {
         this.hasScreenEffects = (i & 1) > 0;
         this.hasMusic = (i & 2) > 0;
-        this.hasFog = (i & 2) > 0;
+        this.hasFog = (i & 4) > 0;
     }
 
     @Override
@@ -111,7 +111,7 @@ public class BossEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         }
 
         if (this.hasFog) {
-            i |= 2;
+            i |= 4;
         }
 
         return i;

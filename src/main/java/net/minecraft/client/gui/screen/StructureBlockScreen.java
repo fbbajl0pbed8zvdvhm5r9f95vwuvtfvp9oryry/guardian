@@ -60,7 +60,7 @@ public class StructureBlockScreen extends Screen {
 
     public StructureBlockScreen(StructureBlockEntity structureBlockEntity) {
         this.structureBlock = structureBlockEntity;
-        this.decimalFormat.setDecimalFormatSymbols(new DecimalFormatSymbols(Locale.US));
+        this.decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
     }
 
     @Override

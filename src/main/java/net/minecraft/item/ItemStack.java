@@ -244,7 +244,7 @@ public final class ItemStack {
 
         int m = this.getDamage() + i;
         this.setDamage(m);
-        return m > this.getMaxDamage();
+        return m >= this.getMaxDamage();
     }
 
     public void takeDamageAndBreak(int i, LivingEntity livingEntity) {

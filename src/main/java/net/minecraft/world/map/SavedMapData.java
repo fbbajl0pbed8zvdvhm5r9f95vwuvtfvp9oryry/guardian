@@ -109,21 +109,15 @@ public class SavedMapData extends SavedData {
 
         for (int i = 0; i < this.holders.size(); i++) {
             SavedMapData.Holder holder2 = this.holders.get(i);
+            String string = holder2.player.getName().getString();
             if (!holder2.player.removed && (holder2.player.inventory.contains(itemStack) || itemStack.isInItemFrame())) {
                 if (!itemStack.isInItemFrame() && holder2.player.dimension == this.dimension && this.trackingPosition) {
-                    this.addDecoration(
-                        MapDecoration.Type.PLAYER,
-                        holder2.player.world,
-                        holder2.player.getName().getString(),
-                        holder2.player.x,
-                        holder2.player.z,
-                        holder2.player.yaw,
-                        null
-                    );
+                    this.addDecoration(MapDecoration.Type.PLAYER, holder2.player.world, string, holder2.player.x, holder2.player.z, holder2.player.yaw, null);
                 }
             } else {
                 this.holdersByPlayer.remove(holder2.player);
                 this.holders.remove(holder2);
+                this.decorations.remove(string);
             }
         }
 

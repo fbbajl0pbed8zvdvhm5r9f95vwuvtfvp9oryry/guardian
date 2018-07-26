@@ -60,12 +60,12 @@ public class Item implements ItemLike {
     private static final ItemProperty COOLDOWN = (itemStack, world, livingEntity) -> livingEntity instanceof PlayerEntity
         ? ((PlayerEntity)livingEntity).getItemCooldownManager().getCooldownProgress(itemStack.getItem(), 0.0F)
         : 0.0F;
-    private final Registry<Identifier, ItemProperty> properties = new MappedRegistry<>();
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
+    protected static Random random = new Random();
+    private final Registry<Identifier, ItemProperty> properties = new MappedRegistry<>();
     protected final CreativeModeTab creativeModeTab;
     private final Rarity rarity;
-    protected static Random random = new Random();
     private final int maxStackSize;
     private final int maxDamage;
     private final Item recipeRemainder;
@@ -86,8 +86,18 @@ public class Item implements ItemLike {
         return item == null ? Items.AIR : item;
     }
 
-    public final void addProperty(Identifier identifier, ItemProperty itemProperty) {
-        this.properties.put(identifier, itemProperty);
+    public Item(Item.Properties properties) {
+        this.addProperty(new Identifier("lefthanded"), LEFTHANDED);
+        this.addProperty(new Identifier("cooldown"), COOLDOWN);
+        this.creativeModeTab = properties.creativeModeTab;
+        this.rarity = properties.rarity;
+        this.recipeRemainder = properties.recipeRemainder;
+        this.maxDamage = properties.maxDamage;
+        this.maxStackSize = properties.maxStackSize;
+        if (this.maxDamage > 0) {
+            this.addProperty(new Identifier("damaged"), DAMAGED);
+            this.addProperty(new Identifier("damage"), DAMAGE);
+        }
     }
 
     @Nullable
@@ -114,18 +124,8 @@ public class Item implements ItemLike {
         return this;
     }
 
-    public Item(Item.Properties properties) {
-        this.addProperty(new Identifier("lefthanded"), LEFTHANDED);
-        this.addProperty(new Identifier("cooldown"), COOLDOWN);
-        this.creativeModeTab = properties.creativeModeTab;
-        this.rarity = properties.rarity;
-        this.recipeRemainder = properties.recipeRemainder;
-        this.maxDamage = properties.maxDamage;
-        this.maxStackSize = properties.maxStackSize;
-        if (this.maxDamage > 0) {
-            this.addProperty(new Identifier("damaged"), DAMAGED);
-            this.addProperty(new Identifier("damage"), DAMAGE);
-        }
+    public final void addProperty(Identifier identifier, ItemProperty itemProperty) {
+        this.properties.put(identifier, itemProperty);
     }
 
     public InteractionResult useOn(ItemUseContext itemUseContext) {

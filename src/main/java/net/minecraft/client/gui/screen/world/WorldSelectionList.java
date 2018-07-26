@@ -42,13 +42,13 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
             this.f_95092773 = worldSelectionList.f_95092773;
         }
 
-        this.load(supplier);
+        this.load(supplier, false);
     }
 
-    public void load(Supplier<String> supplier) {
+    public void load(Supplier<String> supplier, boolean bl) {
         this.clear();
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
-        if (this.f_95092773 == null) {
+        if (this.f_95092773 == null || bl) {
             try {
                 this.f_95092773 = worldStorageSource.getAll();
             } catch (WorldStorageException worldStorageException) {

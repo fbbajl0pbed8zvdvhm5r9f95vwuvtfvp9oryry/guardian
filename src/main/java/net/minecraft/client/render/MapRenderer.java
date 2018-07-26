@@ -134,6 +134,7 @@ public class MapRenderer implements AutoCloseable {
                     float l = (b % 16 + 1) / 16.0F;
                     float m = (b / 16 + 1) / 16.0F;
                     bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
+                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                     float n = -0.001F;
                     bufferBuilder.vertex(-1.0, 1.0, k * -0.001F).texture(g, h).nextVertex();
                     bufferBuilder.vertex(1.0, 1.0, k * -0.001F).texture(l, h).nextVertex();

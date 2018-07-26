@@ -39,7 +39,10 @@ public class ClientChunkCache implements ChunkSource {
     }
 
     public void unloadChunk(int i, int j) {
-        this.chunks.remove(ChunkPos.toLong(i, j)).unload();
+        WorldChunk worldChunk = this.chunks.remove(ChunkPos.toLong(i, j));
+        if (worldChunk != null) {
+            worldChunk.unload();
+        }
     }
 
     @Nullable
