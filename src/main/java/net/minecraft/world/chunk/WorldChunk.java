@@ -700,10 +700,7 @@ public class WorldChunk implements ChunkAccess {
 
     public void unload() {
         this.loaded = false;
-
-        for (BlockEntity blockEntity : this.blockEntities.values()) {
-            this.world.unloadBlockEntity(blockEntity);
-        }
+        this.world.m_6728625(this.blockEntities);
 
         for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : this.entities) {
             this.world.unloadEntities(typeInstanceMultiMap);

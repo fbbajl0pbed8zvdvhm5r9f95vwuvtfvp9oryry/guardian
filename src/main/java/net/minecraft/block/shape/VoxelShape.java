@@ -23,11 +23,13 @@ public abstract class VoxelShape {
     }
 
     public double min(Direction.Axis axis) {
-        return this.m_7115177(axis, this.voxels.min(axis));
+        int i = this.voxels.min(axis);
+        return i >= this.voxels.size(axis) ? Double.POSITIVE_INFINITY : this.get(axis, i);
     }
 
     public double max(Direction.Axis axis) {
-        return this.m_7115177(axis, this.voxels.max(axis));
+        int i = this.voxels.max(axis);
+        return i <= 0 ? Double.NEGATIVE_INFINITY : this.get(axis, i);
     }
 
     public Box bounds() {
@@ -42,14 +44,6 @@ public abstract class VoxelShape {
                 this.max(Direction.Axis.Y),
                 this.max(Direction.Axis.Z)
             );
-        }
-    }
-
-    protected double m_7115177(Direction.Axis axis, int i) {
-        if (i < 0) {
-            return -Double.MAX_VALUE;
-        } else {
-            return i > this.voxels.size(axis) ? Double.MAX_VALUE : this.get(axis, i);
         }
     }
 
@@ -123,7 +117,8 @@ public abstract class VoxelShape {
         Direction.Axis axis3 = AxisCycle.BACKWARD.cycle(axis);
         int i = this.getCoordIndex(axis2, d);
         int j = this.getCoordIndex(axis3, e);
-        return this.m_7115177(axis, this.voxels.getStartingAxisCoord(axis, i, j));
+        int k = this.voxels.getStartingAxisCoord(axis, i, j);
+        return k >= this.voxels.size(axis) ? Double.POSITIVE_INFINITY : this.get(axis, k);
     }
 
     @Environment(EnvType.CLIENT)
@@ -132,11 +127,18 @@ public abstract class VoxelShape {
         Direction.Axis axis3 = AxisCycle.BACKWARD.cycle(axis);
         int i = this.getCoordIndex(axis2, d);
         int j = this.getCoordIndex(axis3, e);
-        return this.m_7115177(axis, this.voxels.getEndingAxisCoord(axis, i, j));
+        int k = this.voxels.getEndingAxisCoord(axis, i, j);
+        return k <= 0 ? Double.NEGATIVE_INFINITY : this.get(axis, k);
     }
 
     protected int getCoordIndex(Direction.Axis axis, double d) {
-        return MathHelper.binarySearch(0, this.voxels.size(axis) + 1, i -> d < this.m_7115177(axis, i)) - 1;
+        return MathHelper.binarySearch(0, this.voxels.size(axis) + 1, i -> {
+            if (i < 0) {
+                return false;
+            } else {
+                return i > this.voxels.size(axis) ? true : d < this.get(axis, i);
+            }
+        }) - 1;
     }
 
     protected boolean inBoundsAndContains(double d, double e, double f) {

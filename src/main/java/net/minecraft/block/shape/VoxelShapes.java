@@ -17,10 +17,7 @@ import net.minecraft.util.math.Direction;
 
 public final class VoxelShapes {
     private static final VoxelShape EMPTY = new ArrayVoxelShape(
-        new BitSetVoxelSet(0, 0, 0),
-        new DoubleArrayList(new double[]{Double.MAX_VALUE}),
-        new DoubleArrayList(new double[]{Double.MAX_VALUE}),
-        new DoubleArrayList(new double[]{Double.MAX_VALUE})
+        new BitSetVoxelSet(0, 0, 0), new DoubleArrayList(new double[]{0.0}), new DoubleArrayList(new double[]{0.0}), new DoubleArrayList(new double[]{0.0})
     );
     private static final VoxelShape BLOCK = Utils.make(() -> {
         VoxelSet voxelSet = new BitSetVoxelSet(1, 1, 1);

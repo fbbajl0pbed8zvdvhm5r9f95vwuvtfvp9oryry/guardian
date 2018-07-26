@@ -366,16 +366,16 @@ public class ServerWorld extends World implements BlockableEventLoop {
                     BlockPos blockPos = this.findLightningTarget(new BlockPos(j + (l & 15), 0, k + (l >> 8 & 15)));
                     if (this.isRaining(blockPos)) {
                         LocalDifficulty localDifficulty = this.getLocalDifficulty(blockPos);
-                        if (this.getGameRules().getBoolean("doMobSpawning") && this.random.nextDouble() < localDifficulty.get() * 0.01) {
+                        boolean bl3 = this.getGameRules().getBoolean("doMobSpawning") && this.random.nextDouble() < localDifficulty.get() * 0.01;
+                        if (bl3) {
                             SkeletonHorseEntity skeletonHorseEntity = new SkeletonHorseEntity(this);
                             skeletonHorseEntity.setIsTrap(true);
                             skeletonHorseEntity.setBreedingAge(0);
                             skeletonHorseEntity.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
                             this.addEntity(skeletonHorseEntity);
-                            this.addGlobalEntity(new LightningBoltEntity(this, blockPos.getX(), blockPos.getY(), blockPos.getZ(), true));
-                        } else {
-                            this.addGlobalEntity(new LightningBoltEntity(this, blockPos.getX(), blockPos.getY(), blockPos.getZ(), false));
                         }
+
+                        this.addGlobalEntity(new LightningBoltEntity(this, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, bl3));
                     }
                 }
 
@@ -499,7 +499,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                     this.getChunkAt(j, k).removeEntity(entity);
                 }
 
-                this.entities.remove(entity);
+                this.f_6046671.remove(entity);
                 this.notifyEntityRemoved(entity);
             }
 
@@ -740,7 +740,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     public void loadEntities(Collection<Entity> collection) {
         for (Entity entity : Lists.newArrayList(collection)) {
             if (this.canAddEntity(entity)) {
-                this.entities.add(entity);
+                this.f_6046671.add(entity);
                 this.notifyEntityAdded(entity);
             }
         }
@@ -755,17 +755,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
         UUID uUID = entity.getUuid();
         if (this.entitiesByUuid.containsKey(uUID)) {
             Entity entity2 = this.entitiesByUuid.get(uUID);
-            if (this.entitiesToRemove.contains(entity2)) {
-                this.entitiesToRemove.remove(entity2);
-            } else {
-                if (!(entity instanceof PlayerEntity)) {
-                    LOGGER.warn("Keeping entity {} that already exists with UUID {}", EntityType.getKey(entity2.getType()), uUID.toString());
-                    return false;
-                }
-
-                LOGGER.warn("Force-added player with duplicate UUID {}", uUID.toString());
+            if (!(entity instanceof PlayerEntity)) {
+                LOGGER.warn("Keeping entity {} that already exists with UUID {}", EntityType.getKey(entity2.getType()), uUID.toString());
+                return false;
             }
 
+            LOGGER.warn("Force-added player with duplicate UUID {}", uUID.toString());
             this.removeEntityNow(entity2);
         }
 
@@ -775,12 +770,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     protected void notifyEntityAdded(Entity entity) {
         super.notifyEntityAdded(entity);
-        this.entitiesById.put(entity.getNetworkId(), entity);
+        this.f_1662049.put(entity.getNetworkId(), entity);
         this.entitiesByUuid.put(entity.getUuid(), entity);
         Entity[] entitys = entity.getParts();
         if (entitys != null) {
             for (Entity entity2 : entitys) {
-                this.entitiesById.put(entity2.getNetworkId(), entity2);
+                this.f_1662049.put(entity2.getNetworkId(), entity2);
             }
         }
     }
@@ -788,12 +783,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     protected void notifyEntityRemoved(Entity entity) {
         super.notifyEntityRemoved(entity);
-        this.entitiesById.remove(entity.getNetworkId());
+        this.f_1662049.remove(entity.getNetworkId());
         this.entitiesByUuid.remove(entity.getUuid());
         Entity[] entitys = entity.getParts();
         if (entitys != null) {
             for (Entity entity2 : entitys) {
-                this.entitiesById.remove(entity2.getNetworkId());
+                this.f_1662049.remove(entity2.getNetworkId());
             }
         }
     }

@@ -4,12 +4,17 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 import javax.swing.JComponent;
 import javax.swing.Timer;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Utils;
 
 public class PlayerStatsGui extends JComponent {
-    private static final DecimalFormat AVG_TICK_FORMAT = new DecimalFormat("########0.000");
+    private static final DecimalFormat AVG_TICK_FORMAT = Utils.make(
+        new DecimalFormat("########0.000"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
+    );
     private final int[] memoryUsePercentage = new int[256];
     private int memoryUsage;
     private final String[] lines = new String[11];

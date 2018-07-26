@@ -7,6 +7,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -50,12 +51,11 @@ public class TurtleEggBlock extends Block {
     }
 
     private void trample(World world, BlockPos blockPos, Entity entity, int i) {
-        BlockState blockState = world.getBlockState(blockPos);
-        if (entity instanceof TurtleEntity) {
+        if (!this.canTrample(world, entity)) {
             super.onSteppedOn(world, blockPos, entity);
         } else {
             if (!world.isClient && world.random.nextInt(i) == 0) {
-                this.decrease(world, blockPos, blockState);
+                this.decrease(world, blockPos, world.getBlockState(blockPos));
             }
         }
     }
@@ -164,6 +164,14 @@ public class TurtleEggBlock extends Block {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(HATCH, EGGS);
+    }
+
+    private boolean canTrample(World world, Entity entity) {
+        if (entity instanceof TurtleEntity) {
+            return false;
+        } else {
+            return entity instanceof LivingEntity && !(entity instanceof PlayerEntity) ? world.getGameRules().getBoolean("mobGriefing") : true;
+        }
     }
 }
 

@@ -95,21 +95,24 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         if (k < 1493) {
             nbtCompound2 = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound2, k, 1493);
             if (nbtCompound2.getCompound("Level").getBoolean("hasLegacyStructureData")) {
-                if (this.legacyStructureData == null) {
-                    this.legacyStructureData = LegacyStructureDataHandler.forDimension(dimensionType, savedDataStorage);
-                }
-
+                this.getDataVersion(dimensionType, savedDataStorage);
                 nbtCompound2 = this.legacyStructureData.update(nbtCompound2);
             }
         }
 
         nbtCompound2 = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound2, Math.max(1493, k));
-        if (k < 1620) {
-            nbtCompound2.putInt("DataVersion", 1620);
+        if (k < 1621) {
+            nbtCompound2.putInt("DataVersion", 1621);
             this.queueChunkSave(new ChunkPos(i, j), nbtCompound2);
         }
 
         return nbtCompound2;
+    }
+
+    public void getDataVersion(DimensionType dimensionType, @Nullable SavedDataStorage savedDataStorage) {
+        if (this.legacyStructureData == null) {
+            this.legacyStructureData = LegacyStructureDataHandler.forDimension(dimensionType, savedDataStorage);
+        }
     }
 
     @Nullable
@@ -199,7 +202,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1620);
+            nbtCompound.putInt("DataVersion", 1621);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.WORLD_CHUNK) {
@@ -797,8 +800,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             this.upgradeChunkNbt(dimensionType, savedDataStorage, chunkPos.x, chunkPos.z);
 
-            while (!this.chunkSaveQueue.isEmpty()) {
-                this.run();
+            while (this.run()) {
                 bl = true;
             }
         } catch (IOException var6) {

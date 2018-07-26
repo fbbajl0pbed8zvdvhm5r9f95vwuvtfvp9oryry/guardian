@@ -55,7 +55,7 @@ public class TntBlock extends Block {
 
     @Override
     public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState.get(UNSTABLE)) {
+        if (!bl && blockState.get(UNSTABLE)) {
             this.ignite(world, blockPos);
         }
 

@@ -322,12 +322,12 @@ public class PistonBaseBlock extends FacingBlock {
                 .set(MovingBlock.FACING, direction)
                 .set(MovingBlock.TYPE, this.sticky ? PistonType.STICKY : PistonType.NORMAL);
             set.remove(blockPos2);
-            world.setBlockState(blockPos2, blockState4, 4);
+            world.setBlockState(blockPos2, blockState4, 68);
             world.setBlockEntity(blockPos2, MovingBlock.createMovingBlockEntity(blockState3, direction, true, true));
         }
 
         for (BlockPos blockPos6 : set) {
-            world.setBlockState(blockPos6, Blocks.AIR.defaultState(), 2);
+            world.setBlockState(blockPos6, Blocks.AIR.defaultState(), 66);
         }
 
         for (int m = list3.size() - 1; m >= 0; m--) {

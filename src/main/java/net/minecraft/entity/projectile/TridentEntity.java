@@ -136,7 +136,9 @@ public class TridentEntity extends AbstractArrowEntity {
         if (this.world.isThundering() && EnchantmentHelper.getChannelingLevel(this.item)) {
             BlockPos blockPos = entity.getSourceBlockPos();
             if (this.world.hasSkyAccess(blockPos)) {
-                LightningBoltEntity lightningBoltEntity = new LightningBoltEntity(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), false);
+                LightningBoltEntity lightningBoltEntity = new LightningBoltEntity(
+                    this.world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, false
+                );
                 lightningBoltEntity.setChanneller(entity2 instanceof ServerPlayerEntity ? (ServerPlayerEntity)entity2 : null);
                 this.world.addGlobalEntity(lightningBoltEntity);
                 soundEvent = SoundEvents.ITEM_TRIDENT_THUNDER;

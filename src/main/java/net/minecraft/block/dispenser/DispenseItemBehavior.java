@@ -51,11 +51,7 @@ public class DispenseItemBehavior implements DispenseBehavior {
     }
 
     protected void doWorldEvent(IBlockSource iBlockSource, Direction direction) {
-        iBlockSource.getWorld().doEvent(2000, iBlockSource.getPos(), this.toInt(direction));
-    }
-
-    private int toInt(Direction direction) {
-        return direction.getOffsetX() + 1 + (direction.getOffsetZ() + 1) * 3;
+        iBlockSource.getWorld().doEvent(2000, iBlockSource.getPos(), direction.getId());
     }
 }
 

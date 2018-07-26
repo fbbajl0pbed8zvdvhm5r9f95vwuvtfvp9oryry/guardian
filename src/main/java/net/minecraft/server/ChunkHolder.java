@@ -94,11 +94,13 @@ public class ChunkHolder {
         this.blocksChanged = 0;
         this.dirtySections = 0;
         this.populated = true;
-        Packet<?> packet = new WorldChunkS2CPacket(this.chunk, 65535);
+        if (!this.players.isEmpty()) {
+            Packet<?> packet = new WorldChunkS2CPacket(this.chunk, 65535);
 
-        for (ServerPlayerEntity serverPlayerEntity : this.players) {
-            serverPlayerEntity.networkHandler.sendPacket(packet);
-            this.chunkMap.getWorld().getEntityMap().addPlayer(serverPlayerEntity, this.chunk);
+            for (ServerPlayerEntity serverPlayerEntity : this.players) {
+                serverPlayerEntity.networkHandler.sendPacket(packet);
+                this.chunkMap.getWorld().getEntityMap().addPlayer(serverPlayerEntity, this.chunk);
+            }
         }
 
         return true;

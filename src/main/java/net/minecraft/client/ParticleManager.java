@@ -338,11 +338,15 @@ public class ParticleManager {
     }
 
     public void renderLit(Entity entity, float f) {
-        float g = MathHelper.cos(entity.yaw * (float) (Math.PI / 180.0));
-        float h = MathHelper.sin(entity.yaw * (float) (Math.PI / 180.0));
-        float i = -h * MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0));
-        float j = g * MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0));
-        float k = MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0));
+        float g = Camera.dx();
+        float h = Camera.dz();
+        float i = Camera.forwards();
+        float j = Camera.sideways();
+        float k = Camera.dy();
+        Particle.lerpCameraX = entity.prevX + (entity.x - entity.prevX) * f;
+        Particle.lerpCameraY = entity.prevY + (entity.y - entity.prevY) * f;
+        Particle.lerpCameraZ = entity.prevZ + (entity.z - entity.prevZ) * f;
+        Particle.cameraPos = entity.getRotationVec(f);
 
         for (int l = 0; l < 2; l++) {
             Queue<Particle> queue = this.particles[3][l];

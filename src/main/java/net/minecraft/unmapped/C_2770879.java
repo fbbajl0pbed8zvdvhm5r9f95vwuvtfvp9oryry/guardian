@@ -938,8 +938,8 @@ public class C_2770879 {
         );
         m_1188500(719, "{Name:'minecraft:quartz_slab',Properties:{type:'top'}}", "{Name:'minecraft:stone_slab',Properties:{half:'top',variant:'quartz'}}");
         m_1188500(720, "{Name:'minecraft:bricks'}", "{Name:'minecraft:brick_block'}");
-        m_1188500(736, "{Name:'minecraft:tnt',Properties:{explode:'false'}}", "{Name:'minecraft:tnt',Properties:{explode:'false'}}");
-        m_1188500(737, "{Name:'minecraft:tnt',Properties:{explode:'true'}}", "{Name:'minecraft:tnt',Properties:{explode:'true'}}");
+        m_1188500(736, "{Name:'minecraft:tnt',Properties:{unstable:'false'}}", "{Name:'minecraft:tnt',Properties:{explode:'false'}}");
+        m_1188500(737, "{Name:'minecraft:tnt',Properties:{unstable:'true'}}", "{Name:'minecraft:tnt',Properties:{explode:'true'}}");
         m_1188500(752, "{Name:'minecraft:bookshelf'}", "{Name:'minecraft:bookshelf'}");
         m_1188500(768, "{Name:'minecraft:mossy_cobblestone'}", "{Name:'minecraft:mossy_cobblestone'}");
         m_1188500(784, "{Name:'minecraft:obsidian'}", "{Name:'minecraft:obsidian'}");

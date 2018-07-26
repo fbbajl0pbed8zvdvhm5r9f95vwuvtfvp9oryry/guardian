@@ -18,10 +18,12 @@ import java.net.Proxy;
 import java.net.SocketAddress;
 import java.nio.ByteOrder;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -677,7 +679,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             LOGGER.info("Stopping!");
 
             try {
-                this.setWorld(null);
+                this.m_1732449();
             } catch (Throwable var5) {
             }
 
@@ -822,7 +824,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
         try {
             System.gc();
-            this.setWorld(null, new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
+            this.m_9896330(new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
         } catch (Throwable var2) {
         }
 
@@ -912,6 +914,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             }
 
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
+            decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
             GlStateManager.enableTexture();
             String string = "";
             if (!"unspecified".equals(result.location)) {
@@ -1299,7 +1302,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     }
 
     public void startGame(String string, String string2, @Nullable WorldSettings worldSettings) {
-        this.setWorld(null);
+        this.m_1732449();
         System.gc();
         WorldStorage worldStorage = this.worldStorageSource.get(string, null);
         WorldData worldData = worldStorage.loadData();
@@ -1372,16 +1375,21 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.connection = connection;
     }
 
-    public void setWorld(@Nullable ClientWorld clientWorld) {
-        ProgressScreen progressScreen = new ProgressScreen();
-        if (clientWorld != null) {
-            progressScreen.progressStartNoAbort(new TranslatableText("connect.joining"));
-        }
-
-        this.setWorld(clientWorld, progressScreen);
+    public void m_1732449() {
+        this.setWorld(null, new ProgressScreen(), 0);
     }
 
-    public void setWorld(@Nullable ClientWorld clientWorld, Screen screen) {
+    public void m_9896330(Screen screen) {
+        this.setWorld(null, screen, 0);
+    }
+
+    public void setWorld(ClientWorld clientWorld, int i) {
+        ProgressScreen progressScreen = new ProgressScreen();
+        progressScreen.progressStartNoAbort(new TranslatableText("connect.joining"));
+        this.setWorld(clientWorld, progressScreen, i);
+    }
+
+    private void setWorld(@Nullable ClientWorld clientWorld, Screen screen, int i) {
         if (clientWorld == null) {
             ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
             if (clientPlayNetworkHandler != null) {
@@ -1440,6 +1448,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             }
 
             this.player.resetPos();
+            this.player.setNetworkId(i);
             clientWorld.addEntity(this.player);
             this.player.input = new KeyboardInput(this.options);
             this.interactionManager.adjustPlayer(this.player);
@@ -1475,10 +1484,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.camera = this.player;
         this.player.resetPos();
         this.player.setServerBrand(string);
+        this.player.setNetworkId(j);
         this.world.addEntity(this.player);
         this.interactionManager.initPlayer(this.player);
         this.player.input = new KeyboardInput(this.options);
-        this.player.setNetworkId(j);
         this.interactionManager.adjustPlayer(this.player);
         this.player.setReducedDebugInfo(localClientPlayerEntity.hasReducedDebugInfo());
         if (this.screen instanceof DeathScreen) {

@@ -538,15 +538,12 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.minecraft.gameRenderer.enableLightMap();
             this.world.profiler.swap("global");
             this.entityCount = this.world.getEntityCount();
-
-            for (int k = 0; k < this.world.globalEntities.size(); k++) {
-                Entity entity3 = this.world.globalEntities.get(k);
+            this.world.m_5924527(entityx -> {
                 this.renderedEntityCount++;
-                if (entity3.shouldRender(d, e, g)) {
-                    this.entityRenderDispatcher.render(entity3, f, false);
+                if (entityx.shouldRender(d, e, g)) {
+                    this.entityRenderDispatcher.render(entityx, f, false);
                 }
-            }
-
+            });
             this.world.profiler.swap("entities");
             List<Entity> list = Lists.newArrayList();
             List<Entity> list2 = Lists.newArrayList();
@@ -556,20 +553,20 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     WorldChunk worldChunk = this.world.getChunk(renderChunkInfo.chunk.getOrigin());
                     TypeInstanceMultiMap<Entity> typeInstanceMultiMap = worldChunk.getEntities()[renderChunkInfo.chunk.getOrigin().getY() / 16];
                     if (!typeInstanceMultiMap.isEmpty()) {
-                        for (Entity entity4 : typeInstanceMultiMap) {
-                            boolean bl = this.entityRenderDispatcher.shouldRender(entity4, culler, d, e, g) || entity4.isPassenger(this.minecraft.player);
+                        for (Entity entity3 : typeInstanceMultiMap) {
+                            boolean bl = this.entityRenderDispatcher.shouldRender(entity3, culler, d, e, g) || entity3.isPassenger(this.minecraft.player);
                             if (bl) {
                                 boolean bl2 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
-                                if ((entity4 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl2)
-                                    && (!(entity4.y >= 0.0) || !(entity4.y < 256.0) || this.world.isChunkLoaded(pooledMutable.set(entity4)))) {
+                                if ((entity3 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl2)
+                                    && (!(entity3.y >= 0.0) || !(entity3.y < 256.0) || this.world.isChunkLoaded(pooledMutable.set(entity3)))) {
                                     this.renderedEntityCount++;
-                                    this.entityRenderDispatcher.render(entity4, f, false);
-                                    if (this.shouldRenderEntity(entity4, entity2, culler)) {
-                                        list.add(entity4);
+                                    this.entityRenderDispatcher.render(entity3, f, false);
+                                    if (this.shouldRenderEntity(entity3, entity2, culler)) {
+                                        list.add(entity3);
                                     }
 
-                                    if (this.entityRenderDispatcher.shouldRenderSecondPass(entity4)) {
-                                        list2.add(entity4);
+                                    if (this.entityRenderDispatcher.shouldRenderSecondPass(entity3)) {
+                                        list2.add(entity3);
                                     }
                                 }
                             }
@@ -579,8 +576,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             }
 
             if (!list2.isEmpty()) {
-                for (Entity entity5 : list2) {
-                    this.entityRenderDispatcher.renderSecondPass(entity5, f);
+                for (Entity entity4 : list2) {
+                    this.entityRenderDispatcher.renderSecondPass(entity4, f);
                 }
             }
 
@@ -595,8 +592,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     Lighting.turnOff();
                     this.entityRenderDispatcher.setSolidRender(true);
 
-                    for (int l = 0; l < list.size(); l++) {
-                        this.entityRenderDispatcher.render(list.get(l), f, false);
+                    for (int k = 0; k < list.size(); k++) {
+                        this.entityRenderDispatcher.render(list.get(k), f, false);
                     }
 
                     this.entityRenderDispatcher.setSolidRender(false);
@@ -2261,21 +2258,23 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     );
                 break;
             case 2000:
-                int k = j % 3 - 1;
-                int l = j / 3 % 3 - 1;
+                Direction direction = Direction.byId(j);
+                int k = direction.getOffsetX();
+                int l = direction.getOffsetY();
+                int m = direction.getOffsetZ();
                 double d = blockPos.getX() + k * 0.6 + 0.5;
-                double e = blockPos.getY() + 0.5;
-                double f = blockPos.getZ() + l * 0.6 + 0.5;
+                double e = blockPos.getY() + l * 0.6 + 0.5;
+                double f = blockPos.getZ() + m * 0.6 + 0.5;
 
-                for (int m = 0; m < 10; m++) {
+                for (int n = 0; n < 10; n++) {
                     double g = random.nextDouble() * 0.2 + 0.01;
-                    double h = d + k * 0.01 + (random.nextDouble() - 0.5) * l * 0.5;
-                    double n = e + (random.nextDouble() - 0.5) * 0.5;
-                    double o = f + l * 0.01 + (random.nextDouble() - 0.5) * k * 0.5;
-                    double p = k * g + random.nextGaussian() * 0.01;
-                    double q = -0.03 + random.nextGaussian() * 0.01;
+                    double h = d + k * 0.01 + (random.nextDouble() - 0.5) * m * 0.5;
+                    double o = e + l * 0.01 + (random.nextDouble() - 0.5) * l * 0.5;
+                    double p = f + m * 0.01 + (random.nextDouble() - 0.5) * k * 0.5;
+                    double q = k * g + random.nextGaussian() * 0.01;
                     double r = l * g + random.nextGaussian() * 0.01;
-                    this.addParticle(ParticleTypes.SMOKE, h, n, o, p, q, r);
+                    double s = m * g + random.nextGaussian() * 0.01;
+                    this.addParticle(ParticleTypes.SMOKE, h, o, p, q, r, s);
                 }
                 break;
             case 2001:
@@ -2297,40 +2296,40 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 break;
             case 2002:
             case 2007:
-                double x = blockPos.getX();
-                double y = blockPos.getY();
-                double z = blockPos.getZ();
+                double y = blockPos.getX();
+                double z = blockPos.getY();
+                double ab = blockPos.getZ();
 
-                for (int ab = 0; ab < 8; ab++) {
+                for (int bb = 0; bb < 8; bb++) {
                     this.addParticle(
                         new ItemParticleOptions(ParticleTypes.ITEM, new ItemStack(Items.SPLASH_POTION)),
-                        x,
                         y,
                         z,
+                        ab,
                         random.nextGaussian() * 0.15,
                         random.nextDouble() * 0.2,
                         random.nextGaussian() * 0.15
                     );
                 }
 
-                float bb = (j >> 16 & 0xFF) / 255.0F;
-                float cb = (j >> 8 & 0xFF) / 255.0F;
-                float db = (j >> 0 & 0xFF) / 255.0F;
+                float cb = (j >> 16 & 0xFF) / 255.0F;
+                float db = (j >> 8 & 0xFF) / 255.0F;
+                float eb = (j >> 0 & 0xFF) / 255.0F;
                 ParticleOptions particleOptions = i == 2007 ? ParticleTypes.INSTANT_EFFECT : ParticleTypes.EFFECT;
 
-                for (int eb = 0; eb < 100; eb++) {
-                    double fb = random.nextDouble() * 4.0;
-                    double gb = random.nextDouble() * Math.PI * 2.0;
-                    double hb = Math.cos(gb) * fb;
-                    double ib = 0.01 + random.nextDouble() * 0.5;
-                    double jb = Math.sin(gb) * fb;
+                for (int fb = 0; fb < 100; fb++) {
+                    double gb = random.nextDouble() * 4.0;
+                    double hb = random.nextDouble() * Math.PI * 2.0;
+                    double ib = Math.cos(hb) * gb;
+                    double jb = 0.01 + random.nextDouble() * 0.5;
+                    double kb = Math.sin(hb) * gb;
                     Particle particle = this.tryAddParticle(
-                        particleOptions, particleOptions.getType().ignoreDistance(), x + hb * 0.1, y + 0.3, z + jb * 0.1, hb, ib, jb
+                        particleOptions, particleOptions.getType().ignoreDistance(), y + ib * 0.1, z + 0.3, ab + kb * 0.1, ib, jb, kb
                     );
                     if (particle != null) {
-                        float kb = 0.75F + random.nextFloat() * 0.25F;
-                        particle.setColor(bb * kb, cb * kb, db * kb);
-                        particle.multiplyVelocity((float)fb);
+                        float lb = 0.75F + random.nextFloat() * 0.25F;
+                        particle.setColor(cb * lb, db * lb, eb * lb);
+                        particle.multiplyVelocity((float)gb);
                     }
                 }
 
@@ -2340,51 +2339,51 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     );
                 break;
             case 2003:
-                double s = blockPos.getX() + 0.5;
-                double t = blockPos.getY();
-                double u = blockPos.getZ() + 0.5;
+                double t = blockPos.getX() + 0.5;
+                double u = blockPos.getY();
+                double v = blockPos.getZ() + 0.5;
 
-                for (int v = 0; v < 8; v++) {
+                for (int w = 0; w < 8; w++) {
                     this.addParticle(
                         new ItemParticleOptions(ParticleTypes.ITEM, new ItemStack(Items.ENDER_EYE)),
-                        s,
                         t,
                         u,
+                        v,
                         random.nextGaussian() * 0.15,
                         random.nextDouble() * 0.2,
                         random.nextGaussian() * 0.15
                     );
                 }
 
-                for (double w = 0.0; w < Math.PI * 2; w += Math.PI / 20) {
-                    this.addParticle(ParticleTypes.PORTAL, s + Math.cos(w) * 5.0, t - 0.4, u + Math.sin(w) * 5.0, Math.cos(w) * -5.0, 0.0, Math.sin(w) * -5.0);
-                    this.addParticle(ParticleTypes.PORTAL, s + Math.cos(w) * 5.0, t - 0.4, u + Math.sin(w) * 5.0, Math.cos(w) * -7.0, 0.0, Math.sin(w) * -7.0);
+                for (double x = 0.0; x < Math.PI * 2; x += Math.PI / 20) {
+                    this.addParticle(ParticleTypes.PORTAL, t + Math.cos(x) * 5.0, u - 0.4, v + Math.sin(x) * 5.0, Math.cos(x) * -5.0, 0.0, Math.sin(x) * -5.0);
+                    this.addParticle(ParticleTypes.PORTAL, t + Math.cos(x) * 5.0, u - 0.4, v + Math.sin(x) * 5.0, Math.cos(x) * -7.0, 0.0, Math.sin(x) * -7.0);
                 }
                 break;
             case 2004:
-                for (int lb = 0; lb < 20; lb++) {
-                    double mb = blockPos.getX() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    double nb = blockPos.getY() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    double ob = blockPos.getZ() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    this.world.addParticle(ParticleTypes.SMOKE, mb, nb, ob, 0.0, 0.0, 0.0);
-                    this.world.addParticle(ParticleTypes.FLAME, mb, nb, ob, 0.0, 0.0, 0.0);
+                for (int mb = 0; mb < 20; mb++) {
+                    double nb = blockPos.getX() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    double ob = blockPos.getY() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    double pb = blockPos.getZ() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    this.world.addParticle(ParticleTypes.SMOKE, nb, ob, pb, 0.0, 0.0, 0.0);
+                    this.world.addParticle(ParticleTypes.FLAME, nb, ob, pb, 0.0, 0.0, 0.0);
                 }
                 break;
             case 2005:
                 BoneMealItem.addGrowthParticles(this.world, blockPos, j);
                 break;
             case 2006:
-                for (int pb = 0; pb < 200; pb++) {
-                    float qb = random.nextFloat() * 4.0F;
-                    float rb = random.nextFloat() * (float) (Math.PI * 2);
-                    double sb = MathHelper.cos(rb) * qb;
-                    double tb = 0.01 + random.nextDouble() * 0.5;
-                    double ub = MathHelper.sin(rb) * qb;
+                for (int qb = 0; qb < 200; qb++) {
+                    float rb = random.nextFloat() * 4.0F;
+                    float sb = random.nextFloat() * (float) (Math.PI * 2);
+                    double tb = MathHelper.cos(sb) * rb;
+                    double ub = 0.01 + random.nextDouble() * 0.5;
+                    double vb = MathHelper.sin(sb) * rb;
                     Particle particle2 = this.tryAddParticle(
-                        ParticleTypes.DRAGON_BREATH, false, blockPos.getX() + sb * 0.1, blockPos.getY() + 0.3, blockPos.getZ() + ub * 0.1, sb, tb, ub
+                        ParticleTypes.DRAGON_BREATH, false, blockPos.getX() + tb * 0.1, blockPos.getY() + 0.3, blockPos.getZ() + vb * 0.1, tb, ub, vb
                     );
                     if (particle2 != null) {
-                        particle2.multiplyVelocity(qb);
+                        particle2.multiplyVelocity(rb);
                     }
                 }
 

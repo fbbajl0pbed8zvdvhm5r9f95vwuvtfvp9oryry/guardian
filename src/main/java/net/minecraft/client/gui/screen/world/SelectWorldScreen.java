@@ -49,7 +49,7 @@ public class SelectWorldScreen extends Screen {
                 super.setFocused(true);
             }
         };
-        this.f_8575388.setResponder((integer, string) -> this.worldList.load(() -> string));
+        this.f_8575388.setResponder((integer, string) -> this.worldList.load(() -> string, false));
         this.worldList = new WorldSelectionList(
             this, this.minecraft, this.width, this.height, 48, this.height - 64, 36, () -> this.f_8575388.getText(), this.worldList
         );
