@@ -1,7 +1,6 @@
 package net.minecraft.world;
 
 import java.util.Random;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,12 +14,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.dimension.Dimension;
-import net.minecraft.world.saveddata.SavedData;
-import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.tick.TickList;
 
-public interface WorldAccess extends WorldView, ModifiableWorld {
+public interface WorldAccess extends WorldView, SavedDataAccess, ModifiableWorld {
     long getSeed();
 
     default float getMoonSize() {
@@ -51,12 +48,6 @@ public interface WorldAccess extends WorldView, ModifiableWorld {
     WorldData getData();
 
     LocalDifficulty getLocalDifficulty(BlockPos blockPos);
-
-    @Nullable
-    <T extends SavedData> T loadSavedData(Function<String, T> function, String string);
-
-    @Nullable
-    SavedDataStorage getSavedDataStorage();
 
     default Difficulty getDifficulty() {
         return this.getData().getDifficulty();

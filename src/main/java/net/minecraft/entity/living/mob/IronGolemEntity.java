@@ -28,12 +28,14 @@ import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.BlockParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -271,7 +273,15 @@ public class IronGolemEntity extends GolemEntity {
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        return worldView.hasNoCollisions(this, this.getShape()) && worldView.isUnobstructed(this, this.getShape());
+        BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
+        BlockState blockState = worldView.getBlockState(blockPos);
+        BlockState blockState2 = worldView.getBlockState(blockPos.down());
+        BlockState blockState3 = worldView.getBlockState(blockPos.up());
+        return blockState2.isFullBlock()
+            && NaturalSpawner.canSpawnInside(blockState3, blockState3.getFluidState())
+            && NaturalSpawner.canSpawnInside(blockState, Fluids.EMPTY.defaultState())
+            && worldView.hasNoCollisions(this, this.getShape())
+            && worldView.isUnobstructed(this, this.getShape());
     }
 }
 

@@ -25,6 +25,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.TheEndDimension;
 
 public class FireBlock extends Block {
@@ -250,7 +251,8 @@ public class FireBlock extends Block {
     @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         if (blockState2.getBlock() != blockState.getBlock()) {
-            if (world.dimension.getType().getId() > 0 || !((PortalBlock)Blocks.NETHER_PORTAL).create(world, blockPos)) {
+            if (world.dimension.getType() != DimensionType.OVERWORLD && world.dimension.getType() != DimensionType.NETHER
+                || !((PortalBlock)Blocks.NETHER_PORTAL).create(world, blockPos)) {
                 if (!blockState.canSurvive(world, blockPos)) {
                     world.removeBlock(blockPos);
                 } else {

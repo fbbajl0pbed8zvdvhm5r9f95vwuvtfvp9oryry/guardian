@@ -55,7 +55,7 @@ public class ClientChunkCache implements ChunkSource {
     public WorldChunk replaceChunk(int i, int j, PacketByteBuf packetByteBuf, int k, boolean bl) {
         synchronized (this.chunks) {
             long l = ChunkPos.toLong(i, j);
-            WorldChunk worldChunk = this.chunks.computeIfAbsent(l, long_ -> new WorldChunk(this.world, i, j, new Biome[256]));
+            WorldChunk worldChunk = this.chunks.computeIfAbsent(l, lx -> new WorldChunk(this.world, i, j, new Biome[256]));
             worldChunk.update(packetByteBuf, k, bl);
             worldChunk.setLoaded(true);
             return worldChunk;

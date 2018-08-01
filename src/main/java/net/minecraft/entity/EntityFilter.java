@@ -13,6 +13,7 @@ import net.minecraft.scoreboard.team.AbstractTeam;
 
 public final class EntityFilter {
     public static final Predicate<Entity> ALIVE = Entity::isAlive;
+    public static final Predicate<LivingEntity> f_2389759 = LivingEntity::isAlive;
     public static final Predicate<Entity> NOT_RIDING = entity -> entity.isAlive() && !entity.hasPassengers() && !entity.isRiding();
     public static final Predicate<Entity> INVENTORY = entity -> entity instanceof Inventory && entity.isAlive();
     public static final Predicate<Entity> NOT_SPECTATOR_NOT_CREATIVE = entity -> !(entity instanceof PlayerEntity)

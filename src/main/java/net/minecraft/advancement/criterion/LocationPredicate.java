@@ -97,7 +97,7 @@ public class LocationPredicate {
         }
 
         if (this.dimension != null) {
-            jsonObject.addProperty("dimension", this.dimension.getKey());
+            jsonObject.addProperty("dimension", DimensionType.getKey(this.dimension).toString());
         }
 
         if (this.structure != null) {
@@ -118,7 +118,9 @@ public class LocationPredicate {
             NumberPredicate.Floats floats = NumberPredicate.Floats.fromJson(jsonObject2.get("x"));
             NumberPredicate.Floats floats2 = NumberPredicate.Floats.fromJson(jsonObject2.get("y"));
             NumberPredicate.Floats floats3 = NumberPredicate.Floats.fromJson(jsonObject2.get("z"));
-            DimensionType dimensionType = jsonObject.has("dimension") ? DimensionType.byKey(JsonUtils.getString(jsonObject, "dimension")) : null;
+            DimensionType dimensionType = jsonObject.has("dimension")
+                ? DimensionType.byKey(new Identifier(JsonUtils.getString(jsonObject, "dimension")))
+                : null;
             String string = jsonObject.has("feature") ? JsonUtils.getString(jsonObject, "feature") : null;
             Biome biome = null;
             if (jsonObject.has("biome")) {

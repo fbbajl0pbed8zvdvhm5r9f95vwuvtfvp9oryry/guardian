@@ -33,9 +33,6 @@ public class BlockTags {
     public static final Tag<Block> SLABS = register("slabs");
     public static final Tag<Block> ANVIL = register("anvil");
     public static final Tag<Block> RAILS = register("rails");
-    public static final Tag<Block> CORAL_BLOCKS = register("coral_blocks");
-    public static final Tag<Block> CORALS = register("corals");
-    public static final Tag<Block> WALL_CORALS = register("wall_corals");
     public static final Tag<Block> LEAVES = register("leaves");
     public static final Tag<Block> TRAPDOORS = register("trapdoors");
     public static final Tag<Block> FLOWER_POTS = register("flower_pots");
@@ -43,6 +40,11 @@ public class BlockTags {
     public static final Tag<Block> ICE = register("ice");
     public static final Tag<Block> VALID_SPAWN = register("valid_spawn");
     public static final Tag<Block> IMPERMEABLE = register("impermeable");
+    public static final Tag<Block> UNDERWATER_BONEMEALS = register("underwater_bonemeals");
+    public static final Tag<Block> CORAL_BLOCKS = register("coral_blocks");
+    public static final Tag<Block> WALL_CORALS = register("wall_corals");
+    public static final Tag<Block> CORAL_PLANTS = register("coral_plants");
+    public static final Tag<Block> CORALS = register("corals");
 
     public static void reset(TagCollection<Block> tagCollection) {
         all = tagCollection;

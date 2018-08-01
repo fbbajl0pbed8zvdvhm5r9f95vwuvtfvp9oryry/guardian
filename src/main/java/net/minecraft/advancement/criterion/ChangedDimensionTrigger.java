@@ -53,8 +53,8 @@ public class ChangedDimensionTrigger implements CriterionTrigger<ChangedDimensio
     }
 
     public ChangedDimensionTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-        DimensionType dimensionType = jsonObject.has("from") ? DimensionType.byKey(JsonUtils.getString(jsonObject, "from")) : null;
-        DimensionType dimensionType2 = jsonObject.has("to") ? DimensionType.byKey(JsonUtils.getString(jsonObject, "to")) : null;
+        DimensionType dimensionType = jsonObject.has("from") ? DimensionType.byKey(new Identifier(JsonUtils.getString(jsonObject, "from"))) : null;
+        DimensionType dimensionType2 = jsonObject.has("to") ? DimensionType.byKey(new Identifier(JsonUtils.getString(jsonObject, "to"))) : null;
         return new ChangedDimensionTrigger.Instance(dimensionType, dimensionType2);
     }
 
@@ -89,11 +89,11 @@ public class ChangedDimensionTrigger implements CriterionTrigger<ChangedDimensio
         public JsonElement toJson() {
             JsonObject jsonObject = new JsonObject();
             if (this.from != null) {
-                jsonObject.addProperty("from", this.from.getKey());
+                jsonObject.addProperty("from", DimensionType.getKey(this.from).toString());
             }
 
             if (this.to != null) {
-                jsonObject.addProperty("to", this.to.getKey());
+                jsonObject.addProperty("to", DimensionType.getKey(this.to).toString());
             }
 
             return jsonObject;

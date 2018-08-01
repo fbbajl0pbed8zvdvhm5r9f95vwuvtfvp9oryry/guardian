@@ -1,8 +1,16 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableMap.Builder;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import it.unimi.dsi.fastutil.objects.Object2FloatMap;
+import it.unimi.dsi.fastutil.objects.Object2FloatMaps;
+import it.unimi.dsi.fastutil.objects.Object2FloatOpenCustomHashMap;
 import java.io.File;
+import java.util.List;
 import java.util.ListIterator;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.concurrent.ThreadFactory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,7 +21,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 import net.minecraft.world.dimension.DimensionType;
-import net.minecraft.world.storage.SavedDataStorage;
+import net.minecraft.world.storage.DimensionDataStorage;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.logging.log4j.LogManager;
@@ -24,24 +32,22 @@ public class C_7124129 {
     private static final ThreadFactory f_5377654 = new ThreadFactoryBuilder().setDaemon(true).build();
     private final String f_1001118;
     private final WorldStorage f_9976348;
-    private final SavedDataStorage f_7512123;
+    private final DimensionDataStorage f_7512123;
     private final Thread f_6506523;
     private volatile boolean f_3962746 = true;
     private volatile boolean f_7992842 = false;
-    private volatile float f_1272929;
-    private volatile float f_5767398;
-    private volatile float f_6832444;
     private volatile float f_4395930;
     private volatile int f_5698298;
     private volatile int f_6480378 = 0;
     private volatile int f_8960301 = 0;
+    private final Object2FloatMap<DimensionType> f_6384815 = Object2FloatMaps.synchronize(new Object2FloatOpenCustomHashMap<>(Utils.identityStrategy()));
     private volatile Text f_8055701 = new TranslatableText("optimizeWorld.stage.counting");
 
     public C_7124129(String string, WorldStorageSource worldStorageSource, WorldData worldData) {
         this.f_1001118 = worldData.getName();
         this.f_9976348 = worldStorageSource.get(string, null);
         this.f_9976348.saveData(worldData);
-        this.f_7512123 = new SavedDataStorage(this.f_9976348);
+        this.f_7512123 = new DimensionDataStorage(this.f_9976348);
         this.f_6506523 = f_5377654.newThread(this::m_4270658);
         this.f_6506523.setUncaughtExceptionHandler(this::m_2534439);
         this.f_6506523.start();
@@ -65,39 +71,54 @@ public class C_7124129 {
     private void m_4270658() {
         File file = this.f_9976348.getDirectory();
         C_4786921 c_4786921 = new C_4786921(file);
-        c_4786921.m_3260371();
-        AnvilChunkStorage anvilChunkStorage = new AnvilChunkStorage(file, this.f_9976348.getDataFixer());
-        AnvilChunkStorage anvilChunkStorage2 = new AnvilChunkStorage(new File(file, "DIM-1"), this.f_9976348.getDataFixer());
-        AnvilChunkStorage anvilChunkStorage3 = new AnvilChunkStorage(new File(file, "DIM1"), this.f_9976348.getDataFixer());
+        Builder<DimensionType, AnvilChunkStorage> builder = ImmutableMap.builder();
+
+        for (DimensionType dimensionType : DimensionType.getAll()) {
+            builder.put(dimensionType, new AnvilChunkStorage(dimensionType.getDir(file), this.f_9976348.getDataFixer()));
+        }
+
+        Map<DimensionType, AnvilChunkStorage> map = builder.build();
         long l = Utils.getTimeMillis();
-        ListIterator<ChunkPos> listIterator = c_4786921.m_5105553().listIterator();
-        ListIterator<ChunkPos> listIterator2 = c_4786921.m_0019748().listIterator();
-        ListIterator<ChunkPos> listIterator3 = c_4786921.m_4203847().listIterator();
-        this.f_5698298 = c_4786921.m_5105553().size() + c_4786921.m_0019748().size() + c_4786921.m_4203847().size();
+        this.f_5698298 = 0;
+        Builder<DimensionType, ListIterator<ChunkPos>> builder2 = ImmutableMap.builder();
+
+        for (DimensionType dimensionType2 : DimensionType.getAll()) {
+            List<ChunkPos> list = c_4786921.m_2729506(dimensionType2);
+            builder2.put(dimensionType2, list.listIterator());
+            this.f_5698298 = this.f_5698298 + list.size();
+        }
+
+        ImmutableMap<DimensionType, ListIterator<ChunkPos>> immutableMap = builder2.build();
         float f = this.f_5698298;
         this.f_8055701 = new TranslatableText("optimizeWorld.stage.structures");
-        anvilChunkStorage.getDataVersion(DimensionType.OVERWORLD, this.f_7512123);
-        anvilChunkStorage2.getDataVersion(DimensionType.NETHER, this.f_7512123);
-        anvilChunkStorage3.getDataVersion(DimensionType.THE_END, this.f_7512123);
+
+        for (Entry<DimensionType, AnvilChunkStorage> entry : map.entrySet()) {
+            entry.getValue().getDataVersion(entry.getKey(), this.f_7512123);
+        }
+
         this.f_7512123.save();
         this.f_8055701 = new TranslatableText("optimizeWorld.stage.upgrading");
+        if (f <= 0.0F) {
+            for (DimensionType dimensionType3 : DimensionType.getAll()) {
+                this.f_6384815.put(dimensionType3, 1.0F / map.size());
+            }
+        }
 
         while (this.f_3962746) {
             boolean bl = false;
-            bl |= this.m_1103897(anvilChunkStorage, listIterator, DimensionType.OVERWORLD);
-            bl |= this.m_1103897(anvilChunkStorage2, listIterator2, DimensionType.NETHER);
-            bl |= this.m_1103897(anvilChunkStorage3, listIterator3, DimensionType.THE_END);
-            if (f > 0.0F) {
-                this.f_1272929 = listIterator.nextIndex() / f;
-                this.f_5767398 = listIterator2.nextIndex() / f;
-                this.f_6832444 = listIterator2.nextIndex() / f;
-            } else {
-                this.f_1272929 = 0.33333334F;
-                this.f_5767398 = 0.33333334F;
-                this.f_6832444 = 0.33333334F;
+            float g = 0.0F;
+
+            for (DimensionType dimensionType4 : DimensionType.getAll()) {
+                ListIterator<ChunkPos> listIterator = immutableMap.get(dimensionType4);
+                bl |= this.m_1103897(map.get(dimensionType4), listIterator, dimensionType4);
+                if (f > 0.0F) {
+                    float h = listIterator.nextIndex() / f;
+                    this.f_6384815.put(dimensionType4, h);
+                    g += h;
+                }
             }
 
-            this.f_4395930 = this.f_1272929 + this.f_5767398 + this.f_6832444;
+            this.f_4395930 = g;
             if (!bl) {
                 this.f_3962746 = false;
             }
@@ -106,9 +127,7 @@ public class C_7124129 {
         this.f_8055701 = new TranslatableText("optimizeWorld.stage.finished");
         l = Utils.getTimeMillis() - l;
         f_4988216.info("World optimizaton finished after {} ms", l);
-        anvilChunkStorage.flush();
-        anvilChunkStorage2.flush();
-        anvilChunkStorage3.flush();
+        map.values().forEach(AnvilChunkStorage::flush);
         this.f_7512123.save();
         this.f_9976348.forceSave();
         this.f_7992842 = true;
@@ -138,18 +157,8 @@ public class C_7124129 {
     }
 
     @Environment(EnvType.CLIENT)
-    public float m_9241630() {
-        return this.f_1272929;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float m_1265852() {
-        return this.f_5767398;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float m_4894882() {
-        return this.f_6832444;
+    public float m_6665550(DimensionType dimensionType) {
+        return this.f_6384815.getFloat(dimensionType);
     }
 
     @Environment(EnvType.CLIENT)

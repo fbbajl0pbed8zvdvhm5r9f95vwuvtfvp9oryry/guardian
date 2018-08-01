@@ -173,7 +173,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
     public void select() {
         if (this.info.isOutdated() || this.info.isOldCustomizedWorld()) {
             String string = I18n.translate("selectWorld.backupQuestion");
-            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "18w30b");
+            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "18w31a");
             if (this.info.isOldCustomizedWorld()) {
                 string = I18n.translate("selectWorld.backupQuestion.customized");
                 string2 = I18n.translate("selectWorld.backupWarning.customized");
@@ -247,7 +247,13 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
     }
 
     public void edit() {
-        this.minecraft.openScreen(new EditWorldScreen(this.screen, this.info.getSaveName()));
+        this.minecraft.openScreen(new EditWorldScreen((bl, i) -> {
+            if (bl) {
+                this.list.load(() -> this.screen.f_8575388.getText(), true);
+            }
+
+            this.minecraft.openScreen(this.screen);
+        }, this.info.getSaveName()));
     }
 
     public void recreate() {

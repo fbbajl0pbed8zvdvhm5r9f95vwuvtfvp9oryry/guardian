@@ -32,6 +32,7 @@ public class CommandFunction {
         List<CommandFunction.Entry> list2 = Lists.newArrayListWithCapacity(list.size());
 
         for (int i = 0; i < list.size(); i++) {
+            int j = i + 1;
             String string = list.get(i).trim();
             StringReader stringReader = new StringReader(string);
             if (stringReader.canRead() && stringReader.peek() != '#') {
@@ -39,7 +40,7 @@ public class CommandFunction {
                     stringReader.skip();
                     if (stringReader.peek() == '/') {
                         throw new IllegalArgumentException(
-                            "Unknown or invalid command '" + string + "' on line " + i + " (if you intended to make a comment, use '#' not '//')"
+                            "Unknown or invalid command '" + string + "' on line " + j + " (if you intended to make a comment, use '#' not '//')"
                         );
                     }
 
@@ -48,7 +49,7 @@ public class CommandFunction {
                         "Unknown or invalid command '"
                             + string
                             + "' on line "
-                            + i
+                            + j
                             + " (did you mean '"
                             + string2
                             + "'? Do not use a preceding forwards slash.)"
@@ -74,12 +75,12 @@ public class CommandFunction {
 
                     list2.add(new CommandFunction.CommandEntry(parseResults));
                 } catch (CommandSyntaxException commandSyntaxException) {
-                    throw new IllegalArgumentException("Whilst parsing command on line " + i + ": " + commandSyntaxException.getMessage());
+                    throw new IllegalArgumentException("Whilst parsing command on line " + j + ": " + commandSyntaxException.getMessage());
                 }
             }
         }
 
-        return new CommandFunction(identifier, list2.toArray(new CommandFunction.Entry[list2.size()]));
+        return new CommandFunction(identifier, list2.toArray(new CommandFunction.Entry[0]));
     }
 
     public static class CommandEntry implements CommandFunction.Entry {

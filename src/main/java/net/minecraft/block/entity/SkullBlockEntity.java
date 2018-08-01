@@ -54,12 +54,11 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         if (nbtCompound.contains("Owner", 10)) {
-            this.profile = NbtUtils.readProfile(nbtCompound.getCompound("Owner"));
+            this.setProfile(NbtUtils.readProfile(nbtCompound.getCompound("Owner")));
         } else if (nbtCompound.contains("ExtraType", 8)) {
             String string = nbtCompound.getString("ExtraType");
             if (!StringUtils.isStringEmpty(string)) {
-                this.profile = new GameProfile(null, string);
-                this.updateProfile();
+                this.setProfile(new GameProfile(null, string));
             }
         }
     }

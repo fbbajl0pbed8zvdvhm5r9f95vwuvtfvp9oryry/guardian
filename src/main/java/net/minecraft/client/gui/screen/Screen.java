@@ -102,7 +102,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
         List<String> list2 = Lists.newArrayList();
 
         for (Text text : list) {
-            list2.add(text.copy().getFormattedString());
+            list2.add(text.getFormattedString());
         }
 
         return list2;

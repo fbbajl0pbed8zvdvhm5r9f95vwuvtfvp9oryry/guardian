@@ -175,7 +175,7 @@ public class PistonBaseBlock extends FacingBlock {
                 return false;
             }
 
-            world.setBlockState(blockPos, blockState.set(EXTENDED, true), 3);
+            world.setBlockState(blockPos, blockState.set(EXTENDED, true), 67);
             world.playSound(null, blockPos, SoundEvents.BLOCK_PISTON_EXTEND, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.25F + 0.6F);
         } else if (i == 1 || i == 2) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos.offset(direction));

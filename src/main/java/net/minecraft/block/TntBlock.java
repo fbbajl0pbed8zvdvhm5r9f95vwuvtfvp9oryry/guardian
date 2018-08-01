@@ -54,12 +54,12 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!bl && blockState.get(UNSTABLE)) {
+    public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
+        if (!world.isClient() && !playerEntity.isCreative() && blockState.get(UNSTABLE)) {
             this.ignite(world, blockPos);
         }
 
-        super.onRemoved(blockState, world, blockPos, blockState2, bl);
+        super.beforeMinedByPlayer(world, blockPos, blockState, playerEntity);
     }
 
     @Override

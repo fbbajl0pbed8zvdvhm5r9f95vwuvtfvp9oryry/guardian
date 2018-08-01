@@ -199,7 +199,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
                         j++;
                         if (i <= 4) {
                             i++;
-                            Text text = itemStack2.getHoverName().copy();
+                            Text text = itemStack2.getHoverName().deepCopy();
                             text.append(" x").append(String.valueOf(itemStack2.getSize()));
                             list.add(text);
                         }

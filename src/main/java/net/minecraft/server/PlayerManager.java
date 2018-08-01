@@ -131,7 +131,7 @@ public abstract class PlayerManager {
                 serverPlayerEntity.getNetworkId(),
                 serverPlayerEntity.interactionManager.getGameMode(),
                 worldData.isHardcore(),
-                serverWorld.dimension.getType().getId(),
+                serverWorld.dimension.getType(),
                 serverWorld.getDifficulty(),
                 this.getMaxCount(),
                 worldData.getGeneratorType(),
@@ -219,9 +219,9 @@ public abstract class PlayerManager {
         }
     }
 
-    public void setWorld(ServerWorld[] serverWorlds) {
-        this.dataStorage = serverWorlds[0].getStorage().getPlayerDataStorage();
-        serverWorlds[0].getWorldBorder().addListener(new WorldBorderListener() {
+    public void setWorld(ServerWorld serverWorld) {
+        this.dataStorage = serverWorld.getStorage().getPlayerDataStorage();
+        serverWorld.getWorldBorder().addListener(new WorldBorderListener() {
             @Override
             public void onSizeChanged(WorldBorder worldBorder, double d) {
                 PlayerManager.this.sendPacket(new WorldBorderS2CPacket(worldBorder, WorldBorderS2CPacket.Type.SET_SIZE));
@@ -281,7 +281,7 @@ public abstract class PlayerManager {
 
     @Nullable
     public NbtCompound load(ServerPlayerEntity serverPlayerEntity) {
-        NbtCompound nbtCompound = this.server.worlds[0].getData().getPlayerData();
+        NbtCompound nbtCompound = this.server.getWorld(DimensionType.OVERWORLD).getData().getPlayerData();
         NbtCompound nbtCompound2;
         if (serverPlayerEntity.getName().getString().equals(this.server.getUsername()) && nbtCompound != null) {
             nbtCompound2 = nbtCompound;
@@ -422,7 +422,7 @@ public abstract class PlayerManager {
         return new ServerPlayerEntity(this.server, this.server.getWorld(DimensionType.OVERWORLD), gameProfile, serverPlayerInteractionManager);
     }
 
-    public ServerPlayerEntity respawn(ServerPlayerEntity serverPlayerEntity, int i, boolean bl) {
+    public ServerPlayerEntity respawn(ServerPlayerEntity serverPlayerEntity, DimensionType dimensionType, boolean bl) {
         serverPlayerEntity.getServerWorld().getEntityMap().onPlayerRespawn(serverPlayerEntity);
         serverPlayerEntity.getServerWorld().getEntityMap().onEntityRemoved(serverPlayerEntity);
         serverPlayerEntity.getServerWorld().getChunkMap().removePlayer(serverPlayerEntity);
@@ -430,7 +430,7 @@ public abstract class PlayerManager {
         this.server.getWorld(serverPlayerEntity.dimension).removeEntityNow(serverPlayerEntity);
         BlockPos blockPos = serverPlayerEntity.getSpawnPoint();
         boolean bl2 = serverPlayerEntity.isRespawnForced();
-        serverPlayerEntity.dimension = i;
+        serverPlayerEntity.dimension = dimensionType;
         ServerPlayerInteractionManager serverPlayerInteractionManager;
         if (this.server.isDemo()) {
             serverPlayerInteractionManager = new DemoServerPlayerInteractionManager(this.server.getWorld(serverPlayerEntity.dimension));
@@ -500,10 +500,10 @@ public abstract class PlayerManager {
         this.updatePermissions(serverPlayerEntity, i);
     }
 
-    public void changeDimension(ServerPlayerEntity serverPlayerEntity, int i) {
-        int j = serverPlayerEntity.dimension;
+    public void changeDimension(ServerPlayerEntity serverPlayerEntity, DimensionType dimensionType) {
+        DimensionType dimensionType2 = serverPlayerEntity.dimension;
         ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
-        serverPlayerEntity.dimension = i;
+        serverPlayerEntity.dimension = dimensionType;
         ServerWorld serverWorld2 = this.server.getWorld(serverPlayerEntity.dimension);
         serverPlayerEntity.networkHandler
             .sendPacket(
@@ -517,7 +517,7 @@ public abstract class PlayerManager {
         this.updatePermissions(serverPlayerEntity);
         serverWorld.removeEntityNow(serverPlayerEntity);
         serverPlayerEntity.removed = false;
-        this.changeDimension(serverPlayerEntity, j, serverWorld, serverWorld2);
+        this.changeDimension(serverPlayerEntity, dimensionType2, serverWorld, serverWorld2);
         this.onChangedDimension(serverPlayerEntity, serverWorld);
         serverPlayerEntity.networkHandler
             .teleport(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
@@ -531,20 +531,20 @@ public abstract class PlayerManager {
         }
     }
 
-    public void changeDimension(Entity entity, int i, ServerWorld serverWorld, ServerWorld serverWorld2) {
+    public void changeDimension(Entity entity, DimensionType dimensionType, ServerWorld serverWorld, ServerWorld serverWorld2) {
         double d = entity.x;
         double e = entity.z;
         double f = 8.0;
         float g = entity.yaw;
         serverWorld.profiler.push("moving");
-        if (entity.dimension == -1) {
+        if (entity.dimension == DimensionType.NETHER) {
             d = MathHelper.clamp(d / 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
             e = MathHelper.clamp(e / 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
             entity.setPositionAndAngles(d, entity.y, e, entity.yaw, entity.pitch);
             if (entity.isAlive()) {
                 serverWorld.tickEntity(entity, false);
             }
-        } else if (entity.dimension == 0) {
+        } else if (entity.dimension == DimensionType.OVERWORLD) {
             d = MathHelper.clamp(d * 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
             e = MathHelper.clamp(e * 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
             entity.setPositionAndAngles(d, entity.y, e, entity.yaw, entity.pitch);
@@ -553,7 +553,7 @@ public abstract class PlayerManager {
             }
         } else {
             BlockPos blockPos;
-            if (i == 1) {
+            if (dimensionType == DimensionType.THE_END) {
                 blockPos = serverWorld2.getSpawnPoint();
             } else {
                 blockPos = serverWorld2.getForcedSpawnPoint();
@@ -569,7 +569,7 @@ public abstract class PlayerManager {
         }
 
         serverWorld.profiler.pop();
-        if (i != 1) {
+        if (dimensionType != DimensionType.THE_END) {
             serverWorld.profiler.push("placing");
             d = MathHelper.clamp((int)d, -29999872, 29999872);
             e = MathHelper.clamp((int)e, -29999872, 29999872);
@@ -599,10 +599,10 @@ public abstract class PlayerManager {
         }
     }
 
-    public void sendPacket(Packet<?> packet, int i) {
-        for (int j = 0; j < this.players.size(); j++) {
-            ServerPlayerEntity serverPlayerEntity = this.players.get(j);
-            if (serverPlayerEntity.dimension == i) {
+    public void sendPacket(Packet<?> packet, DimensionType dimensionType) {
+        for (int i = 0; i < this.players.size(); i++) {
+            ServerPlayerEntity serverPlayerEntity = this.players.get(i);
+            if (serverPlayerEntity.dimension == dimensionType) {
                 serverPlayerEntity.networkHandler.sendPacket(packet);
             }
         }
@@ -692,7 +692,7 @@ public abstract class PlayerManager {
     public boolean isOp(GameProfile gameProfile) {
         return this.ops.contains(gameProfile)
             || this.server.isSingleplayer()
-                && this.server.worlds[0].getData().allowCommands()
+                && this.server.getWorld(DimensionType.OVERWORLD).getData().allowCommands()
                 && this.server.getUsername().equalsIgnoreCase(gameProfile.getName())
             || this.allowCommands;
     }
@@ -708,14 +708,14 @@ public abstract class PlayerManager {
         return null;
     }
 
-    public void sendPacket(@Nullable PlayerEntity playerEntity, double d, double e, double f, double g, int i, Packet<?> packet) {
-        for (int j = 0; j < this.players.size(); j++) {
-            ServerPlayerEntity serverPlayerEntity = this.players.get(j);
-            if (serverPlayerEntity != playerEntity && serverPlayerEntity.dimension == i) {
+    public void sendPacket(@Nullable PlayerEntity playerEntity, double d, double e, double f, double g, DimensionType dimensionType, Packet<?> packet) {
+        for (int i = 0; i < this.players.size(); i++) {
+            ServerPlayerEntity serverPlayerEntity = this.players.get(i);
+            if (serverPlayerEntity != playerEntity && serverPlayerEntity.dimension == dimensionType) {
                 double h = d - serverPlayerEntity.x;
-                double k = e - serverPlayerEntity.y;
-                double l = f - serverPlayerEntity.z;
-                if (h * h + k * k + l * l < g * g) {
+                double j = e - serverPlayerEntity.y;
+                double k = f - serverPlayerEntity.z;
+                if (h * h + j * j + k * k < g * g) {
                     serverPlayerEntity.networkHandler.sendPacket(packet);
                 }
             }
@@ -748,7 +748,7 @@ public abstract class PlayerManager {
     }
 
     public void sendWorldInfo(ServerPlayerEntity serverPlayerEntity, ServerWorld serverWorld) {
-        WorldBorder worldBorder = this.server.worlds[0].getWorldBorder();
+        WorldBorder worldBorder = this.server.getWorld(DimensionType.OVERWORLD).getWorldBorder();
         serverPlayerEntity.networkHandler.sendPacket(new WorldBorderS2CPacket(worldBorder, WorldBorderS2CPacket.Type.INITIALIZE));
         serverPlayerEntity.networkHandler
             .sendPacket(new WorldTimeS2CPacket(serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean("doDaylightCycle")));
@@ -776,7 +776,7 @@ public abstract class PlayerManager {
     }
 
     public String[] getSavedIds() {
-        return this.server.worlds[0].getStorage().getPlayerDataStorage().getSavedPlayerIds();
+        return this.server.getWorld(DimensionType.OVERWORLD).getStorage().getPlayerDataStorage().getSavedPlayerIds();
     }
 
     public boolean isWhitelistEnforced() {
@@ -883,12 +883,11 @@ public abstract class PlayerManager {
 
     public void updateViewDistance(int i) {
         this.viewDistance = i;
-        if (this.server.worlds != null) {
-            for (ServerWorld serverWorld : this.server.worlds) {
-                if (serverWorld != null) {
-                    serverWorld.getChunkMap().updateViewDistance(i);
-                    serverWorld.getEntityMap().updateViewDistance(i);
-                }
+
+        for (ServerWorld serverWorld : this.server.getWorlds()) {
+            if (serverWorld != null) {
+                serverWorld.getChunkMap().updateViewDistance(i);
+                serverWorld.getEntityMap().updateViewDistance(i);
             }
         }
     }

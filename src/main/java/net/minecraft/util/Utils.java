@@ -183,12 +183,10 @@ public class Utils {
         return object;
     }
 
-    @Environment(EnvType.CLIENT)
     public static <K> Strategy<K> identityStrategy() {
         return Utils.IdentityStrategy.INSTANCE;
     }
 
-    @Environment(EnvType.CLIENT)
     enum IdentityStrategy implements Strategy<Object> {
         INSTANCE;
 

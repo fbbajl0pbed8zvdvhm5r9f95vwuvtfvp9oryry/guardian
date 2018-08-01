@@ -2,18 +2,17 @@ package net.minecraft.server.world;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.profiler.Profiler;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.village.SavedVillageData;
 
 public class ReadOnlyServerWorld extends ServerWorld {
-    private final ServerWorld delegate;
-
-    public ReadOnlyServerWorld(MinecraftServer minecraftServer, WorldStorage worldStorage, int i, ServerWorld serverWorld, Profiler profiler) {
-        super(minecraftServer, worldStorage, new ReadOnlyWorldData(serverWorld.getData()), i, profiler);
-        this.delegate = serverWorld;
+    public ReadOnlyServerWorld(
+        MinecraftServer minecraftServer, WorldStorage worldStorage, DimensionType dimensionType, ServerWorld serverWorld, Profiler profiler
+    ) {
+        super(minecraftServer, worldStorage, serverWorld.getDimensionDataStorage(), new ReadOnlyWorldData(serverWorld.getData()), dimensionType, profiler);
         serverWorld.getWorldBorder().addListener(new WorldBorderListener() {
             @Override
             public void onSizeChanged(WorldBorder worldBorder, double d) {
@@ -31,13 +30,13 @@ public class ReadOnlyServerWorld extends ServerWorld {
             }
 
             @Override
-            public void onWarningTimeChanged(WorldBorder worldBorder, int ix) {
-                ReadOnlyServerWorld.this.getWorldBorder().setWarningTime(ix);
+            public void onWarningTimeChanged(WorldBorder worldBorder, int i) {
+                ReadOnlyServerWorld.this.getWorldBorder().setWarningTime(i);
             }
 
             @Override
-            public void onWarningBlocksChanged(WorldBorder worldBorder, int ix) {
-                ReadOnlyServerWorld.this.getWorldBorder().setWarningDistance(ix);
+            public void onWarningBlocksChanged(WorldBorder worldBorder, int i) {
+                ReadOnlyServerWorld.this.getWorldBorder().setWarningDistance(i);
             }
 
             @Override
@@ -56,14 +55,12 @@ public class ReadOnlyServerWorld extends ServerWorld {
     protected void saveData() {
     }
 
-    @Override
-    public WorldAccess load() {
-        this.savedDataStorage = this.delegate.getSavedDataStorage();
+    public ReadOnlyServerWorld init() {
         String string = SavedVillageData.getId(this.dimension);
-        SavedVillageData savedVillageData = this.savedDataStorage.load(SavedVillageData::new, string);
+        SavedVillageData savedVillageData = this.loadSavedData(DimensionType.OVERWORLD, SavedVillageData::new, string);
         if (savedVillageData == null) {
             this.villages = new SavedVillageData(this);
-            this.savedDataStorage.set(string, this.villages);
+            this.setSavedData(DimensionType.OVERWORLD, string, this.villages);
         } else {
             this.villages = savedVillageData;
             this.villages.setWorld(this);

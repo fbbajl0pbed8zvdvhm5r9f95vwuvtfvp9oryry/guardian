@@ -15,6 +15,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.WorldData;
+import net.minecraft.world.dimension.DimensionType;
 
 public class DatapackCommand {
     private static final DynamicCommandExceptionType UNKNOWN_DATAPACK_EXCEPTION = new DynamicCommandExceptionType(
@@ -125,7 +126,7 @@ public class DatapackCommand {
         List<UnopenedPack> list = Lists.newArrayList(packRepository.getSelected());
         inserter.apply(list, unopenedPack);
         packRepository.select(list);
-        WorldData worldData = commandSourceStack.getServer().getWorld(0).getData();
+        WorldData worldData = commandSourceStack.getServer().getWorld(DimensionType.OVERWORLD).getData();
         worldData.getEnabledDataPacks().clear();
         packRepository.getSelected().forEach(unopenedPackx -> worldData.getEnabledDataPacks().add(unopenedPackx.getId()));
         worldData.getDisabledDataPacks().remove(unopenedPack.getId());
@@ -139,7 +140,7 @@ public class DatapackCommand {
         List<UnopenedPack> list = Lists.newArrayList(packRepository.getSelected());
         list.remove(unopenedPack);
         packRepository.select(list);
-        WorldData worldData = commandSourceStack.getServer().getWorld(0).getData();
+        WorldData worldData = commandSourceStack.getServer().getWorld(DimensionType.OVERWORLD).getData();
         worldData.getEnabledDataPacks().clear();
         packRepository.getSelected().forEach(unopenedPackx -> worldData.getEnabledDataPacks().add(unopenedPackx.getId()));
         worldData.getDisabledDataPacks().add(unopenedPack.getId());

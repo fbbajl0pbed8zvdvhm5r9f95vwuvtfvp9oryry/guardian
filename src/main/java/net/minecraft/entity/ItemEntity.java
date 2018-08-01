@@ -22,6 +22,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 
 public class ItemEntity extends Entity {
     private static final DataAttribute<ItemStack> ITEM = SyncedData.registerSerializer(ItemEntity.class, DataSerializers.ITEM_STACK);
@@ -309,8 +310,8 @@ public class ItemEntity extends Entity {
 
     @Nullable
     @Override
-    public Entity changeDimension(int i) {
-        Entity entity = super.changeDimension(i);
+    public Entity changeDimension(DimensionType dimensionType) {
+        Entity entity = super.changeDimension(dimensionType);
         if (!this.world.isClient && entity instanceof ItemEntity) {
             ((ItemEntity)entity).mergeWithNearbyItems();
         }

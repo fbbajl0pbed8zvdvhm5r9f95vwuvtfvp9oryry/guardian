@@ -105,7 +105,7 @@ public class DataSerializers {
         }
 
         public Text copy(Text text) {
-            return text.copy();
+            return text.deepCopy();
         }
     };
     public static final DataSerializer<Optional<Text>> OPTIONAL_TEXT_SERIALIZER = new DataSerializer<Optional<Text>>() {
@@ -128,7 +128,7 @@ public class DataSerializers {
         }
 
         public Optional<Text> copy(Optional<Text> optional) {
-            return optional.isPresent() ? Optional.of(optional.get().copy()) : Optional.empty();
+            return optional.isPresent() ? Optional.of(optional.get().deepCopy()) : Optional.empty();
         }
     };
     public static final DataSerializer<ItemStack> ITEM_STACK = new DataSerializer<ItemStack>() {

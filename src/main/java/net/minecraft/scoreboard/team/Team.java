@@ -45,7 +45,7 @@ public class Team extends AbstractTeam {
     public Text getDecoratedDisplayName() {
         Text text = TextUtils.wrapInSquareBrackets(
             this.displayName
-                .copy()
+                .deepCopy()
                 .withStyle(style -> style.setInsertion(this.name).setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.name))))
         );
         Formatting formatting = this.getColor();
@@ -66,7 +66,7 @@ public class Team extends AbstractTeam {
     }
 
     public void setPrefix(@Nullable Text text) {
-        this.prefix = text == null ? new LiteralText("") : text.copy();
+        this.prefix = text == null ? new LiteralText("") : text.deepCopy();
         this.scoreboard.onTeamUpdated(this);
     }
 
@@ -75,7 +75,7 @@ public class Team extends AbstractTeam {
     }
 
     public void setSuffix(@Nullable Text text) {
-        this.suffix = text == null ? new LiteralText("") : text.copy();
+        this.suffix = text == null ? new LiteralText("") : text.deepCopy();
         this.scoreboard.onTeamUpdated(this);
     }
 
@@ -100,7 +100,7 @@ public class Team extends AbstractTeam {
     }
 
     public static Text getMemberDisplayName(@Nullable AbstractTeam abstractTeam, Text text) {
-        return abstractTeam == null ? text.copy() : abstractTeam.getMemberDisplayName(text);
+        return abstractTeam == null ? text.deepCopy() : abstractTeam.getMemberDisplayName(text);
     }
 
     @Override

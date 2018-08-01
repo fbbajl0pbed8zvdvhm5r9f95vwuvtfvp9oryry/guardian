@@ -33,7 +33,7 @@ public class PumpkinBlock extends GrowableBlock {
         if (itemStack.getItem() == Items.SHEARS) {
             if (!world.isClient) {
                 Direction direction2 = direction.getAxis() == Direction.Axis.Y ? playerEntity.getHorizontalFacing().getOpposite() : direction;
-                world.playSound(playerEntity, blockPos, SoundEvents.BLOCK_PUMPKIN_CARVE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.playSound(null, blockPos, SoundEvents.BLOCK_PUMPKIN_CARVE, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 world.setBlockState(blockPos, Blocks.CARVED_PUMPKIN.defaultState().set(CarvedPumpkinBlock.FACING, direction2), 11);
                 ItemEntity itemEntity = new ItemEntity(
                     world,

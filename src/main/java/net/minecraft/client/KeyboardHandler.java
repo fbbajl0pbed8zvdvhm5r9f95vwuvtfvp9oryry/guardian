@@ -30,6 +30,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.dimension.DimensionType;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.system.MemoryUtil;
@@ -97,7 +98,7 @@ public class KeyboardHandler {
                     String.format(
                         Locale.ROOT,
                         "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f",
-                        this.minecraft.player.world.dimension.getType().getKey(),
+                        DimensionType.getKey(this.minecraft.player.world.dimension.getType()),
                         this.minecraft.player.x,
                         this.minecraft.player.y,
                         this.minecraft.player.z,

@@ -6,11 +6,14 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.Fertilizable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 
 public class BoneMealItem extends DyeItem {
     public BoneMealItem(DyeColor dyeColor, Item.Properties properties) {
@@ -62,24 +65,30 @@ public class BoneMealItem extends DyeItem {
     }
 
     public static boolean growUnderwaterPlant(ItemStack itemStack, World world, BlockPos blockPos) {
-        BlockState blockState = Blocks.SEA_GRASS.defaultState();
         if (world.getBlockState(blockPos).getBlock() == Blocks.WATER && world.getFluidState(blockPos).getLevel() == 8) {
             if (!world.isClient) {
-                label36:
+                label48:
                 for (int i = 0; i < 128; i++) {
                     BlockPos blockPos2 = blockPos;
+                    Biome biome = world.getBiome(blockPos2);
+                    BlockState blockState = BlockTags.UNDERWATER_BONEMEALS.pick(world.random).defaultState();
 
                     for (int j = 0; j < i / 16; j++) {
+                        biome = world.getBiome(blockPos2);
                         blockPos2 = blockPos2.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
                         if (!blockState.canSurvive(world, blockPos2)) {
-                            continue label36;
+                            continue label48;
                         }
                     }
 
                     if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER
                         && world.getFluidState(blockPos2).getLevel() == 8
                         && blockState.canSurvive(world, blockPos2)) {
-                        world.setBlockState(blockPos2, blockState, 3);
+                        if (!blockState.is(BlockTags.CORAL_PLANTS)) {
+                            world.setBlockState(blockPos2, blockState, 3);
+                        } else if (biome == Biomes.WARM_OCEAN || biome == Biomes.DEEP_WARM_OCEAN) {
+                            world.setBlockState(blockPos2, blockState, 3);
+                        }
                     }
                 }
 

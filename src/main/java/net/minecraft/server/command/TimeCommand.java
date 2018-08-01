@@ -66,7 +66,7 @@ public class TimeCommand {
     }
 
     public static int setTimeOfDay(CommandSourceStack commandSourceStack, int i) {
-        for (ServerWorld serverWorld : commandSourceStack.getServer().worlds) {
+        for (ServerWorld serverWorld : commandSourceStack.getServer().getWorlds()) {
             serverWorld.setTimeOfDay(i);
         }
 
@@ -75,7 +75,7 @@ public class TimeCommand {
     }
 
     public static int addToTimeOfDay(CommandSourceStack commandSourceStack, int i) {
-        for (ServerWorld serverWorld : commandSourceStack.getServer().worlds) {
+        for (ServerWorld serverWorld : commandSourceStack.getServer().getWorlds()) {
             serverWorld.setTimeOfDay(serverWorld.getTimeOfDay() + i);
         }
 

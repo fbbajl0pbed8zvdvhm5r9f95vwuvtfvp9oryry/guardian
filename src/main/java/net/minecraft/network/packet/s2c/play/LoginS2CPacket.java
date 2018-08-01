@@ -8,13 +8,14 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int gameVersion;
     private boolean hardcore;
     private GameMode gameMode;
-    private int dimension;
+    private DimensionType dimension;
     private Difficulty difficulty;
     private int maxPlayerCount;
     private WorldGeneratorType generatorType;
@@ -23,12 +24,14 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
     public LoginS2CPacket() {
     }
 
-    public LoginS2CPacket(int i, GameMode gameMode, boolean bl, int j, Difficulty difficulty, int k, WorldGeneratorType worldGeneratorType, boolean bl2) {
+    public LoginS2CPacket(
+        int i, GameMode gameMode, boolean bl, DimensionType dimensionType, Difficulty difficulty, int j, WorldGeneratorType worldGeneratorType, boolean bl2
+    ) {
         this.gameVersion = i;
-        this.dimension = j;
+        this.dimension = dimensionType;
         this.difficulty = difficulty;
         this.gameMode = gameMode;
-        this.maxPlayerCount = k;
+        this.maxPlayerCount = j;
         this.hardcore = bl;
         this.generatorType = worldGeneratorType;
         this.reducedDebugInfo = bl2;
@@ -41,7 +44,7 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.hardcore = (i & 8) == 8;
         i &= -9;
         this.gameMode = GameMode.byId(i);
-        this.dimension = packetByteBuf.readInt();
+        this.dimension = DimensionType.byId(packetByteBuf.readInt());
         this.difficulty = Difficulty.byId(packetByteBuf.readUnsignedByte());
         this.maxPlayerCount = packetByteBuf.readUnsignedByte();
         this.generatorType = WorldGeneratorType.byKey(packetByteBuf.readString(16));
@@ -61,7 +64,7 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
         }
 
         packetByteBuf.writeByte(i);
-        packetByteBuf.writeInt(this.dimension);
+        packetByteBuf.writeInt(this.dimension.getId());
         packetByteBuf.writeByte(this.difficulty.getId());
         packetByteBuf.writeByte(this.maxPlayerCount);
         packetByteBuf.writeString(this.generatorType.getKey());
@@ -88,7 +91,7 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getDimension() {
+    public DimensionType getDimension() {
         return this.dimension;
     }
 

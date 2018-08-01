@@ -17,6 +17,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 
 public class EnderPearlEntity extends ThrownEntity {
     private LivingEntity owner;
@@ -115,12 +116,12 @@ public class EnderPearlEntity extends ThrownEntity {
 
     @Nullable
     @Override
-    public Entity changeDimension(int i) {
-        if (this.thrower.dimension != i) {
+    public Entity changeDimension(DimensionType dimensionType) {
+        if (this.thrower.dimension != dimensionType) {
             this.thrower = null;
         }
 
-        return super.changeDimension(i);
+        return super.changeDimension(dimensionType);
     }
 }
 

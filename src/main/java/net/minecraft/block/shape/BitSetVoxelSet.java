@@ -63,10 +63,8 @@ public final class BitSetVoxelSet extends VoxelSet {
     }
 
     @Override
-    public boolean set(int i, int j, int k, boolean bl, boolean bl2) {
-        int l = this.index(i, j, k);
-        boolean bl3 = this.storage.get(l);
-        this.storage.set(l, bl2);
+    public void set(int i, int j, int k, boolean bl, boolean bl2) {
+        this.storage.set(this.index(i, j, k), bl2);
         if (bl && bl2) {
             this.minX = Math.min(this.minX, i);
             this.minY = Math.min(this.minY, j);
@@ -75,8 +73,6 @@ public final class BitSetVoxelSet extends VoxelSet {
             this.maxY = Math.max(this.maxY, j + 1);
             this.maxZ = Math.max(this.maxZ, k + 1);
         }
-
-        return bl3;
     }
 
     @Override
@@ -111,7 +107,9 @@ public final class BitSetVoxelSet extends VoxelSet {
     static BitSetVoxelSet join(
         VoxelSet voxelSet, VoxelSet voxelSet2, IndexMerger indexMerger, IndexMerger indexMerger2, IndexMerger indexMerger3, BooleanOp booleanOp
     ) {
-        BitSetVoxelSet bitSetVoxelSet = new BitSetVoxelSet(indexMerger.size() - 1, indexMerger2.size() - 1, indexMerger3.size() - 1);
+        BitSetVoxelSet bitSetVoxelSet = new BitSetVoxelSet(
+            indexMerger.getList().size() - 1, indexMerger2.getList().size() - 1, indexMerger3.getList().size() - 1
+        );
         int[] is = new int[]{Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
         indexMerger.forMergedIndexes((i, j, k) -> {
             boolean[] bls = new boolean[]{false};

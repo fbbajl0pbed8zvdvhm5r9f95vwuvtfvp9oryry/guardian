@@ -40,14 +40,17 @@ public class ServerChunkCache implements ChunkSource {
     private final ChunkGenerator<?> generator;
     private final ChunkStorage storage;
     private final Long2ObjectMap<WorldChunk> chunks = Long2ObjectMaps.synchronize(new ChunkMap(8192));
+    private WorldChunk lastChunk;
     private final WorldGenScheduler scheduler;
     private final TaskManager<ChunkPos, ChunkStatus, ProtoChunk> taskManager;
     private final ServerWorld world;
+    private final BlockableEventLoop runner;
 
     public ServerChunkCache(ServerWorld serverWorld, ChunkStorage chunkStorage, ChunkGenerator<?> chunkGenerator, BlockableEventLoop blockableEventLoop) {
         this.world = serverWorld;
         this.storage = chunkStorage;
         this.generator = chunkGenerator;
+        this.runner = blockableEventLoop;
         this.scheduler = new WorldGenScheduler(2, serverWorld, chunkGenerator, chunkStorage, blockableEventLoop);
         this.taskManager = new TaskManager<>(this.scheduler);
     }
@@ -73,9 +76,14 @@ public class ServerChunkCache implements ChunkSource {
     public WorldChunk getChunk(int i, int j, boolean bl, boolean bl2) {
         WorldChunk worldChunk;
         synchronized (this.storage) {
+            if (this.lastChunk != null && this.lastChunk.getPos().x == i && this.lastChunk.getPos().z == j) {
+                return this.lastChunk;
+            }
+
             long l = ChunkPos.toLong(i, j);
             worldChunk = this.chunks.get(l);
             if (worldChunk != null) {
+                this.lastChunk = worldChunk;
                 return worldChunk;
             }
 
@@ -92,7 +100,7 @@ public class ServerChunkCache implements ChunkSource {
         }
 
         if (worldChunk != null) {
-            worldChunk.load();
+            this.runner.execute(worldChunk::load);
             return worldChunk;
         }
 
@@ -163,9 +171,10 @@ public class ServerChunkCache implements ChunkSource {
             }
 
             this.chunks.put(l, worldChunk2);
+            this.lastChunk = worldChunk2;
         }
 
-        worldChunk2.load();
+        this.runner.execute(worldChunk2::load);
         return worldChunk2;
     }
 
@@ -227,6 +236,7 @@ public class ServerChunkCache implements ChunkSource {
                             worldChunk.unload();
                             this.saveChunk(worldChunk);
                             this.chunks.remove(long_);
+                            this.lastChunk = null;
                             i++;
                         }
                     }

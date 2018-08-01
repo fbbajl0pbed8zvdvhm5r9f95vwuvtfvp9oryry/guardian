@@ -22,14 +22,7 @@ public class KeyBindingText extends BaseText {
     }
 
     public KeyBindingText copy() {
-        KeyBindingText keyBindingText = new KeyBindingText(this.name);
-        keyBindingText.setStyle(this.getStyle().deepCopy());
-
-        for (Text text : this.getSiblings()) {
-            keyBindingText.append(text.copy());
-        }
-
-        return keyBindingText;
+        return new KeyBindingText(this.name);
     }
 
     @Override

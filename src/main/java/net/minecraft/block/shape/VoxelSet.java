@@ -37,7 +37,7 @@ public abstract class VoxelSet {
 
     public abstract boolean contains(int i, int j, int k);
 
-    public abstract boolean set(int i, int j, int k, boolean bl, boolean bl2);
+    public abstract void set(int i, int j, int k, boolean bl, boolean bl2);
 
     public boolean isEmpty() {
         for (Direction.Axis axis : AXES) {

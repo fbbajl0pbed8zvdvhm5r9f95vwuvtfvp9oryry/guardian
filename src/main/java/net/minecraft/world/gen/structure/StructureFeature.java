@@ -50,7 +50,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
                 long q = ChunkPos.toLong(o, p);
                 StructureStart structureStart = this.getStructureFromReference(worldAccess, chunkGenerator, (WorldGenRandom)random, q);
                 if (structureStart != INVALID && structureStart.getBounds().intersects(l, m, l + 15, m + 15)) {
-                    chunkGenerator.getStructureReferences(this).computeIfAbsent(n, long_ -> new LongOpenHashSet()).add(q);
+                    chunkGenerator.getStructureReferences(this).computeIfAbsent(n, lx -> new LongOpenHashSet()).add(q);
                     worldAccess.getChunkSource().getChunkForWorldGen(j, k, true).addStructureReference(this.getName(), q);
                     structureStart.postProcess(worldAccess, random, new StructureBox(l, m, l + 15, m + 15), new ChunkPos(j, k));
                     structureStart.postPlacement(new ChunkPos(j, k));

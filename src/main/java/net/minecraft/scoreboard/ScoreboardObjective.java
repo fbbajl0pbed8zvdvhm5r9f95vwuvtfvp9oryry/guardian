@@ -44,7 +44,7 @@ public class ScoreboardObjective {
 
     public Text generateBracketedDisplayName() {
         return TextUtils.wrapInSquareBrackets(
-            this.displayName.copy().withStyle(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.getName()))))
+            this.displayName.deepCopy().withStyle(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.getName()))))
         );
     }
 

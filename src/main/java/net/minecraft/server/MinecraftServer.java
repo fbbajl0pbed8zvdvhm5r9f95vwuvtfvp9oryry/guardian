@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
 import com.google.common.util.concurrent.Futures;
@@ -16,6 +17,7 @@ import com.mojang.datafixers.DataFixer;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufOutputStream;
 import io.netty.buffer.Unpooled;
+import it.unimi.dsi.fastutil.longs.LongIterator;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -32,6 +34,7 @@ import java.util.Base64;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
@@ -99,10 +102,12 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.chunk.SavedForcedChunkData;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.loot.LootTables;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
+import net.minecraft.world.storage.DimensionDataStorage;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
 import net.minecraft.world.storage.exception.SessionLockException;
@@ -124,7 +129,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     private final DataFixer dfu;
     private String serverIp;
     private int serverPort = -1;
-    public ServerWorld[] worlds;
+    private final Map<DimensionType, ServerWorld> worlds = Maps.newIdentityHashMap();
     private PlayerManager playerManager;
     private boolean running = true;
     private boolean stopped;
@@ -142,7 +147,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     private int worldHeight;
     private int playerIdleTimeout;
     public final long[] averageTickTimes = new long[100];
-    public long[][] worldTickTimes;
+    protected final Map<DimensionType, long[]> averageWorldTickTimes = Maps.newIdentityHashMap();
     private KeyPair keyPair;
     private String username;
     private String worldSaveName;
@@ -292,9 +297,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     public void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, JsonElement jsonElement) {
         this.convertWorld(string);
         this.setLoadingStage(new TranslatableText("menu.loadingLevel"));
-        this.worlds = new ServerWorld[3];
-        this.worldTickTimes = new long[this.worlds.length][100];
-        WorldStorage worldStorage = this.worldStorageSource.get(string, this);
+        WorldStorage worldStorage = this.getWorldStorageSource().get(string, this);
         this.findResourcePack(this.getWorldSaveName(), worldStorage);
         WorldData worldData = worldStorage.loadData();
         WorldSettings worldSettings;
@@ -316,42 +319,52 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         }
 
         this.loadDataPacks(worldStorage.getDirectory(), worldData);
+        DimensionDataStorage dimensionDataStorage = new DimensionDataStorage(worldStorage);
+        this.initWorlds(worldStorage, dimensionDataStorage, worldData, worldSettings);
+        this.setDifficulty(this.getDefaultDifficulty());
+        this.prepareWorlds(dimensionDataStorage);
+    }
 
-        for (int i = 0; i < this.worlds.length; i++) {
-            int j = 0;
-            if (i == 1) {
-                j = -1;
-            }
-
-            if (i == 2) {
-                j = 1;
-            }
-
-            if (i == 0) {
-                if (this.isDemo()) {
-                    this.worlds[i] = (ServerWorld)new DemoServerWorld(this, worldStorage, worldData, j, this.profiler).load();
-                } else {
-                    this.worlds[i] = (ServerWorld)new ServerWorld(this, worldStorage, worldData, j, this.profiler).load();
-                }
-
-                this.worlds[i].init(worldSettings);
-            } else {
-                this.worlds[i] = (ServerWorld)new ReadOnlyServerWorld(this, worldStorage, j, this.worlds[0], this.profiler).load();
-            }
-
-            this.worlds[i].addEventListener(new ServerWorldEventListener(this, this.worlds[i]));
-            if (!this.isSingleplayer()) {
-                this.worlds[i].getData().setDefaultGameMode(this.getDefaultGameMode());
-            }
+    public void initWorlds(WorldStorage worldStorage, DimensionDataStorage dimensionDataStorage, WorldData worldData, WorldSettings worldSettings) {
+        if (this.isDemo()) {
+            this.worlds
+                .put(
+                    DimensionType.OVERWORLD,
+                    new DemoServerWorld(this, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler).init()
+                );
+        } else {
+            this.worlds
+                .put(
+                    DimensionType.OVERWORLD,
+                    new ServerWorld(this, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler).init()
+                );
         }
 
-        this.playerManager.setWorld(this.worlds);
+        ServerWorld serverWorld = this.getWorld(DimensionType.OVERWORLD);
+        serverWorld.init(worldSettings);
+        serverWorld.addEventListener(new ServerWorldEventListener(this, serverWorld));
+        if (!this.isSingleplayer()) {
+            serverWorld.getData().setDefaultGameMode(this.getDefaultGameMode());
+        }
+
+        ReadOnlyServerWorld readOnlyServerWorld = new ReadOnlyServerWorld(this, worldStorage, DimensionType.NETHER, serverWorld, this.profiler).init();
+        this.worlds.put(DimensionType.NETHER, readOnlyServerWorld);
+        readOnlyServerWorld.addEventListener(new ServerWorldEventListener(this, readOnlyServerWorld));
+        if (!this.isSingleplayer()) {
+            readOnlyServerWorld.getData().setDefaultGameMode(this.getDefaultGameMode());
+        }
+
+        ReadOnlyServerWorld readOnlyServerWorld2 = new ReadOnlyServerWorld(this, worldStorage, DimensionType.THE_END, serverWorld, this.profiler).init();
+        this.worlds.put(DimensionType.THE_END, readOnlyServerWorld2);
+        readOnlyServerWorld2.addEventListener(new ServerWorldEventListener(this, readOnlyServerWorld2));
+        if (!this.isSingleplayer()) {
+            readOnlyServerWorld2.getData().setDefaultGameMode(this.getDefaultGameMode());
+        }
+
+        this.getPlayerManager().setWorld(serverWorld);
         if (worldData.getCustomBossEvents() != null) {
             this.getCustomBossEvents().readNbt(worldData.getCustomBossEvents());
         }
-
-        this.setDifficulty(this.getDefaultDifficulty());
-        this.prepareWorlds();
     }
 
     public void loadDataPacks(File file, WorldData worldData) {
@@ -374,24 +387,23 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         this.reloadDataPacks(worldData);
     }
 
-    public void prepareWorlds() {
+    public void prepareWorlds(DimensionDataStorage dimensionDataStorage) {
         int i = 16;
         int j = 4;
         int k = 12;
         int l = 192;
         int m = 625;
         this.setLoadingStage(new TranslatableText("menu.generatingTerrain"));
-        int n = 0;
-        LOGGER.info("Preparing start region for level 0");
-        ServerWorld serverWorld = this.worlds[0];
+        ServerWorld serverWorld = this.getWorld(DimensionType.OVERWORLD);
+        LOGGER.info("Preparing start region for dimension " + DimensionType.getKey(serverWorld.dimension.getType()));
         BlockPos blockPos = serverWorld.getSpawnPoint();
         List<ChunkPos> list = Lists.newArrayList();
         Set<ChunkPos> set = Sets.newConcurrentHashSet();
         Stopwatch stopwatch = Stopwatch.createStarted();
 
-        for (int o = -192; o <= 192 && this.isRunning(); o += 16) {
-            for (int p = -192; p <= 192 && this.isRunning(); p += 16) {
-                list.add(new ChunkPos(blockPos.getX() + o >> 4, blockPos.getZ() + p >> 4));
+        for (int n = -192; n <= 192 && this.isRunning(); n += 16) {
+            for (int o = -192; o <= 192 && this.isRunning(); o += 16) {
+                list.add(new ChunkPos(blockPos.getX() + n >> 4, blockPos.getZ() + o >> 4));
             }
 
             CompletableFuture<?> completableFuture = serverWorld.getChunkSource().generateChunks(list, worldChunk -> set.add(worldChunk.getPos()));
@@ -415,8 +427,24 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             this.logProgress(new TranslatableText("menu.preparingSpawn"), set.size() * 100 / 625);
         }
 
-        this.clearProgress();
         LOGGER.info("Time elapsed: {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
+
+        for (DimensionType dimensionType : DimensionType.getAll()) {
+            SavedForcedChunkData savedForcedChunkData = dimensionDataStorage.load(dimensionType, SavedForcedChunkData::new, "chunks");
+            if (savedForcedChunkData != null) {
+                ServerWorld serverWorld2 = this.getWorld(dimensionType);
+                LongIterator longIterator = savedForcedChunkData.getForcedChunks().iterator();
+
+                while (longIterator.hasNext()) {
+                    this.logProgress(new TranslatableText("menu.loadingForcedChunks", dimensionType), savedForcedChunkData.getForcedChunks().size() * 100 / 625);
+                    long p = longIterator.nextLong();
+                    ChunkPos chunkPos = new ChunkPos(p);
+                    serverWorld2.getChunkSource().getChunk(chunkPos.x, chunkPos.z, true, true);
+                }
+            }
+        }
+
+        this.clearProgress();
     }
 
     public void findResourcePack(String string, WorldStorage worldStorage) {
@@ -454,10 +482,10 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public void saveWorlds(boolean bl) {
-        for (ServerWorld serverWorld : this.worlds) {
+        for (ServerWorld serverWorld : this.getWorlds()) {
             if (serverWorld != null) {
                 if (!bl) {
-                    LOGGER.info("Saving chunks for level '{}'/{}", serverWorld.getData().getName(), serverWorld.dimension.getType().getKey());
+                    LOGGER.info("Saving chunks for level '{}'/{}", serverWorld.getData().getName(), DimensionType.getKey(serverWorld.dimension.getType()));
                 }
 
                 try {
@@ -481,21 +509,19 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             this.playerManager.onServerClosed();
         }
 
-        if (this.worlds != null) {
-            LOGGER.info("Saving worlds");
+        LOGGER.info("Saving worlds");
 
-            for (ServerWorld serverWorld : this.worlds) {
-                if (serverWorld != null) {
-                    serverWorld.savingDisabled = false;
-                }
+        for (ServerWorld serverWorld : this.getWorlds()) {
+            if (serverWorld != null) {
+                serverWorld.savingDisabled = false;
             }
+        }
 
-            this.saveWorlds(false);
+        this.saveWorlds(false);
 
-            for (ServerWorld serverWorld2 : this.worlds) {
-                if (serverWorld2 != null) {
-                    serverWorld2.close();
-                }
+        for (ServerWorld serverWorld2 : this.getWorlds()) {
+            if (serverWorld2 != null) {
+                serverWorld2.close();
             }
         }
 
@@ -530,7 +556,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w30b", 395));
+                this.status.setVersion(new ServerStatus.Version("18w31a", 396));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -609,10 +635,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         }
     }
 
-    public File getRunDir() {
-        return new File(".");
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean hasIcon() {
         this.hasIcon = this.hasIcon || this.getIcon().isFile();
@@ -622,6 +644,10 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     @Environment(EnvType.CLIENT)
     public File getIcon() {
         return this.getWorldStorageSource().getFile(this.getWorldSaveName(), "icon.png");
+    }
+
+    public File getRunDir() {
+        return new File(".");
     }
 
     public void onServerCrashed(CrashReport crashReport) {
@@ -690,17 +716,16 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         this.getFunctions().tick();
         this.profiler.swap("levels");
 
-        for (int i = 0; i < this.worlds.length; i++) {
+        for (ServerWorld serverWorld : this.getWorlds()) {
             long l = Utils.getTimeNanos();
-            if (i == 0 || this.isNetherAllowed()) {
-                ServerWorld serverWorld = this.worlds[i];
+            if (serverWorld.dimension.getType() == DimensionType.OVERWORLD || this.isNetherAllowed()) {
                 this.profiler.push(() -> serverWorld.getData().getName());
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
                     this.playerManager
                         .sendPacket(
                             new WorldTimeS2CPacket(serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean("doDaylightCycle")),
-                            serverWorld.dimension.getType().getId()
+                            serverWorld.dimension.getType()
                         );
                     this.profiler.pop();
                 }
@@ -730,7 +755,8 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                 this.profiler.pop();
             }
 
-            this.worldTickTimes[i][this.ticks % 100] = Utils.getTimeNanos() - l;
+            this.averageWorldTickTimes.computeIfAbsent(serverWorld.dimension.getType(), dimensionType -> new long[100])[this.ticks % 100] = Utils.getTimeNanos()
+                - l;
         }
 
         this.profiler.swap("connection");
@@ -739,8 +765,8 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         this.playerManager.tick();
         this.profiler.swap("tickables");
 
-        for (int j = 0; j < this.tickables.size(); j++) {
-            this.tickables.get(j).tick();
+        for (int i = 0; i < this.tickables.size(); i++) {
+            this.tickables.get(i).tick();
         }
 
         this.profiler.pop();
@@ -873,24 +899,16 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         LOGGER.warn(string);
     }
 
-    public ServerWorld getWorld(int i) {
-        if (i == -1) {
-            return this.worlds[1];
-        } else {
-            return i == 1 ? this.worlds[2] : this.worlds[0];
-        }
+    public ServerWorld getWorld(DimensionType dimensionType) {
+        return this.worlds.get(dimensionType);
     }
 
-    public ServerWorld getWorld(DimensionType dimensionType) {
-        if (dimensionType == DimensionType.NETHER) {
-            return this.worlds[1];
-        } else {
-            return dimensionType == DimensionType.THE_END ? this.worlds[2] : this.worlds[0];
-        }
+    public Iterable<ServerWorld> getWorlds() {
+        return this.worlds.values();
     }
 
     public String getGameVersion() {
-        return "18w30b";
+        return "18w31a";
     }
 
     public int getPlayerCount() {
@@ -990,10 +1008,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         this.worldSaveName = string;
     }
 
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setWorldName(String string) {
         this.worldName = string;
@@ -1004,19 +1018,21 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         return this.worldName;
     }
 
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
+    }
+
     public void setDifficulty(Difficulty difficulty) {
-        for (ServerWorld serverWorld : this.worlds) {
-            if (serverWorld != null) {
-                if (serverWorld.getData().isHardcore()) {
-                    serverWorld.getData().setDifficulty(Difficulty.HARD);
-                    serverWorld.setAllowedMobSpawns(true, true);
-                } else if (this.isSingleplayer()) {
-                    serverWorld.getData().setDifficulty(difficulty);
-                    serverWorld.setAllowedMobSpawns(serverWorld.getDifficulty() != Difficulty.PEACEFUL, true);
-                } else {
-                    serverWorld.getData().setDifficulty(difficulty);
-                    serverWorld.setAllowedMobSpawns(this.isMonsterSpawningEnabled(), this.spawnAnimals);
-                }
+        for (ServerWorld serverWorld : this.getWorlds()) {
+            if (serverWorld.getData().isHardcore()) {
+                serverWorld.getData().setDifficulty(Difficulty.HARD);
+                serverWorld.setAllowedMobSpawns(true, true);
+            } else if (this.isSingleplayer()) {
+                serverWorld.getData().setDifficulty(difficulty);
+                serverWorld.setAllowedMobSpawns(serverWorld.getDifficulty() != Difficulty.PEACEFUL, true);
+            } else {
+                serverWorld.getData().setDifficulty(difficulty);
+                serverWorld.setAllowedMobSpawns(this.isMonsterSpawningEnabled(), this.spawnAnimals);
             }
         }
     }
@@ -1069,20 +1085,19 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         snooper.putDynamic("run_time", (Utils.getTimeMillis() - snooper.getInitTime()) / 60L * 1000L);
         snooper.putDynamic("avg_tick_ms", (int)(MathHelper.average(this.averageTickTimes) * 1.0E-6));
         int i = 0;
-        if (this.worlds != null) {
-            for (ServerWorld serverWorld : this.worlds) {
-                if (serverWorld != null) {
-                    WorldData worldData = serverWorld.getData();
-                    snooper.putDynamic("world[" + i + "][dimension]", serverWorld.dimension.getType().getId());
-                    snooper.putDynamic("world[" + i + "][mode]", worldData.getDefaultGameMode());
-                    snooper.putDynamic("world[" + i + "][difficulty]", serverWorld.getDifficulty());
-                    snooper.putDynamic("world[" + i + "][hardcore]", worldData.isHardcore());
-                    snooper.putDynamic("world[" + i + "][generator_name]", worldData.getGeneratorType().getKey());
-                    snooper.putDynamic("world[" + i + "][generator_version]", worldData.getGeneratorType().getVersion());
-                    snooper.putDynamic("world[" + i + "][height]", this.worldHeight);
-                    snooper.putDynamic("world[" + i + "][chunks_loaded]", serverWorld.getChunkSource().size());
-                    i++;
-                }
+
+        for (ServerWorld serverWorld : this.getWorlds()) {
+            if (serverWorld != null) {
+                WorldData worldData = serverWorld.getData();
+                snooper.putDynamic("world[" + i + "][dimension]", serverWorld.dimension.getType());
+                snooper.putDynamic("world[" + i + "][mode]", worldData.getDefaultGameMode());
+                snooper.putDynamic("world[" + i + "][difficulty]", serverWorld.getDifficulty());
+                snooper.putDynamic("world[" + i + "][hardcore]", worldData.isHardcore());
+                snooper.putDynamic("world[" + i + "][generator_name]", worldData.getGeneratorType().getKey());
+                snooper.putDynamic("world[" + i + "][generator_version]", worldData.getGeneratorType().getVersion());
+                snooper.putDynamic("world[" + i + "][height]", this.worldHeight);
+                snooper.putDynamic("world[" + i + "][chunks_loaded]", serverWorld.getChunkSource().size());
+                i++;
             }
         }
 
@@ -1178,7 +1193,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     public abstract boolean isPublished();
 
     public void setDefaultGameMode(GameMode gameMode) {
-        for (ServerWorld serverWorld : this.worlds) {
+        for (ServerWorld serverWorld : this.getWorlds()) {
             serverWorld.getData().setDefaultGameMode(gameMode);
         }
     }
@@ -1187,13 +1202,13 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         return this.connection;
     }
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract boolean publish(GameMode gameMode, boolean bl, int i);
@@ -1206,13 +1221,13 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         this.profiling = true;
     }
 
+    public int getSpawnProtectionRadius() {
+        return 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
-    }
-
-    public int getSpawnProtectionRadius() {
-        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1319,7 +1334,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         } else {
             this.getPlayerManager().saveAll();
             this.packRepository.reload();
-            this.reloadDataPacks(this.worlds[0].getData());
+            this.reloadDataPacks(this.getWorld(DimensionType.OVERWORLD).getData());
             this.getPlayerManager().reloadResources();
         }
     }
@@ -1370,10 +1385,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         return this.packRepository;
     }
 
-    public CommandManager getCommandHandler() {
-        return this.commandHandler;
-    }
-
     @Environment(EnvType.CLIENT)
     public Text getProgressType() {
         return this.progressType;
@@ -1384,12 +1395,16 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         return this.progress;
     }
 
+    public CommandManager getCommandHandler() {
+        return this.commandHandler;
+    }
+
     public CommandSourceStack createCommandSourceStack() {
         return new CommandSourceStack(
             this,
-            this.worlds[0] == null ? Vec3d.ZERO : new Vec3d(this.worlds[0].getSpawnPoint()),
+            this.getWorld(DimensionType.OVERWORLD) == null ? Vec3d.ZERO : new Vec3d(this.getWorld(DimensionType.OVERWORLD).getSpawnPoint()),
             Vec2f.ZERO,
-            this.worlds[0],
+            this.getWorld(DimensionType.OVERWORLD),
             4,
             "Server",
             new LiteralText("Server"),
@@ -1425,7 +1440,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public GameRules getGameRules() {
-        return this.worlds[0].getGameRules();
+        return this.getWorld(DimensionType.OVERWORLD).getGameRules();
     }
 
     public CustomBossEvents getCustomBossEvents() {
@@ -1438,6 +1453,11 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
 
     public void setEnforceWhitelist(boolean bl) {
         this.enforceWhitelist = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getAverageTickTime() {
+        return this.averageTickTime;
     }
 
     public int getPermissions(GameProfile gameProfile) {
@@ -1459,11 +1479,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         } else {
             return 0;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getAverageTickTime() {
-        return this.averageTickTime;
     }
 }
 

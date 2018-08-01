@@ -71,13 +71,13 @@ public class WorldData {
     private int borderWarningTime = 15;
     private final Set<String> disabledDataPacks = Sets.newHashSet();
     private final Set<String> enabledDataPacks = Sets.newLinkedHashSet();
-    private final Map<DimensionType, NbtCompound> dimensionData = Maps.newEnumMap(DimensionType.class);
+    private final Map<DimensionType, NbtCompound> dimensionData = Maps.newIdentityHashMap();
     private NbtCompound customBossEvents;
     private final GameRules gameRules = new GameRules();
 
     protected WorldData() {
         this.dataFixer = null;
-        this.playerDataVersion = 1621;
+        this.playerDataVersion = 1622;
         this.setGeneratorOptions(new NbtCompound());
     }
 
@@ -236,7 +236,7 @@ public class WorldData {
 
     public WorldData(WorldSettings worldSettings, String string) {
         this.dataFixer = null;
-        this.playerDataVersion = 1621;
+        this.playerDataVersion = 1622;
         this.setSettings(worldSettings);
         this.name = string;
         this.difficulty = DEFAULT_DIFFICULTY;
@@ -266,11 +266,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "18w30b");
-        nbtCompound3.putInt("Id", 1621);
+        nbtCompound3.putString("Name", "18w31a");
+        nbtCompound3.putInt("Id", 1622);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1621);
+        nbtCompound.putInt("DataVersion", 1622);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getName());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -379,7 +379,7 @@ public class WorldData {
 
     private void upgradePlayerData() {
         if (!this.upgradedPlayerData && this.playerData != null) {
-            if (this.playerDataVersion < 1621) {
+            if (this.playerDataVersion < 1622) {
                 if (this.dataFixer == null) {
                     throw new NullPointerException("Fixer Upper not set inside LevelData, and the player tag is not upgraded.");
                 }

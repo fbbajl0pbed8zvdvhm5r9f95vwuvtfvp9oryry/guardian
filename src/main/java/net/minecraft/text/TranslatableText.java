@@ -1,14 +1,14 @@
 package net.minecraft.text;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Streams;
 import java.util.Arrays;
 import java.util.IllegalFormatException;
-import java.util.Iterator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import net.minecraft.locale.Language;
 
 public class TranslatableText extends BaseText {
@@ -29,7 +29,7 @@ public class TranslatableText extends BaseText {
         for (int i = 0; i < objects.length; i++) {
             Object object = objects[i];
             if (object instanceof Text) {
-                Text text = ((Text)object).copy();
+                Text text = ((Text)object).deepCopy();
                 this.args[i] = text;
                 text.getStyle().setParent(this.getStyle());
             } else if (object == null) {
@@ -147,9 +147,9 @@ public class TranslatableText extends BaseText {
     }
 
     @Override
-    public Iterator<Text> iterator() {
+    public Stream<Text> stream() {
         this.updateTranslations();
-        return Iterators.concat(concatenate(this.translations), concatenate(this.siblings));
+        return Streams.concat(this.translations.stream(), this.siblings.stream()).flatMap(Text::stream);
     }
 
     @Override
@@ -169,20 +169,13 @@ public class TranslatableText extends BaseText {
 
         for (int i = 0; i < this.args.length; i++) {
             if (this.args[i] instanceof Text) {
-                objects[i] = ((Text)this.args[i]).copy();
+                objects[i] = ((Text)this.args[i]).deepCopy();
             } else {
                 objects[i] = this.args[i];
             }
         }
 
-        TranslatableText translatableText = new TranslatableText(this.key, objects);
-        translatableText.setStyle(this.getStyle().deepCopy());
-
-        for (Text text : this.getSiblings()) {
-            translatableText.append(text.copy());
-        }
-
-        return translatableText;
+        return new TranslatableText(this.key, objects);
     }
 
     @Override

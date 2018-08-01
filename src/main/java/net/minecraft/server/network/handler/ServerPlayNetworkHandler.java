@@ -4,6 +4,7 @@ import com.google.common.primitives.Doubles;
 import com.google.common.primitives.Floats;
 import com.google.common.util.concurrent.Futures;
 import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.StringReader;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 import java.util.Collections;
@@ -371,10 +372,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 .updatePositionAndAngles(
                     this.requestedTeleportPosition.x, this.requestedTeleportPosition.y, this.requestedTeleportPosition.z, this.player.yaw, this.player.pitch
                 );
+            this.lastGoodX = this.requestedTeleportPosition.x;
+            this.lastGoodY = this.requestedTeleportPosition.y;
+            this.lastGoodZ = this.requestedTeleportPosition.z;
             if (this.player.isInTeleportationState()) {
-                this.lastGoodX = this.requestedTeleportPosition.x;
-                this.lastGoodY = this.requestedTeleportPosition.y;
-                this.lastGoodZ = this.requestedTeleportPosition.z;
                 this.player.onTeleportationDone();
             }
 
@@ -413,10 +414,15 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     @Override
     public void handleCommandSuggestions(CommandSuggestionsC2SPacket commandSuggestionsC2SPacket) {
         PacketUtils.ensureOnSameThread(commandSuggestionsC2SPacket, this, this.player.getServerWorld());
+        StringReader stringReader = new StringReader(commandSuggestionsC2SPacket.getCommand());
+        if (stringReader.canRead() && stringReader.peek() == '/') {
+            stringReader.skip();
+        }
+
         ParseResults<CommandSourceStack> parseResults = this.server
             .getCommandHandler()
             .getDispatcher()
-            .parse(commandSuggestionsC2SPacket.getCommand(), this.player.createCommandSourceStack());
+            .parse(stringReader, this.player.createCommandSourceStack());
         this.server
             .getCommandHandler()
             .getDispatcher()
@@ -964,12 +970,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         if (this.player.isSpectator()) {
             Entity entity = null;
 
-            for (ServerWorld serverWorld : this.server.worlds) {
-                if (serverWorld != null) {
-                    entity = playerSpectateC2SPacket.getSpectateTarget(serverWorld);
-                    if (entity != null) {
-                        break;
-                    }
+            for (ServerWorld serverWorld : this.server.getWorlds()) {
+                entity = playerSpectateC2SPacket.getSpectateTarget(serverWorld);
+                if (entity != null) {
+                    break;
                 }
             }
 
@@ -1189,14 +1193,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             case PERFORM_RESPAWN:
                 if (this.player.leavingTheEnd) {
                     this.player.leavingTheEnd = false;
-                    this.player = this.server.getPlayerManager().respawn(this.player, 0, true);
+                    this.player = this.server.getPlayerManager().respawn(this.player, DimensionType.OVERWORLD, true);
                     CriterionTriggers.CHANGED_DIMENSION.run(this.player, DimensionType.THE_END, DimensionType.OVERWORLD);
                 } else {
                     if (this.player.getHealth() > 0.0F) {
                         return;
                     }
 
-                    this.player = this.server.getPlayerManager().respawn(this.player, 0, false);
+                    this.player = this.server.getPlayerManager().respawn(this.player, DimensionType.OVERWORLD, false);
                     if (this.server.isHardcore()) {
                         this.player.setGameMode(GameMode.SPECTATOR);
                         this.player.getServerWorld().getGameRules().set("spectatorsGenerateChunks", "false", this.server);

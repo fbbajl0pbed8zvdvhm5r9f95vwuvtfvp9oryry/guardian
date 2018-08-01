@@ -63,7 +63,7 @@ public abstract class MobSpawner {
 
     private boolean isNearPlayer() {
         BlockPos blockPos = this.getPos();
-        return this.getWorld().isPlayerWithinRange(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, this.requiredPlayerRange);
+        return this.getWorld().isAlivePlayerWithinRange(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, this.requiredPlayerRange);
     }
 
     public void tick() {

@@ -69,14 +69,15 @@ public class ClientWorld extends World {
     protected Set<ChunkPos> tickingChunks = Sets.newHashSet();
     private Scoreboard scoreboard = new Scoreboard();
 
-    public ClientWorld(ClientPlayNetworkHandler clientPlayNetworkHandler, WorldSettings worldSettings, int i, Difficulty difficulty, Profiler profiler) {
-        super(new EmptyWorldStorage(), new WorldData(worldSettings, "MpServer"), DimensionType.byId(i).create(), profiler, true);
+    public ClientWorld(
+        ClientPlayNetworkHandler clientPlayNetworkHandler, WorldSettings worldSettings, DimensionType dimensionType, Difficulty difficulty, Profiler profiler
+    ) {
+        super(new EmptyWorldStorage(), new ClientSavedDataStorage(), new WorldData(worldSettings, "MpServer"), dimensionType.create(), profiler, true);
         this.networkHandler = clientPlayNetworkHandler;
         this.getData().setDifficulty(difficulty);
         this.setSpawnPoint(new BlockPos(8, 64, 8));
         this.dimension.init(this);
         this.chunkSource = this.createChunkCache();
-        this.savedDataStorage = new ClientSavedDataStorage();
         this.initAmbientDarkness();
         this.initWeather();
     }
@@ -94,7 +95,7 @@ public class ClientWorld extends World {
         for (int i = 0; i < 10 && !this.pendingEntities.isEmpty(); i++) {
             Entity entity = this.pendingEntities.iterator().next();
             this.pendingEntities.remove(entity);
-            if (!this.f_6046671.contains(entity)) {
+            if (!this.entities.contains(entity)) {
                 this.addEntity(entity);
             }
         }
@@ -210,13 +211,13 @@ public class ClientWorld extends World {
             this.removeEntity(entity2);
         }
 
-        entity.setNetworkId(i);
         this.forcedEntities.add(entity);
+        entity.setNetworkId(i);
         if (!this.addEntity(entity)) {
             this.pendingEntities.add(entity);
         }
 
-        this.f_1662049.put(i, entity);
+        this.entitiesByNetworkId.put(i, entity);
     }
 
     @Nullable
@@ -226,7 +227,7 @@ public class ClientWorld extends World {
     }
 
     public Entity removeEntity(int i) {
-        Entity entity = this.f_1662049.remove(i);
+        Entity entity = this.entitiesByNetworkId.remove(i);
         if (entity != null) {
             this.forcedEntities.remove(entity);
             this.removeEntity(entity);
@@ -350,29 +351,45 @@ public class ClientWorld extends World {
     }
 
     public void unloadEntities() {
-        this.f_6046671.m_3363095(entity -> {
-            Entity entity2 = entity.getMount();
-            if (entity2 != null) {
-                if (!entity2.removed && entity2.hasPassenger(entity)) {
-                    return true;
+        this.entities.removeAll(this.entitiesToRemove);
+
+        for (int i = 0; i < this.entitiesToRemove.size(); i++) {
+            Entity entity = this.entitiesToRemove.get(i);
+            int j = entity.chunkX;
+            int k = entity.chunkZ;
+            if (entity.inChunk && this.isChunkLoaded(j, k, true)) {
+                this.getChunkAt(j, k).removeEntity(entity);
+            }
+        }
+
+        for (int l = 0; l < this.entitiesToRemove.size(); l++) {
+            this.notifyEntityRemoved(this.entitiesToRemove.get(l));
+        }
+
+        this.entitiesToRemove.clear();
+
+        for (int m = 0; m < this.entities.size(); m++) {
+            Entity entity2 = this.entities.get(m);
+            Entity entity3 = entity2.getMount();
+            if (entity3 != null) {
+                if (!entity3.removed && entity3.hasPassenger(entity2)) {
+                    continue;
                 }
 
-                entity.stopRiding();
+                entity2.stopRiding();
             }
 
-            if (entity.removed) {
-                int i = entity.chunkX;
-                int j = entity.chunkZ;
-                if (entity.inChunk && this.isChunkLoaded(i, j, true)) {
-                    this.getChunkAt(i, j).removeEntity(entity);
+            if (entity2.removed) {
+                int n = entity2.chunkX;
+                int o = entity2.chunkZ;
+                if (entity2.inChunk && this.isChunkLoaded(n, o, true)) {
+                    this.getChunkAt(n, o).removeEntity(entity2);
                 }
 
-                this.notifyEntityRemoved(entity);
-                return false;
-            } else {
-                return true;
+                this.entities.remove(m--);
+                this.notifyEntityRemoved(entity2);
             }
-        });
+        }
     }
 
     @Override

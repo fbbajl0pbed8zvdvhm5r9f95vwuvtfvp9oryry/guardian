@@ -43,14 +43,7 @@ public class SelectorText extends BaseText {
     }
 
     public SelectorText copy() {
-        SelectorText selectorText = new SelectorText(this.pattern);
-        selectorText.setStyle(this.getStyle().deepCopy());
-
-        for (Text text : this.getSiblings()) {
-            selectorText.append(text.copy());
-        }
-
-        return selectorText;
+        return new SelectorText(this.pattern);
     }
 
     @Override

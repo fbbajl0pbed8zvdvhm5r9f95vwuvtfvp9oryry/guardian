@@ -50,5 +50,10 @@ public class DisjointIndexMerger extends AbstractDoubleList implements IndexMerg
     public double getDouble(int i) {
         return i < this.first.size() ? this.first.getDouble(i) : this.second.getDouble(i - this.first.size());
     }
+
+    @Override
+    public DoubleList getList() {
+        return this;
+    }
 }
 

@@ -71,12 +71,6 @@ public class ScoreText extends BaseText {
     public ScoreText copy() {
         ScoreText scoreText = new ScoreText(this.owner, this.objective);
         scoreText.setValue(this.value);
-        scoreText.setStyle(this.getStyle().deepCopy());
-
-        for (Text text : this.getSiblings()) {
-            scoreText.append(text.copy());
-        }
-
         return scoreText;
     }
 

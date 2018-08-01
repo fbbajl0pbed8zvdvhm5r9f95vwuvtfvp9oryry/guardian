@@ -91,6 +91,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.HoverEvent;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -105,6 +107,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Lootable;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 import org.apache.logging.log4j.LogManager;
@@ -112,7 +115,6 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuListener {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Text f_0067265 = new TranslatableText("multiplayer.message_not_delivered").setFormatting(Formatting.RED);
     private String language = "en_US";
     public ServerPlayNetworkHandler networkHandler;
     public final MinecraftServer server;
@@ -430,16 +432,32 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void die(DamageSource damageSource) {
         boolean bl = this.world.getGameRules().getBoolean("showDeathMessages");
-        this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.ENTITY_DIED, bl));
         if (bl) {
+            Text text = this.getDamageTracker().getDeathMessage();
+            this.networkHandler
+                .sendPacket(
+                    new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.ENTITY_DIED, text),
+                    future -> {
+                        if (!future.isSuccess()) {
+                            int i = 256;
+                            String string = text.getString(256);
+                            Text text2 = new TranslatableText("death.attack.message_too_long", new LiteralText(string).setFormatting(Formatting.YELLOW));
+                            Text text3 = new TranslatableText("death.attack.even_more_magic", this.getDisplayName())
+                                .withStyle(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2)));
+                            this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.ENTITY_DIED, text3));
+                        }
+                    }
+                );
             AbstractTeam abstractTeam = this.getTeam();
             if (abstractTeam == null || abstractTeam.getDeathMessageVisibility() == AbstractTeam.Visibility.ALWAYS) {
-                this.server.getPlayerManager().sendSystemMessage(this.getDamageTracker().getDeathMessage());
+                this.server.getPlayerManager().sendSystemMessage(text);
             } else if (abstractTeam.getDeathMessageVisibility() == AbstractTeam.Visibility.HIDE_FOR_OTHER_TEAMS) {
-                this.server.getPlayerManager().sendMessageToTeamMembers(this, this.getDamageTracker().getDeathMessage());
+                this.server.getPlayerManager().sendMessageToTeamMembers(this, text);
             } else if (abstractTeam.getDeathMessageVisibility() == AbstractTeam.Visibility.HIDE_FOR_OWN_TEAM) {
-                this.server.getPlayerManager().sendMessageToNonTeamMembers(this, this.getDamageTracker().getDeathMessage());
+                this.server.getPlayerManager().sendMessageToNonTeamMembers(this, text);
             }
+        } else {
+            this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.ENTITY_DIED));
         }
 
         this.dropShoulderEntities();
@@ -534,15 +552,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Nullable
     @Override
-    public Entity changeDimension(int i) {
+    public Entity changeDimension(DimensionType dimensionType) {
         this.inTeleportationState = true;
-        if (this.dimension == 0 && i == -1) {
+        if (this.dimension == DimensionType.OVERWORLD && dimensionType == DimensionType.NETHER) {
             this.enteredNetherPos = new Vec3d(this.x, this.y, this.z);
-        } else if (this.dimension != -1 && i != 0) {
+        } else if (this.dimension != DimensionType.NETHER && dimensionType != DimensionType.OVERWORLD) {
             this.enteredNetherPos = null;
         }
 
-        if (this.dimension == 1 && i == 1) {
+        if (this.dimension == DimensionType.THE_END && dimensionType == DimensionType.THE_END) {
             this.world.removeEntity(this);
             if (!this.leavingTheEnd) {
                 this.leavingTheEnd = true;
@@ -552,11 +570,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
             return this;
         } else {
-            if (this.dimension == 0 && i == 1) {
-                i = 1;
+            if (this.dimension == DimensionType.OVERWORLD && dimensionType == DimensionType.THE_END) {
+                dimensionType = DimensionType.THE_END;
             }
 
-            this.server.getPlayerManager().changeDimension(this, i);
+            this.server.getPlayerManager().changeDimension(this, dimensionType);
             this.networkHandler.sendPacket(new WorldEventS2CPacket(1032, BlockPos.ORIGIN, 0, false));
             this.lastSentXp = -1;
             this.lastHealth = -1.0F;
@@ -1059,11 +1077,23 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public void sendMessageToClient(Text text, MessageType messageType) {
-        this.networkHandler.sendPacket(new ChatMessageS2CPacket(text, messageType), future -> {
-            if (!future.isSuccess() && (messageType == MessageType.GAME_INFO || messageType == MessageType.SYSTEM)) {
-                this.networkHandler.sendPacket(new ChatMessageS2CPacket(f_0067265, MessageType.SYSTEM));
-            }
-        });
+        this.networkHandler
+            .sendPacket(
+                new ChatMessageS2CPacket(text, messageType),
+                future -> {
+                    if (!future.isSuccess() && (messageType == MessageType.GAME_INFO || messageType == MessageType.SYSTEM)) {
+                        int i = 256;
+                        String string = text.getString(256);
+                        Text text2 = new LiteralText(string).setFormatting(Formatting.YELLOW);
+                        this.networkHandler
+                            .sendPacket(
+                                new ChatMessageS2CPacket(
+                                    new TranslatableText("multiplayer.message_not_delivered", text2).setFormatting(Formatting.RED), MessageType.SYSTEM
+                                )
+                            );
+                    }
+                }
+            );
     }
 
     public String getIp() {
@@ -1206,7 +1236,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.networkHandler.teleport(d, e, f, g, h);
         } else {
             ServerWorld serverWorld2 = this.getServerWorld();
-            this.dimension = serverWorld.dimension.getType().getId();
+            this.dimension = serverWorld.dimension.getType();
             this.networkHandler
                 .sendPacket(
                     new PlayerRespawnS2CPacket(

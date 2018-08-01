@@ -265,7 +265,7 @@ public class TeleportCommand {
             } else {
                 ServerWorld serverWorld2 = (ServerWorld)entity.world;
                 serverWorld2.removeEntity(entity);
-                entity.dimension = serverWorld.dimension.getType().getId();
+                entity.dimension = serverWorld.dimension.getType();
                 entity.removed = false;
                 Entity entity2 = entity;
                 entity = entity2.getType().create(serverWorld);

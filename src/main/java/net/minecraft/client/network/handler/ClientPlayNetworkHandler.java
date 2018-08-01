@@ -266,6 +266,7 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.OverworldDimension;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.structure.StructureBox;
@@ -326,9 +327,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.minecraft.profiler
         );
         this.minecraft.options.difficulty = loginS2CPacket.getDifficulty();
-        this.minecraft.setWorld(this.world, loginS2CPacket.getEntityId());
+        this.minecraft.setWorld(this.world);
         this.minecraft.player.dimension = loginS2CPacket.getDimension();
         this.minecraft.openScreen(new DownloadingTerrainScreen());
+        this.minecraft.player.setNetworkId(loginS2CPacket.getEntityId());
         this.minecraft.player.setReducedDebugInfo(loginS2CPacket.getReducedDebugInfo());
         this.minecraft.interactionManager.setGameMode(loginS2CPacket.getGameMode());
         this.minecraft.options.syncClientSettings();
@@ -481,6 +483,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 }
             }
 
+            entity.setNetworkId(addEntityS2CPacket.getId());
             entity.setUuid(addEntityS2CPacket.getUuid());
             this.world.forceEntity(addEntityS2CPacket.getId(), entity);
             if (addEntityS2CPacket.getData() > 0) {
@@ -515,6 +518,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         EntityMap.updatePosition(entity, d, e, f);
         entity.yaw = 0.0F;
         entity.pitch = 0.0F;
+        entity.setNetworkId(addExperienceOrbS2CPacket.getId());
         this.world.forceEntity(addExperienceOrbS2CPacket.getId(), entity);
     }
 
@@ -524,8 +528,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         double d = addGlobalEntityS2CPacket.getX();
         double e = addGlobalEntityS2CPacket.getY();
         double f = addGlobalEntityS2CPacket.getZ();
+        Entity entity = null;
         if (addGlobalEntityS2CPacket.getType() == 1) {
-            Entity entity = new LightningBoltEntity(this.world, d, e, f, false);
+            entity = new LightningBoltEntity(this.world, d, e, f, false);
+        }
+
+        if (entity != null) {
             EntityMap.updatePosition(entity, d, e, f);
             entity.yaw = 0.0F;
             entity.pitch = 0.0F;
@@ -767,7 +775,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void onDisconnect(Text text) {
-        this.minecraft.m_1732449();
+        this.minecraft.setWorld(null);
         if (this.callbackScreen != null) {
             if (this.callbackScreen instanceof RealmsScreenProxy) {
                 this.minecraft
@@ -887,6 +895,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 }
             }
 
+            livingEntity.setNetworkId(addMobS2CPacket.getId());
             livingEntity.setUuid(addMobS2CPacket.getUuid());
             livingEntity.updatePositionAndAngles(d, e, f, g, h);
             livingEntity.velocityX = addMobS2CPacket.getVelocityX() / 8000.0F;
@@ -989,7 +998,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handlePlayerRespawn(PlayerRespawnS2CPacket playerRespawnS2CPacket) {
         PacketUtils.ensureOnSameThread(playerRespawnS2CPacket, this, this.minecraft);
-        if (playerRespawnS2CPacket.getDimension() != this.minecraft.player.dimension) {
+        DimensionType dimensionType = playerRespawnS2CPacket.getDimension();
+        if (dimensionType != this.minecraft.player.dimension) {
             this.started = false;
             Scoreboard scoreboard = this.world.getScoreboard();
             this.world = new ClientWorld(
@@ -1002,8 +1012,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 this.minecraft.profiler
             );
             this.world.setScoreboard(scoreboard);
-            this.minecraft.setWorld(this.world, this.minecraft.player.getNetworkId());
-            this.minecraft.player.dimension = playerRespawnS2CPacket.getDimension();
+            this.minecraft.setWorld(this.world);
+            this.minecraft.player.dimension = dimensionType;
             this.minecraft.openScreen(new DownloadingTerrainScreen());
         }
 
@@ -1303,7 +1313,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 }
             }
 
-            this.minecraft.world.setSavedData(string, savedMapData);
+            this.minecraft.world.setSavedData(DimensionType.OVERWORLD, string, savedMapData);
         }
 
         mapDataS2CPacket.apply(savedMapData);

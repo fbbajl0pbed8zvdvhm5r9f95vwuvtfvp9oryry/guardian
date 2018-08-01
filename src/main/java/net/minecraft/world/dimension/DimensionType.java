@@ -1,58 +1,71 @@
 package net.minecraft.world.dimension;
 
+import java.io.File;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
+import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.IdRegistry;
 
-public enum DimensionType {
-    OVERWORLD(0, "overworld", "", OverworldDimension::new),
-    NETHER(-1, "the_nether", "_nether", NetherDimension::new),
-    THE_END(1, "the_end", "_end", TheEndDimension::new);
-
+public class DimensionType {
+    private static final IdRegistry<Identifier, DimensionType> REGISTRY = new IdRegistry<>();
+    public static final DimensionType OVERWORLD = register("overworld", new DimensionType(1, "", "", OverworldDimension::new));
+    public static final DimensionType NETHER = register("the_nether", new DimensionType(0, "_nether", "DIM-1", NetherDimension::new));
+    public static final DimensionType THE_END = register("the_end", new DimensionType(2, "_end", "DIM1", TheEndDimension::new));
     private final int id;
     private final String key;
     private final String suffix;
     private final Supplier<? extends Dimension> factory;
 
-    DimensionType(int i, String string, String string2, Supplier<? extends Dimension> supplier) {
+    private static DimensionType register(String string, DimensionType dimensionType) {
+        REGISTRY.register(dimensionType.id, new Identifier(string), dimensionType);
+        return dimensionType;
+    }
+
+    protected DimensionType(int i, String string, String string2, Supplier<? extends Dimension> supplier) {
         this.id = i;
         this.key = string;
         this.suffix = string2;
         this.factory = supplier;
     }
 
+    public static Iterable<DimensionType> getAll() {
+        return REGISTRY;
+    }
+
     public int getId() {
-        return this.id;
+        return this.id + -1;
     }
 
     public String getKey() {
         return this.key;
     }
 
-    public String getSuffix() {
-        return this.suffix;
+    public File getDir(File file) {
+        return this.suffix.isEmpty() ? file : new File(file, this.suffix);
     }
 
     public Dimension create() {
         return this.factory.get();
     }
 
-    public static DimensionType byId(int i) {
-        for (DimensionType dimensionType : values()) {
-            if (dimensionType.getId() == i) {
-                return dimensionType;
-            }
-        }
-
-        throw new IllegalArgumentException("Invalid dimension id " + i);
+    @Override
+    public String toString() {
+        return getKey(this).toString();
     }
 
-    public static DimensionType byKey(String string) {
-        for (DimensionType dimensionType : values()) {
-            if (dimensionType.getKey().equals(string)) {
-                return dimensionType;
-            }
-        }
+    @Nullable
+    public static DimensionType byId(int i) {
+        return REGISTRY.get(i - -1);
+    }
 
-        throw new IllegalArgumentException("Invalid dimension " + string);
+    @Nullable
+    public static DimensionType byKey(Identifier identifier) {
+        return REGISTRY.get(identifier);
+    }
+
+    @Nullable
+    public static Identifier getKey(DimensionType dimensionType) {
+        return REGISTRY.getKey(dimensionType);
     }
 }
 

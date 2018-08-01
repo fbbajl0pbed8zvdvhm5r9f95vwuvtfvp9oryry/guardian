@@ -34,8 +34,11 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.RayTraceFluidContext;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.SavedForcedChunkData;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.dimension.DimensionType;
 
 @Environment(EnvType.CLIENT)
 public class DebugOverlay extends GuiElement {
@@ -120,7 +123,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w30b (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w31a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
@@ -149,8 +152,17 @@ public class DebugOverlay extends GuiElement {
                 string3 = "Towards positive X";
         }
 
+        DimensionType dimensionType = this.minecraft.world.dimension.getType();
+        World world;
+        if (integratedServer != null && integratedServer.getWorld(dimensionType) != null) {
+            world = integratedServer.getWorld(dimensionType);
+        } else {
+            world = this.minecraft.world;
+        }
+
+        SavedForcedChunkData savedForcedChunkData = world.loadSavedData(dimensionType, SavedForcedChunkData::new, "chunks");
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w30b ("
+            "Minecraft 18w31a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -162,6 +174,9 @@ public class DebugOverlay extends GuiElement {
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
             this.minecraft.world.getChunkSourceDebugInfo(),
+            DimensionType.getKey(dimensionType).toString()
+                + " FC: "
+                + (savedForcedChunkData == null ? "n/a" : Integer.toString(savedForcedChunkData.getForcedChunks().size())),
             "",
             String.format(
                 Locale.ROOT, "XYZ: %.3f / %.5f / %.3f", this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z

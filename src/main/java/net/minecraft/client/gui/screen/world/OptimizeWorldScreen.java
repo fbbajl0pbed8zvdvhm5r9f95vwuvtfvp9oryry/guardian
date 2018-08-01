@@ -1,21 +1,34 @@
 package net.minecraft.client.gui.screen.world;
 
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.unmapped.C_7124129;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.storage.WorldStorageSource;
 
 @Environment(EnvType.CLIENT)
 public class OptimizeWorldScreen extends Screen {
-    private final Screen f_9606486;
+    private static final Object2IntMap<DimensionType> f_1057317 = Utils.make(
+        new Object2IntOpenCustomHashMap<>(Utils.identityStrategy()), object2IntOpenCustomHashMap -> {
+            object2IntOpenCustomHashMap.put(DimensionType.OVERWORLD, -13408734);
+            object2IntOpenCustomHashMap.put(DimensionType.NETHER, -10075085);
+            object2IntOpenCustomHashMap.put(DimensionType.THE_END, -8943531);
+            object2IntOpenCustomHashMap.defaultReturnValue(-2236963);
+        }
+    );
+    private final ConfirmationListener f_9606486;
     private final C_7124129 f_5102854;
 
-    public OptimizeWorldScreen(Screen screen, String string, WorldStorageSource worldStorageSource) {
-        this.f_9606486 = screen;
+    public OptimizeWorldScreen(ConfirmationListener confirmationListener, String string, WorldStorageSource worldStorageSource) {
+        this.f_9606486 = confirmationListener;
         this.f_5102854 = new C_7124129(string, worldStorageSource, worldStorageSource.getData(string));
     }
 
@@ -26,7 +39,7 @@ public class OptimizeWorldScreen extends Screen {
             @Override
             public void click(double d, double e) {
                 OptimizeWorldScreen.this.f_5102854.m_6518870();
-                OptimizeWorldScreen.this.minecraft.openScreen(OptimizeWorldScreen.this.f_9606486);
+                OptimizeWorldScreen.this.f_9606486.confirmResult(false, 0);
             }
         });
     }
@@ -34,7 +47,7 @@ public class OptimizeWorldScreen extends Screen {
     @Override
     public void tick() {
         if (this.f_5102854.m_2641793()) {
-            this.minecraft.openScreen(this.f_9606486);
+            this.f_9606486.confirmResult(true, 0);
         }
     }
 
@@ -67,15 +80,17 @@ public class OptimizeWorldScreen extends Screen {
                 40 + (this.textRenderer.fontHeight + 3) * 2,
                 10526880
             );
-            int o = MathHelper.floor(this.f_5102854.m_9241630() * (l - k));
-            int p = MathHelper.floor(this.f_5102854.m_1265852() * (l - k));
-            int q = MathHelper.floor(this.f_5102854.m_4894882() * (l - k));
-            fill(k, m, k + q, n, -8943531);
-            fill(k + q, m, k + q + p, n, -10075085);
-            fill(k + q + p, m, k + q + p + o, n, -13408734);
-            int r = this.f_5102854.m_1405742() + this.f_5102854.m_8557384();
+            int o = 0;
+
+            for (DimensionType dimensionType : DimensionType.getAll()) {
+                int p = MathHelper.floor(this.f_5102854.m_6665550(dimensionType) * (l - k));
+                fill(k + o, m, k + o + p, n, f_1057317.getInt(dimensionType));
+                o += p;
+            }
+
+            int q = this.f_5102854.m_1405742() + this.f_5102854.m_8557384();
             this.drawCenteredString(
-                this.textRenderer, r + " / " + this.f_5102854.m_2904849(), this.width / 2, m + 2 * this.textRenderer.fontHeight + 2, 10526880
+                this.textRenderer, q + " / " + this.f_5102854.m_2904849(), this.width / 2, m + 2 * this.textRenderer.fontHeight + 2, 10526880
             );
             this.drawCenteredString(
                 this.textRenderer,

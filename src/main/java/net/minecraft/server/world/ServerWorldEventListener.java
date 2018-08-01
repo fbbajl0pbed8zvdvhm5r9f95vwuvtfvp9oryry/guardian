@@ -62,7 +62,7 @@ public class ServerWorldEventListener implements WorldEventListener {
                 e,
                 f,
                 g > 1.0F ? 16.0F * g : 16.0,
-                this.world.dimension.getType().getId(),
+                this.world.dimension.getType(),
                 new SoundEventS2CPacket(soundEvent, soundCategory, d, e, f, g, h)
             );
     }
@@ -94,7 +94,7 @@ public class ServerWorldEventListener implements WorldEventListener {
                 blockPos.getY(),
                 blockPos.getZ(),
                 64.0,
-                this.world.dimension.getType().getId(),
+                this.world.dimension.getType(),
                 new WorldEventS2CPacket(i, blockPos, j, false)
             );
     }

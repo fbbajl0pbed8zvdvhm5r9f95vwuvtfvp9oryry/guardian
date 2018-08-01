@@ -20,10 +20,10 @@ public class PlayerCombatS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     public PlayerCombatS2CPacket(DamageTracker damageTracker, PlayerCombatS2CPacket.Event event) {
-        this(damageTracker, event, true);
+        this(damageTracker, event, new LiteralText(""));
     }
 
-    public PlayerCombatS2CPacket(DamageTracker damageTracker, PlayerCombatS2CPacket.Event event, boolean bl) {
+    public PlayerCombatS2CPacket(DamageTracker damageTracker, PlayerCombatS2CPacket.Event event, Text text) {
         this.event = event;
         LivingEntity livingEntity = damageTracker.getInitialAttacker();
         switch (event) {
@@ -34,11 +34,7 @@ public class PlayerCombatS2CPacket implements Packet<ClientPlayPacketHandler> {
             case ENTITY_DIED:
                 this.playerId = damageTracker.getPlayer().getNetworkId();
                 this.killerId = livingEntity == null ? -1 : livingEntity.getNetworkId();
-                if (bl) {
-                    this.message = damageTracker.getDeathMessage();
-                } else {
-                    this.message = new LiteralText("");
-                }
+                this.message = text;
         }
     }
 
@@ -70,6 +66,11 @@ public class PlayerCombatS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
         clientPlayPacketHandler.handlePlayerCombat(this);
+    }
+
+    @Override
+    public boolean canBeSkipped() {
+        return this.event == PlayerCombatS2CPacket.Event.ENTITY_DIED;
     }
 
     public enum Event {

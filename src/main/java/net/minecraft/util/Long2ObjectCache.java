@@ -57,12 +57,6 @@ public class Long2ObjectCache<T> extends Long2ObjectOpenHashMap<T> {
     }
 
     @Override
-    public T get(Long long_) {
-        this.refresh(long_);
-        return (T)super.get(long_);
-    }
-
-    @Override
     public void putAll(Map<? extends Long, ? extends T> map) {
         throw new RuntimeException("Not implemented");
     }
