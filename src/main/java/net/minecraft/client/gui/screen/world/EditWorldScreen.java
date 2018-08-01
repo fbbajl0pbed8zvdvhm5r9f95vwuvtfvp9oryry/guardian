@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.toast.SystemToast;
 import net.minecraft.client.gui.toast.ToastGui;
@@ -25,12 +26,12 @@ import org.apache.commons.io.FileUtils;
 @Environment(EnvType.CLIENT)
 public class EditWorldScreen extends Screen {
     private ButtonWidget f_70498418;
-    private final Screen parent;
+    private final ConfirmationListener parent;
     private TextFieldWidget searchField;
     private final String worldName;
 
-    public EditWorldScreen(Screen screen, String string) {
-        this.parent = screen;
+    public EditWorldScreen(ConfirmationListener confirmationListener, String string) {
+        this.parent = confirmationListener;
         this.worldName = string;
     }
 
@@ -64,7 +65,7 @@ public class EditWorldScreen extends Screen {
             public void click(double d, double e) {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
                 EditWorldScreen.m_32128473(worldStorageSource, EditWorldScreen.this.worldName);
-                EditWorldScreen.this.minecraft.openScreen(EditWorldScreen.this.parent);
+                EditWorldScreen.this.parent.confirmResult(false, 0);
             }
         });
         this.addButton(new ButtonWidget(6, this.width / 2 - 100, this.height / 4 + 96 + 5, I18n.translate("selectWorld.edit.backupFolder")) {
@@ -122,7 +123,7 @@ public class EditWorldScreen extends Screen {
         this.addButton(new ButtonWidget(1, this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {
-                EditWorldScreen.this.minecraft.openScreen(EditWorldScreen.this.parent);
+                EditWorldScreen.this.parent.confirmResult(false, 0);
             }
         });
         buttonWidget.active = this.minecraft.getWorldStorageSource().getFile(this.worldName, "icon.png").isFile();
@@ -150,7 +151,7 @@ public class EditWorldScreen extends Screen {
     private void m_48983206() {
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
         worldStorageSource.rename(this.worldName, this.searchField.getText().trim());
-        this.minecraft.openScreen(this.parent);
+        this.parent.confirmResult(true, 0);
     }
 
     public static void m_32128473(WorldStorageSource worldStorageSource, String string) {

@@ -90,6 +90,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
             int i = bl ? itemFrameEntity.rotation() % 4 * 2 : itemFrameEntity.rotation();
             GlStateManager.rotatef(i * 360.0F / 8.0F, 0.0F, 0.0F, 1.0F);
             if (bl) {
+                GlStateManager.disableLighting();
                 this.dispatcher.textureManager.bind(MAP_BACKGROUND_LOCATION);
                 GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
                 float f = 0.0078125F;

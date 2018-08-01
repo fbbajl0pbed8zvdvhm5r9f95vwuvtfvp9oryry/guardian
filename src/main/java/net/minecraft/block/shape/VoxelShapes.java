@@ -122,10 +122,10 @@ public final class VoxelShapes {
 
         IndexMerger indexMerger = createIndexMerger(1, voxelShape.getCoordinates(Direction.Axis.X), voxelShape2.getCoordinates(Direction.Axis.X), bl, bl2);
         IndexMerger indexMerger2 = createIndexMerger(
-            indexMerger.size() - 1, voxelShape.getCoordinates(Direction.Axis.Y), voxelShape2.getCoordinates(Direction.Axis.Y), bl, bl2
+            indexMerger.getList().size() - 1, voxelShape.getCoordinates(Direction.Axis.Y), voxelShape2.getCoordinates(Direction.Axis.Y), bl, bl2
         );
         IndexMerger indexMerger3 = createIndexMerger(
-            (indexMerger.size() - 1) * (indexMerger2.size() - 1),
+            (indexMerger.getList().size() - 1) * (indexMerger2.getList().size() - 1),
             voxelShape.getCoordinates(Direction.Axis.Z),
             voxelShape2.getCoordinates(Direction.Axis.Z),
             bl,
@@ -134,7 +134,7 @@ public final class VoxelShapes {
         BitSetVoxelSet bitSetVoxelSet = BitSetVoxelSet.join(voxelShape.voxels, voxelShape2.voxels, indexMerger, indexMerger2, indexMerger3, booleanOp);
         return indexMerger instanceof DiscreteCubeMerger && indexMerger2 instanceof DiscreteCubeMerger && indexMerger3 instanceof DiscreteCubeMerger
             ? new CubeVoxelShape(bitSetVoxelSet)
-            : new ArrayVoxelShape(bitSetVoxelSet, indexMerger, indexMerger2, indexMerger3);
+            : new ArrayVoxelShape(bitSetVoxelSet, indexMerger.getList(), indexMerger2.getList(), indexMerger3.getList());
     }
 
     public static boolean overlap(VoxelShape voxelShape, VoxelShape voxelShape2, BooleanOp booleanOp) {
@@ -169,10 +169,10 @@ public final class VoxelShapes {
 
         IndexMerger indexMerger = createIndexMerger(1, voxelShape.getCoordinates(Direction.Axis.X), voxelShape2.getCoordinates(Direction.Axis.X), bl, bl2);
         IndexMerger indexMerger2 = createIndexMerger(
-            indexMerger.size() - 1, voxelShape.getCoordinates(Direction.Axis.Y), voxelShape2.getCoordinates(Direction.Axis.Y), bl, bl2
+            indexMerger.getList().size() - 1, voxelShape.getCoordinates(Direction.Axis.Y), voxelShape2.getCoordinates(Direction.Axis.Y), bl, bl2
         );
         IndexMerger indexMerger3 = createIndexMerger(
-            (indexMerger.size() - 1) * (indexMerger2.size() - 1),
+            (indexMerger.getList().size() - 1) * (indexMerger2.getList().size() - 1),
             voxelShape.getCoordinates(Direction.Axis.Z),
             voxelShape2.getCoordinates(Direction.Axis.Z),
             bl,

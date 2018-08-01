@@ -24,6 +24,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
@@ -691,16 +692,19 @@ public class WorldChunk implements ChunkAccess {
 
     public void load() {
         this.loaded = true;
-        this.world.loadBlockEntities(this.blockEntities.values());
+        this.world.loadEntities(this.blockEntities.values());
 
         for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : this.entities) {
-            this.world.loadEntities(typeInstanceMultiMap);
+            this.world.loadEntities(typeInstanceMultiMap.stream().filter(entity -> !(entity instanceof PlayerEntity)));
         }
     }
 
     public void unload() {
         this.loaded = false;
-        this.world.m_63649143(this.blockEntities);
+
+        for (BlockEntity blockEntity : this.blockEntities.values()) {
+            this.world.unloadBlockEntity(blockEntity);
+        }
 
         for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : this.entities) {
             this.world.unloadEntities(typeInstanceMultiMap);

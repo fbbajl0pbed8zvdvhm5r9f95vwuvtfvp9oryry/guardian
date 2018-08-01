@@ -30,6 +30,7 @@ import net.minecraft.world.biome.source.settings.LayeredBiomeSourceSettings;
 import net.minecraft.world.chunk.storage.RegionChunkConverter;
 import net.minecraft.world.chunk.storage.RegionFile;
 import net.minecraft.world.chunk.storage.RegionIo;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.storage.exception.WorldStorageException;
@@ -115,8 +116,8 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         List<File> list2 = Lists.newArrayList();
         List<File> list3 = Lists.newArrayList();
         File file = new File(this.dir.toFile(), string);
-        File file2 = new File(file, "DIM-1");
-        File file3 = new File(file, "DIM1");
+        File file2 = DimensionType.NETHER.getDir(file);
+        File file3 = DimensionType.THE_END.getDir(file);
         LOGGER.info("Scanning folders...");
         this.collectRegionFiles(file, list);
         if (file2.exists()) {

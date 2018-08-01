@@ -16,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 
 public class EndPortalBlock extends BlockWithBlockEntity {
     protected static final VoxelShape SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
@@ -55,7 +56,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
                 blockState.getShape(world, blockPos),
                 BooleanOp.AND
             )) {
-            entity.changeDimension(1);
+            entity.changeDimension(DimensionType.THE_END);
         }
     }
 

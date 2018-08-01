@@ -191,7 +191,7 @@ public class ItemFrameEntity extends DecorationEntity {
     private void removeItem(ItemStack itemStack) {
         if (itemStack.getItem() == Items.FILLED_MAP) {
             SavedMapData savedMapData = FilledMapItem.getSavedMapData(itemStack, this.world);
-            savedMapData.decorations.remove("frame-" + this.getNetworkId());
+            savedMapData.removeFrame(this.pos, this.getNetworkId());
         }
 
         itemStack.setItemFrame(null);

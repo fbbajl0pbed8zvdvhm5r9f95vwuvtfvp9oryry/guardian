@@ -47,6 +47,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -121,7 +122,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version 18w30b");
+        LOGGER.info("Starting minecraft server version 18w31a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -480,7 +481,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
-        if (world.dimension.getType().getId() != 0) {
+        if (world.dimension.getType() != DimensionType.OVERWORLD) {
             return false;
         }
 

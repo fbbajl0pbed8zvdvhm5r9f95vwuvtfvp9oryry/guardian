@@ -1,11 +1,10 @@
 package net.minecraft.block.shape;
 
-import it.unimi.dsi.fastutil.doubles.AbstractDoubleList;
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 
-final class SimpleIndexMerger extends AbstractDoubleList implements IndexMerger {
+final class SimpleIndexMerger implements IndexMerger {
     private final DoubleArrayList valueIndices;
     private final IntArrayList minValues;
     private final IntArrayList maxValues;
@@ -60,13 +59,8 @@ final class SimpleIndexMerger extends AbstractDoubleList implements IndexMerger 
     }
 
     @Override
-    public double getDouble(int i) {
-        return this.valueIndices.getDouble(i);
-    }
-
-    @Override
-    public int size() {
-        return this.valueIndices.size();
+    public DoubleList getList() {
+        return this.valueIndices;
     }
 }
 

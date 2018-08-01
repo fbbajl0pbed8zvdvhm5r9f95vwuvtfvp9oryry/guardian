@@ -223,19 +223,10 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.PRISMARINE_BRICK_SLAB,
                 Blocks.DARK_PRISMARINE_SLAB
             );
+        this.getBuilder(BlockTags.CORAL_PLANTS).add(Blocks.TUBE_CORAL, Blocks.BRAIN_CORAL, Blocks.BUBBLE_CORAL, Blocks.FIRE_CORAL, Blocks.HORN_CORAL);
         this.getBuilder(BlockTags.CORALS)
-            .add(
-                Blocks.TUBE_CORAL,
-                Blocks.BRAIN_CORAL,
-                Blocks.BUBBLE_CORAL,
-                Blocks.FIRE_CORAL,
-                Blocks.HORN_CORAL,
-                Blocks.TUBE_CORAL_FAN,
-                Blocks.BRAIN_CORAL_FAN,
-                Blocks.BUBBLE_CORAL_FAN,
-                Blocks.FIRE_CORAL_FAN,
-                Blocks.HORN_CORAL_FAN
-            );
+            .add(BlockTags.CORAL_PLANTS)
+            .add(Blocks.TUBE_CORAL_FAN, Blocks.BRAIN_CORAL_FAN, Blocks.BUBBLE_CORAL_FAN, Blocks.FIRE_CORAL_FAN, Blocks.HORN_CORAL_FAN);
         this.getBuilder(BlockTags.WALL_CORALS)
             .add(Blocks.TUBE_CORAL_WALL_FAN, Blocks.BRAIN_CORAL_WALL_FAN, Blocks.BUBBLE_CORAL_WALL_FAN, Blocks.FIRE_CORAL_WALL_FAN, Blocks.HORN_CORAL_WALL_FAN);
         this.getBuilder(BlockTags.SAND).add(Blocks.SAND, Blocks.RED_SAND);
@@ -269,6 +260,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.getBuilder(BlockTags.WOODEN_TRAPDOORS)
             .add(Blocks.ACACIA_TRAPDOOR, Blocks.BIRCH_TRAPDOOR, Blocks.DARK_OAK_TRAPDOOR, Blocks.JUNGLE_TRAPDOOR, Blocks.OAK_TRAPDOOR, Blocks.SPRUCE_TRAPDOOR);
         this.getBuilder(BlockTags.TRAPDOORS).add(BlockTags.WOODEN_TRAPDOORS).add(Blocks.IRON_TRAPDOOR);
+        this.getBuilder(BlockTags.UNDERWATER_BONEMEALS).add(Blocks.SEA_GRASS).add(BlockTags.CORAL_PLANTS);
     }
 
     @Override

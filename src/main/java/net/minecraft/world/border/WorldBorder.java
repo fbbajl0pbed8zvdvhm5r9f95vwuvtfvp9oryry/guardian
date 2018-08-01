@@ -12,17 +12,14 @@ import net.minecraft.util.math.ChunkPos;
 
 public class WorldBorder {
     private final List<WorldBorderListener> listeners = Lists.newArrayList();
-    private double centerX;
-    private double centerZ;
-    private double size = 6.0E7;
-    private double sizeLerpTarget = this.size;
-    private long sizeChangeEnd;
-    private long sizeChangeStart;
-    private int maxSize = 29999984;
     private double damagePerBlock = 0.2;
     private double safeZone = 5.0;
     private int warningTime = 15;
     private int warningDistance = 5;
+    private double centerX;
+    private double centerZ;
+    private int maxSize = 29999984;
+    private WorldBorder.Extent extent = new WorldBorder.StaticExtent(6.0E7);
 
     public boolean contains(BlockPos blockPos) {
         return blockPos.getX() + 1 > this.getMinX()
@@ -56,48 +53,25 @@ public class WorldBorder {
         return Math.min(j, g);
     }
 
+    @Environment(EnvType.CLIENT)
     public BorderStatus getStatus() {
-        if (this.sizeLerpTarget < this.size) {
-            return BorderStatus.SHRINKING;
-        } else {
-            return this.sizeLerpTarget > this.size ? BorderStatus.GROWING : BorderStatus.STATIONARY;
-        }
+        return this.extent.getStatus();
     }
 
     public double getMinX() {
-        double d = this.getCenterX() - this.getLerpSize() / 2.0;
-        if (d < -this.maxSize) {
-            d = -this.maxSize;
-        }
-
-        return d;
+        return this.extent.getMinX();
     }
 
     public double getMinZ() {
-        double d = this.getCenterZ() - this.getLerpSize() / 2.0;
-        if (d < -this.maxSize) {
-            d = -this.maxSize;
-        }
-
-        return d;
+        return this.extent.getMinZ();
     }
 
     public double getMaxX() {
-        double d = this.getCenterX() + this.getLerpSize() / 2.0;
-        if (d > this.maxSize) {
-            d = this.maxSize;
-        }
-
-        return d;
+        return this.extent.getMaxX();
     }
 
     public double getMaxZ() {
-        double d = this.getCenterZ() + this.getLerpSize() / 2.0;
-        if (d > this.maxSize) {
-            d = this.maxSize;
-        }
-
-        return d;
+        return this.extent.getMaxZ();
     }
 
     public double getCenterX() {
@@ -111,6 +85,7 @@ public class WorldBorder {
     public void setCenter(double d, double e) {
         this.centerX = d;
         this.centerZ = e;
+        this.extent.onCenterChanged();
 
         for (WorldBorderListener worldBorderListener : this.getListeners()) {
             worldBorderListener.onCenterChanged(this, d, e);
@@ -118,31 +93,19 @@ public class WorldBorder {
     }
 
     public double getLerpSize() {
-        if (this.getStatus() != BorderStatus.STATIONARY) {
-            double d = (float)(Utils.getTimeMillis() - this.sizeChangeStart) / (float)(this.sizeChangeEnd - this.sizeChangeStart);
-            if (!(d >= 1.0)) {
-                return this.size + (this.sizeLerpTarget - this.size) * d;
-            }
-
-            this.setSize(this.sizeLerpTarget);
-        }
-
-        return this.size;
+        return this.extent.getLerpSize();
     }
 
     public long getLerpTime() {
-        return this.getStatus() == BorderStatus.STATIONARY ? 0L : this.sizeChangeEnd - Utils.getTimeMillis();
+        return this.extent.getLerpTime();
     }
 
     public double getSizeLerpTarget() {
-        return this.sizeLerpTarget;
+        return this.extent.getLerpSizeTarget();
     }
 
     public void setSize(double d) {
-        this.size = d;
-        this.sizeLerpTarget = d;
-        this.sizeChangeEnd = Utils.getTimeMillis();
-        this.sizeChangeStart = this.sizeChangeEnd;
+        this.extent = new WorldBorder.StaticExtent(d);
 
         for (WorldBorderListener worldBorderListener : this.getListeners()) {
             worldBorderListener.onSizeChanged(this, d);
@@ -150,10 +113,7 @@ public class WorldBorder {
     }
 
     public void setSize(double d, double e, long l) {
-        this.size = d;
-        this.sizeLerpTarget = e;
-        this.sizeChangeStart = Utils.getTimeMillis();
-        this.sizeChangeEnd = this.sizeChangeStart + l;
+        this.extent = d != e ? new WorldBorder.DynamicExtent(d, e, l) : new WorldBorder.StaticExtent(e);
 
         for (WorldBorderListener worldBorderListener : this.getListeners()) {
             worldBorderListener.onSizeChanged(this, d, e, l);
@@ -170,6 +130,7 @@ public class WorldBorder {
 
     public void setMaxSize(int i) {
         this.maxSize = i;
+        this.extent.onMaxSizeChanged();
     }
 
     public int getMaxSize() {
@@ -202,7 +163,7 @@ public class WorldBorder {
 
     @Environment(EnvType.CLIENT)
     public double getSizeChangeSpeed() {
-        return this.sizeChangeEnd == this.sizeChangeStart ? 0.0 : Math.abs(this.size - this.sizeLerpTarget) / (this.sizeChangeEnd - this.sizeChangeStart);
+        return this.extent.getLerpRemainingTime();
     }
 
     public int getWarningTime() {
@@ -226,6 +187,197 @@ public class WorldBorder {
 
         for (WorldBorderListener worldBorderListener : this.getListeners()) {
             worldBorderListener.onWarningBlocksChanged(this, i);
+        }
+    }
+
+    public void tick() {
+        this.extent = this.extent.tick();
+    }
+
+    class DynamicExtent implements WorldBorder.Extent {
+        private final double lerpSize;
+        private final double lerpSizeTarget;
+        private final long lerpStart;
+        private final long lerpEnd;
+        private final double lerpDuration;
+
+        private DynamicExtent(double d, double e, long l) {
+            this.lerpSize = d;
+            this.lerpSizeTarget = e;
+            this.lerpDuration = l;
+            this.lerpEnd = Utils.getTimeMillis();
+            this.lerpStart = this.lerpEnd + l;
+        }
+
+        @Override
+        public double getMinX() {
+            return Math.max(WorldBorder.this.getCenterX() - this.getLerpSize() / 2.0, -WorldBorder.this.maxSize);
+        }
+
+        @Override
+        public double getMinZ() {
+            return Math.max(WorldBorder.this.getCenterZ() - this.getLerpSize() / 2.0, -WorldBorder.this.maxSize);
+        }
+
+        @Override
+        public double getMaxX() {
+            return Math.min(WorldBorder.this.getCenterX() + this.getLerpSize() / 2.0, WorldBorder.this.maxSize);
+        }
+
+        @Override
+        public double getMaxZ() {
+            return Math.min(WorldBorder.this.getCenterZ() + this.getLerpSize() / 2.0, WorldBorder.this.maxSize);
+        }
+
+        @Override
+        public double getLerpSize() {
+            double d = (Utils.getTimeMillis() - this.lerpEnd) / this.lerpDuration;
+            return d < 1.0 ? this.lerpSize + (this.lerpSizeTarget - this.lerpSize) * d : this.lerpSizeTarget;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public double getLerpRemainingTime() {
+            return Math.abs(this.lerpSize - this.lerpSizeTarget) / (this.lerpStart - this.lerpEnd);
+        }
+
+        @Override
+        public long getLerpTime() {
+            return this.lerpStart - Utils.getTimeMillis();
+        }
+
+        @Override
+        public double getLerpSizeTarget() {
+            return this.lerpSizeTarget;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public BorderStatus getStatus() {
+            return this.lerpSizeTarget < this.lerpSize ? BorderStatus.SHRINKING : BorderStatus.GROWING;
+        }
+
+        @Override
+        public void onCenterChanged() {
+        }
+
+        @Override
+        public void onMaxSizeChanged() {
+        }
+
+        @Override
+        public WorldBorder.Extent tick() {
+            return this.getLerpTime() <= 0L ? WorldBorder.this.new StaticExtent(this.lerpSizeTarget) : this;
+        }
+    }
+
+    interface Extent {
+        double getMinX();
+
+        double getMaxX();
+
+        double getMinZ();
+
+        double getMaxZ();
+
+        double getLerpSize();
+
+        @Environment(EnvType.CLIENT)
+        double getLerpRemainingTime();
+
+        long getLerpTime();
+
+        double getLerpSizeTarget();
+
+        @Environment(EnvType.CLIENT)
+        BorderStatus getStatus();
+
+        void onMaxSizeChanged();
+
+        void onCenterChanged();
+
+        WorldBorder.Extent tick();
+    }
+
+    class StaticExtent implements WorldBorder.Extent {
+        private final double lerpSize;
+        private double minX;
+        private double minZ;
+        private double maxX;
+        private double maxZ;
+
+        public StaticExtent(double d) {
+            this.lerpSize = d;
+            this.updateBounds();
+        }
+
+        @Override
+        public double getMinX() {
+            return this.minX;
+        }
+
+        @Override
+        public double getMaxX() {
+            return this.maxX;
+        }
+
+        @Override
+        public double getMinZ() {
+            return this.minZ;
+        }
+
+        @Override
+        public double getMaxZ() {
+            return this.maxZ;
+        }
+
+        @Override
+        public double getLerpSize() {
+            return this.lerpSize;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public BorderStatus getStatus() {
+            return BorderStatus.STATIONARY;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public double getLerpRemainingTime() {
+            return 0.0;
+        }
+
+        @Override
+        public long getLerpTime() {
+            return 0L;
+        }
+
+        @Override
+        public double getLerpSizeTarget() {
+            return this.lerpSize;
+        }
+
+        private void updateBounds() {
+            this.minX = Math.max(WorldBorder.this.getCenterX() - this.lerpSize / 2.0, -WorldBorder.this.maxSize);
+            this.minZ = Math.max(WorldBorder.this.getCenterZ() - this.lerpSize / 2.0, -WorldBorder.this.maxSize);
+            this.maxX = Math.min(WorldBorder.this.getCenterX() + this.lerpSize / 2.0, WorldBorder.this.maxSize);
+            this.maxZ = Math.min(WorldBorder.this.getCenterZ() + this.lerpSize / 2.0, WorldBorder.this.maxSize);
+        }
+
+        @Override
+        public void onMaxSizeChanged() {
+            this.updateBounds();
+        }
+
+        @Override
+        public void onCenterChanged() {
+            this.updateBounds();
+        }
+
+        @Override
+        public WorldBorder.Extent tick() {
+            return this;
         }
     }
 }

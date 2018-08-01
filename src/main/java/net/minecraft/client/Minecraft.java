@@ -174,6 +174,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.NetherDimension;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
@@ -679,7 +680,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             LOGGER.info("Stopping!");
 
             try {
-                this.m_28596771();
+                this.setWorld(null);
             } catch (Throwable var5) {
             }
 
@@ -824,7 +825,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
         try {
             System.gc();
-            this.m_64640926(new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
+            this.setWorld(null, new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
         } catch (Throwable var2) {
         }
 
@@ -1302,7 +1303,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     }
 
     public void startGame(String string, String string2, @Nullable WorldSettings worldSettings) {
-        this.m_28596771();
+        this.setWorld(null);
         System.gc();
         WorldStorage worldStorage = this.worldStorageSource.get(string, null);
         WorldData worldData = worldStorage.loadData();
@@ -1375,21 +1376,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.connection = connection;
     }
 
-    public void m_28596771() {
-        this.setWorld(null, new ProgressScreen(), 0);
-    }
-
-    public void m_64640926(Screen screen) {
-        this.setWorld(null, screen, 0);
-    }
-
-    public void setWorld(ClientWorld clientWorld, int i) {
+    public void setWorld(@Nullable ClientWorld clientWorld) {
         ProgressScreen progressScreen = new ProgressScreen();
-        progressScreen.progressStartNoAbort(new TranslatableText("connect.joining"));
-        this.setWorld(clientWorld, progressScreen, i);
+        if (clientWorld != null) {
+            progressScreen.progressStartNoAbort(new TranslatableText("connect.joining"));
+        }
+
+        this.setWorld(clientWorld, progressScreen);
     }
 
-    private void setWorld(@Nullable ClientWorld clientWorld, Screen screen, int i) {
+    public void setWorld(@Nullable ClientWorld clientWorld, Screen screen) {
         if (clientWorld == null) {
             ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
             if (clientPlayNetworkHandler != null) {
@@ -1448,7 +1444,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             }
 
             this.player.resetPos();
-            this.player.setNetworkId(i);
             clientWorld.addEntity(this.player);
             this.player.input = new KeyboardInput(this.options);
             this.interactionManager.adjustPlayer(this.player);
@@ -1460,13 +1455,13 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         System.gc();
     }
 
-    public void respawnPlayer(int i) {
+    public void respawnPlayer(DimensionType dimensionType) {
         this.world.resetSpawnPoint();
         this.world.unloadEntities();
-        int j = 0;
+        int i = 0;
         String string = null;
         if (this.player != null) {
-            j = this.player.getNetworkId();
+            i = this.player.getNetworkId();
             this.world.removeEntity(this.player);
             string = this.player.getServerBrand();
         }
@@ -1480,14 +1475,14 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
                 this.player == null ? new ClientRecipeBook(new CraftingManager()) : this.player.getRecipeBook()
             );
         this.player.getSyncedData().update(localClientPlayerEntity.getSyncedData().getAll());
-        this.player.dimension = i;
+        this.player.dimension = dimensionType;
         this.camera = this.player;
         this.player.resetPos();
         this.player.setServerBrand(string);
-        this.player.setNetworkId(j);
         this.world.addEntity(this.player);
         this.interactionManager.initPlayer(this.player);
         this.player.input = new KeyboardInput(this.options);
+        this.player.setNetworkId(i);
         this.interactionManager.adjustPlayer(this.player);
         this.player.setReducedDebugInfo(localClientPlayerEntity.hasReducedDebugInfo());
         if (this.screen instanceof DeathScreen) {

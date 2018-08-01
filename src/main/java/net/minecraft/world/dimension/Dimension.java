@@ -114,7 +114,7 @@ public abstract class Dimension {
     }
 
     public boolean canChunkUnload(int i, int j) {
-        return true;
+        return !this.world.isChunkForced(i, j);
     }
 
     protected abstract void initBiomeSource();

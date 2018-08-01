@@ -20,6 +20,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Lootable;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootTable;
 
@@ -128,9 +129,9 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
 
     @Nullable
     @Override
-    public Entity changeDimension(int i) {
+    public Entity changeDimension(DimensionType dimensionType) {
         this.dropContents = false;
-        return super.changeDimension(i);
+        return super.changeDimension(dimensionType);
     }
 
     @Override

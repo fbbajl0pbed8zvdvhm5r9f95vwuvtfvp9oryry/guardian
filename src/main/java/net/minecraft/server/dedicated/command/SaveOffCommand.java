@@ -16,7 +16,7 @@ public class SaveOffCommand {
                 CommandSourceStack commandSourceStack = commandContext.getSource();
                 boolean bl = false;
 
-                for (ServerWorld serverWorld : commandSourceStack.getServer().worlds) {
+                for (ServerWorld serverWorld : commandSourceStack.getServer().getWorlds()) {
                     if (serverWorld != null && !serverWorld.savingDisabled) {
                         serverWorld.savingDisabled = true;
                         bl = true;

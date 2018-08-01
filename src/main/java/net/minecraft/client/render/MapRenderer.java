@@ -149,7 +149,7 @@ public class MapRenderer implements AutoCloseable {
                         float p = MathHelper.clamp(25.0F / o, 0.0F, 6.0F / textRenderer.fontHeight);
                         GlStateManager.pushMatrix();
                         GlStateManager.translatef(
-                            0.0F + mapDecoration.getX() / 2.0F + 64.0F - o * p / 2.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F + 4.0F, -0.02F
+                            0.0F + mapDecoration.getX() / 2.0F + 64.0F - o * p / 2.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F + 4.0F, -0.025F
                         );
                         GlStateManager.scalef(p, p, 1.0F);
                         GameGui.fill(-1, -1, (int)o, textRenderer.fontHeight - 1, Integer.MIN_VALUE);

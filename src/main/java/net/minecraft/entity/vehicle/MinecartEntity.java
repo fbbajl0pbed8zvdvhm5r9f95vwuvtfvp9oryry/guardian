@@ -36,6 +36,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 
 public abstract class MinecartEntity extends Entity implements Nameable {
     private static final DataAttribute<Integer> DAMAGE_WOBBLE_TICKS = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.INTEGER);
@@ -217,14 +218,14 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                     if (!this.isRiding() && this.portalTime++ >= i) {
                         this.portalTime = i;
                         this.portalCooldown = this.getPortalCooldown();
-                        int j;
-                        if (this.world.dimension.getType().getId() == -1) {
-                            j = 0;
+                        DimensionType dimensionType;
+                        if (this.world.dimension.getType() == DimensionType.NETHER) {
+                            dimensionType = DimensionType.OVERWORLD;
                         } else {
-                            j = -1;
+                            dimensionType = DimensionType.NETHER;
                         }
 
-                        this.changeDimension(j);
+                        this.changeDimension(dimensionType);
                     }
 
                     this.inPortal = false;
@@ -269,19 +270,19 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                 this.velocityY -= 0.04F;
             }
 
-            int l = MathHelper.floor(this.x);
-            int m = MathHelper.floor(this.y);
-            int n = MathHelper.floor(this.z);
-            if (this.world.getBlockState(new BlockPos(l, m - 1, n)).is(BlockTags.RAILS)) {
-                m--;
+            int j = MathHelper.floor(this.x);
+            int k = MathHelper.floor(this.y);
+            int l = MathHelper.floor(this.z);
+            if (this.world.getBlockState(new BlockPos(j, k - 1, l)).is(BlockTags.RAILS)) {
+                k--;
             }
 
-            BlockPos blockPos = new BlockPos(l, m, n);
+            BlockPos blockPos = new BlockPos(j, k, l);
             BlockState blockState = this.world.getBlockState(blockPos);
             if (blockState.is(BlockTags.RAILS)) {
                 this.moveOnRail(blockPos, blockState);
                 if (blockState.getBlock() == Blocks.ACTIVATOR_RAIL) {
-                    this.onActivatorRail(l, m, n, blockState.get(PoweredRailBlock.POWERED));
+                    this.onActivatorRail(j, k, l, blockState.get(PoweredRailBlock.POWERED));
                 }
             } else {
                 this.moveOffRail();
@@ -290,16 +291,16 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             this.checkBlockCollisions();
             this.pitch = 0.0F;
             double h = this.lastX - this.x;
-            double o = this.lastZ - this.z;
-            if (h * h + o * o > 0.001) {
-                this.yaw = (float)(MathHelper.fastAtan2(o, h) * 180.0 / Math.PI);
+            double m = this.lastZ - this.z;
+            if (h * h + m * m > 0.001) {
+                this.yaw = (float)(MathHelper.fastAtan2(m, h) * 180.0 / Math.PI);
                 if (this.flipped) {
                     this.yaw += 180.0F;
                 }
             }
 
-            double p = MathHelper.wrapDegrees(this.yaw - this.lastYaw);
-            if (p < -170.0 || p >= 170.0) {
+            double n = MathHelper.wrapDegrees(this.yaw - this.lastYaw);
+            if (n < -170.0 || n >= 170.0) {
                 this.yaw += 180.0F;
                 this.flipped = !this.flipped;
             }
@@ -308,8 +309,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             if (this.getMinecartType() == MinecartEntity.Type.RIDEABLE && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.01) {
                 List<Entity> list = this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F), EntityFilter.canBePushedBy(this));
                 if (!list.isEmpty()) {
-                    for (int q = 0; q < list.size(); q++) {
-                        Entity entity = list.get(q);
+                    for (int o = 0; o < list.size(); o++) {
+                        Entity entity = list.get(o);
                         if (!(entity instanceof PlayerEntity)
                             && !(entity instanceof IronGolemEntity)
                             && !(entity instanceof MinecartEntity)

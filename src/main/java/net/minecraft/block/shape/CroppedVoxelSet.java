@@ -28,8 +28,8 @@ final class CroppedVoxelSet extends VoxelSet {
     }
 
     @Override
-    public boolean set(int i, int j, int k, boolean bl, boolean bl2) {
-        return this.parent.set(this.minX + i, this.minY + j, this.minZ + k, bl, bl2);
+    public void set(int i, int j, int k, boolean bl, boolean bl2) {
+        this.parent.set(this.minX + i, this.minY + j, this.minZ + k, bl, bl2);
     }
 
     @Override

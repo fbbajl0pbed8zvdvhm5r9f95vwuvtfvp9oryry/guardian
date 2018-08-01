@@ -14,6 +14,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.dimension.DimensionType;
 
 public class PortalForcer {
     private static final PortalBlock PORTAL_BLOCK = (PortalBlock)Blocks.NETHER_PORTAL;
@@ -27,7 +28,7 @@ public class PortalForcer {
     }
 
     public void onDimensionChanged(Entity entity, float f) {
-        if (this.world.dimension.getType().getId() != 1) {
+        if (this.world.dimension.getType() != DimensionType.THE_END) {
             if (!this.findNetherPortal(entity, f)) {
                 this.generateNetherPortal(entity);
                 this.findNetherPortal(entity, f);

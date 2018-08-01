@@ -115,7 +115,7 @@ public class SelectWorldScreen extends Screen {
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        return this.f_33034138.keyPressed(i, j, k);
+        return super.keyPressed(i, j, k) ? true : this.f_33034138.keyPressed(i, j, k);
     }
 
     @Override

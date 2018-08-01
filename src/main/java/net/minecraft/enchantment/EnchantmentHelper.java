@@ -23,13 +23,10 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.MathHelper;
+import org.apache.commons.lang3.mutable.MutableFloat;
+import org.apache.commons.lang3.mutable.MutableInt;
 
 public class EnchantmentHelper {
-    private static final EnchantmentHelper.ProtectionModifier PROTECTION_MODIFIER = new EnchantmentHelper.ProtectionModifier();
-    private static final EnchantmentHelper.DamageModifier DAMAGE_MODIFIER = new EnchantmentHelper.DamageModifier();
-    private static final EnchantmentHelper.ProtectionWildcard PROTECTION_WILDCARD = new EnchantmentHelper.ProtectionWildcard();
-    private static final EnchantmentHelper.DamageWildcard DAMAGE_WILDCARD = new EnchantmentHelper.DamageWildcard();
-
     public static int getLevel(Enchantment enchantment, ItemStack itemStack) {
         if (itemStack.isEmpty()) {
             return 0;
@@ -110,19 +107,15 @@ public class EnchantmentHelper {
     }
 
     public static int modifyProtection(Iterable<ItemStack> iterable, DamageSource damageSource) {
-        PROTECTION_MODIFIER.protection = 0;
-        PROTECTION_MODIFIER.source = damageSource;
-        applyAttackModifier(PROTECTION_MODIFIER, iterable);
-        PROTECTION_MODIFIER.source = null;
-        return PROTECTION_MODIFIER.protection;
+        MutableInt mutableInt = new MutableInt();
+        applyAttackModifier((enchantment, i) -> mutableInt.add(enchantment.getExtraProtection(i, damageSource)), iterable);
+        return mutableInt.intValue();
     }
 
     public static float modifyDamage(ItemStack itemStack, MobType mobType) {
-        DAMAGE_MODIFIER.damage = 0.0F;
-        DAMAGE_MODIFIER.mobType = mobType;
-        applyAttackModifier(DAMAGE_MODIFIER, itemStack);
-        DAMAGE_MODIFIER.mobType = null;
-        return DAMAGE_MODIFIER.damage;
+        MutableFloat mutableFloat = new MutableFloat();
+        applyAttackModifier((enchantment, i) -> mutableFloat.add(enchantment.getExtraDamage(i, mobType)), itemStack);
+        return mutableFloat.floatValue();
     }
 
     public static float getSweepingDamageRatio(LivingEntity livingEntity) {
@@ -131,33 +124,25 @@ public class EnchantmentHelper {
     }
 
     public static void applyProtectionWildcard(LivingEntity livingEntity, Entity entity) {
-        PROTECTION_WILDCARD.target = entity;
-        PROTECTION_WILDCARD.attacker = livingEntity;
+        EnchantmentHelper.AttackModifier attackModifier = (enchantment, i) -> enchantment.applyProtectionWildcard(livingEntity, entity, i);
         if (livingEntity != null) {
-            applyAttackModifier(PROTECTION_WILDCARD, livingEntity.getAllSlots());
+            applyAttackModifier(attackModifier, livingEntity.getAllSlots());
         }
 
         if (entity instanceof PlayerEntity) {
-            applyAttackModifier(PROTECTION_WILDCARD, livingEntity.getItemInMainHand());
+            applyAttackModifier(attackModifier, livingEntity.getItemInMainHand());
         }
-
-        PROTECTION_WILDCARD.target = null;
-        PROTECTION_WILDCARD.attacker = null;
     }
 
     public static void applyDamageWildcard(LivingEntity livingEntity, Entity entity) {
-        DAMAGE_WILDCARD.attacker = livingEntity;
-        DAMAGE_WILDCARD.target = entity;
+        EnchantmentHelper.AttackModifier attackModifier = (enchantment, i) -> enchantment.applyDamageWildcard(livingEntity, entity, i);
         if (livingEntity != null) {
-            applyAttackModifier(DAMAGE_WILDCARD, livingEntity.getAllSlots());
+            applyAttackModifier(attackModifier, livingEntity.getAllSlots());
         }
 
         if (livingEntity instanceof PlayerEntity) {
-            applyAttackModifier(DAMAGE_WILDCARD, livingEntity.getItemInMainHand());
+            applyAttackModifier(attackModifier, livingEntity.getItemInMainHand());
         }
-
-        DAMAGE_WILDCARD.attacker = null;
-        PROTECTION_WILDCARD.target = null;
     }
 
     public static int getLevel(Enchantment enchantment, LivingEntity livingEntity) {
@@ -360,60 +345,9 @@ public class EnchantmentHelper {
         return list;
     }
 
+    @FunctionalInterface
     interface AttackModifier {
         void apply(Enchantment enchantment, int i);
-    }
-
-    static final class DamageModifier implements EnchantmentHelper.AttackModifier {
-        public float damage;
-        public MobType mobType;
-
-        private DamageModifier() {
-        }
-
-        @Override
-        public void apply(Enchantment enchantment, int i) {
-            this.damage = this.damage + enchantment.getExtraDamage(i, this.mobType);
-        }
-    }
-
-    static final class DamageWildcard implements EnchantmentHelper.AttackModifier {
-        public LivingEntity attacker;
-        public Entity target;
-
-        private DamageWildcard() {
-        }
-
-        @Override
-        public void apply(Enchantment enchantment, int i) {
-            enchantment.applyDamageWildcard(this.attacker, this.target, i);
-        }
-    }
-
-    static final class ProtectionModifier implements EnchantmentHelper.AttackModifier {
-        public int protection;
-        public DamageSource source;
-
-        private ProtectionModifier() {
-        }
-
-        @Override
-        public void apply(Enchantment enchantment, int i) {
-            this.protection = this.protection + enchantment.getExtraProtection(i, this.source);
-        }
-    }
-
-    static final class ProtectionWildcard implements EnchantmentHelper.AttackModifier {
-        public LivingEntity attacker;
-        public Entity target;
-
-        private ProtectionWildcard() {
-        }
-
-        @Override
-        public void apply(Enchantment enchantment, int i) {
-            enchantment.applyProtectionWildcard(this.attacker, this.target, i);
-        }
     }
 }
 

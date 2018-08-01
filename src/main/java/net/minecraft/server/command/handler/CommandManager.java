@@ -92,6 +92,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_10970102;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -103,6 +104,7 @@ public class CommandManager {
         AdvancementCommand.register(this.dispatcher);
         ExecuteCommand.register(this.dispatcher);
         BossbarCommand.register(this.dispatcher);
+        C_10970102.m_86749328(this.dispatcher);
         ClearCommand.register(this.dispatcher);
         CloneCommand.register(this.dispatcher);
         DataCommand.register(this.dispatcher);

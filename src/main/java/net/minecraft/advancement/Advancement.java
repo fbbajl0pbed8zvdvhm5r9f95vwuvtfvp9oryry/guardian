@@ -62,8 +62,8 @@ public class Advancement {
         } else {
             Text text = advancementInfo.getTitle();
             Formatting formatting = advancementInfo.getFrameType().getColor();
-            Text text2 = text.copy().setFormatting(formatting).append("\n").append(advancementInfo.getDescription());
-            Text text3 = text.copy().withStyle(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2)));
+            Text text2 = text.deepCopy().setFormatting(formatting).append("\n").append(advancementInfo.getDescription());
+            Text text3 = text.deepCopy().withStyle(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2)));
             this.displayName = new LiteralText("[").append(text3).append("]").setFormatting(formatting);
         }
     }

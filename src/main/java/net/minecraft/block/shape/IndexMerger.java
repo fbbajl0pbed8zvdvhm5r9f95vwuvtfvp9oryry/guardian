@@ -2,7 +2,9 @@ package net.minecraft.block.shape;
 
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 
-interface IndexMerger extends DoubleList {
+interface IndexMerger {
+    DoubleList getList();
+
     boolean forMergedIndexes(IndexMerger.IndexConsumer indexConsumer);
 
     interface IndexConsumer {

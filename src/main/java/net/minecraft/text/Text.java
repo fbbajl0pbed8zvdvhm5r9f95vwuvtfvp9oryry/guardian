@@ -17,9 +17,11 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
@@ -30,20 +32,93 @@ public interface Text extends Message, Iterable<Text> {
 
     Style getStyle();
 
-    Text append(String string);
+    default Text append(String string) {
+        return this.append(new LiteralText(string));
+    }
 
     Text append(Text text);
 
     String getContent();
 
     @Override
-    String getString();
+    default String getString() {
+        StringBuilder stringBuilder = new StringBuilder();
+        this.stream().forEach(text -> stringBuilder.append(text.getContent()));
+        return stringBuilder.toString();
+    }
 
-    String getFormattedString();
+    default String getString(int i) {
+        StringBuilder stringBuilder = new StringBuilder();
+        Iterator<Text> iterator = this.stream().iterator();
+
+        while (iterator.hasNext()) {
+            int j = i - stringBuilder.length();
+            if (j <= 0) {
+                break;
+            }
+
+            String string = iterator.next().getContent();
+            stringBuilder.append(string.length() <= j ? string : string.substring(0, j));
+        }
+
+        return stringBuilder.toString();
+    }
+
+    default String getFormattedString() {
+        StringBuilder stringBuilder = new StringBuilder();
+        String string = "";
+        Iterator<Text> iterator = this.stream().iterator();
+
+        while (iterator.hasNext()) {
+            Text text = iterator.next();
+            String string2 = text.getContent();
+            if (!string2.isEmpty()) {
+                String string3 = text.getStyle().asString();
+                if (!string3.equals(string)) {
+                    if (!string.isEmpty()) {
+                        stringBuilder.append(Formatting.RESET);
+                    }
+
+                    stringBuilder.append(string3);
+                    string = string3;
+                }
+
+                stringBuilder.append(string2);
+            }
+        }
+
+        if (!string.isEmpty()) {
+            stringBuilder.append(Formatting.RESET);
+        }
+
+        return stringBuilder.toString();
+    }
 
     List<Text> getSiblings();
 
+    Stream<Text> stream();
+
+    default Stream<Text> flatStream() {
+        return this.stream().map(Text::flatten);
+    }
+
+    @Override
+    default Iterator<Text> iterator() {
+        return this.flatStream().iterator();
+    }
+
     Text copy();
+
+    default Text deepCopy() {
+        Text text = this.copy();
+        text.setStyle(this.getStyle().deepCopy());
+
+        for (Text text2 : this.getSiblings()) {
+            text.append(text2.deepCopy());
+        }
+
+        return text;
+    }
 
     default Text withStyle(Consumer<Style> consumer) {
         consumer.accept(this.getStyle());
@@ -84,6 +159,12 @@ public interface Text extends Message, Iterable<Text> {
         }
 
         return this;
+    }
+
+    static Text flatten(Text text) {
+        Text text2 = text.copy();
+        text2.setStyle(text.getStyle().copy());
+        return text2;
     }
 
     class Serializer implements JsonDeserializer<Text>, JsonSerializer<Text> {

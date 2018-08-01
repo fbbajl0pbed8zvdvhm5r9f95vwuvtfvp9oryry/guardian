@@ -113,7 +113,7 @@ public class EntitySelector {
         }
 
         if (this.uuid != null) {
-            for (ServerWorld serverWorld : commandSourceStack.getServer().worlds) {
+            for (ServerWorld serverWorld : commandSourceStack.getServer().getWorlds()) {
                 Entity entity = serverWorld.getEntity(this.uuid);
                 if (entity != null) {
                     return Lists.newArrayList(entity);
@@ -134,7 +134,7 @@ public class EntitySelector {
             if (this.isRestrictOtherWorlds()) {
                 this.collectEntities(list, commandSourceStack.getWorld(), vec3d, predicate);
             } else {
-                for (ServerWorld serverWorld2 : commandSourceStack.getServer().worlds) {
+                for (ServerWorld serverWorld2 : commandSourceStack.getServer().getWorlds()) {
                     this.collectEntities(list, serverWorld2, vec3d, predicate);
                 }
             }

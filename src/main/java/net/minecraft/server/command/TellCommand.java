@@ -37,11 +37,11 @@ public class TellCommand {
     private static int tell(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, Text text) {
         for (ServerPlayerEntity serverPlayerEntity : collection) {
             serverPlayerEntity.sendMessage(
-                new TranslatableText("commands.message.display.incoming", commandSourceStack.getDisplayName(), text.copy())
+                new TranslatableText("commands.message.display.incoming", commandSourceStack.getDisplayName(), text.deepCopy())
                     .setFormatting(Formatting.GRAY, Formatting.ITALIC)
             );
             commandSourceStack.sendSuccess(
-                new TranslatableText("commands.message.display.outgoing", serverPlayerEntity.getDisplayName(), text.copy())
+                new TranslatableText("commands.message.display.outgoing", serverPlayerEntity.getDisplayName(), text.deepCopy())
                     .setFormatting(Formatting.GRAY, Formatting.ITALIC),
                 false
             );

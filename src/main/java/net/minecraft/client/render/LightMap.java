@@ -10,6 +10,7 @@ import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 
 @Environment(EnvType.CLIENT)
 public class LightMap implements AutoCloseable {
@@ -110,7 +111,7 @@ public class LightMap implements AutoCloseable {
                             y = y * (1.0F - z) + y * 0.6F * z;
                         }
 
-                        if (world.dimension.getType().getId() == 1) {
+                        if (world.dimension.getType() == DimensionType.THE_END) {
                             w = 0.22F + t * 0.75F;
                             x = 0.28F + u * 0.75F;
                             y = 0.25F + v * 0.75F;

@@ -85,6 +85,7 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.village.trade.Trader;
 
 @Environment(EnvType.CLIENT)
@@ -133,7 +134,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.stats = playerStats;
         this.recipeBook = clientRecipeBook;
         this.minecraft = minecraft;
-        this.dimension = 0;
+        this.dimension = DimensionType.OVERWORLD;
         this.ambientSoundHandlers.add(new AmbientUnderwaterSoundHandler(this, minecraft.getSoundManager()));
     }
 

@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.ListenableFuture;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +11,7 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -70,7 +70,6 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
@@ -89,7 +88,7 @@ import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.BonusChestFeature;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.saveddata.SavedDataDirtyMarker;
-import net.minecraft.world.storage.SavedDataStorage;
+import net.minecraft.world.storage.DimensionDataStorage;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
 import net.minecraft.world.village.SavedVillageData;
@@ -118,8 +117,15 @@ public class ServerWorld extends World implements BlockableEventLoop {
     ObjectLinkedOpenHashSet<BlockEvent> blockEvents = new ObjectLinkedOpenHashSet<>();
     private boolean ticking;
 
-    public ServerWorld(MinecraftServer minecraftServer, WorldStorage worldStorage, WorldData worldData, int i, Profiler profiler) {
-        super(worldStorage, worldData, DimensionType.byId(i).create(), profiler, false);
+    public ServerWorld(
+        MinecraftServer minecraftServer,
+        WorldStorage worldStorage,
+        DimensionDataStorage dimensionDataStorage,
+        WorldData worldData,
+        DimensionType dimensionType,
+        Profiler profiler
+    ) {
+        super(worldStorage, dimensionDataStorage, worldData, dimensionType.create(), profiler, false);
         this.server = minecraftServer;
         this.entityMap = new EntityMap(this);
         this.chunkMap = new ChunkMap(this);
@@ -131,23 +137,21 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.getWorldBorder().setMaxSize(minecraftServer.getMaxWorldSize());
     }
 
-    @Override
-    public WorldAccess load() {
-        this.savedDataStorage = new SavedDataStorage(this.storage);
+    public ServerWorld init() {
         String string = SavedVillageData.getId(this.dimension);
-        SavedVillageData savedVillageData = this.savedDataStorage.load(SavedVillageData::new, string);
+        SavedVillageData savedVillageData = this.loadSavedData(DimensionType.OVERWORLD, SavedVillageData::new, string);
         if (savedVillageData == null) {
             this.villages = new SavedVillageData(this);
-            this.savedDataStorage.set(string, this.villages);
+            this.setSavedData(DimensionType.OVERWORLD, string, this.villages);
         } else {
             this.villages = savedVillageData;
             this.villages.setWorld(this);
         }
 
-        SavedScoreboardData savedScoreboardData = this.savedDataStorage.load(SavedScoreboardData::new, "scoreboard");
+        SavedScoreboardData savedScoreboardData = this.loadSavedData(DimensionType.OVERWORLD, SavedScoreboardData::new, "scoreboard");
         if (savedScoreboardData == null) {
             savedScoreboardData = new SavedScoreboardData();
-            this.savedDataStorage.set("scoreboard", savedScoreboardData);
+            this.setSavedData(DimensionType.OVERWORLD, "scoreboard", savedScoreboardData);
         }
 
         savedScoreboardData.setScoreboard(this.server.getScoreboard());
@@ -499,7 +503,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                     this.getChunkAt(j, k).removeEntity(entity);
                 }
 
-                this.f_87158035.remove(entity);
+                this.entities.remove(entity);
                 this.notifyEntityRemoved(entity);
             }
 
@@ -711,7 +715,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     protected void saveData() throws SessionLockException {
         this.checkSessionLock();
 
-        for (ServerWorld serverWorld : this.server.worlds) {
+        for (ServerWorld serverWorld : this.server.getWorlds()) {
             if (serverWorld instanceof ReadOnlyServerWorld) {
                 ((ReadOnlyServerWorld)serverWorld).saveDimensionData();
             }
@@ -728,7 +732,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.data.setBorderSizeLerpTime(this.getWorldBorder().getLerpTime());
         this.data.setCustomBossEvents(this.server.getCustomBossEvents().toNbt());
         this.storage.saveData(this.data, this.server.getPlayerManager().getSingleplayerData());
-        this.savedDataStorage.save();
+        this.getDimensionDataStorage().save();
     }
 
     @Override
@@ -737,13 +741,13 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     @Override
-    public void loadEntities(Collection<Entity> collection) {
-        for (Entity entity : Lists.newArrayList(collection)) {
+    public void loadEntities(Stream<Entity> stream) {
+        stream.forEach(entity -> {
             if (this.canAddEntity(entity)) {
-                this.f_87158035.add(entity);
+                this.entities.add(entity);
                 this.notifyEntityAdded(entity);
             }
-        }
+        });
     }
 
     private boolean canAddEntity(Entity entity) {
@@ -755,12 +759,17 @@ public class ServerWorld extends World implements BlockableEventLoop {
         UUID uUID = entity.getUuid();
         if (this.entitiesByUuid.containsKey(uUID)) {
             Entity entity2 = this.entitiesByUuid.get(uUID);
-            if (!(entity instanceof PlayerEntity)) {
-                LOGGER.warn("Keeping entity {} that already exists with UUID {}", EntityType.getKey(entity2.getType()), uUID.toString());
-                return false;
+            if (this.entitiesToRemove.contains(entity2)) {
+                this.entitiesToRemove.remove(entity2);
+            } else {
+                if (!(entity instanceof PlayerEntity)) {
+                    LOGGER.warn("Keeping entity {} that already exists with UUID {}", EntityType.getKey(entity2.getType()), uUID.toString());
+                    return false;
+                }
+
+                LOGGER.warn("Force-added player with duplicate UUID {}", uUID.toString());
             }
 
-            LOGGER.warn("Force-added player with duplicate UUID {}", uUID.toString());
             this.removeEntityNow(entity2);
         }
 
@@ -770,12 +779,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     protected void notifyEntityAdded(Entity entity) {
         super.notifyEntityAdded(entity);
-        this.f_13243528.put(entity.getNetworkId(), entity);
+        this.entitiesByNetworkId.put(entity.getNetworkId(), entity);
         this.entitiesByUuid.put(entity.getUuid(), entity);
         Entity[] entitys = entity.getParts();
         if (entitys != null) {
             for (Entity entity2 : entitys) {
-                this.f_13243528.put(entity2.getNetworkId(), entity2);
+                this.entitiesByNetworkId.put(entity2.getNetworkId(), entity2);
             }
         }
     }
@@ -783,12 +792,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     protected void notifyEntityRemoved(Entity entity) {
         super.notifyEntityRemoved(entity);
-        this.f_13243528.remove(entity.getNetworkId());
+        this.entitiesByNetworkId.remove(entity.getNetworkId());
         this.entitiesByUuid.remove(entity.getUuid());
         Entity[] entitys = entity.getParts();
         if (entitys != null) {
             for (Entity entity2 : entitys) {
-                this.f_13243528.remove(entity2.getNetworkId());
+                this.entitiesByNetworkId.remove(entity2.getNetworkId());
             }
         }
     }
@@ -798,7 +807,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         if (super.addGlobalEntity(entity)) {
             this.server
                 .getPlayerManager()
-                .sendPacket(null, entity.x, entity.y, entity.z, 512.0, this.dimension.getType().getId(), new AddGlobalEntityS2CPacket(entity));
+                .sendPacket(null, entity.x, entity.y, entity.z, 512.0, this.dimension.getType(), new AddGlobalEntityS2CPacket(entity));
             return true;
         } else {
             return false;
@@ -855,7 +864,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                         blockEvent.getPos().getY(),
                         blockEvent.getPos().getZ(),
                         64.0,
-                        this.dimension.getType().getId(),
+                        this.dimension.getType(),
                         new BlockEventS2CPacket(blockEvent.getPos(), blockEvent.getBlock(), blockEvent.getData(), blockEvent.getType())
                     );
             }
@@ -880,11 +889,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
         boolean bl = this.isRaining();
         super.tickWeather();
         if (this.prevRain != this.rain) {
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain), this.dimension.getType().getId());
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain), this.dimension.getType());
         }
 
         if (this.prevThunder != this.thunder) {
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder), this.dimension.getType().getId());
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder), this.dimension.getType());
         }
 
         if (bl != this.isRaining()) {

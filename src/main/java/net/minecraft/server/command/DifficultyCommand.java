@@ -9,6 +9,7 @@ import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.dimension.DimensionType;
 
 public class DifficultyCommand {
     private static final DynamicCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new DynamicCommandExceptionType(
@@ -31,7 +32,7 @@ public class DifficultyCommand {
 
     public static int set(CommandSourceStack commandSourceStack, Difficulty difficulty) throws CommandSyntaxException {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
-        if (minecraftServer.worlds[0].getDifficulty() == difficulty) {
+        if (minecraftServer.getWorld(DimensionType.OVERWORLD).getDifficulty() == difficulty) {
             throw NOTHING_HAPPENED_EXCEPTION.create(difficulty.getKey());
         }
 

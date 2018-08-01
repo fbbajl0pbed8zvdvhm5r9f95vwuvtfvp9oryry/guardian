@@ -1,11 +1,10 @@
 package net.minecraft.text;
 
-import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Streams;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 public abstract class BaseText implements Text {
     protected List<Text> siblings = Lists.newArrayList();
@@ -21,11 +20,6 @@ public abstract class BaseText implements Text {
     @Override
     public List<Text> getSiblings() {
         return this.siblings;
-    }
-
-    @Override
-    public Text append(String string) {
-        return this.append(new LiteralText(string));
     }
 
     @Override
@@ -53,43 +47,8 @@ public abstract class BaseText implements Text {
     }
 
     @Override
-    public Iterator<Text> iterator() {
-        return Iterators.concat(Iterators.forArray(this), concatenate(this.siblings));
-    }
-
-    @Override
-    public final String getString() {
-        StringBuilder stringBuilder = new StringBuilder();
-
-        for (Text text : this) {
-            stringBuilder.append(text.getContent());
-        }
-
-        return stringBuilder.toString();
-    }
-
-    @Override
-    public final String getFormattedString() {
-        StringBuilder stringBuilder = new StringBuilder();
-
-        for (Text text : this) {
-            String string = text.getContent();
-            if (!string.isEmpty()) {
-                stringBuilder.append(text.getStyle().asString());
-                stringBuilder.append(string);
-                stringBuilder.append(Formatting.RESET);
-            }
-        }
-
-        return stringBuilder.toString();
-    }
-
-    public static Iterator<Text> concatenate(Iterable<Text> iterable) {
-        return Streams.stream(iterable).flatMap(Streams::stream).map(text -> {
-            Text text2 = text.copy();
-            text2.setStyle(text.getStyle().copy());
-            return text2;
-        }).iterator();
+    public Stream<Text> stream() {
+        return Streams.concat(Stream.of(this), this.siblings.stream().flatMap(Text::stream));
     }
 
     @Override

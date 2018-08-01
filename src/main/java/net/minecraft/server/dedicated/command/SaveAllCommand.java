@@ -28,7 +28,7 @@ public class SaveAllCommand {
         boolean bl2 = false;
         minecraftServer.getPlayerManager().saveAll();
 
-        for (ServerWorld serverWorld : minecraftServer.worlds) {
+        for (ServerWorld serverWorld : minecraftServer.getWorlds()) {
             if (serverWorld != null && save(serverWorld, bl)) {
                 bl2 = true;
             }

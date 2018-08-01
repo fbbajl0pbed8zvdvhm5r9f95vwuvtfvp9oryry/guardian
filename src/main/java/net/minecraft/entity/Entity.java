@@ -176,7 +176,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public int portalCooldown;
     protected boolean inPortal;
     protected int portalTime;
-    public int dimension;
+    public DimensionType dimension;
     protected BlockPos lastPortalPos;
     protected Vec3d lastPortalOffset;
     protected Direction lastPortalFacing;
@@ -208,7 +208,7 @@ public abstract class Entity implements Nameable, CommandSource {
         this.world = world;
         this.setPosition(0.0, 0.0, 0.0);
         if (world != null) {
-            this.dimension = world.dimension.getType().getId();
+            this.dimension = world.dimension.getType();
         }
 
         this.syncedData = new SyncedData(this);
@@ -373,14 +373,14 @@ public abstract class Entity implements Nameable, CommandSource {
                         if (this.portalTime++ >= i) {
                             this.portalTime = i;
                             this.portalCooldown = this.getPortalCooldown();
-                            int j;
-                            if (this.world.dimension.getType().getId() == -1) {
-                                j = 0;
+                            DimensionType dimensionType;
+                            if (this.world.dimension.getType() == DimensionType.NETHER) {
+                                dimensionType = DimensionType.OVERWORLD;
                             } else {
-                                j = -1;
+                                dimensionType = DimensionType.NETHER;
                             }
 
-                            this.changeDimension(j);
+                            this.changeDimension(dimensionType);
                         }
                     }
 
@@ -1346,7 +1346,7 @@ public abstract class Entity implements Nameable, CommandSource {
             nbtCompound.putShort("Fire", (short)this.onFireTimer);
             nbtCompound.putShort("Air", (short)this.getBreath());
             nbtCompound.putBoolean("OnGround", this.onGround);
-            nbtCompound.putInt("Dimension", this.dimension);
+            nbtCompound.putInt("Dimension", this.dimension.getId());
             nbtCompound.putBoolean("Invulnerable", this.invulnerable);
             nbtCompound.putInt("PortalCooldown", this.portalCooldown);
             nbtCompound.putUuid("UUID", this.getUuid());
@@ -1446,7 +1446,7 @@ public abstract class Entity implements Nameable, CommandSource {
             this.setBreath(nbtCompound.getShort("Air"));
             this.onGround = nbtCompound.getBoolean("OnGround");
             if (nbtCompound.contains("Dimension")) {
-                this.dimension = nbtCompound.getInt("Dimension");
+                this.dimension = DimensionType.byId(nbtCompound.getInt("Dimension"));
             }
 
             this.invulnerable = nbtCompound.getBoolean("Invulnerable");
@@ -1982,7 +1982,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public Text getName() {
         Text text = this.getCustomName();
         if (text != null) {
-            Text text2 = text.copy();
+            Text text2 = text.deepCopy();
             removeClickEvents(text2);
             return text2;
         } else {
@@ -2059,33 +2059,33 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     @Nullable
-    public Entity changeDimension(int i) {
+    public Entity changeDimension(DimensionType dimensionType) {
         if (!this.world.isClient && !this.removed) {
             this.world.profiler.push("changeDimension");
             MinecraftServer minecraftServer = this.getServer();
-            int j = this.dimension;
-            ServerWorld serverWorld = minecraftServer.getWorld(j);
-            ServerWorld serverWorld2 = minecraftServer.getWorld(i);
-            this.dimension = i;
-            if (j == 1 && i == 1) {
+            DimensionType dimensionType2 = this.dimension;
+            ServerWorld serverWorld = minecraftServer.getWorld(dimensionType2);
+            ServerWorld serverWorld2 = minecraftServer.getWorld(dimensionType);
+            this.dimension = dimensionType;
+            if (dimensionType2 == DimensionType.THE_END && dimensionType == DimensionType.THE_END) {
                 serverWorld2 = minecraftServer.getWorld(DimensionType.OVERWORLD);
-                this.dimension = 0;
+                this.dimension = DimensionType.OVERWORLD;
             }
 
             this.world.removeEntity(this);
             this.removed = false;
             this.world.profiler.push("reposition");
             BlockPos blockPos;
-            if (i == 1) {
+            if (dimensionType == DimensionType.THE_END) {
                 blockPos = serverWorld2.getForcedSpawnPoint();
             } else {
                 double d = this.x;
                 double e = this.z;
                 double f = 8.0;
-                if (i == -1) {
+                if (dimensionType == DimensionType.NETHER) {
                     d = MathHelper.clamp(d / 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
                     e = MathHelper.clamp(e / 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
-                } else if (i == 0) {
+                } else if (dimensionType == DimensionType.OVERWORLD) {
                     d = MathHelper.clamp(d * 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
                     e = MathHelper.clamp(e * 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
                 }
@@ -2104,7 +2104,7 @@ public abstract class Entity implements Nameable, CommandSource {
             Entity entity = this.getType().create(serverWorld2);
             if (entity != null) {
                 entity.copyNbtFrom(this);
-                if (j == 1 && i == 1) {
+                if (dimensionType2 == DimensionType.THE_END && dimensionType == DimensionType.THE_END) {
                     BlockPos blockPos3 = serverWorld2.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, serverWorld2.getSpawnPoint());
                     entity.refreshPositionAndAngles(blockPos3, entity.yaw, entity.pitch);
                 } else {

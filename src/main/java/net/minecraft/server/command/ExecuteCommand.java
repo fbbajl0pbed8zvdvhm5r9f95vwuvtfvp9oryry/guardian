@@ -29,6 +29,7 @@ import net.minecraft.command.argument.AnchorArgument;
 import net.minecraft.command.argument.AxesArgument;
 import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.BlockPredicateArgument;
+import net.minecraft.command.argument.DimensionTypeArgument;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.command.argument.NbtPathArgument;
@@ -55,7 +56,6 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.structure.StructureBox;
 
 public class ExecuteCommand {
@@ -210,27 +210,13 @@ public class ExecuteCommand {
                 .then(
                     CommandManager.literal("in")
                         .then(
-                            CommandManager.literal("overworld")
+                            CommandManager.argument("dimension", DimensionTypeArgument.dimension())
                                 .redirect(
                                     literalCommandNode,
                                     commandContext -> commandContext.getSource()
-                                        .withWorld(commandContext.getSource().getServer().getWorld(DimensionType.OVERWORLD))
-                                )
-                        )
-                        .then(
-                            CommandManager.literal("the_nether")
-                                .redirect(
-                                    literalCommandNode,
-                                    commandContext -> commandContext.getSource()
-                                        .withWorld(commandContext.getSource().getServer().getWorld(DimensionType.NETHER))
-                                )
-                        )
-                        .then(
-                            CommandManager.literal("the_end")
-                                .redirect(
-                                    literalCommandNode,
-                                    commandContext -> commandContext.getSource()
-                                        .withWorld(commandContext.getSource().getServer().getWorld(DimensionType.THE_END))
+                                        .withWorld(
+                                            commandContext.getSource().getServer().getWorld(DimensionTypeArgument.getDimension(commandContext, "dimension"))
+                                        )
                                 )
                         )
                 )

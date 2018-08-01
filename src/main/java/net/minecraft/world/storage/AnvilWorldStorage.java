@@ -11,8 +11,6 @@ import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.chunk.storage.RegionIo;
 import net.minecraft.world.chunk.storage.io.ChunkIo;
 import net.minecraft.world.dimension.Dimension;
-import net.minecraft.world.dimension.NetherDimension;
-import net.minecraft.world.dimension.TheEndDimension;
 
 public class AnvilWorldStorage extends AlphaWorldStorage {
     public AnvilWorldStorage(File file, String string, @Nullable MinecraftServer minecraftServer, DataFixer dataFixer) {
@@ -21,18 +19,9 @@ public class AnvilWorldStorage extends AlphaWorldStorage {
 
     @Override
     public ChunkStorage getChunkStorage(Dimension dimension) {
-        File file = this.getDirectory();
-        if (dimension instanceof NetherDimension) {
-            File file2 = new File(file, "DIM-1");
-            file2.mkdirs();
-            return new AnvilChunkStorage(file2, this.datafixer);
-        } else if (dimension instanceof TheEndDimension) {
-            File file3 = new File(file, "DIM1");
-            file3.mkdirs();
-            return new AnvilChunkStorage(file3, this.datafixer);
-        } else {
-            return new AnvilChunkStorage(file, this.datafixer);
-        }
+        File file = dimension.getType().getDir(this.getDirectory());
+        file.mkdirs();
+        return new AnvilChunkStorage(file, this.datafixer);
     }
 
     @Override

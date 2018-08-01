@@ -19,12 +19,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.saveddata.SavedData;
 
 public class SavedMapData extends SavedData {
     public int centerX;
     public int centerZ;
-    public byte dimension;
+    public DimensionType dimension;
     public boolean trackingPosition;
     public boolean unlimitedTracking;
     public byte scale;
@@ -33,15 +34,16 @@ public class SavedMapData extends SavedData {
     private final Map<PlayerEntity, SavedMapData.Holder> holdersByPlayer = Maps.newHashMap();
     private final Map<String, MapBanner> banners = Maps.newHashMap();
     public Map<String, MapDecoration> decorations = Maps.newLinkedHashMap();
+    private final Map<String, MapFrame> frames = Maps.newHashMap();
 
     public SavedMapData(String string) {
         super(string);
     }
 
-    public void update(int i, int j, int k, boolean bl, boolean bl2, int l) {
+    public void update(int i, int j, int k, boolean bl, boolean bl2, DimensionType dimensionType) {
         this.scale = (byte)k;
         this.updateCenter(i, j, this.scale);
-        this.dimension = (byte)l;
+        this.dimension = dimensionType;
         this.trackingPosition = bl;
         this.unlimitedTracking = bl2;
         this.markDirty();
@@ -57,7 +59,7 @@ public class SavedMapData extends SavedData {
 
     @Override
     public void readNbt(NbtCompound nbtCompound) {
-        this.dimension = nbtCompound.getByte("dimension");
+        this.dimension = DimensionType.byId(nbtCompound.getInt("dimension"));
         this.centerX = nbtCompound.getInt("xCenter");
         this.centerZ = nbtCompound.getInt("zCenter");
         this.scale = (byte)MathHelper.clamp(nbtCompound.getByte("scale"), 0, 4);
@@ -75,11 +77,21 @@ public class SavedMapData extends SavedData {
             this.banners.put(mapBanner.getKey(), mapBanner);
             this.addDecoration(mapBanner.getType(), null, mapBanner.getKey(), mapBanner.getPos().getX(), mapBanner.getPos().getZ(), 180.0, mapBanner.getName());
         }
+
+        NbtList nbtList2 = nbtCompound.getList("frames", 10);
+
+        for (int j = 0; j < nbtList2.size(); j++) {
+            MapFrame mapFrame = MapFrame.fromNbt(nbtList2.getCompound(j));
+            this.frames.put(mapFrame.getKey(), mapFrame);
+            this.addDecoration(
+                MapDecoration.Type.FRAME, null, "frame-" + mapFrame.getId(), mapFrame.getPos().getX(), mapFrame.getPos().getZ(), mapFrame.getRotation(), null
+            );
+        }
     }
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
-        nbtCompound.putByte("dimension", this.dimension);
+        nbtCompound.putInt("dimension", this.dimension.getId());
         nbtCompound.putInt("xCenter", this.centerX);
         nbtCompound.putInt("zCenter", this.centerZ);
         nbtCompound.putByte("scale", this.scale);
@@ -93,6 +105,13 @@ public class SavedMapData extends SavedData {
         }
 
         nbtCompound.put("banners", nbtList);
+        NbtList nbtList2 = new NbtList();
+
+        for (MapFrame mapFrame : this.frames.values()) {
+            nbtList2.add(mapFrame.toNbt());
+        }
+
+        nbtCompound.put("frames", nbtList2);
         return nbtCompound;
     }
 
@@ -124,6 +143,12 @@ public class SavedMapData extends SavedData {
         if (itemStack.isInItemFrame() && this.trackingPosition) {
             ItemFrameEntity itemFrameEntity = itemStack.getItemFrame();
             BlockPos blockPos = itemFrameEntity.getBlockPos();
+            MapFrame mapFrame = this.frames.get(MapFrame.getKey(blockPos));
+            if (mapFrame != null && itemFrameEntity.getNetworkId() != mapFrame.getId() && this.frames.containsKey(mapFrame.getKey())) {
+                this.decorations.remove("frame-" + mapFrame.getId());
+            }
+
+            MapFrame mapFrame2 = new MapFrame(blockPos, itemFrameEntity.dir.getIdHorizontal() * 90, itemFrameEntity.getNetworkId());
             this.addDecoration(
                 MapDecoration.Type.FRAME,
                 playerEntity.world,
@@ -133,6 +158,7 @@ public class SavedMapData extends SavedData {
                 itemFrameEntity.dir.getIdHorizontal() * 90,
                 null
             );
+            this.frames.put(mapFrame2.getKey(), mapFrame2);
         }
 
         NbtCompound nbtCompound = itemStack.getNbt();
@@ -189,7 +215,7 @@ public class SavedMapData extends SavedData {
         if (g >= -63.0F && h >= -63.0F && g <= 63.0F && h <= 63.0F) {
             f += f < 0.0 ? -8.0 : 8.0;
             k = (byte)(f * 16.0 / 360.0);
-            if (this.dimension < 0 && worldAccess != null) {
+            if (this.dimension == DimensionType.NETHER && worldAccess != null) {
                 int l = (int)(worldAccess.getData().getTimeOfDay() / 10L);
                 k = (byte)(l * l * 34187121 + l * 121 >> 15 & 15);
             }
@@ -264,22 +290,29 @@ public class SavedMapData extends SavedData {
         float h = (f - this.centerX) / i;
         float j = (g - this.centerZ) / i;
         int k = 63;
+        boolean bl = false;
         if (h >= -63.0F && j >= -63.0F && h <= 63.0F && j <= 63.0F) {
             MapBanner mapBanner = MapBanner.fromWorld(worldAccess, blockPos);
             if (mapBanner == null) {
                 return;
             }
 
-            boolean bl = true;
+            boolean bl2 = true;
             if (this.banners.containsKey(mapBanner.getKey()) && this.banners.get(mapBanner.getKey()).equals(mapBanner)) {
                 this.banners.remove(mapBanner.getKey());
                 this.decorations.remove(mapBanner.getKey());
-                bl = false;
+                bl2 = false;
+                bl = true;
+            }
+
+            if (bl2) {
+                this.banners.put(mapBanner.getKey(), mapBanner);
+                this.addDecoration(mapBanner.getType(), worldAccess, mapBanner.getKey(), f, g, 180.0, mapBanner.getName());
+                bl = true;
             }
 
             if (bl) {
-                this.banners.put(mapBanner.getKey(), mapBanner);
-                this.addDecoration(mapBanner.getType(), worldAccess, mapBanner.getKey(), f, g, 180.0, mapBanner.getName());
+                this.markDirty();
             }
         }
     }
@@ -297,6 +330,11 @@ public class SavedMapData extends SavedData {
                 }
             }
         }
+    }
+
+    public void removeFrame(BlockPos blockPos, int i) {
+        this.decorations.remove("frame-" + i);
+        this.frames.remove(MapFrame.getKey(blockPos));
     }
 
     public class Holder {

@@ -50,12 +50,8 @@ public class ObserverBlock extends FacingBlock {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        if (blockState.get(FACING) == direction) {
-            if (!blockState.get(POWERED)) {
-                this.update(worldAccess, blockPos);
-            } else if (!worldAccess.isClient() && !worldAccess.getBlockTicks().hasScheduledTick(blockPos, this)) {
-                return blockState.set(POWERED, false);
-            }
+        if (blockState.get(FACING) == direction && !blockState.get(POWERED)) {
+            this.update(worldAccess, blockPos);
         }
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
@@ -90,8 +86,19 @@ public class ObserverBlock extends FacingBlock {
     }
 
     @Override
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            if (!world.isClient() && blockState.get(POWERED) && !world.getBlockTicks().hasScheduledTick(blockPos, this)) {
+                BlockState blockState3 = blockState.set(POWERED, false);
+                world.setBlockState(blockPos, blockState3, 18);
+                this.updateNeighbors(world, blockPos, blockState3);
+            }
+        }
+    }
+
+    @Override
     public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!bl && blockState.getBlock() != blockState2.getBlock()) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
             if (!world.isClient && blockState.get(POWERED) && world.getBlockTicks().hasScheduledTick(blockPos, this)) {
                 this.updateNeighbors(world, blockPos, blockState.set(POWERED, false));
             }

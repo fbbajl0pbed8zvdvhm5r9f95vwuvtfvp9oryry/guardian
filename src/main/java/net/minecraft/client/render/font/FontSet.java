@@ -59,7 +59,7 @@ public class FontSet implements AutoCloseable {
                 if (glyphInfo != null) {
                     set.add(glyphProvider2);
                     if (glyphInfo != MissingGlyph.INSTANCE) {
-                        this.glyphsByWidth.computeIfAbsent(MathHelper.ceil(glyphInfo.getWidth(false)), integer -> new CharArrayList()).add(c);
+                        this.glyphsByWidth.computeIfAbsent(MathHelper.ceil(glyphInfo.getWidth(false)), i -> new CharArrayList()).add(c);
                     }
                     break;
                 }
@@ -81,7 +81,7 @@ public class FontSet implements AutoCloseable {
     }
 
     public GlyphInfo getGlyphInfo(char c) {
-        return this.glyphInfos.computeIfAbsent(c, character -> character == ' ' ? SPACE_INFO : this.getRawGlyph(character));
+        return this.glyphInfos.computeIfAbsent(c, i -> i == 32 ? SPACE_INFO : this.getRawGlyph((char)i));
     }
 
     private RawGlyph getRawGlyph(char c) {
@@ -96,7 +96,7 @@ public class FontSet implements AutoCloseable {
     }
 
     public BakedGlyph getGlyph(char c) {
-        return this.glyphs.computeIfAbsent(c, character -> character == ' ' ? SPACE_GLYPH : this.stitch(this.getRawGlyph(character)));
+        return this.glyphs.computeIfAbsent(c, i -> i == 32 ? SPACE_GLYPH : this.stitch(this.getRawGlyph((char)i)));
     }
 
     private BakedGlyph stitch(RawGlyph rawGlyph) {

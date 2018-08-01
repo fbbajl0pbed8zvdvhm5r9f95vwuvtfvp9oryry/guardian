@@ -53,7 +53,7 @@ public class OverworldDimension extends Dimension {
 
     @Override
     public boolean canChunkUnload(int i, int j) {
-        return !this.world.isSpawnChunk(i, j);
+        return !this.world.isSpawnChunk(i, j) && super.canChunkUnload(i, j);
     }
 
     @Override

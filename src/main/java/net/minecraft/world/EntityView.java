@@ -18,7 +18,11 @@ public interface EntityView {
         return this.getEntities(entity, box, EntityFilter.NOT_SPECTATOR);
     }
 
-    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, VoxelShape voxelShape, boolean bl, Set<Entity> set) {
+    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, VoxelShape voxelShape, Set<Entity> set) {
+        if (voxelShape.isEmpty()) {
+            return Stream.empty();
+        }
+
         Box box = voxelShape.bounds();
         return this.getEntities(entity, box.expand(0.25))
             .stream()

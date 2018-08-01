@@ -1,10 +1,13 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableMap.Builder;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.util.math.ChunkPos;
@@ -14,41 +17,26 @@ import net.minecraft.world.dimension.DimensionType;
 public class C_98440235 {
     private static final Pattern f_37762240 = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     private final File f_48284085;
-    private List<ChunkPos> f_78953721 = Lists.newArrayList();
-    private List<ChunkPos> f_72402491 = Lists.newArrayList();
-    private List<ChunkPos> f_27336715 = Lists.newArrayList();
+    private final Map<DimensionType, List<ChunkPos>> f_34541774;
 
     public C_98440235(File file) {
         this.f_48284085 = file;
-    }
+        Builder<DimensionType, List<ChunkPos>> builder = ImmutableMap.builder();
 
-    public void m_88467754() {
-        this.f_78953721 = this.m_24683223(DimensionType.OVERWORLD);
-        this.f_72402491 = this.m_24683223(DimensionType.NETHER);
-        this.f_27336715 = this.m_24683223(DimensionType.THE_END);
+        for (DimensionType dimensionType : DimensionType.getAll()) {
+            builder.put(dimensionType, this.m_24683223(dimensionType));
+        }
+
+        this.f_34541774 = builder.build();
     }
 
     private List<ChunkPos> m_24683223(DimensionType dimensionType) {
         ArrayList<ChunkPos> arrayList = Lists.newArrayList();
-        File file;
-        switch (dimensionType) {
-            case OVERWORLD:
-                file = this.f_48284085;
-                break;
-            case NETHER:
-                file = new File(this.f_48284085, "DIM-1");
-                break;
-            case THE_END:
-                file = new File(this.f_48284085, "DIM1");
-                break;
-            default:
-                return arrayList;
-        }
-
+        File file = dimensionType.getDir(this.f_48284085);
         List<File> list = this.m_38525446(file);
 
-        for (File file5 : list) {
-            arrayList.addAll(this.m_94406659(file5));
+        for (File file2 : list) {
+            arrayList.addAll(this.m_94406659(file2));
         }
 
         list.sort(File::compareTo);
@@ -96,16 +84,8 @@ public class C_98440235 {
         return files != null ? Lists.newArrayList(files) : Lists.newArrayList();
     }
 
-    public List<ChunkPos> m_13522879() {
-        return this.f_78953721;
-    }
-
-    public List<ChunkPos> m_26147951() {
-        return this.f_72402491;
-    }
-
-    public List<ChunkPos> m_58497869() {
-        return this.f_27336715;
+    public List<ChunkPos> m_56921678(DimensionType dimensionType) {
+        return this.f_34541774.get(dimensionType);
     }
 }
 

@@ -15,7 +15,7 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.storage.SavedDataStorage;
+import net.minecraft.world.storage.DimensionDataStorage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -44,8 +44,8 @@ public abstract class LegacyStructureDataHandler {
     private final Map<String, Long2ObjectMap<NbtCompound>> data = Maps.newHashMap();
     private final Map<String, SavedStructureIndexData> indices = Maps.newHashMap();
 
-    public LegacyStructureDataHandler(@Nullable SavedDataStorage savedDataStorage) {
-        this.populateCaches(savedDataStorage);
+    public LegacyStructureDataHandler(@Nullable DimensionDataStorage dimensionDataStorage) {
+        this.populateCaches(dimensionDataStorage);
         boolean bl = false;
 
         for (String string : this.getLegacyKeys()) {
@@ -145,13 +145,13 @@ public abstract class LegacyStructureDataHandler {
         return nbtCompound;
     }
 
-    private void populateCaches(@Nullable SavedDataStorage savedDataStorage) {
-        if (savedDataStorage != null) {
+    private void populateCaches(@Nullable DimensionDataStorage dimensionDataStorage) {
+        if (dimensionDataStorage != null) {
             for (String string : this.getCurrentKeys()) {
                 NbtCompound nbtCompound = new NbtCompound();
 
                 try {
-                    nbtCompound = savedDataStorage.fixData(string, 1493).getCompound("data").getCompound("Features");
+                    nbtCompound = dimensionDataStorage.fixData(string, 1493).getCompound("data").getCompound("Features");
                     if (nbtCompound.isEmpty()) {
                         continue;
                     }
@@ -175,7 +175,7 @@ public abstract class LegacyStructureDataHandler {
                 }
 
                 String string6 = string + "_index";
-                SavedStructureIndexData savedStructureIndexData = savedDataStorage.load(SavedStructureIndexData::new, string6);
+                SavedStructureIndexData savedStructureIndexData = dimensionDataStorage.load(DimensionType.OVERWORLD, SavedStructureIndexData::new, string6);
                 if (savedStructureIndexData != null && !savedStructureIndexData.getAll().isEmpty()) {
                     this.indices.put(string, savedStructureIndexData);
                 } else {
@@ -187,31 +187,30 @@ public abstract class LegacyStructureDataHandler {
                         savedStructureIndexData2.add(ChunkPos.toLong(nbtCompound3.getInt("ChunkX"), nbtCompound3.getInt("ChunkZ")));
                     }
 
-                    savedDataStorage.set(string6, savedStructureIndexData2);
+                    dimensionDataStorage.set(DimensionType.OVERWORLD, string6, savedStructureIndexData2);
                     savedStructureIndexData2.markDirty();
                 }
             }
         }
     }
 
-    public static LegacyStructureDataHandler forDimension(DimensionType dimensionType, @Nullable SavedDataStorage savedDataStorage) {
-        switch (dimensionType) {
-            case OVERWORLD:
-                return new LegacyStructureDataHandler.Overworld(savedDataStorage);
-            case NETHER:
-                return new LegacyStructureDataHandler.Nether(savedDataStorage);
-            case THE_END:
-                return new LegacyStructureDataHandler.TheEnd(savedDataStorage);
-            default:
-                throw new RuntimeException(String.format("Unknown dimension type : %s", dimensionType));
+    public static LegacyStructureDataHandler forDimension(DimensionType dimensionType, @Nullable DimensionDataStorage dimensionDataStorage) {
+        if (dimensionType == DimensionType.OVERWORLD) {
+            return new LegacyStructureDataHandler.Overworld(dimensionDataStorage);
+        } else if (dimensionType == DimensionType.NETHER) {
+            return new LegacyStructureDataHandler.Nether(dimensionDataStorage);
+        } else if (dimensionType == DimensionType.THE_END) {
+            return new LegacyStructureDataHandler.TheEnd(dimensionDataStorage);
+        } else {
+            throw new RuntimeException(String.format("Unknown dimension type : %s", dimensionType));
         }
     }
 
     public static class Nether extends LegacyStructureDataHandler {
         private static final String[] KEYS = new String[]{"Fortress"};
 
-        public Nether(@Nullable SavedDataStorage savedDataStorage) {
-            super(savedDataStorage);
+        public Nether(@Nullable DimensionDataStorage dimensionDataStorage) {
+            super(dimensionDataStorage);
         }
 
         @Override
@@ -231,8 +230,8 @@ public abstract class LegacyStructureDataHandler {
             "Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument"
         };
 
-        public Overworld(@Nullable SavedDataStorage savedDataStorage) {
-            super(savedDataStorage);
+        public Overworld(@Nullable DimensionDataStorage dimensionDataStorage) {
+            super(dimensionDataStorage);
         }
 
         @Override
@@ -249,8 +248,8 @@ public abstract class LegacyStructureDataHandler {
     public static class TheEnd extends LegacyStructureDataHandler {
         private static final String[] KEYS = new String[]{"EndCity"};
 
-        public TheEnd(@Nullable SavedDataStorage savedDataStorage) {
-            super(savedDataStorage);
+        public TheEnd(@Nullable DimensionDataStorage dimensionDataStorage) {
+            super(dimensionDataStorage);
         }
 
         @Override

@@ -21,9 +21,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.DemoServerWorld;
-import net.minecraft.server.world.ReadOnlyServerWorld;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.server.world.ServerWorldEventListener;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashReport;
@@ -31,7 +29,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.storage.DimensionDataStorage;
 import net.minecraft.world.storage.WorldStorage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -80,8 +80,6 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     protected void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, JsonElement jsonElement) {
         this.convertWorld(string);
-        this.worlds = new ServerWorld[3];
-        this.worldTickTimes = new long[this.worlds.length][100];
         WorldStorage worldStorage = this.getWorldStorageSource().get(string, this);
         this.findResourcePack(this.getWorldSaveName(), worldStorage);
         WorldData worldData = worldStorage.loadData();
@@ -92,47 +90,18 @@ public class IntegratedServer extends MinecraftServer {
         }
 
         this.loadDataPacks(worldStorage.getDirectory(), worldData);
-
-        for (int i = 0; i < this.worlds.length; i++) {
-            int j = 0;
-            if (i == 1) {
-                j = -1;
-            }
-
-            if (i == 2) {
-                j = 1;
-            }
-
-            if (i == 0) {
-                if (this.isDemo()) {
-                    this.worlds[i] = (ServerWorld)new DemoServerWorld(this, worldStorage, worldData, j, this.profiler).load();
-                } else {
-                    this.worlds[i] = (ServerWorld)new ServerWorld(this, worldStorage, worldData, j, this.profiler).load();
-                }
-
-                this.worlds[i].init(this.settings);
-            } else {
-                this.worlds[i] = (ServerWorld)new ReadOnlyServerWorld(this, worldStorage, j, this.worlds[0], this.profiler).load();
-            }
-
-            this.worlds[i].addEventListener(new ServerWorldEventListener(this, this.worlds[i]));
-        }
-
-        this.getPlayerManager().setWorld(this.worlds);
-        if (worldData.getCustomBossEvents() != null) {
-            this.getCustomBossEvents().readNbt(worldData.getCustomBossEvents());
-        }
-
-        if (this.worlds[0].getData().getDifficulty() == null) {
+        DimensionDataStorage dimensionDataStorage = new DimensionDataStorage(worldStorage);
+        this.initWorlds(worldStorage, dimensionDataStorage, worldData, this.settings);
+        if (this.getWorld(DimensionType.OVERWORLD).getData().getDifficulty() == null) {
             this.setDifficulty(this.minecraft.options.difficulty);
         }
 
-        this.prepareWorlds();
+        this.prepareWorlds(dimensionDataStorage);
     }
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 18w30b");
+        LOGGER.info("Starting integrated minecraft server version 18w31a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -143,7 +112,7 @@ public class IntegratedServer extends MinecraftServer {
         this.loadWorld(
             this.getWorldSaveName(), this.getWorldName(), this.settings.getSeed(), this.settings.getGeneratorType(), this.settings.getGeneratorOptions()
         );
-        this.setMotd(this.getUsername() + " - " + this.worlds[0].getData().getName());
+        this.setMotd(this.getUsername() + " - " + this.getWorld(DimensionType.OVERWORLD).getData().getName());
         return true;
     }
 
@@ -170,7 +139,7 @@ public class IntegratedServer extends MinecraftServer {
             }
 
             if (this.minecraft.world != null) {
-                WorldData worldData = this.worlds[0].getData();
+                WorldData worldData = this.getWorld(DimensionType.OVERWORLD).getData();
                 WorldData worldData2 = this.minecraft.world.getData();
                 if (!worldData.isDifficultyLocked() && worldData2.getDifficulty() != worldData.getDifficulty()) {
                     LOGGER.info("Changing difficulty to {}, from {}", worldData2.getDifficulty(), worldData.getDifficulty());
@@ -178,7 +147,7 @@ public class IntegratedServer extends MinecraftServer {
                 } else if (worldData2.isDifficultyLocked() && !worldData.isDifficultyLocked()) {
                     LOGGER.info("Locking difficulty to {}", worldData2.getDifficulty());
 
-                    for (ServerWorld serverWorld : this.worlds) {
+                    for (ServerWorld serverWorld : this.getWorlds()) {
                         if (serverWorld != null) {
                             serverWorld.getData().setDifficultyLocked(true);
                         }

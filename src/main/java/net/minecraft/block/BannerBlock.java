@@ -10,6 +10,7 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -67,6 +68,7 @@ public abstract class BannerBlock extends BlockWithBlockEntity {
     ) {
         if (blockEntity instanceof BannerBlockEntity) {
             dropItem(world, blockPos, ((BannerBlockEntity)blockEntity).getPickItem(blockState));
+            playerEntity.incrementStat(Stats.MINED.get(this));
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, null, itemStack);
         }

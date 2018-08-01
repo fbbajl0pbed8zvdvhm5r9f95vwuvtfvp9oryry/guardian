@@ -94,6 +94,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldEventListener;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.dimension.DimensionType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -538,12 +539,15 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.minecraft.gameRenderer.enableLightMap();
             this.world.profiler.swap("global");
             this.entityCount = this.world.getEntityCount();
-            this.world.m_28867293(entityx -> {
+
+            for (int k = 0; k < this.world.globalEntities.size(); k++) {
+                Entity entity3 = this.world.globalEntities.get(k);
                 this.renderedEntityCount++;
-                if (entityx.shouldRender(d, e, g)) {
-                    this.entityRenderDispatcher.render(entityx, f, false);
+                if (entity3.shouldRender(d, e, g)) {
+                    this.entityRenderDispatcher.render(entity3, f, false);
                 }
-            });
+            }
+
             this.world.profiler.swap("entities");
             List<Entity> list = Lists.newArrayList();
             List<Entity> list2 = Lists.newArrayList();
@@ -553,20 +557,20 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     WorldChunk worldChunk = this.world.getChunk(renderChunkInfo.chunk.getOrigin());
                     TypeInstanceMultiMap<Entity> typeInstanceMultiMap = worldChunk.getEntities()[renderChunkInfo.chunk.getOrigin().getY() / 16];
                     if (!typeInstanceMultiMap.isEmpty()) {
-                        for (Entity entity3 : typeInstanceMultiMap) {
-                            boolean bl = this.entityRenderDispatcher.shouldRender(entity3, culler, d, e, g) || entity3.isPassenger(this.minecraft.player);
+                        for (Entity entity4 : typeInstanceMultiMap) {
+                            boolean bl = this.entityRenderDispatcher.shouldRender(entity4, culler, d, e, g) || entity4.isPassenger(this.minecraft.player);
                             if (bl) {
                                 boolean bl2 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
-                                if ((entity3 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl2)
-                                    && (!(entity3.y >= 0.0) || !(entity3.y < 256.0) || this.world.isChunkLoaded(pooledMutable.set(entity3)))) {
+                                if ((entity4 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl2)
+                                    && (!(entity4.y >= 0.0) || !(entity4.y < 256.0) || this.world.isChunkLoaded(pooledMutable.set(entity4)))) {
                                     this.renderedEntityCount++;
-                                    this.entityRenderDispatcher.render(entity3, f, false);
-                                    if (this.shouldRenderEntity(entity3, entity2, culler)) {
-                                        list.add(entity3);
+                                    this.entityRenderDispatcher.render(entity4, f, false);
+                                    if (this.shouldRenderEntity(entity4, entity2, culler)) {
+                                        list.add(entity4);
                                     }
 
-                                    if (this.entityRenderDispatcher.shouldRenderSecondPass(entity3)) {
-                                        list2.add(entity3);
+                                    if (this.entityRenderDispatcher.shouldRenderSecondPass(entity4)) {
+                                        list2.add(entity4);
                                     }
                                 }
                             }
@@ -576,8 +580,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             }
 
             if (!list2.isEmpty()) {
-                for (Entity entity4 : list2) {
-                    this.entityRenderDispatcher.renderSecondPass(entity4, f);
+                for (Entity entity5 : list2) {
+                    this.entityRenderDispatcher.renderSecondPass(entity5, f);
                 }
             }
 
@@ -592,8 +596,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     Lighting.turnOff();
                     this.entityRenderDispatcher.setSolidRender(true);
 
-                    for (int k = 0; k < list.size(); k++) {
-                        this.entityRenderDispatcher.render(list.get(k), f, false);
+                    for (int l = 0; l < list.size(); l++) {
+                        this.entityRenderDispatcher.render(list.get(l), f, false);
                     }
 
                     this.entityRenderDispatcher.setSolidRender(false);
@@ -1059,7 +1063,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     public void renderSky(float f) {
-        if (this.minecraft.world.dimension.getType().getId() == 1) {
+        if (this.minecraft.world.dimension.getType() == DimensionType.THE_END) {
             this.renderEndSky();
         } else if (this.minecraft.world.dimension.isNatural()) {
             GlStateManager.disableTexture();

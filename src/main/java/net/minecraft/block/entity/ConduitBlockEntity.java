@@ -115,11 +115,9 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
                 for (int k = -1; k <= 1; k++) {
-                    if (i != 0 || j != 0 || k != 0) {
-                        BlockPos blockPos = this.pos.add(i, j, k);
-                        if (!this.world.isWater(blockPos)) {
-                            return false;
-                        }
+                    BlockPos blockPos = this.pos.add(i, j, k);
+                    if (!this.world.isWater(blockPos)) {
+                        return false;
                     }
                 }
             }

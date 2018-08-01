@@ -47,7 +47,7 @@ public class WorldGenScheduler extends Scheduler<ChunkPos, ChunkStatus, ProtoChu
     @Nullable
     protected Scheduler.Tasks getTasks(ChunkPos chunkPos, boolean bl) {
         synchronized (this.storage) {
-            return bl ? (Scheduler.Tasks)this.chunkTasks.computeIfAbsent(chunkPos.toLong(), long_ -> {
+            return bl ? (Scheduler.Tasks)this.chunkTasks.computeIfAbsent(chunkPos.toLong(), l -> {
                 ProtoChunk protoChunk;
                 try {
                     protoChunk = this.storage.loadProtoChunk(this.world, chunkPos.x, chunkPos.z, chunkAccess -> {});

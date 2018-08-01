@@ -47,12 +47,12 @@ public class WorldBorderCommand {
                 .then(
                     CommandManager.literal("add")
                         .then(
-                            CommandManager.argument("distance", IntegerArgumentType.integer(-60000000, 60000000))
+                            CommandManager.argument("distance", FloatArgumentType.floatArg(-6.0E7F, 6.0E7F))
                                 .executes(
                                     commandContext -> setSize(
                                         commandContext.getSource(),
                                         commandContext.getSource().getWorld().getWorldBorder().getLerpSize()
-                                            + IntegerArgumentType.getInteger(commandContext, "distance"),
+                                            + FloatArgumentType.getFloat(commandContext, "distance"),
                                         0L
                                     )
                                 )
@@ -62,7 +62,7 @@ public class WorldBorderCommand {
                                             commandContext -> setSize(
                                                 commandContext.getSource(),
                                                 commandContext.getSource().getWorld().getWorldBorder().getLerpSize()
-                                                    + IntegerArgumentType.getInteger(commandContext, "distance"),
+                                                    + FloatArgumentType.getFloat(commandContext, "distance"),
                                                 commandContext.getSource().getWorld().getWorldBorder().getLerpTime()
                                                     + IntegerArgumentType.getInteger(commandContext, "time") * 1000L
                                             )
@@ -73,14 +73,14 @@ public class WorldBorderCommand {
                 .then(
                     CommandManager.literal("set")
                         .then(
-                            CommandManager.argument("distance", IntegerArgumentType.integer(-60000000, 60000000))
-                                .executes(commandContext -> setSize(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "distance"), 0L))
+                            CommandManager.argument("distance", FloatArgumentType.floatArg(-6.0E7F, 6.0E7F))
+                                .executes(commandContext -> setSize(commandContext.getSource(), FloatArgumentType.getFloat(commandContext, "distance"), 0L))
                                 .then(
                                     CommandManager.argument("time", IntegerArgumentType.integer(0))
                                         .executes(
                                             commandContext -> setSize(
                                                 commandContext.getSource(),
-                                                IntegerArgumentType.getInteger(commandContext, "distance"),
+                                                FloatArgumentType.getFloat(commandContext, "distance"),
                                                 IntegerArgumentType.getInteger(commandContext, "time") * 1000L
                                             )
                                         )

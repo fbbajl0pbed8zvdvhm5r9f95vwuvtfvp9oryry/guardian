@@ -23,6 +23,7 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
@@ -198,6 +199,8 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
                     blockState2.dropItems(world, blockPos2, 0);
                 }
             }
+
+            playerEntity.incrementStat(Stats.MINED.get(this));
         }
 
         super.beforeMinedByPlayer(world, blockPos, blockState, playerEntity);

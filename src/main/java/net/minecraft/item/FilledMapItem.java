@@ -30,6 +30,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.map.SavedMapData;
 
 public class FilledMapItem extends NetworkSyncedItem {
@@ -39,7 +40,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     public static ItemStack of(World world, int i, int j, byte b, boolean bl, boolean bl2) {
         ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
-        create(itemStack, world, i, j, b, bl, bl2, world.dimension.getType().getId());
+        create(itemStack, world, i, j, b, bl, bl2, world.dimension.getType());
         return itemStack;
     }
 
@@ -47,9 +48,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     public static SavedMapData getSavedMapData(ItemStack itemStack, World world) {
         SavedMapData savedMapData = loadMapData(world, "map_" + getMapId(itemStack));
         if (savedMapData == null && !world.isClient) {
-            savedMapData = create(
-                itemStack, world, world.getData().getSpawnX(), world.getData().getSpawnZ(), 3, false, false, world.dimension.getType().getId()
-            );
+            savedMapData = create(itemStack, world, world.getData().getSpawnX(), world.getData().getSpawnZ(), 3, false, false, world.dimension.getType());
         }
 
         return savedMapData;
@@ -60,22 +59,22 @@ public class FilledMapItem extends NetworkSyncedItem {
         return nbtCompound != null && nbtCompound.contains("map", 99) ? nbtCompound.getInt("map") : 0;
     }
 
-    private static SavedMapData create(ItemStack itemStack, World world, int i, int j, int k, boolean bl, boolean bl2, int l) {
-        int m = world.getSavedDataCount("map");
-        SavedMapData savedMapData = new SavedMapData("map_" + m);
-        savedMapData.update(i, j, k, bl, bl2, l);
-        world.setSavedData(savedMapData.getId(), savedMapData);
-        itemStack.getOrCreateNbt().putInt("map", m);
+    private static SavedMapData create(ItemStack itemStack, World world, int i, int j, int k, boolean bl, boolean bl2, DimensionType dimensionType) {
+        int l = world.getSavedDataCount(DimensionType.OVERWORLD, "map");
+        SavedMapData savedMapData = new SavedMapData("map_" + l);
+        savedMapData.update(i, j, k, bl, bl2, dimensionType);
+        world.setSavedData(DimensionType.OVERWORLD, savedMapData.getId(), savedMapData);
+        itemStack.getOrCreateNbt().putInt("map", l);
         return savedMapData;
     }
 
     @Nullable
     public static SavedMapData loadMapData(WorldAccess worldAccess, String string) {
-        return worldAccess.loadSavedData(SavedMapData::new, string);
+        return worldAccess.loadSavedData(DimensionType.OVERWORLD, SavedMapData::new, string);
     }
 
     public void update(World world, Entity entity, SavedMapData savedMapData) {
-        if (world.dimension.getType().getId() == savedMapData.dimension && entity instanceof PlayerEntity) {
+        if (world.dimension.getType() == savedMapData.dimension && entity instanceof PlayerEntity) {
             int i = 1 << savedMapData.scale;
             int j = savedMapData.centerX;
             int k = savedMapData.centerZ;
@@ -210,7 +209,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     public static void updateExplorationMap(World world, ItemStack itemStack) {
         SavedMapData savedMapData = getSavedMapData(itemStack, world);
         if (savedMapData != null) {
-            if (world.dimension.getType().getId() == savedMapData.dimension) {
+            if (world.dimension.getType() == savedMapData.dimension) {
                 int i = 1 << savedMapData.scale;
                 int j = savedMapData.centerX;
                 int k = savedMapData.centerZ;

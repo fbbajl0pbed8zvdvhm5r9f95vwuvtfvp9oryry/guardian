@@ -14,6 +14,7 @@ import net.minecraft.command.SuggestionProvider;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.MathHelper;
 
 public class OperationArgument implements ArgumentType<OperationArgument.Operation> {
     private static final Collection<String> EXAMPLES = Arrays.asList("=", ">", "<");
@@ -85,7 +86,7 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
                     if (j == 0) {
                         throw DIVIDE_BY_ZERO_EXCEPTION.create();
                     } else {
-                        return i % j;
+                        return MathHelper.floorMod(i, j);
                     }
                 };
             case "<":

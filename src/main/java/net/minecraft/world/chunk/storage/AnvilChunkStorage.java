@@ -30,6 +30,7 @@ import net.minecraft.nbt.NbtLongArray;
 import net.minecraft.nbt.NbtShort;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.world.tick.ServerTickList;
+import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -53,7 +54,7 @@ import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.structure.LegacyStructureDataHandler;
 import net.minecraft.world.gen.structure.StructureRegistry;
 import net.minecraft.world.gen.structure.StructureStart;
-import net.minecraft.world.storage.SavedDataStorage;
+import net.minecraft.world.storage.DimensionDataStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
 import net.minecraft.world.tick.ProtoTickList;
 import org.apache.logging.log4j.LogManager;
@@ -74,11 +75,11 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
     @Nullable
     private NbtCompound getChunkNbt(WorldAccess worldAccess, int i, int j) throws IOException {
-        return this.upgradeChunkNbt(worldAccess.getDimension().getType(), worldAccess.getSavedDataStorage(), i, j);
+        return this.upgradeChunkNbt(worldAccess.getDimension().getType(), worldAccess.getDimensionDataStorage(), i, j);
     }
 
     @Nullable
-    private NbtCompound upgradeChunkNbt(DimensionType dimensionType, @Nullable SavedDataStorage savedDataStorage, int i, int j) throws IOException {
+    private NbtCompound upgradeChunkNbt(DimensionType dimensionType, @Nullable DimensionDataStorage dimensionDataStorage, int i, int j) throws IOException {
         NbtCompound nbtCompound = this.chunkSaveQueue.get(new ChunkPos(i, j));
         if (nbtCompound != null) {
             return nbtCompound;
@@ -95,23 +96,23 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         if (k < 1493) {
             nbtCompound2 = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound2, k, 1493);
             if (nbtCompound2.getCompound("Level").getBoolean("hasLegacyStructureData")) {
-                this.getDataVersion(dimensionType, savedDataStorage);
+                this.getDataVersion(dimensionType, dimensionDataStorage);
                 nbtCompound2 = this.legacyStructureData.update(nbtCompound2);
             }
         }
 
         nbtCompound2 = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound2, Math.max(1493, k));
-        if (k < 1621) {
-            nbtCompound2.putInt("DataVersion", 1621);
+        if (k < 1622) {
+            nbtCompound2.putInt("DataVersion", 1622);
             this.queueChunkSave(new ChunkPos(i, j), nbtCompound2);
         }
 
         return nbtCompound2;
     }
 
-    public void getDataVersion(DimensionType dimensionType, @Nullable SavedDataStorage savedDataStorage) {
+    public void getDataVersion(DimensionType dimensionType, @Nullable DimensionDataStorage dimensionDataStorage) {
         if (this.legacyStructureData == null) {
-            this.legacyStructureData = LegacyStructureDataHandler.forDimension(dimensionType, savedDataStorage);
+            this.legacyStructureData = LegacyStructureDataHandler.forDimension(dimensionType, dimensionDataStorage);
         }
     }
 
@@ -135,7 +136,17 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     @Nullable
     @Override
     public ProtoChunk loadProtoChunk(WorldAccess worldAccess, int i, int j, Consumer<ChunkAccess> consumer) throws IOException {
-        NbtCompound nbtCompound = this.getChunkNbt(worldAccess, i, j);
+        NbtCompound nbtCompound;
+        try {
+            nbtCompound = this.getChunkNbt(worldAccess, i, j);
+        } catch (CrashException crashException) {
+            if (crashException.getCause() instanceof IOException) {
+                throw (IOException)crashException.getCause();
+            }
+
+            throw crashException;
+        }
+
         if (nbtCompound == null) {
             return null;
         }
@@ -202,7 +213,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1621);
+            nbtCompound.putInt("DataVersion", 1622);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.WORLD_CHUNK) {
@@ -794,11 +805,11 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
     }
 
-    public boolean upgradeChunk(ChunkPos chunkPos, DimensionType dimensionType, SavedDataStorage savedDataStorage) {
+    public boolean upgradeChunk(ChunkPos chunkPos, DimensionType dimensionType, DimensionDataStorage dimensionDataStorage) {
         boolean bl = false;
 
         try {
-            this.upgradeChunkNbt(dimensionType, savedDataStorage, chunkPos.x, chunkPos.z);
+            this.upgradeChunkNbt(dimensionType, dimensionDataStorage, chunkPos.x, chunkPos.z);
 
             while (this.run()) {
                 bl = true;
