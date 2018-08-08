@@ -30,6 +30,7 @@ public interface EntityView {
             .flatMap(
                 entity2 -> Stream.of(entity2.getCollisionShape(), entity == null ? null : entity.getCollisionAgainstShape(entity2))
                     .filter(Objects::nonNull)
+                    .filter(box2 -> box2.intersects(box))
                     .map(VoxelShapes::block)
             );
     }

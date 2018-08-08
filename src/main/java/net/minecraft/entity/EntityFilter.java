@@ -86,12 +86,15 @@ public final class EntityFilter {
                 return false;
             } else {
                 LivingEntity livingEntity = (LivingEntity)entity;
-                if (!livingEntity.getEquipment(MobEntity.getEquipmentSlot(this.item)).isEmpty()) {
+                EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(this.item);
+                if (!livingEntity.getEquipment(equipmentSlot).isEmpty()) {
                     return false;
                 } else if (livingEntity instanceof MobEntity) {
                     return ((MobEntity)livingEntity).canPickupLoot();
                 } else {
-                    return livingEntity instanceof ArmorStandEntity ? true : livingEntity instanceof PlayerEntity;
+                    return livingEntity instanceof ArmorStandEntity
+                        ? !((ArmorStandEntity)livingEntity).isDisabled(equipmentSlot)
+                        : livingEntity instanceof PlayerEntity;
                 }
             }
         }

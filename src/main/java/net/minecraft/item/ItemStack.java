@@ -53,6 +53,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -98,7 +99,7 @@ public final class ItemStack {
     }
 
     private ItemStack(NbtCompound nbtCompound) {
-        Item item = Item.REGISTRY.get(new Identifier(nbtCompound.getString("id")));
+        Item item = Registry.ITEM.get(new Identifier(nbtCompound.getString("id")));
         this.item = item == null ? Items.AIR : item;
         this.size = nbtCompound.getByte("Count");
         if (nbtCompound.contains("tag", 10)) {
@@ -174,7 +175,7 @@ public final class ItemStack {
     }
 
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
-        Identifier identifier = Item.REGISTRY.getKey(this.getItem());
+        Identifier identifier = Registry.ITEM.getKey(this.getItem());
         nbtCompound.putString("id", identifier == null ? "minecraft:air" : identifier.toString());
         nbtCompound.putByte("Count", (byte)this.size);
         if (this.nbt != null) {
@@ -509,7 +510,7 @@ public final class ItemStack {
 
                 for (int j = 0; j < nbtList.size(); j++) {
                     NbtCompound nbtCompound = nbtList.getCompound(j);
-                    Enchantment enchantment = Enchantment.REGISTRY.get(Identifier.parse(nbtCompound.getString("id")));
+                    Enchantment enchantment = Registry.ENCHANTMENT.get(Identifier.parse(nbtCompound.getString("id")));
                     if (enchantment != null) {
                         list.add(enchantment.getName(nbtCompound.getInt("lvl")));
                     }
@@ -633,7 +634,7 @@ public final class ItemStack {
                 list.add(new TranslatableText("item.durability", this.getMaxDamage() - this.getDamage(), this.getMaxDamage()));
             }
 
-            list.add(new LiteralText(Item.REGISTRY.getKey(this.getItem()).toString()).setFormatting(Formatting.DARK_GRAY));
+            list.add(new LiteralText(Registry.ITEM.getKey(this.getItem()).toString()).setFormatting(Formatting.DARK_GRAY));
             if (this.hasNbt()) {
                 list.add(new TranslatableText("item.nbt_tags", this.getNbt().getKeys().size()).setFormatting(Formatting.DARK_GRAY));
             }
@@ -690,7 +691,7 @@ public final class ItemStack {
 
         NbtList nbtList = this.nbt.getList("Enchantments", 10);
         NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.putString("id", String.valueOf(Enchantment.REGISTRY.getKey(enchantment)));
+        nbtCompound.putString("id", String.valueOf(Registry.ENCHANTMENT.getKey(enchantment)));
         nbtCompound.putShort("lvl", (byte)i);
         nbtList.add(nbtCompound);
     }

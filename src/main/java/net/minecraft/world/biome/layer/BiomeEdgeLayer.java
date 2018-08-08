@@ -1,5 +1,6 @@
 package net.minecraft.world.biome.layer;
 
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.context.Context;
@@ -8,21 +9,21 @@ import net.minecraft.world.biome.layer.traits.CastleTransformer;
 public enum BiomeEdgeLayer implements CastleTransformer {
     INSTANCE;
 
-    private static final int DESERT = Biome.getId(Biomes.DESERT);
-    private static final int EXTREME_HILLS = Biome.getId(Biomes.EXTREME_HILLS);
-    private static final int EXTREME_HILLS_WITH_TREES = Biome.getId(Biomes.EXTREME_HILLS_WITH_TREES);
-    private static final int ICE_FLATS = Biome.getId(Biomes.ICE_FLATS);
-    private static final int JUNGLE = Biome.getId(Biomes.JUNGLE);
-    private static final int JUNGLE_EDGE = Biome.getId(Biomes.JUNGLE_EDGE);
-    private static final int MESA = Biome.getId(Biomes.MESA);
-    private static final int MESA_CLEAR_ROCK = Biome.getId(Biomes.MESA_CLEAR_ROCK);
-    private static final int MESA_ROCK = Biome.getId(Biomes.MESA_ROCK);
-    private static final int PLAINS = Biome.getId(Biomes.PLAINS);
-    private static final int REDWOOD_TAIGA = Biome.getId(Biomes.REDWOOD_TAIGA);
-    private static final int SMALLER_EXTREME_HILLS = Biome.getId(Biomes.SMALLER_EXTREME_HILLS);
-    private static final int SWAMPLAND = Biome.getId(Biomes.SWAMPLAND);
-    private static final int TAIGA = Biome.getId(Biomes.TAIGA);
-    private static final int TAIGA_COLD = Biome.getId(Biomes.TAIGA_COLD);
+    private static final int DESERT = Registry.BIOME.getId(Biomes.DESERT);
+    private static final int EXTREME_HILLS = Registry.BIOME.getId(Biomes.EXTREME_HILLS);
+    private static final int EXTREME_HILLS_WITH_TREES = Registry.BIOME.getId(Biomes.EXTREME_HILLS_WITH_TREES);
+    private static final int ICE_FLATS = Registry.BIOME.getId(Biomes.ICE_FLATS);
+    private static final int JUNGLE = Registry.BIOME.getId(Biomes.JUNGLE);
+    private static final int JUNGLE_EDGE = Registry.BIOME.getId(Biomes.JUNGLE_EDGE);
+    private static final int MESA = Registry.BIOME.getId(Biomes.MESA);
+    private static final int MESA_CLEAR_ROCK = Registry.BIOME.getId(Biomes.MESA_CLEAR_ROCK);
+    private static final int MESA_ROCK = Registry.BIOME.getId(Biomes.MESA_ROCK);
+    private static final int PLAINS = Registry.BIOME.getId(Biomes.PLAINS);
+    private static final int REDWOOD_TAIGA = Registry.BIOME.getId(Biomes.REDWOOD_TAIGA);
+    private static final int SMALLER_EXTREME_HILLS = Registry.BIOME.getId(Biomes.SMALLER_EXTREME_HILLS);
+    private static final int SWAMPLAND = Registry.BIOME.getId(Biomes.SWAMPLAND);
+    private static final int TAIGA = Registry.BIOME.getId(Biomes.TAIGA);
+    private static final int TAIGA_COLD = Registry.BIOME.getId(Biomes.TAIGA_COLD);
 
     @Override
     public int apply(Context context, int i, int j, int k, int l, int m) {
@@ -94,8 +95,8 @@ public enum BiomeEdgeLayer implements CastleTransformer {
         if (Layers.isSame(i, j)) {
             return true;
         } else {
-            Biome biome = Biome.byId(i);
-            Biome biome2 = Biome.byId(j);
+            Biome biome = Registry.BIOME.get(i);
+            Biome biome2 = Registry.BIOME.get(j);
             if (biome != null && biome2 != null) {
                 Biome.TemperatureCategory temperatureCategory = biome.getTemperatureCategory();
                 Biome.TemperatureCategory temperatureCategory2 = biome2.getTemperatureCategory();

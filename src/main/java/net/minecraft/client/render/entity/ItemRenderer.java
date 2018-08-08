@@ -38,6 +38,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -53,9 +54,9 @@ public class ItemRenderer implements ResourceReloadListener {
         this.textureManager = textureManager;
         this.modelShaper = new ItemModelShaper(modelManager);
 
-        for (Item item : Item.REGISTRY) {
+        for (Item item : Registry.ITEM) {
             if (!IGNORED.contains(item)) {
-                this.modelShaper.register(item, new ModelIdentifier(Item.REGISTRY.getKey(item), "inventory"));
+                this.modelShaper.register(item, new ModelIdentifier(Registry.ITEM.getKey(item), "inventory"));
             }
         }
 

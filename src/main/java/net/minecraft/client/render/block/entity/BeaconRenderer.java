@@ -13,35 +13,35 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
-    public static final Identifier BEACON_BEAM_LOCATION = new Identifier("textures/entity/beacon_beam.png");
+    private static final Identifier BEACON_BEAM_LOCATION = new Identifier("textures/entity/beacon_beam.png");
 
     public void render(BeaconBlockEntity beaconBlockEntity, double d, double e, double f, float g, int i) {
         this.render(d, e, f, g, beaconBlockEntity.getBeamAngle(), beaconBlockEntity.getBeamSections(), beaconBlockEntity.getWorld().getTime());
     }
 
-    public void render(double d, double e, double f, double g, double h, List<BeaconBlockEntity.BeamSection> list, double i) {
+    private void render(double d, double e, double f, double g, double h, List<BeaconBlockEntity.BeamSection> list, long l) {
         GlStateManager.alphaFunc(516, 0.1F);
         this.bindTexture(BEACON_BEAM_LOCATION);
         if (h > 0.0) {
             GlStateManager.disableFog();
-            int j = 0;
+            int i = 0;
 
-            for (int k = 0; k < list.size(); k++) {
-                BeaconBlockEntity.BeamSection beamSection = list.get(k);
-                renderSection(d, e, f, g, h, i, j, beamSection.getHeight(), beamSection.getColor());
-                j += beamSection.getHeight();
+            for (int j = 0; j < list.size(); j++) {
+                BeaconBlockEntity.BeamSection beamSection = list.get(j);
+                renderSection(d, e, f, g, h, l, i, beamSection.getHeight(), beamSection.getColor());
+                i += beamSection.getHeight();
             }
 
             GlStateManager.enableFog();
         }
     }
 
-    public static void renderSection(double d, double e, double f, double g, double h, double i, int j, int k, float[] fs) {
-        renderSection(d, e, f, g, h, i, j, k, fs, 0.2, 0.25);
+    private static void renderSection(double d, double e, double f, double g, double h, long l, int i, int j, float[] fs) {
+        renderSection(d, e, f, g, h, l, i, j, fs, 0.2, 0.25);
     }
 
-    public static void renderSection(double d, double e, double f, double g, double h, double i, int j, int k, float[] fs, double l, double m) {
-        int n = j + k;
+    public static void renderSection(double d, double e, double f, double g, double h, long l, int i, int j, float[] fs, double k, double m) {
+        int n = i + j;
         GlStateManager.texParameter(3553, 10242, 10497);
         GlStateManager.texParameter(3553, 10243, 10497);
         GlStateManager.disableLighting();
@@ -51,45 +51,49 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
         );
+        GlStateManager.pushMatrix();
+        GlStateManager.translated(d + 0.5, e, f + 0.5);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
-        double o = i + g;
-        double p = k < 0 ? o : -o;
+        double o = Math.floorMod(l, 40L) + g;
+        double p = j < 0 ? o : -o;
         double q = MathHelper.fractionalPart(p * 0.2 - MathHelper.floor(p * 0.1));
         float r = fs[0];
         float s = fs[1];
         float t = fs[2];
-        double u = o * 0.025 * -1.5;
-        double v = 0.5 + Math.cos(u + (Math.PI * 3.0 / 4.0)) * l;
-        double w = 0.5 + Math.sin(u + (Math.PI * 3.0 / 4.0)) * l;
-        double x = 0.5 + Math.cos(u + (Math.PI / 4)) * l;
-        double y = 0.5 + Math.sin(u + (Math.PI / 4)) * l;
-        double z = 0.5 + Math.cos(u + (Math.PI * 5.0 / 4.0)) * l;
-        double ab = 0.5 + Math.sin(u + (Math.PI * 5.0 / 4.0)) * l;
-        double bb = 0.5 + Math.cos(u + (Math.PI * 7.0 / 4.0)) * l;
-        double cb = 0.5 + Math.sin(u + (Math.PI * 7.0 / 4.0)) * l;
-        double db = 0.0;
-        double eb = 1.0;
-        double fb = -1.0 + q;
-        double gb = k * h * (0.5 / l) + fb;
+        GlStateManager.pushMatrix();
+        GlStateManager.rotated(o * 2.25 - 45.0, 0.0, 1.0, 0.0);
+        double u = 0.0;
+        double v = k;
+        double w = k;
+        double x = 0.0;
+        double y = -k;
+        double z = 0.0;
+        double ab = 0.0;
+        double bb = -k;
+        double cb = 0.0;
+        double db = 1.0;
+        double eb = -1.0 + q;
+        double fb = j * h * (0.5 / k) + eb;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(d + v, e + n, f + w).texture(1.0, gb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + v, e + j, f + w).texture(1.0, fb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + x, e + j, f + y).texture(0.0, fb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + x, e + n, f + y).texture(0.0, gb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + bb, e + n, f + cb).texture(1.0, gb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + bb, e + j, f + cb).texture(1.0, fb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + z, e + j, f + ab).texture(0.0, fb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + z, e + n, f + ab).texture(0.0, gb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + x, e + n, f + y).texture(1.0, gb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + x, e + j, f + y).texture(1.0, fb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + bb, e + j, f + cb).texture(0.0, fb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + bb, e + n, f + cb).texture(0.0, gb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + z, e + n, f + ab).texture(1.0, gb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + z, e + j, f + ab).texture(1.0, fb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + v, e + j, f + w).texture(0.0, fb).color(r, s, t, 1.0F).nextVertex();
-        bufferBuilder.vertex(d + v, e + n, f + w).texture(0.0, gb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, n, v).texture(1.0, fb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, i, v).texture(1.0, eb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(w, i, 0.0).texture(0.0, eb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(w, n, 0.0).texture(0.0, fb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, n, bb).texture(1.0, fb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, i, bb).texture(1.0, eb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(y, i, 0.0).texture(0.0, eb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(y, n, 0.0).texture(0.0, fb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(w, n, 0.0).texture(1.0, fb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(w, i, 0.0).texture(1.0, eb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, i, bb).texture(0.0, eb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, n, bb).texture(0.0, fb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(y, n, 0.0).texture(1.0, fb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(y, i, 0.0).texture(1.0, eb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, i, v).texture(0.0, eb).color(r, s, t, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, n, v).texture(0.0, fb).color(r, s, t, 1.0F).nextVertex();
         tesselator.end();
+        GlStateManager.popMatrix();
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -98,36 +102,37 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
             GlStateManager.DestFactor.ZERO
         );
         GlStateManager.depthMask(false);
-        u = 0.5 - m;
-        v = 0.5 - m;
-        w = 0.5 + m;
-        x = 0.5 - m;
-        y = 0.5 - m;
-        z = 0.5 + m;
-        ab = 0.5 + m;
-        bb = 0.5 + m;
+        u = -m;
+        v = -m;
+        w = m;
+        x = -m;
+        y = -m;
+        z = m;
+        ab = m;
+        bb = m;
         cb = 0.0;
         db = 1.0;
         eb = -1.0 + q;
-        fb = k * h + eb;
+        fb = j * h + eb;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(d + u, e + n, f + v).texture(1.0, fb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + u, e + j, f + v).texture(1.0, eb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + w, e + j, f + x).texture(0.0, eb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + w, e + n, f + x).texture(0.0, fb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + ab, e + n, f + bb).texture(1.0, fb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + ab, e + j, f + bb).texture(1.0, eb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + y, e + j, f + z).texture(0.0, eb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + y, e + n, f + z).texture(0.0, fb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + w, e + n, f + x).texture(1.0, fb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + w, e + j, f + x).texture(1.0, eb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + ab, e + j, f + bb).texture(0.0, eb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + ab, e + n, f + bb).texture(0.0, fb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + y, e + n, f + z).texture(1.0, fb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + y, e + j, f + z).texture(1.0, eb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + u, e + j, f + v).texture(0.0, eb).color(r, s, t, 0.125F).nextVertex();
-        bufferBuilder.vertex(d + u, e + n, f + v).texture(0.0, fb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(u, n, v).texture(1.0, fb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(u, i, v).texture(1.0, eb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(w, i, x).texture(0.0, eb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(w, n, x).texture(0.0, fb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(ab, n, bb).texture(1.0, fb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(ab, i, bb).texture(1.0, eb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(y, i, z).texture(0.0, eb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(y, n, z).texture(0.0, fb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(w, n, x).texture(1.0, fb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(w, i, x).texture(1.0, eb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(ab, i, bb).texture(0.0, eb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(ab, n, bb).texture(0.0, fb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(y, n, z).texture(1.0, fb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(y, i, z).texture(1.0, eb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(u, i, v).texture(0.0, eb).color(r, s, t, 0.125F).nextVertex();
+        bufferBuilder.vertex(u, n, v).texture(0.0, fb).color(r, s, t, 0.125F).nextVertex();
         tesselator.end();
+        GlStateManager.popMatrix();
         GlStateManager.enableLighting();
         GlStateManager.enableTexture();
         GlStateManager.depthMask(true);

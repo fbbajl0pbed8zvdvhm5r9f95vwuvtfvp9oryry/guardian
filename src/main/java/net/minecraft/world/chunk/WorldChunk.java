@@ -40,6 +40,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -878,7 +879,7 @@ public class WorldChunk implements ChunkAccess {
 
         if (bl) {
             for (int l = 0; l < this.biomes.length; l++) {
-                this.biomes[l] = Biome.get(packetByteBuf.readInt());
+                this.biomes[l] = Registry.BIOME.get(packetByteBuf.readInt());
             }
         }
 

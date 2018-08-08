@@ -12,6 +12,7 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.tag.TagCollection;
+import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -19,7 +20,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
     private static final Logger LOGGER = LogManager.getLogger();
 
     public ItemTagsProvider(DataGenerator dataGenerator) {
-        super(dataGenerator, Item.REGISTRY);
+        super(dataGenerator, Registry.ITEM);
     }
 
     @Override
@@ -94,7 +95,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
             for (Block block : ((Tag.ValuesEntry)entry).values()) {
                 Item item = block.asItem();
                 if (item == Items.AIR) {
-                    LOGGER.warn("Itemless block copied to item tag: {}", Block.REGISTRY.getKey(block));
+                    LOGGER.warn("Itemless block copied to item tag: {}", Registry.BLOCK.getKey(block));
                 } else {
                     list.add(item);
                 }

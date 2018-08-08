@@ -179,7 +179,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
             i = 90;
             j = 6;
             f = 10.0F;
-            if (this.isTame() && this.getBreedingAge() == 0) {
+            if (this.isTame() && this.getBreedingAge() == 0 && this.canEat()) {
                 bl = true;
                 this.lovePlayer(playerEntity);
             }

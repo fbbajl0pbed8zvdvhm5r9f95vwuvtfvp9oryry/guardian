@@ -313,23 +313,27 @@ public class ClientWorld extends World {
     }
 
     private void addDripParticles(BlockPos blockPos, BlockState blockState, ParticleOptions particleOptions, boolean bl) {
-        VoxelShape voxelShape = blockState.getCollisionShape(this, blockPos);
-        double d = voxelShape.max(Direction.Axis.Y);
-        if (d < 1.0) {
-            if (bl) {
-                this.addDripParticle(blockPos.getX(), blockPos.getX() + 1, blockPos.getZ(), blockPos.getZ() + 1, blockPos.getY() + 1 - 0.05, particleOptions);
-            }
-        } else if (!blockState.is(BlockTags.IMPERMEABLE)) {
-            double e = voxelShape.min(Direction.Axis.Y);
-            if (e > 0.0) {
-                this.addDripParticle(blockPos, particleOptions, voxelShape, blockPos.getY() + e - 0.05);
-            } else {
-                BlockPos blockPos2 = blockPos.down();
-                BlockState blockState2 = this.getBlockState(blockPos2);
-                VoxelShape voxelShape2 = blockState2.getCollisionShape(this, blockPos2);
-                double f = voxelShape2.max(Direction.Axis.Y);
-                if (f < 1.0 && blockState2.getFluidState().isEmpty()) {
-                    this.addDripParticle(blockPos, particleOptions, voxelShape, blockPos.getY() - 0.05);
+        if (blockState.getFluidState().isEmpty()) {
+            VoxelShape voxelShape = blockState.getCollisionShape(this, blockPos);
+            double d = voxelShape.max(Direction.Axis.Y);
+            if (d < 1.0) {
+                if (bl) {
+                    this.addDripParticle(
+                        blockPos.getX(), blockPos.getX() + 1, blockPos.getZ(), blockPos.getZ() + 1, blockPos.getY() + 1 - 0.05, particleOptions
+                    );
+                }
+            } else if (!blockState.is(BlockTags.IMPERMEABLE)) {
+                double e = voxelShape.min(Direction.Axis.Y);
+                if (e > 0.0) {
+                    this.addDripParticle(blockPos, particleOptions, voxelShape, blockPos.getY() + e - 0.05);
+                } else {
+                    BlockPos blockPos2 = blockPos.down();
+                    BlockState blockState2 = this.getBlockState(blockPos2);
+                    VoxelShape voxelShape2 = blockState2.getCollisionShape(this, blockPos2);
+                    double f = voxelShape2.max(Direction.Axis.Y);
+                    if (f < 1.0 && blockState2.getFluidState().isEmpty()) {
+                        this.addDripParticle(blockPos, particleOptions, voxelShape, blockPos.getY() - 0.05);
+                    }
                 }
             }
         }

@@ -9,6 +9,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 import net.minecraft.world.gen.loot.conditions.LootItemConditions;
@@ -56,7 +57,7 @@ public class ItemLootEntry extends LootPoolEntry {
             jsonObject.add("functions", jsonSerializationContext.serialize(this.functions));
         }
 
-        Identifier identifier = Item.REGISTRY.getKey(this.item);
+        Identifier identifier = Registry.ITEM.getKey(this.item);
         if (identifier == null) {
             throw new IllegalArgumentException("Can't serialize unknown item " + this.item);
         }

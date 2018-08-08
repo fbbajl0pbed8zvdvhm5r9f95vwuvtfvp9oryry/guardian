@@ -11,6 +11,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.registry.Registry;
 
 public class AddPaintingS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
@@ -27,7 +28,7 @@ public class AddPaintingS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.uuid = paintingEntity.getUuid();
         this.pos = paintingEntity.getBlockPos();
         this.facing = paintingEntity.dir;
-        this.motive = Motive.f_15704435.getId(paintingEntity.motive);
+        this.motive = Registry.MOTIVE.getId(paintingEntity.motive);
     }
 
     @Override
@@ -74,7 +75,7 @@ public class AddPaintingS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Environment(EnvType.CLIENT)
     public Motive getMotive() {
-        return Motive.f_15704435.get(this.motive);
+        return Registry.MOTIVE.get(this.motive);
     }
 }
 

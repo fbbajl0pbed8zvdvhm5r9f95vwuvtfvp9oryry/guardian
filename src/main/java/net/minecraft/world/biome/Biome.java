@@ -29,7 +29,7 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.LightType;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -234,7 +234,6 @@ public abstract class Biome {
     public static final Id2ObjectBiMap<Biome> MUTATED_BIOMES = new Id2ObjectBiMap<>();
     protected static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(1234L), 1);
     public static final PerlinSimplexNoise FOLIAGE_NOISE = new PerlinSimplexNoise(new Random(2345L), 1);
-    public static final IdRegistry<Identifier, Biome> REGISTRY = new IdRegistry<>();
     @Nullable
     protected String key;
     protected final float depth;
@@ -254,18 +253,9 @@ public abstract class Biome {
     protected final Map<StructureFeature<?>, Configuration> structureConfigs = Maps.newHashMap();
     private final Map<MobCategory, List<Biome.SpawnEntry>> spawnEntries = Maps.newHashMap();
 
-    public static int getId(Biome biome) {
-        return REGISTRY.getId(biome);
-    }
-
-    @Nullable
-    public static Biome get(int i) {
-        return REGISTRY.get(i);
-    }
-
     @Nullable
     public static Biome getMutatedVariant(Biome biome) {
-        return MUTATED_BIOMES.get(getId(biome));
+        return MUTATED_BIOMES.get(Registry.BIOME.getId(biome));
     }
 
     public static <C extends Configuration> ConfiguredWorldCarver<C> configureCarver(WorldCarver<C> worldCarver, C configuration) {
@@ -542,13 +532,8 @@ public abstract class Biome {
         }
     }
 
-    @Nullable
-    public static Biome byId(int i) {
-        return get(i);
-    }
-
     public static Biome byId(int i, Biome biome) {
-        Biome biome2 = byId(i);
+        Biome biome2 = Registry.BIOME.get(i);
         return biome2 == null ? biome : biome2;
     }
 
@@ -560,17 +545,17 @@ public abstract class Biome {
         return this.downfall;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Text getName() {
-        return new TranslatableText(this.getTranslationKey());
-    }
-
     public String getTranslationKey() {
         if (this.key == null) {
-            this.key = Utils.makeTranslationKey("biome", REGISTRY.getKey(this));
+            this.key = Utils.makeTranslationKey("biome", Registry.BIOME.getKey(this));
         }
 
         return this.key;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
     }
 
     public final float getScale() {
@@ -722,9 +707,9 @@ public abstract class Biome {
     }
 
     private static void register(int i, String string, Biome biome) {
-        REGISTRY.register(i, new Identifier(string), biome);
+        Registry.BIOME.register(i, new Identifier(string), biome);
         if (biome.isMutated()) {
-            MUTATED_BIOMES.put(biome, getId(REGISTRY.get(new Identifier(biome.parent))));
+            MUTATED_BIOMES.put(biome, Registry.BIOME.getId(Registry.BIOME.get(new Identifier(biome.parent))));
         }
     }
 

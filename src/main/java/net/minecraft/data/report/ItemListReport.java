@@ -12,6 +12,7 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
 import net.minecraft.item.Item;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 
 public class ItemListReport implements DataProvider {
     private final DataGenerator generator;
@@ -24,8 +25,8 @@ public class ItemListReport implements DataProvider {
     public void run(HashCache hashCache) throws IOException {
         JsonObject jsonObject = new JsonObject();
 
-        for (Item item : Item.REGISTRY) {
-            Identifier identifier = Item.REGISTRY.getKey(item);
+        for (Item item : Registry.ITEM) {
+            Identifier identifier = Registry.ITEM.getKey(item);
             JsonObject jsonObject2 = new JsonObject();
             jsonObject2.addProperty("protocol_id", Item.getId(item));
             jsonObject.add(identifier.toString(), jsonObject2);

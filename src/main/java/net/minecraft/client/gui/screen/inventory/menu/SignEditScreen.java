@@ -45,7 +45,9 @@ public class SignEditScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
         ClientPlayNetworkHandler clientPlayNetworkHandler = this.minecraft.getNetworkHandler();
         if (clientPlayNetworkHandler != null) {
-            clientPlayNetworkHandler.sendPacket(new SignUpdateC2SPacket(this.sign.getPos(), this.sign.lines));
+            clientPlayNetworkHandler.sendPacket(
+                new SignUpdateC2SPacket(this.sign.getPos(), this.sign.getLine(0), this.sign.getLine(1), this.sign.getLine(2), this.sign.getLine(3))
+            );
         }
 
         this.sign.setEditable(true);
@@ -63,12 +65,12 @@ public class SignEditScreen extends Screen {
 
     @Override
     public boolean charTyped(char c, int i) {
-        String string = this.sign.lines[this.row].getString();
+        String string = this.sign.getLine(this.row).getString();
         if (SharedConstants.isValidChatChar(c) && this.textRenderer.getWidth(string + c) <= 90) {
             string = string + c;
         }
 
-        this.sign.lines[this.row] = new LiteralText(string);
+        this.sign.setLine(this.row, new LiteralText(string));
         return true;
     }
 
@@ -90,10 +92,10 @@ public class SignEditScreen extends Screen {
         }
 
         if (i == 259) {
-            String string = this.sign.lines[this.row].getString();
+            String string = this.sign.getLine(this.row).getString();
             if (!string.isEmpty()) {
                 string = string.substring(0, string.length() - 1);
-                this.sign.lines[this.row] = new LiteralText(string);
+                this.sign.setLine(this.row, new LiteralText(string));
             }
 
             return true;

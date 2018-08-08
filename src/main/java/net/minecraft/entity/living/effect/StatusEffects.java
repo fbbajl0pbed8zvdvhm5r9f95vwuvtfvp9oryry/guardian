@@ -3,6 +3,7 @@ package net.minecraft.entity.living.effect;
 import javax.annotation.Nullable;
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 
 public class StatusEffects {
     public static final StatusEffect SPEED;
@@ -38,7 +39,7 @@ public class StatusEffects {
 
     @Nullable
     private static StatusEffect getOrThrow(String string) {
-        StatusEffect statusEffect = StatusEffect.REGISTRY.get(new Identifier(string));
+        StatusEffect statusEffect = Registry.STATUS_EFFECT.get(new Identifier(string));
         if (statusEffect == null) {
             throw new IllegalStateException("Invalid MobEffect requested: " + string);
         } else {

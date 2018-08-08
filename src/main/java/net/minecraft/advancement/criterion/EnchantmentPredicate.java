@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.registry.Registry;
 
 public class EnchantmentPredicate {
     public static final EnchantmentPredicate ANY = new EnchantmentPredicate();
@@ -56,7 +57,7 @@ public class EnchantmentPredicate {
 
         JsonObject jsonObject = new JsonObject();
         if (this.enchantment != null) {
-            jsonObject.addProperty("enchantment", Enchantment.REGISTRY.getKey(this.enchantment).toString());
+            jsonObject.addProperty("enchantment", Registry.ENCHANTMENT.getKey(this.enchantment).toString());
         }
 
         jsonObject.add("levels", this.level.toJson());
@@ -69,7 +70,7 @@ public class EnchantmentPredicate {
             Enchantment enchantment = null;
             if (jsonObject.has("enchantment")) {
                 Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "enchantment"));
-                enchantment = Enchantment.REGISTRY.get(identifier);
+                enchantment = Registry.ENCHANTMENT.get(identifier);
                 if (enchantment == null) {
                     throw new JsonSyntaxException("Unknown enchantment '" + identifier + "'");
                 }

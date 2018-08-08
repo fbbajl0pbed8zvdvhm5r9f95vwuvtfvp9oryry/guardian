@@ -13,6 +13,7 @@ import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.state.property.Property;
+import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelShaper {
@@ -43,7 +44,7 @@ public class BlockModelShaper {
     public void rebuildCache() {
         this.modelCache.clear();
 
-        for (Block block : Block.REGISTRY) {
+        for (Block block : Registry.BLOCK) {
             block.stateDefinition().all().forEach(blockState -> {
                 BakedModel var10000 = this.modelCache.put(blockState, this.manager.getModel(getModelLocation(blockState)));
             });
@@ -51,7 +52,7 @@ public class BlockModelShaper {
     }
 
     public static ModelIdentifier getModelLocation(BlockState blockState) {
-        return getModelLocation(Block.REGISTRY.getKey(blockState.getBlock()), blockState);
+        return getModelLocation(Registry.BLOCK.getKey(blockState.getBlock()), blockState);
     }
 
     public static ModelIdentifier getModelLocation(Identifier identifier, BlockState blockState) {

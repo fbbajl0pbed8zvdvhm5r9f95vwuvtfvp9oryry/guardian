@@ -1,5 +1,6 @@
 package net.minecraft.world.biome.layer;
 
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.area.Area;
@@ -14,30 +15,30 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
     INSTANCE;
 
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final int BIRCH_FOREST = Biome.getId(Biomes.BIRCH_FOREST);
-    private static final int BIRCH_FOREST_HILLS = Biome.getId(Biomes.BIRCH_FOREST_HILLS);
-    private static final int DEEP_OCEAN = Biome.getId(Biomes.DESERT);
-    private static final int DESERT = Biome.getId(Biomes.DESERT_HILLS);
-    private static final int DESERT_HILLS = Biome.getId(Biomes.EXTREME_HILLS);
-    private static final int EXTREME_HILLS_WITH_TREES = Biome.getId(Biomes.EXTREME_HILLS_WITH_TREES);
-    private static final int FOREST = Biome.getId(Biomes.FOREST);
-    private static final int FOREST_HILLS = Biome.getId(Biomes.FOREST_HILLS);
-    private static final int ICE_FLATS = Biome.getId(Biomes.ICE_FLATS);
-    private static final int ICE_MOUNTAINS = Biome.getId(Biomes.ICE_MOUNTAINS);
-    private static final int JUNGLE = Biome.getId(Biomes.JUNGLE);
-    private static final int JUNGLE_HILLS = Biome.getId(Biomes.JUNGLE_HILLS);
-    private static final int MESA = Biome.getId(Biomes.MESA);
-    private static final int MESA_ROCK = Biome.getId(Biomes.MESA_ROCK);
-    private static final int OCEAN = Biome.getId(Biomes.PLAINS);
-    private static final int PLAINS = Biome.getId(Biomes.REDWOOD_TAIGA);
-    private static final int REDWOOD_TAIGA = Biome.getId(Biomes.REDWOOD_TAIGA_HILLS);
-    private static final int REDWOOD_TAIGA_HILLS = Biome.getId(Biomes.ROOFED_FOREST);
-    private static final int SAVANNA = Biome.getId(Biomes.SAVANNA);
-    private static final int SAVANNA_ROCK = Biome.getId(Biomes.SAVANNA_ROCK);
-    private static final int TAIGA = Biome.getId(Biomes.TAIGA);
-    private static final int TAIGA_COLD = Biome.getId(Biomes.TAIGA_COLD);
-    private static final int TAIGA_COLD_HILLS = Biome.getId(Biomes.TAIGA_COLD_HILLS);
-    private static final int TAIGA_HILLS = Biome.getId(Biomes.TAIGA_HILLS);
+    private static final int BIRCH_FOREST = Registry.BIOME.getId(Biomes.BIRCH_FOREST);
+    private static final int BIRCH_FOREST_HILLS = Registry.BIOME.getId(Biomes.BIRCH_FOREST_HILLS);
+    private static final int DEEP_OCEAN = Registry.BIOME.getId(Biomes.DESERT);
+    private static final int DESERT = Registry.BIOME.getId(Biomes.DESERT_HILLS);
+    private static final int DESERT_HILLS = Registry.BIOME.getId(Biomes.EXTREME_HILLS);
+    private static final int EXTREME_HILLS_WITH_TREES = Registry.BIOME.getId(Biomes.EXTREME_HILLS_WITH_TREES);
+    private static final int FOREST = Registry.BIOME.getId(Biomes.FOREST);
+    private static final int FOREST_HILLS = Registry.BIOME.getId(Biomes.FOREST_HILLS);
+    private static final int ICE_FLATS = Registry.BIOME.getId(Biomes.ICE_FLATS);
+    private static final int ICE_MOUNTAINS = Registry.BIOME.getId(Biomes.ICE_MOUNTAINS);
+    private static final int JUNGLE = Registry.BIOME.getId(Biomes.JUNGLE);
+    private static final int JUNGLE_HILLS = Registry.BIOME.getId(Biomes.JUNGLE_HILLS);
+    private static final int MESA = Registry.BIOME.getId(Biomes.MESA);
+    private static final int MESA_ROCK = Registry.BIOME.getId(Biomes.MESA_ROCK);
+    private static final int OCEAN = Registry.BIOME.getId(Biomes.PLAINS);
+    private static final int PLAINS = Registry.BIOME.getId(Biomes.REDWOOD_TAIGA);
+    private static final int REDWOOD_TAIGA = Registry.BIOME.getId(Biomes.REDWOOD_TAIGA_HILLS);
+    private static final int REDWOOD_TAIGA_HILLS = Registry.BIOME.getId(Biomes.ROOFED_FOREST);
+    private static final int SAVANNA = Registry.BIOME.getId(Biomes.SAVANNA);
+    private static final int SAVANNA_ROCK = Registry.BIOME.getId(Biomes.SAVANNA_ROCK);
+    private static final int TAIGA = Registry.BIOME.getId(Biomes.TAIGA);
+    private static final int TAIGA_COLD = Registry.BIOME.getId(Biomes.TAIGA_COLD);
+    private static final int TAIGA_COLD_HILLS = Registry.BIOME.getId(Biomes.TAIGA_COLD_HILLS);
+    private static final int TAIGA_HILLS = Registry.BIOME.getId(Biomes.TAIGA_HILLS);
 
     @Override
     public int applyPixel(Context context, ParentArea parentArea, Area area, Area area2, int i, int j) {
@@ -49,10 +50,10 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
 
         int m = (l - 2) % 29;
         if (!Layers.isShallowOcean(k) && l >= 2 && m == 1) {
-            Biome biome = Biome.get(k);
+            Biome biome = Registry.BIOME.get(k);
             if (biome == null || !biome.isMutated()) {
                 Biome biome2 = Biome.getMutatedVariant(biome);
-                return biome2 == null ? k : Biome.getId(biome2);
+                return biome2 == null ? k : Registry.BIOME.getId(biome2);
             }
         }
 
@@ -98,8 +99,8 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
             }
 
             if (m == 0 && n != k) {
-                Biome biome3 = Biome.getMutatedVariant(Biome.get(n));
-                n = biome3 == null ? k : Biome.getId(biome3);
+                Biome biome3 = Biome.getMutatedVariant(Registry.BIOME.get(n));
+                n = biome3 == null ? k : Registry.BIOME.getId(biome3);
             }
 
             if (n != k) {

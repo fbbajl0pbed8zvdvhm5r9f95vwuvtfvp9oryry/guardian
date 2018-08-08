@@ -12,6 +12,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
+import net.minecraft.util.registry.Registry;
 
 public class SuggestionProviders {
     private static final Map<Identifier, com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider>> BY_NAME = Maps.newHashMap();
@@ -30,7 +31,7 @@ public class SuggestionProviders {
     public static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES = register(
         new Identifier("minecraft:summonable_entities"),
         (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(
-            EntityType.REGISTRY.m_11339468().filter(EntityType::isSummonable),
+            Registry.ENTITY_TYPE.stream().filter(EntityType::isSummonable),
             suggestionsBuilder,
             EntityType::getKey,
             entityType -> new TranslatableText(Utils.makeTranslationKey("entity", EntityType.getKey(entityType)))

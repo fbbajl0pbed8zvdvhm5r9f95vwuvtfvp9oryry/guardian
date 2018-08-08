@@ -17,8 +17,8 @@ import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatType;
-import net.minecraft.stat.Stats;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.registry.Registry;
 
 public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCriterion> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo.bar.baz", "minecraft:foo");
@@ -58,7 +58,7 @@ public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCrite
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         List<String> list = Lists.newArrayList(ScoreboardCriterion.BY_NAME.keySet());
 
-        for (StatType<?> statType : Stats.BY_KEY) {
+        for (StatType<?> statType : Registry.STAT) {
             for (Object object : statType.getRegistry()) {
                 String string = this.getName(statType, object);
                 list.add(string);

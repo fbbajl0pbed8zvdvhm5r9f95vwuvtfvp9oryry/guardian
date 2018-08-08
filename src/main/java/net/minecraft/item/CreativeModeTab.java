@@ -8,6 +8,7 @@ import net.minecraft.enchantment.EnchantmentCategory;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.util.registry.Registry;
 
 public abstract class CreativeModeTab {
     public static final CreativeModeTab[] ALL = new CreativeModeTab[12];
@@ -241,7 +242,7 @@ public abstract class CreativeModeTab {
 
     @Environment(EnvType.CLIENT)
     public void addItems(DefaultedList<ItemStack> defaultedList) {
-        for (Item item : Item.REGISTRY) {
+        for (Item item : Registry.ITEM) {
             item.addToCreativeMenu(this, defaultedList);
         }
     }

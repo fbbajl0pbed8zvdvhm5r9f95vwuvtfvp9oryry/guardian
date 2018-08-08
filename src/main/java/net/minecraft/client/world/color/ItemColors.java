@@ -15,6 +15,7 @@ import net.minecraft.item.SpawnEggItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.util.Id2ObjectBiMap;
+import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)
 public class ItemColors {
@@ -89,7 +90,7 @@ public class ItemColors {
     }
 
     public int get(ItemStack itemStack, int i) {
-        ItemColor itemColor = this.registry.get(Item.REGISTRY.getId(itemStack.getItem()));
+        ItemColor itemColor = this.registry.get(Registry.ITEM.getId(itemStack.getItem()));
         return itemColor == null ? -1 : itemColor.getColor(itemStack, i);
     }
 

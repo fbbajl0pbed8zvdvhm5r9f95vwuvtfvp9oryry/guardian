@@ -170,7 +170,7 @@ public class DesertTemplePiece extends TemplePiece {
         this.setBlockState(worldAccess, Blocks.SANDSTONE_SLAB.defaultState(), this.width - 2, 2, 2, structureBox);
         this.setBlockState(worldAccess, blockState4, 2, 1, 2, structureBox);
         this.setBlockState(worldAccess, blockState3, this.width - 3, 1, 2, structureBox);
-        this.fillWithOutline(worldAccess, structureBox, 4, 3, 5, 4, 3, 18, Blocks.SANDSTONE.defaultState(), Blocks.SANDSTONE.defaultState(), false);
+        this.fillWithOutline(worldAccess, structureBox, 4, 3, 5, 4, 3, 17, Blocks.SANDSTONE.defaultState(), Blocks.SANDSTONE.defaultState(), false);
         this.fillWithOutline(
             worldAccess, structureBox, this.width - 5, 3, 5, this.width - 5, 3, 17, Blocks.SANDSTONE.defaultState(), Blocks.SANDSTONE.defaultState(), false
         );

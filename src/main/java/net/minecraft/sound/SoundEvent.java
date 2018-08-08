@@ -3,10 +3,9 @@ package net.minecraft.sound;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 
 public class SoundEvent {
-    public static final IdRegistry<Identifier, SoundEvent> REGISTRY = new IdRegistry<>();
     private final Identifier location;
 
     public SoundEvent(Identifier identifier) {
@@ -685,7 +684,7 @@ public class SoundEvent {
 
     private static void register(String string) {
         Identifier identifier = new Identifier(string);
-        REGISTRY.put(identifier, new SoundEvent(identifier));
+        Registry.SOUND_EVENT.register(identifier, new SoundEvent(identifier));
     }
 }
 

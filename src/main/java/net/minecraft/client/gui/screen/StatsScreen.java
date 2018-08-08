@@ -38,6 +38,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
+import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen implements StatsListener {
@@ -185,7 +186,7 @@ public class StatsScreen extends Screen implements StatsListener {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, StatsScreen.this.textRenderer.fontHeight * 4);
             this.setRenderSelectionHighlight(false);
 
-            for (EntityType<?> entityType : EntityType.REGISTRY) {
+            for (EntityType<?> entityType : Registry.ENTITY_TYPE) {
                 if (StatsScreen.this.stats.get(Stats.KILLED.get(entityType)) > 0 || StatsScreen.this.stats.get(Stats.KILLED_BY.get(entityType)) > 0) {
                     this.entries.add(entityType);
                 }
@@ -308,7 +309,7 @@ public class StatsScreen extends Screen implements StatsListener {
             this.setHeader(true, 20);
             Set<Item> set = Sets.newIdentityHashSet();
 
-            for (Item item : Item.REGISTRY) {
+            for (Item item : Registry.ITEM) {
                 boolean bl = false;
 
                 for (StatType<Item> statType : this.f_40303765) {
@@ -322,7 +323,7 @@ public class StatsScreen extends Screen implements StatsListener {
                 }
             }
 
-            for (Block block : Block.REGISTRY) {
+            for (Block block : Registry.BLOCK) {
                 boolean bl2 = false;
 
                 for (StatType<Block> statType2 : this.f_31278259) {

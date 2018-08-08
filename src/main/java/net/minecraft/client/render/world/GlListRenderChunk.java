@@ -10,8 +10,8 @@ import net.minecraft.world.World;
 public class GlListRenderChunk extends RenderChunk {
     private final int list = MemoryTracker.getLists(BlockLayer.values().length);
 
-    public GlListRenderChunk(World world, WorldRenderer worldRenderer, int i) {
-        super(world, worldRenderer, i);
+    public GlListRenderChunk(World world, WorldRenderer worldRenderer) {
+        super(world, worldRenderer);
     }
 
     public int getGlList(BlockLayer blockLayer, CompiledChunk compiledChunk) {

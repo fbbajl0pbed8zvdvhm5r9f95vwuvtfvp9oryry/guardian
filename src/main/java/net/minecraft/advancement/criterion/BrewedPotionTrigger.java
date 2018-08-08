@@ -16,6 +16,7 @@ import net.minecraft.potion.Potion;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.registry.Registry;
 
 public class BrewedPotionTrigger implements CriterionTrigger<BrewedPotionTrigger.Instance> {
     private static final Identifier ID = new Identifier("brewed_potion");
@@ -57,11 +58,11 @@ public class BrewedPotionTrigger implements CriterionTrigger<BrewedPotionTrigger
         Potion potion = null;
         if (jsonObject.has("potion")) {
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "potion"));
-            if (!Potion.REGISTRY.containsKey(identifier)) {
+            if (!Registry.POTION.containsKey(identifier)) {
                 throw new JsonSyntaxException("Unknown potion '" + identifier + "'");
             }
 
-            potion = Potion.REGISTRY.get(identifier);
+            potion = Registry.POTION.getOrDefault(identifier);
         }
 
         return new BrewedPotionTrigger.Instance(potion);
@@ -94,7 +95,7 @@ public class BrewedPotionTrigger implements CriterionTrigger<BrewedPotionTrigger
         public JsonElement toJson() {
             JsonObject jsonObject = new JsonObject();
             if (this.potion != null) {
-                jsonObject.addProperty("potion", Potion.REGISTRY.getKey(this.potion).toString());
+                jsonObject.addProperty("potion", Registry.POTION.getKey(this.potion).toString());
             }
 
             return jsonObject;

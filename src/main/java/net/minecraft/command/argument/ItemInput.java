@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.registry.Registry;
 
 public class ItemInput implements Predicate<ItemStack> {
     private static final Dynamic2CommandExceptionType OVERSTACKED_EXCEPTION = new Dynamic2CommandExceptionType(
@@ -38,14 +39,14 @@ public class ItemInput implements Predicate<ItemStack> {
         }
 
         if (bl && i > itemStack.getMaxSize()) {
-            throw OVERSTACKED_EXCEPTION.create(Item.REGISTRY.getKey(this.item), itemStack.getMaxSize());
+            throw OVERSTACKED_EXCEPTION.create(Registry.ITEM.getKey(this.item), itemStack.getMaxSize());
         } else {
             return itemStack;
         }
     }
 
     public String serialize() {
-        StringBuilder stringBuilder = new StringBuilder(Item.REGISTRY.getId(this.item));
+        StringBuilder stringBuilder = new StringBuilder(Registry.ITEM.getId(this.item));
         if (this.nbt != null) {
             stringBuilder.append(this.nbt);
         }

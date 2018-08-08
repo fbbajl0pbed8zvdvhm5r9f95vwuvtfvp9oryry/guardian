@@ -33,6 +33,7 @@ import net.minecraft.server.world.tick.ServerTickList;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -102,8 +103,8 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
 
         nbtCompound2 = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound2, Math.max(1493, k));
-        if (k < 1622) {
-            nbtCompound2.putInt("DataVersion", 1622);
+        if (k < 1623) {
+            nbtCompound2.putInt("DataVersion", 1623);
             this.queueChunkSave(new ChunkPos(i, j), nbtCompound2);
         }
 
@@ -213,7 +214,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1622);
+            nbtCompound.putInt("DataVersion", 1623);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.WORLD_CHUNK) {
@@ -314,7 +315,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         int[] is = biomes != null ? new int[biomes.length] : new int[0];
         if (biomes != null) {
             for (int k = 0; k < biomes.length; k++) {
-                is[k] = Biome.REGISTRY.getId(biomes[k]);
+                is[k] = Registry.BIOME.getId(biomes[k]);
             }
         }
 
@@ -379,7 +380,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         int[] is = new int[biomes.length];
 
         for (int i = 0; i < biomes.length; i++) {
-            is[i] = Biome.REGISTRY.getId(biomes[i]);
+            is[i] = Registry.BIOME.getId(biomes[i]);
         }
 
         nbtCompound.putIntArray("Biomes", is);
@@ -456,7 +457,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             int[] is = nbtCompound.getIntArray("Biomes");
 
             for (int k = 0; k < is.length; k++) {
-                biomes[k] = Biome.get(is[k]);
+                biomes[k] = Registry.BIOME.get(is[k]);
                 if (biomes[k] == null) {
                     biomes[k] = worldAccess.getChunkSource()
                         .getGenerator()
@@ -475,10 +476,10 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
         UpgradeData upgradeData = nbtCompound.contains("UpgradeData", 10) ? new UpgradeData(nbtCompound.getCompound("UpgradeData")) : UpgradeData.EMPTY;
         ProtoTickList<Block> protoTickList = new ProtoTickList<>(
-            block -> block.defaultState().isAir(), Block.REGISTRY::getKey, Block.REGISTRY::get, new ChunkPos(i, j)
+            block -> block.defaultState().isAir(), Registry.BLOCK::getKey, Registry.BLOCK::getOrDefault, new ChunkPos(i, j)
         );
         ProtoTickList<Fluid> protoTickList2 = new ProtoTickList<>(
-            fluid -> fluid == Fluids.EMPTY, Fluid.REGISTRY::getKey, Fluid.REGISTRY::get, new ChunkPos(i, j)
+            fluid -> fluid == Fluids.EMPTY, Registry.FLUID::getKey, Registry.FLUID::getOrDefault, new ChunkPos(i, j)
         );
         long m = nbtCompound.getLong("InhabitedTime");
         WorldChunk worldChunk = new WorldChunk(worldAccess.getWorld(), i, j, biomes, upgradeData, protoTickList, protoTickList2, m);
@@ -563,7 +564,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             int[] is = nbtCompound.getIntArray("Biomes");
 
             for (int k = 0; k < is.length; k++) {
-                biomes[k] = Biome.get(is[k]);
+                biomes[k] = Registry.BIOME.get(is[k]);
                 if (biomes[k] == null) {
                     biomes[k] = worldAccess.getChunkSource()
                         .getGenerator()

@@ -126,13 +126,12 @@ public class MathHelper {
         return d > e ? d : e;
     }
 
-    public static int nextInt(Random random, int i, int j) {
-        return i >= j ? i : random.nextInt(j - i + 1) + i;
+    public static int floorDiv(int i, int j) {
+        return Math.floorDiv(i, j);
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int floorDiv(int i, int j) {
-        return i < 0 ? -((-i - 1) / j) - 1 : i / j;
+    public static int nextInt(Random random, int i, int j) {
+        return i >= j ? i : random.nextInt(j - i + 1) + i;
     }
 
     public static float nextFloat(Random random, float f, float g) {
@@ -153,23 +152,13 @@ public class MathHelper {
         return (double)l / ls.length;
     }
 
-    public static int floorMod(int i, int j) {
-        return Math.floorMod(i, j);
-    }
-
     @Environment(EnvType.CLIENT)
     public static boolean equalsApproximate(float f, float g) {
         return abs(g - f) < 1.0E-5F;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static float positiveModulo(float f, float g) {
-        return (f % g + g) % g;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static double positiveModulo(double d, double e) {
-        return (d % e + e) % e;
+    public static int floorMod(int i, int j) {
+        return Math.floorMod(i, j);
     }
 
     public static float wrapDegrees(float f) {
@@ -185,6 +174,16 @@ public class MathHelper {
         return f;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static float positiveModulo(float f, float g) {
+        return (f % g + g) % g;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static double positiveModulo(double d, double e) {
+        return (d % e + e) % e;
+    }
+
     public static double wrapDegrees(double d) {
         d %= 360.0;
         if (d >= 180.0) {
@@ -196,6 +195,11 @@ public class MathHelper {
         }
 
         return d;
+    }
+
+    public static float subtractAngles(float f, float g) {
+        float h = wrapDegrees(f - g);
+        return h < 180.0F ? h : h - 360.0F;
     }
 
     @Environment(EnvType.CLIENT)
@@ -212,11 +216,6 @@ public class MathHelper {
         return i;
     }
 
-    public static float subtractAngles(float f, float g) {
-        float h = wrapDegrees(f - g);
-        return h < 180.0F ? h : h - 360.0F;
-    }
-
     public static float angleBetween(float f, float g) {
         float h = wrapDegrees(f - g);
         return h < 180.0F ? abs(h) : abs(h - 360.0F);
@@ -230,6 +229,16 @@ public class MathHelper {
     public static float stepUnwrappedAngleTowards(float f, float g, float h) {
         float i = subtractAngles(g, f);
         return stepTowards(f, f + i, h);
+    }
+
+    public static int smallestEncompassingPowerOfTwo(int i) {
+        int j = i - 1;
+        j |= j >> 1;
+        j |= j >> 2;
+        j |= j >> 4;
+        j |= j >> 8;
+        j |= j >> 16;
+        return j + 1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -254,16 +263,6 @@ public class MathHelper {
     @Environment(EnvType.CLIENT)
     public static double m_48186030(String string, double d, double e) {
         return Math.max(e, m_43724551(string, d));
-    }
-
-    public static int smallestEncompassingPowerOfTwo(int i) {
-        int j = i - 1;
-        j |= j >> 1;
-        j |= j >> 2;
-        j |= j >> 4;
-        j |= j >> 8;
-        j |= j >> 16;
-        return j + 1;
     }
 
     private static boolean isPowerOfTwo(int i) {
@@ -294,12 +293,6 @@ public class MathHelper {
 
         int k = i % j;
         return k == 0 ? i : i + j - k;
-    }
-
-    public static long hashCode(int i, int j, int k) {
-        long l = i * 3129871 ^ k * 116129781L ^ j;
-        l = l * l * 42317861L + l * 11L;
-        return l >> 16;
     }
 
     @Environment(EnvType.CLIENT)
@@ -336,6 +329,12 @@ public class MathHelper {
     @Environment(EnvType.CLIENT)
     public static long hashCode(Vec3i vec3i) {
         return hashCode(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+    }
+
+    public static long hashCode(int i, int j, int k) {
+        long l = i * 3129871 ^ k * 116129781L ^ j;
+        l = l * l * 42317861L + l * 11L;
+        return l >> 16;
     }
 
     public static UUID nextUuid(Random random) {
@@ -409,14 +408,6 @@ public class MathHelper {
         return d * (1.5 - e * d * d);
     }
 
-    public static int idealHash(int i) {
-        i ^= i >>> 16;
-        i *= -2048144789;
-        i ^= i >>> 13;
-        i *= -1028477387;
-        return i ^ i >>> 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public static int toRgb(float f, float g, float h) {
         int i = (int)(f * 6.0F) % 6;
@@ -466,6 +457,14 @@ public class MathHelper {
         int jb = clamp((int)(o * 255.0F), 0, 255);
         int kb = clamp((int)(p * 255.0F), 0, 255);
         return ib << 16 | jb << 8 | kb;
+    }
+
+    public static int idealHash(int i) {
+        i ^= i >>> 16;
+        i *= -2048144789;
+        i ^= i >>> 13;
+        i *= -1028477387;
+        return i ^ i >>> 16;
     }
 
     public static int binarySearch(int i, int j, IntPredicate intPredicate) {

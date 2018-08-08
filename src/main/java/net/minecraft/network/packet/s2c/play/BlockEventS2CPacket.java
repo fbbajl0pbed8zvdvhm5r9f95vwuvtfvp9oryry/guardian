@@ -8,6 +8,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 
 public class BlockEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     private BlockPos pos;
@@ -30,7 +31,7 @@ public class BlockEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.pos = packetByteBuf.readBlockPos();
         this.type = packetByteBuf.readUnsignedByte();
         this.data = packetByteBuf.readUnsignedByte();
-        this.block = Block.byId(packetByteBuf.readVarInt());
+        this.block = Registry.BLOCK.get(packetByteBuf.readVarInt());
     }
 
     @Override
@@ -38,7 +39,7 @@ public class BlockEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeBlockPos(this.pos);
         packetByteBuf.writeByte(this.type);
         packetByteBuf.writeByte(this.data);
-        packetByteBuf.writeVarInt(Block.REGISTRY.getId(this.block));
+        packetByteBuf.writeVarInt(Registry.BLOCK.getId(this.block));
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {

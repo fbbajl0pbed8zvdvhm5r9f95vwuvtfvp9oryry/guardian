@@ -37,7 +37,6 @@ import net.minecraft.client.render.model.block.Model;
 import net.minecraft.client.render.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.item.Item;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
@@ -45,7 +44,6 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.Utils;
-import net.minecraft.util.registry.MappedRegistry;
 import net.minecraft.util.registry.Registry;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -109,7 +107,7 @@ public class ModelBakery {
         .build(BlockStateImpl::new);
     private final ResourceManager resourceManager;
     private final TextureAtlas blockAtlas;
-    private final MappedRegistry<ModelIdentifier, BakedModel> bakedRegistry = new MappedRegistry<>();
+    private final Map<ModelIdentifier, BakedModel> bakedRegistry = Maps.newHashMap();
     private static final Map<Identifier, StateDefinition<Block, BlockState>> STATIC_DEFINITIONS = ImmutableMap.of(new Identifier("item_frame"), f_17759525);
     private final Map<Identifier, Model> modelDefinitions = Maps.newHashMap();
     private final Set<Identifier> loadingStack = Sets.newHashSet();
@@ -209,7 +207,7 @@ public class ModelBakery {
             } else {
                 Identifier identifier3 = new Identifier(identifier.getNamespace(), identifier.getPath());
                 StateDefinition<Block, BlockState> stateDefinition = Optional.ofNullable(STATIC_DEFINITIONS.get(identifier3))
-                    .orElseGet(() -> Block.REGISTRY.get(identifier3).stateDefinition());
+                    .orElseGet(() -> Registry.BLOCK.getOrDefault(identifier3).stateDefinition());
                 this.context.setDefinition(stateDefinition);
                 ImmutableList<BlockState> immutableList = stateDefinition.all();
                 Map<ModelIdentifier, BlockState> map = Maps.newHashMap();
@@ -324,7 +322,7 @@ public class ModelBakery {
         map.put(modelIdentifier, this.getModel(modelIdentifier));
     }
 
-    public Registry<ModelIdentifier, BakedModel> getBakedModels() {
+    public Map<ModelIdentifier, BakedModel> getBakedModels() {
         Map<ModelIdentifier, Model> map = Maps.newHashMap();
 
         try {
@@ -340,11 +338,11 @@ public class ModelBakery {
                 .forEach(blockState -> this.addModel(map, BlockModelShaper.getModelLocation(identifier, blockState)))
         );
 
-        for (Block block : Block.REGISTRY) {
+        for (Block block : Registry.BLOCK) {
             block.stateDefinition().all().forEach(blockState -> this.addModel(map, BlockModelShaper.getModelLocation(blockState)));
         }
 
-        for (Identifier identifier : Item.REGISTRY.entrySet()) {
+        for (Identifier identifier : Registry.ITEM.keySet()) {
             this.addModel(map, new ModelIdentifier(identifier, "inventory"));
         }
 

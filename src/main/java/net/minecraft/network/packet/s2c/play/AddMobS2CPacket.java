@@ -7,11 +7,11 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.registry.Registry;
 
 public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
@@ -35,7 +35,7 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     public AddMobS2CPacket(LivingEntity livingEntity) {
         this.id = livingEntity.getNetworkId();
         this.uuid = livingEntity.getUuid();
-        this.type = EntityType.REGISTRY.getId(livingEntity.getType());
+        this.type = Registry.ENTITY_TYPE.getId(livingEntity.getType());
         this.x = livingEntity.x;
         this.y = livingEntity.y;
         this.z = livingEntity.z;

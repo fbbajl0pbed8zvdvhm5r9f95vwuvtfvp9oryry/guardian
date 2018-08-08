@@ -11,6 +11,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 public class EnchantedBookItem extends Item {
@@ -42,7 +43,7 @@ public class EnchantedBookItem extends Item {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            Enchantment enchantment = Enchantment.REGISTRY.get(Identifier.parse(nbtCompound.getString("id")));
+            Enchantment enchantment = Registry.ENCHANTMENT.get(Identifier.parse(nbtCompound.getString("id")));
             if (enchantment != null) {
                 list.add(enchantment.getName(nbtCompound.getInt("lvl")));
             }
@@ -52,7 +53,7 @@ public class EnchantedBookItem extends Item {
     public static void addEnchantment(ItemStack itemStack, EnchantmentEntry enchantmentEntry) {
         NbtList nbtList = getStoredEnchantments(itemStack);
         boolean bl = true;
-        Identifier identifier = Enchantment.REGISTRY.getKey(enchantmentEntry.enchantment);
+        Identifier identifier = Registry.ENCHANTMENT.getKey(enchantmentEntry.enchantment);
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
@@ -86,7 +87,7 @@ public class EnchantedBookItem extends Item {
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (creativeModeTab == CreativeModeTab.SEARCH) {
-            for (Enchantment enchantment : Enchantment.REGISTRY) {
+            for (Enchantment enchantment : Registry.ENCHANTMENT) {
                 if (enchantment.category != null) {
                     for (int i = enchantment.getMinLevel(); i <= enchantment.getMaxLevel(); i++) {
                         defaultedList.add(withEnchantment(new EnchantmentEntry(enchantment, i)));
@@ -94,7 +95,7 @@ public class EnchantedBookItem extends Item {
                 }
             }
         } else if (creativeModeTab.getEnchantmentCategories().length != 0) {
-            for (Enchantment enchantment2 : Enchantment.REGISTRY) {
+            for (Enchantment enchantment2 : Registry.ENCHANTMENT) {
                 if (creativeModeTab.hasEchantmentCategory(enchantment2.category)) {
                     defaultedList.add(withEnchantment(new EnchantmentEntry(enchantment2, enchantment2.getMaxLevel())));
                 }

@@ -9,6 +9,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -22,6 +23,7 @@ public abstract class StructureStart {
     protected int chunkX;
     protected int chunkZ;
     private Biome biome;
+    private int references;
 
     public StructureStart() {
     }
@@ -68,9 +70,10 @@ public abstract class StructureStart {
         NbtCompound nbtCompound = new NbtCompound();
         if (this.isValid()) {
             nbtCompound.putString("id", StructureRegistry.getId(this));
-            nbtCompound.putString("biome", Biome.REGISTRY.getKey(this.biome).toString());
+            nbtCompound.putString("biome", Registry.BIOME.getKey(this.biome).toString());
             nbtCompound.putInt("ChunkX", i);
             nbtCompound.putInt("ChunkZ", j);
+            nbtCompound.putInt("references", this.references);
             nbtCompound.put("BB", this.bounds.toNbt());
             NbtList nbtList = new NbtList();
             synchronized (this.pieces) {
@@ -94,8 +97,9 @@ public abstract class StructureStart {
     public void readNbt(WorldAccess worldAccess, NbtCompound nbtCompound) {
         this.chunkX = nbtCompound.getInt("ChunkX");
         this.chunkZ = nbtCompound.getInt("ChunkZ");
+        this.references = nbtCompound.getInt("references");
         this.biome = nbtCompound.contains("biome")
-            ? Biome.REGISTRY.get(new Identifier(nbtCompound.getString("biome")))
+            ? Registry.BIOME.get(new Identifier(nbtCompound.getString("biome")))
             : worldAccess.getChunkSource()
                 .getGenerator()
                 .getBiomeSource()
@@ -165,6 +169,18 @@ public abstract class StructureStart {
 
     public BlockPos getLocatePos() {
         return new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
+    }
+
+    public boolean canBeReferenced() {
+        return this.references < this.getMaxReferences();
+    }
+
+    public void addReference() {
+        this.references++;
+    }
+
+    protected int getMaxReferences() {
+        return 1;
     }
 }
 

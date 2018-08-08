@@ -37,8 +37,6 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.registry.IdRegistry;
-import net.minecraft.util.registry.MappedRegistry;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
@@ -48,7 +46,6 @@ import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public class Item implements ItemLike {
-    public static final IdRegistry<Identifier, Item> REGISTRY = new IdRegistry<>();
     public static final Map<Block, Item> BLOCK_ITEMS = Maps.newHashMap();
     private static final ItemProperty DAMAGED = (itemStack, world, livingEntity) -> itemStack.isDamaged() ? 1.0F : 0.0F;
     private static final ItemProperty DAMAGE = (itemStack, world, livingEntity) -> MathHelper.clamp(
@@ -63,7 +60,7 @@ public class Item implements ItemLike {
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
     protected static Random random = new Random();
-    private final Registry<Identifier, ItemProperty> properties = new MappedRegistry<>();
+    private final Map<Identifier, ItemProperty> properties = Maps.newHashMap();
     protected final CreativeModeTab creativeModeTab;
     private final Rarity rarity;
     private final int maxStackSize;
@@ -73,11 +70,11 @@ public class Item implements ItemLike {
     private String key;
 
     public static int getId(Item item) {
-        return item == null ? 0 : REGISTRY.getId(item);
+        return item == null ? 0 : Registry.ITEM.getId(item);
     }
 
     public static Item byId(int i) {
-        return REGISTRY.get(i);
+        return Registry.ITEM.get(i);
     }
 
     @Deprecated
@@ -174,7 +171,7 @@ public class Item implements ItemLike {
 
     protected String makeTranslationKey() {
         if (this.key == null) {
-            this.key = Utils.makeTranslationKey("item", REGISTRY.getKey(this));
+            this.key = Utils.makeTranslationKey("item", Registry.ITEM.getKey(this));
         }
 
         return this.key;
@@ -753,6 +750,11 @@ public class Item implements ItemLike {
         register(Blocks.BUBBLE_CORAL, CreativeModeTab.DECORATIONS);
         register(Blocks.FIRE_CORAL, CreativeModeTab.DECORATIONS);
         register(Blocks.HORN_CORAL, CreativeModeTab.DECORATIONS);
+        register(Blocks.DEAD_BRAIN_CORAL, CreativeModeTab.DECORATIONS);
+        register(Blocks.DEAD_BUBBLE_CORAL, CreativeModeTab.DECORATIONS);
+        register(Blocks.DEAD_FIRE_CORAL, CreativeModeTab.DECORATIONS);
+        register(Blocks.DEAD_HORN_CORAL, CreativeModeTab.DECORATIONS);
+        register(Blocks.DEAD_TUBE_CORAL, CreativeModeTab.DECORATIONS);
         register(new WheatSeedsItem(Blocks.TUBE_CORAL_FAN, Blocks.TUBE_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
         register(new WheatSeedsItem(Blocks.BRAIN_CORAL_FAN, Blocks.BRAIN_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
         register(new WheatSeedsItem(Blocks.BUBBLE_CORAL_FAN, Blocks.BUBBLE_CORAL_WALL_FAN, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
@@ -1341,7 +1343,7 @@ public class Item implements ItemLike {
     }
 
     protected static void register(Block block, Item item) {
-        register(Block.REGISTRY.getKey(block), item);
+        register(Registry.BLOCK.getKey(block), item);
     }
 
     private static void register(String string, Item item) {
@@ -1353,7 +1355,7 @@ public class Item implements ItemLike {
             ((BlockItem)item).register(BLOCK_ITEMS, item);
         }
 
-        REGISTRY.put(identifier, item);
+        Registry.ITEM.register(identifier, item);
     }
 
     @Environment(EnvType.CLIENT)

@@ -17,6 +17,7 @@ import net.minecraft.text.StringUtils;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 import org.apache.logging.log4j.LogManager;
@@ -58,7 +59,7 @@ public abstract class MobSpawner {
     }
 
     public void setEntityId(EntityType<?> entityType) {
-        this.spawnEntry.getProperties().putString("id", EntityType.REGISTRY.getKey(entityType).toString());
+        this.spawnEntry.getProperties().putString("id", Registry.ENTITY_TYPE.getKey(entityType).toString());
     }
 
     private boolean isNearPlayer() {

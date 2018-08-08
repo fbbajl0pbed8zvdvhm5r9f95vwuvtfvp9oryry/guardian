@@ -8,7 +8,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
-public class CoralFanBlock extends BaseCoralPlantTypeBlock {
+public class CoralFanBlock extends BaseCoralFanBlock {
     private final Block deadBlock;
 
     protected CoralFanBlock(Block block, Block.Properties properties) {

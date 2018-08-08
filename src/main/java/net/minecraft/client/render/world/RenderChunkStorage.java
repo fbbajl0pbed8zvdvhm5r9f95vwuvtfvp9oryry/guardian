@@ -26,14 +26,13 @@ public class RenderChunkStorage {
     protected void setFactory(RenderChunkFactory renderChunkFactory) {
         int i = this.sizeX * this.sizeY * this.sizeZ;
         this.chunks = new RenderChunk[i];
-        int j = 0;
 
-        for (int k = 0; k < this.sizeX; k++) {
-            for (int l = 0; l < this.sizeY; l++) {
-                for (int m = 0; m < this.sizeZ; m++) {
-                    int n = (m * this.sizeY + l) * this.sizeX + k;
-                    this.chunks[n] = renderChunkFactory.createChunk(this.world, this.renderer, j++);
-                    this.chunks[n].setOrigin(k * 16, l * 16, m * 16);
+        for (int j = 0; j < this.sizeX; j++) {
+            for (int k = 0; k < this.sizeY; k++) {
+                for (int l = 0; l < this.sizeZ; l++) {
+                    int m = this.index(j, k, l);
+                    this.chunks[m] = renderChunkFactory.createChunk(this.world, this.renderer);
+                    this.chunks[m].setOrigin(j * 16, k * 16, l * 16);
                 }
             }
         }
@@ -43,6 +42,10 @@ public class RenderChunkStorage {
         for (RenderChunk renderChunk : this.chunks) {
             renderChunk.delete();
         }
+    }
+
+    private int index(int i, int j, int k) {
+        return (k * this.sizeY + j) * this.sizeX + i;
     }
 
     protected void setViewDistance(int i) {
@@ -65,7 +68,7 @@ public class RenderChunkStorage {
 
                 for (int p = 0; p < this.sizeY; p++) {
                     int q = p * 16;
-                    RenderChunk renderChunk = this.chunks[(n * this.sizeY + p) * this.sizeX + l];
+                    RenderChunk renderChunk = this.chunks[this.index(l, p, n)];
                     renderChunk.setOrigin(m, q, o);
                 }
             }
@@ -91,25 +94,14 @@ public class RenderChunkStorage {
         int t = MathHelper.floorDiv(n, 16);
 
         for (int u = o; u <= r; u++) {
-            int v = u % this.sizeX;
-            if (v < 0) {
-                v += this.sizeX;
-            }
+            int v = MathHelper.floorMod(u, this.sizeX);
 
             for (int w = p; w <= s; w++) {
-                int x = w % this.sizeY;
-                if (x < 0) {
-                    x += this.sizeY;
-                }
+                int x = MathHelper.floorMod(w, this.sizeY);
 
                 for (int y = q; y <= t; y++) {
-                    int z = y % this.sizeZ;
-                    if (z < 0) {
-                        z += this.sizeZ;
-                    }
-
-                    int ab = (z * this.sizeY + x) * this.sizeX + v;
-                    RenderChunk renderChunk = this.chunks[ab];
+                    int z = MathHelper.floorMod(y, this.sizeZ);
+                    RenderChunk renderChunk = this.chunks[this.index(v, x, z)];
                     renderChunk.setDirty(bl);
                 }
             }
@@ -122,18 +114,9 @@ public class RenderChunkStorage {
         int j = MathHelper.floorDiv(blockPos.getY(), 16);
         int k = MathHelper.floorDiv(blockPos.getZ(), 16);
         if (j >= 0 && j < this.sizeY) {
-            i %= this.sizeX;
-            if (i < 0) {
-                i += this.sizeX;
-            }
-
-            k %= this.sizeZ;
-            if (k < 0) {
-                k += this.sizeZ;
-            }
-
-            int l = (k * this.sizeY + j) * this.sizeX + i;
-            return this.chunks[l];
+            i = MathHelper.floorMod(i, this.sizeX);
+            k = MathHelper.floorMod(k, this.sizeZ);
+            return this.chunks[this.index(i, j, k)];
         } else {
             return null;
         }

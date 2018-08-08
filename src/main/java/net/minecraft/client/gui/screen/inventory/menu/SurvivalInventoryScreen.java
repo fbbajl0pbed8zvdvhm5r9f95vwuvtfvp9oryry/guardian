@@ -26,6 +26,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     private float mouseX;
     private float mouseY;
     private final RecipeBookGui recipeBookGui = new RecipeBookGui();
+    private boolean f_30171887;
     private boolean slim;
     private boolean skipNextMouseRelease;
 
@@ -48,10 +49,10 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             this.minecraft.openScreen(new CreativeInventoryScreen(this.minecraft.player));
         } else {
-            this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, (AbstractRecipeMenu)this.menu);
             super.init();
             this.slim = this.width < 379;
             this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, (AbstractRecipeMenu)this.menu);
+            this.f_30171887 = true;
             this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
             this.children.add(this.recipeBookGui);
             this.addButton(
@@ -192,7 +193,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
     @Override
     public void removed() {
-        if (!this.minecraft.interactionManager.hasCreativeInventory()) {
+        if (this.f_30171887) {
             this.recipeBookGui.removed();
         }
 

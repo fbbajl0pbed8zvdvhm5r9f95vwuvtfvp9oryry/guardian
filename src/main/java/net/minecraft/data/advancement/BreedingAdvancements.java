@@ -21,6 +21,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.registry.Registry;
 
 public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
     private static final EntityType<?>[] BREEDABLE_ANIMALS = new EntityType[]{
@@ -217,7 +218,7 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
 
     private Advancement.Builder addFood(Advancement.Builder builder) {
         for (Item item : EDIBLE_ITEMS) {
-            builder.criterion(Item.REGISTRY.getKey(item).getPath(), ConsumeItemTrigger.Instance.usedItem(item));
+            builder.criterion(Registry.ITEM.getKey(item).getPath(), ConsumeItemTrigger.Instance.usedItem(item));
         }
 
         return builder;
@@ -235,7 +236,7 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
 
     private Advancement.Builder addFishBucket(Advancement.Builder builder) {
         for (Item item : FISH_BUCKETS) {
-            builder.criterion(Item.REGISTRY.getKey(item).getPath(), FilledBucketTrigger.Instance.filledBucket(ItemPredicate.Builder.item().of(item).build()));
+            builder.criterion(Registry.ITEM.getKey(item).getPath(), FilledBucketTrigger.Instance.filledBucket(ItemPredicate.Builder.item().of(item).build()));
         }
 
         return builder;
@@ -244,7 +245,7 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
     private Advancement.Builder addFish(Advancement.Builder builder) {
         for (Item item : FISH) {
             builder.criterion(
-                Item.REGISTRY.getKey(item).getPath(),
+                Registry.ITEM.getKey(item).getPath(),
                 FishingRodHookedTrigger.Instance.fishedItem(ItemPredicate.ANY, EntityPredicate.ANY, ItemPredicate.Builder.item().of(item).build())
             );
         }

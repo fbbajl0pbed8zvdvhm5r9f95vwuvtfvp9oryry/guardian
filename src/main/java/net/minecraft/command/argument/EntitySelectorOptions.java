@@ -39,6 +39,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.GameMode;
 
 public class EntitySelectorOptions {
@@ -281,9 +282,9 @@ public class EntitySelectorOptions {
             }, entitySelectorParser -> !entitySelectorParser.hasTeam(), new TranslatableText("argument.entity.options.team.description"));
             register("type", entitySelectorParser -> {
                 entitySelectorParser.setSuggestions((suggestionsBuilder, consumer) -> {
-                    SuggestionProvider.suggestResource(EntityType.REGISTRY.entrySet(), suggestionsBuilder, String.valueOf('!'));
+                    SuggestionProvider.suggestResource(Registry.ENTITY_TYPE.keySet(), suggestionsBuilder, String.valueOf('!'));
                     if (!entitySelectorParser.hasNotType()) {
-                        SuggestionProvider.suggestResource(EntityType.REGISTRY.entrySet(), suggestionsBuilder);
+                        SuggestionProvider.suggestResource(Registry.ENTITY_TYPE.keySet(), suggestionsBuilder);
                     }
 
                     return suggestionsBuilder.buildFuture();
@@ -296,7 +297,7 @@ public class EntitySelectorOptions {
                 }
 
                 Identifier identifier = Identifier.parse(entitySelectorParser.getReader());
-                EntityType<? extends Entity> entityType = (EntityType<? extends Entity>)EntityType.REGISTRY.get(identifier);
+                EntityType<? extends Entity> entityType = (EntityType<? extends Entity>)Registry.ENTITY_TYPE.get(identifier);
                 if (entityType == null) {
                     entitySelectorParser.getReader().setCursor(i);
                     throw INVALID_ENTITY_TYPE_EXCEPTION.createWithContext(entitySelectorParser.getReader(), identifier.toString());

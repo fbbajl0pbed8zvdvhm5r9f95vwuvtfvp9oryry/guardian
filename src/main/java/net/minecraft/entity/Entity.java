@@ -71,7 +71,6 @@ import net.minecraft.tag.Tag;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_70593968;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -448,8 +447,8 @@ public abstract class Entity implements Nameable, CommandSource {
 
     protected void takeLavaDamage() {
         if (!this.immuneToFire) {
-            this.takeDamage(DamageSource.LAVA, 4.0F);
             this.setOnFireFor(15);
+            this.takeDamage(DamageSource.LAVA, 4.0F);
         }
     }
 
@@ -764,13 +763,14 @@ public abstract class Entity implements Nameable, CommandSource {
 
             boolean bl2 = this.isWetOrInBubbleColumn();
             if (this.world.containsFireSource(this.getShape().contract(0.001))) {
-                this.takeFireDamage(1);
                 if (!bl2) {
                     this.onFireTimer++;
                     if (this.onFireTimer == 0) {
                         this.setOnFireFor(8);
                     }
                 }
+
+                this.takeFireDamage(1);
             } else if (this.onFireTimer <= 0) {
                 this.onFireTimer = -this.getImmuneToFireTime();
             }
@@ -1886,11 +1886,12 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
-        this.takeDamage(DamageSource.LIGHTNING_BOLT, 5.0F);
         this.onFireTimer++;
         if (this.onFireTimer == 0) {
             this.setOnFireFor(8);
         }
+
+        this.takeDamage(DamageSource.LIGHTNING_BOLT, 5.0F);
     }
 
     public void onBubbleColumnSurfaceCollision(boolean bl) {
@@ -1986,7 +1987,7 @@ public abstract class Entity implements Nameable, CommandSource {
             removeClickEvents(text2);
             return text2;
         } else {
-            return new TranslatableText(this.type.getTranslationKey());
+            return this.type.getName();
         }
     }
 

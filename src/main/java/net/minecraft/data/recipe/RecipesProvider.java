@@ -2634,12 +2634,12 @@ public class RecipesProvider implements DataProvider {
             .m_16651950("has_purpur_block", this.m_04657628(Blocks.PURPUR_BLOCK))
             .m_41812560(consumer);
         C_16925493.m_28651643(Blocks.PURPUR_SLAB, 6)
-            .m_43077635('#', Blocks.PURPUR_BLOCK)
+            .m_56144271('#', Ingredient.of(Blocks.PURPUR_BLOCK, Blocks.PURPUR_PILLAR))
             .m_40798787("###")
             .m_16651950("has_purpur_block", this.m_04657628(Blocks.PURPUR_BLOCK))
             .m_41812560(consumer);
         C_16925493.m_28651643(Blocks.PURPUR_STAIRS, 4)
-            .m_43077635('#', Blocks.PURPUR_BLOCK)
+            .m_56144271('#', Ingredient.of(Blocks.PURPUR_BLOCK, Blocks.PURPUR_PILLAR))
             .m_40798787("#  ")
             .m_40798787("## ")
             .m_40798787("###")

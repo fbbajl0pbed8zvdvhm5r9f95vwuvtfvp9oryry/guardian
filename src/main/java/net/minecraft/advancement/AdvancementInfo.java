@@ -17,6 +17,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.registry.Registry;
 
 public class AdvancementInfo {
     private final Text title;
@@ -192,7 +193,7 @@ public class AdvancementInfo {
 
     private JsonObject iconToJson() {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("item", Item.REGISTRY.getKey(this.icon.getItem()).toString());
+        jsonObject.addProperty("item", Registry.ITEM.getKey(this.icon.getItem()).toString());
         return jsonObject;
     }
 }

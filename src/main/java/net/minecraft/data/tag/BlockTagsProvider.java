@@ -7,10 +7,11 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagCollection;
+import net.minecraft.util.registry.Registry;
 
 public class BlockTagsProvider extends TagsProvider<Block> {
     public BlockTagsProvider(DataGenerator dataGenerator) {
-        super(dataGenerator, Block.REGISTRY);
+        super(dataGenerator, Registry.BLOCK);
     }
 
     @Override
@@ -260,7 +261,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.getBuilder(BlockTags.WOODEN_TRAPDOORS)
             .add(Blocks.ACACIA_TRAPDOOR, Blocks.BIRCH_TRAPDOOR, Blocks.DARK_OAK_TRAPDOOR, Blocks.JUNGLE_TRAPDOOR, Blocks.OAK_TRAPDOOR, Blocks.SPRUCE_TRAPDOOR);
         this.getBuilder(BlockTags.TRAPDOORS).add(BlockTags.WOODEN_TRAPDOORS).add(Blocks.IRON_TRAPDOOR);
-        this.getBuilder(BlockTags.UNDERWATER_BONEMEALS).add(Blocks.SEA_GRASS).add(BlockTags.CORAL_PLANTS);
+        this.getBuilder(BlockTags.UNDERWATER_BONEMEALS).add(Blocks.SEA_GRASS).add(BlockTags.CORALS).add(BlockTags.WALL_CORALS);
     }
 
     @Override

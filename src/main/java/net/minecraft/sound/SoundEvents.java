@@ -2,6 +2,7 @@ package net.minecraft.sound;
 
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 
 public class SoundEvents {
     public static final SoundEvent AMBIENT_CAVE;
@@ -668,7 +669,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_STEP;
 
     private static SoundEvent getOrThrow(String string) {
-        SoundEvent soundEvent = SoundEvent.REGISTRY.get(new Identifier(string));
+        SoundEvent soundEvent = Registry.SOUND_EVENT.get(new Identifier(string));
         if (soundEvent == null) {
             throw new IllegalStateException("Invalid Sound requested: " + string);
         } else {

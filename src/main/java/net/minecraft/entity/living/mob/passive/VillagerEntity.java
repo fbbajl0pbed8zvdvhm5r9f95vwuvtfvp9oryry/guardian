@@ -74,6 +74,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -1025,7 +1026,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
         @Override
         public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
-            Enchantment enchantment = Enchantment.REGISTRY.getRandom(random);
+            Enchantment enchantment = Registry.ENCHANTMENT.pick(random);
             int i = MathHelper.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
             ItemStack itemStack = EnchantedBookItem.withEnchantment(new EnchantmentEntry(enchantment, i));
             int j = 2 + random.nextInt(5 + i * 10) + 3 * i;
@@ -1099,7 +1100,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
             int i = this.emeralds.pick(random);
             World world = trader.getTradeWorld();
-            BlockPos blockPos = world.findNearestStructure(this.structureName, trader.getTradePos(), 100);
+            BlockPos blockPos = world.findNearestStructure(this.structureName, trader.getTradePos(), 100, true);
             if (blockPos != null) {
                 ItemStack itemStack = FilledMapItem.of(world, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
                 FilledMapItem.updateExplorationMap(world, itemStack);

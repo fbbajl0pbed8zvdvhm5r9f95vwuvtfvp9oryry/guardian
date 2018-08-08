@@ -16,10 +16,9 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 
 public abstract class Enchantment {
-    public static final IdRegistry<Identifier, Enchantment> REGISTRY = new IdRegistry<>();
     private final EquipmentSlot[] slots;
     private final Enchantment.Rarity rarity;
     @Nullable
@@ -30,7 +29,7 @@ public abstract class Enchantment {
     @Nullable
     @Environment(EnvType.CLIENT)
     public static Enchantment byId(int i) {
-        return REGISTRY.get(i);
+        return Registry.ENCHANTMENT.get(i);
     }
 
     protected Enchantment(Enchantment.Rarity rarity, EnchantmentCategory enchantmentCategory, EquipmentSlot[] equipmentSlots) {
@@ -90,7 +89,7 @@ public abstract class Enchantment {
 
     protected String makeTranslationKey() {
         if (this.key == null) {
-            this.key = Utils.makeTranslationKey("enchantment", REGISTRY.getKey(this));
+            this.key = Utils.makeTranslationKey("enchantment", Registry.ENCHANTMENT.getKey(this));
         }
 
         return this.key;
@@ -172,7 +171,7 @@ public abstract class Enchantment {
     }
 
     private static void register(String string, Enchantment enchantment) {
-        REGISTRY.put(new Identifier(string), enchantment);
+        Registry.ENCHANTMENT.register(new Identifier(string), enchantment);
     }
 
     public enum Rarity {

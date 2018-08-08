@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import java.util.Set;
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 
 public class Blocks {
     private static final Set<Block> ALL;
@@ -577,6 +578,11 @@ public class Blocks {
     public static final Block BUBBLE_CORAL;
     public static final Block FIRE_CORAL;
     public static final Block HORN_CORAL;
+    public static final Block DEAD_TUBE_CORAL;
+    public static final Block DEAD_BRAIN_CORAL;
+    public static final Block DEAD_BUBBLE_CORAL;
+    public static final Block DEAD_FIRE_CORAL;
+    public static final Block DEAD_HORN_CORAL;
     public static final Block TUBE_CORAL_WALL_FAN;
     public static final Block BRAIN_CORAL_WALL_FAN;
     public static final Block BUBBLE_CORAL_WALL_FAN;
@@ -602,7 +608,7 @@ public class Blocks {
     public static final Block STRUCTURE_BLOCK;
 
     private static Block getOrThrow(String string) {
-        Block block = Block.REGISTRY.get(new Identifier(string));
+        Block block = Registry.BLOCK.getOrDefault(new Identifier(string));
         if (!ALL.add(block)) {
             throw new IllegalStateException("Invalid Block requested: " + string);
         } else {
@@ -1186,6 +1192,11 @@ public class Blocks {
         BUBBLE_CORAL = getOrThrow("bubble_coral");
         FIRE_CORAL = getOrThrow("fire_coral");
         HORN_CORAL = getOrThrow("horn_coral");
+        DEAD_TUBE_CORAL = getOrThrow("dead_tube_coral");
+        DEAD_BRAIN_CORAL = getOrThrow("dead_brain_coral");
+        DEAD_BUBBLE_CORAL = getOrThrow("dead_bubble_coral");
+        DEAD_FIRE_CORAL = getOrThrow("dead_fire_coral");
+        DEAD_HORN_CORAL = getOrThrow("dead_horn_coral");
         TUBE_CORAL_WALL_FAN = getOrThrow("tube_coral_wall_fan");
         BRAIN_CORAL_WALL_FAN = getOrThrow("brain_coral_wall_fan");
         BUBBLE_CORAL_WALL_FAN = getOrThrow("bubble_coral_wall_fan");

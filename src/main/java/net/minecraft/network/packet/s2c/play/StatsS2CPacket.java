@@ -12,7 +12,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatType;
-import net.minecraft.stat.Stats;
+import net.minecraft.util.registry.Registry;
 
 public class StatsS2CPacket implements Packet<ClientPlayPacketHandler> {
     private Object2IntMap<Stat<?>> stats;
@@ -34,7 +34,7 @@ public class StatsS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.stats = new Object2IntOpenHashMap<>(i);
 
         for (int j = 0; j < i; j++) {
-            this.readStat(Stats.BY_KEY.get(packetByteBuf.readVarInt()), packetByteBuf);
+            this.readStat(Registry.STAT.get(packetByteBuf.readVarInt()), packetByteBuf);
         }
     }
 
@@ -50,7 +50,7 @@ public class StatsS2CPacket implements Packet<ClientPlayPacketHandler> {
 
         for (Entry<Stat<?>> entry : this.stats.object2IntEntrySet()) {
             Stat<?> stat = entry.getKey();
-            packetByteBuf.writeVarInt(Stats.BY_KEY.getId(stat.getType()));
+            packetByteBuf.writeVarInt(Registry.STAT.getId(stat.getType()));
             packetByteBuf.writeVarInt(this.getId(stat));
             packetByteBuf.writeVarInt(entry.getIntValue());
         }

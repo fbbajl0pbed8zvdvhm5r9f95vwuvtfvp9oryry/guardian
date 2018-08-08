@@ -17,6 +17,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.Utils;
+import net.minecraft.util.registry.Registry;
 
 public class BlockListReport implements DataProvider {
     private final DataGenerator generator;
@@ -29,8 +30,8 @@ public class BlockListReport implements DataProvider {
     public void run(HashCache hashCache) throws IOException {
         JsonObject jsonObject = new JsonObject();
 
-        for (Block block : Block.REGISTRY) {
-            Identifier identifier = Block.REGISTRY.getKey(block);
+        for (Block block : Registry.BLOCK) {
+            Identifier identifier = Registry.BLOCK.getKey(block);
             JsonObject jsonObject2 = new JsonObject();
             StateDefinition<Block, BlockState> stateDefinition = block.stateDefinition();
             if (!stateDefinition.properties().isEmpty()) {

@@ -30,7 +30,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public abstract class FishEntity extends WaterMobEntity implements SpawnableEntity {
     private static final DataAttribute<Boolean> FROM_BUCKET = SyncedData.registerSerializer(FishEntity.class, DataSerializers.BOOLEAN);
@@ -128,11 +127,6 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     @Override
     protected PathNavigation createNavigation(World world) {
         return new WaterPathNavigation(this, world);
-    }
-
-    @Override
-    public boolean isUnobstructed(WorldView worldView) {
-        return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
     }
 
     @Override

@@ -21,6 +21,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.registry.Registry;
 
 public class ItemPredicate {
     public static final ItemPredicate ANY = new ItemPredicate();
@@ -113,7 +114,7 @@ public class ItemPredicate {
             Item item = null;
             if (jsonObject.has("item")) {
                 Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "item"));
-                item = Item.REGISTRY.get(identifier);
+                item = Registry.ITEM.get(identifier);
                 if (item == null) {
                     throw new JsonSyntaxException("Unknown item id '" + identifier + "'");
                 }
@@ -132,11 +133,11 @@ public class ItemPredicate {
             Potion potion = null;
             if (jsonObject.has("potion")) {
                 Identifier identifier3 = new Identifier(JsonUtils.getString(jsonObject, "potion"));
-                if (!Potion.REGISTRY.containsKey(identifier3)) {
+                if (!Registry.POTION.containsKey(identifier3)) {
                     throw new JsonSyntaxException("Unknown potion '" + identifier3 + "'");
                 }
 
-                potion = Potion.REGISTRY.get(identifier3);
+                potion = Registry.POTION.getOrDefault(identifier3);
             }
 
             return new ItemPredicate(tag, item, ints, ints2, enchantmentPredicates, potion, nbtPredicate);
@@ -152,7 +153,7 @@ public class ItemPredicate {
 
         JsonObject jsonObject = new JsonObject();
         if (this.item != null) {
-            jsonObject.addProperty("item", Item.REGISTRY.getKey(this.item).toString());
+            jsonObject.addProperty("item", Registry.ITEM.getKey(this.item).toString());
         }
 
         if (this.tag != null) {
@@ -173,7 +174,7 @@ public class ItemPredicate {
         }
 
         if (this.potion != null) {
-            jsonObject.addProperty("potion", Potion.REGISTRY.getKey(this.potion).toString());
+            jsonObject.addProperty("potion", Registry.POTION.getKey(this.potion).toString());
         }
 
         return jsonObject;

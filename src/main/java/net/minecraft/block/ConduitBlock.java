@@ -23,7 +23,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public class ConduitBlock extends BlockWithBlockEntity implements Bucketable, LiquidBlockContainer {
     public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
@@ -57,12 +56,6 @@ public class ConduitBlock extends BlockWithBlockEntity implements Bucketable, Li
     @Override
     public FluidState getFluidState(BlockState blockState) {
         return blockState.get(WATERLOGGED) ? Fluids.WATER.asSource(false) : super.getFluidState(blockState);
-    }
-
-    @Override
-    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        FluidState fluidState = worldView.getFluidState(blockPos);
-        return fluidState.is(FluidTags.WATER) && fluidState.getLevel() == 8;
     }
 
     @Override

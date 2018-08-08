@@ -15,6 +15,7 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.registry.Registry;
 
 public class StatusEffectArgument implements ArgumentType<StatusEffect> {
     private static final Collection<String> EXAMPLES = Arrays.asList("spooky", "effect");
@@ -32,7 +33,7 @@ public class StatusEffectArgument implements ArgumentType<StatusEffect> {
 
     public StatusEffect parse(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.parse(stringReader);
-        StatusEffect statusEffect = StatusEffect.REGISTRY.get(identifier);
+        StatusEffect statusEffect = Registry.STATUS_EFFECT.get(identifier);
         if (statusEffect == null) {
             throw UNKNOWN_STATUS_EFFECT_EXCEPTION.create(identifier);
         } else {
@@ -42,7 +43,7 @@ public class StatusEffectArgument implements ArgumentType<StatusEffect> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SuggestionProvider.suggestResource(StatusEffect.REGISTRY.entrySet(), suggestionsBuilder);
+        return SuggestionProvider.suggestResource(Registry.STATUS_EFFECT.keySet(), suggestionsBuilder);
     }
 
     @Override

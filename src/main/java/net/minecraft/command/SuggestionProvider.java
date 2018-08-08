@@ -86,6 +86,10 @@ public interface SuggestionProvider {
         return suggestionsBuilder.buildFuture();
     }
 
+    static CompletableFuture<Suggestions> suggestResource(Stream<Identifier> stream, SuggestionsBuilder suggestionsBuilder) {
+        return suggestResource(stream::iterator, suggestionsBuilder);
+    }
+
     static <T> CompletableFuture<Suggestions> suggestResource(
         Stream<T> stream, SuggestionsBuilder suggestionsBuilder, Function<T, Identifier> function, Function<T, Message> function2
     ) {

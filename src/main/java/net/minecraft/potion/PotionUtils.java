@@ -22,6 +22,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Pair;
+import net.minecraft.util.registry.Registry;
 
 public class PotionUtils {
     public static List<StatusEffectInstance> getPotionEffects(ItemStack itemStack) {
@@ -120,7 +121,7 @@ public class PotionUtils {
     }
 
     public static ItemStack setPotion(ItemStack itemStack, Potion potion) {
-        Identifier identifier = Potion.REGISTRY.getKey(potion);
+        Identifier identifier = Registry.POTION.getKey(potion);
         if (potion == Potions.EMPTY) {
             itemStack.removeNbt("Potion");
         } else {

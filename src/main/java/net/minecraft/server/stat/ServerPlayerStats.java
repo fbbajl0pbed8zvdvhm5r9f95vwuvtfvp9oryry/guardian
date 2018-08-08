@@ -29,7 +29,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatType;
-import net.minecraft.stat.Stats;
+import net.minecraft.util.registry.Registry;
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -90,7 +90,7 @@ public class ServerPlayerStats extends PlayerStats {
 
                 for (String string2 : nbtCompound2.getKeys()) {
                     if (nbtCompound2.contains(string2, 10)) {
-                        StatType<?> statType = Stats.BY_KEY.get(new Identifier(string2));
+                        StatType<?> statType = Registry.STAT.get(new Identifier(string2));
                         if (statType == null) {
                             LOGGER.warn("Invalid statistic type in {}: Don't know what {} is", this.file, string2);
                         } else {
@@ -159,12 +159,12 @@ public class ServerPlayerStats extends PlayerStats {
         JsonObject jsonObject = new JsonObject();
 
         for (Entry<StatType<?>, JsonObject> entry2 : map.entrySet()) {
-            jsonObject.add(Stats.BY_KEY.getKey(entry2.getKey()).toString(), entry2.getValue());
+            jsonObject.add(Registry.STAT.getKey(entry2.getKey()).toString(), entry2.getValue());
         }
 
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", 1622);
+        jsonObject2.addProperty("DataVersion", 1623);
         return jsonObject2.toString();
     }
 

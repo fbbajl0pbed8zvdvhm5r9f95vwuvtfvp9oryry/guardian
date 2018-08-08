@@ -105,13 +105,14 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import org.apache.logging.log4j.LogManager;
@@ -119,7 +120,6 @@ import org.apache.logging.log4j.Logger;
 
 public class EntityType<T extends Entity> {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final IdRegistry<Identifier, EntityType<?>> REGISTRY = new IdRegistry<>();
     public static final EntityType<AreaEffectCloudEntity> AREA_EFFECT_CLOUD = register(
         "area_effect_cloud", EntityType.Builder.of(AreaEffectCloudEntity.class, AreaEffectCloudEntity::new)
     );
@@ -288,22 +288,24 @@ public class EntityType<T extends Entity> {
     @Nullable
     private String key;
     @Nullable
+    private Text name;
+    @Nullable
     private final Type<?> f_58223149;
 
     public static <T extends Entity> EntityType<T> register(String string, EntityType.Builder<T> builder) {
         EntityType<T> entityType = builder.build(string);
-        REGISTRY.put(new Identifier(string), entityType);
+        Registry.ENTITY_TYPE.register(new Identifier(string), entityType);
         return entityType;
     }
 
     @Nullable
     public static Identifier getKey(EntityType<?> entityType) {
-        return REGISTRY.getKey(entityType);
+        return Registry.ENTITY_TYPE.getKey(entityType);
     }
 
     @Nullable
     public static EntityType<?> getType(String string) {
-        return REGISTRY.get(Identifier.parse(string));
+        return Registry.ENTITY_TYPE.get(Identifier.parse(string));
     }
 
     public EntityType(Class<? extends T> class_, Function<? super World, ? extends T> function, boolean bl, boolean bl2, @Nullable Type<?> type) {
@@ -413,10 +415,18 @@ public class EntityType<T extends Entity> {
 
     public String getTranslationKey() {
         if (this.key == null) {
-            this.key = Utils.makeTranslationKey("entity", REGISTRY.getKey(this));
+            this.key = Utils.makeTranslationKey("entity", Registry.ENTITY_TYPE.getKey(this));
         }
 
         return this.key;
+    }
+
+    public Text getName() {
+        if (this.name == null) {
+            this.name = new TranslatableText(this.getTranslationKey());
+        }
+
+        return this.name;
     }
 
     @Nullable
@@ -426,13 +436,13 @@ public class EntityType<T extends Entity> {
 
     @Nullable
     public static Entity create(World world, Identifier identifier) {
-        return create(world, REGISTRY.get(identifier));
+        return create(world, Registry.ENTITY_TYPE.get(identifier));
     }
 
     @Nullable
     @Environment(EnvType.CLIENT)
     public static Entity create(int i, World world) {
-        return create(world, REGISTRY.get(i));
+        return create(world, Registry.ENTITY_TYPE.get(i));
     }
 
     @Nullable
@@ -486,7 +496,7 @@ public class EntityType<T extends Entity> {
             Type<?> type = null;
             if (this.serializable) {
                 try {
-                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1622)).getChoiceType(TypeReferences.ENTITY_TREE, string);
+                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1623)).getChoiceType(TypeReferences.ENTITY_TREE, string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

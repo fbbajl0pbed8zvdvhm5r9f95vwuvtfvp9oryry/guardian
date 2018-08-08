@@ -15,6 +15,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 public class PaintingEntity extends DecorationEntity {
@@ -29,7 +30,7 @@ public class PaintingEntity extends DecorationEntity {
         List<Motive> list = Lists.newArrayList();
         int i = 0;
 
-        for (Motive motive : Motive.f_15704435) {
+        for (Motive motive : Registry.MOTIVE) {
             this.motive = motive;
             this.setDirection(direction);
             if (this.canSurvive()) {
@@ -66,13 +67,13 @@ public class PaintingEntity extends DecorationEntity {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putString("Motive", Motive.f_15704435.getKey(this.motive).toString());
+        nbtCompound.putString("Motive", Registry.MOTIVE.getKey(this.motive).toString());
         super.writeCustomNbt(nbtCompound);
     }
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
-        this.motive = Motive.f_15704435.get(Identifier.parse(nbtCompound.getString("Motive")));
+        this.motive = Registry.MOTIVE.getOrDefault(Identifier.parse(nbtCompound.getString("Motive")));
         super.readCustomNbt(nbtCompound);
     }
 

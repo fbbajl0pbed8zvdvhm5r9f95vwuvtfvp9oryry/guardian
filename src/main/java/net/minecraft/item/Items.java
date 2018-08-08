@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 
 public class Items {
     public static final Item AIR;
@@ -319,7 +320,7 @@ public class Items {
     public static final Item HEART_OF_THE_SEA;
 
     private static Item getOrThrow(String string) {
-        Item item = Item.REGISTRY.get(new Identifier(string));
+        Item item = Registry.ITEM.get(new Identifier(string));
         if (item == null) {
             throw new IllegalStateException("Invalid Item requested: " + string);
         } else {

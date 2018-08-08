@@ -3,10 +3,9 @@ package net.minecraft.entity.decoration;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.registry.DefaultedIdRegistry;
+import net.minecraft.util.registry.Registry;
 
 public class Motive {
-    public static final DefaultedIdRegistry<Identifier, Motive> f_15704435 = new DefaultedIdRegistry<>(new Identifier("kebab"));
     public static final Motive KEBAB = register("kebab", 16, 16, 0, 0);
     public static final Motive AZTEC = register("aztec", 16, 16, 16, 0);
     public static final Motive ALBAN = register("alban", 16, 16, 32, 0);
@@ -39,7 +38,6 @@ public class Motive {
     private final int heightOffset;
 
     public static void init() {
-        f_15704435.validate();
     }
 
     public Motive(int i, int j, int k, int l) {
@@ -69,7 +67,7 @@ public class Motive {
 
     public static Motive register(String string, int i, int j, int k, int l) {
         Motive motive = new Motive(i, j, k, l);
-        f_15704435.put(new Identifier(string), motive);
+        Registry.MOTIVE.register(new Identifier(string), motive);
         return motive;
     }
 }

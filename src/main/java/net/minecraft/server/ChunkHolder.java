@@ -12,6 +12,7 @@ import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ForgetWorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.WorldChunk;
@@ -34,7 +35,9 @@ public class ChunkHolder {
     public ChunkHolder(ChunkMap chunkMap, int i, int j) {
         this.chunkMap = chunkMap;
         this.pos = new ChunkPos(i, j);
-        this.chunk = chunkMap.getWorld().getChunkSource().getChunk(i, j, true, false);
+        ServerChunkCache serverChunkCache = chunkMap.getWorld().getChunkSource();
+        serverChunkCache.reloadChunk(i, j);
+        this.chunk = serverChunkCache.getChunk(i, j, true, false);
     }
 
     public ChunkPos getPos() {

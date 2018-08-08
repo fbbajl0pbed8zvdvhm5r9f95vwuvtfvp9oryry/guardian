@@ -74,9 +74,9 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
 
     @Nullable
     @Override
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, int i) {
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, int i, boolean bl) {
         StructureFeature<?> structureFeature = Feature.STRUCTURES.get(string.toLowerCase(Locale.ROOT));
-        return structureFeature != null ? structureFeature.findNearestPosition(world, this, blockPos, i) : null;
+        return structureFeature != null ? structureFeature.findNearestPosition(world, this, blockPos, i, bl) : null;
     }
 
     protected void placeBedrock(ChunkAccess chunkAccess, Random random) {

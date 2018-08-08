@@ -3,13 +3,13 @@ package net.minecraft.world.gen.chunk;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
@@ -23,7 +23,7 @@ import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.chunk.settings.DebugGeneratorSettings;
 
 public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSettings> {
-    private static final List<BlockState> BLOCK_STATES = StreamSupport.stream(Block.REGISTRY.spliterator(), false)
+    private static final List<BlockState> BLOCK_STATES = StreamSupport.stream(Registry.BLOCK.spliterator(), false)
         .flatMap(block -> block.stateDefinition().all().stream())
         .collect(Collectors.toList());
     private static final int GRID_LENGTH = MathHelper.ceil(MathHelper.sqrt(BLOCK_STATES.size()));

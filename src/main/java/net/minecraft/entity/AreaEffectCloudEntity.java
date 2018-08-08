@@ -26,6 +26,7 @@ import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -381,7 +382,7 @@ public class AreaEffectCloudEntity extends Entity {
         }
 
         if (this.potion != Potions.EMPTY && this.potion != null) {
-            nbtCompound.putString("Potion", Potion.REGISTRY.getKey(this.potion).toString());
+            nbtCompound.putString("Potion", Registry.POTION.getKey(this.potion).toString());
         }
 
         if (!this.effects.isEmpty()) {

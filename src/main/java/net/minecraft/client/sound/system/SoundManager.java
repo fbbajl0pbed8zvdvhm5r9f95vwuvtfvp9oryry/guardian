@@ -1,5 +1,6 @@
 package net.minecraft.client.sound.system;
 
+import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.io.FileNotFoundException;
@@ -29,11 +30,11 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.registry.Registry;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -62,7 +63,7 @@ public class SoundManager implements Tickable, ResourceReloadListener {
             return null;
         }
     };
-    private final SoundRegistry registry = new SoundRegistry();
+    private final Map<Identifier, SoundPool> registry = Maps.newHashMap();
     private final SoundEngine engine;
     private final ResourceManager resourceManager;
 
@@ -92,7 +93,7 @@ public class SoundManager implements Tickable, ResourceReloadListener {
             }
         }
 
-        for (Identifier identifier : this.registry.entrySet()) {
+        for (Identifier identifier : this.registry.keySet()) {
             SoundPool soundPool = this.registry.get(identifier);
             if (soundPool.getSubtitle() instanceof TranslatableText) {
                 String string2 = ((TranslatableText)soundPool.getSubtitle()).getKey();
@@ -102,8 +103,8 @@ public class SoundManager implements Tickable, ResourceReloadListener {
             }
         }
 
-        for (Identifier identifier2 : this.registry.entrySet()) {
-            if (SoundEvent.REGISTRY.get(identifier2) == null) {
+        for (Identifier identifier2 : this.registry.keySet()) {
+            if (Registry.SOUND_EVENT.get(identifier2) == null) {
                 LOGGER.debug("Not having sound event for: {}", identifier2);
             }
         }
@@ -129,7 +130,7 @@ public class SoundManager implements Tickable, ResourceReloadListener {
             }
 
             soundPool = new SoundPool(identifier, fileSoundContainer.getSubtitle());
-            this.registry.add(soundPool);
+            this.registry.put(identifier, soundPool);
         }
 
         for (final Sound sound : fileSoundContainer.getSounds()) {
@@ -209,7 +210,7 @@ public class SoundManager implements Tickable, ResourceReloadListener {
     }
 
     public Collection<Identifier> getLocations() {
-        return this.registry.entrySet();
+        return this.registry.keySet();
     }
 
     public void play(SoundInstance soundInstance) {

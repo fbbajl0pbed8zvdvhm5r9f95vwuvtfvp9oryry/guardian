@@ -25,6 +25,7 @@ import net.minecraft.state.property.Property;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 
 public class PlacedBlockTrigger implements CriterionTrigger<PlacedBlockTrigger.Instance> {
     private static final Identifier ID = new Identifier("placed_block");
@@ -66,11 +67,11 @@ public class PlacedBlockTrigger implements CriterionTrigger<PlacedBlockTrigger.I
         Block block = null;
         if (jsonObject.has("block")) {
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "block"));
-            if (!Block.REGISTRY.containsKey(identifier)) {
+            if (!Registry.BLOCK.containsKey(identifier)) {
                 throw new JsonSyntaxException("Unknown block type '" + identifier + "'");
             }
 
-            block = Block.REGISTRY.get(identifier);
+            block = Registry.BLOCK.getOrDefault(identifier);
         }
 
         Map<Property<?>, Object> map = null;
@@ -84,14 +85,14 @@ public class PlacedBlockTrigger implements CriterionTrigger<PlacedBlockTrigger.I
             for (Entry<String, JsonElement> entry : JsonUtils.getJsonObject(jsonObject, "state").entrySet()) {
                 Property<?> property = stateDefinition.getProperty(entry.getKey());
                 if (property == null) {
-                    throw new JsonSyntaxException("Unknown block state property '" + entry.getKey() + "' for block '" + Block.REGISTRY.getKey(block) + "'");
+                    throw new JsonSyntaxException("Unknown block state property '" + entry.getKey() + "' for block '" + Registry.BLOCK.getKey(block) + "'");
                 }
 
                 String string = JsonUtils.asString(entry.getValue(), entry.getKey());
                 Optional<?> optional = property.getValue(string);
                 if (!optional.isPresent()) {
                     throw new JsonSyntaxException(
-                        "Invalid block state value '" + string + "' for property '" + entry.getKey() + "' on block '" + Block.REGISTRY.getKey(block) + "'"
+                        "Invalid block state value '" + string + "' for property '" + entry.getKey() + "' on block '" + Registry.BLOCK.getKey(block) + "'"
                     );
                 }
 
@@ -154,7 +155,7 @@ public class PlacedBlockTrigger implements CriterionTrigger<PlacedBlockTrigger.I
         public JsonElement toJson() {
             JsonObject jsonObject = new JsonObject();
             if (this.block != null) {
-                jsonObject.addProperty("block", Block.REGISTRY.getKey(this.block).toString());
+                jsonObject.addProperty("block", Registry.BLOCK.getKey(this.block).toString());
             }
 
             if (this.properties != null) {

@@ -35,6 +35,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
@@ -82,10 +83,10 @@ public class SoundEngine {
     public void reload() {
         UNKNOWN_EVENTS.clear();
 
-        for (SoundEvent soundEvent : SoundEvent.REGISTRY) {
+        for (SoundEvent soundEvent : Registry.SOUND_EVENT) {
             Identifier identifier = soundEvent.getLocation();
             if (this.manager.get(identifier) == null) {
-                LOGGER.warn("Missing sound for event: {}", SoundEvent.REGISTRY.getKey(soundEvent));
+                LOGGER.warn("Missing sound for event: {}", Registry.SOUND_EVENT.getKey(soundEvent));
                 UNKNOWN_EVENTS.add(identifier);
             }
         }

@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,6 +25,7 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
     public int currentRow = -1;
     private boolean editable = true;
     private PlayerEntity player;
+    private final String[] linesForRendering = new String[4];
 
     public SignBlockEntity() {
         super(BlockEntityType.SIGN);
@@ -58,13 +60,35 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
             } else {
                 this.lines[i] = text;
             }
+
+            this.linesForRendering[i] = null;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text getLine(int i) {
+        return this.lines[i];
+    }
+
+    public void setLine(int i, Text text) {
+        this.lines[i] = text;
+        this.linesForRendering[i] = null;
     }
 
     @Nullable
     @Override
     public BlockEntityUpdateS2CPacket createUpdatePacket() {
         return new BlockEntityUpdateS2CPacket(this.pos, 9, this.toNbt());
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public String getLineForRendering(int i, Function<Text, String> function) {
+        if (this.linesForRendering[i] == null && this.lines[i] != null) {
+            this.linesForRendering[i] = function.apply(this.lines[i]);
+        }
+
+        return this.linesForRendering[i];
     }
 
     @Override
@@ -81,16 +105,16 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
         return this.editable;
     }
 
+    public void setPlayer(PlayerEntity playerEntity) {
+        this.player = playerEntity;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setEditable(boolean bl) {
         this.editable = bl;
         if (!bl) {
             this.player = null;
         }
-    }
-
-    public void setPlayer(PlayerEntity playerEntity) {
-        this.player = playerEntity;
     }
 
     public PlayerEntity getPlayer() {

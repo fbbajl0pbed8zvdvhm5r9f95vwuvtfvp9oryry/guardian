@@ -1,5 +1,6 @@
 package net.minecraft.world.biome.layer;
 
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.context.Context;
@@ -8,32 +9,32 @@ import net.minecraft.world.biome.layer.traits.CastleTransformer;
 public enum ShoreLayer implements CastleTransformer {
     INSTANCE;
 
-    private static final int BEACHES = Biome.getId(Biomes.BEACHES);
-    private static final int COLD_BEACH = Biome.getId(Biomes.COLD_BEACH);
-    private static final int DEEP_OCEAN = Biome.getId(Biomes.DESERT);
-    private static final int DESERT = Biome.getId(Biomes.EXTREME_HILLS);
-    private static final int EXTREME_HILLS = Biome.getId(Biomes.EXTREME_HILLS_WITH_TREES);
-    private static final int FOREST = Biome.getId(Biomes.FOREST);
-    private static final int JUNGLE = Biome.getId(Biomes.JUNGLE);
-    private static final int MUSHROOM_ISLAND = Biome.getId(Biomes.JUNGLE_EDGE);
-    private static final int JUNGLE_HILLS = Biome.getId(Biomes.JUNGLE_HILLS);
-    private static final int MESA = Biome.getId(Biomes.MESA);
-    private static final int MESA_ROCK = Biome.getId(Biomes.MESA_ROCK);
-    private static final int MESA_CLEAR_ROCK = Biome.getId(Biomes.MESA_CLEAR_ROCK);
-    private static final int MUTATED_MESA = Biome.getId(Biomes.MUTATED_MESA);
-    private static final int MUTATED_MESA_ROCK = Biome.getId(Biomes.MUTATED_MESA_ROCK);
-    private static final int MUTATED_MESA_CLEAR_ROCK = Biome.getId(Biomes.MUTATED_MESA_CLEAR_ROCK);
-    private static final int MUSHROOM_ISLAND_SHORE = Biome.getId(Biomes.MUSHROOM_ISLAND);
-    private static final int OCEAN = Biome.getId(Biomes.MUSHROOM_ISLAND_SHORE);
-    private static final int RIVER = Biome.getId(Biomes.RIVER);
-    private static final int SMALLER_EXTREME_HILLS = Biome.getId(Biomes.SMALLER_EXTREME_HILLS);
-    private static final int STONE_BEACH = Biome.getId(Biomes.STONE_BEACH);
-    private static final int SWAMPLAND = Biome.getId(Biomes.SWAMPLAND);
-    private static final int TAIGA = Biome.getId(Biomes.TAIGA);
+    private static final int BEACHES = Registry.BIOME.getId(Biomes.BEACHES);
+    private static final int COLD_BEACH = Registry.BIOME.getId(Biomes.COLD_BEACH);
+    private static final int DEEP_OCEAN = Registry.BIOME.getId(Biomes.DESERT);
+    private static final int DESERT = Registry.BIOME.getId(Biomes.EXTREME_HILLS);
+    private static final int EXTREME_HILLS = Registry.BIOME.getId(Biomes.EXTREME_HILLS_WITH_TREES);
+    private static final int FOREST = Registry.BIOME.getId(Biomes.FOREST);
+    private static final int JUNGLE = Registry.BIOME.getId(Biomes.JUNGLE);
+    private static final int MUSHROOM_ISLAND = Registry.BIOME.getId(Biomes.JUNGLE_EDGE);
+    private static final int JUNGLE_HILLS = Registry.BIOME.getId(Biomes.JUNGLE_HILLS);
+    private static final int MESA = Registry.BIOME.getId(Biomes.MESA);
+    private static final int MESA_ROCK = Registry.BIOME.getId(Biomes.MESA_ROCK);
+    private static final int MESA_CLEAR_ROCK = Registry.BIOME.getId(Biomes.MESA_CLEAR_ROCK);
+    private static final int MUTATED_MESA = Registry.BIOME.getId(Biomes.MUTATED_MESA);
+    private static final int MUTATED_MESA_ROCK = Registry.BIOME.getId(Biomes.MUTATED_MESA_ROCK);
+    private static final int MUTATED_MESA_CLEAR_ROCK = Registry.BIOME.getId(Biomes.MUTATED_MESA_CLEAR_ROCK);
+    private static final int MUSHROOM_ISLAND_SHORE = Registry.BIOME.getId(Biomes.MUSHROOM_ISLAND);
+    private static final int OCEAN = Registry.BIOME.getId(Biomes.MUSHROOM_ISLAND_SHORE);
+    private static final int RIVER = Registry.BIOME.getId(Biomes.RIVER);
+    private static final int SMALLER_EXTREME_HILLS = Registry.BIOME.getId(Biomes.SMALLER_EXTREME_HILLS);
+    private static final int STONE_BEACH = Registry.BIOME.getId(Biomes.STONE_BEACH);
+    private static final int SWAMPLAND = Registry.BIOME.getId(Biomes.SWAMPLAND);
+    private static final int TAIGA = Registry.BIOME.getId(Biomes.TAIGA);
 
     @Override
     public int apply(Context context, int i, int j, int k, int l, int m) {
-        Biome biome = Biome.byId(m);
+        Biome biome = Registry.BIOME.get(m);
         if (m == MUSHROOM_ISLAND_SHORE) {
             if (Layers.isShallowOcean(i) || Layers.isShallowOcean(j) || Layers.isShallowOcean(k) || Layers.isShallowOcean(l)) {
                 return OCEAN;
@@ -70,7 +71,7 @@ public enum ShoreLayer implements CastleTransformer {
     }
 
     private static boolean isJungleEdge(int i) {
-        return Biome.byId(i) != null && Biome.byId(i).getBiomeCategory() == Biome.BiomeCategory.JUNGLE
+        return Registry.BIOME.get(i) != null && Registry.BIOME.get(i).getBiomeCategory() == Biome.BiomeCategory.JUNGLE
             ? true
             : i == MUSHROOM_ISLAND || i == JUNGLE || i == JUNGLE_HILLS || i == FOREST || i == TAIGA || Layers.isOcean(i);
     }

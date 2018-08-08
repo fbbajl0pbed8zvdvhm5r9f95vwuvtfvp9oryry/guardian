@@ -13,6 +13,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.util.registry.Registry;
 
 public class StackedContents {
     public final Int2IntMap contents = new Int2IntOpenHashMap();
@@ -32,7 +33,7 @@ public class StackedContents {
     }
 
     public static int getStackingIndex(ItemStack itemStack) {
-        return Item.REGISTRY.getId(itemStack.getItem());
+        return Registry.ITEM.getId(itemStack.getItem());
     }
 
     public boolean contains(int i) {

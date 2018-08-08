@@ -42,7 +42,7 @@ public class BufferBuilder {
     }
 
     private void grow(int i) {
-        if (MathHelper.roundUp(i, 4) / 4 > this.intBuffer.remaining() || this.vertexCount * this.format.getVertexSize() + i > this.byteBuffer.capacity()) {
+        if (this.vertexCount * this.format.getVertexSize() + i > this.byteBuffer.capacity()) {
             int j = this.byteBuffer.capacity();
             int k = j + MathHelper.roundUp(i, 2097152);
             LOGGER.debug("Needed to grow BufferBuilder buffer: Old size {} bytes, new size {} bytes.", j, k);

@@ -35,9 +35,9 @@ public class MooshroomEntity extends CowEntity {
 
             return true;
         } else if (itemStack.getItem() == Items.SHEARS && this.getBreedingAge() >= 0) {
-            this.remove();
             this.world.addParticle(ParticleTypes.EXPLOSION, this.x, this.y + this.height / 2.0F, this.z, 0.0, 0.0, 0.0);
             if (!this.world.isClient) {
+                this.remove();
                 CowEntity cowEntity = new CowEntity(this.world);
                 cowEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
                 cowEntity.setHealth(this.getHealth());

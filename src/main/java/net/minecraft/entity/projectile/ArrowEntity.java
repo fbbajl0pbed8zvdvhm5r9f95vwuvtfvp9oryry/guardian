@@ -19,6 +19,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 public class ArrowEntity extends AbstractArrowEntity {
@@ -137,7 +138,7 @@ public class ArrowEntity extends AbstractArrowEntity {
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         if (this.potion != Potions.EMPTY && this.potion != null) {
-            nbtCompound.putString("Potion", Potion.REGISTRY.getKey(this.potion).toString());
+            nbtCompound.putString("Potion", Registry.POTION.getKey(this.potion).toString());
         }
 
         if (this.fixedColor) {

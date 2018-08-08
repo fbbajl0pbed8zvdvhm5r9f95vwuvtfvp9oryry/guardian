@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
@@ -20,11 +22,11 @@ import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
 import net.minecraft.util.math.Position;
-import net.minecraft.util.registry.DefaultedRegistry;
 import net.minecraft.world.BlockSource;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.IBlockSource;
@@ -35,7 +37,9 @@ import net.minecraft.world.WorldView;
 public class DispenserBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = FacingBlock.FACING;
     public static final BooleanProperty TRIGGERED = net.minecraft.state.property.Properties.TRIGGERED;
-    private static final DefaultedRegistry<Item, DispenseBehavior> BEHAVIORS = new DefaultedRegistry<>(new DispenseItemBehavior());
+    private static final Map<Item, DispenseBehavior> BEHAVIORS = Utils.make(
+        new Object2ObjectOpenHashMap<>(), object2ObjectOpenHashMap -> object2ObjectOpenHashMap.defaultReturnValue(new DispenseItemBehavior())
+    );
 
     public static void registerDispenseBehavior(ItemLike itemLike, DispenseBehavior dispenseBehavior) {
         BEHAVIORS.put(itemLike.asItem(), dispenseBehavior);

@@ -3,7 +3,7 @@ package net.minecraft.world.chunk.storage;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
@@ -98,7 +98,7 @@ public class RegionChunkConverter {
         for (int u = 0; u < 16; u++) {
             for (int v = 0; v < 16; v++) {
                 mutable.set(regionChunk.chunkX << 4 | u, 0, regionChunk.chunkZ << 4 | v);
-                cs[v << 4 | u] = (byte)(Biome.getId(biomeSource.getBiome(mutable, Biomes.DEFAULT)) & 0xFF);
+                cs[v << 4 | u] = (byte)(Registry.BIOME.getId(biomeSource.getBiome(mutable, Biomes.DEFAULT)) & 0xFF);
             }
         }
 
