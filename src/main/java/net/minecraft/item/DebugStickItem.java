@@ -16,6 +16,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
@@ -60,7 +61,7 @@ public class DebugStickItem extends Item {
             Block block = blockState.getBlock();
             StateDefinition<Block, BlockState> stateDefinition = block.stateDefinition();
             Collection<Property<?>> collection = stateDefinition.properties();
-            String string = Block.REGISTRY.getKey(block).toString();
+            String string = Registry.BLOCK.getKey(block).toString();
             if (collection.isEmpty()) {
                 sendMessage(playerEntity, new TranslatableText(this.getTranslationKey() + ".empty", string));
             } else {

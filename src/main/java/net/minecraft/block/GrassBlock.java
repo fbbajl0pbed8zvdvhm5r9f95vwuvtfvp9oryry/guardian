@@ -16,7 +16,7 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable 
 
     @Override
     public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
-        return true;
+        return blockView.getBlockState(blockPos.up()).isAir();
     }
 
     @Override
@@ -29,32 +29,37 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable 
         BlockPos blockPos2 = blockPos.up();
         BlockState blockState2 = Blocks.GRASS.defaultState();
 
-        label42:
+        label48:
         for (int i = 0; i < 128; i++) {
             BlockPos blockPos3 = blockPos2;
 
             for (int j = 0; j < i / 16; j++) {
                 blockPos3 = blockPos3.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
                 if (world.getBlockState(blockPos3.down()).getBlock() != this || world.getBlockState(blockPos3).blocksAmbientLight()) {
-                    continue label42;
+                    continue label48;
                 }
             }
 
-            if (world.getBlockState(blockPos3).isAir()) {
-                BlockState blockState3;
+            BlockState blockState3 = world.getBlockState(blockPos3);
+            if (blockState3.getBlock() == blockState2.getBlock() && random.nextInt(10) == 0) {
+                ((Fertilizable)blockState2.getBlock()).grow(world, random, blockPos3, blockState3);
+            }
+
+            if (blockState3.isAir()) {
+                BlockState blockState4;
                 if (random.nextInt(8) == 0) {
                     List<FlowerConfiguration<?>> list = world.getBiome(blockPos3).getFlowers();
                     if (list.isEmpty()) {
                         continue;
                     }
 
-                    blockState3 = list.get(0).pickFlower(random, blockPos3);
+                    blockState4 = list.get(0).pickFlower(random, blockPos3);
                 } else {
-                    blockState3 = blockState2;
+                    blockState4 = blockState2;
                 }
 
-                if (blockState3.canSurvive(world, blockPos3)) {
-                    world.setBlockState(blockPos3, blockState3, 3);
+                if (blockState4.canSurvive(world, blockPos3)) {
+                    world.setBlockState(blockPos3, blockState4, 3);
                 }
             }
         }

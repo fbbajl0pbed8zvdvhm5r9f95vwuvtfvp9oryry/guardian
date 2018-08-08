@@ -27,7 +27,6 @@ import net.minecraft.block.state.predicate.MaterialPredicate;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -54,6 +53,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.border.WorldBorder;
@@ -364,9 +364,9 @@ public abstract class World implements EntityView, WorldAccess, BlockLightView, 
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");
                 crashReportCategory.add("Source block type", () -> {
                     try {
-                        return String.format("ID #%s (%s // %s)", Block.REGISTRY.getKey(block), block.getTranslationKey(), block.getClass().getCanonicalName());
+                        return String.format("ID #%s (%s // %s)", Registry.BLOCK.getKey(block), block.getTranslationKey(), block.getClass().getCanonicalName());
                     } catch (Throwable throwablex) {
-                        return "ID #" + Block.REGISTRY.getKey(block);
+                        return "ID #" + Registry.BLOCK.getKey(block);
                     }
                 });
                 CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState);
@@ -1163,7 +1163,7 @@ public abstract class World implements EntityView, WorldAccess, BlockLightView, 
             if (entity.isRiding()) {
                 entity.rideTick();
             } else {
-                this.profiler.push(() -> EntityType.REGISTRY.getKey(entity.getType()).toString());
+                this.profiler.push(() -> Registry.ENTITY_TYPE.getKey(entity.getType()).toString());
                 entity.tick();
                 this.profiler.pop();
             }
@@ -2407,6 +2407,9 @@ public abstract class World implements EntityView, WorldAccess, BlockLightView, 
         boolean bl2;
         if (bl) {
             bl2 = savedForcedChunkData.getForcedChunks().add(l);
+            if (bl2) {
+                this.getChunkAt(i, j);
+            }
         } else {
             bl2 = savedForcedChunkData.getForcedChunks().remove(l);
         }
@@ -2420,7 +2423,7 @@ public abstract class World implements EntityView, WorldAccess, BlockLightView, 
     }
 
     @Nullable
-    public BlockPos findNearestStructure(String string, BlockPos blockPos, int i) {
+    public BlockPos findNearestStructure(String string, BlockPos blockPos, int i, boolean bl) {
         return null;
     }
 

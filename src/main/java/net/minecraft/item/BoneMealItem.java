@@ -1,8 +1,11 @@
 package net.minecraft.item;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BaseCoralWallFanBlock;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FaceShape;
 import net.minecraft.block.Fertilizable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -24,15 +27,17 @@ public class BoneMealItem extends DyeItem {
     public InteractionResult useOn(ItemUseContext itemUseContext) {
         World world = itemUseContext.getWorld();
         BlockPos blockPos = itemUseContext.getPos();
+        BlockPos blockPos2 = blockPos.offset(itemUseContext.getFace());
         if (growPlant(itemUseContext.getItem(), world, blockPos)) {
             if (!world.isClient) {
-                world.doEvent(2005, blockPos, 0);
+                world.doEvent(2005, blockPos2, 0);
             }
 
             return InteractionResult.SUCCESS;
         } else {
-            BlockPos blockPos2 = blockPos.offset(itemUseContext.getFace());
-            if (growUnderwaterPlant(itemUseContext.getItem(), world, blockPos2)) {
+            BlockState blockState = world.getBlockState(blockPos);
+            boolean bl = blockState.getFaceShape(world, blockPos2, itemUseContext.getFace()) == FaceShape.SOLID;
+            if (bl && growUnderwaterPlant(itemUseContext.getItem(), world, blockPos2, itemUseContext.getFace())) {
                 if (!world.isClient) {
                     world.doEvent(2005, blockPos2, 0);
                 }
@@ -64,30 +69,43 @@ public class BoneMealItem extends DyeItem {
         return false;
     }
 
-    public static boolean growUnderwaterPlant(ItemStack itemStack, World world, BlockPos blockPos) {
+    public static boolean growUnderwaterPlant(ItemStack itemStack, World world, BlockPos blockPos, @Nullable Direction direction) {
         if (world.getBlockState(blockPos).getBlock() == Blocks.WATER && world.getFluidState(blockPos).getLevel() == 8) {
             if (!world.isClient) {
-                label48:
+                label79:
                 for (int i = 0; i < 128; i++) {
                     BlockPos blockPos2 = blockPos;
                     Biome biome = world.getBiome(blockPos2);
-                    BlockState blockState = BlockTags.UNDERWATER_BONEMEALS.pick(world.random).defaultState();
+                    BlockState blockState = Blocks.SEA_GRASS.defaultState();
 
                     for (int j = 0; j < i / 16; j++) {
-                        biome = world.getBiome(blockPos2);
                         blockPos2 = blockPos2.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
-                        if (!blockState.canSurvive(world, blockPos2)) {
-                            continue label48;
+                        biome = world.getBiome(blockPos2);
+                        if (world.getBlockState(blockPos2).blocksAmbientLight()) {
+                            continue label79;
                         }
                     }
 
-                    if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER
-                        && world.getFluidState(blockPos2).getLevel() == 8
-                        && blockState.canSurvive(world, blockPos2)) {
-                        if (!blockState.is(BlockTags.CORAL_PLANTS)) {
+                    if (biome == Biomes.WARM_OCEAN || biome == Biomes.DEEP_WARM_OCEAN) {
+                        if (i == 0 && direction != null && direction.getAxis().isHorizontal()) {
+                            blockState = BlockTags.WALL_CORALS.pick(world.random).defaultState().set(BaseCoralWallFanBlock.FACING, direction);
+                        } else if (random.nextInt(4) == 0) {
+                            blockState = BlockTags.UNDERWATER_BONEMEALS.pick(random).defaultState();
+                        }
+                    }
+
+                    if (blockState.getBlock().is(BlockTags.WALL_CORALS)) {
+                        for (int k = 0; !blockState.canSurvive(world, blockPos2) && k < 4; k++) {
+                            blockState = blockState.set(BaseCoralWallFanBlock.FACING, Direction.Plane.HORIZONTAL.pick(random));
+                        }
+                    }
+
+                    if (blockState.canSurvive(world, blockPos2)) {
+                        BlockState blockState2 = world.getBlockState(blockPos2);
+                        if (blockState2.getBlock() == Blocks.WATER && world.getFluidState(blockPos2).getLevel() == 8) {
                             world.setBlockState(blockPos2, blockState, 3);
-                        } else if (biome == Biomes.WARM_OCEAN || biome == Biomes.DEEP_WARM_OCEAN) {
-                            world.setBlockState(blockPos2, blockState, 3);
+                        } else if (blockState2.getBlock() == Blocks.SEA_GRASS && random.nextInt(10) == 0) {
+                            ((Fertilizable)Blocks.SEA_GRASS).grow(world, random, blockPos2, blockState2);
                         }
                     }
                 }

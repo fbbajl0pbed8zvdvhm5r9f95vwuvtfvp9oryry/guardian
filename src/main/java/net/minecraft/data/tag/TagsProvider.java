@@ -17,7 +17,7 @@ import net.minecraft.data.HashCache;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.Tag;
 import net.minecraft.tag.TagCollection;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -25,12 +25,12 @@ public abstract class TagsProvider<T> implements DataProvider {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     protected final DataGenerator generator;
-    protected final IdRegistry<Identifier, T> registry;
+    protected final Registry<T> registry;
     protected final Map<Tag<T>, Tag.Builder<T>> builders = Maps.newLinkedHashMap();
 
-    protected TagsProvider(DataGenerator dataGenerator, IdRegistry<Identifier, T> idRegistry) {
+    protected TagsProvider(DataGenerator dataGenerator, Registry<T> registry) {
         this.generator = dataGenerator;
-        this.registry = idRegistry;
+        this.registry = registry;
     }
 
     protected abstract void addTags();

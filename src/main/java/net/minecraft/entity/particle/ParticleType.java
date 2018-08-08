@@ -1,10 +1,9 @@
 package net.minecraft.entity.particle;
 
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 
 public class ParticleType<T extends ParticleOptions> {
-    public static final IdRegistry<Identifier, ParticleType<? extends ParticleOptions>> BY_ID = new IdRegistry<>();
     private final Identifier key;
     private final boolean ignoreDistance;
     private final ParticleOptions.Deserializer<T> deserializer;
@@ -81,11 +80,11 @@ public class ParticleType<T extends ParticleOptions> {
     }
 
     private static void register(String string, boolean bl) {
-        BY_ID.put(new Identifier(string), new SimpleParticleType(new Identifier(string), bl));
+        Registry.PARTICLE_TYPE.register(new Identifier(string), new SimpleParticleType(new Identifier(string), bl));
     }
 
     private static <T extends ParticleOptions> void register(String string, boolean bl, ParticleOptions.Deserializer<T> deserializer) {
-        BY_ID.put(new Identifier(string), new ParticleType<>(new Identifier(string), bl, deserializer));
+        Registry.PARTICLE_TYPE.register(new Identifier(string), new ParticleType<>(new Identifier(string), bl, deserializer));
     }
 }
 

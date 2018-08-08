@@ -27,6 +27,7 @@ import net.minecraft.state.property.Property;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.registry.Registry;
 
 public class BlockStateParser {
     public static final SimpleCommandExceptionType NO_TAGS_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(
@@ -301,15 +302,15 @@ public class BlockStateParser {
             SuggestionProvider.suggestResource(BlockTags.getAll().getKeys(), suggestionsBuilder, String.valueOf('#'));
         }
 
-        SuggestionProvider.suggestResource(Block.REGISTRY.entrySet(), suggestionsBuilder);
+        SuggestionProvider.suggestResource(Registry.BLOCK.keySet(), suggestionsBuilder);
         return suggestionsBuilder.buildFuture();
     }
 
     public void parseBlock() throws CommandSyntaxException {
         int i = this.reader.getCursor();
         this.id = Identifier.parse(this.reader);
-        if (Block.REGISTRY.containsKey(this.id)) {
-            Block block = Block.REGISTRY.get(this.id);
+        if (Registry.BLOCK.containsKey(this.id)) {
+            Block block = Registry.BLOCK.getOrDefault(this.id);
             this.definition = block.stateDefinition();
             this.state = block.defaultState();
         } else {
@@ -451,7 +452,7 @@ public class BlockStateParser {
     }
 
     public static String serialize(BlockState blockState, @Nullable NbtCompound nbtCompound) {
-        StringBuilder stringBuilder = new StringBuilder(Block.REGISTRY.getKey(blockState.getBlock()).toString());
+        StringBuilder stringBuilder = new StringBuilder(Registry.BLOCK.getKey(blockState.getBlock()).toString());
         if (!blockState.properties().isEmpty()) {
             stringBuilder.append('[');
             boolean bl = false;

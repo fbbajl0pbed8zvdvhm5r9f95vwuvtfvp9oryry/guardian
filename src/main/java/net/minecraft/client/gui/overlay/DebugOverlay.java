@@ -7,7 +7,6 @@ import java.util.Locale;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.FrameTimeLogger;
@@ -17,8 +16,6 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.network.Connection;
 import net.minecraft.resource.Identifier;
@@ -30,12 +27,12 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.SavedForcedChunkData;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
@@ -123,7 +120,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w31a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w32a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
@@ -162,7 +159,7 @@ public class DebugOverlay extends GuiElement {
 
         SavedForcedChunkData savedForcedChunkData = world.loadSavedData(dimensionType, SavedForcedChunkData::new, "chunks");
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w31a ("
+            "Minecraft 18w32a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -200,7 +197,7 @@ public class DebugOverlay extends GuiElement {
             if (!this.minecraft.world.isChunkLoaded(blockPos) || blockPos.getY() < 0 || blockPos.getY() >= 256) {
                 list.add("Outside of world...");
             } else if (!worldChunk.isEmpty()) {
-                list.add("Biome: " + Biome.REGISTRY.getKey(worldChunk.getBiome(blockPos)));
+                list.add("Biome: " + Registry.BIOME.getKey(worldChunk.getBiome(blockPos)));
                 list.add(
                     "Light: "
                         + worldChunk.getLight(blockPos, 0, worldChunk.getWorld().dimension.hasSkyLight())
@@ -276,7 +273,7 @@ public class DebugOverlay extends GuiElement {
             BlockState blockState = this.minecraft.world.getBlockState(blockPos);
             list.add("");
             list.add(Formatting.UNDERLINE + "Targeted Block");
-            list.add(String.valueOf(Block.REGISTRY.getKey(blockState.getBlock())));
+            list.add(String.valueOf(Registry.BLOCK.getKey(blockState.getBlock())));
 
             for (Entry<Property<?>, Comparable<?>> entry : blockState.values().entrySet()) {
                 list.add(this.m_5271354(entry));
@@ -292,7 +289,7 @@ public class DebugOverlay extends GuiElement {
             FluidState fluidState = this.minecraft.world.getFluidState(blockPos2);
             list.add("");
             list.add(Formatting.UNDERLINE + "Targeted Fluid");
-            list.add(String.valueOf(Fluid.REGISTRY.getKey(fluidState.getFluid())));
+            list.add(String.valueOf(Registry.FLUID.getKey(fluidState.getFluid())));
 
             for (Entry<Property<?>, Comparable<?>> entry2 : fluidState.values().entrySet()) {
                 list.add(this.m_5271354(entry2));
@@ -307,7 +304,7 @@ public class DebugOverlay extends GuiElement {
         if (entity != null) {
             list.add("");
             list.add(Formatting.UNDERLINE + "Targeted Entity");
-            list.add(String.valueOf(EntityType.REGISTRY.getKey(entity.getType())));
+            list.add(String.valueOf(Registry.ENTITY_TYPE.getKey(entity.getType())));
         }
 
         return list;

@@ -11,6 +11,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 public class SmeltingRecipe implements Recipe {
@@ -93,7 +94,7 @@ public class SmeltingRecipe implements Recipe {
             }
 
             String string2 = JsonUtils.getString(jsonObject, "result");
-            Item item = Item.REGISTRY.get(new Identifier(string2));
+            Item item = Registry.ITEM.get(new Identifier(string2));
             if (item != null) {
                 ItemStack itemStack = new ItemStack(item);
                 float f = JsonUtils.getFloatOrDefault(jsonObject, "experience", 0.0F);

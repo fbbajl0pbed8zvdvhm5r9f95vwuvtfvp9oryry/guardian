@@ -19,6 +19,7 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -192,7 +193,7 @@ public final class NbtUtils {
             return Blocks.AIR.defaultState();
         }
 
-        Block block = Block.REGISTRY.get(new Identifier(nbtCompound.getString("Name")));
+        Block block = Registry.BLOCK.getOrDefault(new Identifier(nbtCompound.getString("Name")));
         BlockState blockState = block.defaultState();
         if (nbtCompound.contains("Properties", 10)) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Properties");
@@ -223,7 +224,7 @@ public final class NbtUtils {
 
     public static NbtCompound writeBlockState(BlockState blockState) {
         NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.putString("Name", Block.REGISTRY.getKey(blockState.getBlock()).toString());
+        nbtCompound.putString("Name", Registry.BLOCK.getKey(blockState.getBlock()).toString());
         ImmutableMap<Property<?>, Comparable<?>> immutableMap = blockState.values();
         if (!immutableMap.isEmpty()) {
             NbtCompound nbtCompound2 = new NbtCompound();
@@ -244,7 +245,7 @@ public final class NbtUtils {
     }
 
     public static NbtCompound fix(DataFixer dataFixer, TypeReference typeReference, NbtCompound nbtCompound, int i) {
-        return fix(dataFixer, typeReference, nbtCompound, i, 1622);
+        return fix(dataFixer, typeReference, nbtCompound, i, 1623);
     }
 
     public static NbtCompound fix(DataFixer dataFixer, TypeReference typeReference, NbtCompound nbtCompound, int i, int j) {

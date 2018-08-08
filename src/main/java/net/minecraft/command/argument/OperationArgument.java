@@ -78,7 +78,7 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
                     if (j == 0) {
                         throw DIVIDE_BY_ZERO_EXCEPTION.create();
                     } else {
-                        return i / j;
+                        return MathHelper.floorDiv(i, j);
                     }
                 };
             case "%=":

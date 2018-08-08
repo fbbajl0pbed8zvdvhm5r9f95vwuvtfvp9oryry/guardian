@@ -8,6 +8,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.PotionItem;
+import net.minecraft.util.registry.Registry;
 
 public class BrewingRecipes {
     private static final List<BrewingRecipes.Recipe<Potion>> POTION_RECIPES = Lists.newArrayList();
@@ -174,11 +175,11 @@ public class BrewingRecipes {
 
     private static void registerBottleRecipe(Item item, Item item2, Item item3) {
         if (!(item instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Item.REGISTRY.getKey(item));
+            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(item));
         }
 
         if (!(item3 instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Item.REGISTRY.getKey(item3));
+            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(item3));
         }
 
         BOTTLE_RECIPES.add(new BrewingRecipes.Recipe<>(item, Ingredient.of(item2), item3));
@@ -186,7 +187,7 @@ public class BrewingRecipes {
 
     private static void registerBottleItem(Item item) {
         if (!(item instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Item.REGISTRY.getKey(item));
+            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(item));
         }
 
         BOTTLE_ITEMS.add(Ingredient.of(item));

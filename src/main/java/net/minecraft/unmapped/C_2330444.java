@@ -18,20 +18,19 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.source.BiomeSourceType;
-import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 
 @Environment(EnvType.CLIENT)
 public class C_2330444 extends Screen {
-    private static final List<Identifier> f_3873140 = ChunkGeneratorType.f_9802205
-        .entrySet()
+    private static final List<Identifier> f_3873140 = Registry.CHUNK_GENERATOR_TYPE
+        .keySet()
         .stream()
-        .filter(identifier -> ChunkGeneratorType.f_9802205.get(identifier).isPublic())
+        .filter(identifier -> Registry.CHUNK_GENERATOR_TYPE.get(identifier).isPublic())
         .collect(Collectors.toList());
     private final CreateWorldScreen f_5124542;
     private final List<Identifier> f_2340390 = Lists.newArrayList();
-    private final Identifier[] f_8693590 = new Identifier[Biome.REGISTRY.entrySet().size()];
+    private final Identifier[] f_8693590 = new Identifier[Registry.BIOME.keySet().size()];
     private String f_2099059;
     private C_2330444.C_6216142 f_7471771;
     private int f_3691505;
@@ -41,14 +40,14 @@ public class C_2330444 extends Screen {
         this.f_5124542 = createWorldScreen;
         int i = 0;
 
-        for (Identifier identifier : Biome.REGISTRY.entrySet()) {
+        for (Identifier identifier : Registry.BIOME.keySet()) {
             this.f_8693590[i] = identifier;
             i++;
         }
 
         Arrays.sort(this.f_8693590, (identifierx, identifier2) -> {
-            String string = Biome.REGISTRY.get(identifierx).getName().getString();
-            String string2 = Biome.REGISTRY.get(identifier2).getName().getString();
+            String string = Registry.BIOME.get(identifierx).getName().getString();
+            String string2 = Registry.BIOME.get(identifier2).getName().getString();
             return string.compareTo(string2);
         });
         this.m_2487822(nbtCompound);
@@ -78,7 +77,7 @@ public class C_2330444 extends Screen {
     private NbtCompound m_7559404() {
         NbtCompound nbtCompound = new NbtCompound();
         NbtCompound nbtCompound2 = new NbtCompound();
-        nbtCompound2.putString("type", BiomeSourceType.REGISTRY.getKey(BiomeSourceType.FIXED).toString());
+        nbtCompound2.putString("type", Registry.BIOME_SOURCE_TYPE.getKey(BiomeSourceType.FIXED).toString());
         NbtCompound nbtCompound3 = new NbtCompound();
         NbtList nbtList = new NbtList();
 
@@ -195,7 +194,7 @@ public class C_2330444 extends Screen {
 
         @Override
         protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
-            this.drawString(C_2330444.this.textRenderer, Biome.REGISTRY.get(C_2330444.this.f_8693590[i]).getName().getString(), j + 5, k + 2, 16777215);
+            this.drawString(C_2330444.this.textRenderer, Registry.BIOME.get(C_2330444.this.f_8693590[i]).getName().getString(), j + 5, k + 2, 16777215);
         }
     }
 }

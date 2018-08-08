@@ -17,9 +17,9 @@ public class SignUpdateC2SPacket implements Packet<ServerPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public SignUpdateC2SPacket(BlockPos blockPos, Text[] texts) {
+    public SignUpdateC2SPacket(BlockPos blockPos, Text text, Text text2, Text text3, Text text4) {
         this.pos = blockPos;
-        this.lines = new String[]{texts[0].getString(), texts[1].getString(), texts[2].getString(), texts[3].getString()};
+        this.lines = new String[]{text.getString(), text2.getString(), text3.getString(), text4.getString()};
     }
 
     @Override

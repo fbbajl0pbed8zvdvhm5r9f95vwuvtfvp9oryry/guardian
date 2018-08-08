@@ -8,13 +8,12 @@ import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.datafix.DataFixes;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class BlockEntityType<T extends BlockEntity> {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final IdRegistry<Identifier, BlockEntityType<?>> REGISTRY = new IdRegistry<>();
     public static final BlockEntityType<FurnaceBlockEntity> FURNACE = register("furnace", BlockEntityType.Builder.of(FurnaceBlockEntity::new));
     public static final BlockEntityType<ChestBlockEntity> CHEST = register("chest", BlockEntityType.Builder.of(ChestBlockEntity::new));
     public static final BlockEntityType<TrappedChestBlockEntity> TRAPPED_CHEST = register(
@@ -57,14 +56,14 @@ public class BlockEntityType<T extends BlockEntity> {
 
     @Nullable
     public static Identifier getKey(BlockEntityType<?> blockEntityType) {
-        return REGISTRY.getKey(blockEntityType);
+        return Registry.BLOCK_ENTITY_TYPE.getKey(blockEntityType);
     }
 
     public static <T extends BlockEntity> BlockEntityType<T> register(String string, BlockEntityType.Builder<T> builder) {
         Type<?> type = null;
 
         try {
-            type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1622)).getChoiceType(TypeReferences.BLOCK_ENTITY, string);
+            type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1623)).getChoiceType(TypeReferences.BLOCK_ENTITY, string);
         } catch (IllegalStateException illegalStateException) {
             if (SharedConstants.isDevelopment) {
                 throw illegalStateException;
@@ -74,8 +73,11 @@ public class BlockEntityType<T extends BlockEntity> {
         }
 
         BlockEntityType<T> blockEntityType = builder.build(type);
-        REGISTRY.put(new Identifier(string), blockEntityType);
+        Registry.BLOCK_ENTITY_TYPE.register(new Identifier(string), blockEntityType);
         return blockEntityType;
+    }
+
+    public static void init() {
     }
 
     public BlockEntityType(Supplier<? extends T> supplier, Type<?> type) {
@@ -90,7 +92,7 @@ public class BlockEntityType<T extends BlockEntity> {
 
     @Nullable
     static BlockEntity create(String string) {
-        BlockEntityType<?> blockEntityType = REGISTRY.get(new Identifier(string));
+        BlockEntityType<?> blockEntityType = Registry.BLOCK_ENTITY_TYPE.get(new Identifier(string));
         return blockEntityType == null ? null : blockEntityType.create();
     }
 

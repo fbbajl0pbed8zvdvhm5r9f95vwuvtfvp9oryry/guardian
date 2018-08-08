@@ -23,6 +23,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 
@@ -292,7 +293,8 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
     private Advancement.Builder addMobsToKill(Advancement.Builder builder) {
         for (EntityType<?> entityType : MOBS_TO_KILL) {
             builder.criterion(
-                EntityType.REGISTRY.getKey(entityType).toString(), KilledTrigger.Instance.playerKilledEntity(EntityPredicate.Builder.create().type(entityType))
+                Registry.ENTITY_TYPE.getKey(entityType).toString(),
+                KilledTrigger.Instance.playerKilledEntity(EntityPredicate.Builder.create().type(entityType))
             );
         }
 
@@ -301,7 +303,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
 
     private Advancement.Builder addBiomes(Advancement.Builder builder) {
         for (Biome biome : EXPLORABLE_BIOMES) {
-            builder.criterion(Biome.REGISTRY.getKey(biome).toString(), LocationTrigger.Instance.located(LocationPredicate.inBiome(biome)));
+            builder.criterion(Registry.BIOME.getKey(biome).toString(), LocationTrigger.Instance.located(LocationPredicate.inBiome(biome)));
         }
 
         return builder;

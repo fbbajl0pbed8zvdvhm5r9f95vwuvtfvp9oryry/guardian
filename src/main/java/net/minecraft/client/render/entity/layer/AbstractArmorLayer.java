@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity.layer;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -126,17 +127,9 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
         return this.getArmorTexture(armorItem, bl, null);
     }
 
-    private Identifier getArmorTexture(ArmorItem armorItem, boolean bl, String string) {
-        String string2 = String.format(
-            "textures/models/armor/%s_layer_%d%s.png", armorItem.getTier().getName(), bl ? 2 : 1, string == null ? "" : String.format("_%s", string)
-        );
-        Identifier identifier = TEXTURE_CACHE.get(string2);
-        if (identifier == null) {
-            identifier = new Identifier(string2);
-            TEXTURE_CACHE.put(string2, identifier);
-        }
-
-        return identifier;
+    private Identifier getArmorTexture(ArmorItem armorItem, boolean bl, @Nullable String string) {
+        String string2 = "textures/models/armor/" + armorItem.getTier().getName() + "_layer_" + (bl ? 2 : 1) + (string == null ? "" : "_" + string) + ".png";
+        return TEXTURE_CACHE.computeIfAbsent(string2, Identifier::new);
     }
 
     protected abstract void hideAll();

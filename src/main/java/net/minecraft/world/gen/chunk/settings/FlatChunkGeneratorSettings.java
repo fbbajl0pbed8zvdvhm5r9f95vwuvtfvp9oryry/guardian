@@ -24,6 +24,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.Configuration;
@@ -153,6 +154,20 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     private boolean voidPlatform;
     private int seaLevel;
 
+    @Nullable
+    public static Block getBlock(String string) {
+        try {
+            Identifier identifier = new Identifier(string);
+            if (Registry.BLOCK.containsKey(identifier)) {
+                return Registry.BLOCK.getOrDefault(identifier);
+            }
+        } catch (IllegalArgumentException illegalArgumentException) {
+            LOGGER.warn("Invalid blockstate: {}", string, illegalArgumentException);
+        }
+
+        return null;
+    }
+
     public Biome getBiome() {
         return this.biome;
     }
@@ -212,7 +227,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         }
 
         stringBuilder.append(";");
-        stringBuilder.append(Biome.REGISTRY.getKey(this.biome));
+        stringBuilder.append(Registry.BIOME.getKey(this.biome));
         stringBuilder.append(";");
         if (!this.features.isEmpty()) {
             int j = 0;
@@ -264,7 +279,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
 
         Block block;
         try {
-            block = Block.byKey(strings[strings.length - 1]);
+            block = getBlock(strings[strings.length - 1]);
         } catch (Exception exception) {
             LOGGER.error("Error while parsing flat world string => {}", exception.getMessage());
             return null;
@@ -310,7 +325,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
                             dynamicOps.createString("height"),
                             dynamicOps.createInt(flatWorldLayer.getSize()),
                             dynamicOps.createString("block"),
-                            dynamicOps.createString(Block.REGISTRY.getKey(flatWorldLayer.getBlockState().getBlock()).toString())
+                            dynamicOps.createString(Registry.BLOCK.getKey(flatWorldLayer.getBlockState().getBlock()).toString())
                         )
                     )
                 )
@@ -340,7 +355,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
                     dynamicOps.createString("layers"),
                     object,
                     dynamicOps.createString("biome"),
-                    dynamicOps.createString(Biome.REGISTRY.getKey(this.biome).toString()),
+                    dynamicOps.createString(Registry.BIOME.getKey(this.biome).toString()),
                     dynamicOps.createString("structures"),
                     object2
                 )
@@ -353,7 +368,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         List<Pair<Integer, Block>> list = dynamic.get("layers")
             .flatMap(Dynamic::getStream)
             .orElse(Stream.empty())
-            .<Pair<Integer, Block>>map(dynamicx -> Pair.of(dynamicx.getInt("height", 1), Block.byKey(dynamicx.getString("block"))))
+            .<Pair<Integer, Block>>map(dynamicx -> Pair.of(dynamicx.getInt("height", 1), getBlock(dynamicx.getString("block"))))
             .collect(Collectors.toList());
         if (list.stream().anyMatch(pair -> pair.getSecond() == null)) {
             return ofDefault();
@@ -366,7 +381,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
 
         flatChunkGeneratorSettings.getLayers().addAll(list2);
         flatChunkGeneratorSettings.processLayers();
-        flatChunkGeneratorSettings.setBiome(Biome.REGISTRY.get(new Identifier(dynamic.getString("biome"))));
+        flatChunkGeneratorSettings.setBiome(Registry.BIOME.get(new Identifier(dynamic.getString("biome"))));
         dynamic.get("structures")
             .flatMap(Dynamic::getMapValues)
             .ifPresent(
@@ -402,7 +417,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
 
         flatChunkGeneratorSettings.getLayers().addAll(list);
         flatChunkGeneratorSettings.processLayers();
-        Biome biome = iterator.hasNext() ? Biome.REGISTRY.get(new Identifier(iterator.next())) : null;
+        Biome biome = iterator.hasNext() ? Registry.BIOME.get(new Identifier(iterator.next())) : null;
         flatChunkGeneratorSettings.setBiome(biome == null ? Biomes.PLAINS : biome);
         if (iterator.hasNext()) {
             String[] strings = iterator.next().toLowerCase(Locale.ROOT).split(",");

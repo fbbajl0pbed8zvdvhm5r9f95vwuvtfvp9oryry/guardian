@@ -773,7 +773,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1622);
+        nbtCompound.putInt("DataVersion", 1623);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -901,11 +901,16 @@ public abstract class PlayerEntity extends LivingEntity {
             float g = f;
             f = Math.max(f - this.getAbsorption(), 0.0F);
             this.setAbsorption(this.getAbsorption() - (g - f));
+            float h = g - f;
+            if (h > 0.0F && h < 3.4028235E37F) {
+                this.incrementStat(Stats.DAMAGE_ABSORBED, Math.round(h * 10.0F));
+            }
+
             if (f != 0.0F) {
                 this.addFatigue(damageSource.getExhaustion());
-                float h = this.getHealth();
+                float i = this.getHealth();
                 this.setHealth(this.getHealth() - f);
-                this.getDamageTracker().recordDamage(damageSource, h, f);
+                this.getDamageTracker().recordDamage(damageSource, i, f);
                 if (f < 3.4028235E37F) {
                     this.incrementStat(Stats.DAMAGE_TAKEN, Math.round(f * 10.0F));
                 }

@@ -38,6 +38,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)
 public class CreativeInventoryScreen extends PlayerInventoryScreen {
@@ -326,7 +327,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         CreativeInventoryScreen.CreativePlayerMenu creativePlayerMenu = (CreativeInventoryScreen.CreativePlayerMenu)this.menu;
         creativePlayerMenu.items.clear();
         if (this.searchField.getText().isEmpty()) {
-            for (Item item : Item.REGISTRY) {
+            for (Item item : Registry.ITEM) {
                 item.addToCreativeMenu(CreativeModeTab.SEARCH, creativePlayerMenu.items);
             }
         } else {

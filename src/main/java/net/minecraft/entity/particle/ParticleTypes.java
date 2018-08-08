@@ -2,6 +2,7 @@ package net.minecraft.entity.particle;
 
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 
 public class ParticleTypes {
     public static final SimpleParticleType AMBIENT_ENTITY_EFFECT;
@@ -56,7 +57,7 @@ public class ParticleTypes {
     public static final SimpleParticleType DOLPHIN;
 
     private static <T extends ParticleType<?>> T getOrThrow(String string) {
-        T particleType = (T)ParticleType.BY_ID.get(new Identifier(string));
+        T particleType = (T)Registry.PARTICLE_TYPE.get(new Identifier(string));
         if (particleType == null) {
             throw new IllegalStateException("Invalid or unknown particle type: " + string);
         } else {

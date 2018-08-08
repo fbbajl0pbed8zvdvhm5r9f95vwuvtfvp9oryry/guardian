@@ -15,6 +15,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.LightType;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GenerationStep;
@@ -210,12 +211,12 @@ public class ImposterProtoChunk extends ProtoChunk {
 
     @Override
     public ProtoTickList<Block> getBlockTicks() {
-        return new ProtoTickList<>(block -> block.defaultState().isAir(), Block.REGISTRY::getKey, Block.REGISTRY::get, this.getPos());
+        return new ProtoTickList<>(block -> block.defaultState().isAir(), Registry.BLOCK::getKey, Registry.BLOCK::getOrDefault, this.getPos());
     }
 
     @Override
     public ProtoTickList<Fluid> getFluidTicks() {
-        return new ProtoTickList<>(fluid -> fluid == Fluids.EMPTY, Fluid.REGISTRY::getKey, Fluid.REGISTRY::get, this.getPos());
+        return new ProtoTickList<>(fluid -> fluid == Fluids.EMPTY, Registry.FLUID::getKey, Registry.FLUID::getOrDefault, this.getPos());
     }
 
     @Override

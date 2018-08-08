@@ -15,6 +15,7 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.registry.Registry;
 
 public class EnchantmentArgument implements ArgumentType<Enchantment> {
     private static final Collection<String> EXAMPLES = Arrays.asList("unbreaking", "silk_touch");
@@ -32,7 +33,7 @@ public class EnchantmentArgument implements ArgumentType<Enchantment> {
 
     public Enchantment parse(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.parse(stringReader);
-        Enchantment enchantment = Enchantment.REGISTRY.get(identifier);
+        Enchantment enchantment = Registry.ENCHANTMENT.get(identifier);
         if (enchantment == null) {
             throw UNKNOWN_ENCHANTMENT_EXCEPTION.create(identifier);
         } else {
@@ -42,7 +43,7 @@ public class EnchantmentArgument implements ArgumentType<Enchantment> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SuggestionProvider.suggestResource(Enchantment.REGISTRY.entrySet(), suggestionsBuilder);
+        return SuggestionProvider.suggestResource(Registry.ENCHANTMENT.keySet(), suggestionsBuilder);
     }
 
     @Override

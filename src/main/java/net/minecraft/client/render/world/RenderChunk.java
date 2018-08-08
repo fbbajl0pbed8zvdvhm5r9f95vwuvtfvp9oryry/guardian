@@ -44,7 +44,6 @@ public class RenderChunk {
     private final ReentrantLock compileLock = new ReentrantLock();
     private ChunkCompileTask pendingTask;
     private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
-    private final int index;
     private final FloatBuffer matrix = MemoryTracker.createFloatBuffer(16);
     private final VertexBuffer[] buffers = new VertexBuffer[BlockLayer.values().length];
     public Box bounds;
@@ -58,13 +57,12 @@ public class RenderChunk {
     });
     private boolean playerChanged;
 
-    public RenderChunk(World world, WorldRenderer worldRenderer, int i) {
+    public RenderChunk(World world, WorldRenderer worldRenderer) {
         this.world = world;
         this.renderer = worldRenderer;
-        this.index = i;
         if (GLX.useVbo()) {
-            for (int j = 0; j < BlockLayer.values().length; j++) {
-                this.buffers[j] = new VertexBuffer(DefaultVertexFormat.BLOCK);
+            for (int i = 0; i < BlockLayer.values().length; i++) {
+                this.buffers[i] = new VertexBuffer(DefaultVertexFormat.BLOCK);
             }
         }
     }

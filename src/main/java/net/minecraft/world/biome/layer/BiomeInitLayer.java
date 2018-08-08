@@ -1,6 +1,6 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.world.biome.Biome;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.context.Context;
 import net.minecraft.world.biome.layer.traits.C0Transformer;
@@ -8,22 +8,22 @@ import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 
 public class BiomeInitLayer implements C0Transformer {
-    private static final int BIRCH_FOREST = Biome.getId(Biomes.BIRCH_FOREST);
-    private static final int DESERT = Biome.getId(Biomes.DESERT);
-    private static final int EXTREME_HILLS = Biome.getId(Biomes.EXTREME_HILLS);
-    private static final int FOREST = Biome.getId(Biomes.FOREST);
-    private static final int ICE_FLATS = Biome.getId(Biomes.ICE_FLATS);
-    private static final int JUNGLE = Biome.getId(Biomes.JUNGLE);
-    private static final int MESA_CLEAR_ROCK = Biome.getId(Biomes.MESA_CLEAR_ROCK);
-    private static final int MESA_ROCK = Biome.getId(Biomes.MESA_ROCK);
-    private static final int MUSHROOM_ISLAND = Biome.getId(Biomes.MUSHROOM_ISLAND);
-    private static final int PLAINS = Biome.getId(Biomes.PLAINS);
-    private static final int REDWOOD_TAIGA = Biome.getId(Biomes.REDWOOD_TAIGA);
-    private static final int ROOFED_FOREST = Biome.getId(Biomes.ROOFED_FOREST);
-    private static final int SAVANNA = Biome.getId(Biomes.SAVANNA);
-    private static final int SWAMPLAND = Biome.getId(Biomes.SWAMPLAND);
-    private static final int TAIGA = Biome.getId(Biomes.TAIGA);
-    private static final int TAIGA_COLD = Biome.getId(Biomes.TAIGA_COLD);
+    private static final int BIRCH_FOREST = Registry.BIOME.getId(Biomes.BIRCH_FOREST);
+    private static final int DESERT = Registry.BIOME.getId(Biomes.DESERT);
+    private static final int EXTREME_HILLS = Registry.BIOME.getId(Biomes.EXTREME_HILLS);
+    private static final int FOREST = Registry.BIOME.getId(Biomes.FOREST);
+    private static final int ICE_FLATS = Registry.BIOME.getId(Biomes.ICE_FLATS);
+    private static final int JUNGLE = Registry.BIOME.getId(Biomes.JUNGLE);
+    private static final int MESA_CLEAR_ROCK = Registry.BIOME.getId(Biomes.MESA_CLEAR_ROCK);
+    private static final int MESA_ROCK = Registry.BIOME.getId(Biomes.MESA_ROCK);
+    private static final int MUSHROOM_ISLAND = Registry.BIOME.getId(Biomes.MUSHROOM_ISLAND);
+    private static final int PLAINS = Registry.BIOME.getId(Biomes.PLAINS);
+    private static final int REDWOOD_TAIGA = Registry.BIOME.getId(Biomes.REDWOOD_TAIGA);
+    private static final int ROOFED_FOREST = Registry.BIOME.getId(Biomes.ROOFED_FOREST);
+    private static final int SAVANNA = Registry.BIOME.getId(Biomes.SAVANNA);
+    private static final int SWAMPLAND = Registry.BIOME.getId(Biomes.SWAMPLAND);
+    private static final int TAIGA = Registry.BIOME.getId(Biomes.TAIGA);
+    private static final int TAIGA_COLD = Registry.BIOME.getId(Biomes.TAIGA_COLD);
     private static final int[] LEGACY_WARM_BIOMES = new int[]{DESERT, FOREST, EXTREME_HILLS, SWAMPLAND, PLAINS, TAIGA};
     private static final int[] WARM_BIOMES = new int[]{DESERT, DESERT, DESERT, SAVANNA, SAVANNA, PLAINS};
     private static final int[] MEDIUM_BIOMES = new int[]{FOREST, ROOFED_FOREST, EXTREME_HILLS, PLAINS, BIRCH_FOREST, SWAMPLAND};

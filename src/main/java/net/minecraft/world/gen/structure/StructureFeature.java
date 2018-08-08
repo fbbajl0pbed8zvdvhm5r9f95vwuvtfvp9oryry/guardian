@@ -91,7 +91,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
     }
 
     @Nullable
-    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i) {
+    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i, boolean bl) {
         if (!chunkGenerator.getBiomeSource().canGenerateStructure(this)) {
             return null;
         }
@@ -103,15 +103,22 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
 
         while (l <= i) {
             for (int m = -l; m <= l; m++) {
-                boolean bl = m == -l || m == l;
+                boolean bl2 = m == -l || m == l;
 
                 for (int n = -l; n <= l; n++) {
-                    boolean bl2 = n == -l || n == l;
-                    if (bl || bl2) {
+                    boolean bl3 = n == -l || n == l;
+                    if (bl2 || bl3) {
                         ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, worldGenRandom, j, k, m, n);
                         StructureStart structureStart = this.getStructureFromReference(world, chunkGenerator, worldGenRandom, chunkPos.toLong());
                         if (structureStart != INVALID) {
-                            return structureStart.getLocatePos();
+                            if (bl && structureStart.canBeReferenced()) {
+                                structureStart.addReference();
+                                return structureStart.getLocatePos();
+                            }
+
+                            if (!bl) {
+                                return structureStart.getLocatePos();
+                            }
                         }
 
                         if (l == 0) {

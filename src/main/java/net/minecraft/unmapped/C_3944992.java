@@ -21,6 +21,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.Tag;
+import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -87,11 +88,11 @@ public class C_3944992 {
     }
 
     public void m_5257642(Consumer<C_3539396> consumer) {
-        this.m_6368759(consumer, Item.REGISTRY.getKey(this.f_9339937));
+        this.m_6368759(consumer, Registry.ITEM.getKey(this.f_9339937));
     }
 
     public void m_3483509(Consumer<C_3539396> consumer, String string) {
-        Identifier identifier = Item.REGISTRY.getKey(this.f_9339937);
+        Identifier identifier = Registry.ITEM.getKey(this.f_9339937);
         if (new Identifier(string).equals(identifier)) {
             throw new IllegalStateException("Shaped Recipe " + string + " should remove its 'save' argument");
         }
@@ -205,7 +206,7 @@ public class C_3944992 {
 
             jsonObject.add("key", jsonObject2);
             JsonObject jsonObject3 = new JsonObject();
-            jsonObject3.addProperty("item", Item.REGISTRY.getKey(this.f_9637820).toString());
+            jsonObject3.addProperty("item", Registry.ITEM.getKey(this.f_9637820).toString());
             if (this.f_7751053 > 1) {
                 jsonObject3.addProperty("count", this.f_7751053);
             }

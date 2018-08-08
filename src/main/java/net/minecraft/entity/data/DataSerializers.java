@@ -15,6 +15,7 @@ import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Rotation;
+import net.minecraft.util.registry.Registry;
 
 public class DataSerializers {
     private static final CrudeIncrementalIntIdentityHashMap<DataSerializer<?>> SERIALIZERS = new CrudeIncrementalIntIdentityHashMap<>(16);
@@ -192,12 +193,12 @@ public class DataSerializers {
     };
     public static final DataSerializer<ParticleOptions> PARTICLE_OPTIONS_SERIALIZER = new DataSerializer<ParticleOptions>() {
         public void write(PacketByteBuf packetByteBuf, ParticleOptions particleOptions) {
-            packetByteBuf.writeVarInt(ParticleType.BY_ID.getId((ParticleType<? extends ParticleOptions>)particleOptions.getType()));
+            packetByteBuf.writeVarInt(Registry.PARTICLE_TYPE.getId((ParticleType<? extends ParticleOptions>)particleOptions.getType()));
             particleOptions.write(packetByteBuf);
         }
 
         public ParticleOptions read(PacketByteBuf packetByteBuf) {
-            return this.m_2144123(packetByteBuf, ParticleType.BY_ID.get(packetByteBuf.readVarInt()));
+            return this.m_2144123(packetByteBuf, Registry.PARTICLE_TYPE.get(packetByteBuf.readVarInt()));
         }
 
         private <T extends ParticleOptions> T m_2144123(PacketByteBuf packetByteBuf, ParticleType<T> particleType) {

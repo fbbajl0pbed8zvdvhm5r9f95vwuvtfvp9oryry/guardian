@@ -56,10 +56,6 @@ public class SoundPool implements SoundContainer<Sound> {
         this.containers.add(soundContainer);
     }
 
-    public Identifier getLocation() {
-        return this.location;
-    }
-
     @Nullable
     public Text getSubtitle() {
         return this.subtitle;

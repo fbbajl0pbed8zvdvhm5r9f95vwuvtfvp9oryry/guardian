@@ -8,6 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.registry.Registry;
 import org.apache.commons.lang3.Validate;
 
 public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
@@ -35,7 +36,7 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.sound = SoundEvent.REGISTRY.get(packetByteBuf.readVarInt());
+        this.sound = Registry.SOUND_EVENT.get(packetByteBuf.readVarInt());
         this.category = packetByteBuf.readEnum(SoundCategory.class);
         this.x = packetByteBuf.readInt();
         this.y = packetByteBuf.readInt();
@@ -46,7 +47,7 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeVarInt(SoundEvent.REGISTRY.getId(this.sound));
+        packetByteBuf.writeVarInt(Registry.SOUND_EVENT.getId(this.sound));
         packetByteBuf.writeEnum(this.category);
         packetByteBuf.writeInt(this.x);
         packetByteBuf.writeInt(this.y);

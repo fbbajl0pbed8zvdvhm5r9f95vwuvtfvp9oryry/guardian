@@ -19,6 +19,7 @@ import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.dispenser.DispenseProjectileBehavior;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -57,22 +58,25 @@ import net.minecraft.item.SpawnEggItem;
 import net.minecraft.locale.Language;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.DebugPrintStreamLogger;
 import net.minecraft.util.PrintStreamLogger;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.source.BiomeSourceType;
+import net.minecraft.world.dimension.DimensionType;
+import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -330,7 +334,7 @@ public class Bootstrap {
                 this.success = true;
                 World world = iBlockSource.getWorld();
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
-                if (!BoneMealItem.growPlant(itemStack, world, blockPos) && !BoneMealItem.growUnderwaterPlant(itemStack, world, blockPos)) {
+                if (!BoneMealItem.growPlant(itemStack, world, blockPos) && !BoneMealItem.growUnderwaterPlant(itemStack, world, blockPos, null)) {
                     this.success = false;
                 } else if (!world.isClient) {
                     world.doEvent(2005, blockPos, 0);
@@ -443,26 +447,32 @@ public class Bootstrap {
             ParticleType.init();
             registerDispenseBehaviors();
             ArgumentSerializers.init();
+            BiomeSourceType.init();
+            BlockEntityType.init();
+            ChunkGeneratorType.init();
+            DimensionType.init();
             Motive.init();
+            Stats.init();
+            Registry.init();
             if (SharedConstants.isDevelopment) {
-                validate("block", Block.REGISTRY, Block::getTranslationKey);
-                validate("biome", Biome.REGISTRY, Biome::getTranslationKey);
-                validate("enchantment", Enchantment.REGISTRY, Enchantment::getTranslationKey);
-                validate("item", Item.REGISTRY, Item::getTranslationKey);
-                validate("effect", StatusEffect.REGISTRY, StatusEffect::getTranslationKey);
-                validate("entity", EntityType.REGISTRY, EntityType::getTranslationKey);
+                validate("block", Registry.BLOCK, Block::getTranslationKey);
+                validate("biome", Registry.BIOME, Biome::getTranslationKey);
+                validate("enchantment", Registry.ENCHANTMENT, Enchantment::getTranslationKey);
+                validate("item", Registry.ITEM, Item::getTranslationKey);
+                validate("effect", Registry.STATUS_EFFECT, StatusEffect::getTranslationKey);
+                validate("entity", Registry.ENTITY_TYPE, EntityType::getTranslationKey);
             }
 
             wrapPrintStreams();
         }
     }
 
-    private static <T> void validate(String string, IdRegistry<Identifier, T> idRegistry, Function<T, String> function) {
+    private static <T> void validate(String string, Registry<T> registry, Function<T, String> function) {
         Language language = Language.getInstance();
-        idRegistry.iterator().forEachRemaining(object -> {
+        registry.iterator().forEachRemaining(object -> {
             String string2 = function.apply((T)object);
             if (!language.contains(string2)) {
-                LOGGER.warn("Missing translation for {}: {} (key: '{}')", string, idRegistry.getKey((T)object), string2);
+                LOGGER.warn("Missing translation for {}: {} (key: '{}')", string, registry.getKey((T)object), string2);
             }
         });
     }

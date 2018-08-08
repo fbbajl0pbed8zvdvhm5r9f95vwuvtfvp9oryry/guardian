@@ -272,6 +272,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public ItemEntity dropItem(boolean bl) {
         PlayerHandActionC2SPacket.Action action = bl ? PlayerHandActionC2SPacket.Action.DROP_ALL_ITEMS : PlayerHandActionC2SPacket.Action.DROP_ITEM;
         this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(action, BlockPos.ORIGIN, Direction.DOWN));
+        this.inventory
+            .removeItem(this.inventory.selectedSlot, bl && !this.inventory.getSelectedItem().isEmpty() ? this.inventory.getSelectedItem().getSize() : 1);
         return null;
     }
 

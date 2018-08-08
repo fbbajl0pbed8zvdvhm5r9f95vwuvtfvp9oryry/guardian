@@ -25,6 +25,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.LightType;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GenerationStep;
@@ -63,8 +64,10 @@ public class ProtoChunk implements ChunkAccess {
     public ProtoChunk(ChunkPos chunkPos, UpgradeData upgradeData) {
         this.pos = chunkPos;
         this.upgradeData = upgradeData;
-        this.blockTicks = new ProtoTickList<>(block -> block == null || block.defaultState().isAir(), Block.REGISTRY::getKey, Block.REGISTRY::get, chunkPos);
-        this.fluidTicks = new ProtoTickList<>(fluid -> fluid == null || fluid == Fluids.EMPTY, Fluid.REGISTRY::getKey, Fluid.REGISTRY::get, chunkPos);
+        this.blockTicks = new ProtoTickList<>(
+            block -> block == null || block.defaultState().isAir(), Registry.BLOCK::getKey, Registry.BLOCK::getOrDefault, chunkPos
+        );
+        this.fluidTicks = new ProtoTickList<>(fluid -> fluid == null || fluid == Fluids.EMPTY, Registry.FLUID::getKey, Registry.FLUID::getOrDefault, chunkPos);
     }
 
     public static ShortList getOrAddShortList(ShortList[] shortLists, int i) {

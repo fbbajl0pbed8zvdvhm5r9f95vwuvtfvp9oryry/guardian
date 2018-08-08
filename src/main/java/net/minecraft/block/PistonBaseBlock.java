@@ -160,7 +160,7 @@ public class PistonBaseBlock extends FacingBlock {
         Direction direction = blockState.get(FACING);
         if (!world.isClient) {
             boolean bl = this.shouldExtend(world, blockPos, direction);
-            if (bl && i == 1) {
+            if (bl && (i == 1 || i == 2)) {
                 world.setBlockState(blockPos, blockState.set(EXTENDED, true), 2);
                 return false;
             }

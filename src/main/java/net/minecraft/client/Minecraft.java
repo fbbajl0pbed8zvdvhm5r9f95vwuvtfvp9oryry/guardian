@@ -109,7 +109,6 @@ import net.minecraft.client.world.color.ItemColors;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -167,6 +166,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
@@ -497,11 +497,11 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
                 .map(text -> Formatting.strip(text.getString()).trim())
                 .filter(string -> !string.isEmpty())
                 .collect(Collectors.toList()),
-            itemStack -> Collections.singleton(Item.REGISTRY.getKey(itemStack.getItem()))
+            itemStack -> Collections.singleton(Registry.ITEM.getKey(itemStack.getItem()))
         );
         DefaultedList<ItemStack> defaultedList = DefaultedList.ofNull();
 
-        for (Item item : Item.REGISTRY) {
+        for (Item item : Registry.ITEM) {
             item.addToCreativeMenu(CreativeModeTab.SEARCH, defaultedList);
         }
 
@@ -515,7 +515,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
                 .collect(Collectors.toList()),
             recipeCollection -> recipeCollection.getRecipes()
                 .stream()
-                .map(recipe -> Item.REGISTRY.getKey(recipe.getResult().getItem()))
+                .map(recipe -> Registry.ITEM.getKey(recipe.getResult().getItem()))
                 .collect(Collectors.toList())
         );
         this.searchRegistry.register(SearchRegistry.CREATIVE_NAMES, reloadableIdSearchTree);
@@ -1592,9 +1592,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             if (itemStack.isEmpty()) {
                 String string = "";
                 if (this.crosshairTarget.type == HitResult.Type.BLOCK) {
-                    string = Block.REGISTRY.getKey(this.world.getBlockState(this.crosshairTarget.getPos()).getBlock()).toString();
+                    string = Registry.BLOCK.getKey(this.world.getBlockState(this.crosshairTarget.getPos()).getBlock()).toString();
                 } else if (this.crosshairTarget.type == HitResult.Type.ENTITY) {
-                    string = EntityType.REGISTRY.getKey(this.crosshairTarget.entity.getType()).toString();
+                    string = Registry.ENTITY_TYPE.getKey(this.crosshairTarget.entity.getType()).toString();
                 }
 
                 LOGGER.warn("Picking on: [{}] {} gave null item", this.crosshairTarget.type, string);

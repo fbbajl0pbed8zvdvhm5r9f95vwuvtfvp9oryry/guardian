@@ -71,6 +71,10 @@ public class ServerChunkCache implements ChunkSource {
         }
     }
 
+    public void reloadChunk(int i, int j) {
+        this.chunksToUnload.remove(ChunkPos.toLong(i, j));
+    }
+
     @Nullable
     @Override
     public WorldChunk getChunk(int i, int j, boolean bl, boolean bl2) {
@@ -267,8 +271,8 @@ public class ServerChunkCache implements ChunkSource {
     }
 
     @Nullable
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, int i) {
-        return this.generator.findNearestStructure(world, string, blockPos, i);
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, int i, boolean bl) {
+        return this.generator.findNearestStructure(world, string, blockPos, i, bl);
     }
 
     @Override

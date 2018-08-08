@@ -23,6 +23,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
 
@@ -32,7 +33,7 @@ public class EnchantmentHelper {
             return 0;
         }
 
-        Identifier identifier = Enchantment.REGISTRY.getKey(enchantment);
+        Identifier identifier = Registry.ENCHANTMENT.getKey(enchantment);
         NbtList nbtList = itemStack.getEnchantments();
 
         for (int i = 0; i < nbtList.size(); i++) {
@@ -52,7 +53,7 @@ public class EnchantmentHelper {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            Enchantment enchantment = Enchantment.REGISTRY.get(Identifier.parse(nbtCompound.getString("id")));
+            Enchantment enchantment = Registry.ENCHANTMENT.get(Identifier.parse(nbtCompound.getString("id")));
             if (enchantment != null) {
                 map.put(enchantment, nbtCompound.getInt("lvl"));
             }
@@ -69,7 +70,7 @@ public class EnchantmentHelper {
             if (enchantment != null) {
                 int i = entry.getValue();
                 NbtCompound nbtCompound = new NbtCompound();
-                nbtCompound.putString("id", String.valueOf(Enchantment.REGISTRY.getKey(enchantment)));
+                nbtCompound.putString("id", String.valueOf(Registry.ENCHANTMENT.getKey(enchantment)));
                 nbtCompound.putShort("lvl", (short)i);
                 nbtList.add(nbtCompound);
                 if (itemStack.getItem() == Items.ENCHANTED_BOOK) {
@@ -92,7 +93,7 @@ public class EnchantmentHelper {
             for (int i = 0; i < nbtList.size(); i++) {
                 String string = nbtList.getCompound(i).getString("id");
                 int j = nbtList.getCompound(i).getInt("lvl");
-                Enchantment enchantment = Enchantment.REGISTRY.get(Identifier.parse(string));
+                Enchantment enchantment = Registry.ENCHANTMENT.get(Identifier.parse(string));
                 if (enchantment != null) {
                     attackModifier.accept(enchantment, j);
                 }
@@ -331,7 +332,7 @@ public class EnchantmentHelper {
         Item item = itemStack.getItem();
         boolean bl2 = itemStack.getItem() == Items.BOOK;
 
-        for (Enchantment enchantment : Enchantment.REGISTRY) {
+        for (Enchantment enchantment : Registry.ENCHANTMENT) {
             if ((!enchantment.isTreasure() || bl) && (enchantment.category.canEnchant(item) || bl2)) {
                 for (int j = enchantment.getMaxLevel(); j > enchantment.getMinLevel() - 1; j--) {
                     if (i >= enchantment.getMinXpRequirement(j) && i <= enchantment.getMaxXpRequirement(j)) {

@@ -180,10 +180,10 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         this.useVbo = GLX.useVbo();
         if (this.useVbo) {
             this.chunkList = new VboRenderChunkList();
-            this.chunkFactory = new VboRenderChunkFactory();
+            this.chunkFactory = RenderChunk::new;
         } else {
             this.chunkList = new GlListRenderChunkList();
-            this.chunkFactory = new GlListRenderChunkFactory();
+            this.chunkFactory = GlListRenderChunk::new;
         }
 
         this.skyVertexFormat = new VertexFormat();
@@ -464,10 +464,10 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.useVbo = GLX.useVbo();
             if (bl && !this.useVbo) {
                 this.chunkList = new GlListRenderChunkList();
-                this.chunkFactory = new GlListRenderChunkFactory();
+                this.chunkFactory = GlListRenderChunk::new;
             } else if (!bl && this.useVbo) {
                 this.chunkList = new VboRenderChunkList();
-                this.chunkFactory = new VboRenderChunkFactory();
+                this.chunkFactory = RenderChunk::new;
             }
 
             if (bl != this.useVbo) {

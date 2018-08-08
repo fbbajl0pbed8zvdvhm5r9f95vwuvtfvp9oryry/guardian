@@ -6,11 +6,12 @@ import net.minecraft.item.Item;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.util.registry.Registry;
 
 public class TagManager implements ResourceReloadListener {
-    private final SerializableTagCollection<Block> blockTags = new SerializableTagCollection<>(Block.REGISTRY, "tags/blocks", "block");
-    private final SerializableTagCollection<Item> itemTags = new SerializableTagCollection<>(Item.REGISTRY, "tags/items", "item");
-    private final SerializableTagCollection<Fluid> fluidTags = new SerializableTagCollection<>(Fluid.REGISTRY, "tags/fluids", "fluid");
+    private final SerializableTagCollection<Block> blockTags = new SerializableTagCollection<>(Registry.BLOCK, "tags/blocks", "block");
+    private final SerializableTagCollection<Item> itemTags = new SerializableTagCollection<>(Registry.ITEM, "tags/items", "item");
+    private final SerializableTagCollection<Fluid> fluidTags = new SerializableTagCollection<>(Registry.FLUID, "tags/fluids", "fluid");
 
     public SerializableTagCollection<Block> getBlockTags() {
         return this.blockTags;

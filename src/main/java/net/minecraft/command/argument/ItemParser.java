@@ -19,6 +19,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.state.property.Property;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.registry.Registry;
 
 public class ItemParser {
     public static final SimpleCommandExceptionType NO_TAGS_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(
@@ -59,8 +60,8 @@ public class ItemParser {
     public void parseItem() throws CommandSyntaxException {
         int i = this.reader.getCursor();
         Identifier identifier = Identifier.parse(this.reader);
-        if (Item.REGISTRY.containsKey(identifier)) {
-            this.item = Item.REGISTRY.get(identifier);
+        if (Registry.ITEM.containsKey(identifier)) {
+            this.item = Registry.ITEM.get(identifier);
         } else {
             this.reader.setCursor(i);
             throw INVALID_ID_EXCEPTION.createWithContext(this.reader, identifier.toString());
@@ -116,7 +117,7 @@ public class ItemParser {
             SuggestionProvider.suggestResource(ItemTags.getAll().getKeys(), suggestionsBuilder, String.valueOf('#'));
         }
 
-        return SuggestionProvider.suggestResource(Item.REGISTRY.entrySet(), suggestionsBuilder);
+        return SuggestionProvider.suggestResource(Registry.ITEM.keySet(), suggestionsBuilder);
     }
 
     public CompletableFuture<Suggestions> addSuggestions(SuggestionsBuilder suggestionsBuilder) {

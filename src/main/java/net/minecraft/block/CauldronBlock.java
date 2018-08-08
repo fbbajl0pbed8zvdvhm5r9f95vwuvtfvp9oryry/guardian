@@ -187,7 +187,7 @@ public class CauldronBlock extends Block {
                 return true;
             } else if (i > 0 && item instanceof BlockItem) {
                 Block block = ((BlockItem)item).getBlock();
-                if (block instanceof ShulkerBoxBlock) {
+                if (block instanceof ShulkerBoxBlock && !world.isClient()) {
                     ItemStack itemStack5 = new ItemStack(Blocks.SHULKER_BOX, 1);
                     if (itemStack.hasNbt()) {
                         itemStack5.setNbt(itemStack.getNbt().copy());
@@ -195,6 +195,7 @@ public class CauldronBlock extends Block {
 
                     playerEntity.setItemInHand(interactionHand, itemStack5);
                     this.setLevel(world, blockPos, blockState, i - 1);
+                    playerEntity.incrementStat(Stats.CLEAN_SHULKER_BOX);
                 }
 
                 return true;

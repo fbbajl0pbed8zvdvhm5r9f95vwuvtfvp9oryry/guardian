@@ -3,6 +3,7 @@ package net.minecraft.enchantment;
 import javax.annotation.Nullable;
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 
 public class Enchantments {
     public static final Enchantment PROTECTION = getOrThrow("protection");
@@ -42,7 +43,7 @@ public class Enchantments {
 
     @Nullable
     private static Enchantment getOrThrow(String string) {
-        Enchantment enchantment = Enchantment.REGISTRY.get(new Identifier(string));
+        Enchantment enchantment = Registry.ENCHANTMENT.get(new Identifier(string));
         if (enchantment == null) {
             throw new IllegalStateException("Invalid Enchantment requested: " + string);
         } else {

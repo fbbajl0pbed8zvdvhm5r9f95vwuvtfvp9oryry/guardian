@@ -20,6 +20,7 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 import org.apache.logging.log4j.LogManager;
@@ -40,7 +41,7 @@ public class EnchantRandomlyFunction extends LootItemFunction {
         if (this.enchantments.isEmpty()) {
             List<Enchantment> list = Lists.newArrayList();
 
-            for (Enchantment enchantment : Enchantment.REGISTRY) {
+            for (Enchantment enchantment : Registry.ENCHANTMENT) {
                 if (itemStack.getItem() == Items.BOOK || enchantment.canEnchant(itemStack)) {
                     list.add(enchantment);
                 }
@@ -77,7 +78,7 @@ public class EnchantRandomlyFunction extends LootItemFunction {
                 JsonArray jsonArray = new JsonArray();
 
                 for (Enchantment enchantment : enchantRandomlyFunction.enchantments) {
-                    Identifier identifier = Enchantment.REGISTRY.getKey(enchantment);
+                    Identifier identifier = Registry.ENCHANTMENT.getKey(enchantment);
                     if (identifier == null) {
                         throw new IllegalArgumentException("Don't know how to serialize enchantment " + enchantment);
                     }
@@ -96,7 +97,7 @@ public class EnchantRandomlyFunction extends LootItemFunction {
             if (jsonObject.has("enchantments")) {
                 for (JsonElement jsonElement : JsonUtils.getJsonArray(jsonObject, "enchantments")) {
                     String string = JsonUtils.asString(jsonElement, "enchantment");
-                    Enchantment enchantment = Enchantment.REGISTRY.get(new Identifier(string));
+                    Enchantment enchantment = Registry.ENCHANTMENT.get(new Identifier(string));
                     if (enchantment == null) {
                         throw new JsonSyntaxException("Unknown enchantment '" + string + "'");
                     }

@@ -12,6 +12,7 @@ import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -41,11 +42,11 @@ public class C_3861755 {
     }
 
     public void m_6989539(Consumer<C_3539396> consumer) {
-        this.m_5289271(consumer, Item.REGISTRY.getKey(this.f_5555751));
+        this.m_5289271(consumer, Registry.ITEM.getKey(this.f_5555751));
     }
 
     public void m_2155823(Consumer<C_3539396> consumer, String string) {
-        Identifier identifier = Item.REGISTRY.getKey(this.f_5555751);
+        Identifier identifier = Registry.ITEM.getKey(this.f_5555751);
         if (new Identifier(string).equals(identifier)) {
             throw new IllegalStateException("Smelting Recipe " + string + " should remove its 'save' argument");
         }
@@ -112,7 +113,7 @@ public class C_3861755 {
             }
 
             jsonObject.add("ingredient", this.f_0970018.toJson());
-            jsonObject.addProperty("result", Item.REGISTRY.getKey(this.f_0775445).toString());
+            jsonObject.addProperty("result", Registry.ITEM.getKey(this.f_0775445).toString());
             jsonObject.addProperty("experience", this.f_0033838);
             jsonObject.addProperty("cookingtime", this.f_3568476);
             return jsonObject;

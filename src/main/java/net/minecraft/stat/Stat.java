@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
+import net.minecraft.util.registry.Registry;
 
 public class Stat<T> extends ScoreboardCriterion {
     private final StatFormatter formatter;
@@ -20,7 +21,7 @@ public class Stat<T> extends ScoreboardCriterion {
     }
 
     public static <T> String buildName(StatType<T> statType, T object) {
-        return getName(Stats.BY_KEY.getKey(statType)) + ":" + getName(statType.getRegistry().getKey(object));
+        return getName(Registry.STAT.getKey(statType)) + ":" + getName(statType.getRegistry().getKey(object));
     }
 
     private static <T> String getName(@Nullable Identifier identifier) {

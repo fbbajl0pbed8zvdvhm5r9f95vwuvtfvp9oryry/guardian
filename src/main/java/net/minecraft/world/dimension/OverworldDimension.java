@@ -18,6 +18,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -107,7 +108,7 @@ public class OverworldDimension extends Dimension {
                 biomes = jsonArray.size() > 0 ? new Biome[jsonArray.size()] : new Biome[]{Biomes.OCEAN};
 
                 for (int i = 0; i < jsonArray.size(); i++) {
-                    Biome biome = Biome.REGISTRY.get(new Identifier(jsonArray.get(i).getAsString()));
+                    Biome biome = Registry.BIOME.get(new Identifier(jsonArray.get(i).getAsString()));
                     biomes[i] = biome != null ? biome : Biomes.OCEAN;
                 }
             }
@@ -140,7 +141,7 @@ public class OverworldDimension extends Dimension {
         if (jsonObject.has("chunk_generator") && jsonObject.getAsJsonObject("chunk_generator").has("options")) {
             if (jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").has("default_block")) {
                 String string = jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").getAsJsonPrimitive("default_block").getAsString();
-                Block block = Block.REGISTRY.get(new Identifier(string));
+                Block block = Registry.BLOCK.getOrDefault(new Identifier(string));
                 if (block != null) {
                     blockState = block.defaultState();
                 }
@@ -148,7 +149,7 @@ public class OverworldDimension extends Dimension {
 
             if (jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").has("default_fluid")) {
                 String string2 = jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").getAsJsonPrimitive("default_fluid").getAsString();
-                Block block2 = Block.REGISTRY.get(new Identifier(string2));
+                Block block2 = Registry.BLOCK.getOrDefault(new Identifier(string2));
                 if (block2 != null) {
                     blockState2 = block2.defaultState();
                 }

@@ -5,15 +5,14 @@ import java.util.Iterator;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resource.Identifier;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 
 public class StatType<T> implements Iterable<Stat<T>> {
-    private final IdRegistry<Identifier, T> registry;
+    private final Registry<T> registry;
     private final Map<T, Stat<T>> stats = new IdentityHashMap<>();
 
-    public StatType(IdRegistry<Identifier, T> idRegistry) {
-        this.registry = idRegistry;
+    public StatType(Registry<T> registry) {
+        this.registry = registry;
     }
 
     @Environment(EnvType.CLIENT)
@@ -25,7 +24,7 @@ public class StatType<T> implements Iterable<Stat<T>> {
         return this.stats.computeIfAbsent(object, objectx -> new Stat<>(this, (T)objectx, statFormatter));
     }
 
-    public IdRegistry<Identifier, T> getRegistry() {
+    public Registry<T> getRegistry() {
         return this.registry;
     }
 
@@ -45,7 +44,7 @@ public class StatType<T> implements Iterable<Stat<T>> {
 
     @Environment(EnvType.CLIENT)
     public String getTranslationKey() {
-        return "stat_type." + Stats.BY_KEY.getKey(this).toString().replace(':', '.');
+        return "stat_type." + Registry.STAT.getKey(this).toString().replace(':', '.');
     }
 }
 

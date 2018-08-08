@@ -535,9 +535,9 @@ public class DolphinEntity extends WaterMobEntity {
             World world = this.dolphin.world;
             BlockPos blockPos = new BlockPos(this.dolphin);
             String string = world.random.nextFloat() >= 0.5 ? "Ocean_Ruin" : "Shipwreck";
-            BlockPos blockPos2 = world.findNearestStructure(string, blockPos, 50);
+            BlockPos blockPos2 = world.findNearestStructure(string, blockPos, 50, false);
             if (blockPos2 == null) {
-                BlockPos blockPos3 = world.findNearestStructure(string.equals("Ocean_Ruin") ? "Shipwreck" : "Ocean_Ruin", blockPos, 50);
+                BlockPos blockPos3 = world.findNearestStructure(string.equals("Ocean_Ruin") ? "Shipwreck" : "Ocean_Ruin", blockPos, 50, false);
                 if (blockPos3 == null) {
                     this.stuck = true;
                     return;

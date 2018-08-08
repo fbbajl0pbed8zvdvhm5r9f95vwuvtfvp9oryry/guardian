@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import java.util.Set;
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 
 public class Fluids {
     private static final Set<Fluid> ALL;
@@ -14,7 +15,7 @@ public class Fluids {
     public static final FlowingFluid LAVA;
 
     private static Fluid getOrThrow(String string) {
-        Fluid fluid = Fluid.REGISTRY.get(new Identifier(string));
+        Fluid fluid = Registry.FLUID.getOrDefault(new Identifier(string));
         if (!ALL.add(fluid)) {
             throw new IllegalStateException("Invalid Fluid requested: " + string);
         } else {

@@ -12,6 +12,7 @@ import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 public class TippedArrowItem extends ArrowItem {
@@ -35,7 +36,7 @@ public class TippedArrowItem extends ArrowItem {
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {
-            for (Potion potion : Potion.REGISTRY) {
+            for (Potion potion : Registry.POTION) {
                 if (!potion.getEffects().isEmpty()) {
                     defaultedList.add(PotionUtils.setPotion(new ItemStack(this), potion));
                 }

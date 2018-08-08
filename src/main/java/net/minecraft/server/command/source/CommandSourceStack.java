@@ -19,7 +19,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -27,6 +26,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.registry.Registry;
 
 public class CommandSourceStack implements SuggestionProvider {
     public static final SimpleCommandExceptionType NOT_PLAYER_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("permissions.requires.player"));
@@ -394,7 +394,7 @@ public class CommandSourceStack implements SuggestionProvider {
 
     @Override
     public Collection<Identifier> getAvailableSounds() {
-        return SoundEvent.REGISTRY.entrySet();
+        return Registry.SOUND_EVENT.keySet();
     }
 
     @Override

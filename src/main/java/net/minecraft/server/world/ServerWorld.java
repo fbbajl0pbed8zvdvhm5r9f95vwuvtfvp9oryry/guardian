@@ -65,6 +65,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.LocalDifficulty;
@@ -108,10 +109,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
     private final PortalForcer portalForcer;
     private final NaturalSpawner naturalSpawner = new NaturalSpawner();
     private final ServerTickList<Block> blockTicks = new ServerTickList<>(
-        this, block -> block == null || block.defaultState().isAir(), Block.REGISTRY::getKey, Block.REGISTRY::get, this::tickBlock
+        this, block -> block == null || block.defaultState().isAir(), Registry.BLOCK::getKey, Registry.BLOCK::getOrDefault, this::tickBlock
     );
     private final ServerTickList<Fluid> fluidTicks = new ServerTickList<>(
-        this, fluid -> fluid == null || fluid == Fluids.EMPTY, Fluid.REGISTRY::getKey, Fluid.REGISTRY::get, this::tickFluid
+        this, fluid -> fluid == null || fluid == Fluids.EMPTY, Registry.FLUID::getKey, Registry.FLUID::getOrDefault, this::tickFluid
     );
     protected final VillageSiege villageSiege = new VillageSiege(this);
     ObjectLinkedOpenHashSet<BlockEvent> blockEvents = new ObjectLinkedOpenHashSet<>();
@@ -993,8 +994,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Nullable
     @Override
-    public BlockPos findNearestStructure(String string, BlockPos blockPos, int i) {
-        return this.getChunkSource().findNearestStructure(this, string, blockPos, i);
+    public BlockPos findNearestStructure(String string, BlockPos blockPos, int i, boolean bl) {
+        return this.getChunkSource().findNearestStructure(this, string, blockPos, i, bl);
     }
 
     @Override

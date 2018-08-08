@@ -17,13 +17,11 @@ import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.registry.DefaultedIdRegistry;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class Fluid {
-    private static final Identifier EMPTY_KEY = new Identifier("empty");
-    public static final DefaultedIdRegistry<Identifier, Fluid> REGISTRY = new DefaultedIdRegistry<>(EMPTY_KEY);
     public static final Id2ObjectBiMap<FluidState> STATE_REGISTRY = new Id2ObjectBiMap<>();
     protected final StateDefinition<Fluid, FluidState> stateDefinition;
     private FluidState defaultState;
@@ -104,14 +102,13 @@ public abstract class Fluid {
     }
 
     public static void init() {
-        register(EMPTY_KEY, new EmptyFluid());
+        register(Registry.FLUID.getDefaultKey(), new EmptyFluid());
         register("flowing_water", new WaterFluid.Flowing());
         register("water", new WaterFluid.Source());
         register("flowing_lava", new LavaFluid.Flowing());
         register("lava", new LavaFluid.Source());
-        REGISTRY.validate();
 
-        for (Fluid fluid : REGISTRY) {
+        for (Fluid fluid : Registry.FLUID) {
             for (FluidState fluidState : fluid.stateDefinition().all()) {
                 STATE_REGISTRY.put(fluidState);
             }
@@ -123,7 +120,7 @@ public abstract class Fluid {
     }
 
     private static void register(Identifier identifier, Fluid fluid) {
-        REGISTRY.put(identifier, fluid);
+        Registry.FLUID.register(identifier, fluid);
     }
 }
 

@@ -7,9 +7,8 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.StatType;
-import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 
 public class ScoreboardCriterion {
     public static final Map<String, ScoreboardCriterion> BY_NAME = Maps.newHashMap();
@@ -86,14 +85,14 @@ public class ScoreboardCriterion {
             return null;
         }
 
-        StatType<?> statType = Stats.BY_KEY.get(Identifier.split(string.substring(0, i), '.'));
+        StatType<?> statType = Registry.STAT.get(Identifier.split(string.substring(0, i), '.'));
         return statType == null ? null : getStat(statType, Identifier.split(string.substring(i + 1), '.'));
     }
 
     @Nullable
     private static <T> ScoreboardCriterion getStat(StatType<T> statType, Identifier identifier) {
-        IdRegistry<Identifier, T> idRegistry = statType.getRegistry();
-        return idRegistry.containsKey(identifier) ? statType.get(idRegistry.get(identifier)) : null;
+        Registry<T> registry = statType.getRegistry();
+        return registry.containsKey(identifier) ? statType.get(registry.get(identifier)) : null;
     }
 
     public String getName() {

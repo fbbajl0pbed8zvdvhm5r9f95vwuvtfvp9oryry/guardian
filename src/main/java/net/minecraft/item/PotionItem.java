@@ -15,6 +15,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -93,7 +94,7 @@ public class PotionItem extends Item {
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {
-            for (Potion potion : Potion.REGISTRY) {
+            for (Potion potion : Registry.POTION) {
                 if (potion != Potions.EMPTY) {
                     defaultedList.add(PotionUtils.setPotion(new ItemStack(this), potion));
                 }

@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
-import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -23,6 +22,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 public class EnchantingTableMenu extends InventoryMenu {
@@ -185,7 +185,7 @@ public class EnchantingTableMenu extends InventoryMenu {
                             List<EnchantmentEntry> list = this.getEnchantments(itemStack, n, this.enchantingCosts[n]);
                             if (list != null && !list.isEmpty()) {
                                 EnchantmentEntry enchantmentEntry = list.get(this.random.nextInt(list.size()));
-                                this.enchantmentClues[n] = Enchantment.REGISTRY.getId(enchantmentEntry.enchantment);
+                                this.enchantmentClues[n] = Registry.ENCHANTMENT.getId(enchantmentEntry.enchantment);
                                 this.levelClues[n] = enchantmentEntry.level;
                             }
                         }

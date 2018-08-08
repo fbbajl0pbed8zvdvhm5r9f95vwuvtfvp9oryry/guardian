@@ -2,6 +2,7 @@ package net.minecraft.world.gen;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.util.registry.Registry;
 
 public class FlatWorldLayer {
     private final BlockState state;
@@ -31,7 +32,7 @@ public class FlatWorldLayer {
 
     @Override
     public String toString() {
-        return (this.size > 1 ? this.size + "*" : "") + Block.REGISTRY.getKey(this.state.getBlock());
+        return (this.size > 1 ? this.size + "*" : "") + Registry.BLOCK.getKey(this.state.getBlock());
     }
 }
 

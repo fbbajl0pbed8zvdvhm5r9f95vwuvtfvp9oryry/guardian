@@ -5,14 +5,14 @@ import java.util.List;
 import java.util.Map.Entry;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 
 public class SerializableTagCollection<T> extends TagCollection<T> {
-    private final IdRegistry<Identifier, T> registry;
+    private final Registry<T> registry;
 
-    public SerializableTagCollection(IdRegistry<Identifier, T> idRegistry, String string, String string2) {
-        super(idRegistry::containsKey, idRegistry::get, string, false, string2);
-        this.registry = idRegistry;
+    public SerializableTagCollection(Registry<T> registry, String string, String string2) {
+        super(registry::containsKey, registry::get, string, false, string2);
+        this.registry = registry;
     }
 
     public void serialize(PacketByteBuf packetByteBuf) {

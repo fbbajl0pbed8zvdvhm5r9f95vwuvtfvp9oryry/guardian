@@ -2,6 +2,7 @@ package net.minecraft.world.biome.layer;
 
 import com.google.common.collect.ImmutableList;
 import java.util.function.LongFunction;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.area.Area;
@@ -14,16 +15,16 @@ import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 
 public class Layers {
-    protected static final int WARM_OCEAN = Biome.getId(Biomes.WARM_OCEAN);
-    protected static final int LUKEWARM_OCEAN = Biome.getId(Biomes.LUKEWARM_OCEAN);
-    protected static final int OCEAN = Biome.getId(Biomes.OCEAN);
-    protected static final int COLD_OCEAN = Biome.getId(Biomes.COLD_OCEAN);
-    protected static final int FROZEN_OCEAN = Biome.getId(Biomes.FROZEN_OCEAN);
-    protected static final int DEEP_WARM_OCEAN = Biome.getId(Biomes.DEEP_WARM_OCEAN);
-    protected static final int DEEP_LUKEWARM_OCEAN = Biome.getId(Biomes.DEEP_LUKEWARM_OCEAN);
-    protected static final int DEEP_OCEAN = Biome.getId(Biomes.DEEP_OCEAN);
-    protected static final int DEEP_COLD_OCEAN = Biome.getId(Biomes.DEEP_COLD_OCEAN);
-    protected static final int DEEP_FROZEN_OCEAN = Biome.getId(Biomes.DEEP_FROZEN_OCEAN);
+    protected static final int WARM_OCEAN = Registry.BIOME.getId(Biomes.WARM_OCEAN);
+    protected static final int LUKEWARM_OCEAN = Registry.BIOME.getId(Biomes.LUKEWARM_OCEAN);
+    protected static final int OCEAN = Registry.BIOME.getId(Biomes.OCEAN);
+    protected static final int COLD_OCEAN = Registry.BIOME.getId(Biomes.COLD_OCEAN);
+    protected static final int FROZEN_OCEAN = Registry.BIOME.getId(Biomes.FROZEN_OCEAN);
+    protected static final int DEEP_WARM_OCEAN = Registry.BIOME.getId(Biomes.DEEP_WARM_OCEAN);
+    protected static final int DEEP_LUKEWARM_OCEAN = Registry.BIOME.getId(Biomes.DEEP_LUKEWARM_OCEAN);
+    protected static final int DEEP_OCEAN = Registry.BIOME.getId(Biomes.DEEP_OCEAN);
+    protected static final int DEEP_COLD_OCEAN = Registry.BIOME.getId(Biomes.DEEP_COLD_OCEAN);
+    protected static final int DEEP_FROZEN_OCEAN = Registry.BIOME.getId(Biomes.DEEP_FROZEN_OCEAN);
 
     private static <T extends Area, C extends BigContext<T>> AreaFactory<T> zoom(
         long l, AreaTransformer1 areaTransformer1, AreaFactory<T> areaFactory, int i, LongFunction<C> longFunction
@@ -124,8 +125,8 @@ public class Layers {
         if (i == j) {
             return true;
         } else {
-            Biome biome = Biome.byId(i);
-            Biome biome2 = Biome.byId(j);
+            Biome biome = Registry.BIOME.get(i);
+            Biome biome2 = Registry.BIOME.get(j);
             if (biome == null || biome2 == null) {
                 return false;
             } else if (biome != Biomes.MESA_ROCK && biome != Biomes.MESA_CLEAR_ROCK) {

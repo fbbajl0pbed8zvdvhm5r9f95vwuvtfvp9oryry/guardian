@@ -503,11 +503,11 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     }
 
     protected void putPlayerOnBack(PlayerEntity playerEntity) {
-        playerEntity.yaw = this.yaw;
-        playerEntity.pitch = this.pitch;
         this.setEatingHay(false);
         this.setAngry(false);
         if (!this.world.isClient) {
+            playerEntity.yaw = this.yaw;
+            playerEntity.pitch = this.pitch;
             playerEntity.startRiding(this);
         }
     }

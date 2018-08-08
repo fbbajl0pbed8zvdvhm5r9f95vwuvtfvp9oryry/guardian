@@ -7,10 +7,11 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.TagCollection;
+import net.minecraft.util.registry.Registry;
 
 public class FluidTagsProvider extends TagsProvider<Fluid> {
     public FluidTagsProvider(DataGenerator dataGenerator) {
-        super(dataGenerator, Fluid.REGISTRY);
+        super(dataGenerator, Registry.FLUID);
     }
 
     @Override

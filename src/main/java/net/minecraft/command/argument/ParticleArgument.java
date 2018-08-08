@@ -16,6 +16,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.registry.Registry;
 
 public class ParticleArgument implements ArgumentType<ParticleOptions> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "particle with options");
@@ -42,7 +43,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
 
     public static ParticleOptions parseParticle(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.parse(stringReader);
-        ParticleType<?> particleType = ParticleType.BY_ID.get(identifier);
+        ParticleType<?> particleType = Registry.PARTICLE_TYPE.get(identifier);
         if (particleType == null) {
             throw UNKNOWN_PARTICLE_EXCEPTION.create(identifier);
         } else {
@@ -56,7 +57,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SuggestionProvider.suggestResource(ParticleType.BY_ID.entrySet(), suggestionsBuilder);
+        return SuggestionProvider.suggestResource(Registry.PARTICLE_TYPE.keySet(), suggestionsBuilder);
     }
 }
 

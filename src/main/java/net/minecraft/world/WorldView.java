@@ -119,9 +119,8 @@ public interface WorldView extends BlockView {
         WorldBorder worldBorder = this.getWorldBorder();
         boolean bl2 = worldBorder.getMinX() < i && j < worldBorder.getMaxX() && worldBorder.getMinZ() < m && n < worldBorder.getMaxZ();
         VoxelSet voxelSet = new BitSetVoxelSet(j - i, l - k, n - m);
-        java.util.function.Predicate<VoxelShape> predicate = voxelShape3 -> !voxelShape3.isEmpty()
-            && !VoxelShapes.overlap(voxelShape2, voxelShape3, BooleanOp.AND)
-            && VoxelShapes.overlap(voxelShape, voxelShape3, BooleanOp.AND);
+        java.util.function.Predicate<VoxelShape> predicate = voxelShape2x -> !voxelShape2x.isEmpty()
+            && VoxelShapes.overlap(voxelShape, voxelShape2x, BooleanOp.AND);
         Stream<VoxelShape> stream = StreamSupport.stream(BlockPos.Mutable.iterateRegionMutable(i, k, m, j - 1, l - 1, n - 1).spliterator(), false)
             .map(mutable -> {
                 int o = mutable.getX();
@@ -131,18 +130,21 @@ public interface WorldView extends BlockView {
                 boolean bl4 = p == k || p == l - 1;
                 boolean bl5 = q == m || q == n - 1;
                 if ((!bl3 || !bl4) && (!bl4 || !bl5) && (!bl5 || !bl3) && this.isChunkLoaded(mutable)) {
-                    VoxelShape voxelShape2x;
+                    VoxelShape voxelShape3;
                     if (bl && !bl2 && !worldBorder.contains(mutable)) {
-                        voxelShape2x = VoxelShapes.block();
+                        voxelShape3 = VoxelShapes.block();
                     } else {
-                        voxelShape2x = this.getBlockState(mutable).getCollisionShape(this, mutable);
+                        voxelShape3 = this.getBlockState(mutable).getCollisionShape(this, mutable);
                     }
 
-                    if (voxelShape2x == VoxelShapes.block()) {
+                    VoxelShape voxelShape4 = voxelShape2.move(-o, -p, -q);
+                    if (VoxelShapes.overlap(voxelShape4, voxelShape3, BooleanOp.AND)) {
+                        return VoxelShapes.empty();
+                    } else if (voxelShape3 == VoxelShapes.block()) {
                         voxelSet.set(o - i, p - k, q - m, true, true);
                         return VoxelShapes.empty();
                     } else {
-                        return voxelShape2x.move(o, p, q);
+                        return voxelShape3.move(o, p, q);
                     }
                 } else {
                     return VoxelShapes.empty();

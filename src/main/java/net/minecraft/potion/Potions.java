@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import java.util.Set;
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 
 public class Potions {
     private static final Set<Potion> ALL;
@@ -51,7 +52,7 @@ public class Potions {
     public static final Potion LONG_FLOW_FALLING;
 
     private static Potion getOrThrow(String string) {
-        Potion potion = Potion.REGISTRY.get(new Identifier(string));
+        Potion potion = Registry.POTION.getOrDefault(new Identifier(string));
         if (!ALL.add(potion)) {
             throw new IllegalStateException("Invalid Potion requested: " + string);
         } else {

@@ -9,6 +9,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.feature.Feature;
@@ -105,7 +106,7 @@ public class LocationPredicate {
         }
 
         if (this.biome != null) {
-            jsonObject.addProperty("biome", Biome.REGISTRY.getKey(this.biome).toString());
+            jsonObject.addProperty("biome", Registry.BIOME.getKey(this.biome).toString());
         }
 
         return jsonObject;
@@ -125,7 +126,7 @@ public class LocationPredicate {
             Biome biome = null;
             if (jsonObject.has("biome")) {
                 Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "biome"));
-                biome = Biome.REGISTRY.get(identifier);
+                biome = Registry.BIOME.get(identifier);
                 if (biome == null) {
                     throw new JsonSyntaxException("Unknown biome '" + identifier + "'");
                 }

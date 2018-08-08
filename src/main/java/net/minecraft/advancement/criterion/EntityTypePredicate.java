@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.registry.Registry;
 
 public class EntityTypePredicate {
     public static final EntityTypePredicate ANY = new EntityTypePredicate();
@@ -32,9 +33,9 @@ public class EntityTypePredicate {
         if (jsonElement != null && !jsonElement.isJsonNull()) {
             String string = JsonUtils.asString(jsonElement, "type");
             Identifier identifier = new Identifier(string);
-            EntityType<?> entityType = EntityType.REGISTRY.get(identifier);
+            EntityType<?> entityType = Registry.ENTITY_TYPE.get(identifier);
             if (entityType == null) {
-                throw new JsonSyntaxException("Unknown entity type '" + identifier + "', valid types are: " + COMMA_JOINER.join(EntityType.REGISTRY.entrySet()));
+                throw new JsonSyntaxException("Unknown entity type '" + identifier + "', valid types are: " + COMMA_JOINER.join(Registry.ENTITY_TYPE.keySet()));
             } else {
                 return new EntityTypePredicate(entityType);
             }
@@ -44,7 +45,7 @@ public class EntityTypePredicate {
     }
 
     public JsonElement toJson() {
-        return this.type == null ? JsonNull.INSTANCE : new JsonPrimitive(EntityType.REGISTRY.getKey(this.type).toString());
+        return this.type == null ? JsonNull.INSTANCE : new JsonPrimitive(Registry.ENTITY_TYPE.getKey(this.type).toString());
     }
 }
 

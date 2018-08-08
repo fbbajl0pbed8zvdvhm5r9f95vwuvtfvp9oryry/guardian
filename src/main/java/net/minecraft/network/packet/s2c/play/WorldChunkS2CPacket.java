@@ -14,6 +14,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
@@ -121,7 +122,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
             Biome[] biomes = worldChunk.getBiomes();
 
             for (int m = 0; m < biomes.length; m++) {
-                packetByteBuf.writeInt(Biome.REGISTRY.getId(biomes[m]));
+                packetByteBuf.writeInt(Registry.BIOME.getId(biomes[m]));
             }
         }
 

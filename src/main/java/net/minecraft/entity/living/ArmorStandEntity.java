@@ -350,13 +350,15 @@ public class ArmorStandEntity extends LivingEntity {
             equipmentSlot = EquipmentSlot.LEGS;
         } else if (d >= 1.6 && this.isEquipmentSlotFilled(EquipmentSlot.HEAD)) {
             equipmentSlot = EquipmentSlot.HEAD;
+        } else if (!this.isEquipmentSlotFilled(EquipmentSlot.MAIN_HAND) && this.isEquipmentSlotFilled(EquipmentSlot.OFF_HAND)) {
+            equipmentSlot = EquipmentSlot.OFF_HAND;
         }
 
         return equipmentSlot;
     }
 
-    private boolean isDisabled(EquipmentSlot equipmentSlot) {
-        return (this.getDisabledSlots & 1 << equipmentSlot.getFilter()) != 0;
+    public boolean isDisabled(EquipmentSlot equipmentSlot) {
+        return (this.getDisabledSlots & 1 << equipmentSlot.getFilter()) != 0 || equipmentSlot.getType() == EquipmentSlot.Type.HAND && !this.isShowArms();
     }
 
     private void swapItem(PlayerEntity playerEntity, EquipmentSlot equipmentSlot, ItemStack itemStack, InteractionHand interactionHand) {

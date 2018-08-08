@@ -513,6 +513,10 @@ public class GlStateManager {
         GL11.glRotatef(f, g, h, i);
     }
 
+    public static void rotated(double d, double e, double f, double g) {
+        GL11.glRotated(d, e, f, g);
+    }
+
     public static void scalef(float f, float g, float h) {
         GL11.glScalef(f, g, h);
     }

@@ -9,6 +9,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.registry.Registry;
 
 public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
     private float x;
@@ -40,7 +41,7 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        ParticleType<?> particleType = ParticleType.BY_ID.get(packetByteBuf.readInt());
+        ParticleType<?> particleType = Registry.PARTICLE_TYPE.get(packetByteBuf.readInt());
         if (particleType == null) {
             particleType = ParticleTypes.BARRIER;
         }
@@ -63,7 +64,7 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeInt(ParticleType.BY_ID.getId((ParticleType<? extends ParticleOptions>)this.type.getType()));
+        packetByteBuf.writeInt(Registry.PARTICLE_TYPE.getId((ParticleType<? extends ParticleOptions>)this.type.getType()));
         packetByteBuf.writeBoolean(this.ignoreDistance);
         packetByteBuf.writeFloat(this.x);
         packetByteBuf.writeFloat(this.y);

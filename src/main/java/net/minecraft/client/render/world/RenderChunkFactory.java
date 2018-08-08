@@ -6,6 +6,6 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public interface RenderChunkFactory {
-    RenderChunk createChunk(World world, WorldRenderer worldRenderer, int i);
+    RenderChunk create(World world, WorldRenderer worldRenderer);
 }
 

@@ -779,8 +779,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         boolean bl = false;
+        float h = 0.0F;
         if (f > 0.0F && this.bypassesShield(damageSource)) {
             this.damageShield(f);
+            h = f;
             f = 0.0F;
             if (!damageSource.isProjectile()) {
                 Entity entity = damageSource.getSource();
@@ -854,13 +856,13 @@ public abstract class LivingEntity extends Entity {
             if (entity2 != null) {
                 double e = entity2.x - this.x;
 
-                double h;
-                for (h = entity2.z - this.z; e * e + h * h < 1.0E-4; h = (Math.random() - Math.random()) * 0.01) {
+                double i;
+                for (i = entity2.z - this.z; e * e + i * i < 1.0E-4; i = (Math.random() - Math.random()) * 0.01) {
                     e = (Math.random() - Math.random()) * 0.01;
                 }
 
-                this.damagedSwingDir = (float)(MathHelper.fastAtan2(h, e) * 180.0F / (float)Math.PI - this.yaw);
-                this.applyKnockback(entity2, 0.4F, e, h);
+                this.damagedSwingDir = (float)(MathHelper.fastAtan2(i, e) * 180.0F / (float)Math.PI - this.yaw);
+                this.applyKnockback(entity2, 0.4F, e, i);
             } else {
                 this.damagedSwingDir = (int)(Math.random() * 2.0) * 180;
             }
@@ -887,6 +889,9 @@ public abstract class LivingEntity extends Entity {
 
         if (this instanceof ServerPlayerEntity) {
             CriterionTriggers.ENTITY_HURT_PLAYER.run((ServerPlayerEntity)this, damageSource, g, f, bl);
+            if (h > 0.0F && h < 3.4028235E37F) {
+                ((ServerPlayerEntity)this).incrementStat(Stats.DAMAGE_BLOCKED_BY_SHIELD, Math.round(h * 10.0F));
+            }
         }
 
         if (entity2 instanceof ServerPlayerEntity) {
@@ -1130,16 +1135,25 @@ public abstract class LivingEntity extends Entity {
             int i = (this.getEffectInstance(StatusEffects.RESISTANCE).getAmplifier() + 1) * 5;
             int j = 25 - i;
             float g = f * j;
-            f = g / 25.0F;
+            float h = f;
+            f = Math.max(g / 25.0F, 0.0F);
+            float k = h - f;
+            if (k > 0.0F && k < 3.4028235E37F) {
+                if (this instanceof ServerPlayerEntity) {
+                    ((ServerPlayerEntity)this).incrementStat(Stats.DAMAGE_RESISTED, Math.round(k * 10.0F));
+                } else if (damageSource.getAttacker() instanceof ServerPlayerEntity) {
+                    ((ServerPlayerEntity)damageSource.getAttacker()).incrementStat(Stats.DAMAGE_DEALT_RESISTED, Math.round(k * 10.0F));
+                }
+            }
         }
 
         if (f <= 0.0F) {
             return 0.0F;
         }
 
-        int k = EnchantmentHelper.modifyProtection(this.getArmor(), damageSource);
-        if (k > 0) {
-            f = DamageHelper.getDamageAfterEnchantments(f, k);
+        int l = EnchantmentHelper.modifyProtection(this.getArmor(), damageSource);
+        if (l > 0) {
+            f = DamageHelper.getDamageAfterEnchantments(f, l);
         }
 
         return f;
@@ -1152,10 +1166,15 @@ public abstract class LivingEntity extends Entity {
             float g = f;
             f = Math.max(f - this.getAbsorption(), 0.0F);
             this.setAbsorption(this.getAbsorption() - (g - f));
+            float h = g - f;
+            if (h > 0.0F && h < 3.4028235E37F && damageSource.getAttacker() instanceof ServerPlayerEntity) {
+                ((ServerPlayerEntity)damageSource.getAttacker()).incrementStat(Stats.DAMAGE_DEALT_ABSORBED, Math.round(h * 10.0F));
+            }
+
             if (f != 0.0F) {
-                float h = this.getHealth();
-                this.setHealth(h - f);
-                this.getDamageTracker().recordDamage(damageSource, h, f);
+                float i = this.getHealth();
+                this.setHealth(i - f);
+                this.getDamageTracker().recordDamage(damageSource, i, f);
                 this.setAbsorption(this.getAbsorption() - f);
             }
         }
@@ -1383,7 +1402,7 @@ public abstract class LivingEntity extends Entity {
                     double u = o + s;
                     double v = p + t;
                     Box box2 = box.moved(s, 0.0, t);
-                    if (this.world.hasNoCollisions(null, box2)) {
+                    if (this.world.hasNoCollisions(this, box2)) {
                         if (this.world.getBlockState(new BlockPos(u, this.y, v)).isFullBlock()) {
                             this.teleport(u, this.y + 1.0, v);
                             return;
@@ -1395,7 +1414,7 @@ public abstract class LivingEntity extends Entity {
                             m = this.y + 1.0;
                             n = v;
                         }
-                    } else if (this.world.hasNoCollisions(null, box2.moved(0.0, 1.0, 0.0))
+                    } else if (this.world.hasNoCollisions(this, box2.moved(0.0, 1.0, 0.0))
                         && this.world.getBlockState(new BlockPos(u, this.y + 1.0, v)).isFullBlock()) {
                         l = u;
                         m = this.y + 2.0;
@@ -1420,9 +1439,9 @@ public abstract class LivingEntity extends Entity {
             double j = this.x + h * e;
             double k = this.z + i * e;
             this.setPosition(j, entity.y + entity.height + 0.001, k);
-            if (!this.world.hasNoCollisions(null, this.getShape())) {
+            if (!this.world.hasNoCollisions(this, this.getShape().union(entity.getShape()))) {
                 this.setPosition(j, entity.y + entity.height + 1.001, k);
-                if (!this.world.hasNoCollisions(null, this.getShape())) {
+                if (!this.world.hasNoCollisions(this, this.getShape().union(entity.getShape()))) {
                     this.setPosition(entity.x, entity.y + this.height + 0.001, entity.z);
                 }
             }

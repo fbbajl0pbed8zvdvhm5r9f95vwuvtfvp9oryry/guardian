@@ -27,10 +27,10 @@ public class SmallFireballEntity extends ProjectileEntity {
         if (!this.world.isClient) {
             if (hitResult.entity != null) {
                 if (!hitResult.entity.isImmuneToFire()) {
+                    hitResult.entity.setOnFireFor(5);
                     boolean bl = hitResult.entity.takeDamage(DamageSource.fireball(this, this.shooter), 5.0F);
                     if (bl) {
                         this.damageEntity(this.shooter, hitResult.entity);
-                        hitResult.entity.setOnFireFor(5);
                     }
                 }
             } else {

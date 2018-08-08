@@ -28,6 +28,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.registry.Registry;
 
 public final class Ingredient implements Predicate<ItemStack> {
     private static final Predicate<? super Ingredient.Value> NOT_ALL_EMPTY = value -> !value.getItems().stream().allMatch(ItemStack::isEmpty);
@@ -167,7 +168,7 @@ public final class Ingredient implements Predicate<ItemStack> {
 
         if (jsonObject.has("item")) {
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "item"));
-            Item item = Item.REGISTRY.get(identifier);
+            Item item = Registry.ITEM.get(identifier);
             if (item == null) {
                 throw new JsonSyntaxException("Unknown item '" + identifier + "'");
             } else {
@@ -201,7 +202,7 @@ public final class Ingredient implements Predicate<ItemStack> {
         @Override
         public JsonObject toJson() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("item", Item.REGISTRY.getKey(this.item.getItem()).toString());
+            jsonObject.addProperty("item", Registry.ITEM.getKey(this.item.getItem()).toString());
             return jsonObject;
         }
     }

@@ -7,6 +7,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
@@ -76,7 +77,7 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
 
     @Nullable
     @Override
-    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i) {
+    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i, boolean bl) {
         if (!chunkGenerator.getBiomeSource().canGenerateStructure(this)) {
             return null;
         }
@@ -113,7 +114,7 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
         this.currentSeed = chunkGenerator.getSeed();
         List<Biome> list = Lists.newArrayList();
 
-        for (Biome biome : Biome.REGISTRY) {
+        for (Biome biome : Registry.BIOME) {
             if (biome != null && chunkGenerator.canGenerateStructure(biome, Feature.STRONGHOLD)) {
                 list.add(biome);
             }

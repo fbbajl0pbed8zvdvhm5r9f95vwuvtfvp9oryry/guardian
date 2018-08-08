@@ -13,6 +13,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Half;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -75,7 +76,7 @@ public class BlockColors {
     }
 
     public int get(BlockState blockState, World world, BlockPos blockPos) {
-        BlockColor blockColor = this.registry.get(Block.REGISTRY.getId(blockState.getBlock()));
+        BlockColor blockColor = this.registry.get(Registry.BLOCK.getId(blockState.getBlock()));
         if (blockColor != null) {
             return blockColor.getColor(blockState, null, null, 0);
         }
@@ -85,13 +86,13 @@ public class BlockColors {
     }
 
     public int get(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
-        BlockColor blockColor = this.registry.get(Block.REGISTRY.getId(blockState.getBlock()));
+        BlockColor blockColor = this.registry.get(Registry.BLOCK.getId(blockState.getBlock()));
         return blockColor == null ? -1 : blockColor.getColor(blockState, worldView, blockPos, i);
     }
 
     public void register(BlockColor blockColor, Block... blocks) {
         for (Block block : blocks) {
-            this.registry.put(blockColor, Block.REGISTRY.getId(block));
+            this.registry.put(blockColor, Registry.BLOCK.getId(block));
         }
     }
 }

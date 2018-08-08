@@ -58,10 +58,12 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         GlStateManager.normal3f(0.0F, 0.0F, -0.010416667F);
         GlStateManager.depthMask(false);
         if (i < 0) {
-            for (int k = 0; k < signBlockEntity.lines.length; k++) {
-                if (signBlockEntity.lines[k] != null) {
-                    List<Text> list = TextRenderUtils.wrapText(signBlockEntity.lines[k], 90, textRenderer, false, true);
-                    String string = list.isEmpty() ? "" : list.get(0).getFormattedString();
+            for (int k = 0; k < 4; k++) {
+                String string = signBlockEntity.getLineForRendering(k, text -> {
+                    List<Text> list = TextRenderUtils.wrapText(text, 90, textRenderer, false, true);
+                    return list.isEmpty() ? "" : list.get(0).getFormattedString();
+                });
+                if (string != null) {
                     if (k == signBlockEntity.currentRow) {
                         string = "> " + string + " <";
                     }

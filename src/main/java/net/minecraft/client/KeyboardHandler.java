@@ -18,7 +18,6 @@ import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.render.platform.InputConstants;
 import net.minecraft.command.argument.BlockStateParser;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
@@ -30,6 +29,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.dimension.DimensionType;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
@@ -209,7 +209,7 @@ public class KeyboardHandler {
                         return;
                     }
 
-                    Identifier identifier = EntityType.REGISTRY.getKey(entity.getType());
+                    Identifier identifier = Registry.ENTITY_TYPE.getKey(entity.getType());
                     Vec3d vec3d = new Vec3d(entity.x, entity.y, entity.z);
                     if (bl) {
                         if (bl2) {

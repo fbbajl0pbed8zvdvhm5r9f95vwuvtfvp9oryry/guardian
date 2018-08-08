@@ -6,16 +6,14 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.registry.DefaultedIdRegistry;
+import net.minecraft.util.registry.Registry;
 
 public class Potion {
-    private static final Identifier EMPTY_ID = new Identifier("empty");
-    public static final DefaultedIdRegistry<Identifier, Potion> REGISTRY = new DefaultedIdRegistry<>(EMPTY_ID);
     private final String name;
     private final ImmutableList<StatusEffectInstance> effects;
 
     public static Potion get(String string) {
-        return REGISTRY.get(Identifier.parse(string));
+        return Registry.POTION.getOrDefault(Identifier.parse(string));
     }
 
     public Potion(StatusEffectInstance... statusEffectInstances) {
@@ -28,7 +26,7 @@ public class Potion {
     }
 
     public String getName(String string) {
-        return string + (this.name == null ? REGISTRY.getKey(this).getPath() : this.name);
+        return string + (this.name == null ? Registry.POTION.getKey(this).getPath() : this.name);
     }
 
     public List<StatusEffectInstance> getEffects() {
@@ -88,11 +86,10 @@ public class Potion {
         register("luck", new Potion("luck", new StatusEffectInstance(StatusEffects.LUCK, 6000)));
         register("slow_falling", new Potion(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 1800)));
         register("long_slow_falling", new Potion("slow_falling", new StatusEffectInstance(StatusEffects.SLOW_FALLING, 4800)));
-        REGISTRY.validate();
     }
 
     protected static void register(String string, Potion potion) {
-        REGISTRY.put(new Identifier(string), potion);
+        Registry.POTION.register(new Identifier(string), potion);
     }
 
     public boolean hasInstantEffects() {

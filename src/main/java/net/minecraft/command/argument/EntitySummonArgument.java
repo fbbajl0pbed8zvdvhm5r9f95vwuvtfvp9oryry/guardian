@@ -11,6 +11,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.registry.Registry;
 
 public class EntitySummonArgument implements ArgumentType<Identifier> {
     private static final Collection<String> EXAMPLES = Arrays.asList("minecraft:pig", "cow");
@@ -27,7 +28,7 @@ public class EntitySummonArgument implements ArgumentType<Identifier> {
     }
 
     private static final Identifier verifyCanSummon(Identifier identifier) throws CommandSyntaxException {
-        EntityType<?> entityType = EntityType.REGISTRY.get(identifier);
+        EntityType<?> entityType = Registry.ENTITY_TYPE.get(identifier);
         if (entityType != null && entityType.isSummonable()) {
             return identifier;
         } else {

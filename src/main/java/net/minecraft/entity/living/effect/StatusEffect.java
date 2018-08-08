@@ -20,10 +20,9 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 
 public class StatusEffect {
-    public static final IdRegistry<Identifier, StatusEffect> REGISTRY = new IdRegistry<>();
     private final Map<EntityAttribute, AttributeModifier> modifiers = Maps.newHashMap();
     private final boolean harmful;
     private final int potionColor;
@@ -35,11 +34,11 @@ public class StatusEffect {
 
     @Nullable
     public static StatusEffect byId(int i) {
-        return REGISTRY.get(i);
+        return Registry.STATUS_EFFECT.get(i);
     }
 
     public static int getId(StatusEffect statusEffect) {
-        return REGISTRY.getId(statusEffect);
+        return Registry.STATUS_EFFECT.getId(statusEffect);
     }
 
     protected StatusEffect(boolean bl, int i) {
@@ -127,7 +126,7 @@ public class StatusEffect {
 
     protected String makeTranslationKey() {
         if (this.key == null) {
-            this.key = Utils.makeTranslationKey("effect", REGISTRY.getKey(this));
+            this.key = Utils.makeTranslationKey("effect", Registry.STATUS_EFFECT.getKey(this));
         }
 
         return this.key;
@@ -297,7 +296,7 @@ public class StatusEffect {
     }
 
     private static void register(int i, String string, StatusEffect statusEffect) {
-        REGISTRY.register(i, new Identifier(string), statusEffect);
+        Registry.STATUS_EFFECT.register(i, new Identifier(string), statusEffect);
     }
 }
 

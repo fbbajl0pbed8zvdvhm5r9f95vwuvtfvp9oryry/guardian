@@ -2,6 +2,7 @@ package net.minecraft.world.biome;
 
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 
 public abstract class Biomes {
     public static final Biome OCEAN;
@@ -80,7 +81,7 @@ public abstract class Biomes {
     public static final Biome MUTATED_MESA_CLEAR_ROCK;
 
     private static Biome getOrThrow(String string) {
-        Biome biome = Biome.REGISTRY.get(new Identifier(string));
+        Biome biome = Registry.BIOME.get(new Identifier(string));
         if (biome == null) {
             throw new IllegalStateException("Invalid Biome requested: " + string);
         } else {

@@ -3,47 +3,41 @@ package net.minecraft.util.registry;
 import java.util.Random;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import org.apache.commons.lang3.Validate;
+import net.minecraft.resource.Identifier;
 
-public class DefaultedIdRegistry<K, V> extends IdRegistry<K, V> {
-    private final K defaultKey;
+public class DefaultedIdRegistry<V> extends IdRegistry<V> {
+    private final Identifier defaultId;
     private V defaultValue;
 
-    public DefaultedIdRegistry(K object) {
-        this.defaultKey = object;
+    public DefaultedIdRegistry(Identifier identifier) {
+        this.defaultId = identifier;
     }
 
     @Override
-    public void register(int i, K object, V object2) {
-        if (this.defaultKey.equals(object)) {
-            this.defaultValue = object2;
+    public void register(int i, Identifier identifier, V object) {
+        if (this.defaultId.equals(identifier)) {
+            this.defaultValue = object;
         }
 
-        super.register(i, object, object2);
-    }
-
-    public void validate() {
-        Validate.notNull(this.defaultValue, "Missing default of DefaultedMappedRegistry: " + this.defaultKey);
+        super.register(i, identifier, object);
     }
 
     @Override
-    public int getId(V object) {
+    public int getId(@Nullable V object) {
         int i = super.getId(object);
         return i == -1 ? super.getId(this.defaultValue) : i;
     }
 
-    @Nonnull
     @Override
-    public K getKey(V object) {
-        K object2 = super.getKey(object);
-        return object2 == null ? this.defaultKey : object2;
+    public Identifier getKey(V object) {
+        Identifier identifier = super.getKey(object);
+        return identifier == null ? this.defaultId : identifier;
     }
 
-    @Nonnull
     @Override
-    public V get(@Nullable K object) {
-        V object2 = super.get(object);
-        return object2 == null ? this.defaultValue : object2;
+    public V getOrDefault(@Nullable Identifier identifier) {
+        V object = this.get(identifier);
+        return object == null ? this.defaultValue : object;
     }
 
     @Nonnull
@@ -55,9 +49,14 @@ public class DefaultedIdRegistry<K, V> extends IdRegistry<K, V> {
 
     @Nonnull
     @Override
-    public V getRandom(Random random) {
-        V object = super.getRandom(random);
+    public V pick(Random random) {
+        V object = super.pick(random);
         return object == null ? this.defaultValue : object;
+    }
+
+    @Override
+    public Identifier getDefaultKey() {
+        return this.defaultId;
     }
 }
 

@@ -74,6 +74,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -156,7 +157,7 @@ public class ParticleManager {
     }
 
     public <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleFactory<T> particleFactory) {
-        this.factories.put(ParticleType.BY_ID.getId(particleType), particleFactory);
+        this.factories.put(Registry.PARTICLE_TYPE.getId(particleType), particleFactory);
     }
 
     public void addEmitter(Entity entity, ParticleOptions particleOptions) {
@@ -181,7 +182,7 @@ public class ParticleManager {
     @Nullable
     private <T extends ParticleOptions> Particle createParticle(T particleOptions, double d, double e, double f, double g, double h, double i) {
         ParticleFactory<T> particleFactory = (ParticleFactory<T>)this.factories
-            .get(ParticleType.BY_ID.getId((ParticleType<? extends ParticleOptions>)particleOptions.getType()));
+            .get(Registry.PARTICLE_TYPE.getId((ParticleType<? extends ParticleOptions>)particleOptions.getType()));
         return particleFactory == null ? null : particleFactory.create(particleOptions, this.world, d, e, f, g, h, i);
     }
 

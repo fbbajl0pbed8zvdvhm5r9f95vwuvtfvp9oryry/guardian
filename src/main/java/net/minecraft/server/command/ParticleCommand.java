@@ -16,6 +16,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.registry.Registry;
 
 public class ParticleCommand {
     private static final SimpleCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new SimpleCommandExceptionType(
@@ -165,7 +166,7 @@ public class ParticleCommand {
 
         commandSourceStack.sendSuccess(
             new TranslatableText(
-                "commands.particle.success", ParticleType.BY_ID.getKey((ParticleType<? extends ParticleOptions>)particleOptions.getType()).toString()
+                "commands.particle.success", Registry.PARTICLE_TYPE.getKey((ParticleType<? extends ParticleOptions>)particleOptions.getType()).toString()
             ),
             true
         );

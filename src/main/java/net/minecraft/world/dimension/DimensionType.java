@@ -4,10 +4,9 @@ import java.io.File;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.Registry;
 
 public class DimensionType {
-    private static final IdRegistry<Identifier, DimensionType> REGISTRY = new IdRegistry<>();
     public static final DimensionType OVERWORLD = register("overworld", new DimensionType(1, "", "", OverworldDimension::new));
     public static final DimensionType NETHER = register("the_nether", new DimensionType(0, "_nether", "DIM-1", NetherDimension::new));
     public static final DimensionType THE_END = register("the_end", new DimensionType(2, "_end", "DIM1", TheEndDimension::new));
@@ -16,8 +15,11 @@ public class DimensionType {
     private final String suffix;
     private final Supplier<? extends Dimension> factory;
 
+    public static void init() {
+    }
+
     private static DimensionType register(String string, DimensionType dimensionType) {
-        REGISTRY.register(dimensionType.id, new Identifier(string), dimensionType);
+        Registry.DIMENSION_TYPE.register(dimensionType.id, new Identifier(string), dimensionType);
         return dimensionType;
     }
 
@@ -29,7 +31,7 @@ public class DimensionType {
     }
 
     public static Iterable<DimensionType> getAll() {
-        return REGISTRY;
+        return Registry.DIMENSION_TYPE;
     }
 
     public int getId() {
@@ -55,17 +57,17 @@ public class DimensionType {
 
     @Nullable
     public static DimensionType byId(int i) {
-        return REGISTRY.get(i - -1);
+        return Registry.DIMENSION_TYPE.get(i - -1);
     }
 
     @Nullable
     public static DimensionType byKey(Identifier identifier) {
-        return REGISTRY.get(identifier);
+        return Registry.DIMENSION_TYPE.get(identifier);
     }
 
     @Nullable
     public static Identifier getKey(DimensionType dimensionType) {
-        return REGISTRY.getKey(dimensionType);
+        return Registry.DIMENSION_TYPE.getKey(dimensionType);
     }
 }
 
