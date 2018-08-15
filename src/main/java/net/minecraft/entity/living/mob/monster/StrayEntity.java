@@ -21,8 +21,8 @@ public class StrayEntity extends AbstractSkeletonEntity {
     }
 
     @Override
-    public boolean m_3712793(WorldAccess worldAccess) {
-        return super.m_3712793(worldAccess) && worldAccess.hasSkyAccess(new BlockPos(this));
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+        return super.canSpawn(worldAccess, bl) && (bl || worldAccess.hasSkyAccess(new BlockPos(this)));
     }
 
     @Nullable

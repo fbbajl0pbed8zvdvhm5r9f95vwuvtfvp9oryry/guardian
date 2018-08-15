@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -32,11 +34,20 @@ import net.minecraft.world.WorldView;
 public class LiquidBlock extends Block implements Bucketable {
     public static final IntegerProperty LEVEL = net.minecraft.state.property.Properties.LEVEL_15;
     protected final FlowingFluid liquid;
+    private final List<FluidState> fluidStates;
     private final Map<BlockState, VoxelShape> shapes = Maps.newIdentityHashMap();
 
     protected LiquidBlock(FlowingFluid flowingFluid, Block.Properties properties) {
         super(properties);
         this.liquid = flowingFluid;
+        this.fluidStates = Lists.newArrayList();
+        this.fluidStates.add(flowingFluid.asSource(false));
+
+        for (int i = 1; i < 8; i++) {
+            this.fluidStates.add(flowingFluid.asFlowing(8 - i, false));
+        }
+
+        this.fluidStates.add(flowingFluid.asFlowing(8, true));
         this.setDefaultState(this.stateDefinition.any().set(LEVEL, 0));
     }
 
@@ -58,11 +69,7 @@ public class LiquidBlock extends Block implements Bucketable {
     @Override
     public FluidState getFluidState(BlockState blockState) {
         int i = blockState.get(LEVEL);
-        if (i >= 8) {
-            return this.liquid.asFlowing(8, true);
-        } else {
-            return i == 0 ? this.liquid.asSource(false) : this.liquid.asFlowing(8 - i, false);
-        }
+        return this.fluidStates.get(Math.min(i, 8));
     }
 
     @Override

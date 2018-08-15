@@ -43,7 +43,7 @@ public class BucketItem extends Item {
 
         if (hitResult.type == HitResult.Type.BLOCK) {
             BlockPos blockPos = hitResult.getPos();
-            if (!world.canModify(playerEntity, blockPos)) {
+            if (!world.canModify(playerEntity, blockPos) || !playerEntity.canUseItemOn(blockPos, hitResult.face, itemStack)) {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             }
 

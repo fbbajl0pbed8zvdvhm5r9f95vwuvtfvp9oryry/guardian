@@ -763,7 +763,6 @@ public abstract class LivingEntity extends Entity {
             return false;
         }
 
-        this.farFromPlayerTicks = 0;
         if (this.getHealth() <= 0.0F) {
             return false;
         }
@@ -772,6 +771,7 @@ public abstract class LivingEntity extends Entity {
             return false;
         }
 
+        this.farFromPlayerTicks = 0;
         float g = f;
         if ((damageSource == DamageSource.ANVIL || damageSource == DamageSource.FALLING_BLOCK) && !this.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
             this.getEquipment(EquipmentSlot.HEAD).takeDamageAndBreak((int)(f * 4.0F + this.random.nextFloat() * f * 2.0F), this);

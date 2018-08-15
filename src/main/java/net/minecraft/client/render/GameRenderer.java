@@ -242,7 +242,6 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
         this.tickFov();
         this.lightMap.tick();
-        this.fogRenderer.tick();
         this.newCamPos = 4.0F;
         if (this.minecraft.getCamera() == null) {
             this.minecraft.setCamera(this.minecraft.player);

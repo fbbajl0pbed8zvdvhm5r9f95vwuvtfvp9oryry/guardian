@@ -31,8 +31,6 @@ public class FogRenderer {
     private float fogRed;
     private float fogGreen;
     private float fogBlue;
-    private float fogBrightness;
-    private float oldFogBrightness;
     private float oldFogRed = -1.0F;
     private float oldFogGreen = -1.0F;
     private float oldFogBlue = -1.0F;
@@ -46,14 +44,6 @@ public class FogRenderer {
         this.gameRenderer = gameRenderer;
         this.minecraft = gameRenderer.getMinecraft();
         ((Buffer)this.blackBuffer.put(0.0F).put(0.0F).put(0.0F).put(1.0F)).flip();
-    }
-
-    public void tick() {
-        this.fogBrightness = this.oldFogBrightness;
-        float f = this.minecraft.world.getBrightness(new BlockPos(this.minecraft.getCamera()));
-        float g = this.minecraft.options.viewDistance / 32.0F;
-        float h = f * (1.0F - g) + g;
-        this.oldFogBrightness = this.oldFogBrightness + (h - this.oldFogBrightness) * 0.1F;
     }
 
     public void setupClearColor(float f) {
@@ -73,10 +63,6 @@ public class FogRenderer {
             this.biomeChangedTime = -1L;
         }
 
-        float g = this.fogBrightness + (this.oldFogBrightness - this.fogBrightness) * f;
-        this.fogRed *= g;
-        this.fogGreen *= g;
-        this.fogBlue *= g;
         double d = (entity.prevY + (entity.y - entity.prevY) * f) * world.dimension.getFogSize();
         if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
             int i = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
@@ -99,45 +85,45 @@ public class FogRenderer {
         }
 
         if (this.gameRenderer.getSkyDarkness(f) > 0.0F) {
-            float h = this.gameRenderer.getSkyDarkness(f);
-            this.fogRed = this.fogRed * (1.0F - h) + this.fogRed * 0.7F * h;
-            this.fogGreen = this.fogGreen * (1.0F - h) + this.fogGreen * 0.6F * h;
-            this.fogBlue = this.fogBlue * (1.0F - h) + this.fogBlue * 0.6F * h;
+            float g = this.gameRenderer.getSkyDarkness(f);
+            this.fogRed = this.fogRed * (1.0F - g) + this.fogRed * 0.7F * g;
+            this.fogGreen = this.fogGreen * (1.0F - g) + this.fogGreen * 0.6F * g;
+            this.fogBlue = this.fogBlue * (1.0F - g) + this.fogBlue * 0.6F * g;
         }
 
         if (fluidState.is(FluidTags.WATER)) {
-            float j = 0.0F;
+            float h = 0.0F;
             if (entity instanceof LocalClientPlayerEntity) {
                 LocalClientPlayerEntity localClientPlayerEntity = (LocalClientPlayerEntity)entity;
-                j = localClientPlayerEntity.getUnderwaterVisibility();
+                h = localClientPlayerEntity.getUnderwaterVisibility();
             }
 
-            float k = 1.0F / this.fogRed;
-            if (k > 1.0F / this.fogGreen) {
-                k = 1.0F / this.fogGreen;
+            float j = 1.0F / this.fogRed;
+            if (j > 1.0F / this.fogGreen) {
+                j = 1.0F / this.fogGreen;
             }
 
-            if (k > 1.0F / this.fogBlue) {
-                k = 1.0F / this.fogBlue;
+            if (j > 1.0F / this.fogBlue) {
+                j = 1.0F / this.fogBlue;
             }
 
-            this.fogRed = this.fogRed * (1.0F - j) + this.fogRed * k * j;
-            this.fogGreen = this.fogGreen * (1.0F - j) + this.fogGreen * k * j;
-            this.fogBlue = this.fogBlue * (1.0F - j) + this.fogBlue * k * j;
+            this.fogRed = this.fogRed * (1.0F - h) + this.fogRed * j * h;
+            this.fogGreen = this.fogGreen * (1.0F - h) + this.fogGreen * j * h;
+            this.fogBlue = this.fogBlue * (1.0F - h) + this.fogBlue * j * h;
         } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-            float l = this.gameRenderer.getNightVisionScale((LivingEntity)entity, f);
-            float m = 1.0F / this.fogRed;
-            if (m > 1.0F / this.fogGreen) {
-                m = 1.0F / this.fogGreen;
+            float k = this.gameRenderer.getNightVisionScale((LivingEntity)entity, f);
+            float l = 1.0F / this.fogRed;
+            if (l > 1.0F / this.fogGreen) {
+                l = 1.0F / this.fogGreen;
             }
 
-            if (m > 1.0F / this.fogBlue) {
-                m = 1.0F / this.fogBlue;
+            if (l > 1.0F / this.fogBlue) {
+                l = 1.0F / this.fogBlue;
             }
 
-            this.fogRed = this.fogRed * (1.0F - l) + this.fogRed * m * l;
-            this.fogGreen = this.fogGreen * (1.0F - l) + this.fogGreen * m * l;
-            this.fogBlue = this.fogBlue * (1.0F - l) + this.fogBlue * m * l;
+            this.fogRed = this.fogRed * (1.0F - k) + this.fogRed * l * k;
+            this.fogGreen = this.fogGreen * (1.0F - k) + this.fogGreen * l * k;
+            this.fogBlue = this.fogBlue * (1.0F - k) + this.fogBlue * l * k;
         }
 
         GlStateManager.clearColor(this.fogRed, this.fogGreen, this.fogBlue, 0.0F);

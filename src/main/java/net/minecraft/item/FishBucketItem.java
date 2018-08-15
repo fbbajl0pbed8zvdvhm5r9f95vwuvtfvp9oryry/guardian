@@ -1,13 +1,21 @@
 package net.minecraft.item;
 
+import java.util.List;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.water.FishEntity;
+import net.minecraft.entity.living.mob.water.TropicalFishEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -36,6 +44,36 @@ public class FishBucketItem extends BucketItem {
         Entity entity = this.type.spawn(world, itemStack, null, blockPos, true, false);
         if (entity != null) {
             ((FishEntity)entity).setFromBucket(true);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
+        if (this.type == EntityType.TROPICAL_FISH) {
+            NbtCompound nbtCompound = itemStack.getNbt();
+            if (nbtCompound != null && nbtCompound.contains("BucketVariantTag", 3)) {
+                int i = nbtCompound.getInt("BucketVariantTag");
+                Formatting[] formattings = new Formatting[]{Formatting.ITALIC, Formatting.GRAY};
+                String string = "color.minecraft." + TropicalFishEntity.m_6199180(i);
+                String string2 = "color.minecraft." + TropicalFishEntity.m_9736684(i);
+
+                for (int j = 0; j < TropicalFishEntity.f_8774545.length; j++) {
+                    if (i == TropicalFishEntity.f_8774545[j]) {
+                        list.add(new TranslatableText(TropicalFishEntity.m_1649100(j)).setFormatting(formattings));
+                        return;
+                    }
+                }
+
+                list.add(new TranslatableText(TropicalFishEntity.m_5893339(i)).setFormatting(formattings));
+                Text text = new TranslatableText(string);
+                if (!string.equals(string2)) {
+                    text.append(", ").append(new TranslatableText(string2));
+                }
+
+                text.setFormatting(formattings);
+                list.add(text);
+            }
         }
     }
 }

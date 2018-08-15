@@ -265,6 +265,7 @@ public class OceanRuinPieces {
                 DrownedEntity drownedEntity = new DrownedEntity(worldAccess.getWorld());
                 drownedEntity.setPersistent();
                 drownedEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
+                drownedEntity.initialize(worldAccess.getLocalDifficulty(blockPos), null, null);
                 worldAccess.addEntity(drownedEntity);
                 if (blockPos.getY() > worldAccess.getSeaLevel()) {
                     worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);

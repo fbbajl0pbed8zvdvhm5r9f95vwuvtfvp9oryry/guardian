@@ -379,7 +379,9 @@ public class Bootstrap {
                     if (world.isAir(blockPos) && WitherFloorSkullBlock.canSpawn(world, blockPos, itemStack)) {
                         world.setBlockState(
                             blockPos,
-                            Blocks.WITHER_SKELETON_SKULL.defaultState().set(FloorSkullBlock.ROTATION, direction.getOpposite().getIdHorizontal() * 4),
+                            Blocks.WITHER_SKELETON_SKULL
+                                .defaultState()
+                                .set(FloorSkullBlock.ROTATION, direction.getAxis() == Direction.Axis.Y ? 0 : direction.getOpposite().getIdHorizontal() * 4),
                             3
                         );
                         BlockEntity blockEntity = world.getBlockEntity(blockPos);

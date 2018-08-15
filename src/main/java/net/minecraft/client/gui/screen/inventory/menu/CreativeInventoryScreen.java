@@ -251,7 +251,9 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         String string = this.searchField.getText();
         this.init(minecraft, i, j);
         this.searchField.setText(string);
-        this.search();
+        if (!this.searchField.getText().isEmpty()) {
+            this.search();
+        }
     }
 
     @Override
@@ -482,6 +484,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 this.searchField.setVisible(false);
                 this.searchField.setFocusUnlocked(true);
                 this.searchField.setFocused(false);
+                this.searchField.setText("");
             }
         }
 

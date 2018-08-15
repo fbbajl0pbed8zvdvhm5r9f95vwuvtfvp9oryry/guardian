@@ -242,8 +242,8 @@ public final class VoxelShapes {
             }
 
             return !overlap(
-                new SliceShape(block(), axis, 0),
-                join(new SliceShape(voxelShape3, axis, voxelShape3.voxels.size(axis) - 1), new SliceShape(voxelShape4, axis, 0), BooleanOp.OR),
+                block(),
+                joinUnoptimized(new SliceShape(voxelShape3, axis, voxelShape3.voxels.size(axis) - 1), new SliceShape(voxelShape4, axis, 0), BooleanOp.OR),
                 BooleanOp.ONLY_FIRST
             );
         } else {

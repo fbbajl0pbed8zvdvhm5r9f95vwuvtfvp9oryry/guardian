@@ -321,6 +321,7 @@ public class ItemRenderer implements ResourceReloadListener {
                 GlStateManager.disableDepthTest();
                 GlStateManager.disableBlend();
                 textRenderer.drawWithShadow(string2, i + 19 - 2 - textRenderer.getWidth(string2), j + 6 + 3, 16777215);
+                GlStateManager.enableBlend();
                 GlStateManager.enableLighting();
                 GlStateManager.enableDepthTest();
             }

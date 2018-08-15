@@ -248,6 +248,10 @@ public class TeleportCommand {
     ) {
         if (entity instanceof ServerPlayerEntity) {
             entity.stopRiding();
+            if (((ServerPlayerEntity)entity).isSleeping()) {
+                ((ServerPlayerEntity)entity).wakeUp(true, true, false);
+            }
+
             if (serverWorld == entity.world) {
                 ((ServerPlayerEntity)entity).networkHandler.teleport(d, e, f, g, h, set);
             } else {
