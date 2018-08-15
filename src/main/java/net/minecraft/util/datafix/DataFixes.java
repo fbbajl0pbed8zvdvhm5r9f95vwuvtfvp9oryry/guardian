@@ -17,6 +17,7 @@ import net.minecraft.unmapped.C_02338495;
 import net.minecraft.unmapped.C_04040474;
 import net.minecraft.unmapped.C_04409523;
 import net.minecraft.unmapped.C_04470497;
+import net.minecraft.unmapped.C_05024358;
 import net.minecraft.unmapped.C_05446286;
 import net.minecraft.unmapped.C_06708521;
 import net.minecraft.unmapped.C_07048070;
@@ -138,7 +139,7 @@ public class DataFixes {
             LOGGER.error("Unable to build datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setDaemon(true).setNameFormat("Bootstrap %d").build());
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1623);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1625);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(executorService);
     }
@@ -426,6 +427,8 @@ public class DataFixes {
         dataFixerBuilder.addFixer(new C_38289922(schema71, false));
         Schema schema72 = dataFixerBuilder.addSchema(1515, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(C_81767953.m_33050437(schema72, "Rename coral fan blocks", string -> C_82851500.f_76045350.getOrDefault(string, string)));
+        Schema schema73 = dataFixerBuilder.addSchema(1624, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_05024358(schema73, false));
     }
 }
 

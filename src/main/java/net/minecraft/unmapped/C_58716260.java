@@ -93,10 +93,10 @@ public class C_58716260 extends DataFix {
                             Int2ObjectMap<C_58716260.C_40039418> int2ObjectMap = new Int2ObjectOpenHashMap<>(
                                 typedxx.getAllTyped(opticFinder3)
                                     .stream()
-                                    .map(typedxxx -> new C_58716260.C_40039418(typedxxx))
-                                    .collect(Collectors.toMap(C_58716260.C_40039418::m_97763238, c_40039418 -> (C_58716260.C_40039418)c_40039418))
+                                    .map(typedxxx -> new C_58716260.C_40039418(typedxxx, this.getInputSchema()))
+                                    .collect(Collectors.toMap(C_58716260.C_02589617::m_60409978, c_40039418 -> (C_58716260.C_40039418)c_40039418))
                             );
-                            if (int2ObjectMap.values().stream().allMatch(C_58716260.C_40039418::m_29935102)) {
+                            if (int2ObjectMap.values().stream().allMatch(C_58716260.C_02589617::m_57300313)) {
                                 return typedxx;
                             }
 
@@ -107,11 +107,11 @@ public class C_58716260 extends DataFix {
                             }
 
                             for (C_58716260.C_40039418 c_40039418 : int2ObjectMap.values()) {
-                                if (!c_40039418.m_29935102()) {
+                                if (!c_40039418.m_57300313()) {
                                     for (int j = 0; j < 4096; j++) {
-                                        int k = c_40039418.m_26934108(j);
+                                        int k = c_40039418.m_18027702(j);
                                         if (c_40039418.m_70008437(k)) {
-                                            list.get(0).add(c_40039418.m_97763238() << 12 | j);
+                                            list.get(0).add(c_40039418.m_60409978() << 12 | j);
                                         } else if (c_40039418.m_98712729(k)) {
                                             int l = this.m_66532574(j);
                                             int m = this.m_27757608(j);
@@ -138,9 +138,9 @@ public class C_58716260 extends DataFix {
                                         int u = r + js[2];
                                         if (s >= 0 && s <= 15 && u >= 0 && u <= 15 && t >= 0 && t <= 255) {
                                             C_58716260.C_40039418 c_400394182 = int2ObjectMap.get(t >> 4);
-                                            if (c_400394182 != null && !c_400394182.m_29935102()) {
+                                            if (c_400394182 != null && !c_400394182.m_57300313()) {
                                                 int v = m_44380991(s, t & 15, u);
-                                                int w = c_400394182.m_26934108(v);
+                                                int w = c_400394182.m_18027702(v);
                                                 if (c_400394182.m_98712729(w)) {
                                                     int x = c_400394182.m_96664789(w);
                                                     if (x > n) {
@@ -155,7 +155,7 @@ public class C_58716260 extends DataFix {
                             }
 
                             return typedxx.updateTyped(
-                                opticFinder3, typedxxx -> int2ObjectMap.get(typedxxx.get(DSL.remainderFinder()).getInt("Y")).m_66477046(typedxxx)
+                                opticFinder3, typedxxx -> int2ObjectMap.get(typedxxx.get(DSL.remainderFinder()).getInt("Y")).m_55320165(typedxxx)
                             );
                         }
                     );
@@ -172,7 +172,7 @@ public class C_58716260 extends DataFix {
         );
     }
 
-    private static int m_44380991(int i, int j, int k) {
+    public static int m_44380991(int i, int j, int k) {
         return j << 8 | k << 4 | i;
     }
 
@@ -215,38 +215,93 @@ public class C_58716260 extends DataFix {
         return i;
     }
 
-    final class C_40039418 {
-        final Type<Pair<String, Dynamic<?>>> f_25981227 = DSL.named(TypeReferences.BLOCK_STATE.typeName(), DSL.remainderType());
-        private final OpticFinder<List<Pair<String, Dynamic<?>>>> f_43326219 = DSL.fieldFinder("Palette", DSL.list(this.f_25981227));
-        private final List<Dynamic<?>> f_93010345;
+    public abstract static class C_02589617 {
+        final Type<Pair<String, Dynamic<?>>> f_12647212 = DSL.named(TypeReferences.BLOCK_STATE.typeName(), DSL.remainderType());
+        protected final OpticFinder<List<Pair<String, Dynamic<?>>>> f_48872025 = DSL.fieldFinder("Palette", DSL.list(this.f_12647212));
+        protected final List<Dynamic<?>> f_37093738;
+        protected final int f_76067675;
         @Nullable
-        private BitStorage f_86976295;
-        private final IntSet f_30784814;
-        private final IntSet f_71118067;
-        private final Int2IntMap f_85958670;
-        private final int f_60905291;
+        protected BitStorage f_15018550;
 
-        public C_40039418(Typed<?> typed) {
-            if (!Objects.equals(C_58716260.this.getInputSchema().getType(TypeReferences.BLOCK_STATE), this.f_25981227)) {
+        public C_02589617(Typed<?> typed, Schema schema) {
+            if (!Objects.equals(schema.getType(TypeReferences.BLOCK_STATE), this.f_12647212)) {
                 throw new IllegalStateException("Block state type is not what was expected.");
             }
 
+            Optional<List<Pair<String, Dynamic<?>>>> optional = typed.getOptional(this.f_48872025);
+            this.f_37093738 = optional.<List>map(list -> list.stream().map(Pair::getSecond).collect(Collectors.toList())).orElse(ImmutableList.of());
+            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+            this.f_76067675 = dynamic.getInt("Y");
+            this.m_32705239(dynamic);
+        }
+
+        protected void m_32705239(Dynamic<?> dynamic) {
+            if (this.m_55948705()) {
+                this.f_15018550 = null;
+            } else {
+                long[] ls = dynamic.get("BlockStates").flatMap(Dynamic::getLongStream).get().toArray();
+                int i = Math.max(4, DataFixUtils.ceillog2(this.f_37093738.size()));
+                this.f_15018550 = new BitStorage(i, 4096, ls);
+            }
+        }
+
+        public Typed<?> m_55320165(Typed<?> typed) {
+            return this.m_57300313()
+                ? typed
+                : typed.update(DSL.remainderFinder(), dynamic -> dynamic.set("BlockStates", dynamic.createLongList(Arrays.stream(this.f_15018550.getRaw()))))
+                    .set(
+                        this.f_48872025,
+                        this.f_37093738.stream().map(dynamic -> Pair.of(TypeReferences.BLOCK_STATE.typeName(), dynamic)).collect(Collectors.toList())
+                    );
+        }
+
+        public boolean m_57300313() {
+            return this.f_15018550 == null;
+        }
+
+        public int m_18027702(int i) {
+            return this.f_15018550.get(i);
+        }
+
+        protected int m_64610047(String string, boolean bl, int i) {
+            return C_58716260.f_58603942.get(string) << 5 | (bl ? 16 : 0) | i;
+        }
+
+        int m_60409978() {
+            return this.f_76067675;
+        }
+
+        protected abstract boolean m_55948705();
+    }
+
+    public static final class C_40039418 extends C_58716260.C_02589617 {
+        @Nullable
+        private IntSet f_30784814;
+        @Nullable
+        private IntSet f_71118067;
+        @Nullable
+        private Int2IntMap f_85958670;
+
+        public C_40039418(Typed<?> typed, Schema schema) {
+            super(typed, schema);
+        }
+
+        @Override
+        protected boolean m_55948705() {
             this.f_30784814 = new IntOpenHashSet();
             this.f_71118067 = new IntOpenHashSet();
             this.f_85958670 = new Int2IntOpenHashMap();
-            Optional<List<Pair<String, Dynamic<?>>>> optional = typed.getOptional(this.f_43326219);
-            this.f_93010345 = optional.<List>map(list -> list.stream().map(Pair::getSecond).collect(Collectors.toList())).orElse(ImmutableList.of());
 
-            for (int i = 0; i < this.f_93010345.size(); i++) {
-                Dynamic<?> dynamic = this.f_93010345.get(i);
+            for (int i = 0; i < this.f_37093738.size(); i++) {
+                Dynamic<?> dynamic = this.f_37093738.get(i);
                 String string = dynamic.getString("Name");
                 if (C_58716260.f_58603942.containsKey(string)) {
                     boolean bl = Objects.equals(
                         dynamic.get("Properties").flatMap(dynamicx -> dynamicx.get("decayable")).flatMap(Dynamic::getStringValue).orElse(""), "false"
                     );
                     this.f_30784814.add(i);
-                    this.f_85958670.put(this.m_49361547(string, bl, 7), i);
-                    this.f_93010345.set(i, this.m_53106970(dynamic, string, bl, 7));
+                    this.f_85958670.put(this.m_64610047(string, bl, 7), i);
+                    this.f_37093738.set(i, this.m_53106970(dynamic, string, bl, 7));
                 }
 
                 if (C_58716260.f_43323574.contains(string)) {
@@ -254,16 +309,7 @@ public class C_58716260 extends DataFix {
                 }
             }
 
-            Dynamic<?> dynamic2 = typed.get(DSL.remainderFinder());
-            if (this.f_30784814.isEmpty() && this.f_71118067.isEmpty()) {
-                this.f_86976295 = null;
-            } else {
-                long[] ls = dynamic2.get("BlockStates").flatMap(Dynamic::getLongStream).get().toArray();
-                int j = Math.max(4, DataFixUtils.ceillog2(this.f_93010345.size()));
-                this.f_86976295 = new BitStorage(j, 4096, ls);
-            }
-
-            this.f_60905291 = dynamic2.getInt("Y");
+            return this.f_30784814.isEmpty() && this.f_71118067.isEmpty();
         }
 
         private Dynamic<?> m_53106970(Dynamic<?> dynamic, String string, boolean bl, int i) {
@@ -273,24 +319,6 @@ public class C_58716260 extends DataFix {
             Dynamic<?> dynamic3 = dynamic.emptyMap();
             dynamic3 = dynamic3.set("Properties", dynamic2);
             return dynamic3.set("Name", dynamic3.createString(string));
-        }
-
-        private Typed<?> m_66477046(Typed<?> typed) {
-            return this.m_29935102()
-                ? typed
-                : typed.update(DSL.remainderFinder(), dynamic -> dynamic.set("BlockStates", dynamic.createLongList(Arrays.stream(this.f_86976295.getRaw()))))
-                    .set(
-                        this.f_43326219,
-                        this.f_93010345.stream().map(dynamic -> Pair.of(TypeReferences.BLOCK_STATE.typeName(), dynamic)).collect(Collectors.toList())
-                    );
-        }
-
-        public boolean m_29935102() {
-            return this.f_86976295 == null;
-        }
-
-        public int m_26934108(int i) {
-            return this.f_86976295.get(i);
         }
 
         public boolean m_70008437(int i) {
@@ -305,44 +333,36 @@ public class C_58716260 extends DataFix {
             return this.m_70008437(i)
                 ? 0
                 : Integer.parseInt(
-                    this.f_93010345.get(i).get("Properties").flatMap(dynamic -> dynamic.get("distance")).flatMap(Dynamic::getStringValue).orElse("")
+                    this.f_37093738.get(i).get("Properties").flatMap(dynamic -> dynamic.get("distance")).flatMap(Dynamic::getStringValue).orElse("")
                 );
         }
 
         private void m_56606686(int i, int j, int k) {
-            Dynamic<?> dynamic = this.f_93010345.get(j);
+            Dynamic<?> dynamic = this.f_37093738.get(j);
             String string = dynamic.getString("Name");
             boolean bl = Objects.equals(
                 dynamic.get("Properties").flatMap(dynamicx -> dynamicx.get("persistent")).flatMap(Dynamic::getStringValue).orElse(""), "true"
             );
-            int l = this.m_49361547(string, bl, k);
+            int l = this.m_64610047(string, bl, k);
             if (!this.f_85958670.containsKey(l)) {
-                int m = this.f_93010345.size();
+                int m = this.f_37093738.size();
                 this.f_30784814.add(m);
                 this.f_85958670.put(l, m);
-                this.f_93010345.add(this.m_53106970(dynamic, string, bl, k));
+                this.f_37093738.add(this.m_53106970(dynamic, string, bl, k));
             }
 
             int n = this.f_85958670.get(l);
-            if (1 << this.f_86976295.m_97778781() <= n) {
-                BitStorage bitStorage = new BitStorage(this.f_86976295.m_97778781() + 1, 4096);
+            if (1 << this.f_15018550.m_97778781() <= n) {
+                BitStorage bitStorage = new BitStorage(this.f_15018550.m_97778781() + 1, 4096);
 
                 for (int o = 0; o < 4096; o++) {
-                    bitStorage.set(o, this.f_86976295.get(o));
+                    bitStorage.set(o, this.f_15018550.get(o));
                 }
 
-                this.f_86976295 = bitStorage;
+                this.f_15018550 = bitStorage;
             }
 
-            this.f_86976295.set(i, n);
-        }
-
-        private int m_49361547(String string, boolean bl, int i) {
-            return C_58716260.f_58603942.get(string) << 5 | (bl ? 16 : 0) | i;
-        }
-
-        int m_97763238() {
-            return this.f_60905291;
+            this.f_15018550.set(i, n);
         }
     }
 }

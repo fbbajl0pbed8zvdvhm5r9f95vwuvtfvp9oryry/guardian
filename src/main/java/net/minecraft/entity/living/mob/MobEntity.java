@@ -684,10 +684,14 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public final boolean m_36557022() {
-        return this.m_73413713(this.world);
+        return this.canSpawn(this.world, false);
     }
 
     public boolean m_73413713(WorldAccess worldAccess) {
+        return this.canSpawn(worldAccess, false);
+    }
+
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         BlockState blockState = worldAccess.getBlockState(new BlockPos(this).down());
         return blockState.canSpawn(this);
     }
@@ -700,13 +704,13 @@ public abstract class MobEntity extends LivingEntity {
         return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && worldView.isUnobstructed(this, this.getShape());
     }
 
-    public int getLimitPerChunk() {
-        return 4;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
+    }
+
+    public int getLimitPerChunk() {
+        return 4;
     }
 
     public boolean m_47978575(int i) {

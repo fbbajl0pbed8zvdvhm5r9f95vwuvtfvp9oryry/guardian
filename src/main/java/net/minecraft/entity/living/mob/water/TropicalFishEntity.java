@@ -42,7 +42,7 @@ public class TropicalFishEntity extends FishEntity {
         new Identifier("textures/entity/fish/tropical_b_pattern_5.png"),
         new Identifier("textures/entity/fish/tropical_b_pattern_6.png")
     };
-    private static final int[] f_85866863 = new int[]{
+    public static final int[] f_85866863 = new int[]{
         m_05387608(1, 1, 1, 7),
         m_05387608(1, 0, 7, 7),
         m_05387608(0, 1, 7, 3),
@@ -61,10 +61,13 @@ public class TropicalFishEntity extends FishEntity {
         m_05387608(0, 2, 7, 14),
         m_05387608(1, 3, 14, 0),
         m_05387608(1, 0, 0, 4),
-        m_05387608(0, 1, 0, 0),
-        m_05387608(0, 0, 14, 0),
+        m_05387608(0, 1, 14, 0),
+        m_05387608(0, 1, 7, 0),
         m_05387608(1, 1, 4, 4),
-        m_05387608(0, 3, 0, 7)
+        m_05387608(1, 4, 0, 3)
+    };
+    private static final String[][] f_92996291 = new String[][]{
+        {"flopper", "stripey", "glitter", "blockfish", "betty", "clayfish"}, {"kob", "sunstreak", "snooper", "dasher", "brinely", "spotty"}
     };
     private boolean f_18774722 = true;
 
@@ -75,6 +78,28 @@ public class TropicalFishEntity extends FishEntity {
     public TropicalFishEntity(World world) {
         super(EntityType.TROPICAL_FISH, world);
         this.setSize(0.5F, 0.4F);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static String m_26431852(int i) {
+        return "entity.minecraft.tropical_fish.predefined." + i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DyeColor m_07739287(int i) {
+        return DyeColor.byId(m_86930848(i));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DyeColor m_11471927(int i) {
+        return DyeColor.byId(m_37641674(i));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static String m_10843917(int i) {
+        int j = m_37790506(i);
+        int k = m_49061658(i);
+        return "entity.minecraft.tropical_fish.type." + f_92996291[j][k];
     }
 
     @Override
@@ -153,43 +178,48 @@ public class TropicalFishEntity extends FishEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    private int m_86930848() {
-        return (this.getVariant() & 0xFF0000) >> 16;
+    private static int m_86930848(int i) {
+        return (i & 0xFF0000) >> 16;
     }
 
     @Environment(EnvType.CLIENT)
     public float[] m_99072952() {
-        return DyeColor.byId(this.m_86930848()).getTextureDiffuseColors();
+        return DyeColor.byId(m_86930848(this.getVariant())).getTextureDiffuseColors();
     }
 
     @Environment(EnvType.CLIENT)
-    private int m_37641674() {
-        return (this.getVariant() & 0xFF000000) >> 24;
+    private static int m_37641674(int i) {
+        return (i & 0xFF000000) >> 24;
     }
 
     @Environment(EnvType.CLIENT)
     public float[] m_73893010() {
-        return DyeColor.byId(this.m_37641674()).getTextureDiffuseColors();
+        return DyeColor.byId(m_37641674(this.getVariant())).getTextureDiffuseColors();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int m_37790506(int i) {
+        return Math.min(i & 0xFF, 1);
     }
 
     @Environment(EnvType.CLIENT)
     public int m_35086981() {
-        return Math.min(this.getVariant() & 0xFF, 1);
+        return m_37790506(this.getVariant());
     }
 
     @Environment(EnvType.CLIENT)
-    private int m_49061658() {
-        return Math.min((this.getVariant() & 0xFF00) >> 8, 5);
+    private static int m_49061658(int i) {
+        return Math.min((i & 0xFF00) >> 8, 5);
     }
 
     @Environment(EnvType.CLIENT)
     public Identifier m_37487871() {
-        return this.m_35086981() == 0 ? f_56866839[this.m_49061658()] : f_57791812[this.m_49061658()];
+        return m_37790506(this.getVariant()) == 0 ? f_56866839[m_49061658(this.getVariant())] : f_57791812[m_49061658(this.getVariant())];
     }
 
     @Environment(EnvType.CLIENT)
     public Identifier m_52418422() {
-        return f_64919957[this.m_35086981()];
+        return f_64919957[m_37790506(this.getVariant())];
     }
 
     @Nullable

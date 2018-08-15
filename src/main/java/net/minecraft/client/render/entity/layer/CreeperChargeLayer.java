@@ -43,7 +43,7 @@ public class CreeperChargeLayer implements EntityRenderLayer<CreeperEntity> {
             GlStateManager.matrixMode(5888);
             GlStateManager.enableLighting();
             GlStateManager.disableBlend();
-            GlStateManager.depthMask(bl);
+            GlStateManager.depthMask(true);
         }
     }
 

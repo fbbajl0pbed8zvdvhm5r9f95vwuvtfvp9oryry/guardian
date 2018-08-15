@@ -57,6 +57,11 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     }
 
     @Override
+    public boolean isPersistent() {
+        return this.getFromBucket() || super.isPersistent();
+    }
+
+    @Override
     public boolean m_73413713(WorldAccess worldAccess) {
         BlockPos blockPos = new BlockPos(this);
         return worldAccess.getBlockState(blockPos).getBlock() == Blocks.WATER && worldAccess.getBlockState(blockPos.up()).getBlock() == Blocks.WATER

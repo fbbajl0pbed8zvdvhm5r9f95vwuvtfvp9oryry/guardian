@@ -1,6 +1,12 @@
 package net.minecraft.fluid;
 
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.util.Pair;
+import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.shorts.Short2BooleanMap;
+import it.unimi.dsi.fastutil.shorts.Short2BooleanOpenHashMap;
+import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
+import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.block.Block;
@@ -29,6 +35,15 @@ import net.minecraft.world.WorldView;
 public abstract class FlowingFluid extends Fluid {
     public static final BooleanProperty FALLING = Properties.FALLING;
     public static final IntegerProperty LEVEL = Properties.LEVEL_8;
+    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.StatePair>> OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
+        Object2ByteLinkedOpenHashMap<Block.StatePair> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Block.StatePair>(200) {
+            @Override
+            protected void rehash(int i) {
+            }
+        };
+        object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
+        return object2ByteLinkedOpenHashMap;
+    });
 
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
@@ -157,8 +172,7 @@ public abstract class FlowingFluid extends Fluid {
             BlockPos blockPos2 = blockPos.offset(direction);
             BlockState blockState2 = worldView.getBlockState(blockPos2);
             FluidState fluidState = worldView.getFluidState(blockPos2);
-            if (fluidState.getFluid().is(this)
-                && this.m_62382244(direction, blockState.getCollisionShape(worldView, blockPos), blockState2.getCollisionShape(worldView, blockPos2))) {
+            if (fluidState.getFluid().is(this) && this.canFlowInto(direction, worldView, blockPos, blockState, blockPos2, blockState2)) {
                 if (fluidState.isSource()) {
                     j++;
                 }
@@ -180,7 +194,7 @@ public abstract class FlowingFluid extends Fluid {
         FluidState fluidState3 = blockState4.getFluidState();
         if (!fluidState3.isEmpty()
             && fluidState3.getFluid().is(this)
-            && this.m_62382244(Direction.UP, blockState.getCollisionShape(worldView, blockPos), blockState4.getCollisionShape(worldView, blockPos3))) {
+            && this.canFlowInto(Direction.UP, worldView, blockPos, blockState, blockPos3, blockState4)) {
             return this.asFlowing(8, true);
         }
 
@@ -188,8 +202,37 @@ public abstract class FlowingFluid extends Fluid {
         return k <= 0 ? Fluids.EMPTY.defaultState() : this.asFlowing(k, false);
     }
 
-    private boolean m_62382244(Direction direction, VoxelShape voxelShape, VoxelShape voxelShape2) {
-        return !VoxelShapes.adjacentSidesCoverSquare(voxelShape, voxelShape2, direction);
+    private boolean canFlowInto(Direction direction, BlockView blockView, BlockPos blockPos, BlockState blockState, BlockPos blockPos2, BlockState blockState2) {
+        Object2ByteLinkedOpenHashMap<Block.StatePair> object2ByteLinkedOpenHashMap2;
+        if (!blockState.getBlock().hasDynamicShape() && !blockState2.getBlock().hasDynamicShape()) {
+            object2ByteLinkedOpenHashMap2 = OCCLUSION_CACHE.get();
+        } else {
+            object2ByteLinkedOpenHashMap2 = null;
+        }
+
+        Block.StatePair statePair;
+        if (object2ByteLinkedOpenHashMap2 != null) {
+            statePair = new Block.StatePair(blockState, blockState2, direction);
+            byte b = object2ByteLinkedOpenHashMap2.getAndMoveToFirst(statePair);
+            if (b != 127) {
+                return b != 0;
+            }
+        } else {
+            statePair = null;
+        }
+
+        VoxelShape voxelShape = blockState.getCollisionShape(blockView, blockPos);
+        VoxelShape voxelShape2 = blockState2.getCollisionShape(blockView, blockPos2);
+        boolean bl = !VoxelShapes.adjacentSidesCoverSquare(voxelShape, voxelShape2, direction);
+        if (object2ByteLinkedOpenHashMap2 != null) {
+            if (object2ByteLinkedOpenHashMap2.size() == 200) {
+                object2ByteLinkedOpenHashMap2.removeLastByte();
+            }
+
+            object2ByteLinkedOpenHashMap2.putAndMoveToFirst(statePair, (byte)(bl ? 1 : 0));
+        }
+
+        return bl;
     }
 
     public abstract Fluid asFlowing();
@@ -220,24 +263,56 @@ public abstract class FlowingFluid extends Fluid {
 
     protected abstract void beforeBreakBlock(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState);
 
-    protected int findDistanceToSlope(WorldView worldView, BlockPos blockPos, int i, Direction direction, BlockState blockState) {
+    protected int m_26647152(WorldView worldView, BlockPos blockPos, Direction direction, BlockState blockState) {
+        return this.findDistanceToSlope(
+            worldView, blockPos, 1, direction, blockState, blockPos, new Short2ObjectOpenHashMap<>(), new Short2BooleanOpenHashMap()
+        );
+    }
+
+    protected int findDistanceToSlope(
+        WorldView worldView,
+        BlockPos blockPos,
+        int i,
+        Direction direction,
+        BlockState blockState,
+        BlockPos blockPos2,
+        Short2ObjectMap<Pair<BlockState, FluidState>> short2ObjectMap,
+        Short2BooleanMap short2BooleanMap
+    ) {
         int j = 1000;
+        int k = blockPos.getX() - blockPos2.getX();
+        int l = blockPos.getZ() - blockPos2.getZ();
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
             if (direction2 != direction) {
-                BlockPos blockPos2 = blockPos.offset(direction2);
-                BlockState blockState2 = worldView.getBlockState(blockPos2);
-                FluidState fluidState = worldView.getFluidState(blockPos2);
-                if (this.canFlowThrough(worldView, this.asFlowing(), blockPos, blockState, direction2, blockPos2, blockState2, fluidState)) {
-                    BlockPos blockPos3 = blockPos2.down();
-                    if (this.canFlowDownInto(worldView, this.asFlowing(), blockPos2, blockState2, blockPos3, worldView.getBlockState(blockPos3))) {
+                int m = k + direction2.getOffsetX();
+                int n = l + direction2.getOffsetZ();
+                short s = (short)((m & 0xFF) << 8 | n & 0xFF);
+                Pair<BlockState, FluidState> pair = short2ObjectMap.computeIfAbsent(s, ix -> {
+                    int jx = ix >> 8 & 0xFF;
+                    int kx = ix & 0xFF;
+                    BlockPos blockPos2x = new BlockPos(blockPos2).add(jx, 0, kx);
+                    return Pair.of(worldView.getBlockState(blockPos2x), worldView.getFluidState(blockPos2x));
+                });
+                BlockPos blockPos3 = blockPos.offset(direction2);
+                BlockState blockState2 = pair.getFirst();
+                FluidState fluidState = pair.getSecond();
+                if (this.canFlowThrough(worldView, this.asFlowing(), blockPos, blockState, direction2, blockPos3, blockState2, fluidState)) {
+                    boolean bl = short2BooleanMap.computeIfAbsent(s, ix -> {
+                        BlockPos blockPos2x = blockPos3.down();
+                        BlockState blockState2x = worldView.getBlockState(blockPos2x);
+                        return this.canFlowDownInto(worldView, this.asFlowing(), blockPos3, blockState2, blockPos2x, blockState2x);
+                    });
+                    if (bl) {
                         return i;
                     }
 
                     if (i < this.getSlopeFindDistance(worldView)) {
-                        int k = this.findDistanceToSlope(worldView, blockPos2, i + 1, direction2.getOpposite(), blockState2);
-                        if (k < j) {
-                            j = k;
+                        int o = this.findDistanceToSlope(
+                            worldView, blockPos3, i + 1, direction2.getOpposite(), blockState2, blockPos2, short2ObjectMap, short2BooleanMap
+                        );
+                        if (o < j) {
+                            j = o;
                         }
                     }
                 }
@@ -248,7 +323,7 @@ public abstract class FlowingFluid extends Fluid {
     }
 
     private boolean canFlowDownInto(BlockView blockView, Fluid fluid, BlockPos blockPos, BlockState blockState, BlockPos blockPos2, BlockState blockState2) {
-        if (!this.m_62382244(Direction.DOWN, blockState.getCollisionShape(blockView, blockPos), blockState2.getCollisionShape(blockView, blockPos2))) {
+        if (!this.canFlowInto(Direction.DOWN, blockView, blockPos, blockState, blockPos2, blockState2)) {
             return false;
         } else {
             return blockState2.getFluidState().getFluid().is(this) ? true : this.canHoldFluid(blockView, blockPos2, blockState2, fluid);
@@ -266,7 +341,7 @@ public abstract class FlowingFluid extends Fluid {
         FluidState fluidState
     ) {
         return !this.isSourceOfThisType(fluidState)
-            && this.m_62382244(direction, blockState.getCollisionShape(blockView, blockPos), blockState2.getCollisionShape(blockView, blockPos2))
+            && this.canFlowInto(direction, blockView, blockPos, blockState, blockPos2, blockState2)
             && this.canHoldFluid(blockView, blockPos2, blockState2, fluid);
     }
 
@@ -305,7 +380,7 @@ public abstract class FlowingFluid extends Fluid {
                 if (this.canFlowDownInto(worldView, this.asFlowing(), blockPos2, blockState2, blockPos3, worldView.getBlockState(blockPos3))) {
                     j = 0;
                 } else {
-                    j = this.findDistanceToSlope(worldView, blockPos2, 1, direction.getOpposite(), blockState2);
+                    j = this.m_26647152(worldView, blockPos2, direction.getOpposite(), blockState2);
                 }
 
                 if (j < i) {
@@ -354,7 +429,7 @@ public abstract class FlowingFluid extends Fluid {
         Fluid fluid
     ) {
         return fluidState.canBeReplaced(fluid, direction)
-            && this.m_62382244(direction, blockState.getCollisionShape(blockView, blockPos), blockState2.getCollisionShape(blockView, blockPos2))
+            && this.canFlowInto(direction, blockView, blockPos, blockState, blockPos2, blockState2)
             && this.canHoldFluid(blockView, blockPos2, blockState2, fluid);
     }
 

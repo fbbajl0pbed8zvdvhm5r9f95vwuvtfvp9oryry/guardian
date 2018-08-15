@@ -544,15 +544,17 @@ public class PlayerInventory implements Inventory {
     }
 
     public void damageArmor(float f) {
-        f /= 4.0F;
-        if (f < 1.0F) {
-            f = 1.0F;
-        }
+        if (!(f <= 0.0F)) {
+            f /= 4.0F;
+            if (f < 1.0F) {
+                f = 1.0F;
+            }
 
-        for (int i = 0; i < this.armor.size(); i++) {
-            ItemStack itemStack = this.armor.get(i);
-            if (itemStack.getItem() instanceof ArmorItem) {
-                itemStack.takeDamageAndBreak((int)f, this.player);
+            for (int i = 0; i < this.armor.size(); i++) {
+                ItemStack itemStack = this.armor.get(i);
+                if (itemStack.getItem() instanceof ArmorItem) {
+                    itemStack.takeDamageAndBreak((int)f, this.player);
+                }
             }
         }
     }

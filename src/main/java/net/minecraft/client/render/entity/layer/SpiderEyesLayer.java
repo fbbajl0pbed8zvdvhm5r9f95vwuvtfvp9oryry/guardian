@@ -42,6 +42,7 @@ public class SpiderEyesLayer<T extends SpiderEntity> implements EntityRenderLaye
         o = m / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n, o);
         this.parent.setLightColor(spiderEntity);
+        GlStateManager.depthMask(true);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
     }

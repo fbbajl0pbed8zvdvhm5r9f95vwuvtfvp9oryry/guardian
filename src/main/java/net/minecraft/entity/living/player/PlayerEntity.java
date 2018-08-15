@@ -36,6 +36,7 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.Arm;
+import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -773,7 +774,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1623);
+        nbtCompound.putInt("DataVersion", 1625);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1086,6 +1087,7 @@ public abstract class PlayerEntity extends LivingEntity {
                                 if (livingEntity != this
                                     && livingEntity != entity
                                     && !this.isAlliedTo(livingEntity)
+                                    && (!(livingEntity instanceof ArmorStandEntity) || !((ArmorStandEntity)livingEntity).isMarker())
                                     && this.squaredDistanceTo(livingEntity) < 9.0) {
                                     livingEntity.applyKnockback(
                                         this, 0.4F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0))
@@ -1856,7 +1858,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public Text getDisplayNameWithUuid() {
-        return new LiteralText("").append(this.getDisplayName()).append(" (").append(this.profile.getId().toString()).append(")");
+        return new LiteralText("").append(this.getName()).append(" (").append(this.profile.getId().toString()).append(")");
     }
 
     private Text m_02314333(Text text) {

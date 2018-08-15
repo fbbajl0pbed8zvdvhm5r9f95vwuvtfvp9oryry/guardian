@@ -46,6 +46,7 @@ public class WitherChargeLayer implements EntityRenderLayer<WitherEntity> {
             GlStateManager.matrixMode(5888);
             GlStateManager.enableLighting();
             GlStateManager.disableBlend();
+            GlStateManager.depthMask(true);
         }
     }
 

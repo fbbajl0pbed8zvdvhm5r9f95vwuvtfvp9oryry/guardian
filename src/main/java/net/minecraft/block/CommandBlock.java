@@ -236,7 +236,7 @@ public class CommandBlock extends BlockWithBlockEntity {
 
         if (i <= 0) {
             int j = Math.max(gameRules.getInt("maxCommandChainLength"), 0);
-            LOGGER.warn("Commandblock chain tried to execure more than {} steps!", j);
+            LOGGER.warn("Command Block chain tried to execute more than {} steps!", j);
         }
     }
 }

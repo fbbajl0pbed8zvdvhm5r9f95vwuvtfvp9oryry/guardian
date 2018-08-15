@@ -170,6 +170,7 @@ public class TridentEntity extends AbstractArrowEntity {
         }
 
         this.dealtDamage = nbtCompound.getBoolean("DealtDamage");
+        this.syncedData.set(LOYALTY, (byte)EnchantmentHelper.getLoyaltyLevel(this.item));
     }
 
     @Override

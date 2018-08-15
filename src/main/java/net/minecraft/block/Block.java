@@ -851,11 +851,8 @@ public class Block implements ItemLike {
         register("acacia_sapling", block14);
         register("dark_oak_sapling", block15);
         register("bedrock", new BedrockBlock(Block.Properties.of(Material.STONE).strength(-1.0F, 3600000.0F)));
-        register("water", new LiquidBlock(Fluids.WATER, Block.Properties.of(Material.WATER).noCollision().strength(100.0F).dynamicShape()));
-        register(
-            "lava",
-            new LiquidBlock(Fluids.LAVA, Block.Properties.of(Material.LAVA).noCollision().ticksRandomly().strength(100.0F).lightLevel(15).dynamicShape())
-        );
+        register("water", new LiquidBlock(Fluids.WATER, Block.Properties.of(Material.WATER).noCollision().strength(100.0F)));
+        register("lava", new LiquidBlock(Fluids.LAVA, Block.Properties.of(Material.LAVA).noCollision().ticksRandomly().strength(100.0F).lightLevel(15)));
         register("sand", new SandBlock(14406560, Block.Properties.of(Material.SAND, MapColor.SAND).strength(0.5F).sounds(BlockSounds.SAND)));
         register("red_sand", new SandBlock(11098145, Block.Properties.of(Material.SAND, MapColor.ORANGE).strength(0.5F).sounds(BlockSounds.SAND)));
         register("gravel", new GravelBlock(Block.Properties.of(Material.SAND, MapColor.STONE).strength(0.6F).sounds(BlockSounds.GRAVEL)));
@@ -2014,13 +2011,12 @@ public class Block implements ItemLike {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    static final class StatePair {
+    public static final class StatePair {
         private final BlockState from;
         private final BlockState to;
         private final Direction dir;
 
-        private StatePair(BlockState blockState, BlockState blockState2, Direction direction) {
+        public StatePair(BlockState blockState, BlockState blockState2, Direction direction) {
             this.from = blockState;
             this.to = blockState2;
             this.dir = direction;

@@ -69,7 +69,7 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
             bl = true;
         }
 
-        if (!statusEffectInstance.ambient && this.ambient) {
+        if (!statusEffectInstance.ambient && this.ambient || bl) {
             this.ambient = statusEffectInstance.ambient;
             bl = true;
         }
