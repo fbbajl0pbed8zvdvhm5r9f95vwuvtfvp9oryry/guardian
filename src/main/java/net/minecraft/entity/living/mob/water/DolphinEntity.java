@@ -335,9 +335,9 @@ public class DolphinEntity extends WaterMobEntity {
     }
 
     @Override
-    public boolean m_73413713(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         return this.y > 45.0 && this.y < worldAccess.getSeaLevel() && worldAccess.getBiome(new BlockPos(this)) != Biomes.OCEAN
-            || worldAccess.getBiome(new BlockPos(this)) != Biomes.DEEP_OCEAN && super.m_73413713(worldAccess);
+            || worldAccess.getBiome(new BlockPos(this)) != Biomes.DEEP_OCEAN && super.canSpawn(worldAccess, bl);
     }
 
     @Override

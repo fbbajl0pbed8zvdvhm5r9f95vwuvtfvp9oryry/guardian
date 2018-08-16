@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.net.Proxy;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -58,8 +59,19 @@ public class Realms {
         return Minecraft.getInstance().getSessionService().fillProfileProperties(new GameProfile(UUIDTypeAdapter.fromString(string), null), false).getName();
     }
 
+    public static <V> ListenableFuture<V> m_55538374(Callable<V> callable) {
+        return Minecraft.getInstance().executeTask(callable);
+    }
+
+    public static void m_20015322(Runnable runnable) {
+        Minecraft.getInstance().executeTask(runnable);
+    }
+
     public static void setScreen(RealmsScreen realmsScreen) {
-        Minecraft.getInstance().openScreen(realmsScreen.getWrapped());
+        m_55538374(() -> {
+            Minecraft.getInstance().openScreen(realmsScreen.getWrapped());
+            return null;
+        });
     }
 
     public static String m_29950367() {

@@ -683,14 +683,6 @@ public abstract class MobEntity extends LivingEntity {
         return f + i;
     }
 
-    public final boolean m_36557022() {
-        return this.canSpawn(this.world, false);
-    }
-
-    public boolean m_73413713(WorldAccess worldAccess) {
-        return this.canSpawn(worldAccess, false);
-    }
-
     public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         BlockState blockState = worldAccess.getBlockState(new BlockPos(this).down());
         return blockState.canSpawn(this);

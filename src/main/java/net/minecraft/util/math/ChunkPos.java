@@ -29,6 +29,14 @@ public class ChunkPos {
         return i & 4294967295L | (j & 4294967295L) << 32;
     }
 
+    public static int getX(long l) {
+        return (int)(l & 4294967295L);
+    }
+
+    public static int getZ(long l) {
+        return (int)(l >>> 32 & 4294967295L);
+    }
+
     @Override
     public int hashCode() {
         int i = 1664525 * this.x + 1013904223;

@@ -329,8 +329,8 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
-    public boolean m_73413713(WorldAccess worldAccess) {
-        return (this.random.nextInt(20) == 0 || !worldAccess.hasSkyAccessIgnoreLiquids(new BlockPos(this))) && super.m_73413713(worldAccess);
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+        return (this.random.nextInt(20) == 0 || !worldAccess.hasSkyAccessIgnoreLiquids(new BlockPos(this))) && super.canSpawn(worldAccess, bl);
     }
 
     @Override

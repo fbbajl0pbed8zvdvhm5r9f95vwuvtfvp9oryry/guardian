@@ -101,7 +101,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    public boolean m_73413713(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         return worldAccess.getDifficulty() != Difficulty.PEACEFUL;
     }
 

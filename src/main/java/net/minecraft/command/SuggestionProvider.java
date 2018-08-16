@@ -100,74 +100,58 @@ public interface SuggestionProvider {
         String string, Collection<SuggestionProvider.Coordinate> collection, SuggestionsBuilder suggestionsBuilder, Predicate<String> predicate
     ) {
         List<String> list = Lists.newArrayList();
-        boolean bl = true;
         if (Strings.isNullOrEmpty(string)) {
             for (SuggestionProvider.Coordinate coordinate : collection) {
-                list.add(coordinate.x);
-            }
-
-            for (SuggestionProvider.Coordinate coordinate2 : collection) {
-                list.add(coordinate2.x + " " + coordinate2.y);
-            }
-
-            for (SuggestionProvider.Coordinate coordinate3 : collection) {
-                String string2 = coordinate3.x + " " + coordinate3.y + " " + coordinate3.z;
-                if (!predicate.test(string2)) {
-                    bl = false;
-                    break;
+                String string2 = coordinate.x + " " + coordinate.y + " " + coordinate.z;
+                if (predicate.test(string2)) {
+                    list.add(coordinate.x);
+                    list.add(coordinate.x + " " + coordinate.y);
+                    list.add(string2);
                 }
-
-                list.add(string2);
             }
         } else {
             String[] strings = string.split(" ");
             if (strings.length == 1) {
-                for (SuggestionProvider.Coordinate coordinate4 : collection) {
-                    list.add(strings[0] + " " + coordinate4.y);
-                }
-
-                for (SuggestionProvider.Coordinate coordinate5 : collection) {
-                    String string3 = strings[0] + " " + coordinate5.y + " " + coordinate5.z;
-                    if (!predicate.test(string3)) {
-                        bl = false;
-                        break;
+                for (SuggestionProvider.Coordinate coordinate2 : collection) {
+                    String string3 = strings[0] + " " + coordinate2.y + " " + coordinate2.z;
+                    if (predicate.test(string3)) {
+                        list.add(strings[0] + " " + coordinate2.y);
+                        list.add(string3);
                     }
-
-                    list.add(string3);
                 }
             } else if (strings.length == 2) {
-                for (SuggestionProvider.Coordinate coordinate6 : collection) {
-                    String string4 = strings[0] + " " + strings[1] + " " + coordinate6.z;
-                    if (!predicate.test(string4)) {
-                        bl = false;
-                        break;
+                for (SuggestionProvider.Coordinate coordinate3 : collection) {
+                    String string4 = strings[0] + " " + strings[1] + " " + coordinate3.z;
+                    if (predicate.test(string4)) {
+                        list.add(string4);
                     }
-
-                    list.add(string4);
                 }
             }
         }
 
-        return bl ? suggestMatching(list, suggestionsBuilder) : suggestionsBuilder.buildFuture();
+        return suggestMatching(list, suggestionsBuilder);
     }
 
     static CompletableFuture<Suggestions> suggestHorizontalCoordinates(
-        String string, Collection<SuggestionProvider.Coordinate> collection, SuggestionsBuilder suggestionsBuilder
+        String string, Collection<SuggestionProvider.Coordinate> collection, SuggestionsBuilder suggestionsBuilder, Predicate<String> predicate
     ) {
         List<String> list = Lists.newArrayList();
         if (Strings.isNullOrEmpty(string)) {
             for (SuggestionProvider.Coordinate coordinate : collection) {
-                list.add(coordinate.x);
-            }
-
-            for (SuggestionProvider.Coordinate coordinate2 : collection) {
-                list.add(coordinate2.x + " " + coordinate2.y);
+                String string2 = coordinate.x + " " + coordinate.z;
+                if (predicate.test(string2)) {
+                    list.add(coordinate.x);
+                    list.add(string2);
+                }
             }
         } else {
             String[] strings = string.split(" ");
             if (strings.length == 1) {
-                for (SuggestionProvider.Coordinate coordinate3 : collection) {
-                    list.add(strings[0] + " " + coordinate3.z);
+                for (SuggestionProvider.Coordinate coordinate2 : collection) {
+                    String string3 = strings[0] + " " + coordinate2.z;
+                    if (predicate.test(string3)) {
+                        list.add(string3);
+                    }
                 }
             }
         }

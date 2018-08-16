@@ -26,12 +26,12 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.VertexBuffer;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.unmapped.C_07934004;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldRegion;
 import net.minecraft.world.chunk.WorldChunk;
 
 @Environment(EnvType.CLIENT)
@@ -122,10 +122,10 @@ public class RenderChunk {
                 chunkCompileTask.getLock().unlock();
             }
 
-            WorldRegion worldRegion = new WorldRegion(world, blockPos.add(-1, -1, -1), blockPos.add(16, 16, 16), 1);
+            C_07934004 c_07934004 = C_07934004.m_51598896(world, blockPos.add(-1, -1, -1), blockPos.add(16, 16, 16), 1);
             ChunkOcclusionGraph chunkOcclusionGraph = new ChunkOcclusionGraph();
             Set<BlockEntity> set = Sets.newHashSet();
-            if (!worldRegion.isEmpty()) {
+            if (c_07934004 != null) {
                 updateCounter++;
                 boolean[] bls = new boolean[BlockLayer.values().length];
                 BlockModelRenderer.enableLightColorCache();
@@ -133,14 +133,14 @@ public class RenderChunk {
                 BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
 
                 for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
-                    BlockState blockState = worldRegion.getBlockState(mutable);
+                    BlockState blockState = c_07934004.getBlockState(mutable);
                     Block block = blockState.getBlock();
-                    if (blockState.isSolidRender(worldRegion, mutable)) {
+                    if (blockState.isSolidRender(c_07934004, mutable)) {
                         chunkOcclusionGraph.close(mutable);
                     }
 
                     if (block.hasBlockEntity()) {
-                        BlockEntity blockEntity = worldRegion.getBlockEntity(mutable, WorldChunk.BlockEntityCreationType.CHECK);
+                        BlockEntity blockEntity = c_07934004.m_02624372(mutable, WorldChunk.BlockEntityCreationType.CHECK);
                         if (blockEntity != null) {
                             BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.INSTANCE.getRenderer(blockEntity);
                             if (blockEntityRenderer != null) {
@@ -152,7 +152,7 @@ public class RenderChunk {
                         }
                     }
 
-                    FluidState fluidState = worldRegion.getFluidState(mutable);
+                    FluidState fluidState = c_07934004.getFluidState(mutable);
                     if (!fluidState.isEmpty()) {
                         BlockLayer blockLayer = fluidState.getRenderLayer();
                         int j = blockLayer.ordinal();
@@ -162,7 +162,7 @@ public class RenderChunk {
                             this.beginLayer(bufferBuilder, blockPos);
                         }
 
-                        bls[j] |= blockRenderDispatcher.tesselateLiquid(mutable, worldRegion, bufferBuilder, fluidState);
+                        bls[j] |= blockRenderDispatcher.tesselateLiquid(mutable, c_07934004, bufferBuilder, fluidState);
                     }
 
                     if (blockState.getRenderType() != RenderType.INVISIBLE) {
@@ -174,7 +174,7 @@ public class RenderChunk {
                             this.beginLayer(bufferBuilder2, blockPos);
                         }
 
-                        bls[k] |= blockRenderDispatcher.render(blockState, mutable, worldRegion, bufferBuilder2, random);
+                        bls[k] |= blockRenderDispatcher.render(blockState, mutable, c_07934004, bufferBuilder2, random);
                     }
                 }
 

@@ -18,6 +18,8 @@ import net.minecraft.command.argument.BlockArgument;
 import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.BlockPredicateArgument;
 import net.minecraft.command.argument.ColorArgument;
+import net.minecraft.command.argument.ColumnPosArgument;
+import net.minecraft.command.argument.DimensionTypeArgument;
 import net.minecraft.command.argument.EnchantmentArgument;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.EntitySummonArgument;
@@ -72,6 +74,7 @@ public class ArgumentSerializers {
         register(new Identifier("minecraft:entity"), EntityArgument.class, new EntityArgument.Serializer());
         register(new Identifier("minecraft:game_profile"), GameProfileArgument.class, new EmptyArgumentSerializer<>(GameProfileArgument::gameProfiles));
         register(new Identifier("minecraft:block_pos"), BlockPosArgument.class, new EmptyArgumentSerializer<>(BlockPosArgument::blockPos));
+        register(new Identifier("minecraft:column_pos"), ColumnPosArgument.class, new EmptyArgumentSerializer<>(ColumnPosArgument::columnPos));
         register(new Identifier("minecraft:vec3"), Vec3dArgument.class, new EmptyArgumentSerializer<>(Vec3dArgument::vec3d));
         register(new Identifier("minecraft:vec2"), Vec2fArgument.class, new EmptyArgumentSerializer<>(Vec2fArgument::vec2f));
         register(new Identifier("minecraft:block_state"), BlockArgument.class, new EmptyArgumentSerializer<>(BlockArgument::block));
@@ -111,6 +114,7 @@ public class ArgumentSerializers {
         register(new Identifier("minecraft:float_range"), RangeArgument.Floats.class, new RangeArgument.Floats.Serializer());
         register(new Identifier("minecraft:item_enchantment"), EnchantmentArgument.class, new EmptyArgumentSerializer<>(EnchantmentArgument::enchantment));
         register(new Identifier("minecraft:entity_summon"), EntitySummonArgument.class, new EmptyArgumentSerializer<>(EntitySummonArgument::entity));
+        register(new Identifier("minecraft:dimension"), DimensionTypeArgument.class, new EmptyArgumentSerializer<>(DimensionTypeArgument::dimension));
     }
 
     @Nullable

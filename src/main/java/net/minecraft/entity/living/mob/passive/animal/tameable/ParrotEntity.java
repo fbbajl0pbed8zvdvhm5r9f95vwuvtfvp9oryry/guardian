@@ -278,7 +278,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     }
 
     @Override
-    public boolean m_73413713(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         int i = MathHelper.floor(this.x);
         int j = MathHelper.floor(this.getShape().minY);
         int k = MathHelper.floor(this.z);
@@ -287,7 +287,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         return block instanceof LeavesBlock
             || block == Blocks.GRASS
             || block instanceof AbstractLogBlock
-            || block == Blocks.AIR && super.m_73413713(worldAccess);
+            || block == Blocks.AIR && super.canSpawn(worldAccess, bl);
     }
 
     @Override

@@ -72,9 +72,9 @@ public final class NaturalSpawner {
 
         for (MobCategory mobCategory : MobCategory.values()) {
             if ((!mobCategory.isPeaceful() || bl2) && (mobCategory.isPeaceful() || bl) && (!mobCategory.isRare() || bl3)) {
-                int p = serverWorld.getEntityCount(mobCategory.getType());
-                int q = mobCategory.getCap() * i / MOB_CAPACITY_CHUNK_AREA;
-                if (p <= q) {
+                int p = mobCategory.getCap() * i / MOB_CAPACITY_CHUNK_AREA;
+                int q = serverWorld.getEntityCount(mobCategory.getType(), p);
+                if (q <= p) {
                     BlockPos.Mutable mutable = new BlockPos.Mutable();
 
                     label142:
@@ -126,7 +126,7 @@ public final class NaturalSpawner {
                                                 }
 
                                                 mobEntity.setPositionAndAngles(f, x, g, serverWorld.random.nextFloat() * 360.0F, 0.0F);
-                                                if (mobEntity.m_36557022() && mobEntity.isUnobstructed(serverWorld)) {
+                                                if (mobEntity.canSpawn(serverWorld, false) && mobEntity.isUnobstructed(serverWorld)) {
                                                     entityData = mobEntity.initialize(serverWorld.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
                                                     if (mobEntity.isUnobstructed(serverWorld)) {
                                                         u++;
@@ -240,7 +240,7 @@ public final class NaturalSpawner {
                             double d = MathHelper.clamp(n, (double)k + mobEntity.width, k + 16.0 - mobEntity.width);
                             double e = MathHelper.clamp(o, (double)l + mobEntity.width, l + 16.0 - mobEntity.width);
                             mobEntity.setPositionAndAngles(d, blockPos.getY(), e, random.nextFloat() * 360.0F, 0.0F);
-                            if (mobEntity.m_73413713(worldAccess) && mobEntity.isUnobstructed(worldAccess)) {
+                            if (mobEntity.canSpawn(worldAccess, false) && mobEntity.isUnobstructed(worldAccess)) {
                                 entityData = mobEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
                                 worldAccess.addEntity(mobEntity);
                                 bl = true;

@@ -86,14 +86,14 @@ public class PolarBearEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean m_73413713(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         int i = MathHelper.floor(this.x);
         int j = MathHelper.floor(this.getShape().minY);
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
         Biome biome = worldAccess.getBiome(blockPos);
         return biome != Biomes.FROZEN_OCEAN && biome != Biomes.DEEP_FROZEN_OCEAN
-            ? super.m_73413713(worldAccess)
+            ? super.canSpawn(worldAccess, bl)
             : worldAccess.getLight(blockPos, 0) > 8 && worldAccess.getBlockState(blockPos.down()).getBlock() == Blocks.ICE;
     }
 

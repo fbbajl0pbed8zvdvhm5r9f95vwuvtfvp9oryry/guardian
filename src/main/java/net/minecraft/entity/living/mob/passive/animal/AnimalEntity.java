@@ -105,14 +105,14 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     }
 
     @Override
-    public boolean m_73413713(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         int i = MathHelper.floor(this.x);
         int j = MathHelper.floor(this.getShape().minY);
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
         return worldAccess.getBlockState(blockPos.down()).getBlock() == this.spawnableBlock
             && worldAccess.getLight(blockPos, 0) > 8
-            && super.m_73413713(worldAccess);
+            && super.canSpawn(worldAccess, bl);
     }
 
     @Override

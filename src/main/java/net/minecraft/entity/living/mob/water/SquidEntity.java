@@ -194,7 +194,7 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    public boolean m_73413713(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         return this.y > 45.0 && this.y < worldAccess.getSeaLevel();
     }
 

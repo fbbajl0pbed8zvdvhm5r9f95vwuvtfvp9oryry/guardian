@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
+import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Vec2f;
@@ -19,7 +20,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class Vec2fArgument implements ArgumentType<Coordinates> {
     private static final Collection<String> EXAMPLES = Arrays.asList("0 0", "~ ~", "0.1 -0.5", "~1 ~-2");
-    public static final SimpleCommandExceptionType INCOMPLETE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.vec2.incomplete"));
+    public static final SimpleCommandExceptionType INCOMPLETE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.pos2d.incomplete"));
     private final boolean centerCorrect;
 
     public Vec2fArgument(boolean bl) {
@@ -66,7 +67,7 @@ public class Vec2fArgument implements ArgumentType<Coordinates> {
             collection = ((SuggestionProvider)commandContext.getSource()).getCoordinates(true);
         }
 
-        return SuggestionProvider.suggestHorizontalCoordinates(string, collection, suggestionsBuilder);
+        return SuggestionProvider.suggestHorizontalCoordinates(string, collection, suggestionsBuilder, CommandManager.validator(this::parse));
     }
 
     @Override

@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
+import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
@@ -62,14 +63,7 @@ public class BlockPosArgument implements ArgumentType<Coordinates> {
             collection = ((SuggestionProvider)commandContext.getSource()).getCoordinates(false);
         }
 
-        return SuggestionProvider.suggestCoordinates(string, collection, suggestionsBuilder, stringx -> {
-            try {
-                this.parse(new StringReader(stringx));
-                return true;
-            } catch (CommandSyntaxException commandSyntaxException) {
-                return false;
-            }
-        });
+        return SuggestionProvider.suggestCoordinates(string, collection, suggestionsBuilder, CommandManager.validator(this::parse));
     }
 
     @Override

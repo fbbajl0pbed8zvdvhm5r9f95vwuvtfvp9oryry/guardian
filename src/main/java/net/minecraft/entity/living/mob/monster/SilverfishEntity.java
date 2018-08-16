@@ -131,8 +131,8 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     @Override
-    public boolean m_73413713(WorldAccess worldAccess) {
-        if (super.m_73413713(worldAccess)) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+        if (super.canSpawn(worldAccess, bl)) {
             PlayerEntity playerEntity = worldAccess.getNearestNonCreativePlayer(this, 5.0);
             return playerEntity == null;
         } else {
