@@ -95,11 +95,11 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public boolean m_3712793(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         Biome biome = worldAccess.getBiome(new BlockPos(this.x, this.y, this.z));
         return biome != Biomes.RIVER && biome != Biomes.FROZEN_RIVER
-            ? this.random.nextInt(40) == 0 && this.isValidSpawnDepth() && super.m_3712793(worldAccess)
-            : this.random.nextInt(15) == 0 && super.m_3712793(worldAccess);
+            ? this.random.nextInt(40) == 0 && this.isValidSpawnDepth() && super.canSpawn(worldAccess, bl)
+            : this.random.nextInt(15) == 0 && super.canSpawn(worldAccess, bl);
     }
 
     private boolean isValidSpawnDepth() {

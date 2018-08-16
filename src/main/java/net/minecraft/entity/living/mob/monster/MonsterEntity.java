@@ -91,8 +91,8 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     }
 
     @Override
-    public boolean m_3712793(WorldAccess worldAccess) {
-        return worldAccess.getDifficulty() != Difficulty.PEACEFUL && this.canSpawnAtLightLevel() && super.m_3712793(worldAccess);
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+        return worldAccess.getDifficulty() != Difficulty.PEACEFUL && this.canSpawnAtLightLevel() && super.canSpawn(worldAccess, bl);
     }
 
     @Override

@@ -268,7 +268,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public boolean m_3712793(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         BlockPos blockPos = new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
         if (worldAccess.getData().getGeneratorType() == WorldGeneratorType.FLAT && this.random.nextInt(4) != 1) {
             return false;
@@ -282,13 +282,13 @@ public class SlimeEntity extends MobEntity implements Monster {
                 && this.random.nextFloat() < 0.5F
                 && this.random.nextFloat() < worldAccess.getMoonSize()
                 && worldAccess.getRawBrightness(new BlockPos(this)) <= this.random.nextInt(8)) {
-                return super.m_3712793(worldAccess);
+                return super.canSpawn(worldAccess, bl);
             }
 
             ChunkPos chunkPos = new ChunkPos(blockPos);
-            boolean bl = WorldGenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, worldAccess.getSeed(), 987234911L).nextInt(10) == 0;
-            if (this.random.nextInt(10) == 0 && bl && this.y < 40.0) {
-                return super.m_3712793(worldAccess);
+            boolean bl2 = WorldGenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, worldAccess.getSeed(), 987234911L).nextInt(10) == 0;
+            if (this.random.nextInt(10) == 0 && bl2 && this.y < 40.0) {
+                return super.canSpawn(worldAccess, bl);
             }
         }
 

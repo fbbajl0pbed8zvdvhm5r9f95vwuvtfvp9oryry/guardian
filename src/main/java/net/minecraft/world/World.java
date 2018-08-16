@@ -2,6 +2,8 @@ package net.minecraft.world;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.LongSets;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -1867,16 +1869,22 @@ public abstract class World implements EntityView, WorldAccess, BlockLightView, 
         }
     }
 
-    public int getEntityCount(Class<?> class_) {
-        int i = 0;
+    public int getEntityCount(Class<?> class_, int i) {
+        int j = 0;
 
         for (Entity entity : this.entities) {
-            if ((!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) && class_.isAssignableFrom(entity.getClass())) {
-                i++;
+            if (!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) {
+                if (class_.isAssignableFrom(entity.getClass())) {
+                    j++;
+                }
+
+                if (j > i) {
+                    return j;
+                }
             }
         }
 
-        return i;
+        return j;
     }
 
     public void loadEntities(Stream<Entity> stream) {
@@ -2388,6 +2396,11 @@ public abstract class World implements EntityView, WorldAccess, BlockLightView, 
         int l = j * 16 + 8 - blockPos.getZ();
         int m = 128;
         return k >= -128 && k <= 128 && l >= -128 && l <= 128;
+    }
+
+    public LongSet getForcedChunks() {
+        SavedForcedChunkData savedForcedChunkData = this.loadSavedData(this.dimension.getType(), SavedForcedChunkData::new, "chunks");
+        return savedForcedChunkData != null ? LongSets.unmodifiable(savedForcedChunkData.getForcedChunks()) : LongSets.EMPTY_SET;
     }
 
     public boolean isChunkForced(int i, int j) {

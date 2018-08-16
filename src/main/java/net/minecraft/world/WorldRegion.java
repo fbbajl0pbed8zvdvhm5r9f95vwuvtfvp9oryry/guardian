@@ -51,11 +51,6 @@ public class WorldRegion implements BlockLightView {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isEmpty() {
-        return this.empty;
-    }
-
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {

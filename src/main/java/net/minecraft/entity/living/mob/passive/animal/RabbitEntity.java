@@ -379,13 +379,13 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean m_3712793(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         int i = MathHelper.floor(this.x);
         int j = MathHelper.floor(this.getShape().minY);
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
         Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-        return block != Blocks.GRASS && block != Blocks.SNOW_LAYER && block != Blocks.SAND ? super.m_3712793(worldAccess) : true;
+        return block != Blocks.GRASS && block != Blocks.SNOW_LAYER && block != Blocks.SAND ? super.canSpawn(worldAccess, bl) : true;
     }
 
     private boolean isHungry() {

@@ -16,6 +16,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.SuggestionProviders;
 import net.minecraft.command.serdes.ArgumentSerializers;
@@ -34,6 +35,7 @@ import net.minecraft.server.command.EnchantCommand;
 import net.minecraft.server.command.ExecuteCommand;
 import net.minecraft.server.command.ExperienceCommand;
 import net.minecraft.server.command.FillCommand;
+import net.minecraft.server.command.ForceLoadCommand;
 import net.minecraft.server.command.FunctionCommand;
 import net.minecraft.server.command.GameModeCommand;
 import net.minecraft.server.command.GameRuleCommand;
@@ -92,7 +94,6 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.unmapped.C_0949036;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -104,7 +105,6 @@ public class CommandManager {
         AdvancementCommand.register(this.dispatcher);
         ExecuteCommand.register(this.dispatcher);
         BossbarCommand.register(this.dispatcher);
-        C_0949036.m_8235663(this.dispatcher);
         ClearCommand.register(this.dispatcher);
         CloneCommand.register(this.dispatcher);
         DataCommand.register(this.dispatcher);
@@ -146,6 +146,7 @@ public class CommandManager {
         TeamCommand.register(this.dispatcher);
         TeleportCommand.register(this.dispatcher);
         TellRawCommand.register(this.dispatcher);
+        ForceLoadCommand.register(this.dispatcher);
         TimeCommand.register(this.dispatcher);
         TitleCommand.register(this.dispatcher);
         TriggerCommand.register(this.dispatcher);
@@ -301,8 +302,24 @@ public class CommandManager {
         return RequiredArgumentBuilder.argument(string, argumentType);
     }
 
+    public static Predicate<String> validator(CommandManager.Parser parser) {
+        return string -> {
+            try {
+                parser.parse(new StringReader(string));
+                return true;
+            } catch (CommandSyntaxException commandSyntaxException) {
+                return false;
+            }
+        };
+    }
+
     public CommandDispatcher<CommandSourceStack> getDispatcher() {
         return this.dispatcher;
+    }
+
+    @FunctionalInterface
+    public interface Parser {
+        void parse(StringReader stringReader) throws CommandSyntaxException;
     }
 }
 

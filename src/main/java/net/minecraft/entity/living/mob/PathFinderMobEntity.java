@@ -26,8 +26,8 @@ public abstract class PathFinderMobEntity extends MobEntity {
     }
 
     @Override
-    public boolean m_3712793(WorldAccess worldAccess) {
-        return super.m_3712793(worldAccess) && this.getPathfindingFavor(new BlockPos(this.x, this.getShape().minY, this.z), worldAccess) >= 0.0F;
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+        return super.canSpawn(worldAccess, bl) && this.getPathfindingFavor(new BlockPos(this.x, this.getShape().minY, this.z), worldAccess) >= 0.0F;
     }
 
     public boolean isNavigating() {

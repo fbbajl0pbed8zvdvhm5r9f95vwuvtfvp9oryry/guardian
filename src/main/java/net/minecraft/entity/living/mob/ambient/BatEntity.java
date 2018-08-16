@@ -200,7 +200,7 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
-    public boolean m_3712793(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
         if (blockPos.getY() >= worldAccess.getSeaLevel()) {
             return false;
@@ -214,7 +214,7 @@ public class BatEntity extends AmbientMobEntity {
             return false;
         }
 
-        return i > this.random.nextInt(j) ? false : super.m_3712793(worldAccess);
+        return i > this.random.nextInt(j) ? false : super.canSpawn(worldAccess, bl);
     }
 
     private boolean isTodayAroundHalloween() {

@@ -38,9 +38,12 @@ public class DimensionTypeArgument implements ArgumentType<DimensionType> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SuggestionProvider.suggestMatching(
-            Streams.stream(DimensionType.getAll()).map(dimensionType -> DimensionType.getKey(dimensionType).toString()), suggestionsBuilder
-        );
+        return SuggestionProvider.suggestResource(Streams.stream(DimensionType.getAll()).map(DimensionType::getKey), suggestionsBuilder);
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 
     public static DimensionTypeArgument dimension() {

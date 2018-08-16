@@ -62,10 +62,10 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     }
 
     @Override
-    public boolean m_3712793(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         BlockPos blockPos = new BlockPos(this);
         return worldAccess.getBlockState(blockPos).getBlock() == Blocks.WATER && worldAccess.getBlockState(blockPos.up()).getBlock() == Blocks.WATER
-            ? super.m_3712793(worldAccess)
+            ? super.canSpawn(worldAccess, bl)
             : false;
     }
 

@@ -173,9 +173,9 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean m_3712793(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
-        return blockPos.getY() < worldAccess.getSeaLevel() + 4 && super.m_3712793(worldAccess);
+        return blockPos.getY() < worldAccess.getSeaLevel() + 4 && super.canSpawn(worldAccess, bl);
     }
 
     @Override

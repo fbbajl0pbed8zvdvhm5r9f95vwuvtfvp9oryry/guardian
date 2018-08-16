@@ -161,8 +161,8 @@ public class EndermiteEntity extends MonsterEntity {
     }
 
     @Override
-    public boolean m_3712793(WorldAccess worldAccess) {
-        if (super.m_3712793(worldAccess)) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+        if (super.canSpawn(worldAccess, bl)) {
             PlayerEntity playerEntity = worldAccess.getNearestPlayer(this, 5.0);
             return playerEntity == null;
         } else {

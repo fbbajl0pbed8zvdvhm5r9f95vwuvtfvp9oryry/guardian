@@ -12,13 +12,14 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
+import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Vec3d;
 
 public class Vec3dArgument implements ArgumentType<Coordinates> {
     private static final Collection<String> EXAMPLES = Arrays.asList("0 0 0", "~ ~ ~", "^ ^ ^", "^1 ^ ^-5", "0.1 -0.5 .9", "~0.5 ~1 ~-5");
-    public static final SimpleCommandExceptionType INCOMPLETE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.pos.incomplete"));
+    public static final SimpleCommandExceptionType INCOMPLETE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.pos3d.incomplete"));
     public static final SimpleCommandExceptionType MIXED_TYPE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.pos.mixed"));
     private final boolean centered;
 
@@ -62,14 +63,7 @@ public class Vec3dArgument implements ArgumentType<Coordinates> {
             collection = ((SuggestionProvider)commandContext.getSource()).getCoordinates(true);
         }
 
-        return SuggestionProvider.suggestCoordinates(string, collection, suggestionsBuilder, stringx -> {
-            try {
-                this.parse(new StringReader(stringx));
-                return true;
-            } catch (CommandSyntaxException commandSyntaxException) {
-                return false;
-            }
-        });
+        return SuggestionProvider.suggestCoordinates(string, collection, suggestionsBuilder, CommandManager.validator(this::parse));
     }
 
     @Override

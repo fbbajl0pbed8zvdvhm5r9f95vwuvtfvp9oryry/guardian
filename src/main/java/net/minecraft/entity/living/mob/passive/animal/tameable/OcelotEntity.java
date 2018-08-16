@@ -259,7 +259,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public boolean m_3712793(WorldAccess worldAccess) {
+    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
         return this.random.nextInt(3) != 0;
     }
 
