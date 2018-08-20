@@ -476,7 +476,27 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
         }
 
         @Override
+        public boolean shouldContinue() {
+            LivingEntity livingEntity = PhantomEntity.this.getAttackTarget();
+            if (livingEntity == null) {
+                return false;
+            } else if (!livingEntity.isAlive()) {
+                return false;
+            } else {
+                return !(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator() && !((PlayerEntity)livingEntity).isCreative()
+                    ? this.canStart()
+                    : false;
+            }
+        }
+
+        @Override
         public void start() {
+        }
+
+        @Override
+        public void stop() {
+            PhantomEntity.this.setAttackTarget(null);
+            PhantomEntity.this.movementType = PhantomEntity.PhantomMovementType.CIRCLE;
         }
 
         @Override

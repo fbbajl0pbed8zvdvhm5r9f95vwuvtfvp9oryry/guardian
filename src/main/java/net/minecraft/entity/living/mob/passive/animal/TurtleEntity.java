@@ -302,7 +302,9 @@ public class TurtleEntity extends AnimalEntity {
     @Override
     protected void onGrowUp() {
         super.onGrowUp();
-        this.dropItem(Items.SCUTE, 1);
+        if (this.world.getGameRules().getBoolean("doMobLoot")) {
+            this.dropItem(Items.SCUTE, 1);
+        }
     }
 
     @Override

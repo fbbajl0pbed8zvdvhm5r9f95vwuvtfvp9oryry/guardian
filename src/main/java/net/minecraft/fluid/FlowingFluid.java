@@ -171,7 +171,7 @@ public abstract class FlowingFluid extends Fluid {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
             BlockState blockState2 = worldView.getBlockState(blockPos2);
-            FluidState fluidState = worldView.getFluidState(blockPos2);
+            FluidState fluidState = blockState2.getFluidState();
             if (fluidState.getFluid().is(this) && this.canFlowInto(direction, worldView, blockPos, blockState, blockPos2, blockState2)) {
                 if (fluidState.isSource()) {
                     j++;
@@ -183,7 +183,7 @@ public abstract class FlowingFluid extends Fluid {
 
         if (this.canConvertToSource() && j >= 2) {
             BlockState blockState3 = worldView.getBlockState(blockPos.down());
-            FluidState fluidState2 = worldView.getFluidState(blockPos.down());
+            FluidState fluidState2 = blockState3.getFluidState();
             if (blockState3.getMaterial().isSolid() || this.isSourceOfThisType(fluidState2)) {
                 return this.asSource(false);
             }
@@ -263,10 +263,10 @@ public abstract class FlowingFluid extends Fluid {
 
     protected abstract void beforeBreakBlock(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState);
 
-    protected int m_3041807(WorldView worldView, BlockPos blockPos, Direction direction, BlockState blockState) {
-        return this.findDistanceToSlope(
-            worldView, blockPos, 1, direction, blockState, blockPos, new Short2ObjectOpenHashMap<>(), new Short2BooleanOpenHashMap()
-        );
+    private static short getCacheKey(BlockPos blockPos, BlockPos blockPos2) {
+        int i = blockPos2.getX() - blockPos.getX();
+        int j = blockPos2.getZ() - blockPos.getZ();
+        return (short)((i + 128 & 0xFF) << 8 | j + 128 & 0xFF);
     }
 
     protected int findDistanceToSlope(
@@ -280,21 +280,15 @@ public abstract class FlowingFluid extends Fluid {
         Short2BooleanMap short2BooleanMap
     ) {
         int j = 1000;
-        int k = blockPos.getX() - blockPos2.getX();
-        int l = blockPos.getZ() - blockPos2.getZ();
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
             if (direction2 != direction) {
-                int m = k + direction2.getOffsetX();
-                int n = l + direction2.getOffsetZ();
-                short s = (short)((m & 0xFF) << 8 | n & 0xFF);
-                Pair<BlockState, FluidState> pair = short2ObjectMap.computeIfAbsent(s, ix -> {
-                    int jx = ix >> 8 & 0xFF;
-                    int kx = ix & 0xFF;
-                    BlockPos blockPos2x = new BlockPos(blockPos2).add(jx, 0, kx);
-                    return Pair.of(worldView.getBlockState(blockPos2x), worldView.getFluidState(blockPos2x));
-                });
                 BlockPos blockPos3 = blockPos.offset(direction2);
+                short s = getCacheKey(blockPos2, blockPos3);
+                Pair<BlockState, FluidState> pair = short2ObjectMap.computeIfAbsent(s, ix -> {
+                    BlockState blockStatex = worldView.getBlockState(blockPos3);
+                    return Pair.of(blockStatex, blockStatex.getFluidState());
+                });
                 BlockState blockState2 = pair.getFirst();
                 FluidState fluidState = pair.getSecond();
                 if (this.canFlowThrough(worldView, this.asFlowing(), blockPos, blockState, direction2, blockPos3, blockState2, fluidState)) {
@@ -308,11 +302,11 @@ public abstract class FlowingFluid extends Fluid {
                     }
 
                     if (i < this.getSlopeFindDistance(worldView)) {
-                        int o = this.findDistanceToSlope(
+                        int k = this.findDistanceToSlope(
                             worldView, blockPos3, i + 1, direction2.getOpposite(), blockState2, blockPos2, short2ObjectMap, short2BooleanMap
                         );
-                        if (o < j) {
-                            j = o;
+                        if (k < j) {
+                            j = k;
                         }
                     }
                 }
@@ -368,19 +362,30 @@ public abstract class FlowingFluid extends Fluid {
     protected Map<Direction, FluidState> getSpread(WorldView worldView, BlockPos blockPos, BlockState blockState) {
         int i = 1000;
         Map<Direction, FluidState> map = Maps.newEnumMap(Direction.class);
+        Short2ObjectMap<Pair<BlockState, FluidState>> short2ObjectMap = new Short2ObjectOpenHashMap<>();
+        Short2BooleanMap short2BooleanMap = new Short2BooleanOpenHashMap();
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
-            BlockState blockState2 = worldView.getBlockState(blockPos2);
-            FluidState fluidState = worldView.getFluidState(blockPos2);
+            short s = getCacheKey(blockPos, blockPos2);
+            Pair<BlockState, FluidState> pair = short2ObjectMap.computeIfAbsent(s, ix -> {
+                BlockState blockStatex = worldView.getBlockState(blockPos2);
+                return Pair.of(blockStatex, blockStatex.getFluidState());
+            });
+            BlockState blockState2 = pair.getFirst();
+            FluidState fluidState = pair.getSecond();
             FluidState fluidState2 = this.getSpreadFluid(worldView, blockPos2, blockState2);
             if (this.canFlowThrough(worldView, fluidState2.getFluid(), blockPos, blockState, direction, blockPos2, blockState2, fluidState)) {
                 BlockPos blockPos3 = blockPos2.down();
+                boolean bl = short2BooleanMap.computeIfAbsent(s, ix -> {
+                    BlockState blockState2x = worldView.getBlockState(blockPos3);
+                    return this.canFlowDownInto(worldView, this.asFlowing(), blockPos2, blockState2, blockPos3, blockState2x);
+                });
                 int j;
-                if (this.canFlowDownInto(worldView, this.asFlowing(), blockPos2, blockState2, blockPos3, worldView.getBlockState(blockPos3))) {
+                if (bl) {
                     j = 0;
                 } else {
-                    j = this.m_3041807(worldView, blockPos2, direction.getOpposite(), blockState2);
+                    j = this.findDistanceToSlope(worldView, blockPos2, 1, direction.getOpposite(), blockState2, blockPos, short2ObjectMap, short2BooleanMap);
                 }
 
                 if (j < i) {

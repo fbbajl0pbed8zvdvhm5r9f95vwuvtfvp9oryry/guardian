@@ -69,9 +69,13 @@ public class Realms {
 
     public static void setScreen(RealmsScreen realmsScreen) {
         execute(() -> {
-            Minecraft.getInstance().openScreen(realmsScreen.getProxy());
+            setScreenDirect(realmsScreen);
             return null;
         });
+    }
+
+    public static void setScreenDirect(RealmsScreen realmsScreen) {
+        Minecraft.getInstance().openScreen(realmsScreen.getProxy());
     }
 
     public static String getGameDirectoryPath() {
