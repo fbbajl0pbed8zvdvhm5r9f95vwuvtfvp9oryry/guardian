@@ -91,8 +91,8 @@ public class Explosion {
                             BlockPos blockPos = new BlockPos(m, n, o);
                             BlockState blockState = this.world.getBlockState(blockPos);
                             FluidState fluidState = this.world.getFluidState(blockPos);
-                            float q = Math.max(blockState.getBlock().getBlastResistance(), fluidState.getBlastResistance());
-                            if (q > 0.0F) {
+                            if (!blockState.isAir() || !fluidState.isEmpty()) {
+                                float q = Math.max(blockState.getBlock().getBlastResistance(), fluidState.getBlastResistance());
                                 if (this.source != null) {
                                     q = this.source.getBlastResistance(this, this.world, blockPos, blockState, fluidState, q);
                                 }

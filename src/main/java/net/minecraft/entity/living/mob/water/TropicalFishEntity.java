@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.water;
 
+import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -43,36 +44,33 @@ public class TropicalFishEntity extends FishEntity {
         new Identifier("textures/entity/fish/tropical_b_pattern_6.png")
     };
     public static final int[] f_85866863 = new int[]{
-        m_05387608(1, 1, 1, 7),
-        m_05387608(1, 0, 7, 7),
-        m_05387608(0, 1, 7, 3),
-        m_05387608(0, 4, 0, 7),
-        m_05387608(0, 1, 11, 7),
-        m_05387608(0, 0, 1, 0),
-        m_05387608(0, 5, 6, 3),
-        m_05387608(1, 3, 10, 4),
-        m_05387608(1, 5, 0, 14),
-        m_05387608(0, 5, 0, 4),
-        m_05387608(1, 2, 0, 7),
-        m_05387608(1, 5, 0, 1),
-        m_05387608(0, 3, 9, 6),
-        m_05387608(0, 4, 5, 3),
-        m_05387608(1, 4, 14, 0),
-        m_05387608(0, 2, 7, 14),
-        m_05387608(1, 3, 14, 0),
-        m_05387608(1, 0, 0, 4),
-        m_05387608(0, 1, 14, 0),
-        m_05387608(0, 1, 7, 0),
-        m_05387608(1, 1, 4, 4),
-        m_05387608(1, 4, 0, 3)
-    };
-    private static final String[][] f_92996291 = new String[][]{
-        {"flopper", "stripey", "glitter", "blockfish", "betty", "clayfish"}, {"kob", "sunstreak", "snooper", "dasher", "brinely", "spotty"}
+        m_05387608(TropicalFishEntity.C_91929710.STRIPEY, DyeColor.ORANGE, DyeColor.GRAY),
+        m_05387608(TropicalFishEntity.C_91929710.FLOPPER, DyeColor.GRAY, DyeColor.GRAY),
+        m_05387608(TropicalFishEntity.C_91929710.FLOPPER, DyeColor.GRAY, DyeColor.BLUE),
+        m_05387608(TropicalFishEntity.C_91929710.CLAYFISH, DyeColor.WHITE, DyeColor.GRAY),
+        m_05387608(TropicalFishEntity.C_91929710.SUNSTREAK, DyeColor.BLUE, DyeColor.GRAY),
+        m_05387608(TropicalFishEntity.C_91929710.KOB, DyeColor.ORANGE, DyeColor.WHITE),
+        m_05387608(TropicalFishEntity.C_91929710.SPOTTY, DyeColor.PINK, DyeColor.LIGHT_BLUE),
+        m_05387608(TropicalFishEntity.C_91929710.BLOCKFISH, DyeColor.PURPLE, DyeColor.YELLOW),
+        m_05387608(TropicalFishEntity.C_91929710.CLAYFISH, DyeColor.WHITE, DyeColor.RED),
+        m_05387608(TropicalFishEntity.C_91929710.SPOTTY, DyeColor.WHITE, DyeColor.YELLOW),
+        m_05387608(TropicalFishEntity.C_91929710.GLITTER, DyeColor.WHITE, DyeColor.GRAY),
+        m_05387608(TropicalFishEntity.C_91929710.CLAYFISH, DyeColor.WHITE, DyeColor.ORANGE),
+        m_05387608(TropicalFishEntity.C_91929710.DASHER, DyeColor.CYAN, DyeColor.PINK),
+        m_05387608(TropicalFishEntity.C_91929710.BRINELY, DyeColor.LIME, DyeColor.LIGHT_BLUE),
+        m_05387608(TropicalFishEntity.C_91929710.BETTY, DyeColor.RED, DyeColor.WHITE),
+        m_05387608(TropicalFishEntity.C_91929710.SNOOPER, DyeColor.GRAY, DyeColor.RED),
+        m_05387608(TropicalFishEntity.C_91929710.BLOCKFISH, DyeColor.RED, DyeColor.WHITE),
+        m_05387608(TropicalFishEntity.C_91929710.FLOPPER, DyeColor.WHITE, DyeColor.YELLOW),
+        m_05387608(TropicalFishEntity.C_91929710.KOB, DyeColor.RED, DyeColor.WHITE),
+        m_05387608(TropicalFishEntity.C_91929710.SUNSTREAK, DyeColor.GRAY, DyeColor.WHITE),
+        m_05387608(TropicalFishEntity.C_91929710.DASHER, DyeColor.CYAN, DyeColor.YELLOW),
+        m_05387608(TropicalFishEntity.C_91929710.FLOPPER, DyeColor.YELLOW, DyeColor.YELLOW)
     };
     private boolean f_18774722 = true;
 
-    private static int m_05387608(int i, int j, int k, int l) {
-        return i & 0xFF | (j & 0xFF) << 8 | (k & 0xFF) << 16 | (l & 0xFF) << 24;
+    private static int m_05387608(TropicalFishEntity.C_91929710 c_91929710, DyeColor dyeColor, DyeColor dyeColor2) {
+        return c_91929710.m_05445539() & 0xFF | (c_91929710.m_42228871() & 0xFF) << 8 | (dyeColor.getId() & 0xFF) << 16 | (dyeColor2.getId() & 0xFF) << 24;
     }
 
     public TropicalFishEntity(World world) {
@@ -99,7 +97,7 @@ public class TropicalFishEntity extends FishEntity {
     public static String m_10843917(int i) {
         int j = m_37790506(i);
         int k = m_49061658(i);
-        return "entity.minecraft.tropical_fish.type." + f_92996291[j][k];
+        return "entity.minecraft.tropical_fish.type." + TropicalFishEntity.C_91929710.m_68885018(j, k);
     }
 
     @Override
@@ -271,6 +269,48 @@ public class TropicalFishEntity extends FishEntity {
             this.f_97099141 = j;
             this.f_26490677 = k;
             this.f_69069854 = l;
+        }
+    }
+
+    enum C_91929710 {
+        KOB(0, 0),
+        SUNSTREAK(0, 1),
+        SNOOPER(0, 2),
+        DASHER(0, 3),
+        BRINELY(0, 4),
+        SPOTTY(0, 5),
+        FLOPPER(1, 0),
+        STRIPEY(1, 1),
+        GLITTER(1, 2),
+        BLOCKFISH(1, 3),
+        BETTY(1, 4),
+        CLAYFISH(1, 5);
+
+        private final int f_65809858;
+        private final int f_24559966;
+        private static final TropicalFishEntity.C_91929710[] f_31420812 = values();
+
+        C_91929710(int i, int j) {
+            this.f_65809858 = i;
+            this.f_24559966 = j;
+        }
+
+        public int m_05445539() {
+            return this.f_65809858;
+        }
+
+        public int m_42228871() {
+            return this.f_24559966;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public static String m_68885018(int i, int j) {
+            return f_31420812[j + 6 * i].m_00026242();
+        }
+
+        @Environment(EnvType.CLIENT)
+        public String m_00026242() {
+            return this.name().toLowerCase(Locale.ROOT);
         }
     }
 }

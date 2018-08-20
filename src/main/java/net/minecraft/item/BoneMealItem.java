@@ -30,7 +30,7 @@ public class BoneMealItem extends DyeItem {
         BlockPos blockPos2 = blockPos.offset(itemUseContext.getFace());
         if (growPlant(itemUseContext.getItem(), world, blockPos)) {
             if (!world.isClient) {
-                world.doEvent(2005, blockPos2, 0);
+                world.doEvent(2005, blockPos, 0);
             }
 
             return InteractionResult.SUCCESS;

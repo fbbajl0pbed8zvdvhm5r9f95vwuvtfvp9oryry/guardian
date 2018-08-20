@@ -139,7 +139,7 @@ public class DataFixes {
             LOGGER.error("Unable to build datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setDaemon(true).setNameFormat("Bootstrap %d").build());
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1626);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1627);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(executorService);
     }

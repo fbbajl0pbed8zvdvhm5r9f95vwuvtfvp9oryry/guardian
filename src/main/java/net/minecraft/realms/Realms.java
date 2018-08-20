@@ -69,9 +69,13 @@ public class Realms {
 
     public static void setScreen(RealmsScreen realmsScreen) {
         m_55538374(() -> {
-            Minecraft.getInstance().openScreen(realmsScreen.getWrapped());
+            m_88653708(realmsScreen);
             return null;
         });
+    }
+
+    public static void m_88653708(RealmsScreen realmsScreen) {
+        Minecraft.getInstance().openScreen(realmsScreen.getWrapped());
     }
 
     public static String m_29950367() {
