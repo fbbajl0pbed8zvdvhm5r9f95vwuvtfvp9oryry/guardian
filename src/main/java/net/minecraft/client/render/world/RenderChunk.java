@@ -106,7 +106,7 @@ public class RenderChunk {
     public void compile(float f, float g, float h, ChunkCompileTask chunkCompileTask) {
         CompiledChunk compiledChunk = new CompiledChunk();
         int i = 1;
-        BlockPos blockPos = this.origin;
+        BlockPos blockPos = this.origin.immutable();
         BlockPos blockPos2 = blockPos.add(15, 15, 15);
         World world = this.world;
         if (world != null) {
