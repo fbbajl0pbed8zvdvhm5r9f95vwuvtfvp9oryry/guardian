@@ -105,7 +105,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    protected boolean canDespawn() {
+    public boolean canDespawn() {
         return !this.isTamed() && this.ticks > 2400;
     }
 

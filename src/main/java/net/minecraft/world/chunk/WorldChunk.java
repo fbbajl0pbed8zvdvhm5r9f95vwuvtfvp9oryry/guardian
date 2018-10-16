@@ -64,7 +64,7 @@ public class WorldChunk implements ChunkAccess {
     private final Map<BlockPos, NbtCompound> pendingBlockEntities = Maps.newHashMap();
     private boolean loaded;
     private final World world;
-    private final Map<HeightMap.Type, HeightMap> heightMaps = Maps.newHashMap();
+    private final Map<HeightMap.Type, HeightMap> heightMaps = Maps.newEnumMap(HeightMap.Type.class);
     public final int chunkX;
     public final int chunkZ;
     private boolean recheckGaps;
@@ -87,6 +87,7 @@ public class WorldChunk implements ChunkAccess {
     private ChunkStatus status = ChunkStatus.EMPTY;
     private int neighbors;
     private final AtomicInteger tasks = new AtomicInteger();
+    private final ChunkPos pos;
 
     @Environment(EnvType.CLIENT)
     public WorldChunk(World world, int i, int j, Biome[] biomes) {
@@ -98,6 +99,7 @@ public class WorldChunk implements ChunkAccess {
         this.world = world;
         this.chunkX = i;
         this.chunkZ = j;
+        this.pos = new ChunkPos(i, j);
         this.upgradeData = upgradeData;
 
         for (HeightMap.Type type : HeightMap.Type.values()) {
@@ -641,6 +643,16 @@ public class WorldChunk implements ChunkAccess {
     public BlockEntity getBlockEntity(BlockPos blockPos, WorldChunk.BlockEntityCreationType blockEntityCreationType) {
         BlockEntity blockEntity = this.blockEntities.get(blockPos);
         if (blockEntity == null) {
+            NbtCompound nbtCompound = this.pendingBlockEntities.remove(blockPos);
+            if (nbtCompound != null) {
+                BlockEntity blockEntity2 = this.loadBlockEntity(blockPos, nbtCompound);
+                if (blockEntity2 != null) {
+                    return blockEntity2;
+                }
+            }
+        }
+
+        if (blockEntity == null) {
             if (blockEntityCreationType == WorldChunk.BlockEntityCreationType.IMMEDIATE) {
                 blockEntity = this.createBlockEntity(blockPos);
                 this.world.setBlockEntity(blockPos, blockEntity);
@@ -803,7 +815,7 @@ public class WorldChunk implements ChunkAccess {
 
     @Override
     public ChunkPos getPos() {
-        return new ChunkPos(this.chunkX, this.chunkZ);
+        return this.pos;
     }
 
     public boolean isEmpty(int i, int j) {
@@ -1083,29 +1095,7 @@ public class WorldChunk implements ChunkAccess {
                 BlockPos blockPos2 = entry.getKey();
                 NbtCompound nbtCompound = entry.getValue();
                 if (this.getBlockEntity(blockPos2) == null) {
-                    BlockEntity blockEntity;
-                    if ("DUMMY".equals(nbtCompound.getString("id"))) {
-                        Block block = this.getBlockState(blockPos2).getBlock();
-                        if (block instanceof BlockEntityProvider) {
-                            blockEntity = ((BlockEntityProvider)block).createBlockEntity(this.world);
-                        } else {
-                            blockEntity = null;
-                            LOGGER.warn(
-                                "Tried to load a DUMMY block entity @ {} but found not tile entity block {} at location",
-                                blockPos2,
-                                this.getBlockState(blockPos2)
-                            );
-                        }
-                    } else {
-                        blockEntity = BlockEntity.fromNbt(nbtCompound);
-                    }
-
-                    if (blockEntity != null) {
-                        blockEntity.setPos(blockPos2);
-                        this.addBlockEntity(blockEntity);
-                    } else {
-                        LOGGER.warn("Tried to load a block entity for block {} but failed at location {}", this.getBlockState(blockPos2), blockPos2);
-                    }
+                    this.loadBlockEntity(blockPos2, nbtCompound);
                 }
             }
 
@@ -1113,6 +1103,31 @@ public class WorldChunk implements ChunkAccess {
             this.setStatus(ChunkStatus.POST_PROCESSED);
             this.upgradeData.upgrade(this);
         }
+    }
+
+    @Nullable
+    private BlockEntity loadBlockEntity(BlockPos blockPos, NbtCompound nbtCompound) {
+        BlockEntity blockEntity;
+        if ("DUMMY".equals(nbtCompound.getString("id"))) {
+            Block block = this.getBlockState(blockPos).getBlock();
+            if (block instanceof BlockEntityProvider) {
+                blockEntity = ((BlockEntityProvider)block).createBlockEntity(this.world);
+            } else {
+                blockEntity = null;
+                LOGGER.warn("Tried to load a DUMMY block entity @ {} but found not block entity block {} at location", blockPos, this.getBlockState(blockPos));
+            }
+        } else {
+            blockEntity = BlockEntity.fromNbt(nbtCompound);
+        }
+
+        if (blockEntity != null) {
+            blockEntity.setPos(blockPos);
+            this.addBlockEntity(blockEntity);
+        } else {
+            LOGGER.warn("Tried to load a block entity for block {} but failed at location {}", this.getBlockState(blockPos), blockPos);
+        }
+
+        return blockEntity;
     }
 
     public UpgradeData getUpgradeData() {

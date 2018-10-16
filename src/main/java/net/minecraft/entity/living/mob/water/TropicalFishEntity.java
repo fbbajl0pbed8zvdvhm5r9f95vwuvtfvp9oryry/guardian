@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.goal.FollowSchoolLeaderGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -22,7 +21,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
-public class TropicalFishEntity extends FishEntity {
+public class TropicalFishEntity extends SchoolingFishEntity {
     private static final DataAttribute<Integer> VARIANT = SyncedData.registerSerializer(TropicalFishEntity.class, DataSerializers.INTEGER);
     private static final Identifier[] f_64919957 = new Identifier[]{
         new Identifier("textures/entity/fish/tropical_a.png"), new Identifier("textures/entity/fish/tropical_b.png")
@@ -132,12 +131,6 @@ public class TropicalFishEntity extends FishEntity {
     }
 
     @Override
-    protected void initGoals() {
-        super.initGoals();
-        this.goalSelector.addGoal(5, new FollowSchoolLeaderGoal(this));
-    }
-
-    @Override
     protected void m_67796538(ItemStack itemStack) {
         super.m_67796538(itemStack);
         NbtCompound nbtCompound = itemStack.getOrCreateNbt();
@@ -173,6 +166,44 @@ public class TropicalFishEntity extends FishEntity {
     @Override
     protected SoundEvent getFlopSOund() {
         return SoundEvents.ENTITY_TROPICAL_FISH_FLOP;
+    }
+
+    @Nullable
+    @Override
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
+        if (nbtCompound != null && nbtCompound.contains("BucketVariantTag", 3)) {
+            this.setVariant(nbtCompound.getInt("BucketVariantTag"));
+            return entityData;
+        }
+
+        int i;
+        int j;
+        int k;
+        int l;
+        if (entityData instanceof TropicalFishEntity.C_39453776) {
+            TropicalFishEntity.C_39453776 c_39453776 = (TropicalFishEntity.C_39453776)entityData;
+            i = c_39453776.f_92359934;
+            j = c_39453776.f_97099141;
+            k = c_39453776.f_26490677;
+            l = c_39453776.f_69069854;
+        } else if (this.random.nextFloat() < 0.9) {
+            int m = f_85866863[this.random.nextInt(f_85866863.length)];
+            i = m & 0xFF;
+            j = (m & 0xFF00) >> 8;
+            k = (m & 0xFF0000) >> 16;
+            l = (m & 0xFF000000) >> 24;
+            entityData = new TropicalFishEntity.C_39453776(this, i, j, k, l);
+        } else {
+            this.f_18774722 = false;
+            i = this.random.nextInt(2);
+            j = this.random.nextInt(6);
+            k = this.random.nextInt(15);
+            l = this.random.nextInt(15);
+        }
+
+        this.setVariant(i | j << 8 | k << 16 | l << 24);
+        return entityData;
     }
 
     @Environment(EnvType.CLIENT)
@@ -220,51 +251,14 @@ public class TropicalFishEntity extends FishEntity {
         return f_64919957[m_37790506(this.getVariant())];
     }
 
-    @Nullable
-    @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
-        if (nbtCompound != null && nbtCompound.contains("BucketVariantTag", 3)) {
-            this.setVariant(nbtCompound.getInt("BucketVariantTag"));
-            return entityData;
-        }
-
-        int i;
-        int j;
-        int k;
-        int l;
-        if (entityData instanceof TropicalFishEntity.C_39453776) {
-            TropicalFishEntity.C_39453776 c_39453776 = (TropicalFishEntity.C_39453776)entityData;
-            i = c_39453776.f_92359934;
-            j = c_39453776.f_97099141;
-            k = c_39453776.f_26490677;
-            l = c_39453776.f_69069854;
-        } else if (this.random.nextFloat() < 0.9) {
-            int m = f_85866863[this.random.nextInt(f_85866863.length)];
-            i = m & 0xFF;
-            j = (m & 0xFF00) >> 8;
-            k = (m & 0xFF0000) >> 16;
-            l = (m & 0xFF000000) >> 24;
-            entityData = new TropicalFishEntity.C_39453776(i, j, k, l);
-        } else {
-            this.f_18774722 = false;
-            i = this.random.nextInt(2);
-            j = this.random.nextInt(6);
-            k = this.random.nextInt(15);
-            l = this.random.nextInt(15);
-        }
-
-        this.setVariant(i | j << 8 | k << 16 | l << 24);
-        return entityData;
-    }
-
-    static class C_39453776 implements EntityData {
+    static class C_39453776 extends SchoolingFishEntity.Data {
         private final int f_92359934;
         private final int f_97099141;
         private final int f_26490677;
         private final int f_69069854;
 
-        private C_39453776(int i, int j, int k, int l) {
+        private C_39453776(TropicalFishEntity tropicalFishEntity, int i, int j, int k, int l) {
+            super(tropicalFishEntity);
             this.f_92359934 = i;
             this.f_97099141 = j;
             this.f_26490677 = k;

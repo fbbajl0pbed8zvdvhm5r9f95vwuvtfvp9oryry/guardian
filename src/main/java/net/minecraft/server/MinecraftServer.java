@@ -556,7 +556,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.13.1", 401));
+                this.status.setVersion(new ServerStatus.Version("1.13.2-pre1", 402));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -719,7 +719,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         for (ServerWorld serverWorld : this.getWorlds()) {
             long l = Utils.getTimeNanos();
             if (serverWorld.dimension.getType() == DimensionType.OVERWORLD || this.isNetherAllowed()) {
-                this.profiler.push(() -> serverWorld.getData().getName());
+                this.profiler.push(() -> "dim-" + serverWorld.dimension.getType().getId());
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
                     this.playerManager
@@ -908,7 +908,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public String getGameVersion() {
-        return "1.13.1";
+        return "1.13.2-pre1";
     }
 
     public int getPlayerCount() {

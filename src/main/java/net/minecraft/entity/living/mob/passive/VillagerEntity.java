@@ -494,7 +494,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     @Override
-    protected boolean canDespawn() {
+    public boolean canDespawn() {
         return false;
     }
 
