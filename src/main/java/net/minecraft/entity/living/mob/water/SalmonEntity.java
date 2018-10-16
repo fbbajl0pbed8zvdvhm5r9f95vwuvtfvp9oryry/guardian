@@ -2,7 +2,6 @@ package net.minecraft.entity.living.mob.water;
 
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.goal.FollowSchoolLeaderGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -12,20 +11,14 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
-public class SalmonEntity extends FishEntity {
+public class SalmonEntity extends SchoolingFishEntity {
     public SalmonEntity(World world) {
         super(EntityType.SALMON, world);
         this.setSize(0.7F, 0.4F);
     }
 
     @Override
-    protected void initGoals() {
-        super.initGoals();
-        this.goalSelector.addGoal(5, new FollowSchoolLeaderGoal(this));
-    }
-
-    @Override
-    protected int m_3619232() {
+    public int getShoalMaxSize() {
         return 5;
     }
 

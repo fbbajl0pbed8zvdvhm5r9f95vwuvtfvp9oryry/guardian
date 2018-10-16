@@ -40,7 +40,7 @@ public abstract class GolemEntity extends PathFinderMobEntity implements Spawnab
     }
 
     @Override
-    protected boolean canDespawn() {
+    public boolean canDespawn() {
         return false;
     }
 }

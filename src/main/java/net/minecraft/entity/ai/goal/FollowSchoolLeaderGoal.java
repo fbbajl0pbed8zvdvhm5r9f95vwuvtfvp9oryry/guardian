@@ -1,78 +1,64 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.List;
-import net.minecraft.entity.living.mob.water.FishEntity;
+import java.util.function.Predicate;
+import net.minecraft.entity.living.mob.water.SchoolingFishEntity;
 
 public class FollowSchoolLeaderGoal extends Goal {
-    private final FishEntity leader;
-    private FishEntity nextStartTime;
+    private final SchoolingFishEntity leader;
     private int cooldown;
+    private int nextStartTime;
 
-    public FollowSchoolLeaderGoal(FishEntity fishEntity) {
-        this.leader = fishEntity;
+    public FollowSchoolLeaderGoal(SchoolingFishEntity schoolingFishEntity) {
+        this.leader = schoolingFishEntity;
+        this.nextStartTime = this.getNextStartTime(schoolingFishEntity);
+    }
+
+    protected int getNextStartTime(SchoolingFishEntity schoolingFishEntity) {
+        return 200 + schoolingFishEntity.getRandom().nextInt(200) % 20;
     }
 
     @Override
     public boolean canStart() {
-        if (!this.leader.m_5775401() && !this.leader.m_0217613()) {
-            List<FishEntity> list = this.leader
-                .world
-                .getEntitiesOfType((Class<? extends FishEntity>)this.leader.getClass(), this.leader.getShape().grown(8.0, 8.0, 8.0));
-            if (list.size() <= 1) {
-                return false;
-            }
-
-            for (FishEntity fishEntity : list) {
-                if (fishEntity.m_5067187() && !fishEntity.equals(this.leader)) {
-                    fishEntity.f_9609562++;
-                    this.nextStartTime = fishEntity;
-                    return true;
-                }
-            }
-
-            for (FishEntity fishEntity2 : list) {
-                if (!fishEntity2.equals(this.leader) && !fishEntity2.m_0217613() && !fishEntity2.m_5775401()) {
-                    fishEntity2.m_1669731(true);
-                    fishEntity2.f_9609562++;
-                    this.nextStartTime = fishEntity2;
-                    return true;
-                }
-            }
-
+        if (this.leader.hasFollowers()) {
+            return false;
+        } else if (this.leader.isFollower()) {
+            return true;
+        } else if (this.nextStartTime > 0) {
+            this.nextStartTime--;
             return false;
         } else {
-            return false;
+            this.nextStartTime = this.getNextStartTime(this.leader);
+            Predicate<SchoolingFishEntity> predicate = schoolingFishEntityx -> schoolingFishEntityx.canBeFollowed() || !schoolingFishEntityx.isFollower();
+            List<SchoolingFishEntity> list = this.leader
+                .world
+                .getEntitiesOfType((Class<? extends SchoolingFishEntity>)this.leader.getClass(), this.leader.getShape().grown(8.0, 8.0, 8.0), predicate);
+            SchoolingFishEntity schoolingFishEntity = list.stream().filter(SchoolingFishEntity::canBeFollowed).findAny().orElse(this.leader);
+            schoolingFishEntity.addFollowers(list.stream().filter(schoolingFishEntityx -> !schoolingFishEntityx.isFollower()));
+            return this.leader.isFollower();
         }
     }
 
     @Override
     public boolean shouldContinue() {
-        if (this.nextStartTime.isAlive() && this.nextStartTime.m_5775401()) {
-            double d = this.leader.squaredDistanceTo(this.nextStartTime);
-            return d <= 121.0;
-        } else {
-            return false;
-        }
+        return this.leader.isFollower() && this.leader.isInRangeOfLeader();
     }
 
     @Override
     public void start() {
-        this.leader.m_9112987(true);
         this.cooldown = 0;
     }
 
     @Override
     public void stop() {
-        this.leader.m_9112987(false);
-        this.nextStartTime.f_9609562--;
-        this.nextStartTime = null;
+        this.leader.stopFollowing();
     }
 
     @Override
     public void tick() {
         if (--this.cooldown <= 0) {
             this.cooldown = 10;
-            this.leader.getNavigation().moveTo(this.nextStartTime, 1.0);
+            this.leader.moveToLeader();
         }
     }
 }

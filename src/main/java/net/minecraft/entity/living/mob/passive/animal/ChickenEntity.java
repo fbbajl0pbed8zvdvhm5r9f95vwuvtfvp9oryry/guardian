@@ -156,7 +156,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected boolean canDespawn() {
+    public boolean canDespawn() {
         return this.hasJockey() && !this.hasPassengers();
     }
 

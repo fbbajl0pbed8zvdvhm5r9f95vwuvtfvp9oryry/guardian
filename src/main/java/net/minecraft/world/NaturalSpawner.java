@@ -77,7 +77,7 @@ public final class NaturalSpawner {
                 if (q <= p) {
                     BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                    label142:
+                    label152:
                     for (ChunkPos chunkPos2 : this.mobSpawningChunks) {
                         BlockPos blockPos2 = getRandomPosInChunk(serverWorld, chunkPos2.x, chunkPos2.z);
                         int r = blockPos2.getX();
@@ -104,48 +104,57 @@ public final class NaturalSpawner {
                                     mutable.set(w, x, y);
                                     float f = w + 0.5F;
                                     float g = y + 0.5F;
-                                    if (!serverWorld.isPlayerWithinRange(f, x, g, 24.0) && !(blockPos.squaredDistanceTo(f, x, g) < 576.0)) {
-                                        if (spawnEntry == null) {
-                                            spawnEntry = serverWorld.pickSpawnEntry(mobCategory, mutable);
+                                    PlayerEntity playerEntity2 = serverWorld.getNearestPlayer(f, x, g);
+                                    if (playerEntity2 != null) {
+                                        double d = playerEntity2.squaredDistanceTo(f, x, g);
+                                        if (!(d <= 576.0) && !(blockPos.squaredDistanceTo(f, x, g) < 576.0)) {
                                             if (spawnEntry == null) {
-                                                break;
+                                                spawnEntry = serverWorld.pickSpawnEntry(mobCategory, mutable);
+                                                if (spawnEntry == null) {
+                                                    break;
+                                                }
+
+                                                ab = spawnEntry.minGroupSize
+                                                    + serverWorld.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
                                             }
 
-                                            ab = spawnEntry.minGroupSize + serverWorld.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
-                                        }
+                                            if (serverWorld.isValidSpawnEntry(mobCategory, spawnEntry, mutable)) {
+                                                SpawnPlacement.SpawnEnvironment spawnEnvironment = SpawnPlacement.getEnvironment(spawnEntry.type);
+                                                if (spawnEnvironment != null && isValidSpawnPos(spawnEnvironment, serverWorld, mutable, spawnEntry.type)) {
+                                                    MobEntity mobEntity;
+                                                    try {
+                                                        mobEntity = spawnEntry.type.create(serverWorld);
+                                                    } catch (Exception exception) {
+                                                        LOGGER.warn("Failed to create mob", exception);
+                                                        return o;
+                                                    }
 
-                                        if (serverWorld.isValidSpawnEntry(mobCategory, spawnEntry, mutable)) {
-                                            SpawnPlacement.SpawnEnvironment spawnEnvironment = SpawnPlacement.getEnvironment(spawnEntry.type);
-                                            if (spawnEnvironment != null && isValidSpawnPos(spawnEnvironment, serverWorld, mutable, spawnEntry.type)) {
-                                                MobEntity mobEntity;
-                                                try {
-                                                    mobEntity = spawnEntry.type.create(serverWorld);
-                                                } catch (Exception exception) {
-                                                    LOGGER.warn("Failed to create mob", exception);
-                                                    return o;
+                                                    mobEntity.setPositionAndAngles(f, x, g, serverWorld.random.nextFloat() * 360.0F, 0.0F);
+                                                    if ((d <= 16384.0 || !mobEntity.canDespawn())
+                                                        && mobEntity.canSpawn(serverWorld, false)
+                                                        && mobEntity.isUnobstructed(serverWorld)) {
+                                                        entityData = mobEntity.initialize(
+                                                            serverWorld.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null
+                                                        );
+                                                        if (mobEntity.isUnobstructed(serverWorld)) {
+                                                            u++;
+                                                            bb++;
+                                                            serverWorld.addEntity(mobEntity);
+                                                        } else {
+                                                            mobEntity.remove();
+                                                        }
+
+                                                        if (u >= mobEntity.getLimitPerChunk()) {
+                                                            continue label152;
+                                                        }
+
+                                                        if (mobEntity.m_9030885(bb)) {
+                                                            break;
+                                                        }
+                                                    }
+
+                                                    o += u;
                                                 }
-
-                                                mobEntity.setPositionAndAngles(f, x, g, serverWorld.random.nextFloat() * 360.0F, 0.0F);
-                                                if (mobEntity.canSpawn(serverWorld, false) && mobEntity.isUnobstructed(serverWorld)) {
-                                                    entityData = mobEntity.initialize(serverWorld.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
-                                                    if (mobEntity.isUnobstructed(serverWorld)) {
-                                                        u++;
-                                                        bb++;
-                                                        serverWorld.addEntity(mobEntity);
-                                                    } else {
-                                                        mobEntity.remove();
-                                                    }
-
-                                                    if (u >= mobEntity.getLimitPerChunk()) {
-                                                        continue label142;
-                                                    }
-
-                                                    if (mobEntity.m_9030885(bb)) {
-                                                        break;
-                                                    }
-                                                }
-
-                                                o += u;
                                             }
                                         }
                                     }

@@ -119,7 +119,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
     }
 
     @Override
-    protected boolean canDespawn() {
+    public boolean canDespawn() {
         return !this.isConverting();
     }
 

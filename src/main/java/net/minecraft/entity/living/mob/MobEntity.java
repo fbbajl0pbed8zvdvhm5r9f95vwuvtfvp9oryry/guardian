@@ -576,7 +576,7 @@ public abstract class MobEntity extends LivingEntity {
         return true;
     }
 
-    protected boolean canDespawn() {
+    public boolean canDespawn() {
         return true;
     }
 

@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.water;
 
-import java.util.List;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityFilter;
@@ -33,16 +32,10 @@ import net.minecraft.world.WorldAccess;
 
 public abstract class FishEntity extends WaterMobEntity implements SpawnableEntity {
     private static final DataAttribute<Boolean> FROM_BUCKET = SyncedData.registerSerializer(FishEntity.class, DataSerializers.BOOLEAN);
-    private boolean f_3483132;
-    public int f_9609562;
-    private boolean f_5457143;
 
     public FishEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
         this.movementControl = new FishEntity.FishMovementControl(this);
-        this.f_3483132 = false;
-        this.f_9609562 = 0;
-        this.f_5457143 = false;
     }
 
     @Override
@@ -70,29 +63,13 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     }
 
     @Override
-    protected boolean canDespawn() {
+    public boolean canDespawn() {
         return !this.getFromBucket() && !this.hasCustomName();
-    }
-
-    public boolean m_5067187() {
-        return this.f_3483132 && this.f_9609562 < this.m_3619232();
-    }
-
-    protected int m_3619232() {
-        return 8;
     }
 
     @Override
     public int getLimitPerChunk() {
-        return this.m_3619232();
-    }
-
-    public void m_9112987(boolean bl) {
-        this.f_5457143 = bl;
-    }
-
-    public boolean m_0217613() {
-        return this.f_5457143;
+        return 8;
     }
 
     @Override
@@ -132,18 +109,6 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     @Override
     protected PathNavigation createNavigation(World world) {
         return new WaterPathNavigation(this, world);
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.f_3483132 && this.world.random.nextInt(200) == 1) {
-            List<FishEntity> list = this.world.getEntitiesOfType((Class<? extends FishEntity>)this.getClass(), this.getShape().grown(8.0, 8.0, 8.0));
-            if (list.size() <= 1) {
-                this.m_1669731(false);
-                this.f_9609562 = 0;
-            }
-        }
     }
 
     @Override
@@ -209,12 +174,8 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
 
     protected abstract ItemStack getBucketItem();
 
-    public void m_1669731(boolean bl) {
-        this.f_3483132 = bl;
-    }
-
-    public boolean m_5775401() {
-        return this.f_3483132;
+    protected boolean canRandomSwim() {
+        return true;
     }
 
     protected abstract SoundEvent getFlopSOund();
@@ -266,7 +227,7 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
 
         @Override
         public boolean canStart() {
-            return super.canStart() && !this.fish.m_0217613();
+            return this.fish.canRandomSwim() && super.canStart();
         }
     }
 }
