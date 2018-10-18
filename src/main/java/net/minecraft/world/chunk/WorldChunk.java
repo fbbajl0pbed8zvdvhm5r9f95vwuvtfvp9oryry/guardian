@@ -7,11 +7,11 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.BitSet;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
@@ -684,7 +684,7 @@ public class WorldChunk implements ChunkAccess {
             }
 
             blockEntity.cancelRemoval();
-            this.blockEntities.put(blockPos, blockEntity);
+            this.blockEntities.put(blockPos.immutable(), blockEntity);
         }
     }
 
@@ -1084,19 +1084,15 @@ public class WorldChunk implements ChunkAccess {
             }
 
             if (this.blockTicks instanceof ProtoTickList) {
-                ((ProtoTickList)this.blockTicks).copyInto(this.world.getBlockTicks(), blockPos -> this.world.getBlockState(blockPos).getBlock());
+                ((ProtoTickList)this.blockTicks).copyInto(this.world.getBlockTicks(), blockPosx -> this.world.getBlockState(blockPosx).getBlock());
             }
 
             if (this.fluidTicks instanceof ProtoTickList) {
-                ((ProtoTickList)this.fluidTicks).copyInto(this.world.getFluidTicks(), blockPos -> this.world.getFluidState(blockPos).getFluid());
+                ((ProtoTickList)this.fluidTicks).copyInto(this.world.getFluidTicks(), blockPosx -> this.world.getFluidState(blockPosx).getFluid());
             }
 
-            for (Entry<BlockPos, NbtCompound> entry : this.pendingBlockEntities.entrySet()) {
-                BlockPos blockPos2 = entry.getKey();
-                NbtCompound nbtCompound = entry.getValue();
-                if (this.getBlockEntity(blockPos2) == null) {
-                    this.loadBlockEntity(blockPos2, nbtCompound);
-                }
+            for (BlockPos blockPos2 : new HashSet<>(this.pendingBlockEntities.keySet())) {
+                this.getBlockEntity(blockPos2);
             }
 
             this.pendingBlockEntities.clear();

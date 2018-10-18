@@ -36,7 +36,7 @@ public class BoneMealItem extends DyeItem {
             return InteractionResult.SUCCESS;
         } else {
             BlockState blockState = world.getBlockState(blockPos);
-            boolean bl = blockState.getFaceShape(world, blockPos2, itemUseContext.getFace()) == FaceShape.SOLID;
+            boolean bl = blockState.getFaceShape(world, blockPos, itemUseContext.getFace()) == FaceShape.SOLID;
             if (bl && growUnderwaterPlant(itemUseContext.getItem(), world, blockPos2, itemUseContext.getFace())) {
                 if (!world.isClient) {
                     world.doEvent(2005, blockPos2, 0);

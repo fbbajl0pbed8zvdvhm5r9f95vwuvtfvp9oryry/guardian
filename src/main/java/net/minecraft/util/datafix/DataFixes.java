@@ -1,15 +1,13 @@
 package net.minecraft.util.datafix;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.DataFixerBuilder;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import java.util.Objects;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.ForkJoinPool;
 import java.util.function.BiFunction;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.unmapped.C_00119465;
@@ -125,23 +123,16 @@ import net.minecraft.util.datafix.fixes.WaterPotionFix;
 import net.minecraft.util.datafix.fixes.WrittenBookPagesStrictJsonFix;
 import net.minecraft.util.datafix.fixes.ZombieSplitFix;
 import net.minecraft.util.datafix.fixes.ZombieVillagerTypeFix;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class DataFixes {
-    private static final Logger LOGGER = LogManager.getLogger();
     private static final BiFunction<Integer, Schema, Schema> SCHEMA_FACTORY = Schema::new;
     private static final BiFunction<Integer, Schema, Schema> NAMESPACED_SCHEMA_FACTORY = NamespacedSchema::new;
     private static final DataFixer DATA_FIXER = buildDataFixer();
 
     private static DataFixer buildDataFixer() {
-        ExecutorService executorService = Executors.newCachedThreadPool(new ThreadFactoryBuilder().setUncaughtExceptionHandler((thread, throwable) -> {
-            LOGGER.error("Unable to build datafixers", throwable);
-            Runtime.getRuntime().exit(1);
-        }).setDaemon(true).setNameFormat("Bootstrap %d").build());
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1629);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1630);
         addFixes(dataFixerBuilder);
-        return dataFixerBuilder.build(executorService);
+        return dataFixerBuilder.build(ForkJoinPool.commonPool());
     }
 
     public static DataFixer getDataFixer() {

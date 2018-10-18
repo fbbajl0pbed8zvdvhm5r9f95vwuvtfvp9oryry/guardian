@@ -168,7 +168,7 @@ public class ServerPlayerStats extends PlayerStats {
 
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", 1629);
+        jsonObject2.addProperty("DataVersion", 1630);
         return jsonObject2.toString();
     }
 

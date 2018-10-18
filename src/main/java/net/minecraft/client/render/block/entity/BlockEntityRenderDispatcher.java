@@ -131,7 +131,7 @@ public class BlockEntityRenderDispatcher {
         BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.getRenderer(blockEntity);
         if (blockEntityRenderer != null) {
             try {
-                if (!bl && (!blockEntity.hasWorld() || blockEntity.getBlockState().isAir())) {
+                if (!bl && (!blockEntity.hasWorld() || !blockEntity.getBlockState().getBlock().hasBlockEntity())) {
                     return;
                 }
 

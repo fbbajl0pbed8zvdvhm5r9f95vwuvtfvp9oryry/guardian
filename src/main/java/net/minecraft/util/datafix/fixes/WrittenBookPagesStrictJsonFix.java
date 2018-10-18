@@ -21,59 +21,61 @@ public class WrittenBookPagesStrictJsonFix extends DataFix {
     }
 
     public Dynamic<?> m_74681398(Dynamic<?> dynamic) {
-        return DataFixUtils.orElse(
-            dynamic.get("pages")
-                .flatMap(Dynamic::getStream)
-                .map(
-                    stream -> stream.map(
-                        dynamicx -> {
-                            if (!dynamicx.getStringValue().isPresent()) {
-                                return dynamicx;
-                            }
+        return dynamic.update(
+            "pages",
+            dynamic2 -> DataFixUtils.orElse(
+                dynamic2.getStream()
+                    .map(
+                        stream -> stream.map(
+                            dynamicxx -> {
+                                if (!dynamicxx.getStringValue().isPresent()) {
+                                    return dynamicxx;
+                                }
 
-                            String string = dynamicx.getStringValue().get();
-                            Text text = null;
-                            if (!"null".equals(string) && !StringUtils.isEmpty(string)) {
-                                if (string.charAt(0) == '"' && string.charAt(string.length() - 1) == '"'
-                                    || string.charAt(0) == '{' && string.charAt(string.length() - 1) == '}') {
-                                    try {
-                                        text = JsonUtils.fromJson(SignTextStrictJsonFix.GSON, string, Text.class, true);
+                                String string = dynamicxx.getStringValue().get();
+                                Text text = null;
+                                if (!"null".equals(string) && !StringUtils.isEmpty(string)) {
+                                    if (string.charAt(0) == '"' && string.charAt(string.length() - 1) == '"'
+                                        || string.charAt(0) == '{' && string.charAt(string.length() - 1) == '}') {
+                                        try {
+                                            text = JsonUtils.fromJson(SignTextStrictJsonFix.GSON, string, Text.class, true);
+                                            if (text == null) {
+                                                text = new LiteralText("");
+                                            }
+                                        } catch (JsonParseException var6) {
+                                        }
+
                                         if (text == null) {
-                                            text = new LiteralText("");
+                                            try {
+                                                text = Text.Serializer.fromJson(string);
+                                            } catch (JsonParseException var5) {
+                                            }
                                         }
-                                    } catch (JsonParseException var6) {
-                                    }
 
-                                    if (text == null) {
-                                        try {
-                                            text = Text.Serializer.fromJson(string);
-                                        } catch (JsonParseException var5) {
+                                        if (text == null) {
+                                            try {
+                                                text = Text.Serializer.fromJsonLenient(string);
+                                            } catch (JsonParseException var4) {
+                                            }
                                         }
-                                    }
 
-                                    if (text == null) {
-                                        try {
-                                            text = Text.Serializer.fromJsonLenient(string);
-                                        } catch (JsonParseException var4) {
+                                        if (text == null) {
+                                            text = new LiteralText(string);
                                         }
-                                    }
-
-                                    if (text == null) {
+                                    } else {
                                         text = new LiteralText(string);
                                     }
                                 } else {
-                                    text = new LiteralText(string);
+                                    text = new LiteralText("");
                                 }
-                            } else {
-                                text = new LiteralText("");
-                            }
 
-                            return dynamicx.createString(Text.Serializer.toJson(text));
-                        }
+                                return dynamicxx.createString(Text.Serializer.toJson(text));
+                            }
+                        )
                     )
-                )
-                .map(dynamic::createList),
-            dynamic
+                    .map(dynamic::createList),
+                dynamic.emptyList()
+            )
         );
     }
 

@@ -27,6 +27,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.LightType;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.structure.StructureStart;
@@ -432,7 +433,9 @@ public class ProtoChunk implements ChunkAccess {
 
     @Override
     public void markForPostProcessing(BlockPos blockPos) {
-        getOrAddShortList(this.postProcessing, blockPos.getY() >> 4).add(packBlockPos(blockPos));
+        if (!World.isOutsideWorldHeight(blockPos)) {
+            getOrAddShortList(this.postProcessing, blockPos.getY() >> 4).add(packBlockPos(blockPos));
+        }
     }
 
     public ShortList[] getPostProcessing() {
