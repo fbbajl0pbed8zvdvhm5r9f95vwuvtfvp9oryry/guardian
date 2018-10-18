@@ -104,7 +104,7 @@ public final class NaturalSpawner {
                                     mutable.set(w, x, y);
                                     float f = w + 0.5F;
                                     float g = y + 0.5F;
-                                    PlayerEntity playerEntity2 = serverWorld.getNearestPlayer(f, x, g);
+                                    PlayerEntity playerEntity2 = serverWorld.getNearestPlayer(f, g, -1.0);
                                     if (playerEntity2 != null) {
                                         double d = playerEntity2.squaredDistanceTo(f, x, g);
                                         if (!(d <= 576.0) && !(blockPos.squaredDistanceTo(f, x, g) < 576.0)) {

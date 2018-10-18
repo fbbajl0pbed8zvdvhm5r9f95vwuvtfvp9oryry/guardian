@@ -69,5 +69,10 @@ public class SpawnerMinecartEntity extends MinecartEntity {
         super.tick();
         this.spawner.tick();
     }
+
+    @Override
+    public boolean requireOpForPlacingWithNbt() {
+        return true;
+    }
 }
 

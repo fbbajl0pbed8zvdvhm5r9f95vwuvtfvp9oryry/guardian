@@ -77,7 +77,7 @@ public class WorldData {
 
     protected WorldData() {
         this.dataFixer = null;
-        this.playerDataVersion = 1629;
+        this.playerDataVersion = 1630;
         this.setGeneratorOptions(new NbtCompound());
     }
 
@@ -236,7 +236,7 @@ public class WorldData {
 
     public WorldData(WorldSettings worldSettings, String string) {
         this.dataFixer = null;
-        this.playerDataVersion = 1629;
+        this.playerDataVersion = 1630;
         this.setSettings(worldSettings);
         this.name = string;
         this.difficulty = DEFAULT_DIFFICULTY;
@@ -266,11 +266,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "1.13.2-pre1");
-        nbtCompound3.putInt("Id", 1629);
+        nbtCompound3.putString("Name", "1.13.2-pre2");
+        nbtCompound3.putInt("Id", 1630);
         nbtCompound3.putBoolean("Snapshot", false);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1629);
+        nbtCompound.putInt("DataVersion", 1630);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getName());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -379,7 +379,7 @@ public class WorldData {
 
     private void upgradePlayerData() {
         if (!this.upgradedPlayerData && this.playerData != null) {
-            if (this.playerDataVersion < 1629) {
+            if (this.playerDataVersion < 1630) {
                 if (this.dataFixer == null) {
                     throw new NullPointerException("Fixer Upper not set inside LevelData, and the player tag is not upgraded.");
                 }
