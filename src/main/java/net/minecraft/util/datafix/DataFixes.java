@@ -130,7 +130,7 @@ public class DataFixes {
     private static final DataFixer DATA_FIXER = buildDataFixer();
 
     private static DataFixer buildDataFixer() {
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1630);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1631);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(ForkJoinPool.commonPool());
     }
