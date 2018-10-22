@@ -3,6 +3,8 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 public class NbtInt extends AbstractNbtNumber {
     private int value;
@@ -15,12 +17,12 @@ public class NbtInt extends AbstractNbtNumber {
     }
 
     @Override
-    void write(DataOutput output) throws IOException {
+    public void write(DataOutput output) throws IOException {
         output.writeInt(this.value);
     }
 
     @Override
-    void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+    public void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
         tracker.add(96L);
         this.value = input.readInt();
     }
@@ -40,13 +42,18 @@ public class NbtInt extends AbstractNbtNumber {
     }
 
     @Override
-    public boolean equals(Object other) {
-        return super.equals(other) && this.value == ((NbtInt)other).value;
+    public boolean equals(Object o) {
+        return this == o ? true : o instanceof NbtInt && this.value == ((NbtInt)o).value;
     }
 
     @Override
     public int hashCode() {
-        return super.hashCode() ^ this.value;
+        return this.value;
+    }
+
+    @Override
+    public Text asText(String indentChar, int indentCount) {
+        return new LiteralText(String.valueOf(this.value)).formatted(VALUE_FORMATTING);
     }
 
     @Override
@@ -76,6 +83,11 @@ public class NbtInt extends AbstractNbtNumber {
 
     @Override
     public float floatValue() {
+        return this.value;
+    }
+
+    @Override
+    public Number numberValue() {
         return this.value;
     }
 }

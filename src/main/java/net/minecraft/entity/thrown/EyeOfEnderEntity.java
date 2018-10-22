@@ -2,8 +2,9 @@ package net.minecraft.entity.thrown;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.particle.ParticleType;
+import net.minecraft.class_4342;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -21,8 +22,14 @@ public class EyeOfEnderEntity extends Entity {
     private boolean dropsItem;
 
     public EyeOfEnderEntity(World world) {
-        super(world);
+        super(EntityType.EYE_OF_ENDER, world);
         this.setBounds(0.25F, 0.25F);
+    }
+
+    public EyeOfEnderEntity(World world, double d, double e, double f) {
+        this(world);
+        this.lifespan = 0;
+        this.updatePosition(d, e, f);
     }
 
     @Override
@@ -39,13 +46,6 @@ public class EyeOfEnderEntity extends Entity {
 
         d *= 64.0;
         return distance < d * d;
-    }
-
-    public EyeOfEnderEntity(World world, double d, double e, double f) {
-        super(world);
-        this.lifespan = 0;
-        this.setBounds(0.25F, 0.25F);
-        this.updatePosition(d, e, f);
     }
 
     /**
@@ -73,21 +73,6 @@ public class EyeOfEnderEntity extends Entity {
 
         this.lifespan = 0;
         this.dropsItem = this.random.nextInt(5) > 0;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setVelocityClient(double x, double y, double z) {
-        this.velocityX = x;
-        this.velocityY = y;
-        this.velocityZ = z;
-        if (this.prevPitch == 0.0F && this.prevYaw == 0.0F) {
-            float f = MathHelper.sqrt(x * x + z * z);
-            this.yaw = (float)(MathHelper.atan2(x, z) * 180.0F / (float)Math.PI);
-            this.pitch = (float)(MathHelper.atan2(y, f) * 180.0F / (float)Math.PI);
-            this.prevYaw = this.yaw;
-            this.prevPitch = this.pitch;
-        }
     }
 
     @Override
@@ -145,8 +130,8 @@ public class EyeOfEnderEntity extends Entity {
         if (this.isTouchingWater()) {
             for (int k = 0; k < 4; k++) {
                 this.world
-                    .addParticle(
-                        ParticleType.BUBBLE,
+                    .method_16343(
+                        class_4342.field_21379,
                         this.x - this.velocityX * 0.25,
                         this.y - this.velocityY * 0.25,
                         this.z - this.velocityZ * 0.25,
@@ -157,8 +142,8 @@ public class EyeOfEnderEntity extends Entity {
             }
         } else {
             this.world
-                .addParticle(
-                    ParticleType.NETHER_PORTAL,
+                .method_16343(
+                    class_4342.field_21361,
                     this.x - this.velocityX * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
                     this.y - this.velocityY * 0.25 - 0.5,
                     this.z - this.velocityZ * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
@@ -172,14 +157,29 @@ public class EyeOfEnderEntity extends Entity {
             this.updatePosition(this.x, this.y, this.z);
             this.lifespan++;
             if (this.lifespan > 80 && !this.world.isClient) {
-                this.playSound(Sounds.ENTITY_ENDEREYE_DEATH, 1.0F, 1.0F);
+                this.playSound(Sounds.ENTITY_ENDER_EYE_DEATH, 1.0F, 1.0F);
                 this.remove();
                 if (this.dropsItem) {
-                    this.world.spawnEntity(new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Items.EYE_OF_ENDER)));
+                    this.world.method_3686(new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Items.EYE_OF_ENDER)));
                 } else {
                     this.world.syncGlobalEvent(2003, new BlockPos(this), 0);
                 }
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void setVelocityClient(double x, double y, double z) {
+        this.velocityX = x;
+        this.velocityY = y;
+        this.velocityZ = z;
+        if (this.prevPitch == 0.0F && this.prevYaw == 0.0F) {
+            float f = MathHelper.sqrt(x * x + z * z);
+            this.yaw = (float)(MathHelper.atan2(x, z) * 180.0F / (float)Math.PI);
+            this.pitch = (float)(MathHelper.atan2(y, f) * 180.0F / (float)Math.PI);
+            this.prevYaw = this.yaw;
+            this.prevPitch = this.pitch;
         }
     }
 
@@ -196,15 +196,15 @@ public class EyeOfEnderEntity extends Entity {
         return 1.0F;
     }
 
+    @Override
+    public boolean isAttackable() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightmapCoordinates() {
         return 15728880;
-    }
-
-    @Override
-    public boolean isAttackable() {
-        return false;
     }
 }
 

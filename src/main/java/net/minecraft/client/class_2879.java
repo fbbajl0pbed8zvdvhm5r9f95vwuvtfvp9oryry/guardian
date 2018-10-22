@@ -1,31 +1,28 @@
 package net.minecraft.client;
 
-import com.google.common.base.Function;
-import com.google.common.base.Predicate;
-import com.google.common.base.Predicates;
-import com.google.common.collect.Iterables;
-import javax.annotation.Nullable;
+import com.google.common.collect.Streams;
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4235;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.state.StateManager;
 
 @Environment(EnvType.CLIENT)
-public class class_2879 implements class_2880 {
-    private final Iterable<class_2880> field_13573;
+public class class_2879 implements class_4235 {
+    private final Iterable<? extends class_4235> field_13573;
 
-    public class_2879(Iterable<class_2880> iterable) {
+    public class_2879(Iterable<? extends class_4235> iterable) {
         this.field_13573 = iterable;
     }
 
     @Override
-    public Predicate<BlockState> method_12379(final StateManager stateManager) {
-        return Predicates.and(Iterables.transform(this.field_13573, new Function<class_2880, Predicate<BlockState>>() {
-            @Nullable
-            public Predicate<BlockState> apply(@Nullable class_2880 lvt1) {
-                return lvt1 == null ? null : lvt1.method_12379(stateManager);
-            }
-        }));
+    public Predicate<BlockState> getPredicate(StateManager<Block, BlockState> stateManager) {
+        List<Predicate<BlockState>> list = Streams.stream(this.field_13573).map(lvt1 -> lvt1.getPredicate(stateManager)).collect(Collectors.toList());
+        return blockState -> list.stream().allMatch(predicate -> predicate.test(blockState));
     }
 }
 

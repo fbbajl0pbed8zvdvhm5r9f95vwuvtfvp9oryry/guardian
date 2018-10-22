@@ -22,7 +22,7 @@ public enum HandOption {
 
     @Override
     public String toString() {
-        return this.translation.asUnformattedString();
+        return this.translation.getString();
     }
 }
 

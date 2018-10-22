@@ -1,61 +1,87 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.util.collection.IntArrayCache;
+import net.minecraft.class_4035;
+import net.minecraft.class_4036;
+import net.minecraft.class_4039;
+import net.minecraft.class_4052;
 
-public class class_84 extends Layer {
-    public class_84(long l, Layer layer) {
-        super(l);
-        super.field_172 = layer;
+public enum class_84 implements class_4052 {
+    NORMAL,
+    FUZZY {
+        @Override
+        protected int method_17876(class_4039<?> lvt1, int i, int j, int k, int l) {
+            return lvt1.method_17848(i, j, k, l);
+        }
+    };
+
+    class_84() {
     }
 
     @Override
-    public int[] method_143(int i, int j, int k, int l) {
-        int m = i >> 1;
-        int n = j >> 1;
-        int o = (k >> 1) + 2;
-        int p = (l >> 1) + 2;
-        int[] is = this.field_172.method_143(m, n, o, p);
-        int q = o - 1 << 1;
-        int r = p - 1 << 1;
-        int[] js = IntArrayCache.get(q * r);
-
-        for (int s = 0; s < p - 1; s++) {
-            int t = (s << 1) * q;
-            int u = 0;
-            int v = is[u + 0 + (s + 0) * o];
-            int w = is[u + 0 + (s + 1) * o];
-
-            while (u < o - 1) {
-                this.method_145(u + m << 1, s + n << 1);
-                int x = is[u + 1 + (s + 0) * o];
-                int y = is[u + 1 + (s + 1) * o];
-                js[t] = v;
-                js[t++ + q] = this.getRandomBiome(v, w);
-                js[t] = this.getRandomBiome(v, x);
-                js[t++ + q] = this.method_6598(v, x, w, y);
-                v = x;
-                w = y;
-                u++;
-            }
-        }
-
-        int[] ks = IntArrayCache.get(k * l);
-
-        for (int z = 0; z < l; z++) {
-            System.arraycopy(js, (z + (j & 1)) * q + (i & 1), ks, z * k, k);
-        }
-
-        return ks;
+    public class_4036 method_17893(class_4036 lvt1) {
+        int i = lvt1.method_17838() >> 1;
+        int j = lvt1.method_17839() >> 1;
+        int k = (lvt1.method_17840() >> 1) + 3;
+        int l = (lvt1.method_17841() >> 1) + 3;
+        return new class_4036(i, j, k, l);
     }
 
-    public static Layer method_148(long l, Layer layer, int i) {
-        Layer layer2 = layer;
-
-        for (int j = 0; j < i; j++) {
-            layer2 = new class_84(l + j, layer2);
+    @Override
+    public int method_17882(class_4039<?> lvt1, class_4036 lvt2, class_4035 lvt3, int i, int j) {
+        int k = lvt2.method_17838() >> 1;
+        int l = lvt2.method_17839() >> 1;
+        int m = i + lvt2.method_17838();
+        int n = j + lvt2.method_17839();
+        int o = (m >> 1) - k;
+        int p = o + 1;
+        int q = (n >> 1) - l;
+        int r = q + 1;
+        int s = lvt3.method_17837(o, q);
+        lvt1.method_17844(m >> 1 << 1, n >> 1 << 1);
+        int t = m & 1;
+        int u = n & 1;
+        if (t == 0 && u == 0) {
+            return s;
         }
 
-        return layer2;
+        int v = lvt3.method_17837(o, r);
+        int w = lvt1.method_17848(s, v);
+        if (t == 0 && u == 1) {
+            return w;
+        }
+
+        int x = lvt3.method_17837(p, q);
+        int y = lvt1.method_17848(s, x);
+        if (t == 1 && u == 0) {
+            return y;
+        }
+
+        int z = lvt3.method_17837(p, r);
+        return this.method_17876(lvt1, s, x, v, z);
+    }
+
+    protected int method_17876(class_4039<?> lvt1, int i, int j, int k, int l) {
+        if (j == k && k == l) {
+            return j;
+        } else if (i == j && i == k) {
+            return i;
+        } else if (i == j && i == l) {
+            return i;
+        } else if (i == k && i == l) {
+            return i;
+        } else if (i == j && k != l) {
+            return i;
+        } else if (i == k && j != l) {
+            return i;
+        } else if (i == l && j != k) {
+            return i;
+        } else if (j == k && i != l) {
+            return j;
+        } else if (j == l && i != k) {
+            return j;
+        } else {
+            return k == l && i != j ? k : lvt1.method_17848(i, j, k, l);
+        }
     }
 }
 

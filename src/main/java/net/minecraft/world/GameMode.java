@@ -3,22 +3,22 @@ package net.minecraft.world;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.PlayerAbilities;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public enum GameMode {
-    NOT_SET(-1, "", ""),
-    SURVIVAL(0, "survival", "s"),
-    CREATIVE(1, "creative", "c"),
-    ADVENTURE(2, "adventure", "a"),
-    SPECTATOR(3, "spectator", "sp");
+    NOT_SET(-1, ""),
+    SURVIVAL(0, "survival"),
+    CREATIVE(1, "creative"),
+    ADVENTURE(2, "adventure"),
+    SPECTATOR(3, "spectator");
 
-    int gameModeId;
-    String gameModeName;
-    String field_12437;
+    private final int gameModeId;
+    private final String gameModeName;
 
-    GameMode(int i, String string, String string2) {
+    GameMode(int i, String string) {
         this.gameModeId = i;
         this.gameModeName = string;
-        this.field_12437 = string2;
     }
 
     public int getGameModeId() {
@@ -27,6 +27,10 @@ public enum GameMode {
 
     public String getGameModeName() {
         return this.gameModeName;
+    }
+
+    public Text method_16311() {
+        return new TranslatableText("gameMode." + this.gameModeName);
     }
 
     public void gameModeAbilities(PlayerAbilities abilities) {
@@ -82,7 +86,7 @@ public enum GameMode {
 
     public static GameMode method_11495(String string, GameMode gameMode) {
         for (GameMode gameMode2 : values()) {
-            if (gameMode2.gameModeName.equals(string) || gameMode2.field_12437.equals(string)) {
+            if (gameMode2.gameModeName.equals(string)) {
                 return gameMode2;
             }
         }

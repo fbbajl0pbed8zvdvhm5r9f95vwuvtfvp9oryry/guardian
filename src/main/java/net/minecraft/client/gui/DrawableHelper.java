@@ -11,7 +11,7 @@ import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class DrawableHelper {
+public abstract class DrawableHelper {
     /**
      * The texture used by options for background.
      */

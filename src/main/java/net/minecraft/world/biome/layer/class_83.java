@@ -1,81 +1,55 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.util.collection.IntArrayCache;
+import net.minecraft.class_4035;
+import net.minecraft.class_4036;
+import net.minecraft.class_4039;
+import net.minecraft.class_4052;
 
-public class class_83 extends Layer {
-    public class_83(long l, Layer layer) {
-        super(l);
-        super.field_172 = layer;
+public enum class_83 implements class_4052 {
+    INSTANCE;
+
+    @Override
+    public int method_17882(class_4039<?> lvt1, class_4036 lvt2, class_4035 lvt3, int i, int j) {
+        int k = i + lvt2.method_17838() - 2;
+        int l = j + lvt2.method_17839() - 2;
+        int m = lvt2.method_17838() >> 2;
+        int n = lvt2.method_17839() >> 2;
+        int o = (k >> 2) - m;
+        int p = (l >> 2) - n;
+        lvt1.method_17844(o + m << 2, p + n << 2);
+        double d = (lvt1.method_17850(1024) / 1024.0 - 0.5) * 3.6;
+        double e = (lvt1.method_17850(1024) / 1024.0 - 0.5) * 3.6;
+        lvt1.method_17844(o + m + 1 << 2, p + n << 2);
+        double f = (lvt1.method_17850(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+        double g = (lvt1.method_17850(1024) / 1024.0 - 0.5) * 3.6;
+        lvt1.method_17844(o + m << 2, p + n + 1 << 2);
+        double h = (lvt1.method_17850(1024) / 1024.0 - 0.5) * 3.6;
+        double q = (lvt1.method_17850(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+        lvt1.method_17844(o + m + 1 << 2, p + n + 1 << 2);
+        double r = (lvt1.method_17850(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+        double s = (lvt1.method_17850(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+        int t = k & 3;
+        int u = l & 3;
+        double v = (u - e) * (u - e) + (t - d) * (t - d);
+        double w = (u - g) * (u - g) + (t - f) * (t - f);
+        double x = (u - q) * (u - q) + (t - h) * (t - h);
+        double y = (u - s) * (u - s) + (t - r) * (t - r);
+        if (v < w && v < x && v < y) {
+            return lvt3.method_17837(o + 0, p + 0);
+        } else if (w < v && w < x && w < y) {
+            return lvt3.method_17837(o + 1, p + 0) & 0xFF;
+        } else {
+            return x < v && x < w && x < y ? lvt3.method_17837(o + 0, p + 1) : lvt3.method_17837(o + 1, p + 1) & 0xFF;
+        }
     }
 
     @Override
-    public int[] method_143(int i, int j, int k, int l) {
-        i -= 2;
-        j -= 2;
-        int m = i >> 2;
-        int n = j >> 2;
-        int o = (k >> 2) + 2;
-        int p = (l >> 2) + 2;
-        int[] is = this.field_172.method_143(m, n, o, p);
-        int q = o - 1 << 2;
-        int r = p - 1 << 2;
-        int[] js = IntArrayCache.get(q * r);
-
-        for (int s = 0; s < p - 1; s++) {
-            int t = 0;
-            int u = is[t + 0 + (s + 0) * o];
-            int v = is[t + 0 + (s + 1) * o];
-
-            while (t < o - 1) {
-                double d = 3.6;
-                this.method_145(t + m << 2, s + n << 2);
-                double e = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
-                double f = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
-                this.method_145(t + m + 1 << 2, s + n << 2);
-                double g = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
-                double h = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
-                this.method_145(t + m << 2, s + n + 1 << 2);
-                double w = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
-                double x = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
-                this.method_145(t + m + 1 << 2, s + n + 1 << 2);
-                double y = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
-                double z = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
-                int ab = is[t + 1 + (s + 0) * o] & 0xFF;
-                int bb = is[t + 1 + (s + 1) * o] & 0xFF;
-
-                for (int cb = 0; cb < 4; cb++) {
-                    int db = ((s << 2) + cb) * q + (t << 2);
-
-                    for (int eb = 0; eb < 4; eb++) {
-                        double fb = (cb - f) * (cb - f) + (eb - e) * (eb - e);
-                        double gb = (cb - h) * (cb - h) + (eb - g) * (eb - g);
-                        double hb = (cb - x) * (cb - x) + (eb - w) * (eb - w);
-                        double ib = (cb - z) * (cb - z) + (eb - y) * (eb - y);
-                        if (fb < gb && fb < hb && fb < ib) {
-                            js[db++] = u;
-                        } else if (gb < fb && gb < hb && gb < ib) {
-                            js[db++] = ab;
-                        } else if (hb < fb && hb < gb && hb < ib) {
-                            js[db++] = v;
-                        } else {
-                            js[db++] = bb;
-                        }
-                    }
-                }
-
-                u = ab;
-                v = bb;
-                t++;
-            }
-        }
-
-        int[] ks = IntArrayCache.get(k * l);
-
-        for (int jb = 0; jb < l; jb++) {
-            System.arraycopy(js, (jb + (j & 3)) * q + (i & 3), ks, jb * k, k);
-        }
-
-        return ks;
+    public class_4036 method_17893(class_4036 lvt1) {
+        int i = lvt1.method_17838() >> 2;
+        int j = lvt1.method_17839() >> 2;
+        int k = (lvt1.method_17840() >> 2) + 2;
+        int l = (lvt1.method_17841() >> 2) + 2;
+        return new class_4036(i, j, k, l);
     }
 }
 

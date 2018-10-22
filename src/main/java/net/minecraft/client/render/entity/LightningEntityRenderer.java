@@ -81,8 +81,8 @@ public class LightningEntityRenderer extends EntityRenderer<LightningBoltEntity>
                     }
 
                     for (int ab = 0; ab < 5; ab++) {
-                        double bb = d + 0.5 - y;
-                        double cb = f + 0.5 - y;
+                        double bb = d - y;
+                        double cb = f - y;
                         if (ab == 1 || ab == 2) {
                             bb += y * 2.0;
                         }
@@ -91,8 +91,8 @@ public class LightningEntityRenderer extends EntityRenderer<LightningBoltEntity>
                             cb += y * 2.0;
                         }
 
-                        double db = d + 0.5 - z;
-                        double eb = f + 0.5 - z;
+                        double db = d - z;
+                        double eb = f - z;
                         if (ab == 1 || ab == 2) {
                             db += z * 2.0;
                         }

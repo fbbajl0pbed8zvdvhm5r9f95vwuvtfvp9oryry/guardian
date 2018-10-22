@@ -1,75 +1,58 @@
 package net.minecraft.client.render.item;
 
-import com.google.common.collect.Maps;
-import java.util.Map;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4290;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedModelManager;
-import net.minecraft.client.render.model.MeshDefinition;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.util.ModelIdentifier;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Itemable;
 
 @Environment(EnvType.CLIENT)
 public class ItemModels {
-    private final Map<Integer, ModelIdentifier> modelIds = Maps.newHashMap();
-    private final Map<Integer, BakedModel> models = Maps.newHashMap();
-    private final Map<Item, MeshDefinition> meshes = Maps.newHashMap();
+    public final Int2ObjectMap<class_4290> field_20739 = new Int2ObjectOpenHashMap<>(256);
+    private final Int2ObjectMap<BakedModel> field_20740 = new Int2ObjectOpenHashMap<>(256);
     private final BakedModelManager modelManager;
 
     public ItemModels(BakedModelManager bakedModelManager) {
         this.modelManager = bakedModelManager;
     }
 
-    public Sprite getSprite(Item item) {
-        return this.getSprite(item, 0);
+    public Sprite method_19155(Itemable itemable) {
+        return this.method_19154(new ItemStack(itemable));
     }
 
-    public Sprite getSprite(Item item, int metadata) {
-        return this.getModel(new ItemStack(item, 1, metadata)).getParticleSprite();
+    public Sprite method_19154(ItemStack itemStack) {
+        BakedModel bakedModel = this.getModel(itemStack);
+        return (bakedModel == this.modelManager.getBakedModel() || bakedModel.isBuiltin()) && itemStack.getItem() instanceof BlockItem
+            ? this.modelManager.getModelShapes().getParticleSprite(((BlockItem)itemStack.getItem()).getBlock().getDefaultState())
+            : bakedModel.getParticleSprite();
     }
 
     public BakedModel getModel(ItemStack stack) {
-        Item item = stack.getItem();
-        BakedModel bakedModel = this.getModel(item, this.getMetadata(stack));
-        if (bakedModel == null) {
-            MeshDefinition meshDefinition = this.meshes.get(item);
-            if (meshDefinition != null) {
-                bakedModel = this.modelManager.getByIdentifier(meshDefinition.getIdentifier(stack));
-            }
-        }
-
-        if (bakedModel == null) {
-            bakedModel = this.modelManager.getBakedModel();
-        }
-
-        return bakedModel;
-    }
-
-    protected int getMetadata(ItemStack stack) {
-        return stack.getMaxDamage() > 0 ? 0 : stack.getData();
+        BakedModel bakedModel = this.method_19152(stack.getItem());
+        return bakedModel == null ? this.modelManager.getBakedModel() : bakedModel;
     }
 
     @Nullable
-    protected BakedModel getModel(Item item, int metadata) {
-        return this.models.get(this.pack(item, metadata));
+    public BakedModel method_19152(Item item) {
+        return this.field_20740.get(method_19156(item));
     }
 
-    private int pack(Item item, int metadata) {
-        return Item.getRawId(item) << 16 | metadata;
+    private static int method_19156(Item item) {
+        return Item.getRawId(item);
     }
 
-    public void putModel(Item item, int metadata, ModelIdentifier id) {
-        this.modelIds.put(this.pack(item, metadata), id);
-        this.models.put(this.pack(item, metadata), this.modelManager.getByIdentifier(id));
-    }
-
-    public void putMesh(Item item, MeshDefinition definition) {
-        this.meshes.put(item, definition);
+    public void method_19153(Item item, class_4290 identifier) {
+        this.field_20739.put(method_19156(item), identifier);
+        this.field_20740.put(method_19156(item), this.modelManager.method_19594(identifier));
     }
 
     public BakedModelManager getModelManager() {
@@ -77,10 +60,10 @@ public class ItemModels {
     }
 
     public void reloadModels() {
-        this.models.clear();
+        this.field_20740.clear();
 
-        for (Entry<Integer, ModelIdentifier> entry : this.modelIds.entrySet()) {
-            this.models.put(entry.getKey(), this.modelManager.getByIdentifier(entry.getValue()));
+        for (Entry<Integer, class_4290> entry : this.field_20739.entrySet()) {
+            this.field_20740.put(entry.getKey(), this.modelManager.method_19594(entry.getValue()));
         }
     }
 }

@@ -1,24 +1,25 @@
 package net.minecraft.world;
 
-import io.netty.buffer.ByteBuf;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.command.CommandSource;
-import net.minecraft.command.CommandStats;
+import net.minecraft.class_3893;
+import net.minecraft.class_3915;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.util.crash.CrashCallable;
+import net.minecraft.util.ChatUtil;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.math.Vec3d;
 
-public abstract class CommandBlockExecutor implements CommandSource {
+public abstract class CommandBlockExecutor implements class_3893 {
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("HH:mm:ss");
     private long field_15705 = -1L;
     private boolean field_15706 = true;
@@ -26,8 +27,7 @@ public abstract class CommandBlockExecutor implements CommandSource {
     private boolean trackOutput = true;
     private Text lastOutput;
     private String command = "";
-    private String name = "@";
-    private final CommandStats commandStats = new CommandStats();
+    private Text field_17484 = new LiteralText("@");
 
     public int getSuccessCount() {
         return this.successCount;
@@ -44,7 +44,7 @@ public abstract class CommandBlockExecutor implements CommandSource {
     public NbtCompound toNbt(NbtCompound nbt) {
         nbt.putString("Command", this.command);
         nbt.putInt("SuccessCount", this.successCount);
-        nbt.putString("CustomName", this.name);
+        nbt.putString("CustomName", Text.Serializer.serialize(this.field_17484));
         nbt.putBoolean("TrackOutput", this.trackOutput);
         if (this.lastOutput != null && this.trackOutput) {
             nbt.putString("LastOutput", Text.Serializer.serialize(this.lastOutput));
@@ -55,7 +55,6 @@ public abstract class CommandBlockExecutor implements CommandSource {
             nbt.putLong("LastExecution", this.field_15705);
         }
 
-        this.commandStats.toNbt(nbt);
         return nbt;
     }
 
@@ -63,7 +62,7 @@ public abstract class CommandBlockExecutor implements CommandSource {
         this.command = nbt.getString("Command");
         this.successCount = nbt.getInt("SuccessCount");
         if (nbt.contains("CustomName", 8)) {
-            this.name = nbt.getString("CustomName");
+            this.field_17484 = Text.Serializer.deserializeText(nbt.getString("CustomName"));
         }
 
         if (nbt.contains("TrackOutput", 1)) {
@@ -89,13 +88,6 @@ public abstract class CommandBlockExecutor implements CommandSource {
         } else {
             this.field_15705 = -1L;
         }
-
-        this.commandStats.fromNbt(nbt);
-    }
-
-    @Override
-    public boolean canUseCommand(int permissionLevel, String commandLiteral) {
-        return permissionLevel <= 2;
     }
 
     public void setCommand(String command) {
@@ -118,28 +110,24 @@ public abstract class CommandBlockExecutor implements CommandSource {
             return true;
         }
 
-        MinecraftServer minecraftServer = this.getMinecraftServer();
-        if (minecraftServer != null && minecraftServer.hasGameDir() && minecraftServer.areCommandBlocksEnabled()) {
+        this.successCount = 0;
+        MinecraftServer minecraftServer = this.method_16273().getServer();
+        if (minecraftServer != null && minecraftServer.hasGameDir() && minecraftServer.areCommandBlocksEnabled() && !ChatUtil.isEmpty(this.command)) {
             try {
                 this.lastOutput = null;
-                this.successCount = minecraftServer.getCommandManager().execute(this, this.command);
+                class_3915 lvt3 = this.method_16276().method_17455((commandContext, bl, i) -> {
+                    if (bl) {
+                        this.successCount++;
+                    }
+                });
+                minecraftServer.method_2971().method_17519(lvt3, this.command);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Executing command block");
                 CrashReportSection crashReportSection = crashReport.addElement("Command to be executed");
-                crashReportSection.add("Command", new CrashCallable<String>() {
-                    public String call() throws Exception {
-                        return CommandBlockExecutor.this.getCommand();
-                    }
-                });
-                crashReportSection.add("Name", new CrashCallable<String>() {
-                    public String call() throws Exception {
-                        return CommandBlockExecutor.this.getTranslationKey();
-                    }
-                });
+                crashReportSection.add("Command", this::getCommand);
+                crashReportSection.add("Name", () -> this.method_16277().getString());
                 throw new CrashException(crashReport);
             }
-        } else {
-            this.successCount = 0;
         }
 
         if (this.field_15706) {
@@ -151,41 +139,25 @@ public abstract class CommandBlockExecutor implements CommandSource {
         return true;
     }
 
-    @Override
-    public String getTranslationKey() {
-        return this.name;
+    public Text method_16277() {
+        return this.field_17484;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void method_16272(Text text) {
+        this.field_17484 = text;
     }
 
     @Override
-    public void sendMessage(Text text) {
-        if (this.trackOutput && this.getWorld() != null && !this.getWorld().isClient) {
+    public void method_5505(Text text) {
+        if (this.trackOutput) {
             this.lastOutput = new LiteralText("[" + DATE_FORMAT.format(new Date()) + "] ").append(text);
             this.markDirty();
         }
     }
 
-    @Override
-    public boolean sendCommandFeedback() {
-        MinecraftServer minecraftServer = this.getMinecraftServer();
-        return minecraftServer == null || !minecraftServer.hasGameDir() || minecraftServer.worlds[0].getGameRules().getBoolean("commandBlockOutput");
-    }
-
-    @Override
-    public void setStat(CommandStats.Type statsType, int value) {
-        this.commandStats.method_10792(this.getMinecraftServer(), this, statsType, value);
-    }
+    public abstract ServerWorld method_16273();
 
     public abstract void markDirty();
-
-    @Environment(EnvType.CLIENT)
-    public abstract int getType();
-
-    @Environment(EnvType.CLIENT)
-    public abstract void writeEntityId(ByteBuf byteBuf);
 
     public void setLastOutput(@Nullable Text lastOutput) {
         this.lastOutput = lastOutput;
@@ -195,24 +167,41 @@ public abstract class CommandBlockExecutor implements CommandSource {
         this.trackOutput = trackOutput;
     }
 
+    @Environment(EnvType.CLIENT)
     public boolean isTrackingOutput() {
         return this.trackOutput;
     }
 
     public boolean interact(PlayerEntity player) {
-        if (!player.method_13567()) {
+        if (!player.method_15936()) {
             return false;
         }
 
-        if (player.getWorld().isClient) {
+        if (player.method_5506().isClient) {
             player.openCommandBlockScreen(this);
         }
 
         return true;
     }
 
-    public CommandStats getCommandStats() {
-        return this.commandStats;
+    public abstract class_3915 method_16276();
+
+    @Environment(EnvType.CLIENT)
+    public abstract Vec3d method_16274();
+
+    @Override
+    public boolean method_17413() {
+        return this.method_16273().getGameRules().getBoolean("sendCommandFeedback") && this.trackOutput;
+    }
+
+    @Override
+    public boolean method_17414() {
+        return this.trackOutput;
+    }
+
+    @Override
+    public boolean method_17412() {
+        return this.method_16273().getGameRules().getBoolean("commandBlockOutput");
     }
 }
 

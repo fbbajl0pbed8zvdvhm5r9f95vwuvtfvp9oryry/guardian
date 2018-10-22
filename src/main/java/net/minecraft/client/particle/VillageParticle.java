@@ -2,6 +2,7 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4343;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -42,10 +43,9 @@ public class VillageParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class HappyVillagerFactory implements ParticleFactory {
-        @Override
-        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
-            Particle particle = new VillageParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+    public static class HappyVillagerFactory implements ParticleFactory<class_4343> {
+        public Particle method_19034(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new VillageParticle(world, d, e, f, g, h, i);
             particle.setMiscTexture(82);
             particle.setColor(1.0F, 1.0F, 1.0F);
             return particle;
@@ -53,10 +53,20 @@ public class VillageParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class TownAuraFactory implements ParticleFactory {
-        @Override
-        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
-            return new VillageParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+    public static class TownAuraFactory implements ParticleFactory<class_4343> {
+        public Particle method_19035(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new VillageParticle(world, d, e, f, g, h, i);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class class_4212 implements ParticleFactory<class_4343> {
+        public Particle method_19033(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new VillageParticle(world, d, e, f, g, h, i);
+            particle.setColor(0.3F, 0.5F, 1.0F);
+            particle.method_12250(1.0F - world.random.nextFloat() * 0.7F);
+            particle.method_12245(particle.method_19013() / 2);
+            return particle;
         }
     }
 }

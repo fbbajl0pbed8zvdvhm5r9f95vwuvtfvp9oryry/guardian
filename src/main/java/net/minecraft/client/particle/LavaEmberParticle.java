@@ -2,6 +2,8 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4342;
+import net.minecraft.class_4343;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
@@ -52,7 +54,7 @@ public class LavaEmberParticle extends Particle {
         float f = (float)this.age / this.maxAge;
         if (this.field_13438.nextFloat() > f) {
             this.field_13424
-                .addParticle(ParticleType.SMOKE, this.field_13428, this.field_13429, this.field_13430, this.velocityX, this.velocityY, this.velocityZ);
+                .method_16343(class_4342.field_21363, this.field_13428, this.field_13429, this.field_13430, this.velocityX, this.velocityY, this.velocityZ);
         }
 
         this.velocityY -= 0.03;
@@ -67,10 +69,9 @@ public class LavaEmberParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
-            return new LavaEmberParticle(world, x, y, z);
+    public static class Factory implements ParticleFactory<class_4343> {
+        public Particle method_19010(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new LavaEmberParticle(world, d, e, f);
         }
     }
 }

@@ -147,7 +147,7 @@ public class AchievementNotification extends DrawableHelper {
                 i + this.field_15995 + 3, j + this.field_15996, this.display.getAdvancementType().getTextureOffset(), 128 + enum_.method_14542() * 26, 26, 26
             );
             DiffuseLighting.enable();
-            this.client.getItemRenderer().method_10249(null, this.display.getDisplayStack(), i + this.field_15995 + 8, j + this.field_15996 + 5);
+            this.client.getHeldItemRenderer().method_19374(null, this.display.getDisplayStack(), i + this.field_15995 + 8, j + this.field_15996 + 5);
         }
 
         for (AchievementNotification achievementNotification : this.field_15993) {
@@ -221,31 +221,31 @@ public class AchievementNotification extends DrawableHelper {
             i + this.field_15995 + 3, j + this.field_15996, this.display.getAdvancementType().getTextureOffset(), 128 + enum_3.method_14542() * 26, 26, 26
         );
         if (bl) {
-            this.client.textRenderer.draw(this.field_15989, q + 5, j + this.field_15996 + 9, -1, true);
+            this.client.textRenderer.drawWithShadow(this.field_15989, q + 5, j + this.field_15996 + 9, -1);
             if (string != null) {
-                this.client.textRenderer.draw(string, i + this.field_15995 - m, j + this.field_15996 + 9, -1, true);
+                this.client.textRenderer.drawWithShadow(string, i + this.field_15995 - m, j + this.field_15996 + 9, -1);
             }
         } else {
-            this.client.textRenderer.draw(this.field_15989, i + this.field_15995 + 32, j + this.field_15996 + 9, -1, true);
+            this.client.textRenderer.drawWithShadow(this.field_15989, i + this.field_15995 + 32, j + this.field_15996 + 9, -1);
             if (string != null) {
-                this.client.textRenderer.draw(string, i + this.field_15995 + this.field_15990 - m - 5, j + this.field_15996 + 9, -1, true);
+                this.client.textRenderer.drawWithShadow(string, i + this.field_15995 + this.field_15990 - m - 5, j + this.field_15996 + 9, -1);
             }
         }
 
         if (bl2) {
             for (int t = 0; t < this.field_15991.size(); t++) {
-                this.client.textRenderer.draw(this.field_15991.get(t), q + 5, p + 26 - s + 7 + t * this.client.textRenderer.fontHeight, -5592406, false);
+                this.client.textRenderer.method_18355(this.field_15991.get(t), q + 5, p + 26 - s + 7 + t * this.client.textRenderer.fontHeight, -5592406);
             }
         } else {
             for (int u = 0; u < this.field_15991.size(); u++) {
                 this.client
                     .textRenderer
-                    .draw(this.field_15991.get(u), q + 5, j + this.field_15996 + 9 + 17 + u * this.client.textRenderer.fontHeight, -5592406, false);
+                    .method_18355(this.field_15991.get(u), q + 5, j + this.field_15996 + 9 + 17 + u * this.client.textRenderer.fontHeight, -5592406);
             }
         }
 
         DiffuseLighting.enable();
-        this.client.getItemRenderer().method_10249(null, this.display.getDisplayStack(), i + this.field_15995 + 8, j + this.field_15996 + 5);
+        this.client.getHeldItemRenderer().method_19374(null, this.display.getDisplayStack(), i + this.field_15995 + 8, j + this.field_15996 + 5);
     }
 
     protected void method_14528(int i, int j, int k, int l, int m, int n, int o, int p, int q) {

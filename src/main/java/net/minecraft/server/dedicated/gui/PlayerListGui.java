@@ -2,13 +2,10 @@ package net.minecraft.server.dedicated.gui;
 
 import java.util.Vector;
 import javax.swing.JList;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tickable;
 
-@Environment(EnvType.SERVER)
-public class PlayerListGui extends JList implements Tickable {
+public class PlayerListGui extends JList<String> implements Tickable {
     private final MinecraftServer server;
     private int tick;
 
@@ -23,7 +20,7 @@ public class PlayerListGui extends JList implements Tickable {
             Vector<String> vector = new Vector<>();
 
             for (int i = 0; i < this.server.getPlayerManager().getPlayers().size(); i++) {
-                vector.add(this.server.getPlayerManager().getPlayers().get(i).getTranslationKey());
+                vector.add(this.server.getPlayerManager().getPlayers().get(i).getGameProfile().getName());
             }
 
             this.setListData(vector);

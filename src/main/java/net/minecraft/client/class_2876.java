@@ -1,10 +1,19 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4231;
+import net.minecraft.class_4291;
+import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.model.ModelRotation;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
@@ -14,27 +23,41 @@ import net.minecraft.world.World;
 public class class_2876 {
     public static final class_2876 field_13564 = new class_2876();
     private final List<class_2874> field_13565 = Lists.newArrayList();
+    private final List<BakedModel> field_20806;
 
     private class_2876() {
+        this.field_20806 = Collections.emptyList();
     }
 
-    public class_2876(List<class_2874> list) {
+    public class_2876(class_4231 lvt1, Function<Identifier, class_4291> function, Function<Identifier, Sprite> function2, List<class_2874> list) {
+        this.field_20806 = list.stream().map(lvt3 -> {
+            class_4291 lvt4 = function.apply(lvt3.method_12368());
+            return Objects.equals(lvt4, lvt1) ? null : lvt4.method_19599(function, function2, ModelRotation.X0_Y0, false);
+        }).collect(Collectors.toList());
+        Collections.reverse(this.field_20806);
+
         for (int i = list.size() - 1; i >= 0; i--) {
             this.field_13565.add(list.get(i));
         }
     }
 
     @Nullable
-    public Identifier method_12372(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
+    public BakedModel method_19253(BakedModel bakedModel, ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
         if (!this.field_13565.isEmpty()) {
-            for (class_2874 lvt5 : this.field_13565) {
-                if (lvt5.method_12369(itemStack, world, livingEntity)) {
-                    return lvt5.method_12368();
+            for (int i = 0; i < this.field_13565.size(); i++) {
+                class_2874 lvt6 = this.field_13565.get(i);
+                if (lvt6.method_12369(itemStack, world, livingEntity)) {
+                    BakedModel bakedModel2 = this.field_20806.get(i);
+                    if (bakedModel2 == null) {
+                        return bakedModel;
+                    }
+
+                    return bakedModel2;
                 }
             }
         }
 
-        return null;
+        return bakedModel;
     }
 }
 

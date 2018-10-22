@@ -6,12 +6,13 @@ import java.net.DatagramSocket;
 import java.net.ServerSocket;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.class_4336;
 import net.minecraft.server.dedicated.DedicatedServer;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
-@Environment(EnvType.SERVER)
 public abstract class RconBase implements Runnable {
+    private static final Logger field_21948 = LogManager.getLogger();
     private static final AtomicInteger field_9022 = new AtomicInteger(0);
     protected boolean running;
     protected DedicatedServer server;
@@ -31,6 +32,7 @@ public abstract class RconBase implements Runnable {
 
     public synchronized void start() {
         this.rconThread = new Thread(this, this.description + " #" + field_9022.incrementAndGet());
+        this.rconThread.setUncaughtExceptionHandler(new class_4336(field_21948));
         this.rconThread.start();
         this.running = true;
     }

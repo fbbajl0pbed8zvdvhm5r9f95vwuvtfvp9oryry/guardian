@@ -1,53 +1,66 @@
 package net.minecraft.client.render.block;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import java.util.BitSet;
 import java.util.List;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_3600;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.BlockColors;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.texture.TextureUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.BlockView;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer {
     private final BlockColors field_13551;
+    private static final ThreadLocal<Object2IntLinkedOpenHashMap<BlockPos>> field_20772 = ThreadLocal.withInitial(() -> {
+        Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = new Object2IntLinkedOpenHashMap<BlockPos>(50) {
+            @Override
+            protected void rehash(int i) {
+            }
+        };
+        object2IntLinkedOpenHashMap.defaultReturnValue(Integer.MAX_VALUE);
+        return object2IntLinkedOpenHashMap;
+    });
+    private static final ThreadLocal<Boolean> field_20773 = ThreadLocal.withInitial(() -> false);
 
     public BlockModelRenderer(BlockColors blockColors) {
         this.field_13551 = blockColors;
     }
 
-    public boolean method_12349(BlockView blockView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl) {
-        return this.method_9963(blockView, bakedModel, blockState, blockPos, bufferBuilder, bl, MathHelper.hashCode(blockPos));
-    }
-
-    public boolean method_9963(
-        BlockView blockView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, long l
+    public boolean method_19197(
+        class_3600 renderBlockView,
+        BakedModel bakedModel,
+        BlockState blockState,
+        BlockPos blockPos,
+        BufferBuilder bufferBuilder,
+        boolean bl,
+        Random random,
+        long l
     ) {
         boolean bl2 = MinecraftClient.isAmbientOcclusionEnabled() && blockState.getLuminance() == 0 && bakedModel.useAmbientOcclusion();
 
         try {
             return bl2
-                ? this.method_9961(blockView, bakedModel, blockState, blockPos, bufferBuilder, bl, l)
-                : this.method_9967(blockView, bakedModel, blockState, blockPos, bufferBuilder, bl, l);
+                ? this.method_9961(renderBlockView, bakedModel, blockState, blockPos, bufferBuilder, bl, random, l)
+                : this.method_9967(renderBlockView, bakedModel, blockState, blockPos, bufferBuilder, bl, random, l);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating block model");
             CrashReportSection crashReportSection = crashReport.addElement("Block model being tesselated");
@@ -58,7 +71,14 @@ public class BlockModelRenderer {
     }
 
     public boolean method_9961(
-        BlockView blockView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, long l
+        class_3600 renderBlockView,
+        BakedModel bakedModel,
+        BlockState blockState,
+        BlockPos blockPos,
+        BufferBuilder bufferBuilder,
+        boolean bl,
+        Random random,
+        long l
     ) {
         boolean bl2 = false;
         float[] fs = new float[Direction.values().length * 2];
@@ -66,16 +86,18 @@ public class BlockModelRenderer {
         BlockModelRenderer.AmbientOcclusionCalculator ambientOcclusionCalculator = new BlockModelRenderer.AmbientOcclusionCalculator();
 
         for (Direction direction : Direction.values()) {
-            List<BakedQuad> list = bakedModel.method_12502(blockState, direction, l);
-            if (!list.isEmpty() && (!bl || blockState.method_11724(blockView, blockPos, direction))) {
-                this.method_12348(blockView, blockState, blockPos, bufferBuilder, list, fs, bitSet, ambientOcclusionCalculator);
+            random.setSeed(l);
+            List<BakedQuad> list = bakedModel.method_19561(blockState, direction, random);
+            if (!list.isEmpty() && (!bl || Block.method_16586(blockState, renderBlockView, blockPos, direction))) {
+                this.method_12348(renderBlockView, blockState, blockPos, bufferBuilder, list, fs, bitSet, ambientOcclusionCalculator);
                 bl2 = true;
             }
         }
 
-        List<BakedQuad> list2 = bakedModel.method_12502(blockState, null, l);
+        random.setSeed(l);
+        List<BakedQuad> list2 = bakedModel.method_19561(blockState, null, random);
         if (!list2.isEmpty()) {
-            this.method_12348(blockView, blockState, blockPos, bufferBuilder, list2, fs, bitSet, ambientOcclusionCalculator);
+            this.method_12348(renderBlockView, blockState, blockPos, bufferBuilder, list2, fs, bitSet, ambientOcclusionCalculator);
             bl2 = true;
         }
 
@@ -83,23 +105,32 @@ public class BlockModelRenderer {
     }
 
     public boolean method_9967(
-        BlockView blockView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, long l
+        class_3600 renderBlockView,
+        BakedModel bakedModel,
+        BlockState blockState,
+        BlockPos blockPos,
+        BufferBuilder bufferBuilder,
+        boolean bl,
+        Random random,
+        long l
     ) {
         boolean bl2 = false;
         BitSet bitSet = new BitSet(3);
 
         for (Direction direction : Direction.values()) {
-            List<BakedQuad> list = bakedModel.method_12502(blockState, direction, l);
-            if (!list.isEmpty() && (!bl || blockState.method_11724(blockView, blockPos, direction))) {
-                int i = blockState.method_11712(blockView, blockPos.offset(direction));
-                this.method_12347(blockView, blockState, blockPos, i, false, bufferBuilder, list, bitSet);
+            random.setSeed(l);
+            List<BakedQuad> list = bakedModel.method_19561(blockState, direction, random);
+            if (!list.isEmpty() && (!bl || Block.method_16586(blockState, renderBlockView, blockPos, direction))) {
+                int i = blockState.method_16878(renderBlockView, blockPos.offset(direction));
+                this.method_19196(renderBlockView, blockState, blockPos, i, false, bufferBuilder, list, bitSet);
                 bl2 = true;
             }
         }
 
-        List<BakedQuad> list2 = bakedModel.method_12502(blockState, null, l);
+        random.setSeed(l);
+        List<BakedQuad> list2 = bakedModel.method_19561(blockState, null, random);
         if (!list2.isEmpty()) {
-            this.method_12347(blockView, blockState, blockPos, -1, true, bufferBuilder, list2, bitSet);
+            this.method_19196(renderBlockView, blockState, blockPos, -1, true, bufferBuilder, list2, bitSet);
             bl2 = true;
         }
 
@@ -107,7 +138,7 @@ public class BlockModelRenderer {
     }
 
     private void method_12348(
-        BlockView blockView,
+        class_3600 renderBlockView,
         BlockState blockState,
         BlockPos blockPos,
         BufferBuilder bufferBuilder,
@@ -116,7 +147,7 @@ public class BlockModelRenderer {
         BitSet bitSet,
         BlockModelRenderer.AmbientOcclusionCalculator ambientOcclusionCalculator
     ) {
-        Vec3d vec3d = blockState.method_13761(blockView, blockPos);
+        Vec3d vec3d = blockState.getOffsetPos(renderBlockView, blockPos);
         double d = blockPos.getX() + vec3d.x;
         double e = blockPos.getY() + vec3d.y;
         double f = blockPos.getZ() + vec3d.z;
@@ -125,7 +156,7 @@ public class BlockModelRenderer {
         for (int j = list.size(); i < j; i++) {
             BakedQuad bakedQuad = list.get(i);
             this.method_9964(blockState, bakedQuad.getVertexData(), bakedQuad.getFace(), fs, bitSet);
-            ambientOcclusionCalculator.method_9971(blockView, blockState, blockPos, bakedQuad.getFace(), fs, bitSet);
+            ambientOcclusionCalculator.method_9971(renderBlockView, blockState, blockPos, bakedQuad.getFace(), fs, bitSet);
             bufferBuilder.putArray(bakedQuad.getVertexData());
             bufferBuilder.faceTexture2(
                 ambientOcclusionCalculator.light[0],
@@ -134,11 +165,7 @@ public class BlockModelRenderer {
                 ambientOcclusionCalculator.light[3]
             );
             if (bakedQuad.hasColor()) {
-                int k = this.field_13551.method_12157(blockState, blockView, blockPos, bakedQuad.getColorIndex());
-                if (GameRenderer.anaglyphEnabled) {
-                    k = TextureUtil.getAnaglyphColor(k);
-                }
-
+                int k = this.field_13551.method_18332(blockState, renderBlockView, blockPos, bakedQuad.getColorIndex());
                 float g = (k >> 16 & 0xFF) / 255.0F;
                 float h = (k >> 8 & 0xFF) / 255.0F;
                 float l = (k & 0xFF) / 255.0F;
@@ -214,34 +241,41 @@ public class BlockModelRenderer {
         switch (direction) {
             case DOWN:
                 bitSet.set(1, f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, (g < 1.0E-4F || blockState.method_11730()) && g == j);
+                bitSet.set(0, (g < 1.0E-4F || blockState.method_16897()) && g == j);
                 break;
             case UP:
                 bitSet.set(1, f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, (j > 0.9999F || blockState.method_11730()) && g == j);
+                bitSet.set(0, (j > 0.9999F || blockState.method_16897()) && g == j);
                 break;
             case NORTH:
                 bitSet.set(1, f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F);
-                bitSet.set(0, (h < 1.0E-4F || blockState.method_11730()) && h == k);
+                bitSet.set(0, (h < 1.0E-4F || blockState.method_16897()) && h == k);
                 break;
             case SOUTH:
                 bitSet.set(1, f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F);
-                bitSet.set(0, (k > 0.9999F || blockState.method_11730()) && h == k);
+                bitSet.set(0, (k > 0.9999F || blockState.method_16897()) && h == k);
                 break;
             case WEST:
                 bitSet.set(1, g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, (f < 1.0E-4F || blockState.method_11730()) && f == i);
+                bitSet.set(0, (f < 1.0E-4F || blockState.method_16897()) && f == i);
                 break;
             case EAST:
                 bitSet.set(1, g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, (i > 0.9999F || blockState.method_11730()) && f == i);
+                bitSet.set(0, (i > 0.9999F || blockState.method_16897()) && f == i);
         }
     }
 
-    private void method_12347(
-        BlockView blockView, BlockState blockState, BlockPos blockPos, int i, boolean bl, BufferBuilder bufferBuilder, List<BakedQuad> list, BitSet bitSet
+    private void method_19196(
+        class_3600 renderBlockView,
+        BlockState blockState,
+        BlockPos blockPos,
+        int i,
+        boolean bl,
+        BufferBuilder bufferBuilder,
+        List<BakedQuad> list,
+        BitSet bitSet
     ) {
-        Vec3d vec3d = blockState.method_13761(blockView, blockPos);
+        Vec3d vec3d = blockState.getOffsetPos(renderBlockView, blockPos);
         double d = blockPos.getX() + vec3d.x;
         double e = blockPos.getY() + vec3d.y;
         double f = blockPos.getZ() + vec3d.z;
@@ -252,17 +286,13 @@ public class BlockModelRenderer {
             if (bl) {
                 this.method_9964(blockState, bakedQuad.getVertexData(), bakedQuad.getFace(), null, bitSet);
                 BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(bakedQuad.getFace()) : blockPos;
-                i = blockState.method_11712(blockView, blockPos2);
+                i = blockState.method_16878(renderBlockView, blockPos2);
             }
 
             bufferBuilder.putArray(bakedQuad.getVertexData());
             bufferBuilder.faceTexture2(i, i, i, i);
             if (bakedQuad.hasColor()) {
-                int l = this.field_13551.method_12157(blockState, blockView, blockPos, bakedQuad.getColorIndex());
-                if (GameRenderer.anaglyphEnabled) {
-                    l = TextureUtil.getAnaglyphColor(l);
-                }
-
+                int l = this.field_13551.method_18332(blockState, renderBlockView, blockPos, bakedQuad.getColorIndex());
                 float g = (l >> 16 & 0xFF) / 255.0F;
                 float h = (l >> 8 & 0xFF) / 255.0F;
                 float m = (l & 0xFF) / 255.0F;
@@ -280,22 +310,22 @@ public class BlockModelRenderer {
         this.method_9965(null, bakedModel, f, g, h, i);
     }
 
-    public void method_9965(BlockState blockState, BakedModel bakedModel, float f, float g, float h, float i) {
+    public void method_9965(@Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, float i) {
+        Random random = new Random();
+        long l = 42L;
+
         for (Direction direction : Direction.values()) {
-            this.renderQuads(f, g, h, i, bakedModel.method_12502(blockState, direction, 0L));
+            random.setSeed(42L);
+            this.renderQuads(f, g, h, i, bakedModel.method_19561(blockState, direction, random));
         }
 
-        this.renderQuads(f, g, h, i, bakedModel.method_12502(blockState, null, 0L));
+        random.setSeed(42L);
+        this.renderQuads(f, g, h, i, bakedModel.method_19561(blockState, null, random));
     }
 
     public void render(BakedModel model, BlockState state, float light, boolean bl) {
-        Block block = state.getBlock();
         GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
-        int i = this.field_13551.method_12157(state, null, null, 0);
-        if (GameRenderer.anaglyphEnabled) {
-            i = TextureUtil.getAnaglyphColor(i);
-        }
-
+        int i = this.field_13551.method_18332(state, null, null, 0);
         float f = (i >> 16 & 0xFF) / 255.0F;
         float g = (i >> 8 & 0xFF) / 255.0F;
         float h = (i & 0xFF) / 255.0F;
@@ -327,6 +357,38 @@ public class BlockModelRenderer {
         }
     }
 
+    public static void method_19195() {
+        field_20773.set(true);
+    }
+
+    public static void method_19199() {
+        field_20772.get().clear();
+        field_20773.set(false);
+    }
+
+    private static int method_19200(BlockState state, class_3600 renderBlockView, BlockPos pos) {
+        Boolean boolean_ = field_20773.get();
+        Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = null;
+        if (boolean_) {
+            object2IntLinkedOpenHashMap = field_20772.get();
+            int i = object2IntLinkedOpenHashMap.getInt(pos);
+            if (i != Integer.MAX_VALUE) {
+                return i;
+            }
+        }
+
+        int j = state.method_16878(renderBlockView, pos);
+        if (object2IntLinkedOpenHashMap != null) {
+            if (object2IntLinkedOpenHashMap.size() == 50) {
+                object2IntLinkedOpenHashMap.removeFirstInt();
+            }
+
+            object2IntLinkedOpenHashMap.put(pos.toImmutable(), j);
+        }
+
+        return j;
+    }
+
     @Environment(EnvType.CLIENT)
     class AmbientOcclusionCalculator {
         private final float[] brightness = new float[4];
@@ -335,35 +397,39 @@ public class BlockModelRenderer {
         public AmbientOcclusionCalculator() {
         }
 
-        public void method_9971(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction, float[] fs, BitSet bitSet) {
+        public void method_9971(class_3600 renderBlockView, BlockState blockState, BlockPos blockPos, Direction direction, float[] fs, BitSet bitSet) {
             BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(direction) : blockPos;
-            BlockPos.Pooled pooled = BlockPos.Pooled.get();
             BlockModelRenderer.NeighborData neighborData = BlockModelRenderer.NeighborData.getData(direction);
-            BlockPos.Pooled pooled2 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_14954[0]);
-            BlockPos.Pooled pooled3 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_14954[1]);
-            BlockPos.Pooled pooled4 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_14954[2]);
-            BlockPos.Pooled pooled5 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_14954[3]);
-            int i = blockState.method_11712(blockView, pooled2);
-            int j = blockState.method_11712(blockView, pooled3);
-            int k = blockState.method_11712(blockView, pooled4);
-            int l = blockState.method_11712(blockView, pooled5);
-            float f = blockView.getBlockState(pooled2).getAmbientOcclusionLightLevel();
-            float g = blockView.getBlockState(pooled3).getAmbientOcclusionLightLevel();
-            float h = blockView.getBlockState(pooled4).getAmbientOcclusionLightLevel();
-            float m = blockView.getBlockState(pooled5).getAmbientOcclusionLightLevel();
-            boolean bl = blockView.getBlockState(pooled.set(pooled2).move(direction)).isTranslucent();
-            boolean bl2 = blockView.getBlockState(pooled.set(pooled3).move(direction)).isTranslucent();
-            boolean bl3 = blockView.getBlockState(pooled.set(pooled4).move(direction)).isTranslucent();
-            boolean bl4 = blockView.getBlockState(pooled.set(pooled5).move(direction)).isTranslucent();
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
+            mutable.set(blockPos2).move(neighborData.field_14954[0]);
+            int i = BlockModelRenderer.method_19200(blockState, renderBlockView, mutable);
+            float f = renderBlockView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            mutable.set(blockPos2).move(neighborData.field_14954[1]);
+            int j = BlockModelRenderer.method_19200(blockState, renderBlockView, mutable);
+            float g = renderBlockView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            mutable.set(blockPos2).move(neighborData.field_14954[2]);
+            int k = BlockModelRenderer.method_19200(blockState, renderBlockView, mutable);
+            float h = renderBlockView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            mutable.set(blockPos2).move(neighborData.field_14954[3]);
+            int l = BlockModelRenderer.method_19200(blockState, renderBlockView, mutable);
+            float m = renderBlockView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            mutable.set(blockPos2).move(neighborData.field_14954[0]).move(direction);
+            boolean bl = renderBlockView.getBlockState(mutable).method_16885(renderBlockView, mutable) == 0;
+            mutable.set(blockPos2).move(neighborData.field_14954[1]).move(direction);
+            boolean bl2 = renderBlockView.getBlockState(mutable).method_16885(renderBlockView, mutable) == 0;
+            mutable.set(blockPos2).move(neighborData.field_14954[2]).move(direction);
+            boolean bl3 = renderBlockView.getBlockState(mutable).method_16885(renderBlockView, mutable) == 0;
+            mutable.set(blockPos2).move(neighborData.field_14954[3]).move(direction);
+            boolean bl4 = renderBlockView.getBlockState(mutable).method_16885(renderBlockView, mutable) == 0;
             float p;
             int q;
             if (!bl3 && !bl) {
                 p = f;
                 q = i;
             } else {
-                BlockPos blockPos3 = pooled.set(pooled2).move(neighborData.field_14954[2]);
-                p = blockView.getBlockState(blockPos3).getAmbientOcclusionLightLevel();
-                q = blockState.method_11712(blockView, blockPos3);
+                mutable.set(blockPos2).move(neighborData.field_14954[0]).move(neighborData.field_14954[2]);
+                p = renderBlockView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                q = BlockModelRenderer.method_19200(blockState, renderBlockView, mutable);
             }
 
             float t;
@@ -372,9 +438,9 @@ public class BlockModelRenderer {
                 t = f;
                 u = i;
             } else {
-                BlockPos blockPos4 = pooled.set(pooled2).move(neighborData.field_14954[3]);
-                t = blockView.getBlockState(blockPos4).getAmbientOcclusionLightLevel();
-                u = blockState.method_11712(blockView, blockPos4);
+                mutable.set(blockPos2).move(neighborData.field_14954[0]).move(neighborData.field_14954[3]);
+                t = renderBlockView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                u = BlockModelRenderer.method_19200(blockState, renderBlockView, mutable);
             }
 
             float x;
@@ -383,9 +449,9 @@ public class BlockModelRenderer {
                 x = g;
                 y = j;
             } else {
-                BlockPos blockPos5 = pooled.set(pooled3).move(neighborData.field_14954[2]);
-                x = blockView.getBlockState(blockPos5).getAmbientOcclusionLightLevel();
-                y = blockState.method_11712(blockView, blockPos5);
+                mutable.set(blockPos2).move(neighborData.field_14954[1]).move(neighborData.field_14954[2]);
+                x = renderBlockView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                y = BlockModelRenderer.method_19200(blockState, renderBlockView, mutable);
             }
 
             float bb;
@@ -394,25 +460,21 @@ public class BlockModelRenderer {
                 bb = g;
                 cb = j;
             } else {
-                BlockPos blockPos6 = pooled.set(pooled3).move(neighborData.field_14954[3]);
-                bb = blockView.getBlockState(blockPos6).getAmbientOcclusionLightLevel();
-                cb = blockState.method_11712(blockView, blockPos6);
+                mutable.set(blockPos2).move(neighborData.field_14954[1]).move(neighborData.field_14954[3]);
+                bb = renderBlockView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                cb = BlockModelRenderer.method_19200(blockState, renderBlockView, mutable);
             }
 
-            int db = blockState.method_11712(blockView, blockPos);
-            if (bitSet.get(0) || !blockView.getBlockState(blockPos.offset(direction)).isFullBoundsCubeForCulling()) {
-                db = blockState.method_11712(blockView, blockPos.offset(direction));
+            int db = BlockModelRenderer.method_19200(blockState, renderBlockView, blockPos);
+            mutable.set(blockPos).move(direction);
+            if (bitSet.get(0) || !renderBlockView.getBlockState(mutable).isFullOpaque(renderBlockView, mutable)) {
+                db = BlockModelRenderer.method_19200(blockState, renderBlockView, mutable);
             }
 
             float eb = bitSet.get(0)
-                ? blockView.getBlockState(blockPos2).getAmbientOcclusionLightLevel()
-                : blockView.getBlockState(blockPos).getAmbientOcclusionLightLevel();
+                ? renderBlockView.getBlockState(blockPos2).getAmbientOcclusionLightLevel()
+                : renderBlockView.getBlockState(blockPos).getAmbientOcclusionLightLevel();
             BlockModelRenderer.Translation translation = BlockModelRenderer.Translation.getTranslations(direction);
-            pooled.method_12576();
-            pooled2.method_12576();
-            pooled3.method_12576();
-            pooled4.method_12576();
-            pooled5.method_12576();
             if (bitSet.get(1) && neighborData.field_14955) {
                 float jb = (m + f + t + eb) * 0.25F;
                 float kb = (h + f + p + eb) * 0.25F;
@@ -422,43 +484,43 @@ public class BlockModelRenderer {
                 float ob = fs[neighborData.field_14956[2].field_14962] * fs[neighborData.field_14956[3].field_14962];
                 float pb = fs[neighborData.field_14956[4].field_14962] * fs[neighborData.field_14956[5].field_14962];
                 float qb = fs[neighborData.field_14956[6].field_14962] * fs[neighborData.field_14956[7].field_14962];
-                float rb = fs[neighborData.field_14957[0].field_14962] * fs[neighborData.field_14957[1].field_14962];
-                float sb = fs[neighborData.field_14957[2].field_14962] * fs[neighborData.field_14957[3].field_14962];
-                float tb = fs[neighborData.field_14957[4].field_14962] * fs[neighborData.field_14957[5].field_14962];
-                float ub = fs[neighborData.field_14957[6].field_14962] * fs[neighborData.field_14957[7].field_14962];
-                float vb = fs[neighborData.field_14958[0].field_14962] * fs[neighborData.field_14958[1].field_14962];
-                float wb = fs[neighborData.field_14958[2].field_14962] * fs[neighborData.field_14958[3].field_14962];
-                float xb = fs[neighborData.field_14958[4].field_14962] * fs[neighborData.field_14958[5].field_14962];
-                float yb = fs[neighborData.field_14958[6].field_14962] * fs[neighborData.field_14958[7].field_14962];
-                float zb = fs[neighborData.field_14959[0].field_14962] * fs[neighborData.field_14959[1].field_14962];
-                float ac = fs[neighborData.field_14959[2].field_14962] * fs[neighborData.field_14959[3].field_14962];
-                float bc = fs[neighborData.field_14959[4].field_14962] * fs[neighborData.field_14959[5].field_14962];
-                float cc = fs[neighborData.field_14959[6].field_14962] * fs[neighborData.field_14959[7].field_14962];
-                this.brightness[translation.thirdCorner] = jb * nb + kb * ob + lb * pb + mb * qb;
-                this.brightness[translation.fourthCorner] = jb * rb + kb * sb + lb * tb + mb * ub;
-                this.brightness[translation.field_14960] = jb * vb + kb * wb + lb * xb + mb * yb;
-                this.brightness[translation.field_14961] = jb * zb + kb * ac + lb * bc + mb * cc;
+                float rb = fs[neighborData.field_14958[0].field_14962] * fs[neighborData.field_14958[1].field_14962];
+                float sb = fs[neighborData.field_14958[2].field_14962] * fs[neighborData.field_14958[3].field_14962];
+                float tb = fs[neighborData.field_14958[4].field_14962] * fs[neighborData.field_14958[5].field_14962];
+                float ub = fs[neighborData.field_14958[6].field_14962] * fs[neighborData.field_14958[7].field_14962];
+                float vb = fs[neighborData.field_14959[0].field_14962] * fs[neighborData.field_14959[1].field_14962];
+                float wb = fs[neighborData.field_14959[2].field_14962] * fs[neighborData.field_14959[3].field_14962];
+                float xb = fs[neighborData.field_14959[4].field_14962] * fs[neighborData.field_14959[5].field_14962];
+                float yb = fs[neighborData.field_14959[6].field_14962] * fs[neighborData.field_14959[7].field_14962];
+                float zb = fs[neighborData.field_14957[0].field_14962] * fs[neighborData.field_14957[1].field_14962];
+                float ac = fs[neighborData.field_14957[2].field_14962] * fs[neighborData.field_14957[3].field_14962];
+                float bc = fs[neighborData.field_14957[4].field_14962] * fs[neighborData.field_14957[5].field_14962];
+                float cc = fs[neighborData.field_14957[6].field_14962] * fs[neighborData.field_14957[7].field_14962];
+                this.brightness[translation.fourthCorner] = jb * nb + kb * ob + lb * pb + mb * qb;
+                this.brightness[translation.field_14960] = jb * rb + kb * sb + lb * tb + mb * ub;
+                this.brightness[translation.field_14961] = jb * vb + kb * wb + lb * xb + mb * yb;
+                this.brightness[translation.thirdCorner] = jb * zb + kb * ac + lb * bc + mb * cc;
                 int dc = this.getAmbientOcclusionBrightness(l, i, u, db);
                 int ec = this.getAmbientOcclusionBrightness(k, i, q, db);
                 int fc = this.getAmbientOcclusionBrightness(k, j, y, db);
                 int gc = this.getAmbientOcclusionBrightness(l, j, cb, db);
-                this.light[translation.thirdCorner] = this.getBrightness(dc, ec, fc, gc, nb, ob, pb, qb);
-                this.light[translation.fourthCorner] = this.getBrightness(dc, ec, fc, gc, rb, sb, tb, ub);
-                this.light[translation.field_14960] = this.getBrightness(dc, ec, fc, gc, vb, wb, xb, yb);
-                this.light[translation.field_14961] = this.getBrightness(dc, ec, fc, gc, zb, ac, bc, cc);
+                this.light[translation.fourthCorner] = this.getBrightness(dc, ec, fc, gc, nb, ob, pb, qb);
+                this.light[translation.field_14960] = this.getBrightness(dc, ec, fc, gc, rb, sb, tb, ub);
+                this.light[translation.field_14961] = this.getBrightness(dc, ec, fc, gc, vb, wb, xb, yb);
+                this.light[translation.thirdCorner] = this.getBrightness(dc, ec, fc, gc, zb, ac, bc, cc);
             } else {
                 float fb = (m + f + t + eb) * 0.25F;
                 float gb = (h + f + p + eb) * 0.25F;
                 float hb = (h + g + x + eb) * 0.25F;
                 float ib = (m + g + bb + eb) * 0.25F;
-                this.light[translation.thirdCorner] = this.getAmbientOcclusionBrightness(l, i, u, db);
-                this.light[translation.fourthCorner] = this.getAmbientOcclusionBrightness(k, i, q, db);
-                this.light[translation.field_14960] = this.getAmbientOcclusionBrightness(k, j, y, db);
-                this.light[translation.field_14961] = this.getAmbientOcclusionBrightness(l, j, cb, db);
-                this.brightness[translation.thirdCorner] = fb;
-                this.brightness[translation.fourthCorner] = gb;
-                this.brightness[translation.field_14960] = hb;
-                this.brightness[translation.field_14961] = ib;
+                this.light[translation.fourthCorner] = this.getAmbientOcclusionBrightness(l, i, u, db);
+                this.light[translation.field_14960] = this.getAmbientOcclusionBrightness(k, i, q, db);
+                this.light[translation.field_14961] = this.getAmbientOcclusionBrightness(k, j, y, db);
+                this.light[translation.thirdCorner] = this.getAmbientOcclusionBrightness(l, j, cb, db);
+                this.brightness[translation.fourthCorner] = fb;
+                this.brightness[translation.field_14960] = gb;
+                this.brightness[translation.field_14961] = hb;
+                this.brightness[translation.thirdCorner] = ib;
             }
         }
 
@@ -759,13 +821,19 @@ public class BlockModelRenderer {
         );
 
         private final Direction[] field_14954;
-        private final float field_10870;
         private final boolean field_14955;
         private final BlockModelRenderer.NeighborOrientation[] field_14956;
-        private final BlockModelRenderer.NeighborOrientation[] field_14957;
         private final BlockModelRenderer.NeighborOrientation[] field_14958;
         private final BlockModelRenderer.NeighborOrientation[] field_14959;
-        private static final BlockModelRenderer.NeighborData[] field_10876 = new BlockModelRenderer.NeighborData[6];
+        private final BlockModelRenderer.NeighborOrientation[] field_14957;
+        private static final BlockModelRenderer.NeighborData[] field_20775 = Util.make(new BlockModelRenderer.NeighborData[6], neighborDatas -> {
+            neighborDatas[Direction.DOWN.getId()] = DOWN;
+            neighborDatas[Direction.UP.getId()] = UP;
+            neighborDatas[Direction.NORTH.getId()] = NORTH;
+            neighborDatas[Direction.SOUTH.getId()] = SOUTH;
+            neighborDatas[Direction.WEST.getId()] = WEST;
+            neighborDatas[Direction.EAST.getId()] = EAST;
+        });
 
         NeighborData(
             Direction[] directions,
@@ -777,25 +845,15 @@ public class BlockModelRenderer {
             BlockModelRenderer.NeighborOrientation[] neighborOrientations4
         ) {
             this.field_14954 = directions;
-            this.field_10870 = f;
             this.field_14955 = bl;
             this.field_14956 = neighborOrientations;
-            this.field_14957 = neighborOrientations2;
-            this.field_14958 = neighborOrientations3;
-            this.field_14959 = neighborOrientations4;
+            this.field_14958 = neighborOrientations2;
+            this.field_14959 = neighborOrientations3;
+            this.field_14957 = neighborOrientations4;
         }
 
         public static BlockModelRenderer.NeighborData getData(Direction direction) {
-            return field_10876[direction.getId()];
-        }
-
-        static {
-            field_10876[Direction.DOWN.getId()] = DOWN;
-            field_10876[Direction.UP.getId()] = UP;
-            field_10876[Direction.NORTH.getId()] = NORTH;
-            field_10876[Direction.SOUTH.getId()] = SOUTH;
-            field_10876[Direction.WEST.getId()] = WEST;
-            field_10876[Direction.EAST.getId()] = EAST;
+            return field_20775[direction.getId()];
         }
     }
 
@@ -830,30 +888,28 @@ public class BlockModelRenderer {
         WEST(3, 0, 1, 2),
         EAST(1, 2, 3, 0);
 
-        private final int thirdCorner;
         private final int fourthCorner;
         private final int field_14960;
         private final int field_14961;
-        private static final BlockModelRenderer.Translation[] ALL = new BlockModelRenderer.Translation[6];
+        private final int thirdCorner;
+        private static final BlockModelRenderer.Translation[] field_20776 = Util.make(new BlockModelRenderer.Translation[6], translations -> {
+            translations[Direction.DOWN.getId()] = DOWN;
+            translations[Direction.UP.getId()] = UP;
+            translations[Direction.NORTH.getId()] = NORTH;
+            translations[Direction.SOUTH.getId()] = SOUTH;
+            translations[Direction.WEST.getId()] = WEST;
+            translations[Direction.EAST.getId()] = EAST;
+        });
 
         Translation(int i, int j, int k, int l) {
-            this.thirdCorner = i;
-            this.fourthCorner = j;
-            this.field_14960 = k;
-            this.field_14961 = l;
+            this.fourthCorner = i;
+            this.field_14960 = j;
+            this.field_14961 = k;
+            this.thirdCorner = l;
         }
 
         public static BlockModelRenderer.Translation getTranslations(Direction face) {
-            return ALL[face.getId()];
-        }
-
-        static {
-            ALL[Direction.DOWN.getId()] = DOWN;
-            ALL[Direction.UP.getId()] = UP;
-            ALL[Direction.NORTH.getId()] = NORTH;
-            ALL[Direction.SOUTH.getId()] = SOUTH;
-            ALL[Direction.WEST.getId()] = WEST;
-            ALL[Direction.EAST.getId()] = EAST;
+            return field_20776[face.getId()];
         }
     }
 }

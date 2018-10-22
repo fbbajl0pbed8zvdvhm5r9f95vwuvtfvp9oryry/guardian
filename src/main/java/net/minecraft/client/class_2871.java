@@ -8,18 +8,20 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4276;
 import net.minecraft.block.BannerPattern;
 import net.minecraft.client.texture.ColorMaskTexture;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class class_2871 {
     public static final class_2871.class_2872 field_13540 = new class_2871.class_2872(
-        "B", new Identifier("textures/entity/banner_base.png"), "textures/entity/banner/"
+        "banner_", new Identifier("textures/entity/banner_base.png"), "textures/entity/banner/"
     );
     public static final class_2871.class_2872 field_13541 = new class_2871.class_2872(
-        "S", new Identifier("textures/entity/shield_base.png"), "textures/entity/shield/"
+        "shield_", new Identifier("textures/entity/shield_base.png"), "textures/entity/shield/"
     );
     public static final Identifier TEXTURE_SHIELD_BASE = new Identifier("textures/entity/shield_base_nopattern.png");
     public static final Identifier TEXTURE_BANNER_BASE = new Identifier("textures/entity/banner/base.png");
@@ -52,31 +54,35 @@ public class class_2871 {
                 return null;
             }
 
-            string = this.field_13547 + string;
-            class_2871.class_2472 lvt4 = this.field_13544.get(string);
-            if (lvt4 == null) {
-                if (this.field_13544.size() >= 256 && !this.method_12343()) {
-                    return class_2871.TEXTURE_BANNER_BASE;
+            if (!list.isEmpty() && !list2.isEmpty()) {
+                string = this.field_13547 + string;
+                class_2871.class_2472 lvt4 = this.field_13544.get(string);
+                if (lvt4 == null) {
+                    if (this.field_13544.size() >= 256 && !this.method_12343()) {
+                        return class_2871.TEXTURE_BANNER_BASE;
+                    }
+
+                    List<String> list3 = Lists.newArrayList();
+
+                    for (BannerPattern bannerPattern : list) {
+                        list3.add(this.field_13546 + bannerPattern.getName() + ".png");
+                    }
+
+                    lvt4 = new class_2871.class_2472();
+                    lvt4.field_11013 = new Identifier(string);
+                    MinecraftClient.getInstance().getTextureManager().loadTexture(lvt4.field_11013, new ColorMaskTexture(this.field_13545, list3, list2));
+                    this.field_13544.put(string, lvt4);
                 }
 
-                List<String> list3 = Lists.newArrayList();
-
-                for (BannerPattern bannerPattern : list) {
-                    list3.add(this.field_13546 + bannerPattern.getName() + ".png");
-                }
-
-                lvt4 = new class_2871.class_2472();
-                lvt4.field_11013 = new Identifier(string);
-                MinecraftClient.getInstance().getTextureManager().loadTexture(lvt4.field_11013, new ColorMaskTexture(this.field_13545, list3, list2));
-                this.field_13544.put(string, lvt4);
+                lvt4.field_11012 = Util.method_20227();
+                return lvt4.field_11013;
+            } else {
+                return class_4276.method_19455();
             }
-
-            lvt4.field_11012 = System.currentTimeMillis();
-            return lvt4.field_11013;
         }
 
         private boolean method_12343() {
-            long l = System.currentTimeMillis();
+            long l = Util.method_20227();
             Iterator<String> iterator = this.field_13544.keySet().iterator();
 
             while (iterator.hasNext()) {

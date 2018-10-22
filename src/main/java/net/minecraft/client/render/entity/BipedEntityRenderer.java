@@ -1,6 +1,5 @@
 package net.minecraft.client.render.entity;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.feature.ElytraFeatureRenderer;
@@ -23,11 +22,6 @@ public class BipedEntityRenderer<T extends MobEntity> extends MobEntityRenderer<
 
     protected Identifier getTexture(T mobEntity) {
         return STEVE_TEXTURE;
-    }
-
-    @Override
-    public void translate() {
-        GlStateManager.translate(0.0F, 0.1875F, 0.0F);
     }
 }
 

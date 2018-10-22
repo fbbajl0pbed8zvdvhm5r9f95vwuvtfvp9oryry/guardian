@@ -1,46 +1,46 @@
 package net.minecraft.util;
 
-import com.google.common.base.Splitter;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
-import java.io.IOException;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.IllegalFormatException;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class Language {
+    private static final Logger field_21486 = LogManager.getLogger();
     private static final Pattern TOKEN_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
-    private static final Splitter SPLITTER = Splitter.on('=').limit(2);
     private static final Language INSTANCE = new Language();
     private final Map<String, String> translations = Maps.newHashMap();
     private long timeLoaded;
 
     public Language() {
         try {
-            InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.lang");
+            InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.json");
+            JsonElement jsonElement = new Gson().fromJson(new InputStreamReader(inputStream, StandardCharsets.UTF_8), JsonElement.class);
+            JsonObject jsonObject = JsonHelper.asObject(jsonElement, "strings");
 
-            for (String string : IOUtils.readLines(inputStream, StandardCharsets.UTF_8)) {
-                if (!string.isEmpty() && string.charAt(0) != '#') {
-                    String[] strings = Iterables.toArray(SPLITTER.split(string), String.class);
-                    if (strings != null && strings.length == 2) {
-                        String string2 = strings[0];
-                        String string3 = TOKEN_PATTERN.matcher(strings[1]).replaceAll("%$1s");
-                        this.translations.put(string2, string3);
-                    }
-                }
+            for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
+                String string = TOKEN_PATTERN.matcher(JsonHelper.asString(entry.getValue(), entry.getKey())).replaceAll("%$1s");
+                this.translations.put(entry.getKey(), string);
             }
 
-            this.timeLoaded = System.currentTimeMillis();
-        } catch (IOException var7) {
+            this.timeLoaded = Util.method_20227();
+        } catch (JsonParseException jsonParseException) {
+            field_21486.error("Couldn't read strings from /assets/minecraft/lang/en_us.json", jsonParseException);
         }
     }
 
-    static Language getInstance() {
+    public static Language getInstance() {
         return INSTANCE;
     }
 
@@ -48,21 +48,11 @@ public class Language {
     public static synchronized void load(Map<String, String> map) {
         INSTANCE.translations.clear();
         INSTANCE.translations.putAll(map);
-        INSTANCE.timeLoaded = System.currentTimeMillis();
+        INSTANCE.timeLoaded = Util.method_20227();
     }
 
     public synchronized String translate(String key) {
         return this.translateNullSafe(key);
-    }
-
-    public synchronized String translate(String key, Object... args) {
-        String string = this.translateNullSafe(key);
-
-        try {
-            return String.format(string, args);
-        } catch (IllegalFormatException illegalFormatException) {
-            return "Format error: " + string;
-        }
     }
 
     private String translateNullSafe(String key) {

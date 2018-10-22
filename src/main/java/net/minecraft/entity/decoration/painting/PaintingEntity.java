@@ -7,34 +7,36 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.Sounds;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 public class PaintingEntity extends AbstractDecorationEntity {
-    public PaintingEntity.PaintingMotive type;
+    public Painting field_3380;
 
     public PaintingEntity(World world) {
-        super(world);
+        super(EntityType.PAINTING, world);
     }
 
     public PaintingEntity(World world, BlockPos blockPos, Direction direction) {
-        super(world, blockPos);
-        List<PaintingEntity.PaintingMotive> list = Lists.newArrayList();
+        super(EntityType.PAINTING, world, blockPos);
+        List<Painting> list = Lists.newArrayList();
         int i = 0;
 
-        for (PaintingEntity.PaintingMotive paintingMotive : PaintingEntity.PaintingMotive.values()) {
-            this.type = paintingMotive;
+        for (Painting painting : Registry.PAINTING) {
+            this.field_3380 = painting;
             this.setDirection(direction);
             if (this.isPosValid()) {
-                list.add(paintingMotive);
-                int j = paintingMotive.width * paintingMotive.height;
+                list.add(painting);
+                int j = painting.method_15840() * painting.method_15841();
                 if (j > i) {
                     i = j;
                 }
@@ -42,66 +44,48 @@ public class PaintingEntity extends AbstractDecorationEntity {
         }
 
         if (!list.isEmpty()) {
-            Iterator<PaintingEntity.PaintingMotive> iterator = list.iterator();
+            Iterator<Painting> iterator = list.iterator();
 
             while (iterator.hasNext()) {
-                PaintingEntity.PaintingMotive paintingMotive2 = iterator.next();
-                if (paintingMotive2.width * paintingMotive2.height < i) {
+                Painting painting2 = iterator.next();
+                if (painting2.method_15840() * painting2.method_15841() < i) {
                     iterator.remove();
                 }
             }
 
-            this.type = list.get(this.random.nextInt(list.size()));
+            this.field_3380 = list.get(this.random.nextInt(list.size()));
         }
 
         this.setDirection(direction);
     }
 
     @Environment(EnvType.CLIENT)
-    public PaintingEntity(World world, BlockPos blockPos, Direction direction, String string) {
+    public PaintingEntity(World world, BlockPos blockPos, Direction direction, Painting painting) {
         this(world, blockPos, direction);
-
-        for (PaintingEntity.PaintingMotive paintingMotive : PaintingEntity.PaintingMotive.values()) {
-            if (paintingMotive.name.equals(string)) {
-                this.type = paintingMotive;
-                break;
-            }
-        }
-
+        this.field_3380 = painting;
         this.setDirection(direction);
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putString("Motive", this.type.name);
+        nbt.putString("Motive", Registry.PAINTING.getId(this.field_3380).toString());
         super.writeCustomDataToNbt(nbt);
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
-        String string = nbt.getString("Motive");
-
-        for (PaintingEntity.PaintingMotive paintingMotive : PaintingEntity.PaintingMotive.values()) {
-            if (paintingMotive.name.equals(string)) {
-                this.type = paintingMotive;
-            }
-        }
-
-        if (this.type == null) {
-            this.type = PaintingEntity.PaintingMotive.KEBAB;
-        }
-
+        this.field_3380 = Registry.PAINTING.get(Identifier.fromString(nbt.getString("Motive")));
         super.readCustomDataFromNbt(nbt);
     }
 
     @Override
     public int getWidth() {
-        return this.type.width;
+        return this.field_3380.method_15840();
     }
 
     @Override
     public int getHeight() {
-        return this.type.height;
+        return this.field_3380.method_15841();
     }
 
     @Override
@@ -115,7 +99,7 @@ public class PaintingEntity extends AbstractDecorationEntity {
                 }
             }
 
-            this.dropItem(new ItemStack(Items.PAINTING), 0.0F);
+            this.method_15560(Items.PAINTING);
         }
     }
 
@@ -134,50 +118,6 @@ public class PaintingEntity extends AbstractDecorationEntity {
     public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
         BlockPos blockPos = this.pos.add(x - this.x, y - this.y, z - this.z);
         this.updatePosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-    }
-
-    public enum PaintingMotive {
-        KEBAB("Kebab", 16, 16, 0, 0),
-        AZTEC("Aztec", 16, 16, 16, 0),
-        ALBAN("Alban", 16, 16, 32, 0),
-        AZTEC2("Aztec2", 16, 16, 48, 0),
-        BOMB("Bomb", 16, 16, 64, 0),
-        PLANT("Plant", 16, 16, 80, 0),
-        WASTELAND("Wasteland", 16, 16, 96, 0),
-        POOL("Pool", 32, 16, 0, 32),
-        COURBET("Courbet", 32, 16, 32, 32),
-        SEA("Sea", 32, 16, 64, 32),
-        SUNSET("Sunset", 32, 16, 96, 32),
-        CREEBET("Creebet", 32, 16, 128, 32),
-        WANDERER("Wanderer", 16, 32, 0, 64),
-        GRAHAM("Graham", 16, 32, 16, 64),
-        MATCH("Match", 32, 32, 0, 128),
-        BUST("Bust", 32, 32, 32, 128),
-        STAGE("Stage", 32, 32, 64, 128),
-        VOID("Void", 32, 32, 96, 128),
-        SKULL_AND_ROSES("SkullAndRoses", 32, 32, 128, 128),
-        WITHER("Wither", 32, 32, 160, 128),
-        FIGHTERS("Fighters", 64, 32, 0, 96),
-        POINTER("Pointer", 64, 64, 0, 192),
-        PIGSCENE("Pigscene", 64, 64, 64, 192),
-        BURNING_SKULL("BurningSkull", 64, 64, 128, 192),
-        SKELETON("Skeleton", 64, 48, 192, 64),
-        DONKEY_KONG("DonkeyKong", 64, 48, 192, 112);
-
-        public static final int LENGTH = "SkullAndRoses".length();
-        public final String name;
-        public final int width;
-        public final int height;
-        public final int textureX;
-        public final int textureY;
-
-        PaintingMotive(String string, int i, int j, int k, int l) {
-            this.name = string;
-            this.width = i;
-            this.height = j;
-            this.textureX = k;
-            this.textureY = l;
-        }
     }
 }
 

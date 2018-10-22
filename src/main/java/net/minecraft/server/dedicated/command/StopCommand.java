@@ -1,28 +1,17 @@
 package net.minecraft.server.dedicated.command;
 
-import net.minecraft.command.AbstractCommand;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.CommandSource;
-import net.minecraft.server.MinecraftServer;
+import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.class_3915;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.text.TranslatableText;
 
-public class StopCommand extends AbstractCommand {
-    @Override
-    public String getCommandName() {
-        return "stop";
-    }
-
-    @Override
-    public String getUsageTranslationKey(CommandSource source) {
-        return "commands.stop.usage";
-    }
-
-    @Override
-    public void method_3279(MinecraftServer minecraftServer, CommandSource commandSource, String[] args) throws CommandException {
-        if (minecraftServer.worlds != null) {
-            run(commandSource, this, "commands.stop.start");
-        }
-
-        minecraftServer.stopRunning();
+public class StopCommand {
+    public static void method_21031(CommandDispatcher<class_3915> commandDispatcher) {
+        commandDispatcher.register(CommandManager.method_17529("stop").requires(lvt0 -> lvt0.method_17575(4)).executes(commandContext -> {
+            commandContext.getSource().method_17459(new TranslatableText("commands.stop.stopping"), true);
+            commandContext.getSource().method_17473().stopRunning();
+            return 1;
+        }));
     }
 }
 

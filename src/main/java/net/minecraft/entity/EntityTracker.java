@@ -33,7 +33,6 @@ import net.minecraft.network.packet.s2c.play.EntityAttachS2CPacket;
 import net.minecraft.network.packet.s2c.play.SetPassengersS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.collection.IntObjectStorage;
-import net.minecraft.util.crash.CrashCallable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -140,7 +139,7 @@ public class EntityTracker {
         this.startTracking(entity, i, j, false);
     }
 
-    public void startTracking(Entity entity, int i, final int j, boolean bl) {
+    public void startTracking(Entity entity, int i, int j, boolean bl) {
         try {
             if (this.trackedEntityIds.hasEntry(entity.getEntityId())) {
                 throw new IllegalStateException("Entity is already tracked!");
@@ -154,15 +153,13 @@ public class EntityTracker {
             CrashReport crashReport = CrashReport.create(throwable, "Adding entity to track");
             CrashReportSection crashReportSection = crashReport.addElement("Entity To Track");
             crashReportSection.add("Tracking range", i + " blocks");
-            crashReportSection.add("Update interval", new CrashCallable<String>() {
-                public String call() throws Exception {
-                    String string = "Once per " + j + " ticks";
-                    if (j == Integer.MAX_VALUE) {
-                        string = "Maximum (" + string + ")";
-                    }
-
-                    return string;
+            crashReportSection.add("Update interval", () -> {
+                String string = "Once per " + j + " ticks";
+                if (j == Integer.MAX_VALUE) {
+                    string = "Maximum (" + string + ")";
                 }
+
+                return string;
             });
             entity.populateCrashReport(crashReportSection);
             this.trackedEntityIds.get(entity.getEntityId()).method_12794().populateCrashReport(crashReport.addElement("Entity That Is Already Tracked"));

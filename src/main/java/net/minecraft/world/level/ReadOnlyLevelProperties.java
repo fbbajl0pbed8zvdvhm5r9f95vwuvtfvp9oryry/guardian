@@ -68,6 +68,12 @@ public class ReadOnlyLevelProperties extends LevelProperties {
         return this.levelProperties.getLevelName();
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int method_17966() {
+        return this.levelProperties.method_17966();
+    }
+
     @Override
     public int getVersion() {
         return this.levelProperties.getVersion();

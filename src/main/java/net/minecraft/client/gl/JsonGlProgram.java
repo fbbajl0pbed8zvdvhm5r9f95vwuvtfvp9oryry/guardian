@@ -5,10 +5,10 @@ import com.google.common.collect.Maps;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -25,12 +25,11 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class JsonGlProgram {
+public class JsonGlProgram implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DummyGlUniform dummyUniform = new DummyGlUniform();
     private static JsonGlProgram activeProgram;
     private static int activeProgramRef = -1;
-    private static boolean active = true;
     private final Map<String, Object> samplerBinds = Maps.newHashMap();
     private final List<String> samplerNames = Lists.newArrayList();
     private final List<Integer> samplerShaderLocs = Lists.newArrayList();
@@ -48,14 +47,13 @@ public class JsonGlProgram {
     private final GlShader fragment;
 
     public JsonGlProgram(ResourceManager resourceManager, String string) throws IOException {
-        JsonParser jsonParser = new JsonParser();
         Identifier identifier = new Identifier("shaders/program/" + string + ".json");
         this.name = string;
         Resource resource = null;
 
         try {
             resource = resourceManager.getResource(identifier);
-            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(resource.getInputStream(), StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject jsonObject = JsonHelper.method_21500(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
             String string2 = JsonHelper.getString(jsonObject, "vertex");
             String string3 = JsonHelper.getString(jsonObject, "fragment");
             JsonArray jsonArray = JsonHelper.getArray(jsonObject, "samplers", null);
@@ -138,7 +136,12 @@ public class JsonGlProgram {
         this.markUniformsDirty();
     }
 
+    @Override
     public void close() {
+        for (GlUniform glUniform : this.uniformData) {
+            glUniform.close();
+        }
+
         GlProgramManager.getInstance().destroyProgram(this);
     }
 
@@ -146,7 +149,6 @@ public class JsonGlProgram {
         GLX.gl20UseProgram(0);
         activeProgramRef = -1;
         activeProgram = null;
-        active = true;
 
         for (int i = 0; i < this.samplerShaderLocs.size(); i++) {
             if (this.samplerBinds.get(this.samplerNames.get(i)) != null) {
@@ -206,8 +208,8 @@ public class JsonGlProgram {
         return this.uniformByName.get(name);
     }
 
-    public GlUniform getUniformByNameOrDummy(String name) {
-        GlUniform glUniform = this.getUniformByName(name);
+    public DummyGlUniform method_6937(String string) {
+        GlUniform glUniform = this.getUniformByName(string);
         return glUniform == null ? dummyUniform : glUniform;
     }
 
@@ -297,11 +299,11 @@ public class JsonGlProgram {
         int l = j > 1 && j <= 4 && i < 8 ? j - 1 : 0;
         GlUniform glUniform = new GlUniform(string, i + l, j, this);
         if (i <= 3) {
-            glUniform.set((int)fs[0], (int)fs[1], (int)fs[2], (int)fs[3]);
+            glUniform.method_6981((int)fs[0], (int)fs[1], (int)fs[2], (int)fs[3]);
         } else if (i <= 7) {
-            glUniform.setForDataType(fs[0], fs[1], fs[2], fs[3]);
+            glUniform.method_6986(fs[0], fs[1], fs[2], fs[3]);
         } else {
-            glUniform.set(fs);
+            glUniform.method_6984(fs);
         }
 
         this.uniformData.add(glUniform);

@@ -21,8 +21,7 @@ public class class_2786 extends class_2778 {
     @Override
     public void method_11976(Collection<ItemStack> collection, Random random, class_2782 lvt3) {
         class_2780 lvt4 = lvt3.method_11992().method_12006(this.field_13206);
-        Collection<ItemStack> collection2 = lvt4.method_11981(random, lvt3);
-        collection.addAll(collection2);
+        collection.addAll(lvt4.method_11981(random, lvt3));
     }
 
     @Override

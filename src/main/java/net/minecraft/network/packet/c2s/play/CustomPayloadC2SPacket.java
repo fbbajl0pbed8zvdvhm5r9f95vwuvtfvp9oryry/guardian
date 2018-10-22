@@ -5,27 +5,26 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.PacketByteBuf;
 
 public class CustomPayloadC2SPacket implements Packet<ServerPlayPacketListener> {
-    private String channel;
+    public static final Identifier field_21579 = new Identifier("minecraft:brand");
+    private Identifier field_21580;
     private PacketByteBuf payload;
 
     public CustomPayloadC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public CustomPayloadC2SPacket(String string, PacketByteBuf packetByteBuf) {
-        this.channel = string;
+    public CustomPayloadC2SPacket(Identifier identifier, PacketByteBuf packetByteBuf) {
+        this.field_21580 = identifier;
         this.payload = packetByteBuf;
-        if (packetByteBuf.writerIndex() > 32767) {
-            throw new IllegalArgumentException("Payload may not be larger than 32767 bytes");
-        }
     }
 
     @Override
     public void read(PacketByteBuf buf) throws IOException {
-        this.channel = buf.readString(20);
+        this.field_21580 = buf.readIdentifier();
         int i = buf.readableBytes();
         if (i >= 0 && i <= 32767) {
             this.payload = new PacketByteBuf(buf.readBytes(i));
@@ -36,7 +35,7 @@ public class CustomPayloadC2SPacket implements Packet<ServerPlayPacketListener> 
 
     @Override
     public void write(PacketByteBuf buf) throws IOException {
-        buf.writeString(this.channel);
+        buf.writeIdentifier(this.field_21580);
         buf.writeBytes(this.payload);
     }
 
@@ -45,14 +44,6 @@ public class CustomPayloadC2SPacket implements Packet<ServerPlayPacketListener> 
         if (this.payload != null) {
             this.payload.release();
         }
-    }
-
-    public String getChannel() {
-        return this.channel;
-    }
-
-    public PacketByteBuf getPayload() {
-        return this.payload;
     }
 }
 

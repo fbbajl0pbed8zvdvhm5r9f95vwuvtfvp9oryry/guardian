@@ -23,8 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
 import net.minecraft.util.JsonHelper;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -68,14 +67,8 @@ public class ServerConfigList<K, V extends ServerConfigEntry<K>> {
         this.enabled = enabled;
     }
 
-    @Environment(EnvType.SERVER)
     public File getFile() {
         return this.file;
-    }
-
-    public V get(K object) {
-        this.removeInvalidEntries();
-        return this.map.get(this.toString(object));
     }
 
     public void add(V configEntry) {
@@ -88,8 +81,10 @@ public class ServerConfigList<K, V extends ServerConfigEntry<K>> {
         }
     }
 
-    public String[] getNames() {
-        return this.map.keySet().toArray(new String[this.map.size()]);
+    @Nullable
+    public V get(K object) {
+        this.removeInvalidEntries();
+        return this.map.get(this.toString(object));
     }
 
     public void remove(K object) {
@@ -102,11 +97,14 @@ public class ServerConfigList<K, V extends ServerConfigEntry<K>> {
         }
     }
 
-    protected boolean contains(K object) {
-        return this.map.containsKey(this.toString(object));
+    public void method_21389(ServerConfigEntry<K> serverConfigEntry) {
+        this.remove(serverConfigEntry.getKey());
     }
 
-    @Environment(EnvType.SERVER)
+    public String[] getNames() {
+        return this.map.keySet().toArray(new String[this.map.size()]);
+    }
+
     public boolean isEmpty() {
         return this.map.size() < 1;
     }
@@ -115,8 +113,8 @@ public class ServerConfigList<K, V extends ServerConfigEntry<K>> {
         return profile.toString();
     }
 
-    protected ServerConfigEntry<K> fromJson(JsonObject jsonObject) {
-        return new ServerConfigEntry<>(null, jsonObject);
+    protected boolean contains(K object) {
+        return this.map.containsKey(this.toString(object));
     }
 
     private void removeInvalidEntries() {
@@ -129,8 +127,16 @@ public class ServerConfigList<K, V extends ServerConfigEntry<K>> {
         }
 
         for (K object : list) {
-            this.map.remove(object);
+            this.map.remove(this.toString(object));
         }
+    }
+
+    protected ServerConfigEntry<K> fromJson(JsonObject jsonObject) {
+        return new ServerConfigEntry<>(null, jsonObject);
+    }
+
+    public Collection<V> method_21390() {
+        return this.map.values();
     }
 
     public void save() throws IOException {
@@ -146,31 +152,24 @@ public class ServerConfigList<K, V extends ServerConfigEntry<K>> {
         }
     }
 
-    protected Map<String, V> values() {
-        return this.map;
-    }
-
-    @Environment(EnvType.SERVER)
     public void load() throws FileNotFoundException {
         if (this.file.exists()) {
-            Collection<ServerConfigEntry<K>> collection = null;
             BufferedReader bufferedReader = null;
 
             try {
                 bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8);
-                collection = JsonHelper.deserialize(this.GSON, bufferedReader, field_9019);
-            } finally {
-                IOUtils.closeQuietly(bufferedReader);
-            }
+                Collection<ServerConfigEntry<K>> collection = JsonHelper.deserialize(this.GSON, bufferedReader, field_9019);
+                if (collection != null) {
+                    this.map.clear();
 
-            if (collection != null) {
-                this.map.clear();
-
-                for (ServerConfigEntry<K> serverConfigEntry : collection) {
-                    if (serverConfigEntry.getKey() != null) {
-                        this.map.put(this.toString(serverConfigEntry.getKey()), (V)serverConfigEntry);
+                    for (ServerConfigEntry<K> serverConfigEntry : collection) {
+                        if (serverConfigEntry.getKey() != null) {
+                            this.map.put(this.toString(serverConfigEntry.getKey()), (V)serverConfigEntry);
+                        }
                     }
                 }
+            } finally {
+                IOUtils.closeQuietly(bufferedReader);
             }
         }
     }

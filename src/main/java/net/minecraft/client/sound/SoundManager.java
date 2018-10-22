@@ -1,5 +1,6 @@
 package net.minecraft.client.sound;
 
+import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.io.FileNotFoundException;
@@ -9,6 +10,7 @@ import java.io.InputStreamReader;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
@@ -22,20 +24,20 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloadListener;
-import net.minecraft.sound.Sound;
 import net.minecraft.sound.SoundEntry;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.registry.Registry;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class SoundManager implements ResourceReloadListener, Tickable {
-    public static final class_2906 field_13702 = new class_2906("meta:missing_sound", 1.0F, 1.0F, 1, class_2906.class_1898.FILE, false);
+public class SoundManager implements Tickable, ResourceReloadListener {
+    public static final class_2906 field_13702 = new class_2906("meta:missing_sound", 1.0F, 1.0F, 1, class_2906.class_1898.FILE, false, false, 16);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder()
         .registerTypeHierarchyAdapter(Text.class, new Text.Serializer())
@@ -57,7 +59,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             return null;
         }
     };
-    private final SoundRegistry loadedSounds = new SoundRegistry();
+    private final Map<Identifier, SoundContainerImpl> field_21133 = Maps.newHashMap();
     private final SoundSystem soundSystem;
     private final ResourceManager resourceManager;
 
@@ -68,7 +70,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
 
     @Override
     public void reload(ResourceManager resourceManager) {
-        this.loadedSounds.clearRegistry();
+        this.field_21133.clear();
 
         for (String string : resourceManager.getAllNamespaces()) {
             try {
@@ -80,15 +82,15 @@ public class SoundManager implements ResourceReloadListener, Tickable {
                             this.register(new Identifier(string, entry.getKey()), entry.getValue());
                         }
                     } catch (RuntimeException runtimeException) {
-                        LOGGER.warn("Invalid sounds.json", runtimeException);
+                        LOGGER.warn("Invalid sounds.json in resourcepack: '{}'", resource.getResourcePackName(), runtimeException);
                     }
                 }
             } catch (IOException var11) {
             }
         }
 
-        for (Identifier identifier : this.loadedSounds.getKeySet()) {
-            SoundContainerImpl soundContainerImpl = this.loadedSounds.get(identifier);
+        for (Identifier identifier : this.field_21133.keySet()) {
+            SoundContainerImpl soundContainerImpl = this.field_21133.get(identifier);
             if (soundContainerImpl.method_12551() instanceof TranslatableText) {
                 String string2 = ((TranslatableText)soundContainerImpl.method_12551()).getKey();
                 if (!I18n.method_12500(string2)) {
@@ -97,8 +99,8 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             }
         }
 
-        for (Identifier identifier2 : this.loadedSounds.getKeySet()) {
-            if (Sound.REGISTRY.get(identifier2) == null) {
+        for (Identifier identifier2 : this.field_21133.keySet()) {
+            if (Registry.SOUND_EVENT.getByIdentifier(identifier2) == null) {
                 LOGGER.debug("Not having sound event for: {}", identifier2);
             }
         }
@@ -116,7 +118,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
     }
 
     private void register(Identifier id, SoundEntry entry) {
-        SoundContainerImpl soundContainerImpl = this.loadedSounds.get(id);
+        SoundContainerImpl soundContainerImpl = this.field_21133.get(id);
         boolean bl = soundContainerImpl == null;
         if (bl || entry.canReplace()) {
             if (!bl) {
@@ -124,7 +126,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             }
 
             soundContainerImpl = new SoundContainerImpl(id, entry.method_7058());
-            this.loadedSounds.method_12547(soundContainerImpl);
+            this.field_21133.put(id, soundContainerImpl);
         }
 
         for (final class_2906 soundContainer : entry.getSounds()) {
@@ -142,12 +144,12 @@ public class SoundManager implements ResourceReloadListener, Tickable {
                     soundContainer3 = new SoundContainer<class_2906>() {
                         @Override
                         public int getWeight() {
-                            SoundContainerImpl soundContainerImplx = SoundManager.this.loadedSounds.get(identifier);
+                            SoundContainerImpl soundContainerImplx = SoundManager.this.field_21133.get(identifier);
                             return soundContainerImplx == null ? 0 : soundContainerImplx.getWeight();
                         }
 
                         public class_2906 getSound() {
-                            SoundContainerImpl soundContainerImplx = SoundManager.this.loadedSounds.get(identifier);
+                            SoundContainerImpl soundContainerImplx = SoundManager.this.field_21133.get(identifier);
                             if (soundContainerImplx == null) {
                                 return SoundManager.field_13702;
                             }
@@ -159,13 +161,19 @@ public class SoundManager implements ResourceReloadListener, Tickable {
                                 soundContainerx.method_12525() * soundContainer.method_12525(),
                                 soundContainer.getWeight(),
                                 class_2906.class_1898.FILE,
-                                soundContainerx.method_12528() || soundContainer.method_12528()
+                                soundContainerx.method_12528() || soundContainer.method_12528(),
+                                soundContainerx.method_19602(),
+                                soundContainerx.method_19603()
                             );
                         }
                     };
                     break;
                 default:
                     throw new IllegalStateException("Unknown SoundEventRegistration type: " + soundContainer.method_12527());
+            }
+
+            if (soundContainer3.getSound().method_19602()) {
+                this.soundSystem.method_19624(soundContainer3.getSound());
             }
 
             soundContainerImpl.method_12549(soundContainer3);
@@ -194,7 +202,11 @@ public class SoundManager implements ResourceReloadListener, Tickable {
 
     @Nullable
     public SoundContainerImpl method_12545(Identifier identifier) {
-        return this.loadedSounds.get(identifier);
+        return this.field_21133.get(identifier);
+    }
+
+    public Collection<Identifier> method_19628() {
+        return this.field_21133.keySet();
     }
 
     public void play(SoundInstance sound) {
@@ -254,8 +266,8 @@ public class SoundManager implements ResourceReloadListener, Tickable {
         this.soundSystem.method_12538(lvt1);
     }
 
-    public void stopSound(String string, SoundCategory soundCategory) {
-        this.soundSystem.method_12537(string, soundCategory);
+    public void method_19629(@Nullable Identifier identifier, @Nullable SoundCategory soundCategory) {
+        this.soundSystem.method_19625(identifier, soundCategory);
     }
 }
 

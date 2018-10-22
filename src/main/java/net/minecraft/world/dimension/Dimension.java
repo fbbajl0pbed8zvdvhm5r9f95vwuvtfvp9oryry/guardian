@@ -3,40 +3,27 @@ package net.minecraft.world.dimension;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.world.ChunkGenerator;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.minecraft.world.class_2711;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.biome.SingletonBiomeSource;
 import net.minecraft.world.border.WorldBorder;
-import net.minecraft.world.chunk.DebugChunkGenerator;
-import net.minecraft.world.chunk.FlatChunkGenerator;
-import net.minecraft.world.chunk.SurfaceChunkGenerator;
-import net.minecraft.world.gen.FlatWorldHelper;
 import net.minecraft.world.level.LevelGeneratorType;
 
 public abstract class Dimension {
-    public static final float[] MOON_PHASE_TO_SIZE = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
+    public static final float[] field_18952 = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
     protected World world;
-    private LevelGeneratorType generatorType;
-    private String generatorOptions;
-    protected SingletonBiomeSource field_4787;
     protected boolean waterVaporizes;
     protected boolean hasNoSkylight;
-    protected boolean isOverworld;
+    protected boolean field_18953;
     protected final float[] lightLevelToBrightness = new float[16];
     private final float[] backgroundColor = new float[4];
 
     public final void copyFromWorld(World world) {
         this.world = world;
-        this.generatorType = world.getLevelProperties().getGeneratorType();
-        this.generatorOptions = world.getLevelProperties().getGeneratorOptions();
         this.init();
         this.initializeLightLevelToBrightness();
     }
@@ -50,58 +37,8 @@ public abstract class Dimension {
         }
     }
 
-    protected void init() {
-        this.isOverworld = true;
-        LevelGeneratorType levelGeneratorType = this.world.getLevelProperties().getGeneratorType();
-        if (levelGeneratorType == LevelGeneratorType.FLAT) {
-            FlatWorldHelper flatWorldHelper = FlatWorldHelper.getHelper(this.world.getLevelProperties().getGeneratorOptions());
-            this.field_4787 = new class_2711(Biome.getByRawIdOrDefault(flatWorldHelper.getBiomeId(), Biomes.DEFAULT));
-        } else if (levelGeneratorType == LevelGeneratorType.DEBUG) {
-            this.field_4787 = new class_2711(Biomes.PLAINS);
-        } else {
-            this.field_4787 = new SingletonBiomeSource(this.world.getLevelProperties());
-        }
-    }
-
-    public ChunkGenerator getChunkGenerator() {
-        if (this.generatorType == LevelGeneratorType.FLAT) {
-            return new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getLevelProperties().hasStructures(), this.generatorOptions);
-        } else if (this.generatorType == LevelGeneratorType.DEBUG) {
-            return new DebugChunkGenerator(this.world);
-        } else {
-            return this.generatorType == LevelGeneratorType.CUSTOMIZED
-                ? new SurfaceChunkGenerator(this.world, this.world.getSeed(), this.world.getLevelProperties().hasStructures(), this.generatorOptions)
-                : new SurfaceChunkGenerator(this.world, this.world.getSeed(), this.world.getLevelProperties().hasStructures(), this.generatorOptions);
-        }
-    }
-
-    public boolean isSpawnableBlock(int x, int z) {
-        BlockPos blockPos = new BlockPos(x, 0, z);
-        return this.world.getBiome(blockPos).method_11504() ? true : this.world.method_8540(blockPos).getBlock() == Blocks.GRASS;
-    }
-
-    public float getSkyAngle(long timeOfDay, float tickDelta) {
-        int i = (int)(timeOfDay % 24000L);
-        float f = (i + tickDelta) / 24000.0F - 0.25F;
-        if (f < 0.0F) {
-            f++;
-        }
-
-        if (f > 1.0F) {
-            f--;
-        }
-
-        float g = f;
-        f = 1.0F - (float)((Math.cos(f * Math.PI) + 1.0) / 2.0);
-        return g + (f - g) / 3.0F;
-    }
-
     public int getMoonPhase(long time) {
         return (int)(time / 24000L % 8L + 8L) % 8;
-    }
-
-    public boolean canPlayersSleep() {
-        return true;
     }
 
     @Nullable
@@ -125,28 +62,6 @@ public abstract class Dimension {
     }
 
     @Environment(EnvType.CLIENT)
-    public Vec3d getFogColor(float skyAngle, float tickDelta) {
-        float f = MathHelper.cos(skyAngle * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        f = MathHelper.clamp(f, 0.0F, 1.0F);
-        float g = 0.7529412F;
-        float h = 0.84705883F;
-        float i = 1.0F;
-        g *= f * 0.94F + 0.06F;
-        h *= f * 0.94F + 0.06F;
-        i *= f * 0.91F + 0.09F;
-        return new Vec3d(g, h, i);
-    }
-
-    public boolean containsWorldSpawn() {
-        return true;
-    }
-
-    @Nullable
-    public BlockPos getForcedSpawnPoint() {
-        return null;
-    }
-
-    @Environment(EnvType.CLIENT)
     public float getCloudHeight() {
         return 128.0F;
     }
@@ -156,30 +71,22 @@ public abstract class Dimension {
         return true;
     }
 
-    public int getAverageYLevel() {
-        return this.generatorType == LevelGeneratorType.FLAT ? 4 : this.world.getSeaLevel() + 1;
-    }
-
-    public SingletonBiomeSource method_9175() {
-        return this.field_4787;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public double method_3994() {
-        return this.generatorType == LevelGeneratorType.FLAT ? 1.0 : 0.03125;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isFogThick(int x, int z) {
-        return false;
+    @Nullable
+    public BlockPos getForcedSpawnPoint() {
+        return null;
     }
 
     public boolean doesWaterVaporize() {
         return this.waterVaporizes;
     }
 
+    @Environment(EnvType.CLIENT)
+    public double method_17192() {
+        return this.world.method_3588().getGeneratorType() == LevelGeneratorType.FLAT ? 1.0 : 0.03125;
+    }
+
     public boolean isOverworld() {
-        return this.isOverworld;
+        return this.field_18953;
     }
 
     public boolean hasNoSkylight() {
@@ -200,19 +107,38 @@ public abstract class Dimension {
     public void method_11787(ServerPlayerEntity player) {
     }
 
-    public abstract DimensionType getDimensionType();
-
     public void method_11790() {
     }
 
     public void method_11791() {
     }
 
-    /**
-     * Used for implementing never unloading spawn chunks.
-     */
-    public boolean canChunkBeUnloaded(int x, int z) {
-        return true;
+    public boolean method_17189(int i, int j) {
+        return !this.world.method_16335(i, j);
     }
+
+    protected abstract void init();
+
+    public abstract ChunkGenerator<?> method_17193();
+
+    @Nullable
+    public abstract BlockPos method_17191(ChunkPos chunkPos, boolean bl);
+
+    @Nullable
+    public abstract BlockPos method_17190(int i, int j, boolean bl);
+
+    public abstract float getSkyAngle(long timeOfDay, float tickDelta);
+
+    public abstract boolean canPlayersSleep();
+
+    public abstract boolean containsWorldSpawn();
+
+    @Environment(EnvType.CLIENT)
+    public abstract Vec3d getFogColor(float skyAngle, float tickDelta);
+
+    @Environment(EnvType.CLIENT)
+    public abstract boolean isFogThick(int x, int z);
+
+    public abstract DimensionType method_11789();
 }
 

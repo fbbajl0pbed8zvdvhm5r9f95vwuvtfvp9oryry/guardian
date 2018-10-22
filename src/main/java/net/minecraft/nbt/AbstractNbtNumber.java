@@ -1,6 +1,6 @@
 package net.minecraft.nbt;
 
-abstract class AbstractNbtNumber extends NbtElement {
+public abstract class AbstractNbtNumber implements NbtElement {
     protected AbstractNbtNumber() {
     }
 
@@ -45,5 +45,12 @@ abstract class AbstractNbtNumber extends NbtElement {
      * @return the value as a float
      */
     public abstract float floatValue();
+
+    /**
+     * Gets the value as a generic number.
+     * 
+     * @return the value as a {@link Number}
+     */
+    public abstract Number numberValue();
 }
 

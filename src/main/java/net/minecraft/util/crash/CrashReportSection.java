@@ -2,9 +2,10 @@ package net.minecraft.util.crash;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Locale;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 
@@ -21,7 +22,7 @@ public class CrashReportSection {
 
     @Environment(EnvType.CLIENT)
     public static String createPositionString(double x, double y, double z) {
-        return String.format("%.2f,%.2f,%.2f - %s", x, y, z, createPositionString(new BlockPos(x, y, z)));
+        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", x, y, z, createPositionString(new BlockPos(x, y, z)));
     }
 
     public static String createPositionString(BlockPos pos) {
@@ -160,45 +161,12 @@ public class CrashReportSection {
         return this.stackTrace;
     }
 
-    public static void addBlockData(CrashReportSection section, final BlockPos pos, final Block block, final int i) {
-        final int j = Block.getIdByBlock(block);
-        section.add("Block type", new CrashCallable<String>() {
-            public String call() throws Exception {
-                try {
-                    return String.format("ID #%d (%s // %s)", j, block.getTranslationKey(), block.getClass().getCanonicalName());
-                } catch (Throwable throwable) {
-                    return "ID #" + j;
-                }
-            }
-        });
-        section.add("Block data value", new CrashCallable<String>() {
-            public String call() throws Exception {
-                if (i < 0) {
-                    return "Unknown? (Got " + i + ")";
-                }
+    public static void addBlockInfo(CrashReportSection element, BlockPos pos, @Nullable BlockState state) {
+        if (state != null) {
+            element.add("Block", state::toString);
+        }
 
-                String string = String.format("%4s", Integer.toBinaryString(i)).replace(" ", "0");
-                return String.format("%1$d / 0x%1$X / 0b%2$s", i, string);
-            }
-        });
-        section.add("Block location", new CrashCallable<String>() {
-            public String call() throws Exception {
-                return CrashReportSection.createPositionString(pos);
-            }
-        });
-    }
-
-    public static void addBlockInfo(CrashReportSection element, final BlockPos pos, final BlockState state) {
-        element.add("Block", new CrashCallable<String>() {
-            public String call() throws Exception {
-                return state.toString();
-            }
-        });
-        element.add("Block location", new CrashCallable<String>() {
-            public String call() throws Exception {
-                return CrashReportSection.createPositionString(pos);
-            }
-        });
+        element.add("Block location", () -> createPositionString(pos));
     }
 
     static class Element {

@@ -1,17 +1,16 @@
 package net.minecraft.client.texture;
 
-import java.awt.Graphics;
-import java.awt.image.BufferedImage;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4277;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -30,71 +29,45 @@ public class ColorMaskTexture extends AbstractTexture {
 
     @Override
     public void load(ResourceManager manager) throws IOException {
-        this.clearGlId();
-        Resource resource = null;
+        try (
+            Resource resource = manager.getResource(this.identifier);
+            class_4277 autoCloseable = class_4277.method_19472(resource.getInputStream());
+            class_4277 autoCloseable2 = new class_4277(autoCloseable.method_19458(), autoCloseable.method_19478(), false);
+        ) {
+            autoCloseable2.method_19470(autoCloseable);
 
-        BufferedImage bufferedImage2;
-        label198: {
-            try {
-                resource = manager.getResource(this.identifier);
-                BufferedImage bufferedImage = TextureUtil.create(resource.getInputStream());
-                int i = bufferedImage.getType();
-                if (i == 0) {
-                    i = 6;
-                }
-
-                bufferedImage2 = new BufferedImage(bufferedImage.getWidth(), bufferedImage.getHeight(), i);
-                Graphics graphics = bufferedImage2.getGraphics();
-                graphics.drawImage(bufferedImage, 0, 0, null);
-                int j = 0;
-
-                while (true) {
-                    if (j >= 17 || j >= this.names.size() || j >= this.colors.size()) {
-                        break label198;
-                    }
-
-                    Resource resource2 = null;
-
-                    try {
-                        String string = this.names.get(j);
-                        int k = this.colors.get(j).method_14222();
-                        if (string != null) {
-                            resource2 = manager.getResource(new Identifier(string));
-                            BufferedImage bufferedImage3 = TextureUtil.create(resource2.getInputStream());
-                            if (bufferedImage3.getWidth() == bufferedImage2.getWidth()
-                                && bufferedImage3.getHeight() == bufferedImage2.getHeight()
-                                && bufferedImage3.getType() == 6) {
-                                for (int l = 0; l < bufferedImage3.getHeight(); l++) {
-                                    for (int m = 0; m < bufferedImage3.getWidth(); m++) {
-                                        int n = bufferedImage3.getRGB(m, l);
-                                        if ((n & 0xFF000000) != 0) {
-                                            int o = (n & 0xFF0000) << 8 & 0xFF000000;
-                                            int p = bufferedImage.getRGB(m, l);
-                                            int q = MathHelper.multiplyColors(p, k) & 16777215;
-                                            bufferedImage3.setRGB(m, l, o | q);
-                                        }
+            for (int i = 0; i < 17 && i < this.names.size() && i < this.colors.size(); i++) {
+                String string = this.names.get(i);
+                if (string != null) {
+                    try (
+                        Resource resource2 = manager.getResource(new Identifier(string));
+                        class_4277 autoCloseable3 = class_4277.method_19472(resource2.getInputStream());
+                    ) {
+                        int j = this.colors.get(i).method_14222();
+                        if (autoCloseable3.method_19458() == autoCloseable2.method_19458() && autoCloseable3.method_19478() == autoCloseable2.method_19478()) {
+                            for (int k = 0; k < autoCloseable3.method_19478(); k++) {
+                                for (int l = 0; l < autoCloseable3.method_19458(); l++) {
+                                    int m = autoCloseable3.method_19459(l, k);
+                                    if ((m & 0xFF000000) != 0) {
+                                        int n = (m & 0xFF) << 24 & 0xFF000000;
+                                        int o = autoCloseable.method_19459(l, k);
+                                        int p = MathHelper.multiplyColors(o, j) & 16777215;
+                                        autoCloseable2.method_19479(l, k, n | p);
                                     }
                                 }
-
-                                bufferedImage2.getGraphics().drawImage(bufferedImage3, 0, 0, null);
                             }
                         }
-                    } finally {
-                        IOUtils.closeQuietly(resource2);
                     }
-
-                    j++;
                 }
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't load layered image", iOException);
-            } finally {
-                IOUtils.closeQuietly(resource);
             }
 
-            return;
+            TextureUtil.prepareImage(this.getGlId(), autoCloseable2.method_19458(), autoCloseable2.method_19478());
+            GlStateManager.method_19122(3357, Float.MAX_VALUE);
+            autoCloseable2.method_19466(0, 0, 0, false);
+            GlStateManager.method_19122(3357, 0.0F);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't load layered color mask image", iOException);
         }
-
-        TextureUtil.method_5858(this.getGlId(), bufferedImage2);
     }
 }
 

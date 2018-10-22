@@ -16,12 +16,9 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
+import net.minecraft.util.Util;
 
-@Environment(EnvType.SERVER)
 public class QueryResponseHandler extends RconBase {
     private long lastQueryTime;
     private int queryPort;
@@ -129,7 +126,7 @@ public class QueryResponseHandler extends RconBase {
     }
 
     private byte[] createRulesReply(DatagramPacket packet) throws IOException {
-        long l = MinecraftServer.getTimeMillis();
+        long l = Util.method_20227();
         if (l < this.lastResponseTime + 5000L) {
             byte[] bs = this.dataStreamHelper.bytes();
             byte[] cs = this.getMessageBytes(packet.getSocketAddress());
@@ -203,7 +200,7 @@ public class QueryResponseHandler extends RconBase {
 
     private void cleanUp() {
         if (this.running) {
-            long l = MinecraftServer.getTimeMillis();
+            long l = Util.method_20227();
             if (l >= this.lastQueryTime + 30000L) {
                 this.lastQueryTime = l;
                 Iterator<Entry<SocketAddress, QueryResponseHandler.Query>> iterator = this.queries.entrySet().iterator();
@@ -221,7 +218,7 @@ public class QueryResponseHandler extends RconBase {
     @Override
     public void run() {
         this.info("Query running on " + this.hostname + ":" + this.queryPort);
-        this.lastQueryTime = MinecraftServer.getTimeMillis();
+        this.lastQueryTime = Util.method_20227();
         this.currentPacket = new DatagramPacket(this.packetBuffer, this.packetBuffer.length);
 
         try {
@@ -282,7 +279,6 @@ public class QueryResponseHandler extends RconBase {
         return false;
     }
 
-    @Environment(EnvType.SERVER)
     class Query {
         private final long startTime = new Date().getTime();
         private final int id;

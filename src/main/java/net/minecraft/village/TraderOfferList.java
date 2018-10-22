@@ -50,8 +50,13 @@ public class TraderOfferList extends ArrayList<TradeOffer> {
     }
 
     private boolean method_8454(ItemStack itemStack, ItemStack itemStack2) {
-        return ItemStack.equalsIgnoreNbt(itemStack, itemStack2)
-            && (!itemStack2.hasNbt() || itemStack.hasNbt() && NbtHelper.matches(itemStack2.getNbt(), itemStack.getNbt(), false));
+        ItemStack itemStack3 = itemStack.copy();
+        if (itemStack3.getItem().isDamageable()) {
+            itemStack3.setDamage(itemStack3.getDamage());
+        }
+
+        return ItemStack.equalsIgnoreNbt(itemStack3, itemStack2)
+            && (!itemStack2.hasNbt() || itemStack3.hasNbt() && NbtHelper.areEqual(itemStack2.getNbt(), itemStack3.getNbt(), false));
     }
 
     public void toPacket(PacketByteBuf buffer) {

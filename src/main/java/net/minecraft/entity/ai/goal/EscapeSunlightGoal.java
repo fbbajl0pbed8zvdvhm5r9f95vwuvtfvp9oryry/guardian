@@ -33,7 +33,7 @@ public class EscapeSunlightGoal extends Goal {
             return false;
         }
 
-        if (!this.world.hasDirectSunlight(new BlockPos(this.mob.x, this.mob.getBoundingBox().minY, this.mob.z))) {
+        if (!this.world.method_8555(new BlockPos(this.mob.x, this.mob.getBoundingBox().minY, this.mob.z))) {
             return false;
         }
 
@@ -69,7 +69,7 @@ public class EscapeSunlightGoal extends Goal {
 
         for (int i = 0; i < 10; i++) {
             BlockPos blockPos2 = blockPos.add(random.nextInt(20) - 10, random.nextInt(6) - 3, random.nextInt(20) - 10);
-            if (!this.world.hasDirectSunlight(blockPos2) && this.mob.getPathfindingFavor(blockPos2) < 0.0F) {
+            if (!this.world.method_8555(blockPos2) && this.mob.getPathfindingFavor(blockPos2) < 0.0F) {
                 return new Vec3d(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
             }
         }

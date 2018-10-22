@@ -1,6 +1,8 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.io.IOException;
+import java.util.Objects;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -15,7 +17,7 @@ public class ScoreboardDisplayS2CPacket implements Packet<ClientPlayPacketListen
     public ScoreboardDisplayS2CPacket() {
     }
 
-    public ScoreboardDisplayS2CPacket(int i, ScoreboardObjective scoreboardObjective) {
+    public ScoreboardDisplayS2CPacket(int i, @Nullable ScoreboardObjective scoreboardObjective) {
         this.slot = i;
         if (scoreboardObjective == null) {
             this.name = "";
@@ -45,9 +47,10 @@ public class ScoreboardDisplayS2CPacket implements Packet<ClientPlayPacketListen
         return this.slot;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public String getName() {
-        return this.name;
+        return Objects.equals(this.name, "") ? null : this.name;
     }
 }
 

@@ -3,32 +3,52 @@ package net.minecraft.structure;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.class_3817;
+import net.minecraft.class_3836;
+import net.minecraft.class_3842;
+import net.minecraft.class_3856;
+import net.minecraft.class_3860;
+import net.minecraft.class_3867;
+import net.minecraft.class_3869;
+import net.minecraft.class_3873;
+import net.minecraft.class_3891;
+import net.minecraft.class_3901;
+import net.minecraft.class_3902;
+import net.minecraft.class_3906;
+import net.minecraft.class_3912;
+import net.minecraft.class_3916;
+import net.minecraft.class_3974;
+import net.minecraft.class_3976;
+import net.minecraft.class_3978;
+import net.minecraft.class_3983;
+import net.minecraft.class_3986;
+import net.minecraft.class_3988;
+import net.minecraft.class_3992;
+import net.minecraft.class_3993;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.world.World;
-import net.minecraft.world.gen.GeneratorConfig;
-import net.minecraft.world.gen.MineshaftGeneratorConfig;
+import net.minecraft.world.IWorld;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class StructurePieceManager {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<String, Class<? extends GeneratorConfig>> configIdMap = Maps.newHashMap();
-    private static final Map<Class<? extends GeneratorConfig>, String> configClassMap = Maps.newHashMap();
+    private static final Map<String, Class<? extends class_3992>> configIdMap = Maps.newHashMap();
+    private static final Map<Class<? extends class_3992>, String> configClassMap = Maps.newHashMap();
     private static final Map<String, Class<? extends StructurePiece>> pieceIdMap = Maps.newHashMap();
     private static final Map<Class<? extends StructurePiece>, String> pieceClassMap = Maps.newHashMap();
 
-    private static void register(Class<? extends GeneratorConfig> structureConfigClass, String name) {
+    private static void register(Class<? extends class_3992> structureConfigClass, String name) {
         configIdMap.put(name, structureConfigClass);
         configClassMap.put(structureConfigClass, name);
     }
 
-    static void registerPiece(Class<? extends StructurePiece> structurePieceClass, String name) {
+    public static void registerPiece(Class<? extends StructurePiece> structurePieceClass, String name) {
         pieceIdMap.put(name, structurePieceClass);
         pieceClassMap.put(structurePieceClass, name);
     }
 
-    public static String getId(GeneratorConfig config) {
-        return configClassMap.get(config.getClass());
+    public static String method_5519(class_3992 lvt0) {
+        return configClassMap.get(lvt0.getClass());
     }
 
     public static String getId(StructurePiece piece) {
@@ -36,67 +56,83 @@ public class StructurePieceManager {
     }
 
     @Nullable
-    public static GeneratorConfig getGeneratorConfigFromNbt(NbtCompound nbt, World world) {
-        GeneratorConfig generatorConfig = null;
+    public static class_3992 method_17641(NbtCompound nbtCompound, IWorld iWorld) {
+        class_3992 lvt2 = null;
+        String string = nbtCompound.getString("id");
+        if ("INVALID".equals(string)) {
+            return class_3902.field_19260;
+        }
 
         try {
-            Class<? extends GeneratorConfig> class_ = configIdMap.get(nbt.getString("id"));
+            Class<? extends class_3992> class_ = configIdMap.get(string);
             if (class_ != null) {
-                generatorConfig = class_.newInstance();
+                lvt2 = class_.newInstance();
             }
         } catch (Exception exception) {
-            LOGGER.warn("Failed Start with id {}", nbt.getString("id"));
+            LOGGER.warn("Failed Start with id {}", string);
             exception.printStackTrace();
         }
 
-        if (generatorConfig != null) {
-            generatorConfig.fromNbt(world, nbt);
+        if (lvt2 != null) {
+            lvt2.method_17662(iWorld, nbtCompound);
         } else {
-            LOGGER.warn("Skipping Structure with id {}", nbt.getString("id"));
+            LOGGER.warn("Skipping Structure with id {}", string);
         }
 
-        return generatorConfig;
+        return lvt2;
     }
 
-    public static StructurePiece getStructurePieceFromNbt(NbtCompound nbt, World world) {
+    public static StructurePiece method_5522(NbtCompound nbtCompound, IWorld iWorld) {
         StructurePiece structurePiece = null;
 
         try {
-            Class<? extends StructurePiece> class_ = pieceIdMap.get(nbt.getString("id"));
+            Class<? extends StructurePiece> class_ = pieceIdMap.get(nbtCompound.getString("id"));
             if (class_ != null) {
                 structurePiece = class_.newInstance();
             }
         } catch (Exception exception) {
-            LOGGER.warn("Failed Piece with id {}", nbt.getString("id"));
+            LOGGER.warn("Failed Piece with id {}", nbtCompound.getString("id"));
             exception.printStackTrace();
         }
 
         if (structurePiece != null) {
-            structurePiece.fromNbt(world, nbt);
+            structurePiece.method_5527(iWorld, nbtCompound);
         } else {
-            LOGGER.warn("Skipping Piece with id {}", nbt.getString("id"));
+            LOGGER.warn("Skipping Piece with id {}", nbtCompound.getString("id"));
         }
 
         return structurePiece;
     }
 
     static {
-        register(MineshaftGeneratorConfig.class, "Mineshaft");
-        register(VillageStructure.VillageGeneratorConfig.class, "Village");
-        register(NetherFortressStructure.FortressGeneratorConfig.class, "Fortress");
-        register(StrongholdStructure.StrongholdGeneratorConfig.class, "Stronghold");
-        register(TempleStructure.TempleGeneratorConfig.class, "Temple");
-        register(OceanMonumentStructure.OceanMonumentGeneratorConfig.class, "Monument");
-        register(EndCityStructure.EndCityGeneratorConfig.class, "EndCity");
-        register(MansionStructure.MansionGeneratorConfig.class, "Mansion");
+        register(class_3867.class_1258.class, "Mineshaft");
+        register(class_3912.class_38.class, "Village");
+        register(class_3869.class_1260.class, "Fortress");
+        register(class_3901.class_10.class, "Stronghold");
+        register(class_3860.class_3861.class, "Jungle_Pyramid");
+        register(class_3983.class_3984.class, "Ocean_Ruin");
+        register(class_3836.class_3837.class, "Desert_Pyramid");
+        register(class_3856.class_3857.class, "Igloo");
+        register(class_3906.class_3907.class, "Swamp_Hut");
+        register(class_3873.class_2260.class, "Monument");
+        register(class_3842.class_2758.class, "EndCity");
+        register(class_3916.class_3071.class, "Mansion");
+        register(class_3817.class_3818.class, "Buried_Treasure");
+        register(class_3891.class_3892.class, "Shipwreck");
         MineshaftPieces.registerPieces();
         VillagePieces.registerPieces();
         NetherFortressPieces.registerPieces();
         StrongholdPieces.registerPieces();
-        TemplePieces.registerPieces();
+        class_3978.method_17607();
+        class_3986.method_17628();
+        class_3976.method_17601();
+        class_3993.method_17671();
+        class_3974.method_17600();
         OceanMonumentPieces.registerPieces();
         class_2759.registerPieces();
         class_3072.registerPieces();
+        TemplePieces.registerPieces();
+        class_3988.method_17637();
     }
 }
 

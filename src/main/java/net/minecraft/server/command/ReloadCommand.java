@@ -1,35 +1,16 @@
 package net.minecraft.server.command;
 
-import net.minecraft.command.AbstractCommand;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.CommandSource;
-import net.minecraft.command.IncorrectUsageException;
-import net.minecraft.server.MinecraftServer;
+import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.class_3915;
+import net.minecraft.text.TranslatableText;
 
-public class ReloadCommand extends AbstractCommand {
-    @Override
-    public String getCommandName() {
-        return "reload";
-    }
-
-    @Override
-    public int getPermissionLevel() {
-        return 3;
-    }
-
-    @Override
-    public String getUsageTranslationKey(CommandSource source) {
-        return "commands.reload.usage";
-    }
-
-    @Override
-    public void method_3279(MinecraftServer minecraftServer, CommandSource commandSource, String[] args) throws CommandException {
-        if (args.length > 0) {
-            throw new IncorrectUsageException("commands.reload.usage");
-        }
-
-        minecraftServer.method_14912();
-        run(commandSource, this, "commands.reload.success");
+public class ReloadCommand {
+    public static void method_20919(CommandDispatcher<class_3915> commandDispatcher) {
+        commandDispatcher.register(CommandManager.method_17529("reload").requires(lvt0 -> lvt0.method_17575(3)).executes(commandContext -> {
+            commandContext.getSource().method_17459(new TranslatableText("commands.reload.success"), true);
+            commandContext.getSource().method_17473().method_14912();
+            return 0;
+        }));
     }
 }
 

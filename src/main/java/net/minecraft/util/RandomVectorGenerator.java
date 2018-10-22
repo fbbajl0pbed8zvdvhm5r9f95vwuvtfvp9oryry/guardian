@@ -2,16 +2,14 @@ package net.minecraft.util;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public class RandomVectorGenerator {
-    private static Vec3d field_3660 = Vec3d.ZERO;
-
     @Nullable
     public static Vec3d method_2799(PathAwareEntity mob, int i, int j) {
         return method_2802(mob, i, j, null);
@@ -19,77 +17,86 @@ public class RandomVectorGenerator {
 
     @Nullable
     public static Vec3d method_13959(PathAwareEntity mob, int i, int j) {
-        return method_13957(mob, i, j, null, false);
+        return method_13957(mob, i, j, null, false, 0.0);
     }
 
     @Nullable
     public static Vec3d method_2800(PathAwareEntity mob, int i, int j, Vec3d vec3d) {
-        field_3660 = vec3d.subtract(mob.x, mob.y, mob.z);
-        return method_2802(mob, i, j, field_3660);
+        Vec3d vec3d2 = vec3d.subtract(mob.x, mob.y, mob.z);
+        return method_2802(mob, i, j, vec3d2);
+    }
+
+    @Nullable
+    public static Vec3d method_15715(PathAwareEntity pathAwareEntity, int i, int j, Vec3d vec3d, double d) {
+        Vec3d vec3d2 = vec3d.subtract(pathAwareEntity.x, pathAwareEntity.y, pathAwareEntity.z);
+        return method_13957(pathAwareEntity, i, j, vec3d2, true, d);
     }
 
     @Nullable
     public static Vec3d method_2801(PathAwareEntity mob, int i, int j, Vec3d vec3d) {
-        field_3660 = new Vec3d(mob.x, mob.y, mob.z).subtract(vec3d);
-        return method_2802(mob, i, j, field_3660);
+        Vec3d vec3d2 = new Vec3d(mob.x, mob.y, mob.z).subtract(vec3d);
+        return method_2802(mob, i, j, vec3d2);
     }
 
     @Nullable
     private static Vec3d method_2802(PathAwareEntity mob, int i, int j, @Nullable Vec3d vec3d) {
-        return method_13957(mob, i, j, vec3d, true);
+        return method_13957(mob, i, j, vec3d, true, (float) (Math.PI / 2));
     }
 
     @Nullable
-    private static Vec3d method_13957(PathAwareEntity mob, int i, int j, @Nullable Vec3d vec3d, boolean bl) {
-        EntityNavigation entityNavigation = mob.getNavigation();
-        Random random = mob.getRandom();
+    private static Vec3d method_13957(PathAwareEntity pathAwareEntity, int i, int j, @Nullable Vec3d vec3d, boolean bl, double d) {
+        EntityNavigation entityNavigation = pathAwareEntity.getNavigation();
+        Random random = pathAwareEntity.getRandom();
         boolean bl2;
-        if (mob.hasPositionTarget()) {
-            double d = mob.getPositionTarget().squaredDistanceTo(MathHelper.floor(mob.x), MathHelper.floor(mob.y), MathHelper.floor(mob.z)) + 4.0;
-            double e = mob.getPositionTargetRange() + i;
-            bl2 = d < e * e;
+        if (pathAwareEntity.hasPositionTarget()) {
+            double e = pathAwareEntity.getPositionTarget()
+                    .squaredDistanceTo(MathHelper.floor(pathAwareEntity.x), MathHelper.floor(pathAwareEntity.y), MathHelper.floor(pathAwareEntity.z))
+                + 4.0;
+            double f = pathAwareEntity.getPositionTargetRange() + i;
+            bl2 = e < f * f;
         } else {
             bl2 = false;
         }
 
         boolean bl4 = false;
-        float f = -99999.0F;
+        float g = -99999.0F;
         int k = 0;
         int l = 0;
         int m = 0;
 
         for (int n = 0; n < 10; n++) {
-            int o = random.nextInt(2 * i + 1) - i;
-            int p = random.nextInt(2 * j + 1) - j;
-            int q = random.nextInt(2 * i + 1) - i;
-            if (vec3d == null || !(o * vec3d.x + q * vec3d.z < 0.0)) {
-                if (mob.hasPositionTarget() && i > 1) {
-                    BlockPos blockPos = mob.getPositionTarget();
-                    if (mob.x > blockPos.getX()) {
+            BlockPos blockPos = method_15716(random, i, j, vec3d, d);
+            if (blockPos != null) {
+                int o = blockPos.getX();
+                int p = blockPos.getY();
+                int q = blockPos.getZ();
+                if (pathAwareEntity.hasPositionTarget() && i > 1) {
+                    BlockPos blockPos2 = pathAwareEntity.getPositionTarget();
+                    if (pathAwareEntity.x > blockPos2.getX()) {
                         o -= random.nextInt(i / 2);
                     } else {
                         o += random.nextInt(i / 2);
                     }
 
-                    if (mob.z > blockPos.getZ()) {
+                    if (pathAwareEntity.z > blockPos2.getZ()) {
                         q -= random.nextInt(i / 2);
                     } else {
                         q += random.nextInt(i / 2);
                     }
                 }
 
-                BlockPos blockPos2 = new BlockPos(o + mob.x, p + mob.y, q + mob.z);
-                if ((!bl2 || mob.isInWalkTargetRange(blockPos2)) && entityNavigation.method_13110(blockPos2)) {
+                BlockPos blockPos3 = new BlockPos(o + pathAwareEntity.x, p + pathAwareEntity.y, q + pathAwareEntity.z);
+                if ((!bl2 || pathAwareEntity.isInWalkTargetRange(blockPos3)) && entityNavigation.method_13110(blockPos3)) {
                     if (!bl) {
-                        blockPos2 = method_13956(blockPos2, mob);
-                        if (method_13958(blockPos2, mob)) {
+                        blockPos3 = method_13956(blockPos3, pathAwareEntity);
+                        if (method_13958(blockPos3, pathAwareEntity)) {
                             continue;
                         }
                     }
 
-                    float g = mob.getPathfindingFavor(blockPos2);
-                    if (g > f) {
-                        f = g;
+                    float h = pathAwareEntity.getPathfindingFavor(blockPos3);
+                    if (h > g) {
+                        g = h;
                         k = o;
                         l = p;
                         m = q;
@@ -99,7 +106,29 @@ public class RandomVectorGenerator {
             }
         }
 
-        return bl4 ? new Vec3d(k + mob.x, l + mob.y, m + mob.z) : null;
+        return bl4 ? new Vec3d(k + pathAwareEntity.x, l + pathAwareEntity.y, m + pathAwareEntity.z) : null;
+    }
+
+    @Nullable
+    private static BlockPos method_15716(Random random, int i, int j, @Nullable Vec3d vec3d, double d) {
+        if (vec3d != null && !(d >= Math.PI)) {
+            double e = MathHelper.atan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
+            double f = e + (2.0F * random.nextFloat() - 1.0F) * d;
+            double g = Math.sqrt(random.nextDouble()) * MathHelper.SQUARE_ROOT_OF_TWO * i;
+            double h = -g * Math.sin(f);
+            double n = g * Math.cos(f);
+            if (!(Math.abs(h) > i) && !(Math.abs(n) > i)) {
+                int o = random.nextInt(2 * j + 1) - j;
+                return new BlockPos(h, o, n);
+            } else {
+                return null;
+            }
+        } else {
+            int k = random.nextInt(2 * i + 1) - i;
+            int l = random.nextInt(2 * j + 1) - j;
+            int m = random.nextInt(2 * i + 1) - i;
+            return new BlockPos(k, l, m);
+        }
     }
 
     private static BlockPos method_13956(BlockPos blockPos, PathAwareEntity mob) {
@@ -117,7 +146,7 @@ public class RandomVectorGenerator {
     }
 
     private static boolean method_13958(BlockPos blockPos, PathAwareEntity mob) {
-        return mob.world.getBlockState(blockPos).getMaterial() == Material.WATER;
+        return mob.world.getFluidState(blockPos).matches(FluidTags.WATER);
     }
 }
 

@@ -1,0 +1,22 @@
+package net.minecraft.block.enums;
+
+import net.minecraft.util.StringIdentifiable;
+
+public enum StructureBlockMode implements StringIdentifiable {
+    SAVE("save"),
+    LOAD("load"),
+    CORNER("corner"),
+    DATA("data");
+
+    private final String name;
+
+    StructureBlockMode(String string) {
+        this.name = string;
+    }
+
+    @Override
+    public String asString() {
+        return this.name;
+    }
+}
+

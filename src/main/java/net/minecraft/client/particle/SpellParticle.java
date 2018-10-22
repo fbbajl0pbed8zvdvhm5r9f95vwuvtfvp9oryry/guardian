@@ -3,6 +3,7 @@ package net.minecraft.client.particle;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4343;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -20,6 +21,7 @@ public class SpellParticle extends Particle {
 
         this.scale *= 0.75F;
         this.maxAge = (int)(8.0 / (Math.random() * 0.8 + 0.2));
+        this.field_14950 = false;
     }
 
     @Override
@@ -36,7 +38,7 @@ public class SpellParticle extends Particle {
             this.method_12251();
         }
 
-        this.setMiscTexture(this.textureIndex + (7 - this.age * 8 / this.maxAge));
+        this.setMiscTexture(this.textureIndex + 7 - this.age * 8 / this.maxAge);
         this.velocityY += 0.004;
         this.method_12242(this.velocityX, this.velocityY, this.velocityZ);
         if (this.field_13429 == this.field_13426) {
@@ -58,52 +60,47 @@ public class SpellParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class AmbientMobSpellFactory implements ParticleFactory {
-        @Override
-        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
-            Particle particle = new SpellParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+    public static class AmbientMobSpellFactory implements ParticleFactory<class_4343> {
+        public Particle method_19024(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, i);
             particle.method_12250(0.15F);
-            particle.setColor((float)velocityX, (float)velocityY, (float)velocityZ);
+            particle.setColor((float)g, (float)h, (float)i);
             return particle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class InstantSpellFactory implements ParticleFactory {
-        @Override
-        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
-            Particle particle = new SpellParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+    public static class InstantSpellFactory implements ParticleFactory<class_4343> {
+        public Particle method_19025(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, i);
             ((SpellParticle)particle).setTextureIndex(144);
             return particle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class MobSpellFactory implements ParticleFactory {
-        @Override
-        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
-            Particle particle = new SpellParticle(world, x, y, z, velocityX, velocityY, velocityZ);
-            particle.setColor((float)velocityX, (float)velocityY, (float)velocityZ);
+    public static class MobSpellFactory implements ParticleFactory<class_4343> {
+        public Particle method_19026(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, i);
+            particle.setColor((float)g, (float)h, (float)i);
             return particle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class SpellFactory implements ParticleFactory {
-        @Override
-        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
-            return new SpellParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+    public static class SpellFactory implements ParticleFactory<class_4343> {
+        public Particle method_19027(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new SpellParticle(world, d, e, f, g, h, i);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class WitchSpellFactory implements ParticleFactory {
-        @Override
-        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
-            Particle particle = new SpellParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+    public static class WitchSpellFactory implements ParticleFactory<class_4343> {
+        public Particle method_19028(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, i);
             ((SpellParticle)particle).setTextureIndex(144);
-            float f = world.random.nextFloat() * 0.5F + 0.35F;
-            particle.setColor(1.0F * f, 0.0F * f, 1.0F * f);
+            float j = world.random.nextFloat() * 0.5F + 0.35F;
+            particle.setColor(1.0F * j, 0.0F * j, 1.0F * j);
             return particle;
         }
     }

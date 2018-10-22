@@ -16,38 +16,43 @@ public class NoiseGenerator extends AbstractNoiseGenerator {
         }
     }
 
-    public double[] method_122(double[] ds, int i, int j, int k, int l, int m, int n, double d, double e, double f) {
-        if (ds == null) {
-            ds = new double[l * m * n];
-        } else {
-            for (int o = 0; o < ds.length; o++) {
-                ds[o] = 0.0;
-            }
+    public double method_17727(double d, double e, double f) {
+        double g = 0.0;
+        double h = 1.0;
+
+        for (int i = 0; i < this.field_111; i++) {
+            g += this.field_7557[i].method_17726(d * h, e * h, f * h) / h;
+            h /= 2.0;
         }
 
+        return g;
+    }
+
+    public double[] method_122(int i, int j, int k, int l, int m, int n, double d, double e, double f) {
+        double[] ds = new double[l * m * n];
         double g = 1.0;
 
-        for (int p = 0; p < this.field_111; p++) {
+        for (int o = 0; o < this.field_111; o++) {
             double h = i * g * d;
-            double q = j * g * e;
-            double r = k * g * f;
-            long s = MathHelper.lfloor(h);
-            long t = MathHelper.lfloor(r);
-            h -= s;
-            r -= t;
+            double p = j * g * e;
+            double q = k * g * f;
+            long r = MathHelper.lfloor(h);
+            long s = MathHelper.lfloor(q);
+            h -= r;
+            q -= s;
+            r %= 16777216L;
             s %= 16777216L;
-            t %= 16777216L;
-            h += s;
-            r += t;
-            this.field_7557[p].method_6577(ds, h, q, r, l, m, n, d * g, e * g, f * g, g);
+            h += r;
+            q += s;
+            this.field_7557[o].method_6577(ds, h, p, q, l, m, n, d * g, e * g, f * g, g);
             g /= 2.0;
         }
 
         return ds;
     }
 
-    public double[] method_121(double[] ds, int i, int j, int k, int l, double d, double e, double f) {
-        return this.method_122(ds, i, 10, j, k, 1, l, d, 1.0, e);
+    public double[] method_121(int i, int j, int k, int l, double d, double e, double f) {
+        return this.method_122(i, 10, j, k, 1, l, d, 1.0, e);
     }
 }
 

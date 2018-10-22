@@ -5,8 +5,6 @@ import com.google.common.collect.Iterators;
 import java.util.Arrays;
 import java.util.Iterator;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.collection.ObjectIdIterable;
 import net.minecraft.util.math.MathHelper;
 
@@ -139,7 +137,6 @@ public class class_2929<K> implements ObjectIdIterable<K> {
         return Iterators.filter(Iterators.forArray(this.field_14375), Predicates.notNull());
     }
 
-    @Environment(EnvType.CLIENT)
     public void clear() {
         Arrays.fill(this.field_14373, null);
         Arrays.fill(this.field_14375, null);

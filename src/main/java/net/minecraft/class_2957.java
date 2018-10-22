@@ -1,9 +1,8 @@
 package net.minecraft;
 
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 
 public abstract class class_2957 {
     private final UUID uuid;
@@ -47,7 +46,6 @@ public abstract class class_2957 {
         return this.color;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setColor(class_2957.Color color) {
         this.color = color;
     }
@@ -56,13 +54,12 @@ public abstract class class_2957 {
         return this.division;
     }
 
-    public boolean method_12929() {
-        return this.field_14418;
-    }
-
-    @Environment(EnvType.CLIENT)
     public void setDivision(class_2957.Division division) {
         this.division = division;
+    }
+
+    public boolean method_12929() {
+        return this.field_14418;
     }
 
     public class_2957 method_12921(boolean bl) {
@@ -89,21 +86,67 @@ public abstract class class_2957 {
     }
 
     public enum Color {
-        PINK,
-        BLUE,
-        RED,
-        GREEN,
-        YELLOW,
-        PURPLE,
-        WHITE;
+        PINK("pink", Formatting.RED),
+        BLUE("blue", Formatting.BLUE),
+        RED("red", Formatting.DARK_RED),
+        GREEN("green", Formatting.GREEN),
+        YELLOW("yellow", Formatting.YELLOW),
+        PURPLE("purple", Formatting.DARK_BLUE),
+        WHITE("white", Formatting.WHITE);
+
+        private final String field_16676;
+        private final Formatting field_16677;
+
+        Color(String string, Formatting formatting) {
+            this.field_16676 = string;
+            this.field_16677 = formatting;
+        }
+
+        public Formatting method_15532() {
+            return this.field_16677;
+        }
+
+        public String method_15534() {
+            return this.field_16676;
+        }
+
+        public static class_2957.Color method_15533(String string) {
+            for (class_2957.Color color : values()) {
+                if (color.field_16676.equals(string)) {
+                    return color;
+                }
+            }
+
+            return WHITE;
+        }
     }
 
     public enum Division {
-        PROGRESS,
-        NOTCHED_6,
-        NOTCHED_10,
-        NOTCHED_12,
-        NOTCHED_20;
+        PROGRESS("progress"),
+        NOTCHED_6("notched_6"),
+        NOTCHED_10("notched_10"),
+        NOTCHED_12("notched_12"),
+        NOTCHED_20("notched_20");
+
+        private final String field_16683;
+
+        Division(String string) {
+            this.field_16683 = string;
+        }
+
+        public String method_15535() {
+            return this.field_16683;
+        }
+
+        public static class_2957.Division method_15536(String string) {
+            for (class_2957.Division division : values()) {
+                if (division.field_16683.equals(string)) {
+                    return division;
+                }
+            }
+
+            return PROGRESS;
+        }
     }
 }
 

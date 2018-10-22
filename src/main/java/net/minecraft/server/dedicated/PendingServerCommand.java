@@ -1,17 +1,14 @@
 package net.minecraft.server.dedicated;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.command.CommandSource;
+import net.minecraft.class_3915;
 
-@Environment(EnvType.SERVER)
 public class PendingServerCommand {
     public final String command;
-    public final CommandSource source;
+    public final class_3915 field_2697;
 
-    public PendingServerCommand(String string, CommandSource commandSource) {
+    public PendingServerCommand(String string, class_3915 lvt2) {
         this.command = string;
-        this.source = commandSource;
+        this.field_2697 = lvt2;
     }
 }
 

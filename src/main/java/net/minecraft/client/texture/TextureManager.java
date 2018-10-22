@@ -9,11 +9,11 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4276;
 import net.minecraft.client.ClientTickable;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloadListener;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.crash.CrashCallable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -40,7 +40,7 @@ public class TextureManager implements ClientTickable, ResourceReloadListener {
             this.loadTexture(id, texture);
         }
 
-        TextureUtil.bindTexture(texture.getGlId());
+        texture.method_19530();
     }
 
     public boolean loadTickableTexture(Identifier identifier, TickableTexture texture) {
@@ -62,19 +62,15 @@ public class TextureManager implements ClientTickable, ResourceReloadListener {
                 LOGGER.warn("Failed to load texture: {}", identifier, iOException);
             }
 
-            texture = TextureUtil.MISSING_TEXTURE;
+            texture = class_4276.method_19456();
             this.textures.put(identifier, texture);
             bl = false;
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Registering texture");
             CrashReportSection crashReportSection = crashReport.addElement("Resource location being registered");
-            final Texture texture2 = texture;
+            Texture texture2 = texture;
             crashReportSection.add("Resource location", identifier);
-            crashReportSection.add("Texture object class", new CrashCallable<String>() {
-                public String call() throws Exception {
-                    return texture2.getClass().getName();
-                }
-            });
+            crashReportSection.add("Texture object class", () -> texture2.getClass().getName());
             throw new CrashException(crashReport);
         }
 
@@ -116,12 +112,14 @@ public class TextureManager implements ClientTickable, ResourceReloadListener {
 
     @Override
     public void reload(ResourceManager resourceManager) {
+        class_4276.method_19456();
         Iterator<Entry<Identifier, Texture>> iterator = this.textures.entrySet().iterator();
 
         while (iterator.hasNext()) {
             Entry<Identifier, Texture> entry = iterator.next();
+            Identifier identifier = entry.getKey();
             Texture texture = entry.getValue();
-            if (texture == TextureUtil.MISSING_TEXTURE) {
+            if (texture == class_4276.method_19456() && !identifier.equals(class_4276.method_19455())) {
                 iterator.remove();
             } else {
                 this.loadTexture(entry.getKey(), texture);

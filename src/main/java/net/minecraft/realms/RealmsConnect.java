@@ -48,7 +48,7 @@ public class RealmsConnect {
                         RealmsConnect.this.connection
                             .setPacketListener(
                                 new ClientLoginNetworkHandler(
-                                    RealmsConnect.this.connection, MinecraftClient.getInstance(), RealmsConnect.this.onlineScreen.getProxy()
+                                    RealmsConnect.this.connection, MinecraftClient.getInstance(), RealmsConnect.this.onlineScreen.getProxy(), text -> {}
                                 )
                             );
                         if (RealmsConnect.this.aborted) {

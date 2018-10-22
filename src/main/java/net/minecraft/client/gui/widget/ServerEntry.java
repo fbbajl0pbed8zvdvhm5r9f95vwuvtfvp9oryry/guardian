@@ -1,38 +1,40 @@
 package net.minecraft.client.gui.widget;
 
+import com.google.common.hash.Hashing;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.blaze3d.platform.GlStateManager;
-import io.netty.buffer.ByteBuf;
-import io.netty.buffer.ByteBufInputStream;
-import io.netty.buffer.Unpooled;
-import io.netty.handler.codec.base64.Base64;
-import java.awt.image.BufferedImage;
 import java.net.UnknownHostException;
-import java.nio.charset.StandardCharsets;
+import java.nio.Buffer;
+import java.nio.ByteBuffer;
+import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4277;
+import net.minecraft.class_4325;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerServerListWidget;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.texture.TextureUtil;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
-public class ServerEntry implements EntryListWidget.Entry {
+public class ServerEntry extends MultiplayerServerListWidget.class_4169 {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ThreadPoolExecutor SERVER_PINGER_THREAD_POOL = new ScheduledThreadPoolExecutor(
-        5, new ThreadFactoryBuilder().setNameFormat("Server Pinger #%d").setDaemon(true).build()
+        5, new ThreadFactoryBuilder().setNameFormat("Server Pinger #%d").setDaemon(true).setUncaughtExceptionHandler(new class_4325(LOGGER)).build()
     );
     private static final Identifier UNKNOWN_TEXTURE = new Identifier("textures/misc/unknown_server.png");
     private static final Identifier SORT_BUTTONS_TEXTURE = new Identifier("textures/gui/server_selection.png");
@@ -48,67 +50,66 @@ public class ServerEntry implements EntryListWidget.Entry {
         this.parent = multiplayerScreen;
         this.serverInfo = serverInfo;
         this.client = MinecraftClient.getInstance();
-        this.iconTextureId = new Identifier("servers/" + serverInfo.address + "/icon");
+        this.iconTextureId = new Identifier("servers/" + Hashing.sha1().hashUnencodedChars(serverInfo.address) + "/icon");
         this.icon = (NativeImageBackedTexture)this.client.getTextureManager().getTexture(this.iconTextureId);
     }
 
     @Override
-    public void method_6700(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+    public void method_6700(int i, int j, int k, int l, boolean bl, float f) {
+        int m = this.method_18403();
+        int n = this.method_18404();
         if (!this.serverInfo.online) {
             this.serverInfo.online = true;
             this.serverInfo.ping = -2L;
             this.serverInfo.label = "";
             this.serverInfo.playerCountLabel = "";
-            SERVER_PINGER_THREAD_POOL.submit(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        ServerEntry.this.parent.getServerListPinger().add(ServerEntry.this.serverInfo);
-                    } catch (UnknownHostException unknownHostException) {
-                        ServerEntry.this.serverInfo.ping = -1L;
-                        ServerEntry.this.serverInfo.label = Formatting.DARK_RED + I18n.translate("multiplayer.status.cannot_resolve");
-                    } catch (Exception exception) {
-                        ServerEntry.this.serverInfo.ping = -1L;
-                        ServerEntry.this.serverInfo.label = Formatting.DARK_RED + I18n.translate("multiplayer.status.cannot_connect");
-                    }
+            SERVER_PINGER_THREAD_POOL.submit(() -> {
+                try {
+                    this.parent.getServerListPinger().add(this.serverInfo);
+                } catch (UnknownHostException unknownHostException) {
+                    this.serverInfo.ping = -1L;
+                    this.serverInfo.label = Formatting.DARK_RED + I18n.translate("multiplayer.status.cannot_resolve");
+                } catch (Exception exception) {
+                    this.serverInfo.ping = -1L;
+                    this.serverInfo.label = Formatting.DARK_RED + I18n.translate("multiplayer.status.cannot_connect");
                 }
             });
         }
 
-        boolean bl2 = this.serverInfo.protocolVersion > 340;
-        boolean bl3 = this.serverInfo.protocolVersion < 340;
+        boolean bl2 = this.serverInfo.protocolVersion > 404;
+        boolean bl3 = this.serverInfo.protocolVersion < 404;
         boolean bl4 = bl2 || bl3;
-        this.client.textRenderer.draw(this.serverInfo.name, j + 32 + 3, k + 1, 16777215);
-        List<String> list = this.client.textRenderer.wrapLines(this.serverInfo.label, l - 32 - 2);
+        this.client.textRenderer.method_18355(this.serverInfo.name, n + 32 + 3, m + 1, 16777215);
+        List<String> list = this.client.textRenderer.wrapLines(this.serverInfo.label, i - 32 - 2);
 
-        for (int p = 0; p < Math.min(list.size(), 2); p++) {
-            this.client.textRenderer.draw(list.get(p), j + 32 + 3, k + 12 + this.client.textRenderer.fontHeight * p, 8421504);
+        for (int o = 0; o < Math.min(list.size(), 2); o++) {
+            this.client.textRenderer.method_18355(list.get(o), n + 32 + 3, m + 12 + this.client.textRenderer.fontHeight * o, 8421504);
         }
 
         String string = bl4 ? Formatting.DARK_RED + this.serverInfo.version : this.serverInfo.playerCountLabel;
-        int q = this.client.textRenderer.getStringWidth(string);
-        this.client.textRenderer.draw(string, j + l - q - 15 - 2, k + 1, 8421504);
-        int r = 0;
+        int p = this.client.textRenderer.getStringWidth(string);
+        this.client.textRenderer.method_18355(string, n + i - p - 15 - 2, m + 1, 8421504);
+        int q = 0;
         String string2 = null;
-        int s;
+        int r;
         String string3;
         if (bl4) {
-            s = 5;
+            r = 5;
             string3 = I18n.translate(bl2 ? "multiplayer.status.client_out_of_date" : "multiplayer.status.server_out_of_date");
             string2 = this.serverInfo.playerListSummary;
         } else if (this.serverInfo.online && this.serverInfo.ping != -2L) {
             if (this.serverInfo.ping < 0L) {
-                s = 5;
+                r = 5;
             } else if (this.serverInfo.ping < 150L) {
-                s = 0;
+                r = 0;
             } else if (this.serverInfo.ping < 300L) {
-                s = 1;
+                r = 1;
             } else if (this.serverInfo.ping < 600L) {
-                s = 2;
+                r = 2;
             } else if (this.serverInfo.ping < 1000L) {
-                s = 3;
+                r = 3;
             } else {
-                s = 4;
+                r = 4;
             }
 
             if (this.serverInfo.ping < 0L) {
@@ -118,10 +119,10 @@ public class ServerEntry implements EntryListWidget.Entry {
                 string2 = this.serverInfo.playerListSummary;
             }
         } else {
-            r = 1;
-            s = (int)(MinecraftClient.getTime() / 100L + i * 2 & 7L);
-            if (s > 4) {
-                s = 8 - s;
+            q = 1;
+            r = (int)(Util.method_20227() / 100L + this.method_18402() * 2 & 7L);
+            if (r > 4) {
+                r = 8 - r;
             }
 
             string3 = I18n.translate("multiplayer.status.pinging");
@@ -129,7 +130,7 @@ public class ServerEntry implements EntryListWidget.Entry {
 
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(DrawableHelper.GUI_ICONS_TEXTURE);
-        DrawableHelper.drawTexture(j + l - 15, k, r * 10, 176 + s * 8, 10, 8, 256.0F, 256.0F);
+        DrawableHelper.drawTexture(n + i - 15, m, q * 10, 176 + r * 8, 10, 8, 256.0F, 256.0F);
         if (this.serverInfo.getIcon() != null && !this.serverInfo.getIcon().equals(this.iconUri)) {
             this.iconUri = this.serverInfo.getIcon();
             this.checkServerIcon();
@@ -137,46 +138,46 @@ public class ServerEntry implements EntryListWidget.Entry {
         }
 
         if (this.icon != null) {
-            this.renderIcon(j, k, this.iconTextureId);
+            this.renderIcon(n, m, this.iconTextureId);
         } else {
-            this.renderIcon(j, k, UNKNOWN_TEXTURE);
+            this.renderIcon(n, m, UNKNOWN_TEXTURE);
         }
 
-        int ab = n - j;
-        int bb = o - k;
-        if (ab >= l - 15 && ab <= l - 5 && bb >= 0 && bb <= 8) {
+        int z = k - n;
+        int ab = l - m;
+        if (z >= i - 15 && z <= i - 5 && ab >= 0 && ab <= 8) {
             this.parent.setTooltip(string3);
-        } else if (ab >= l - q - 15 - 2 && ab <= l - 15 - 2 && bb >= 0 && bb <= 8) {
+        } else if (z >= i - p - 15 - 2 && z <= i - 15 - 2 && ab >= 0 && ab <= 8) {
             this.parent.setTooltip(string2);
         }
 
         if (this.client.options.touchscreen || bl) {
             this.client.getTextureManager().bindTexture(SORT_BUTTONS_TEXTURE);
-            DrawableHelper.fill(j, k, j + 32, k + 32, -1601138544);
+            DrawableHelper.fill(n, m, n + 32, m + 32, -1601138544);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            int cb = n - j;
-            int db = o - k;
+            int bb = k - n;
+            int cb = l - m;
             if (this.isVisible()) {
-                if (cb < 32 && cb > 16) {
-                    DrawableHelper.drawTexture(j, k, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                if (bb < 32 && bb > 16) {
+                    DrawableHelper.drawTexture(n, m, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    DrawableHelper.drawTexture(j, k, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    DrawableHelper.drawTexture(n, m, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             }
 
-            if (this.parent.canSortUp(this, i)) {
-                if (cb < 16 && db < 16) {
-                    DrawableHelper.drawTexture(j, k, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+            if (this.parent.canSortUp(this, this.method_18402())) {
+                if (bb < 16 && cb < 16) {
+                    DrawableHelper.drawTexture(n, m, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    DrawableHelper.drawTexture(j, k, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    DrawableHelper.drawTexture(n, m, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             }
 
-            if (this.parent.canSortDown(this, i)) {
-                if (cb < 16 && db > 16) {
-                    DrawableHelper.drawTexture(j, k, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+            if (this.parent.canSortDown(this, this.method_18402())) {
+                if (bb < 16 && cb > 16) {
+                    DrawableHelper.drawTexture(n, m, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    DrawableHelper.drawTexture(j, k, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    DrawableHelper.drawTexture(n, m, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             }
         }
@@ -196,77 +197,62 @@ public class ServerEntry implements EntryListWidget.Entry {
     private void checkServerIcon() {
         if (this.serverInfo.getIcon() == null) {
             this.client.getTextureManager().close(this.iconTextureId);
+            this.icon.method_19449().close();
             this.icon = null;
         } else {
-            ByteBuf byteBuf = Unpooled.copiedBuffer(this.serverInfo.getIcon(), StandardCharsets.UTF_8);
-            ByteBuf byteBuf2 = null;
-
-            BufferedImage bufferedImage;
-            label80: {
-                try {
-                    byteBuf2 = Base64.decode(byteBuf);
-                    bufferedImage = TextureUtil.create(new ByteBufInputStream(byteBuf2));
-                    Validate.validState(bufferedImage.getWidth() == 64, "Must be 64 pixels wide");
-                    Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
-                    break label80;
-                } catch (Throwable throwable) {
-                    LOGGER.error("Invalid icon for server {} ({})", this.serverInfo.name, this.serverInfo.address, throwable);
-                    this.serverInfo.setIcon(null);
-                } finally {
-                    byteBuf.release();
-                    if (byteBuf2 != null) {
-                        byteBuf2.release();
-                    }
+            try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+                ByteBuffer byteBuffer = memoryStack.UTF8(this.serverInfo.getIcon(), false);
+                ByteBuffer byteBuffer2 = Base64.getDecoder().decode(byteBuffer);
+                ByteBuffer byteBuffer3 = memoryStack.malloc(byteBuffer2.remaining());
+                byteBuffer3.put(byteBuffer2);
+                ((Buffer)byteBuffer3).rewind();
+                class_4277 autoCloseable = class_4277.method_19473(byteBuffer3);
+                Validate.validState(autoCloseable.method_19458() == 64, "Must be 64 pixels wide");
+                Validate.validState(autoCloseable.method_19478() == 64, "Must be 64 pixels high");
+                if (this.icon == null) {
+                    this.icon = new NativeImageBackedTexture(autoCloseable);
+                } else {
+                    this.icon.method_19448(autoCloseable);
+                    this.icon.upload();
                 }
 
-                return;
-            }
-
-            if (this.icon == null) {
-                this.icon = new NativeImageBackedTexture(bufferedImage.getWidth(), bufferedImage.getHeight());
                 this.client.getTextureManager().loadTexture(this.iconTextureId, this.icon);
+            } catch (Throwable throwable) {
+                LOGGER.error("Invalid icon for server {} ({})", this.serverInfo.name, this.serverInfo.address, throwable);
+                this.serverInfo.setIcon(null);
             }
-
-            bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), this.icon.getPixels(), 0, bufferedImage.getWidth());
-            this.icon.upload();
         }
     }
 
     @Override
-    public boolean mouseClicked(int index, int mouseX, int mouseY, int button, int x, int y) {
-        if (x <= 32) {
-            if (x < 32 && x > 16 && this.isVisible()) {
-                this.parent.selectEntry(index);
+    public boolean mouseClicked(double d, double e, int i) {
+        double f = d - this.method_18404();
+        double g = e - this.method_18403();
+        if (f <= 32.0) {
+            if (f < 32.0 && f > 16.0 && this.isVisible()) {
+                this.parent.selectEntry(this.method_18402());
                 this.parent.connect();
                 return true;
             }
 
-            if (x < 16 && y < 16 && this.parent.canSortUp(this, index)) {
-                this.parent.sortUp(this, index, Screen.hasShiftDown());
+            if (f < 16.0 && g < 16.0 && this.parent.canSortUp(this, this.method_18402())) {
+                this.parent.sortUp(this, this.method_18402(), Screen.hasShiftDown());
                 return true;
             }
 
-            if (x < 16 && y > 16 && this.parent.canSortDown(this, index)) {
-                this.parent.sortDown(this, index, Screen.hasShiftDown());
+            if (f < 16.0 && g > 16.0 && this.parent.canSortDown(this, this.method_18402())) {
+                this.parent.sortDown(this, this.method_18402(), Screen.hasShiftDown());
                 return true;
             }
         }
 
-        this.parent.selectEntry(index);
-        if (MinecraftClient.getTime() - this.time < 250L) {
+        this.parent.selectEntry(this.method_18402());
+        if (Util.method_20227() - this.time < 250L) {
             this.parent.connect();
         }
 
-        this.time = MinecraftClient.getTime();
+        this.time = Util.method_20227();
         return false;
-    }
-
-    @Override
-    public void method_9473(int i, int j, int k, float f) {
-    }
-
-    @Override
-    public void mouseReleased(int index, int mouseX, int mouseY, int button, int x, int y) {
     }
 
     public ServerInfo getServer() {

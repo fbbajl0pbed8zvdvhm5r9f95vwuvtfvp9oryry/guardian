@@ -3,6 +3,7 @@ package net.minecraft.client.render.model;
 import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4233;
 import net.minecraft.client.texture.Sprite;
 
 @Environment(EnvType.CLIENT)
@@ -13,7 +14,7 @@ public class TexturedBakedQuad extends BakedQuad {
         super(
             Arrays.copyOf(bakedQuad.getVertexData(), bakedQuad.getVertexData().length),
             bakedQuad.colorIndex,
-            BakedQuadFactory.decodeDirection(bakedQuad.getVertexData()),
+            class_4233.method_19246(bakedQuad.getVertexData()),
             bakedQuad.method_12351()
         );
         this.sprite = sprite;

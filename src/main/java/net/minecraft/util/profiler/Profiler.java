@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Util;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -15,14 +16,37 @@ public class Profiler {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<String> path = Lists.newArrayList();
     private final List<Long> timeList = Lists.newArrayList();
-    public boolean enabled;
+    private boolean enabled;
     private String fullLocation = "";
     private final Map<String, Long> profilingLocationTimes = Maps.newHashMap();
+    private long field_22250;
+    private int field_22251;
 
-    public void reset() {
-        this.profilingLocationTimes.clear();
-        this.fullLocation = "";
-        this.path.clear();
+    public boolean method_21519() {
+        return this.enabled;
+    }
+
+    public void method_21521() {
+        this.enabled = false;
+    }
+
+    public long method_21522() {
+        return this.field_22250;
+    }
+
+    public int method_21523() {
+        return this.field_22251;
+    }
+
+    public void method_21520(int i) {
+        if (!this.enabled) {
+            this.enabled = true;
+            this.profilingLocationTimes.clear();
+            this.fullLocation = "";
+            this.path.clear();
+            this.field_22251 = i;
+            this.field_22250 = Util.method_20230();
+        }
     }
 
     public void push(String location) {
@@ -33,7 +57,7 @@ public class Profiler {
 
             this.fullLocation = this.fullLocation + location;
             this.path.add(this.fullLocation);
-            this.timeList.add(System.nanoTime());
+            this.timeList.add(Util.method_20230());
         }
     }
 
@@ -44,8 +68,8 @@ public class Profiler {
     }
 
     public void pop() {
-        if (this.enabled) {
-            long l = System.nanoTime();
+        if (this.enabled && !this.timeList.isEmpty()) {
+            long l = Util.method_20230();
             long m = this.timeList.remove(this.timeList.size() - 1);
             this.path.remove(this.path.size() - 1);
             long n = l - m;
@@ -64,10 +88,6 @@ public class Profiler {
     }
 
     public List<Profiler.Section> getData(String location) {
-        if (!this.enabled) {
-            return Collections.emptyList();
-        }
-
         String string = location;
         long l = this.profilingLocationTimes.containsKey("root") ? this.profilingLocationTimes.get("root") : 0L;
         long m = this.profilingLocationTimes.containsKey(location) ? this.profilingLocationTimes.get(location) : -1L;

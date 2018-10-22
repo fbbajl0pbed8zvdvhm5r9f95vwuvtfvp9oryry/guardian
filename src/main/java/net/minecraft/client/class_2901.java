@@ -1,42 +1,193 @@
 package net.minecraft.client;
 
-import java.io.DataInputStream;
+import java.io.EOFException;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.Buffer;
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
+import java.nio.channels.Channels;
+import java.nio.channels.ReadableByteChannel;
+import java.nio.channels.SeekableByteChannel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Resource;
-import org.apache.commons.io.IOUtils;
+import org.lwjgl.stb.STBIEOFCallback;
+import org.lwjgl.stb.STBIIOCallbacks;
+import org.lwjgl.stb.STBIReadCallback;
+import org.lwjgl.stb.STBISkipCallback;
+import org.lwjgl.stb.STBImage;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class class_2901 {
     public final int field_13651;
     public final int field_13652;
 
-    public class_2901(InputStream inputStream) throws IOException {
-        DataInputStream dataInputStream = new DataInputStream(inputStream);
-        if (dataInputStream.readLong() != -8552249625308161526L) {
-            throw new IOException("Bad PNG Signature");
-        }
+    public class_2901(Resource resource) throws IOException {
+        try (
+            MemoryStack memoryStack = MemoryStack.stackPush();
+            class_2901.class_4281 autoCloseable = method_19501(resource.getInputStream());
+            STBIReadCallback sTBIReadCallback = STBIReadCallback.create(autoCloseable::method_19505);
+            STBISkipCallback sTBISkipCallback = STBISkipCallback.create(autoCloseable::method_19504);
+            STBIEOFCallback sTBIEOFCallback = STBIEOFCallback.create(autoCloseable::method_19503);
+        ) {
+            STBIIOCallbacks sTBIIOCallbacks = STBIIOCallbacks.mallocStack(memoryStack);
+            sTBIIOCallbacks.read(sTBIReadCallback);
+            sTBIIOCallbacks.skip(sTBISkipCallback);
+            sTBIIOCallbacks.eof(sTBIEOFCallback);
+            IntBuffer intBuffer = memoryStack.mallocInt(1);
+            IntBuffer intBuffer2 = memoryStack.mallocInt(1);
+            IntBuffer intBuffer3 = memoryStack.mallocInt(1);
+            if (!STBImage.stbi_info_from_callbacks(sTBIIOCallbacks, 0L, intBuffer, intBuffer2, intBuffer3)) {
+                throw new IOException("Could not read info from the PNG file " + resource + " " + STBImage.stbi_failure_reason());
+            }
 
-        if (dataInputStream.readInt() != 13) {
-            throw new IOException("Bad length for IHDR chunk!");
+            this.field_13651 = intBuffer.get(0);
+            this.field_13652 = intBuffer2.get(0);
         }
-
-        if (dataInputStream.readInt() != 1229472850) {
-            throw new IOException("Bad type for IHDR chunk!");
-        }
-
-        this.field_13651 = dataInputStream.readInt();
-        this.field_13652 = dataInputStream.readInt();
-        IOUtils.closeQuietly(dataInputStream);
     }
 
-    public static class_2901 method_12485(Resource resource) throws IOException {
-        try {
-            return new class_2901(resource.getInputStream());
-        } finally {
-            IOUtils.closeQuietly(resource);
+    private static class_2901.class_4281 method_19501(InputStream inputStream) {
+        return inputStream instanceof FileInputStream
+            ? new class_2901.class_4283(((FileInputStream)inputStream).getChannel())
+            : new class_2901.class_4282(Channels.newChannel(inputStream));
+    }
+
+    @Environment(EnvType.CLIENT)
+    abstract static class class_4281 implements AutoCloseable {
+        protected boolean field_21020;
+
+        private class_4281() {
+        }
+
+        int method_19505(long l, long m, int i) {
+            try {
+                return this.method_19506(m, i);
+            } catch (IOException iOException) {
+                this.field_21020 = true;
+                return 0;
+            }
+        }
+
+        void method_19504(long l, int i) {
+            try {
+                this.method_19502(i);
+            } catch (IOException iOException) {
+                this.field_21020 = true;
+            }
+        }
+
+        int method_19503(long l) {
+            return this.field_21020 ? 1 : 0;
+        }
+
+        protected abstract int method_19506(long l, int i) throws IOException;
+
+        protected abstract void method_19502(int i) throws IOException;
+
+        @Override
+        public abstract void close() throws IOException;
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class class_4282 extends class_2901.class_4281 {
+        private final ReadableByteChannel field_21021;
+        private long field_21022 = MemoryUtil.nmemAlloc(128L);
+        private int field_21023 = 128;
+        private int field_21024;
+        private int field_21025;
+
+        private class_4282(ReadableByteChannel readableByteChannel) {
+            this.field_21021 = readableByteChannel;
+        }
+
+        private void method_19507(int i) throws IOException {
+            ByteBuffer byteBuffer = MemoryUtil.memByteBuffer(this.field_21022, this.field_21023);
+            if (i + this.field_21025 > this.field_21023) {
+                this.field_21023 = i + this.field_21025;
+                byteBuffer = MemoryUtil.memRealloc(byteBuffer, this.field_21023);
+                this.field_21022 = MemoryUtil.memAddress(byteBuffer);
+            }
+
+            ((Buffer)byteBuffer).position(this.field_21024);
+
+            while (i + this.field_21025 > this.field_21024) {
+                try {
+                    int j = this.field_21021.read(byteBuffer);
+                    if (j == -1) {
+                        break;
+                    }
+                } finally {
+                    this.field_21024 = byteBuffer.position();
+                }
+            }
+        }
+
+        @Override
+        public int method_19506(long l, int i) throws IOException {
+            this.method_19507(i);
+            if (i + this.field_21025 > this.field_21024) {
+                i = this.field_21024 - this.field_21025;
+            }
+
+            MemoryUtil.memCopy(this.field_21022 + this.field_21025, l, i);
+            this.field_21025 += i;
+            return i;
+        }
+
+        @Override
+        public void method_19502(int i) throws IOException {
+            if (i > 0) {
+                this.method_19507(i);
+                if (i + this.field_21025 > this.field_21024) {
+                    throw new EOFException("Can't skip past the EOF.");
+                }
+            }
+
+            if (this.field_21025 + i < 0) {
+                throw new IOException("Can't seek before the beginning: " + (this.field_21025 + i));
+            }
+
+            this.field_21025 += i;
+        }
+
+        @Override
+        public void close() throws IOException {
+            MemoryUtil.nmemFree(this.field_21022);
+            this.field_21021.close();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class class_4283 extends class_2901.class_4281 {
+        private final SeekableByteChannel field_21026;
+
+        private class_4283(SeekableByteChannel seekableByteChannel) {
+            this.field_21026 = seekableByteChannel;
+        }
+
+        @Override
+        public int method_19506(long l, int i) throws IOException {
+            ByteBuffer byteBuffer = MemoryUtil.memByteBuffer(l, i);
+            return this.field_21026.read(byteBuffer);
+        }
+
+        @Override
+        public void method_19502(int i) throws IOException {
+            this.field_21026.position(this.field_21026.position() + i);
+        }
+
+        @Override
+        public int method_19503(long l) {
+            return super.method_19503(l) != 0 && this.field_21026.isOpen() ? 1 : 0;
+        }
+
+        @Override
+        public void close() throws IOException {
+            this.field_21026.close();
         }
     }
 }

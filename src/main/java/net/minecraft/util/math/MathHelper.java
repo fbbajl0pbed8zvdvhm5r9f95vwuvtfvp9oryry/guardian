@@ -2,17 +2,26 @@ package net.minecraft.util.math;
 
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.IntPredicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Util;
+import org.apache.commons.lang3.math.NumberUtils;
 
 public class MathHelper {
     public static final float SQUARE_ROOT_OF_TWO = sqrt(2.0F);
-    private static final float[] SINE_TABLE = new float[65536];
+    private static final float[] SINE_TABLE = Util.make(new float[65536], fs -> {
+        for (int ix = 0; ix < fs.length; ix++) {
+            fs[ix] = (float)Math.sin(ix * Math.PI * 2.0 / 65536.0);
+        }
+    });
     private static final Random RANDOM = new Random();
-    private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION;
-    private static final double SMALLEST_FRACTION_FREE_DOUBLE;
-    private static final double[] ARCSINE_TABLE;
-    private static final double[] COSINE_TABLE;
+    private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
+        0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
+    };
+    private static final double SMALLEST_FRACTION_FREE_DOUBLE = Double.longBitsToDouble(4805340802404319232L);
+    private static final double[] ARCSINE_TABLE = new double[257];
+    private static final double[] COSINE_TABLE = new double[257];
 
     public static float sin(float f) {
         return SINE_TABLE[(int)(f * 10430.378F) & 65535];
@@ -117,13 +126,12 @@ public class MathHelper {
         return a > b ? a : b;
     }
 
-    public static int nextInt(Random random, int min, int max) {
-        return min >= max ? min : random.nextInt(max - min + 1) + min;
+    public static int floorDiv(int dividend, int divisor) {
+        return Math.floorDiv(dividend, divisor);
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int floorDiv(int dividend, int divisor) {
-        return dividend < 0 ? -((-dividend - 1) / divisor) - 1 : dividend / divisor;
+    public static int nextInt(Random random, int min, int max) {
+        return min >= max ? min : random.nextInt(max - min + 1) + min;
     }
 
     public static float nextFloat(Random random, float min, float max) {
@@ -144,6 +152,15 @@ public class MathHelper {
         return (double)l / array.length;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static boolean approximatelyEquals(float a, float b) {
+        return abs(b - a) < 1.0E-5F;
+    }
+
+    public static int floorMod(int dividend, int divisor) {
+        return Math.floorMod(dividend, divisor);
+    }
+
     public static float wrapDegrees(float degrees) {
         degrees %= 360.0F;
         if (degrees >= 180.0F) {
@@ -155,16 +172,6 @@ public class MathHelper {
         }
 
         return degrees;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static boolean approximatelyEquals(float a, float b) {
-        return abs(b - a) < 1.0E-5F;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static int floorMod(int dividend, int divisor) {
-        return (dividend % divisor + divisor) % divisor;
     }
 
     @Environment(EnvType.CLIENT)
@@ -190,6 +197,12 @@ public class MathHelper {
         return degrees;
     }
 
+    public static float method_21516(float f, float g) {
+        float h = wrapDegrees(f - g);
+        return h < 180.0F ? h : h - 360.0F;
+    }
+
+    @Environment(EnvType.CLIENT)
     public static int wrapDegrees(int degrees) {
         degrees %= 360;
         if (degrees >= 180) {
@@ -203,28 +216,19 @@ public class MathHelper {
         return degrees;
     }
 
-    public static int parseInt(String string, int fallback) {
-        try {
-            return Integer.parseInt(string);
-        } catch (Throwable throwable) {
-            return fallback;
-        }
+    public static float method_21518(float f, float g) {
+        float h = wrapDegrees(f - g);
+        return h < 180.0F ? abs(h) : abs(h - 360.0F);
     }
 
-    public static int parseInt(String string, int fallback, int minimum) {
-        return Math.max(minimum, parseInt(string, fallback));
+    public static float method_21515(float f, float g, float h) {
+        h = abs(h);
+        return f < g ? clamp(f + h, f, g) : clamp(f - h, g, f);
     }
 
-    public static double parseDouble(String string, double fallback) {
-        try {
-            return Double.parseDouble(string);
-        } catch (Throwable throwable) {
-            return fallback;
-        }
-    }
-
-    public static double parseDouble(String string, double fallback, double minimum) {
-        return Math.max(minimum, parseDouble(string, fallback));
+    public static float method_21517(float f, float g, float h) {
+        float i = method_21516(g, f);
+        return method_21515(f, f + i, h);
     }
 
     public static int smallestEncompassingPowerOfTwo(int value) {
@@ -235,6 +239,30 @@ public class MathHelper {
         i |= i >> 8;
         i |= i >> 16;
         return i + 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int parseInt(String string, int fallback) {
+        return NumberUtils.toInt(string, fallback);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int parseInt(String string, int fallback, int minimum) {
+        return Math.max(minimum, parseInt(string, fallback));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static double parseDouble(String string, double fallback) {
+        try {
+            return Double.parseDouble(string);
+        } catch (Throwable throwable) {
+            return fallback;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static double parseDouble(String string, double fallback, double minimum) {
+        return Math.max(minimum, parseDouble(string, fallback));
     }
 
     private static boolean isPowerOfTwo(int value) {
@@ -265,11 +293,6 @@ public class MathHelper {
 
         int i = value % stepSize;
         return i == 0 ? value : value + stepSize - i;
-    }
-
-    public static long hashCode(int x, int y, int z) {
-        long l = x * 3129871 ^ z * 116129781L ^ y;
-        return l * l * 42317861L + l * 11L;
     }
 
     @Environment(EnvType.CLIENT)
@@ -306,6 +329,12 @@ public class MathHelper {
     @Environment(EnvType.CLIENT)
     public static long hashCode(Vec3i vec) {
         return hashCode(vec.getX(), vec.getY(), vec.getZ());
+    }
+
+    public static long hashCode(int x, int y, int z) {
+        long l = x * 3129871 ^ z * 116129781L ^ y;
+        l = l * l * 42317861L + l * 11L;
+        return l >> 16;
     }
 
     public static UUID randomUuid(Random random) {
@@ -379,14 +408,6 @@ public class MathHelper {
         return x * (1.5 - d * x * x);
     }
 
-    public static int idealHash(int value) {
-        value ^= value >>> 16;
-        value *= -2048144789;
-        value ^= value >>> 13;
-        value *= -1028477387;
-        return value ^ value >>> 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public static int hsvToRgb(float hue, float saturation, float value) {
         int i = (int)(hue * 6.0F) % 6;
@@ -438,23 +459,37 @@ public class MathHelper {
         return fb << 16 | gb << 8 | hb;
     }
 
-    static {
-        for (int i = 0; i < 65536; i++) {
-            SINE_TABLE[i] = (float)Math.sin(i * Math.PI * 2.0 / 65536.0);
+    public static int idealHash(int value) {
+        value ^= value >>> 16;
+        value *= -2048144789;
+        value ^= value >>> 13;
+        value *= -1028477387;
+        return value ^ value >>> 16;
+    }
+
+    public static int method_21513(int i, int j, IntPredicate intPredicate) {
+        int k = j - i;
+
+        while (k > 0) {
+            int l = k / 2;
+            int m = i + l;
+            if (intPredicate.test(m)) {
+                k = l;
+            } else {
+                i = m + 1;
+                k -= l + 1;
+            }
         }
 
-        MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
-            0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
-        };
-        SMALLEST_FRACTION_FREE_DOUBLE = Double.longBitsToDouble(4805340802404319232L);
-        ARCSINE_TABLE = new double[257];
-        COSINE_TABLE = new double[257];
+        return i;
+    }
 
-        for (int j = 0; j < 257; j++) {
-            double d = j / 256.0;
+    static {
+        for (int i = 0; i < 257; i++) {
+            double d = i / 256.0;
             double e = Math.asin(d);
-            COSINE_TABLE[j] = Math.cos(e);
-            ARCSINE_TABLE[j] = e;
+            COSINE_TABLE[i] = Math.cos(e);
+            ARCSINE_TABLE[i] = e;
         }
     }
 }

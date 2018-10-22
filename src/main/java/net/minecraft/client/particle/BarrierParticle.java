@@ -2,18 +2,19 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4343;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.entity.Entity;
-import net.minecraft.item.Item;
+import net.minecraft.item.Itemable;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BarrierParticle extends Particle {
-    protected BarrierParticle(World world, double d, double e, double f, Item item) {
+    protected BarrierParticle(World world, double d, double e, double f, Itemable itemable) {
         super(world, d, e, f, 0.0, 0.0, 0.0);
-        this.setTexture(MinecraftClient.getInstance().getItemRenderer().getModels().getSprite(item));
+        this.setTexture(MinecraftClient.getInstance().getHeldItemRenderer().method_19372().method_19155(itemable));
         this.red = 1.0F;
         this.green = 1.0F;
         this.blue = 1.0F;
@@ -22,6 +23,7 @@ public class BarrierParticle extends Particle {
         this.velocityZ = 0.0;
         this.gravityStrength = 0.0F;
         this.maxAge = 80;
+        this.field_14950 = false;
     }
 
     @Override
@@ -65,10 +67,9 @@ public class BarrierParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
-            return new BarrierParticle(world, x, y, z, Item.fromBlock(Blocks.BARRIER));
+    public static class Factory implements ParticleFactory<class_4343> {
+        public Particle method_18980(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new BarrierParticle(world, d, e, f, Blocks.BARRIER.getItem());
         }
     }
 }

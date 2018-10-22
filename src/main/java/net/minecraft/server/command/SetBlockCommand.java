@@ -1,120 +1,123 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
+import net.minecraft.class_3915;
+import net.minecraft.class_4213;
+import net.minecraft.class_4229;
+import net.minecraft.class_4252;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.command.AbstractCommand;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.CommandSource;
-import net.minecraft.command.CommandStats;
-import net.minecraft.command.IncorrectUsageException;
+import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtException;
-import net.minecraft.nbt.StringNbtReader;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 
-public class SetBlockCommand extends AbstractCommand {
-    @Override
-    public String getCommandName() {
-        return "setblock";
+public class SetBlockCommand {
+    private static final SimpleCommandExceptionType field_21783 = new SimpleCommandExceptionType(new TranslatableText("commands.setblock.failed"));
+
+    public static void method_20994(CommandDispatcher<class_3915> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.method_17529("setblock")
+                .requires(lvt0 -> lvt0.method_17575(2))
+                .then(
+                    CommandManager.method_17530("pos", class_4252.method_19358())
+                        .then(
+                            CommandManager.method_17530("block", class_4229.method_19207())
+                                .executes(
+                                    commandContext -> method_20993(
+                                        commandContext.getSource(),
+                                        class_4252.method_19360(commandContext, "pos"),
+                                        class_4229.method_19209(commandContext, "block"),
+                                        SetBlockCommand.class_4428.REPLACE,
+                                        null
+                                    )
+                                )
+                                .then(
+                                    CommandManager.method_17529("destroy")
+                                        .executes(
+                                            commandContext -> method_20993(
+                                                commandContext.getSource(),
+                                                class_4252.method_19360(commandContext, "pos"),
+                                                class_4229.method_19209(commandContext, "block"),
+                                                SetBlockCommand.class_4428.DESTROY,
+                                                null
+                                            )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.method_17529("keep")
+                                        .executes(
+                                            commandContext -> method_20993(
+                                                commandContext.getSource(),
+                                                class_4252.method_19360(commandContext, "pos"),
+                                                class_4229.method_19209(commandContext, "block"),
+                                                SetBlockCommand.class_4428.REPLACE,
+                                                cachedBlockPosition -> cachedBlockPosition.method_16937().method_8579(cachedBlockPosition.getPos())
+                                            )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.method_17529("replace")
+                                        .executes(
+                                            commandContext -> method_20993(
+                                                commandContext.getSource(),
+                                                class_4252.method_19360(commandContext, "pos"),
+                                                class_4229.method_19209(commandContext, "block"),
+                                                SetBlockCommand.class_4428.REPLACE,
+                                                null
+                                            )
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsageTranslationKey(CommandSource source) {
-        return "commands.setblock.usage";
-    }
-
-    @Override
-    public void method_3279(MinecraftServer minecraftServer, CommandSource commandSource, String[] args) throws CommandException {
-        if (args.length < 4) {
-            throw new IncorrectUsageException("commands.setblock.usage");
+    private static int method_20993(
+        class_3915 lvt0, BlockPos blockPos, class_4213 predicate, SetBlockCommand.class_4428 enum_, @Nullable Predicate<CachedBlockPosition> predicate2
+    ) throws CommandSyntaxException {
+        ServerWorld serverWorld = lvt0.method_17468();
+        if (predicate2 != null && !predicate2.test(new CachedBlockPosition(serverWorld, blockPos, true))) {
+            throw field_21783.create();
         }
 
-        commandSource.setStat(CommandStats.Type.AFFECTED_BLOCKS, 0);
-        BlockPos blockPos = getBlockPos(commandSource, args, 0, false);
-        Block block = AbstractCommand.getBlock(commandSource, args[3]);
-        BlockState blockState;
-        if (args.length >= 5) {
-            blockState = method_13901(block, args[4]);
+        boolean bl;
+        if (enum_ == SetBlockCommand.class_4428.DESTROY) {
+            serverWorld.method_8535(blockPos, true);
+            bl = !predicate.method_19037().isAir();
         } else {
-            blockState = block.getDefaultState();
-        }
-
-        World world = commandSource.getWorld();
-        if (!world.blockExists(blockPos)) {
-            throw new CommandException("commands.setblock.outOfWorld");
-        }
-
-        NbtCompound nbtCompound = new NbtCompound();
-        boolean bl = false;
-        if (args.length >= 7 && block.hasBlockEntity()) {
-            String string = method_10706(args, 6);
-
-            try {
-                nbtCompound = StringNbtReader.parse(string);
-                bl = true;
-            } catch (NbtException nbtException) {
-                throw new CommandException("commands.setblock.tagError", nbtException.getMessage());
+            BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
+            if (blockEntity instanceof Inventory) {
+                ((Inventory)blockEntity).clear();
             }
+
+            bl = true;
         }
 
-        if (args.length >= 6) {
-            if ("destroy".equals(args[5])) {
-                world.removeBlock(blockPos, true);
-                if (block == Blocks.AIR) {
-                    run(commandSource, this, "commands.setblock.success");
-                    return;
-                }
-            } else if ("keep".equals(args[5]) && !world.isAir(blockPos)) {
-                throw new CommandException("commands.setblock.noChange");
-            }
+        if (bl && !predicate.method_19039(serverWorld, blockPos, 2)) {
+            throw field_21783.create();
         }
 
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity != null && blockEntity instanceof Inventory) {
-            ((Inventory)blockEntity).clear();
-        }
-
-        if (!world.setBlockState(blockPos, blockState, 2)) {
-            throw new CommandException("commands.setblock.noChange");
-        }
-
-        if (bl) {
-            BlockEntity blockEntity2 = world.getBlockEntity(blockPos);
-            if (blockEntity2 != null) {
-                nbtCompound.putInt("x", blockPos.getX());
-                nbtCompound.putInt("y", blockPos.getY());
-                nbtCompound.putInt("z", blockPos.getZ());
-                blockEntity2.fromNbt(nbtCompound);
-            }
-        }
-
-        world.method_8531(blockPos, blockState.getBlock(), false);
-        commandSource.setStat(CommandStats.Type.AFFECTED_BLOCKS, 1);
-        run(commandSource, this, "commands.setblock.success");
+        serverWorld.method_16342(blockPos, predicate.method_19037().getBlock());
+        lvt0.method_17459(new TranslatableText("commands.setblock.success", blockPos.getX(), blockPos.getY(), blockPos.getZ()), true);
+        return 1;
     }
 
-    @Override
-    public List<String> method_10738(MinecraftServer server, CommandSource source, String[] strings, @Nullable BlockPos pos) {
-        if (strings.length > 0 && strings.length <= 3) {
-            return method_10707(strings, 0, pos);
-        } else if (strings.length == 4) {
-            return method_10708(strings, Block.REGISTRY.getKeySet());
-        } else {
-            return strings.length == 6 ? method_2894(strings, "replace", "destroy", "keep") : Collections.emptyList();
-        }
+    public interface class_4427 {
+        @Nullable
+        class_4213 filter(BlockBox blockBox, BlockPos blockPos, class_4213 predicate, ServerWorld serverWorld);
+    }
+
+    public enum class_4428 {
+        REPLACE,
+        OUTLINE,
+        HOLLOW,
+        DESTROY;
     }
 }
 

@@ -14,7 +14,6 @@ import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class ModelElementFace {
-    public static final Direction NULL_DIRECTION = null;
     public final Direction cullFace;
     public final int tintIndex;
     public final String textureId;

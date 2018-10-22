@@ -12,7 +12,7 @@ public interface TooltipContext {
         NORMAL(false),
         ADVANCED(true);
 
-        final boolean advanced;
+        private final boolean advanced;
 
         TooltipType(boolean bl) {
             this.advanced = bl;

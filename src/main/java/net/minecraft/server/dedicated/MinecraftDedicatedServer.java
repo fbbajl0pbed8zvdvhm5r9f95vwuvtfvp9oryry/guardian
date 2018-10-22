@@ -1,9 +1,11 @@
 package net.minecraft.server.dedicated;
 
 import com.google.common.collect.Lists;
+import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
+import com.mojang.datafixers.DataFixer;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -13,27 +15,30 @@ import java.net.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.class_3915;
+import net.minecraft.class_4325;
+import net.minecraft.class_4336;
 import net.minecraft.block.entity.SkullBlockEntity;
-import net.minecraft.command.CommandSource;
-import net.minecraft.datafixer.DataFixerUpper;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.network.NetworkEncryptionUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerConfigHandler;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.Console;
 import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
+import net.minecraft.util.JsonHelper;
 import net.minecraft.util.UserCache;
+import net.minecraft.util.Util;
 import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.crash.CrashCallable;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -41,12 +46,12 @@ import net.minecraft.util.snooper.Snooper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.level.LevelGeneratorType;
 import net.minecraft.world.level.LevelInfo;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Environment(EnvType.SERVER)
 public class MinecraftDedicatedServer extends MinecraftServer implements DedicatedServer {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern field_15001 = Pattern.compile("^[a-fA-F0-9]{40}$");
@@ -62,16 +67,26 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     public MinecraftDedicatedServer(
         File file,
-        DataFixerUpper dataFixerUpper,
+        DataFixer dataFixer,
         YggdrasilAuthenticationService yggdrasilAuthenticationService,
         MinecraftSessionService minecraftSessionService,
         GameProfileRepository gameProfileRepository,
         UserCache userCache
     ) {
-        super(file, Proxy.NO_PROXY, dataFixerUpper, yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, userCache);
+        super(
+            file,
+            Proxy.NO_PROXY,
+            dataFixer,
+            new CommandManager(true),
+            yggdrasilAuthenticationService,
+            minecraftSessionService,
+            gameProfileRepository,
+            userCache
+        );
         new Thread("Server Infinisleeper") {
             {
                 this.setDaemon(true);
+                this.setUncaughtExceptionHandler(new class_4325(MinecraftDedicatedServer.LOGGER));
                 this.start();
             }
 
@@ -99,7 +114,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
                     while (
                         !MinecraftDedicatedServer.this.isStopped() && MinecraftDedicatedServer.this.isRunning() && (string = bufferedReader.readLine()) != null
                     ) {
-                        MinecraftDedicatedServer.this.enqueueCommand(string, MinecraftDedicatedServer.this);
+                        MinecraftDedicatedServer.this.method_2065(string, MinecraftDedicatedServer.this.method_20330());
                     }
                 } catch (IOException iOException) {
                     MinecraftDedicatedServer.LOGGER.error("Exception handling console input", iOException);
@@ -107,8 +122,9 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             }
         };
         thread.setDaemon(true);
+        thread.setUncaughtExceptionHandler(new class_4325(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version 1.12.2");
+        LOGGER.info("Starting minecraft server version 1.13.2");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -138,6 +154,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         this.setMotd(this.abstractPropertiesHandler.getOrDefault("motd", "A Minecraft Server"));
         this.setForceGameMode(this.abstractPropertiesHandler.getBooleanOrDefault("force-gamemode", false));
         this.setPlayerIdleTimeout(this.abstractPropertiesHandler.getIntOrDefault("player-idle-timeout", 0));
+        this.method_20350(this.abstractPropertiesHandler.getBooleanOrDefault("enforce-whitelist", false));
         if (this.abstractPropertiesHandler.getIntOrDefault("difficulty", 1) < 0) {
             this.abstractPropertiesHandler.set("difficulty", 0);
         } else if (this.abstractPropertiesHandler.getIntOrDefault("difficulty", 1) > 3) {
@@ -188,7 +205,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         }
 
         this.setPlayerManager(new DedicatedPlayerManager(this));
-        long l = System.nanoTime();
+        long l = Util.method_20230();
         if (this.getLevelName() == null) {
             this.setLevelName(this.abstractPropertiesHandler.getOrDefault("level-name", "world"));
         }
@@ -215,7 +232,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
         this.areCommandBlocksEnabled();
         this.getOpPermissionLevel();
-        this.isSnooperEnabled();
+        this.method_2409();
         this.getNetworkCompressionThreshold();
         this.setWorldHeight(this.abstractPropertiesHandler.getIntOrDefault("max-build-height", 256));
         this.setWorldHeight((this.getWorldHeight() + 8) / 16 * 16);
@@ -225,15 +242,21 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         SkullBlockEntity.method_11665(this.getSessionService());
         UserCache.setUseRemote(this.isOnlineMode());
         LOGGER.info("Preparing level \"{}\"", this.getLevelName());
-        this.setupWorld(this.getLevelName(), this.getLevelName(), m, levelGeneratorType, string3);
-        long o = System.nanoTime() - l;
-        String string4 = String.format("%.3fs", o / 1.0E9);
-        LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", string4);
+        JsonObject jsonObject = new JsonObject();
+        if (levelGeneratorType == LevelGeneratorType.FLAT) {
+            jsonObject.addProperty("flat_world_options", string3);
+        } else if (!string3.isEmpty()) {
+            jsonObject = JsonHelper.method_21502(string3);
+        }
+
+        this.method_20320(this.getLevelName(), this.getLevelName(), m, levelGeneratorType, jsonObject);
+        long o = Util.method_20230() - l;
+        String string4 = String.format(Locale.ROOT, "%.3fs", o / 1.0E9);
+        LOGGER.info("Done ({})! For help, type \"help\"", string4);
         if (this.abstractPropertiesHandler.method_12760("announce-player-achievements")) {
-            this.worlds[0]
-                .getGameRules()
-                .setGameRule(
-                    "announceAdvancements", this.abstractPropertiesHandler.getBooleanOrDefault("announce-player-achievements", true) ? "true" : "false"
+            this.method_20335()
+                .method_16297(
+                    "announceAdvancements", this.abstractPropertiesHandler.getBooleanOrDefault("announce-player-achievements", true) ? "true" : "false", this
                 );
             this.abstractPropertiesHandler.method_12761("announce-player-achievements");
             this.abstractPropertiesHandler.save();
@@ -253,6 +276,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
         if (this.getMaxTickTime() > 0L) {
             Thread thread2 = new Thread(new DedicatedServerWatchdog(this));
+            thread2.setUncaughtExceptionHandler(new class_4336(LOGGER));
             thread2.setName("Server Watchdog");
             thread2.setDaemon(true);
             thread2.start();
@@ -316,17 +340,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Override
     public CrashReport populateCrashReport(CrashReport report) {
         report = super.populateCrashReport(report);
-        report.getSystemDetailsSection().add("Is Modded", new CrashCallable<String>() {
-            public String call() throws Exception {
-                String string = MinecraftDedicatedServer.this.getServerModName();
-                return !"vanilla".equals(string) ? "Definitely; Server brand changed to '" + string + "'" : "Unknown (can't tell)";
-            }
+        report.getSystemDetailsSection().add("Is Modded", () -> {
+            String string = this.getServerModName();
+            return !"vanilla".equals(string) ? "Definitely; Server brand changed to '" + string + "'" : "Unknown (can't tell)";
         });
-        report.getSystemDetailsSection().add("Type", new CrashCallable<String>() {
-            public String call() throws Exception {
-                return "Dedicated Server (map_server.txt)";
-            }
-        });
+        report.getSystemDetailsSection().add("Type", () -> "Dedicated Server (map_server.txt)");
         return report;
     }
 
@@ -336,8 +354,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    protected void tick() {
-        super.tick();
+    protected void method_20347(BooleanSupplier booleanSupplier) {
+        super.method_20347(booleanSupplier);
         this.executeQueuedCommands();
     }
 
@@ -359,18 +377,21 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public boolean isSnooperEnabled() {
-        return this.abstractPropertiesHandler.getBooleanOrDefault("snooper-enabled", true);
+    public boolean method_2409() {
+        if (this.abstractPropertiesHandler.getBooleanOrDefault("snooper-enabled", true)) {
+        }
+
+        return false;
     }
 
-    public void enqueueCommand(String name, CommandSource source) {
-        this.commandQueue.add(new PendingServerCommand(name, source));
+    public void method_2065(String string, class_3915 lvt2) {
+        this.commandQueue.add(new PendingServerCommand(string, lvt2));
     }
 
     public void executeQueuedCommands() {
         while (!this.commandQueue.isEmpty()) {
             PendingServerCommand pendingServerCommand = this.commandQueue.remove(0);
-            this.getCommandManager().execute(pendingServerCommand.source, pendingServerCommand.command);
+            this.method_2971().method_17519(pendingServerCommand.field_2697, pendingServerCommand.command);
         }
     }
 
@@ -386,6 +407,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     public DedicatedPlayerManager getPlayerManager() {
         return (DedicatedPlayerManager)super.getPlayerManager();
+    }
+
+    @Override
+    public boolean shouldBroadcastConsoleToIps() {
+        return true;
     }
 
     @Override
@@ -444,8 +470,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public String openToLAN(GameMode mode, boolean cheats) {
-        return "";
+    public boolean method_20311(GameMode gameMode, boolean bl, int i) {
+        return false;
     }
 
     @Override
@@ -460,7 +486,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public boolean isSpawnProtected(World world, BlockPos pos, PlayerEntity player) {
-        if (world.dimension.getDimensionType().getId() != 0) {
+        if (world.dimension.method_11789() != DimensionType.OVERWORLD) {
             return false;
         }
 
@@ -476,7 +502,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             return false;
         }
 
-        BlockPos blockPos = world.getSpawnPos();
+        BlockPos blockPos = world.method_3585();
         int i = MathHelper.abs(pos.getX() - blockPos.getX());
         int j = MathHelper.abs(pos.getZ() - blockPos.getZ());
         int k = Math.max(i, j);
@@ -501,7 +527,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public boolean shouldBroadcastConsoleToIps() {
+    public boolean method_17412() {
         return this.abstractPropertiesHandler.getBooleanOrDefault("broadcast-console-to-ops", true);
     }
 
@@ -600,7 +626,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Override
     public String executeRconCommand(String name) {
         this.field_13846.destroy();
-        this.provider.execute(this.field_13846, name);
+        this.method_2971().method_17519(this.field_13846.method_21391(), name);
         return this.field_13846.getTextAsString();
     }
 }

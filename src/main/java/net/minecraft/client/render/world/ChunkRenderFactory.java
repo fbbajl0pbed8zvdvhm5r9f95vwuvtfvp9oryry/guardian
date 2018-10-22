@@ -8,6 +8,6 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public interface ChunkRenderFactory {
-    BuiltChunk method_10175(World world, WorldRenderer worldRenderer, int i);
+    BuiltChunk create(World world, WorldRenderer worldRenderer);
 }
 

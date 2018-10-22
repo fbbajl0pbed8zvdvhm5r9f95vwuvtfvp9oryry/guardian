@@ -2,6 +2,7 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4343;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
@@ -9,7 +10,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class EmotionParticle extends Particle {
-    float prevScale;
+    private final float prevScale;
 
     protected EmotionParticle(World world, double d, double e, double f, double g, double h, double i) {
         this(world, d, e, f, g, h, i, 2.0F);
@@ -26,6 +27,7 @@ public class EmotionParticle extends Particle {
         this.prevScale = this.scale;
         this.maxAge = 16;
         this.setMiscTexture(80);
+        this.field_14950 = false;
     }
 
     @Override
@@ -61,10 +63,9 @@ public class EmotionParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
-            Particle particle = new EmotionParticle(world, x, y + 0.5, z, velocityX, velocityY, velocityZ);
+    public static class Factory implements ParticleFactory<class_4343> {
+        public Particle method_19005(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new EmotionParticle(world, d, e + 0.5, f, g, h, i);
             particle.setMiscTexture(81);
             particle.setColor(1.0F, 1.0F, 1.0F);
             return particle;
@@ -72,10 +73,9 @@ public class EmotionParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class HealthFactory implements ParticleFactory {
-        @Override
-        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
-            return new EmotionParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+    public static class HealthFactory implements ParticleFactory<class_4343> {
+        public Particle method_19006(class_4343 particleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new EmotionParticle(world, d, e, f, g, h, i);
         }
     }
 }

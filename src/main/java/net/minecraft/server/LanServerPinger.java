@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4325;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -25,6 +26,7 @@ public class LanServerPinger extends Thread {
         this.motd = string;
         this.addressPort = string2;
         this.setDaemon(true);
+        this.setUncaughtExceptionHandler(new class_4325(LOGGER));
         this.socket = new DatagramSocket();
     }
 

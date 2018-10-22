@@ -7,8 +7,8 @@ import net.minecraft.client.resource.language.I18n;
 @Environment(EnvType.CLIENT)
 public class DownloadingTerrainScreen extends Screen {
     @Override
-    public void init() {
-        this.buttons.clear();
+    public boolean method_18607() {
+        return false;
     }
 
     @Override

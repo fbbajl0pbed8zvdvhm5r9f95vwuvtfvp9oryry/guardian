@@ -1,20 +1,20 @@
 package net.minecraft.scoreboard;
 
 import java.util.Comparator;
+import javax.annotation.Nullable;
 
 public class ScoreboardPlayerScore {
-    public static final Comparator<ScoreboardPlayerScore> field_5683 = new Comparator<ScoreboardPlayerScore>() {
-        public int compare(ScoreboardPlayerScore scoreboardPlayerScore, ScoreboardPlayerScore scoreboardPlayerScore2) {
-            if (scoreboardPlayerScore.getScore() > scoreboardPlayerScore2.getScore()) {
-                return 1;
-            } else {
-                return scoreboardPlayerScore.getScore() < scoreboardPlayerScore2.getScore()
-                    ? -1
-                    : scoreboardPlayerScore2.getPlayerName().compareToIgnoreCase(scoreboardPlayerScore.getPlayerName());
-            }
+    public static final Comparator<ScoreboardPlayerScore> field_5683 = (scoreboardPlayerScore, scoreboardPlayerScore2) -> {
+        if (scoreboardPlayerScore.getScore() > scoreboardPlayerScore2.getScore()) {
+            return 1;
+        } else {
+            return scoreboardPlayerScore.getScore() < scoreboardPlayerScore2.getScore()
+                ? -1
+                : scoreboardPlayerScore2.getPlayerName().compareToIgnoreCase(scoreboardPlayerScore.getPlayerName());
         }
     };
     private final Scoreboard scoreboard;
+    @Nullable
     private final ScoreboardObjective objective;
     private final String playerName;
     private int score;
@@ -25,35 +25,28 @@ public class ScoreboardPlayerScore {
         this.scoreboard = scoreboard;
         this.objective = scoreboardObjective;
         this.playerName = string;
+        this.locked = true;
         this.forceUpdate = true;
     }
 
     public void incrementScore(int score) {
-        if (this.objective.getCriterion().isReadOnly()) {
+        if (this.objective.method_4848().method_4919()) {
             throw new IllegalStateException("Cannot modify read-only score");
         }
 
         this.setScore(this.getScore() + score);
     }
 
-    public void decrementScore(int score) {
-        if (this.objective.getCriterion().isReadOnly()) {
-            throw new IllegalStateException("Cannot modify read-only score");
-        }
-
-        this.setScore(this.getScore() - score);
-    }
-
     public void incrementScore() {
-        if (this.objective.getCriterion().isReadOnly()) {
-            throw new IllegalStateException("Cannot modify read-only score");
-        }
-
         this.incrementScore(1);
     }
 
     public int getScore() {
         return this.score;
+    }
+
+    public void method_18107() {
+        this.setScore(0);
     }
 
     public void setScore(int score) {
@@ -65,6 +58,7 @@ public class ScoreboardPlayerScore {
         }
     }
 
+    @Nullable
     public ScoreboardObjective getObjective() {
         return this.objective;
     }

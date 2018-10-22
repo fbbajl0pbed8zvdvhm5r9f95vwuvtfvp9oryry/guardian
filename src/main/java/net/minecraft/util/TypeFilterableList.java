@@ -23,7 +23,7 @@ public class TypeFilterableList<T> extends AbstractSet<T> {
         this.field_11831.add(class_);
         this.elementsByType.put(class_, this.allElements);
 
-        for (Class<?> class_2 : field_11829) {
+        for (Class<?> class_2 : Lists.newArrayList(field_11829)) {
             this.method_10802(class_2);
         }
     }
@@ -94,18 +94,15 @@ public class TypeFilterableList<T> extends AbstractSet<T> {
         return Iterators.contains(this.method_10806(object.getClass()).iterator(), object);
     }
 
-    public <S> Iterable<S> method_10806(final Class<S> class_) {
-        return new Iterable<S>() {
-            @Override
-            public Iterator<S> iterator() {
-                List<T> list = TypeFilterableList.this.elementsByType.get(TypeFilterableList.this.method_10805(class_));
-                if (list == null) {
-                    return Collections.emptyIterator();
-                }
-
-                Iterator<T> iterator = list.iterator();
-                return Iterators.filter(iterator, class_);
+    public <S> Iterable<S> method_10806(Class<S> class_) {
+        return () -> {
+            List<T> list = this.elementsByType.get(this.method_10805(class_));
+            if (list == null) {
+                return Collections.emptyIterator();
             }
+
+            Iterator<T> iterator = list.iterator();
+            return Iterators.filter(iterator, class_);
         };
     }
 

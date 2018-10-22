@@ -1,9 +1,5 @@
 package net.minecraft.util.math;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
-@Environment(EnvType.CLIENT)
 public class Vec2f {
     public static final Vec2f ZERO = new Vec2f(0.0F, 0.0F);
     public static final Vec2f SOUTH_EAST_UNIT = new Vec2f(1.0F, 1.0F);
@@ -19,6 +15,10 @@ public class Vec2f {
     public Vec2f(float f, float g) {
         this.x = f;
         this.y = g;
+    }
+
+    public boolean method_18011(Vec2f vec2f) {
+        return this.x == vec2f.x && this.y == vec2f.y;
     }
 }
 

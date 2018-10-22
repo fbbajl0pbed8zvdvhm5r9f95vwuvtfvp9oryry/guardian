@@ -58,6 +58,7 @@ public class class_3309<T> {
                 return js[i] == js[j] ? Integer.compare(ks[i], ks[j]) : Integer.compare(js[i], js[j]);
             }
 
+            @Override
             public int compare(Integer integer, Integer integer2) {
                 return this.compare(integer.intValue(), integer2.intValue());
             }

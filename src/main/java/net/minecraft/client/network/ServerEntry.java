@@ -2,7 +2,7 @@ package net.minecraft.client.network;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class ServerEntry {
@@ -13,7 +13,7 @@ public class ServerEntry {
     public ServerEntry(String string, String string2) {
         this.name = string;
         this.address = string2;
-        this.time = MinecraftClient.getTime();
+        this.time = Util.method_20227();
     }
 
     public String getName() {
@@ -25,7 +25,7 @@ public class ServerEntry {
     }
 
     public void updateTime() {
-        this.time = MinecraftClient.getTime();
+        this.time = Util.method_20227();
     }
 }
 

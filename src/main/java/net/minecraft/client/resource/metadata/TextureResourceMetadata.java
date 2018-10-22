@@ -2,10 +2,11 @@ package net.minecraft.client.resource.metadata;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.ResourceMetadataProvider;
+import net.minecraft.client.resource.TextureMetadataSerializer;
 
 @Environment(EnvType.CLIENT)
-public class TextureResourceMetadata implements ResourceMetadataProvider {
+public class TextureResourceMetadata {
+    public static final TextureMetadataSerializer field_21050 = new TextureMetadataSerializer();
     private final boolean field_6674;
     private final boolean field_6675;
 

@@ -6,10 +6,17 @@ import com.google.common.collect.Sets;
 import com.google.common.io.Files;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
+import com.google.gson.internal.Streams;
 import com.google.gson.reflect.TypeToken;
+import com.google.gson.stream.JsonReader;
+import com.mojang.datafixers.DataFixTypes;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.JsonOps;
 import java.io.File;
 import java.io.IOException;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
@@ -29,7 +36,6 @@ import net.minecraft.network.packet.s2c.play.SelectAdvancementTabS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.JsonHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -81,7 +87,7 @@ public class AdvancementFile {
     }
 
     private void method_14928() {
-        for (SimpleAdvancement simpleAdvancement : this.server.method_14910().method_14940()) {
+        for (SimpleAdvancement simpleAdvancement : this.server.method_14910().method_20451()) {
             this.method_14927(simpleAdvancement);
         }
     }
@@ -102,7 +108,7 @@ public class AdvancementFile {
     }
 
     private void method_14932() {
-        for (SimpleAdvancement simpleAdvancement : this.server.method_14910().method_14940()) {
+        for (SimpleAdvancement simpleAdvancement : this.server.method_14910().method_20451()) {
             if (simpleAdvancement.getCriteria().isEmpty()) {
                 this.method_14919(simpleAdvancement, "");
                 simpleAdvancement.getRewards().method_14859(this.player);
@@ -112,9 +118,16 @@ public class AdvancementFile {
 
     private void method_14934() {
         if (this.file.isFile()) {
-            try {
-                String string = Files.toString(this.file, StandardCharsets.UTF_8);
-                Map<Identifier, AdvancementProgress> map = JsonHelper.deserialize(GSON, string, field_16368.getType());
+            try (JsonReader jsonReader = new JsonReader(new StringReader(Files.toString(this.file, StandardCharsets.UTF_8)))) {
+                jsonReader.setLenient(false);
+                Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, Streams.parse(jsonReader));
+                if (!dynamic.get("DataVersion").flatMap(Dynamic::getNumberValue).isPresent()) {
+                    dynamic = dynamic.set("DataVersion", dynamic.createInt(1343));
+                }
+
+                dynamic = this.server.method_20343().update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.getInt("DataVersion"), 1631);
+                dynamic = dynamic.remove("DataVersion");
+                Map<Identifier, AdvancementProgress> map = GSON.getAdapter(field_16368).fromJsonTree(dynamic.getValue());
                 if (map == null) {
                     throw new JsonParseException("Found null for advancements");
                 }
@@ -124,15 +137,15 @@ public class AdvancementFile {
                 for (Entry<Identifier, AdvancementProgress> entry : stream.collect(Collectors.toList())) {
                     SimpleAdvancement simpleAdvancement = this.server.method_14910().method_14938(entry.getKey());
                     if (simpleAdvancement == null) {
-                        LOGGER.warn("Ignored advancement '" + entry.getKey() + "' in progress file " + this.file + " - it doesn't exist anymore?");
+                        LOGGER.warn("Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", entry.getKey(), this.file);
                     } else {
                         this.method_14920(simpleAdvancement, entry.getValue());
                     }
                 }
             } catch (JsonParseException jsonParseException) {
-                LOGGER.error("Couldn't parse player advancements in " + this.file, jsonParseException);
+                LOGGER.error("Couldn't parse player advancements in {}", this.file, jsonParseException);
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't access player advancements in " + this.file, iOException);
+                LOGGER.error("Couldn't access player advancements in {}", this.file, iOException);
             }
         }
 
@@ -158,7 +171,7 @@ public class AdvancementFile {
         try {
             Files.write(GSON.toJson(map), this.file, StandardCharsets.UTF_8);
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't save player advancements to " + this.file, iOException);
+            LOGGER.error("Couldn't save player advancements to {}", this.file, iOException);
         }
     }
 
@@ -243,7 +256,7 @@ public class AdvancementFile {
     }
 
     public void method_14925(ServerPlayerEntity serverPlayerEntity) {
-        if (!this.field_16373.isEmpty() || !this.field_16374.isEmpty()) {
+        if (this.field_16377 || !this.field_16373.isEmpty() || !this.field_16374.isEmpty()) {
             Map<Identifier, AdvancementProgress> map = Maps.newHashMap();
             Set<SimpleAdvancement> set = Sets.newLinkedHashSet();
             Set<Identifier> set2 = Sets.newLinkedHashSet();
@@ -262,7 +275,7 @@ public class AdvancementFile {
                 }
             }
 
-            if (!map.isEmpty() || !set.isEmpty() || !set2.isEmpty()) {
+            if (this.field_16377 || !map.isEmpty() || !set.isEmpty() || !set2.isEmpty()) {
                 serverPlayerEntity.networkHandler.sendPacket(new AdvancementUpdatePacket(this.field_16377, set, set2, map));
                 this.field_16373.clear();
                 this.field_16374.clear();

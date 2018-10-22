@@ -11,11 +11,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BlockBufferBuilderStorage;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -90,9 +92,10 @@ public class ChunkRenderThread implements Runnable {
             chunkBuilder.method_10118();
         } else {
             chunkBuilder.setRenderLayerBuffers(this.method_10139());
-            float f = (float)entity.x;
-            float g = (float)entity.y + entity.getEyeHeight();
-            float h = (float)entity.z;
+            Vec3d vec3d = Camera.getEntityPos(entity, 1.0);
+            float f = (float)vec3d.x;
+            float g = (float)vec3d.y;
+            float h = (float)vec3d.z;
             ChunkBuilder.FunctionType functionType = chunkBuilder.method_10120();
             if (functionType == ChunkBuilder.FunctionType.REBUILD_CHUNK) {
                 chunkBuilder.getBuiltChunk().method_10164(f, g, h, chunkBuilder);
@@ -147,13 +150,8 @@ public class ChunkRenderThread implements Runnable {
                 );
             }
 
-            final ListenableFuture<List<Object>> listenableFuture = Futures.allAsList(list);
-            chunkBuilder.method_10114(new Runnable() {
-                @Override
-                public void run() {
-                    listenableFuture.cancel(false);
-                }
-            });
+            ListenableFuture<List<Object>> listenableFuture = Futures.allAsList(list);
+            chunkBuilder.method_10114(() -> listenableFuture.cancel(false));
             Futures.addCallback(
                 listenableFuture,
                 new FutureCallback<List<Object>>() {

@@ -2,14 +2,15 @@ package net.minecraft.util;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.text.Text;
 
 public interface ProgressListener {
-    void setTitle(String title);
+    void method_21524(Text text);
 
     @Environment(EnvType.CLIENT)
-    void setTitleAndTask(String title);
+    void method_21525(Text text);
 
-    void setTask(String task);
+    void method_21526(Text text);
 
     void setProgressPercentage(int percentage);
 

@@ -27,7 +27,7 @@ public class LowercaseMap<V> implements Map<String, V> {
 
     @Override
     public boolean containsValue(Object object) {
-        return this.delegate.containsKey(object);
+        return this.delegate.containsValue(object);
     }
 
     @Override

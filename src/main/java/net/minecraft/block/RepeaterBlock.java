@@ -3,96 +3,71 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.particle.ParticleType;
+import net.minecraft.class_4338;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntProperty;
-import net.minecraft.util.BlockMirror;
-import net.minecraft.util.BlockRotation;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.states.property.Properties;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.IWorld;
+import net.minecraft.world.RenderBlockView;
 import net.minecraft.world.World;
 
 public class RepeaterBlock extends AbstractRedstoneGateBlock {
-    public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
-    public static final IntProperty DELAY = IntProperty.of("delay", 1, 4);
+    public static final BooleanProperty field_18457 = Properties.LOCKED;
+    public static final IntProperty field_18458 = Properties.DELAY;
 
-    protected RepeaterBlock(boolean bl) {
-        super(bl);
-        this.setDefaultState(this.stateManager.getDefaultState().with(DIRECTION, Direction.NORTH).with(DELAY, 1).with(LOCKED, false));
+    protected RepeaterBlock(Block.Builder builder) {
+        super(builder);
+        this.setDefaultState(
+            this.stateManager
+                .method_16923()
+                .withProperty(FACING, Direction.NORTH)
+                .withProperty(field_18458, 1)
+                .withProperty(field_18457, false)
+                .withProperty(POWERED, false)
+        );
     }
 
     @Override
-    public String getTranslatedName() {
-        return CommonI18n.translate("item.diode.name");
-    }
-
-    @Override
-    public BlockState getBlockState(BlockState state, BlockView view, BlockPos pos) {
-        return state.with(LOCKED, this.isLocked(view, pos, state));
-    }
-
-    @Override
-    public BlockState withRotation(BlockState state, BlockRotation rotation) {
-        return state.with(DIRECTION, rotation.rotate(state.get(DIRECTION)));
-    }
-
-    @Override
-    public BlockState withMirror(BlockState state, BlockMirror mirror) {
-        return state.withRotation(mirror.getRotation(state.get(DIRECTION)));
-    }
-
-    @Override
-    public boolean use(World world, BlockPos pos, BlockState state, PlayerEntity player, Hand hand, Direction direction, float f, float g, float h) {
+    public boolean onUse(
+        BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, Direction direction, float distanceX, float distanceY, float distanceZ
+    ) {
         if (!player.abilities.allowModifyWorld) {
             return false;
         }
 
-        world.setBlockState(pos, state.withDefaultValue(DELAY), 3);
+        world.setBlockState(pos, state.method_16930(field_18458), 3);
         return true;
     }
 
     @Override
     protected int getUpdateDelayInternal(BlockState state) {
-        return state.get(DELAY) * 2;
+        return state.getProperty(field_18458) * 2;
     }
 
     @Override
-    protected BlockState getPoweredState(BlockState state) {
-        Integer integer = state.get(DELAY);
-        Boolean boolean_ = state.get(LOCKED);
-        Direction direction = state.get(DIRECTION);
-        return Blocks.POWERED_REPEATER.getDefaultState().with(DIRECTION, direction).with(DELAY, integer).with(LOCKED, boolean_);
+    public BlockState getPlacementState(ItemPlacementContext context) {
+        BlockState blockState = super.getPlacementState(context);
+        return blockState.withProperty(field_18457, this.isLocked(context.getWorld(), context.getBlockPos(), blockState));
     }
 
     @Override
-    protected BlockState getUnpoweredState(BlockState state) {
-        Integer integer = state.get(DELAY);
-        Boolean boolean_ = state.get(LOCKED);
-        Direction direction = state.get(DIRECTION);
-        return Blocks.UNPOWERED_REPEATER.getDefaultState().with(DIRECTION, direction).with(DELAY, integer).with(LOCKED, boolean_);
+    public BlockState getStateForNeighborUpdate(
+        BlockState state, Direction direction, BlockState neighborState, IWorld world, BlockPos pos, BlockPos neighborPos
+    ) {
+        return !world.method_16390() && direction.getAxis() != state.getProperty(FACING).getAxis()
+            ? state.withProperty(field_18457, this.isLocked(world, pos, state))
+            : super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
     }
 
     @Override
-    public Item getDropItem(BlockState state, Random random, int id) {
-        return Items.REPEATER;
-    }
-
-    @Override
-    public ItemStack getItemStack(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Items.REPEATER);
-    }
-
-    @Override
-    public boolean isLocked(BlockView view, BlockPos pos, BlockState state) {
-        return this.getMaxInputLevelSides(view, pos, state) > 0;
+    public boolean isLocked(RenderBlockView world, BlockPos pos, BlockState state) {
+        return this.getMaxInputLevelSides(world, pos, state) > 0;
     }
 
     @Override
@@ -103,44 +78,26 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-        if (this.powered) {
-            Direction direction = state.get(DIRECTION);
+        if (state.getProperty(POWERED)) {
+            Direction direction = state.getProperty(FACING);
             double d = pos.getX() + 0.5F + (random.nextFloat() - 0.5F) * 0.2;
             double e = pos.getY() + 0.4F + (random.nextFloat() - 0.5F) * 0.2;
             double f = pos.getZ() + 0.5F + (random.nextFloat() - 0.5F) * 0.2;
             float g = -5.0F;
             if (random.nextBoolean()) {
-                g = state.get(DELAY) * 2 - 1;
+                g = state.getProperty(field_18458) * 2 - 1;
             }
 
             g /= 16.0F;
             double h = g * direction.getOffsetX();
             double i = g * direction.getOffsetZ();
-            world.addParticle(ParticleType.REDSTONE, d + h, e, f + i, 0.0, 0.0, 0.0);
+            world.method_16343(class_4338.field_21339, d + h, e, f + i, 0.0, 0.0, 0.0);
         }
     }
 
     @Override
-    public void onBreaking(World world, BlockPos pos, BlockState state) {
-        super.onBreaking(world, pos, state);
-        this.updateTarget(world, pos, state);
-    }
-
-    @Override
-    public BlockState stateFromData(int data) {
-        return this.getDefaultState().with(DIRECTION, Direction.fromHorizontal(data)).with(LOCKED, false).with(DELAY, 1 + (data >> 2));
-    }
-
-    @Override
-    public int getData(BlockState state) {
-        int i = 0;
-        i |= state.get(DIRECTION).getHorizontal();
-        return i | state.get(DELAY) - 1 << 2;
-    }
-
-    @Override
-    protected StateManager appendProperties() {
-        return new StateManager(this, DIRECTION, DELAY, LOCKED);
+    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        builder.method_16928(FACING, field_18458, field_18457, POWERED);
     }
 }
 

@@ -1,8 +1,9 @@
 package net.minecraft;
 
 import com.google.common.collect.Lists;
-import java.util.BitSet;
+import com.google.common.collect.Sets;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
@@ -10,41 +11,52 @@ import net.minecraft.recipe.RecipeType;
 
 @Environment(EnvType.CLIENT)
 public class class_3286 {
-    private List<RecipeType> field_16079 = Lists.newArrayList();
-    private final BitSet field_16080 = new BitSet();
-    private final BitSet field_16081 = new BitSet();
-    private final BitSet field_16082 = new BitSet();
+    private final List<RecipeType> field_16079 = Lists.newArrayList();
+    private final Set<RecipeType> field_20456 = Sets.newHashSet();
+    private final Set<RecipeType> field_20457 = Sets.newHashSet();
+    private final Set<RecipeType> field_20458 = Sets.newHashSet();
     private boolean field_16083 = true;
 
     public boolean method_14625() {
-        return !this.field_16082.isEmpty();
+        return !this.field_20458.isEmpty();
     }
 
-    public void method_14628(class_3355 lvt1) {
-        for (int i = 0; i < this.field_16079.size(); i++) {
-            this.field_16082.set(i, lvt1.method_14987(this.field_16079.get(i)));
+    public void method_14628(class_4471 lvt1) {
+        for (RecipeType recipeType : this.field_16079) {
+            if (lvt1.method_21399(recipeType)) {
+                this.field_20458.add(recipeType);
+            }
         }
     }
 
-    public void method_14626(class_3175 lvt1, int i, int j, class_3355 lvt4) {
+    public void method_14626(class_3175 lvt1, int i, int j, class_4471 lvt4) {
         for (int k = 0; k < this.field_16079.size(); k++) {
             RecipeType recipeType = this.field_16079.get(k);
-            boolean bl = recipeType.method_14250(i, j) && lvt4.method_14987(recipeType);
-            this.field_16081.set(k, bl);
-            this.field_16080.set(k, bl && lvt1.method_14172(recipeType, null));
+            boolean bl = recipeType.method_14250(i, j) && lvt4.method_21399(recipeType);
+            if (bl) {
+                this.field_20457.add(recipeType);
+            } else {
+                this.field_20457.remove(recipeType);
+            }
+
+            if (bl && lvt1.method_14172(recipeType, null)) {
+                this.field_20456.add(recipeType);
+            } else {
+                this.field_20456.remove(recipeType);
+            }
         }
     }
 
     public boolean method_14627(RecipeType recipeType) {
-        return this.field_16080.get(this.field_16079.indexOf(recipeType));
+        return this.field_20456.contains(recipeType);
     }
 
     public boolean method_14630() {
-        return !this.field_16080.isEmpty();
+        return !this.field_20456.isEmpty();
     }
 
     public boolean method_14633() {
-        return !this.field_16081.isEmpty();
+        return !this.field_20457.isEmpty();
     }
 
     public List<RecipeType> method_14634() {
@@ -53,10 +65,11 @@ public class class_3286 {
 
     public List<RecipeType> method_14629(boolean bl) {
         List<RecipeType> list = Lists.newArrayList();
+        Set<RecipeType> set = bl ? this.field_20456 : this.field_20457;
 
-        for (int i = this.field_16082.nextSetBit(0); i >= 0; i = this.field_16082.nextSetBit(i + 1)) {
-            if ((bl ? this.field_16080 : this.field_16081).get(i)) {
-                list.add(this.field_16079.get(i));
+        for (RecipeType recipeType : this.field_16079) {
+            if (set.contains(recipeType)) {
+                list.add(recipeType);
             }
         }
 
@@ -66,9 +79,9 @@ public class class_3286 {
     public List<RecipeType> method_14632(boolean bl) {
         List<RecipeType> list = Lists.newArrayList();
 
-        for (int i = this.field_16082.nextSetBit(0); i >= 0; i = this.field_16082.nextSetBit(i + 1)) {
-            if (this.field_16081.get(i) && this.field_16080.get(i) == bl) {
-                list.add(this.field_16079.get(i));
+        for (RecipeType recipeType : this.field_16079) {
+            if (this.field_20457.contains(recipeType) && this.field_20456.contains(recipeType) == bl) {
+                list.add(recipeType);
             }
         }
 

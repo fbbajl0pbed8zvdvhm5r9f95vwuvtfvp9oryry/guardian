@@ -1,6 +1,7 @@
 package net.minecraft.client.render.entity;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
@@ -14,7 +15,6 @@ import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -25,45 +25,44 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
     }
 
     public void render(FallingBlockEntity fallingBlockEntity, double d, double e, double f, float g, float h) {
-        if (fallingBlockEntity.getBlockState() != null) {
-            BlockState blockState = fallingBlockEntity.getBlockState();
-            if (blockState.getRenderType() == BlockRenderType.MODEL) {
-                World world = fallingBlockEntity.method_3056();
-                if (blockState != world.getBlockState(new BlockPos(fallingBlockEntity)) && blockState.getRenderType() != BlockRenderType.INVISIBLE) {
-                    this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
-                    GlStateManager.pushMatrix();
-                    GlStateManager.disableLighting();
-                    Tessellator tessellator = Tessellator.getInstance();
-                    BufferBuilder bufferBuilder = tessellator.getBuffer();
-                    if (this.field_13631) {
-                        GlStateManager.enableColorMaterial();
-                        GlStateManager.method_12309(this.method_12454(fallingBlockEntity));
-                    }
-
-                    bufferBuilder.begin(7, VertexFormats.BLOCK);
-                    BlockPos blockPos = new BlockPos(fallingBlockEntity.x, fallingBlockEntity.getBoundingBox().maxY, fallingBlockEntity.z);
-                    GlStateManager.translate((float)(d - blockPos.getX() - 0.5), (float)(e - blockPos.getY()), (float)(f - blockPos.getZ() - 0.5));
-                    BlockRenderManager blockRenderManager = MinecraftClient.getInstance().getBlockRenderManager();
-                    blockRenderManager.getModelRenderer()
-                        .method_9963(
-                            world,
-                            blockRenderManager.method_12346(blockState),
-                            blockState,
-                            blockPos,
-                            bufferBuilder,
-                            false,
-                            MathHelper.hashCode(fallingBlockEntity.getFallingBlockPos())
-                        );
-                    tessellator.draw();
-                    if (this.field_13631) {
-                        GlStateManager.method_12315();
-                        GlStateManager.disableColorMaterial();
-                    }
-
-                    GlStateManager.enableLighting();
-                    GlStateManager.popMatrix();
-                    super.render(fallingBlockEntity, d, e, f, g, h);
+        BlockState blockState = fallingBlockEntity.getBlockState();
+        if (blockState.getRenderType() == BlockRenderType.MODEL) {
+            World world = fallingBlockEntity.method_3056();
+            if (blockState != world.getBlockState(new BlockPos(fallingBlockEntity)) && blockState.getRenderType() != BlockRenderType.INVISIBLE) {
+                this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
+                GlStateManager.pushMatrix();
+                GlStateManager.disableLighting();
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
+                if (this.field_13631) {
+                    GlStateManager.enableColorMaterial();
+                    GlStateManager.method_12309(this.method_12454(fallingBlockEntity));
                 }
+
+                bufferBuilder.begin(7, VertexFormats.BLOCK);
+                BlockPos blockPos = new BlockPos(fallingBlockEntity.x, fallingBlockEntity.getBoundingBox().maxY, fallingBlockEntity.z);
+                GlStateManager.translate((float)(d - blockPos.getX() - 0.5), (float)(e - blockPos.getY()), (float)(f - blockPos.getZ() - 0.5));
+                BlockRenderManager blockRenderManager = MinecraftClient.getInstance().getBlockRenderManager();
+                blockRenderManager.getModelRenderer()
+                    .method_19197(
+                        world,
+                        blockRenderManager.method_12346(blockState),
+                        blockState,
+                        blockPos,
+                        bufferBuilder,
+                        false,
+                        new Random(),
+                        blockState.getRenderingSeed(fallingBlockEntity.getFallingBlockPos())
+                    );
+                tessellator.draw();
+                if (this.field_13631) {
+                    GlStateManager.method_12315();
+                    GlStateManager.disableColorMaterial();
+                }
+
+                GlStateManager.enableLighting();
+                GlStateManager.popMatrix();
+                super.render(fallingBlockEntity, d, e, f, g, h);
             }
         }
     }

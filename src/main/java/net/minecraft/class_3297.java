@@ -1,45 +1,46 @@
 package net.minecraft;
 
-import java.util.ArrayList;
+import com.google.common.collect.ForwardingList;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.collection.DefaultedList;
 
 @Environment(EnvType.CLIENT)
-public class class_3297 extends ArrayList<ItemStack> {
-    public static final int field_16135 = PlayerInventory.getHotbarSize();
+public class class_3297 extends ForwardingList<ItemStack> {
+    private final DefaultedList<ItemStack> field_20640 = DefaultedList.ofSize(PlayerInventory.getHotbarSize(), ItemStack.EMPTY);
 
-    public class_3297() {
-        this.ensureCapacity(field_16135);
-
-        for (int i = 0; i < field_16135; i++) {
-            this.add(ItemStack.EMPTY);
-        }
+    @Override
+    protected List<ItemStack> delegate() {
+        return this.field_20640;
     }
 
     public NbtList method_14677() {
         NbtList nbtList = new NbtList();
 
-        for (int i = 0; i < field_16135; i++) {
-            nbtList.add(this.get(i).toNbt(new NbtCompound()));
+        for (ItemStack itemStack : this.delegate()) {
+            nbtList.add(itemStack.toNbt(new NbtCompound()));
         }
 
         return nbtList;
     }
 
     public void method_14678(NbtList nbtList) {
-        for (int i = 0; i < field_16135; i++) {
-            this.set(i, new ItemStack(nbtList.getCompound(i)));
+        List<ItemStack> list = this.delegate();
+
+        for (int i = 0; i < list.size(); i++) {
+            list.set(i, ItemStack.from(nbtList.getCompound(i)));
         }
     }
 
     @Override
     public boolean isEmpty() {
-        for (int i = 0; i < field_16135; i++) {
-            if (!this.get(i).isEmpty()) {
+        for (ItemStack itemStack : this.delegate()) {
+            if (!itemStack.isEmpty()) {
                 return false;
             }
         }

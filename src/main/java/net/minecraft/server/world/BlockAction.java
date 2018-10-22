@@ -11,13 +11,17 @@ public class BlockAction {
 
     public BlockAction(BlockPos blockPos, Block block, int i, int j) {
         this.pos = blockPos;
+        this.block = block;
         this.type = i;
         this.data = j;
-        this.block = block;
     }
 
     public BlockPos getPos() {
         return this.pos;
+    }
+
+    public Block getBlock() {
+        return this.block;
     }
 
     public int getType() {
@@ -26,10 +30,6 @@ public class BlockAction {
 
     public int getData() {
         return this.data;
-    }
-
-    public Block getBlock() {
-        return this.block;
     }
 
     @Override

@@ -3,18 +3,18 @@ package net.minecraft.server.dedicated.gui;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 import javax.swing.JComponent;
 import javax.swing.Timer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Util;
 
-@Environment(EnvType.SERVER)
 public class PlayerStatsGui extends JComponent {
-    private static final DecimalFormat AVG_TICK_FORMAT = new DecimalFormat("########0.000");
+    private static final DecimalFormat AVG_TICK_FORMAT = Util.make(
+        new DecimalFormat("########0.000"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
+    );
     private final int[] memoryUsePercentage = new int[256];
     private int field_2763;
     private final String[] lines = new String[11];
@@ -25,18 +25,12 @@ public class PlayerStatsGui extends JComponent {
         this.setPreferredSize(new Dimension(456, 246));
         this.setMinimumSize(new Dimension(456, 246));
         this.setMaximumSize(new Dimension(456, 246));
-        new Timer(500, new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent actionEvent) {
-                PlayerStatsGui.this.method_2086();
-            }
-        }).start();
+        new Timer(500, actionEvent -> this.method_2086()).start();
         this.setBackground(Color.BLACK);
     }
 
     private void method_2086() {
         long l = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-        System.gc();
         this.lines[0] = "Memory use: " + l / 1024L / 1024L + " mb (" + Runtime.getRuntime().freeMemory() * 100L / Runtime.getRuntime().maxMemory() + "% free)";
         this.lines[1] = "Avg tick: " + AVG_TICK_FORMAT.format(this.average(this.server.lastTickLengths) * 1.0E-6) + " ms";
         this.memoryUsePercentage[this.field_2763++ & 0xFF] = (int)(l * 100L / Runtime.getRuntime().maxMemory());

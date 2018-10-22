@@ -11,7 +11,6 @@ public class PathMinHeap {
     private final PathNode[] field_13084;
     private PathNode[] field_13085 = new PathNode[0];
     private PathNode[] field_13086 = new PathNode[0];
-    @Environment(EnvType.CLIENT)
     private PathNode field_13087;
     private int field_13088;
     private int field_13089;
@@ -104,7 +103,7 @@ public class PathMinHeap {
         return this.field_13086;
     }
 
-    @Environment(EnvType.CLIENT)
+    @Nullable
     public PathNode method_13399() {
         return this.field_13087;
     }

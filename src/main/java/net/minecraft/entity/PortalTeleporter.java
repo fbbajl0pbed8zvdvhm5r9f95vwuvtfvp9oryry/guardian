@@ -14,19 +14,21 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.dimension.DimensionType;
 
 public class PortalTeleporter {
+    private static final NetherPortalBlock field_17510 = (NetherPortalBlock)Blocks.NETHER_PORTAL;
     private final ServerWorld world;
     private final Random random;
     private final Long2ObjectMap<PortalTeleporter.Position> cache = new Long2ObjectOpenHashMap<>(4096);
 
     public PortalTeleporter(ServerWorld serverWorld) {
         this.world = serverWorld;
-        this.random = new Random(serverWorld.getSeed());
+        this.random = new Random(serverWorld.method_3581());
     }
 
     public void method_8583(Entity entity, float f) {
-        if (this.world.dimension.getDimensionType().getId() != 1) {
+        if (this.world.dimension.method_11789() != DimensionType.THE_END) {
             if (!this.method_8584(entity, f)) {
                 this.method_3803(entity);
                 this.method_8584(entity, f);
@@ -80,11 +82,8 @@ public class PortalTeleporter {
 
                     while (blockPos3.getY() >= 0) {
                         BlockPos blockPos4 = blockPos3.down();
-                        if (this.world.getBlockState(blockPos3).getBlock() == Blocks.NETHER_PORTAL) {
-                            for (blockPos4 = blockPos3.down();
-                                this.world.getBlockState(blockPos4).getBlock() == Blocks.NETHER_PORTAL;
-                                blockPos4 = blockPos3.down()
-                            ) {
+                        if (this.world.getBlockState(blockPos3).getBlock() == field_17510) {
+                            for (blockPos4 = blockPos3.down(); this.world.getBlockState(blockPos4).getBlock() == field_17510; blockPos4 = blockPos3.down()) {
                                 blockPos3 = blockPos4;
                             }
 
@@ -108,7 +107,7 @@ public class PortalTeleporter {
 
             double g = blockPos.getX() + 0.5;
             double h = blockPos.getZ() + 0.5;
-            BlockPattern.Result result = Blocks.NETHER_PORTAL.findPortal(this.world, blockPos);
+            BlockPattern.Result result = field_17510.method_8848(this.world, blockPos);
             boolean bl2 = result.getForwards().rotateYClockwise().getAxisDirection() == Direction.AxisDirection.NEGATIVE;
             double o = result.getForwards().getAxis() == Direction.Axis.X ? result.getFrontTopLeft().getZ() : result.getFrontTopLeft().getX();
             double p = result.getFrontTopLeft().getY() + 1 - entity.getLastNetherPortalDirectionVector().y * result.getHeight();
@@ -153,6 +152,7 @@ public class PortalTeleporter {
             entity.yaw = f - entity.getLastNetherPortalDirection().getOpposite().getHorizontal() * 90 + result.getForwards().getHorizontal() * 90;
             if (entity instanceof ServerPlayerEntity) {
                 ((ServerPlayerEntity)entity).networkHandler.requestTeleport(g, p, h, entity.yaw, entity.pitch);
+                ((ServerPlayerEntity)entity).networkHandler.method_12823();
             } else {
                 entity.refreshPositionAndAngles(g, p, h, entity.yaw, entity.pitch);
             }
@@ -182,10 +182,10 @@ public class PortalTeleporter {
             for (int s = l - 16; s <= l + 16; s++) {
                 double f = s + 0.5 - entity.z;
 
-                label296:
+                label279:
                 for (int t = this.world.getEffectiveHeight() - 1; t >= 0; t--) {
-                    if (this.world.isAir(mutable.setPosition(r, t, s))) {
-                        while (t > 0 && this.world.isAir(mutable.setPosition(r, t - 1, s))) {
+                    if (this.world.method_8579(mutable.setPosition(r, t, s))) {
+                        while (t > 0 && this.world.method_8579(mutable.setPosition(r, t - 1, s))) {
                             t--;
                         }
 
@@ -204,8 +204,8 @@ public class PortalTeleporter {
                                         int bb = t + z;
                                         int cb = s + (y - 1) * w - x * v;
                                         mutable.setPosition(ab, bb, cb);
-                                        if (z < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || z >= 0 && !this.world.isAir(mutable)) {
-                                            continue label296;
+                                        if (z < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || z >= 0 && !this.world.method_8579(mutable)) {
+                                            continue label279;
                                         }
                                     }
                                 }
@@ -233,10 +233,10 @@ public class PortalTeleporter {
                 for (int fb = l - 16; fb <= l + 16; fb++) {
                     double gb = fb + 0.5 - entity.z;
 
-                    label233:
+                    label216:
                     for (int hb = this.world.getEffectiveHeight() - 1; hb >= 0; hb--) {
-                        if (this.world.isAir(mutable.setPosition(db, hb, fb))) {
-                            while (hb > 0 && this.world.isAir(mutable.setPosition(db, hb - 1, fb))) {
+                        if (this.world.method_8579(mutable.setPosition(db, hb, fb))) {
+                            while (hb > 0 && this.world.method_8579(mutable.setPosition(db, hb - 1, fb))) {
                                 hb--;
                             }
 
@@ -250,8 +250,10 @@ public class PortalTeleporter {
                                         int ob = hb + mb;
                                         int pb = fb + (lb - 1) * kb;
                                         mutable.setPosition(nb, ob, pb);
-                                        if (mb < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || mb >= 0 && !this.world.isAir(mutable)) {
-                                            continue label233;
+                                        if (mb < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || mb >= 0 && !this.world.method_8579(mutable)
+                                            )
+                                         {
+                                            continue label216;
                                         }
                                     }
                                 }
@@ -294,33 +296,28 @@ public class PortalTeleporter {
                         int cc = ub + ac;
                         int dc = vb + (zb - 1) * xb - yb * wb;
                         boolean bl = ac < 0;
-                        this.world.setBlockState(new BlockPos(bc, cc, dc), bl ? Blocks.OBSIDIAN.getDefaultState() : Blocks.AIR.getDefaultState());
+                        mutable.setPosition(bc, cc, dc);
+                        this.world.setBlockState(mutable, bl ? Blocks.OBSIDIAN.getDefaultState() : Blocks.AIR.getDefaultState());
                     }
                 }
             }
         }
 
-        BlockState blockState = Blocks.NETHER_PORTAL.getDefaultState().with(NetherPortalBlock.AXIS, wb == 0 ? Direction.Axis.Z : Direction.Axis.X);
-
-        for (int ec = 0; ec < 4; ec++) {
-            for (int fc = 0; fc < 4; fc++) {
-                for (int gc = -1; gc < 4; gc++) {
-                    int hc = tb + (fc - 1) * wb;
-                    int ic = ub + gc;
-                    int jc = vb + (fc - 1) * xb;
-                    boolean bl2 = fc == 0 || fc == 3 || gc == -1 || gc == 3;
-                    this.world.setBlockState(new BlockPos(hc, ic, jc), bl2 ? Blocks.OBSIDIAN.getDefaultState() : blockState, 2);
+        for (int ec = -1; ec < 3; ec++) {
+            for (int fc = -1; fc < 4; fc++) {
+                if (ec == -1 || ec == 2 || fc == -1 || fc == 3) {
+                    mutable.setPosition(tb + ec * wb, ub + fc, vb + ec * xb);
+                    this.world.setBlockState(mutable, Blocks.OBSIDIAN.getDefaultState(), 3);
                 }
             }
+        }
 
-            for (int kc = 0; kc < 4; kc++) {
-                for (int lc = -1; lc < 4; lc++) {
-                    int mc = tb + (kc - 1) * wb;
-                    int nc = ub + lc;
-                    int oc = vb + (kc - 1) * xb;
-                    BlockPos blockPos = new BlockPos(mc, nc, oc);
-                    this.world.method_13692(blockPos, this.world.getBlockState(blockPos).getBlock(), false);
-                }
+        BlockState blockState = field_17510.getDefaultState().withProperty(NetherPortalBlock.field_18409, wb == 0 ? Direction.Axis.Z : Direction.Axis.X);
+
+        for (int gc = 0; gc < 2; gc++) {
+            for (int hc = 0; hc < 3; hc++) {
+                mutable.setPosition(tb + gc * wb, ub + hc, vb + gc * xb);
+                this.world.setBlockState(mutable, blockState, 18);
             }
         }
 

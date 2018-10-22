@@ -5,8 +5,6 @@ import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Set;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.network.packet.s2c.play.BossBarS2CPacket;
 import net.minecraft.text.Text;
@@ -29,7 +27,6 @@ public class class_2925 extends class_2957 {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void setColor(class_2957.Color color) {
         if (color != this.color) {
@@ -38,7 +35,6 @@ public class class_2925 extends class_2957 {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void setDivision(class_2957.Division division) {
         if (division != this.division) {
@@ -105,6 +101,18 @@ public class class_2925 extends class_2957 {
         if (this.field_13847.remove(player) && this.field_13849) {
             player.networkHandler.sendPacket(new BossBarS2CPacket(BossBarS2CPacket.Action.REMOVE, this));
         }
+    }
+
+    public void method_21246() {
+        if (!this.field_13847.isEmpty()) {
+            for (ServerPlayerEntity serverPlayerEntity : this.field_13847) {
+                this.method_12769(serverPlayerEntity);
+            }
+        }
+    }
+
+    public boolean method_21247() {
+        return this.field_13849;
     }
 
     public void method_12771(boolean bl) {
