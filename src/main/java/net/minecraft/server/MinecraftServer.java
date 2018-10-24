@@ -535,7 +535,7 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w43a", 440));
+                this.status.setVersion(new ServerStatus.Version("18w43b", 441));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -882,7 +882,7 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
     }
 
     public String getGameVersion() {
-        return "18w43a";
+        return "18w43b";
     }
 
     public int getPlayerCount() {

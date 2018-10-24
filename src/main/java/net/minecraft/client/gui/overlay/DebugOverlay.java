@@ -2,9 +2,11 @@ package net.minecraft.client.gui.overlay;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.DataFixUtils;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
@@ -135,7 +137,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w43a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w43b (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
@@ -165,28 +167,16 @@ public class DebugOverlay extends GuiElement {
         }
 
         DimensionType dimensionType = this.minecraft.world.dimension.getType();
-        World world;
-        if (integratedServer != null && integratedServer.getWorld(dimensionType) != null) {
-            world = integratedServer.getWorld(dimensionType);
-        } else {
-            world = this.minecraft.world;
-        }
-
-        ChunkPos chunkPos = new ChunkPos(blockPos.getX() >> 4, blockPos.getZ() >> 4);
-        if (this.minecraft.world != null && !Objects.equals(this.f_99616116, chunkPos)) {
-            this.f_96358889 = this.minecraft.world.getChunkAt(chunkPos.x, chunkPos.z);
-            if (integratedServer != null && integratedServer.getWorld(dimensionType) != null) {
-                this.f_07270911 = integratedServer.submit(() -> world.getChunkAt(chunkPos.x, chunkPos.z));
-            } else {
-                this.f_07270911 = CompletableFuture.completedFuture(this.f_96358889);
-            }
-
+        ChunkPos chunkPos = new ChunkPos(blockPos);
+        if (!Objects.equals(this.f_99616116, chunkPos)) {
             this.f_99616116 = chunkPos;
+            this.m_45421484();
         }
 
+        World world = this.m_26087298();
         SavedForcedChunkData savedForcedChunkData = world.loadSavedData(dimensionType, SavedForcedChunkData::new, "chunks");
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w43a ("
+            "Minecraft 18w43b ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -221,20 +211,21 @@ public class DebugOverlay extends GuiElement {
         );
         if (this.minecraft.world != null) {
             if (this.minecraft.world.isChunkLoaded(blockPos)) {
-                if (this.f_96358889.isEmpty()) {
+                WorldChunk worldChunk = this.m_30569687();
+                if (worldChunk.isEmpty()) {
                     list.add("Waiting for chunk...");
                 } else {
                     list.add(
                         "Client Light: "
-                            + this.f_96358889.getLight(blockPos, 0)
+                            + worldChunk.getLight(blockPos, 0)
                             + " ("
                             + this.minecraft.world.getLight(LightType.SKY, blockPos)
                             + " sky, "
                             + this.minecraft.world.getLight(LightType.BLOCK, blockPos)
                             + " block)"
                     );
-                    WorldChunk worldChunk = this.f_07270911.getNow(null);
-                    if (worldChunk != null) {
+                    WorldChunk worldChunk2 = this.m_66518685();
+                    if (worldChunk2 != null) {
                         C_04050123 c_04050123 = world.getChunkSource().m_42492483();
                         list.add(
                             "Server Light: ("
@@ -246,12 +237,12 @@ public class DebugOverlay extends GuiElement {
                     }
 
                     if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
-                        list.add("Biome: " + Registry.BIOME.getKey(this.f_96358889.getBiome(blockPos)));
+                        list.add("Biome: " + Registry.BIOME.getKey(worldChunk.getBiome(blockPos)));
                         long l = 0L;
                         float h = 0.0F;
-                        if (worldChunk != null) {
+                        if (worldChunk2 != null) {
                             h = world.getMoonSize();
-                            l = worldChunk.getInhabitedTime();
+                            l = worldChunk2.getInhabitedTime();
                         }
 
                         LocalDifficulty localDifficulty = new LocalDifficulty(world.getDifficulty(), world.getTimeOfDay(), l, h);
@@ -288,6 +279,34 @@ public class DebugOverlay extends GuiElement {
         }
 
         return list;
+    }
+
+    private World m_26087298() {
+        return DataFixUtils.orElse(
+            Optional.ofNullable(this.minecraft.getServer()).map(integratedServer -> integratedServer.getWorld(this.minecraft.world.dimension.getType())),
+            this.minecraft.world
+        );
+    }
+
+    private WorldChunk m_66518685() {
+        if (this.f_07270911 == null) {
+            IntegratedServer integratedServer = this.minecraft.getServer();
+            if (integratedServer != null && integratedServer.getWorld(this.minecraft.world.dimension.getType()) != null) {
+                this.f_07270911 = integratedServer.submit(() -> this.m_26087298().getChunkAt(this.f_99616116.x, this.f_99616116.z));
+            } else {
+                this.f_07270911 = CompletableFuture.completedFuture(this.m_30569687());
+            }
+        }
+
+        return this.f_07270911.getNow(null);
+    }
+
+    private WorldChunk m_30569687() {
+        if (this.f_96358889 == null) {
+            this.f_96358889 = this.minecraft.world.getChunkAt(this.f_99616116.x, this.f_99616116.z);
+        }
+
+        return this.f_96358889;
     }
 
     protected List<String> getSystemInfo() {

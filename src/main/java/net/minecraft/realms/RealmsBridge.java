@@ -75,7 +75,7 @@ public class RealmsBridge extends RealmsScreen {
     }
 
     public static String m_58806805() {
-        return "18w43a";
+        return "18w43b";
     }
 }
 

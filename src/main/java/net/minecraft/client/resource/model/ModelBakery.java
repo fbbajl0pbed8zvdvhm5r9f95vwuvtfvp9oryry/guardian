@@ -32,6 +32,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockModelShaper;
 import net.minecraft.client.render.model.block.BlockModel;
 import net.minecraft.client.render.model.block.BlockModelDefinition;
+import net.minecraft.client.render.model.block.ItemModelGenerator;
 import net.minecraft.client.render.model.block.Model;
 import net.minecraft.client.render.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -45,6 +46,7 @@ import net.minecraft.state.property.Property;
 import net.minecraft.util.Utils;
 import net.minecraft.util.registry.Registry;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.tuple.Triple;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -104,17 +106,65 @@ public class ModelBakery {
     private static final StateDefinition<Block, BlockState> f_17759525 = new StateDefinition.Builder<Block, BlockState>(Blocks.AIR)
         .add(BooleanProperty.of("map"))
         .build(BlockState::new);
+    private static final ItemModelGenerator f_32778859 = new ItemModelGenerator();
+    private static final Map<Identifier, StateDefinition<Block, BlockState>> STATIC_DEFINITIONS = ImmutableMap.of(new Identifier("item_frame"), f_17759525);
     private final ResourceManager resourceManager;
     private final TextureAtlas blockAtlas;
-    private final Map<ModelIdentifier, BakedModel> bakedRegistry = Maps.newHashMap();
-    private static final Map<Identifier, StateDefinition<Block, BlockState>> STATIC_DEFINITIONS = ImmutableMap.of(new Identifier("item_frame"), f_17759525);
-    private final Map<Identifier, Model> modelDefinitions = Maps.newHashMap();
     private final Set<Identifier> loadingStack = Sets.newHashSet();
     private final BlockModelDefinition.Context context = new BlockModelDefinition.Context();
+    private final Map<Identifier, Model> modelDefinitions = Maps.newHashMap();
+    private final Map<Triple<Identifier, ModelRotation, Boolean>, BakedModel> f_79979151 = Maps.newHashMap();
+    private final Map<Identifier, Model> f_43818796 = Maps.newHashMap();
+    private final Map<Identifier, BakedModel> bakedRegistry = Maps.newHashMap();
 
     public ModelBakery(ResourceManager resourceManager, TextureAtlas textureAtlas) {
         this.resourceManager = resourceManager;
         this.blockAtlas = textureAtlas;
+
+        try {
+            this.modelDefinitions.put(MISSING, this.loadBlockModel(MISSING));
+            this.addModel(MISSING);
+        } catch (IOException iOException) {
+            LOGGER.error("Error loading missing model, should never happen :(", iOException);
+            throw new RuntimeException(iOException);
+        }
+
+        STATIC_DEFINITIONS.forEach(
+            (identifier, stateDefinition) -> stateDefinition.all()
+                .forEach(blockState -> this.addModel(BlockModelShaper.getModelLocation(identifier, blockState)))
+        );
+
+        for (Block block : Registry.BLOCK) {
+            block.stateDefinition().all().forEach(blockState -> this.addModel(BlockModelShaper.getModelLocation(blockState)));
+        }
+
+        for (Identifier identifier : Registry.ITEM.keySet()) {
+            this.addModel(new ModelIdentifier(identifier, "inventory"));
+        }
+
+        this.addModel(new ModelIdentifier("minecraft:trident_in_hand#inventory"));
+        Set<String> set = Sets.newLinkedHashSet();
+        Set<Identifier> set2 = this.f_43818796
+            .values()
+            .stream()
+            .flatMap(model -> model.getOverrideModels(this::getModel, set).stream())
+            .collect(Collectors.toSet());
+        set2.addAll(UNREFERENCED_TEXTURES);
+        set.forEach(string -> LOGGER.warn("Unable to resolve texture reference: {}", string));
+        this.blockAtlas.load(this.resourceManager, set2);
+        this.f_43818796.keySet().forEach(identifier -> {
+            BakedModel bakedModel = null;
+
+            try {
+                bakedModel = this.m_93851267(identifier, ModelRotation.X0_Y0, false);
+            } catch (Exception exception) {
+                LOGGER.warn("Unable to bake model: '{}': {}", identifier, exception);
+            }
+
+            if (bakedModel != null) {
+                this.bakedRegistry.put(identifier, bakedModel);
+            }
+        });
     }
 
     private static Predicate<BlockState> m_48600667(StateDefinition<Block, BlockState> stateDefinition, String string) {
@@ -317,54 +367,30 @@ public class ModelBakery {
         this.loadingStack.addAll(model.getOverrideModels());
     }
 
-    private void addModel(Map<ModelIdentifier, Model> map, ModelIdentifier modelIdentifier) {
-        map.put(modelIdentifier, this.getModel(modelIdentifier));
+    private void addModel(ModelIdentifier modelIdentifier) {
+        Model model = this.getModel(modelIdentifier);
+        this.modelDefinitions.put(modelIdentifier, model);
+        this.f_43818796.put(modelIdentifier, model);
     }
 
-    public Map<ModelIdentifier, BakedModel> getBakedModels() {
-        Map<ModelIdentifier, Model> map = Maps.newHashMap();
+    @Nullable
+    public BakedModel m_93851267(Identifier identifier, ModelRotation modelRotation, boolean bl) {
+        return this.f_79979151
+            .computeIfAbsent(
+                Triple.of(identifier, modelRotation, bl),
+                triple -> {
+                    Model model = this.getModel(triple.getLeft());
+                    if (model instanceof BlockModel) {
+                        BlockModel blockModel = (BlockModel)model;
+                        if (blockModel.getRoot() == GENERATION_MARKER) {
+                            return f_32778859.generate(this.blockAtlas::getSprite, blockModel)
+                                .bake(this, blockModel, this.blockAtlas::getSprite, triple.getMiddle(), triple.getRight());
+                        }
+                    }
 
-        try {
-            this.modelDefinitions.put(MISSING, this.loadBlockModel(MISSING));
-            this.addModel(map, MISSING);
-        } catch (IOException iOException) {
-            LOGGER.error("Error loading missing model, should never happen :(", iOException);
-            throw new RuntimeException(iOException);
-        }
-
-        STATIC_DEFINITIONS.forEach(
-            (identifier, stateDefinition) -> stateDefinition.all()
-                .forEach(blockState -> this.addModel(map, BlockModelShaper.getModelLocation(identifier, blockState)))
-        );
-
-        for (Block block : Registry.BLOCK) {
-            block.stateDefinition().all().forEach(blockState -> this.addModel(map, BlockModelShaper.getModelLocation(blockState)));
-        }
-
-        for (Identifier identifier : Registry.ITEM.keySet()) {
-            this.addModel(map, new ModelIdentifier(identifier, "inventory"));
-        }
-
-        this.addModel(map, new ModelIdentifier("minecraft:trident_in_hand#inventory"));
-        Set<String> set = Sets.newLinkedHashSet();
-        Set<Identifier> set2 = map.values().stream().flatMap(model -> model.getOverrideModels(this::getModel, set).stream()).collect(Collectors.toSet());
-        set2.addAll(UNREFERENCED_TEXTURES);
-        set.forEach(string -> LOGGER.warn("Unable to resolve texture reference: {}", string));
-        this.blockAtlas.load(this.resourceManager, set2);
-        map.forEach((modelIdentifier, model) -> {
-            BakedModel bakedModel = null;
-
-            try {
-                bakedModel = model.bake(this::getModel, this.blockAtlas::getSprite, ModelRotation.X0_Y0, false);
-            } catch (Exception exception) {
-                LOGGER.warn("Unable to bake model: '{}': {}", modelIdentifier, exception);
-            }
-
-            if (bakedModel != null) {
-                this.bakedRegistry.put(modelIdentifier, bakedModel);
-            }
-        });
-        return this.bakedRegistry;
+                    return model.bake(this, this.blockAtlas::getSprite, triple.getMiddle(), triple.getRight());
+                }
+            );
     }
 
     private BlockModel loadBlockModel(Identifier identifier) throws IOException {
@@ -401,6 +427,10 @@ public class ModelBakery {
             IOUtils.closeQuietly(reader);
             IOUtils.closeQuietly(resource);
         }
+    }
+
+    public Map<Identifier, BakedModel> getBakedModels() {
+        return this.bakedRegistry;
     }
 
     @Environment(EnvType.CLIENT)

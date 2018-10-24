@@ -9,8 +9,8 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.model.BakedModel;
+import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.client.resource.model.ModelRotation;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
@@ -27,12 +27,10 @@ public class ItemOverrides {
         this.overrideModels = Collections.emptyList();
     }
 
-    public ItemOverrides(
-        BlockModel blockModel, Function<Identifier, Model> function, Function<Identifier, TextureAtlasSprite> function2, List<ItemOverride> list
-    ) {
+    public ItemOverrides(ModelBakery modelBakery, BlockModel blockModel, Function<Identifier, Model> function, List<ItemOverride> list) {
         this.overrideModels = list.stream().map(itemOverride -> {
             Model model = function.apply(itemOverride.getModel());
-            return Objects.equals(model, blockModel) ? null : model.bake(function, function2, ModelRotation.X0_Y0, false);
+            return Objects.equals(model, blockModel) ? null : modelBakery.m_93851267(itemOverride.getModel(), ModelRotation.X0_Y0, false);
         }).collect(Collectors.toList());
         Collections.reverse(this.overrideModels);
 

@@ -816,6 +816,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     if ((!bl3 || !renderChunkInfo2.hasDirection(direction3.getOpposite()))
                         && (!bl3 || direction2 == null || renderChunk3.getCompiledChunk().isVisible(direction2.getOpposite(), direction3))
                         && renderChunk4 != null
+                        && renderChunk4.m_61485612()
                         && renderChunk4.setFrame(i)
                         && culler.isVisible(renderChunk4.bounds)) {
                         WorldRenderer.RenderChunkInfo renderChunkInfo3 = new WorldRenderer.RenderChunkInfo(renderChunk4, direction3, renderChunkInfo2.step + 1);
