@@ -1170,5 +1170,9 @@ public class GameGui extends GuiElement {
     public BossEventOverlay getBossEventOverlay() {
         return this.bossEventOverlay;
     }
+
+    public void m_1485949() {
+        this.debugOverlay.m_2424771();
+    }
 }
 

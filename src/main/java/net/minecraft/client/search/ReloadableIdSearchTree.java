@@ -6,32 +6,32 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.PeekingIterator;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_9202718;
 
 @Environment(EnvType.CLIENT)
-public class ReloadableIdSearchTree<T> implements SearchTree<T> {
+public class ReloadableIdSearchTree<T> implements C_9202718<T> {
     protected SuffixArray<T> tooltipTree = new SuffixArray<>();
-    protected SuffixArray<T> namespaceTree = new SuffixArray<>();
     protected SuffixArray<T> pathTree = new SuffixArray<>();
-    private final Function<T, Iterable<String>> valueToTooltips;
-    private final Function<T, Iterable<Identifier>> valueToIds;
+    private final Function<T, Stream<Identifier>> valueToTooltips;
     private final List<T> contents = Lists.newArrayList();
     private final Object2IntMap<T> ordered = new Object2IntOpenHashMap<>();
 
-    public ReloadableIdSearchTree(Function<T, Iterable<String>> function, Function<T, Iterable<Identifier>> function2) {
+    public ReloadableIdSearchTree(Function<T, Stream<Identifier>> function) {
         this.valueToTooltips = function;
-        this.valueToIds = function2;
     }
 
+    @Override
     public void reload() {
         this.tooltipTree = new SuffixArray<>();
-        this.namespaceTree = new SuffixArray<>();
         this.pathTree = new SuffixArray<>();
 
         for (T object : this.contents) {
@@ -39,63 +39,62 @@ public class ReloadableIdSearchTree<T> implements SearchTree<T> {
         }
 
         this.tooltipTree.generate();
-        this.namespaceTree.generate();
         this.pathTree.generate();
     }
 
+    @Override
     public void add(T object) {
         this.ordered.put(object, this.contents.size());
         this.contents.add(object);
         this.index(object);
     }
 
+    @Override
     public void clear() {
         this.contents.clear();
         this.ordered.clear();
     }
 
-    private void index(T object) {
-        this.valueToIds.apply(object).forEach(identifier -> {
-            this.namespaceTree.add(object, identifier.getNamespace().toLowerCase(Locale.ROOT));
+    protected void index(T object) {
+        this.valueToTooltips.apply(object).forEach(identifier -> {
+            this.tooltipTree.add(object, identifier.getNamespace().toLowerCase(Locale.ROOT));
             this.pathTree.add(object, identifier.getPath().toLowerCase(Locale.ROOT));
         });
-        this.valueToTooltips.apply(object).forEach(string -> this.tooltipTree.add(object, string.toLowerCase(Locale.ROOT)));
+    }
+
+    protected int m_5858326(T object, T object2) {
+        return Integer.compare(this.ordered.getInt(object), this.ordered.getInt(object2));
     }
 
     @Override
     public List<T> search(String string) {
         int i = string.indexOf(58);
-        if (i < 0) {
-            return this.tooltipTree.search(string);
+        if (i == -1) {
+            return this.pathTree.search(string);
         }
 
-        List<T> list = this.namespaceTree.search(string.substring(0, i).trim());
-        String string2 = string.substring(i + 1, string.length()).trim();
+        List<T> list = this.tooltipTree.search(string.substring(0, i).trim());
+        String string2 = string.substring(i + 1).trim();
         List<T> list2 = this.pathTree.search(string2);
-        List<T> list3 = this.tooltipTree.search(string2);
-        return Lists.newArrayList(
-            new ReloadableIdSearchTree.IntersectionIterator<>(
-                list.iterator(), new ReloadableIdSearchTree.PositionIterator<>(list2.iterator(), list3.iterator(), this.ordered), this.ordered
-            )
-        );
+        return Lists.newArrayList(new ReloadableIdSearchTree.IntersectionIterator<>(list.iterator(), list2.iterator(), this::m_5858326));
     }
 
     @Environment(EnvType.CLIENT)
-    static class IntersectionIterator<T> extends AbstractIterator<T> {
+    public static class IntersectionIterator<T> extends AbstractIterator<T> {
         private final PeekingIterator<T> first;
         private final PeekingIterator<T> second;
-        private final Object2IntMap<T> ordered;
+        private final Comparator<T> f_4558775;
 
-        public IntersectionIterator(Iterator<T> iterator, Iterator<T> iterator2, Object2IntMap<T> object2IntMap) {
+        public IntersectionIterator(Iterator<T> iterator, Iterator<T> iterator2, Comparator<T> comparator) {
             this.first = Iterators.peekingIterator(iterator);
             this.second = Iterators.peekingIterator(iterator2);
-            this.ordered = object2IntMap;
+            this.f_4558775 = comparator;
         }
 
         @Override
         protected T computeNext() {
             while (this.first.hasNext() && this.second.hasNext()) {
-                int i = Integer.compare(this.ordered.getInt(this.first.peek()), this.ordered.getInt(this.second.peek()));
+                int i = this.f_4558775.compare(this.first.peek(), this.second.peek());
                 if (i == 0) {
                     this.second.next();
                     return this.first.next();
@@ -109,43 +108,6 @@ public class ReloadableIdSearchTree<T> implements SearchTree<T> {
             }
 
             return this.endOfData();
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class PositionIterator<T> extends AbstractIterator<T> {
-        private final PeekingIterator<T> first;
-        private final PeekingIterator<T> second;
-        private final Object2IntMap<T> ordered;
-
-        public PositionIterator(Iterator<T> iterator, Iterator<T> iterator2, Object2IntMap<T> object2IntMap) {
-            this.first = Iterators.peekingIterator(iterator);
-            this.second = Iterators.peekingIterator(iterator2);
-            this.ordered = object2IntMap;
-        }
-
-        @Override
-        protected T computeNext() {
-            boolean bl = !this.first.hasNext();
-            boolean bl2 = !this.second.hasNext();
-            if (bl && bl2) {
-                return this.endOfData();
-            }
-
-            if (bl) {
-                return this.second.next();
-            }
-
-            if (bl2) {
-                return this.first.next();
-            }
-
-            int i = Integer.compare(this.ordered.getInt(this.first.peek()), this.ordered.getInt(this.second.peek()));
-            if (i == 0) {
-                this.second.next();
-            }
-
-            return i <= 0 ? this.first.next() : this.second.next();
         }
     }
 }

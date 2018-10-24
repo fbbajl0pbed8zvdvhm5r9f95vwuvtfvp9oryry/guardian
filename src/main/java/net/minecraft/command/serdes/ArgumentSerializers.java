@@ -47,6 +47,8 @@ import net.minecraft.command.argument.Vec2fArgument;
 import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_1429787;
+import net.minecraft.unmapped.C_7530082;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -55,7 +57,8 @@ public class ArgumentSerializers {
     private static final Map<Class<?>, ArgumentSerializers.Entry<?>> BY_TYPE = Maps.newHashMap();
     private static final Map<Identifier, ArgumentSerializers.Entry<?>> BY_NAME = Maps.newHashMap();
 
-    public static <T extends ArgumentType<?>> void register(Identifier identifier, Class<T> class_, ArgumentSerializer<T> argumentSerializer) {
+    public static <T extends ArgumentType<?>> void register(String string, Class<T> class_, ArgumentSerializer<T> argumentSerializer) {
+        Identifier identifier = new Identifier(string);
         if (BY_TYPE.containsKey(class_)) {
             throw new IllegalArgumentException("Class " + class_.getName() + " already has a serializer!");
         }
@@ -71,50 +74,42 @@ public class ArgumentSerializers {
 
     public static void init() {
         BrigadierArgumentSerializers.init();
-        register(new Identifier("minecraft:entity"), EntityArgument.class, new EntityArgument.Serializer());
-        register(new Identifier("minecraft:game_profile"), GameProfileArgument.class, new EmptyArgumentSerializer<>(GameProfileArgument::gameProfiles));
-        register(new Identifier("minecraft:block_pos"), BlockPosArgument.class, new EmptyArgumentSerializer<>(BlockPosArgument::blockPos));
-        register(new Identifier("minecraft:column_pos"), ColumnPosArgument.class, new EmptyArgumentSerializer<>(ColumnPosArgument::columnPos));
-        register(new Identifier("minecraft:vec3"), Vec3dArgument.class, new EmptyArgumentSerializer<>(Vec3dArgument::vec3d));
-        register(new Identifier("minecraft:vec2"), Vec2fArgument.class, new EmptyArgumentSerializer<>(Vec2fArgument::vec2f));
-        register(new Identifier("minecraft:block_state"), BlockArgument.class, new EmptyArgumentSerializer<>(BlockArgument::block));
-        register(
-            new Identifier("minecraft:block_predicate"), BlockPredicateArgument.class, new EmptyArgumentSerializer<>(BlockPredicateArgument::blockPredicate)
-        );
-        register(new Identifier("minecraft:item_stack"), ItemArgument.class, new EmptyArgumentSerializer<>(ItemArgument::item));
-        register(new Identifier("minecraft:item_predicate"), ItemPredicateArgument.class, new EmptyArgumentSerializer<>(ItemPredicateArgument::itemPredicate));
-        register(new Identifier("minecraft:color"), ColorArgument.class, new EmptyArgumentSerializer<>(ColorArgument::color));
-        register(new Identifier("minecraft:component"), TextArgument.class, new EmptyArgumentSerializer<>(TextArgument::text));
-        register(new Identifier("minecraft:message"), MessageArgument.class, new EmptyArgumentSerializer<>(MessageArgument::message));
-        register(new Identifier("minecraft:nbt"), NbtCompoundArgument.class, new EmptyArgumentSerializer<>(NbtCompoundArgument::nbtCompound));
-        register(new Identifier("minecraft:nbt_path"), NbtPathArgument.class, new EmptyArgumentSerializer<>(NbtPathArgument::nbtPath));
-        register(new Identifier("minecraft:objective"), ObjectiveArgument.class, new EmptyArgumentSerializer<>(ObjectiveArgument::objective));
-        register(
-            new Identifier("minecraft:objective_criteria"),
-            ScoreboardCriterionArgument.class,
-            new EmptyArgumentSerializer<>(ScoreboardCriterionArgument::criterion)
-        );
-        register(new Identifier("minecraft:operation"), OperationArgument.class, new EmptyArgumentSerializer<>(OperationArgument::operation));
-        register(new Identifier("minecraft:particle"), ParticleArgument.class, new EmptyArgumentSerializer<>(ParticleArgument::particle));
-        register(new Identifier("minecraft:rotation"), RotationArgument.class, new EmptyArgumentSerializer<>(RotationArgument::rotation));
-        register(
-            new Identifier("minecraft:scoreboard_slot"),
-            ScoreboardDisplaySlotArgument.class,
-            new EmptyArgumentSerializer<>(ScoreboardDisplaySlotArgument::displaySlot)
-        );
-        register(new Identifier("minecraft:score_holder"), ScoreHolderArgument.class, new ScoreHolderArgument.Serializer());
-        register(new Identifier("minecraft:swizzle"), AxesArgument.class, new EmptyArgumentSerializer<>(AxesArgument::axes));
-        register(new Identifier("minecraft:team"), TeamArgument.class, new EmptyArgumentSerializer<>(TeamArgument::team));
-        register(new Identifier("minecraft:item_slot"), SlotArgument.class, new EmptyArgumentSerializer<>(SlotArgument::slot));
-        register(new Identifier("minecraft:resource_location"), IdentifierArgument.class, new EmptyArgumentSerializer<>(IdentifierArgument::identifier));
-        register(new Identifier("minecraft:mob_effect"), StatusEffectArgument.class, new EmptyArgumentSerializer<>(StatusEffectArgument::effect));
-        register(new Identifier("minecraft:function"), FunctionArgument.class, new EmptyArgumentSerializer<>(FunctionArgument::functions));
-        register(new Identifier("minecraft:entity_anchor"), AnchorArgument.class, new EmptyArgumentSerializer<>(AnchorArgument::anchor));
-        register(new Identifier("minecraft:int_range"), RangeArgument.Ints.class, new RangeArgument.Ints.Serializer());
-        register(new Identifier("minecraft:float_range"), RangeArgument.Floats.class, new RangeArgument.Floats.Serializer());
-        register(new Identifier("minecraft:item_enchantment"), EnchantmentArgument.class, new EmptyArgumentSerializer<>(EnchantmentArgument::enchantment));
-        register(new Identifier("minecraft:entity_summon"), EntitySummonArgument.class, new EmptyArgumentSerializer<>(EntitySummonArgument::entity));
-        register(new Identifier("minecraft:dimension"), DimensionTypeArgument.class, new EmptyArgumentSerializer<>(DimensionTypeArgument::dimension));
+        register("entity", EntityArgument.class, new EntityArgument.Serializer());
+        register("game_profile", GameProfileArgument.class, new EmptyArgumentSerializer<>(GameProfileArgument::gameProfiles));
+        register("block_pos", BlockPosArgument.class, new EmptyArgumentSerializer<>(BlockPosArgument::blockPos));
+        register("column_pos", ColumnPosArgument.class, new EmptyArgumentSerializer<>(ColumnPosArgument::columnPos));
+        register("vec3", Vec3dArgument.class, new EmptyArgumentSerializer<>(Vec3dArgument::vec3d));
+        register("vec2", Vec2fArgument.class, new EmptyArgumentSerializer<>(Vec2fArgument::vec2f));
+        register("block_state", BlockArgument.class, new EmptyArgumentSerializer<>(BlockArgument::block));
+        register("block_predicate", BlockPredicateArgument.class, new EmptyArgumentSerializer<>(BlockPredicateArgument::blockPredicate));
+        register("item_stack", ItemArgument.class, new EmptyArgumentSerializer<>(ItemArgument::item));
+        register("item_predicate", ItemPredicateArgument.class, new EmptyArgumentSerializer<>(ItemPredicateArgument::itemPredicate));
+        register("color", ColorArgument.class, new EmptyArgumentSerializer<>(ColorArgument::color));
+        register("component", TextArgument.class, new EmptyArgumentSerializer<>(TextArgument::text));
+        register("message", MessageArgument.class, new EmptyArgumentSerializer<>(MessageArgument::message));
+        register("nbt_compound_tag", NbtCompoundArgument.class, new EmptyArgumentSerializer<>(NbtCompoundArgument::nbtCompound));
+        register("nbt_tag", C_1429787.class, new EmptyArgumentSerializer<>(C_1429787::m_5336543));
+        register("nbt_path", NbtPathArgument.class, new EmptyArgumentSerializer<>(NbtPathArgument::nbtPath));
+        register("objective", ObjectiveArgument.class, new EmptyArgumentSerializer<>(ObjectiveArgument::objective));
+        register("objective_criteria", ScoreboardCriterionArgument.class, new EmptyArgumentSerializer<>(ScoreboardCriterionArgument::criterion));
+        register("operation", OperationArgument.class, new EmptyArgumentSerializer<>(OperationArgument::operation));
+        register("particle", ParticleArgument.class, new EmptyArgumentSerializer<>(ParticleArgument::particle));
+        register("rotation", RotationArgument.class, new EmptyArgumentSerializer<>(RotationArgument::rotation));
+        register("scoreboard_slot", ScoreboardDisplaySlotArgument.class, new EmptyArgumentSerializer<>(ScoreboardDisplaySlotArgument::displaySlot));
+        register("score_holder", ScoreHolderArgument.class, new ScoreHolderArgument.Serializer());
+        register("swizzle", AxesArgument.class, new EmptyArgumentSerializer<>(AxesArgument::axes));
+        register("team", TeamArgument.class, new EmptyArgumentSerializer<>(TeamArgument::team));
+        register("item_slot", SlotArgument.class, new EmptyArgumentSerializer<>(SlotArgument::slot));
+        register("resource_location", IdentifierArgument.class, new EmptyArgumentSerializer<>(IdentifierArgument::identifier));
+        register("mob_effect", StatusEffectArgument.class, new EmptyArgumentSerializer<>(StatusEffectArgument::effect));
+        register("function", FunctionArgument.class, new EmptyArgumentSerializer<>(FunctionArgument::functions));
+        register("entity_anchor", AnchorArgument.class, new EmptyArgumentSerializer<>(AnchorArgument::anchor));
+        register("int_range", RangeArgument.Ints.class, new RangeArgument.Ints.Serializer());
+        register("float_range", RangeArgument.Floats.class, new RangeArgument.Floats.Serializer());
+        register("item_enchantment", EnchantmentArgument.class, new EmptyArgumentSerializer<>(EnchantmentArgument::enchantment));
+        register("entity_summon", EntitySummonArgument.class, new EmptyArgumentSerializer<>(EntitySummonArgument::entity));
+        register("dimension", DimensionTypeArgument.class, new EmptyArgumentSerializer<>(DimensionTypeArgument::dimension));
+        register("time", C_7530082.class, new EmptyArgumentSerializer<>(C_7530082::m_7466745));
     }
 
     @Nullable

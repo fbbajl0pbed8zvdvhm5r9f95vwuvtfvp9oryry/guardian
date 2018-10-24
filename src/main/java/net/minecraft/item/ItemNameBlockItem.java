@@ -1,10 +1,10 @@
 package net.minecraft.item;
 
-import net.minecraft.block.Blocks;
+import net.minecraft.block.Block;
 
 public class ItemNameBlockItem extends BlockItem {
-    public ItemNameBlockItem(Item.Properties properties) {
-        super(Blocks.TRIPWIRE, properties);
+    public ItemNameBlockItem(Block block, Item.Properties properties) {
+        super(block, properties);
     }
 
     @Override

@@ -41,7 +41,7 @@ public class RedstoneLampBlock extends Block {
                 if (bl) {
                     world.getBlockTicks().scheduleTick(blockPos, this, 4);
                 } else {
-                    world.setBlockState(blockPos, blockState.next(LIT), 2);
+                    world.setBlockState(blockPos, blockState.m_2552062(LIT), 2);
                 }
             }
         }
@@ -51,7 +51,7 @@ public class RedstoneLampBlock extends Block {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient) {
             if (blockState.get(LIT) && !world.hasNeighborSignal(blockPos)) {
-                world.setBlockState(blockPos, blockState.next(LIT), 2);
+                world.setBlockState(blockPos, blockState.m_2552062(LIT), 2);
             }
         }
     }

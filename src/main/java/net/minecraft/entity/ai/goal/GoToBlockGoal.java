@@ -51,9 +51,13 @@ public abstract class GoToBlockGoal extends Goal {
 
     @Override
     public void start() {
-        this.entity.getNavigation().moveTo(this.target.getX() + 0.5, this.target.getY() + 1, this.target.getZ() + 0.5, this.speed);
+        this.m_9185356();
         this.activeTicks = 0;
         this.maxActiveTicks = this.entity.getRandom().nextInt(this.entity.getRandom().nextInt(1200) + 1200) + 1200;
+    }
+
+    protected void m_9185356() {
+        this.entity.getNavigation().moveTo(this.target.getX() + 0.5, this.target.getY() + 1, this.target.getZ() + 0.5, this.speed);
     }
 
     public double getDesiredDistanceToTarget() {
@@ -66,7 +70,7 @@ public abstract class GoToBlockGoal extends Goal {
             this.reachedTarget = false;
             this.activeTicks++;
             if (this.shouldResetPath()) {
-                this.entity.getNavigation().moveTo(this.target.getX() + 0.5, this.target.getY() + this.m_3364102(), this.target.getZ() + 0.5, this.speed);
+                this.entity.getNavigation().moveTo(this.target.getX() + 0.5, this.target.getY() + 1, this.target.getZ() + 0.5, this.speed);
             }
         } else {
             this.reachedTarget = true;
@@ -78,15 +82,11 @@ public abstract class GoToBlockGoal extends Goal {
         return this.activeTicks % 40 == 0;
     }
 
-    public int m_3364102() {
-        return 1;
-    }
-
     protected boolean hasReachedTarget() {
         return this.reachedTarget;
     }
 
-    private boolean findNearestBlock() {
+    protected boolean findNearestBlock() {
         int i = this.f_0269634;
         int j = this.range;
         BlockPos blockPos = new BlockPos(this.entity);

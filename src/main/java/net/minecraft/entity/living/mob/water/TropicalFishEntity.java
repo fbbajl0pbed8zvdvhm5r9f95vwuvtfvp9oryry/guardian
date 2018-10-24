@@ -19,6 +19,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class TropicalFishEntity extends SchoolingFishEntity {
@@ -170,8 +171,8 @@ public class TropicalFishEntity extends SchoolingFishEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
         if (nbtCompound != null && nbtCompound.contains("BucketVariantTag", 3)) {
             this.setVariant(nbtCompound.getInt("BucketVariantTag"));
             return entityData;

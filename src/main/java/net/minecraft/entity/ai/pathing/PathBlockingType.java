@@ -19,7 +19,8 @@ public enum PathBlockingType {
     DOOR_OPEN(0.0F),
     DOOR_WOOD_CLOSED(-1.0F),
     DOOR_IRON_CLOSED(-1.0F),
-    f_7271151(4.0F);
+    f_7271151(4.0F),
+    f_3900073(-1.0F);
 
     private final float penalty;
 

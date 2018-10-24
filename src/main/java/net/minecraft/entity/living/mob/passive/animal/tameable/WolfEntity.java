@@ -91,7 +91,7 @@ public class WolfEntity extends TameableEntity {
         this.goalSelector.addGoal(10, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new AttackWithOwnerGoal(this));
         this.targetSelector.addGoal(2, new OwnerHurtGoal(this));
-        this.targetSelector.addGoal(3, new RevengeGoal(this, true));
+        this.targetSelector.addGoal(3, new RevengeGoal(this).m_0133861());
         this.targetSelector
             .addGoal(
                 4,

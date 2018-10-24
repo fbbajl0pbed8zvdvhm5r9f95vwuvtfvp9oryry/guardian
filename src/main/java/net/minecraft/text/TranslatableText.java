@@ -3,15 +3,20 @@ package net.minecraft.text;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Streams;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
 import java.util.IllegalFormatException;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
+import net.minecraft.entity.Entity;
 import net.minecraft.locale.Language;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.unmapped.C_4273591;
 
-public class TranslatableText extends BaseText {
+public class TranslatableText extends BaseText implements C_4273591 {
     private static final Language DEFAULT_LANGUAGE = new Language();
     private static final Language LANGUAGE = Language.getInstance();
     private final String key;
@@ -172,6 +177,20 @@ public class TranslatableText extends BaseText {
                 objects[i] = ((Text)this.args[i]).deepCopy();
             } else {
                 objects[i] = this.args[i];
+            }
+        }
+
+        return new TranslatableText(this.key, objects);
+    }
+
+    @Override
+    public Text m_9861597(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity) throws CommandSyntaxException {
+        Object[] objects = new Object[this.args.length];
+
+        for (int i = 0; i < objects.length; i++) {
+            Object object = objects[i];
+            if (object instanceof Text) {
+                objects[i] = TextUtils.m_2905418(commandSourceStack, (Text)object, entity);
             }
         }
 

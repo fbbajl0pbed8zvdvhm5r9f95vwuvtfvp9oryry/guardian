@@ -68,7 +68,7 @@ public class EffectsPredicate {
 
             for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
                 Identifier identifier = new Identifier(entry.getKey());
-                StatusEffect statusEffect = Registry.STATUS_EFFECT.get(identifier);
+                StatusEffect statusEffect = Registry.STATUS_EFFECT.getOrDefault(identifier);
                 if (statusEffect == null) {
                     throw new JsonSyntaxException("Unknown effect '" + identifier + "'");
                 }

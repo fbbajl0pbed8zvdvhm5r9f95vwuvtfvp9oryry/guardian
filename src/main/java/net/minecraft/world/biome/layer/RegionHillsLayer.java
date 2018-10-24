@@ -27,6 +27,8 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
     private static final int ICE_MOUNTAINS = Registry.BIOME.getId(Biomes.ICE_MOUNTAINS);
     private static final int JUNGLE = Registry.BIOME.getId(Biomes.JUNGLE);
     private static final int JUNGLE_HILLS = Registry.BIOME.getId(Biomes.JUNGLE_HILLS);
+    private static final int f_1597617 = Registry.BIOME.getId(Biomes.f_7596779);
+    private static final int f_4624115 = Registry.BIOME.getId(Biomes.f_8514733);
     private static final int MESA = Registry.BIOME.getId(Biomes.MESA);
     private static final int MESA_ROCK = Registry.BIOME.getId(Biomes.MESA_ROCK);
     private static final int OCEAN = Registry.BIOME.getId(Biomes.PLAINS);
@@ -79,6 +81,8 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
                 n = ICE_MOUNTAINS;
             } else if (k == JUNGLE) {
                 n = JUNGLE_HILLS;
+            } else if (k == f_1597617) {
+                n = f_4624115;
             } else if (k == Layers.OCEAN) {
                 n = Layers.DEEP_OCEAN;
             } else if (k == Layers.LUKEWARM_OCEAN) {

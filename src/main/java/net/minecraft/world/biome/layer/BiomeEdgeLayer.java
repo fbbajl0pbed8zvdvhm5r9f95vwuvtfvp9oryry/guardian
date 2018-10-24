@@ -14,6 +14,7 @@ public enum BiomeEdgeLayer implements CastleTransformer {
     private static final int EXTREME_HILLS_WITH_TREES = Registry.BIOME.getId(Biomes.EXTREME_HILLS_WITH_TREES);
     private static final int ICE_FLATS = Registry.BIOME.getId(Biomes.ICE_FLATS);
     private static final int JUNGLE = Registry.BIOME.getId(Biomes.JUNGLE);
+    private static final int f_8652438 = Registry.BIOME.getId(Biomes.f_7596779);
     private static final int JUNGLE_EDGE = Registry.BIOME.getId(Biomes.JUNGLE_EDGE);
     private static final int MESA = Registry.BIOME.getId(Biomes.MESA);
     private static final int MESA_CLEAR_ROCK = Registry.BIOME.getId(Biomes.MESA_CLEAR_ROCK);
@@ -49,7 +50,7 @@ public enum BiomeEdgeLayer implements CastleTransformer {
                         return PLAINS;
                     }
 
-                    if (i == JUNGLE || k == JUNGLE || j == JUNGLE || l == JUNGLE) {
+                    if (i == JUNGLE || k == JUNGLE || j == JUNGLE || l == JUNGLE || i == f_8652438 || k == f_8652438 || j == f_8652438 || l == f_8652438) {
                         return JUNGLE_EDGE;
                     }
                 }

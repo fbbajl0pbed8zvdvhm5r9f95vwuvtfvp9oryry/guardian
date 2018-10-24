@@ -75,6 +75,16 @@ public class CloudParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class C_5388741 implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new CloudParticle(world, d, e, f, g, h, i);
+            particle.setColor(200.0F, 50.0F, 120.0F);
+            particle.setAlpha(0.4F);
+            return particle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             return new CloudParticle(world, d, e, f, g, h, i);

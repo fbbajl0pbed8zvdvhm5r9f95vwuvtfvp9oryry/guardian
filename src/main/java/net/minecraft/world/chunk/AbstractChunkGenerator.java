@@ -1,19 +1,14 @@
 package net.minecraft.world.chunk;
 
-import com.google.common.collect.Maps;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
-import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.BitSet;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
-import net.minecraft.util.Long2ObjectCache;
+import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -28,19 +23,25 @@ import net.minecraft.world.gen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.StructureFeature;
-import net.minecraft.world.gen.structure.StructureStart;
 
 public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> implements ChunkGenerator<C> {
     protected final WorldAccess world;
     protected final long seed;
     protected final BiomeSource biomeSource;
-    protected final Map<StructureFeature<? extends Configuration>, Long2ObjectMap<StructureStart>> structures = Maps.newHashMap();
-    protected final Map<StructureFeature<? extends Configuration>, Long2ObjectMap<LongSet>> structureReferences = Maps.newHashMap();
 
     public AbstractChunkGenerator(WorldAccess worldAccess, BiomeSource biomeSource) {
         this.world = worldAccess;
         this.seed = worldAccess.getSeed();
         this.biomeSource = biomeSource;
+    }
+
+    @Override
+    public void m_9109516(ChunkAccess chunkAccess) {
+        ChunkPos chunkPos = chunkAccess.getPos();
+        int i = chunkPos.x;
+        int j = chunkPos.z;
+        Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
+        chunkAccess.setBiomes(biomes);
     }
 
     @Override
@@ -64,8 +65,8 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
                     int n = listIterator.nextIndex();
                     ConfiguredWorldCarver<?> configuredWorldCarver = listIterator.next();
                     worldGenRandom.setLargeFeatureSeed(worldGenRegion.getWorld().getSeed() + n, l, m);
-                    if (configuredWorldCarver.isStartChunk(worldGenRegion, worldGenRandom, l, m, Configuration.NONE)) {
-                        configuredWorldCarver.carve(worldGenRegion, worldGenRandom, l, m, j, k, bitSet, Configuration.NONE);
+                    if (configuredWorldCarver.m_7393265(worldGenRegion, worldGenRandom, l, m)) {
+                        configuredWorldCarver.m_6117100(worldGenRegion, worldGenRandom, l, m, j, k, bitSet);
                     }
                 }
             }
@@ -75,7 +76,7 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
     @Nullable
     @Override
     public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, int i, boolean bl) {
-        StructureFeature<?> structureFeature = Feature.STRUCTURES.get(string.toLowerCase(Locale.ROOT));
+        StructureFeature<?> structureFeature = Feature.DEFAULT_SPAWN_ENTRIES.get(string.toLowerCase(Locale.ROOT));
         return structureFeature != null ? structureFeature.findNearestPosition(world, this, blockPos, i, bl) : null;
     }
 
@@ -112,12 +113,12 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
         FallingBlock.fallImmediately = false;
     }
 
-    public void buildSurfaces(ChunkAccess chunkAccess, Biome[] biomes, WorldGenRandom worldGenRandom, int i) {
-        double d = 0.03125;
+    public void buildSurfaces(ChunkAccess chunkAccess, WorldGenRandom worldGenRandom, int i) {
         ChunkPos chunkPos = chunkAccess.getPos();
         int j = chunkPos.getMinBlockPosX();
         int k = chunkPos.getMinBlockPosZ();
         double[] ds = this.getSurfaceNoise(chunkPos.x, chunkPos.z);
+        Biome[] biomes = chunkAccess.getBiomes();
 
         for (int l = 0; l < 16; l++) {
             for (int m = 0; m < 16; m++) {
@@ -142,9 +143,85 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
     }
 
     @Override
+    public void m_6667540(ChunkAccess chunkAccess) {
+        ChunkPos chunkPos = chunkAccess.getPos();
+        int i = chunkPos.x;
+        int j = chunkPos.z;
+        this.m_6318238(chunkAccess);
+        chunkAccess.removeNoiseMask();
+        WorldGenRandom worldGenRandom = new WorldGenRandom();
+        worldGenRandom.setBaseChunkSeed(i, j);
+        this.buildSurfaces(chunkAccess, worldGenRandom, this.world.getSeaLevel());
+        this.placeBedrock(chunkAccess, worldGenRandom);
+        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
+    }
+
+    private double m_8984414(double[] ds, int i, int j, int k, int l, int m) {
+        return ds[(k * j + m) * i + l];
+    }
+
+    protected void m_1972478(BitSet bitSet, int[] is, double[] ds, int i, int j, int k, int l) {
+        int m = j + 1;
+        int n = i + 1;
+
+        for (int o = 0; o < i; o++) {
+            for (int p = 0; p < i; p++) {
+                for (int q = 0; q < j; q++) {
+                    double d = this.m_8984414(ds, m, n, o, q, p);
+                    double e = this.m_8984414(ds, m, n, o, q, p + 1);
+                    double f = this.m_8984414(ds, m, n, o + 1, q, p);
+                    double g = this.m_8984414(ds, m, n, o + 1, q, p + 1);
+                    double h = this.m_8984414(ds, m, n, o, q + 1, p);
+                    double r = this.m_8984414(ds, m, n, o, q + 1, p + 1);
+                    double s = this.m_8984414(ds, m, n, o + 1, q + 1, p);
+                    double t = this.m_8984414(ds, m, n, o + 1, q + 1, p + 1);
+
+                    for (int u = 0; u < k; u++) {
+                        double v = (double)u / k;
+                        double w = d + (h - d) * v;
+                        double x = e + (r - e) * v;
+                        double y = f + (s - f) * v;
+                        double z = g + (t - g) * v;
+
+                        for (int ab = 0; ab < l; ab++) {
+                            double bb = (double)ab / l;
+                            double cb = w + (y - w) * bb;
+                            double db = x + (z - x) * bb;
+
+                            for (int eb = 0; eb < l; eb++) {
+                                double fb = (double)eb / l;
+                                double gb = cb + (db - cb) * fb;
+                                if (gb > 0.0) {
+                                    int hb = o * l + ab;
+                                    int ib = q * k + u;
+                                    int jb = p * l + eb;
+                                    bitSet.set(hb | jb << 4 | ib << 8);
+                                    is[jb + hb * 16] = ib;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
     public abstract C getSettings();
 
     public abstract double[] getSurfaceNoise(int i, int j);
+
+    protected abstract void m_6318238(ChunkAccess chunkAccess);
+
+    @Override
+    public void generate(ChunkAccess chunkAccess) {
+        ChunkPos chunkPos = chunkAccess.getPos();
+        int i = chunkPos.x;
+        int j = chunkPos.z;
+        this.generate(i, j, chunkAccess);
+    }
+
+    protected abstract void generate(int i, int j, ChunkAccess chunkAccess);
 
     @Override
     public boolean canGenerateStructure(Biome biome, StructureFeature<? extends Configuration> structureFeature) {
@@ -153,7 +230,7 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
 
     @Nullable
     @Override
-    public Configuration getStructureConfiguration(Biome biome, StructureFeature<? extends Configuration> structureFeature) {
+    public <C extends Configuration> C getStructureConfiguration(Biome biome, StructureFeature<C> structureFeature) {
         return biome.getStructureConfig(structureFeature);
     }
 
@@ -168,19 +245,13 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
     }
 
     @Override
-    public Long2ObjectMap<StructureStart> getStructureStarts(StructureFeature<? extends Configuration> structureFeature) {
-        return this.structures.computeIfAbsent(structureFeature, structureFeaturex -> Long2ObjectMaps.synchronize(new Long2ObjectCache<>(8192, 10000)));
-    }
-
-    @Override
-    public Long2ObjectMap<LongSet> getStructureReferences(StructureFeature<? extends Configuration> structureFeature) {
-        return this.structureReferences
-            .computeIfAbsent(structureFeature, structureFeaturex -> Long2ObjectMaps.synchronize(new Long2ObjectCache<>(8192, 10000)));
-    }
-
-    @Override
     public int getGenerationDepth() {
         return 256;
+    }
+
+    @Override
+    public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
+        return this.world.getBiome(blockPos).getSpawnEntries(mobCategory);
     }
 }
 

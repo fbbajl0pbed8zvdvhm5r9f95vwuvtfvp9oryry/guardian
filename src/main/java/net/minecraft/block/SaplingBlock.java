@@ -37,7 +37,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
 
     public void tryGrow(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Random random) {
         if (blockState.get(STAGE) == 0) {
-            worldAccess.setBlockState(blockPos, blockState.next(STAGE), 4);
+            worldAccess.setBlockState(blockPos, blockState.m_2552062(STAGE), 4);
         } else {
             this.treeGenerator.grow(worldAccess, blockPos, blockState, random);
         }

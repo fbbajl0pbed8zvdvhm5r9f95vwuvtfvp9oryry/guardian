@@ -6,7 +6,7 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class StainedGlassPaneBlock extends GlassPaneBlock {
+public class StainedGlassPaneBlock extends IronBarsBlock {
     private final DyeColor color;
 
     public StainedGlassPaneBlock(DyeColor dyeColor, Block.Properties properties) {

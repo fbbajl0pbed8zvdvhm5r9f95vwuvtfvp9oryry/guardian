@@ -259,7 +259,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     protected boolean updateWaterSubmersion() {
-        this.isSubmergedInWater = this.isSubmergedIn(FluidTags.WATER);
+        this.isSubmergedInWater = this.m_0045382(FluidTags.WATER, true);
         return this.isSubmergedInWater;
     }
 
@@ -774,7 +774,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1631);
+        nbtCompound.putInt("DataVersion", 1901);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1083,7 +1083,7 @@ public abstract class PlayerEntity extends LivingEntity {
                         if (bl4) {
                             float o = 1.0F + EnchantmentHelper.getSweepingDamageRatio(this) * f;
 
-                            for (LivingEntity livingEntity : this.world.getEntitiesOfType(LivingEntity.class, entity.getShape().grown(1.0, 0.25, 1.0))) {
+                            for (LivingEntity livingEntity : this.world.getEntities(LivingEntity.class, entity.getShape().grown(1.0, 0.25, 1.0))) {
                                 if (livingEntity != this
                                     && livingEntity != entity
                                     && !this.isAlliedTo(livingEntity)
@@ -1255,7 +1255,7 @@ public abstract class PlayerEntity extends LivingEntity {
                 double d = 8.0;
                 double e = 5.0;
                 List<MonsterEntity> list = this.world
-                    .getEntitiesOfType(
+                    .getEntities(
                         MonsterEntity.class,
                         new Box(
                             blockPos.getX() - 8.0,
@@ -1515,7 +1515,7 @@ public abstract class PlayerEntity extends LivingEntity {
                     this.incrementStat(Stats.CM_SWUM, i);
                     this.addFatigue(0.01F * i * 0.01F);
                 }
-            } else if (this.isSubmergedIn(FluidTags.WATER)) {
+            } else if (this.m_0045382(FluidTags.WATER, true)) {
                 int j = Math.round(MathHelper.sqrt(d * d + e * e + f * f) * 100.0F);
                 if (j > 0) {
                     this.incrementStat(Stats.CM_DIVEN, j);

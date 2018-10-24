@@ -20,6 +20,8 @@ public abstract class NbtCollection<T extends NbtElement> extends AbstractList<T
 
     public abstract void setUnchecked(int i, NbtElement nbtElement);
 
+    public abstract void addUnchecked(int i, NbtElement nbtElement);
+
     public abstract void removeUnchecked(int i);
 }
 

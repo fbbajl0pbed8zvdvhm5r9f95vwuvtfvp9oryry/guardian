@@ -29,7 +29,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.BlockStateImpl;
 import net.minecraft.client.render.block.BlockModelShaper;
 import net.minecraft.client.render.model.block.BlockModel;
 import net.minecraft.client.render.model.block.BlockModelDefinition;
@@ -104,7 +103,7 @@ public class ModelBakery {
     public static final BlockModel BLOCK_ENTITY_MARKER = Utils.make(BlockModel.fromJson("{}"), blockModel -> blockModel.name = "block entity marker");
     private static final StateDefinition<Block, BlockState> f_5123828 = new StateDefinition.Builder<Block, BlockState>(Blocks.AIR)
         .add(BooleanProperty.of("map"))
-        .build(BlockStateImpl::new);
+        .build(BlockState::new);
     private final ResourceManager resourceManager;
     private final TextureAtlas blockAtlas;
     private final Map<ModelIdentifier, BakedModel> bakedRegistry = Maps.newHashMap();

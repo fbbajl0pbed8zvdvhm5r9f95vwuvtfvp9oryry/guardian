@@ -260,11 +260,10 @@ public abstract class PlayerManager {
     public void onChangedDimension(ServerPlayerEntity serverPlayerEntity, @Nullable ServerWorld serverWorld) {
         ServerWorld serverWorld2 = serverPlayerEntity.getServerWorld();
         if (serverWorld != null) {
-            serverWorld.getChunkMap().removePlayer(serverPlayerEntity);
+            serverWorld.getChunkSource().m_2621273(serverPlayerEntity);
         }
 
-        serverWorld2.getChunkMap().addPlayer(serverPlayerEntity);
-        serverWorld2.getChunkSource().getChunk((int)serverPlayerEntity.x >> 4, (int)serverPlayerEntity.z >> 4, true, true);
+        serverWorld2.getChunkSource().m_3358979(serverPlayerEntity);
         if (serverWorld != null) {
             CriterionTriggers.CHANGED_DIMENSION.run(serverPlayerEntity, serverWorld.dimension.getType(), serverWorld2.dimension.getType());
             if (serverWorld.dimension.getType() == DimensionType.NETHER
@@ -276,7 +275,7 @@ public abstract class PlayerManager {
     }
 
     public int getViewDistance() {
-        return ChunkMap.getViewDistance(this.getChunkViewDistance());
+        return this.getChunkViewDistance() * 16 - 16;
     }
 
     @Nullable
@@ -323,7 +322,7 @@ public abstract class PlayerManager {
     }
 
     public void move(ServerPlayerEntity serverPlayerEntity) {
-        serverPlayerEntity.getServerWorld().getChunkMap().movePlayer(serverPlayerEntity);
+        serverPlayerEntity.getServerWorld().getChunkSource().m_5175284(serverPlayerEntity);
     }
 
     public void remove(ServerPlayerEntity serverPlayerEntity) {
@@ -346,7 +345,7 @@ public abstract class PlayerManager {
         }
 
         serverWorld.removeEntity(serverPlayerEntity);
-        serverWorld.getChunkMap().removePlayer(serverPlayerEntity);
+        serverWorld.getChunkSource().m_2621273(serverPlayerEntity);
         serverPlayerEntity.getAdvancements().stopListening();
         this.players.remove(serverPlayerEntity);
         this.server.getCustomBossEvents().onPlayerDisconnect(serverPlayerEntity);
@@ -425,7 +424,7 @@ public abstract class PlayerManager {
     public ServerPlayerEntity respawn(ServerPlayerEntity serverPlayerEntity, DimensionType dimensionType, boolean bl) {
         serverPlayerEntity.getServerWorld().getEntityMap().onPlayerRespawn(serverPlayerEntity);
         serverPlayerEntity.getServerWorld().getEntityMap().onEntityRemoved(serverPlayerEntity);
-        serverPlayerEntity.getServerWorld().getChunkMap().removePlayer(serverPlayerEntity);
+        serverPlayerEntity.getServerWorld().getChunkSource().m_2621273(serverPlayerEntity);
         this.players.remove(serverPlayerEntity);
         this.server.getWorld(serverPlayerEntity.dimension).removeEntityNow(serverPlayerEntity);
         BlockPos blockPos = serverPlayerEntity.getSpawnPoint();
@@ -462,8 +461,6 @@ public abstract class PlayerManager {
             }
         }
 
-        serverWorld.getChunkSource().getChunk((int)serverPlayerEntity2.x >> 4, (int)serverPlayerEntity2.z >> 4, true, true);
-
         while (!serverWorld.hasNoCollisions(serverPlayerEntity2, serverPlayerEntity2.getShape()) && serverPlayerEntity2.y < 256.0) {
             serverPlayerEntity2.setPosition(serverPlayerEntity2.x, serverPlayerEntity2.y + 1.0, serverPlayerEntity2.z);
         }
@@ -485,7 +482,7 @@ public abstract class PlayerManager {
             .sendPacket(new PlayerXpS2CPacket(serverPlayerEntity2.xpProgress, serverPlayerEntity2.xp, serverPlayerEntity2.xpLevel));
         this.sendWorldInfo(serverPlayerEntity2, serverWorld);
         this.updatePermissions(serverPlayerEntity2);
-        serverWorld.getChunkMap().addPlayer(serverPlayerEntity2);
+        serverWorld.getChunkSource().m_3358979(serverPlayerEntity2);
         serverWorld.addEntity(serverPlayerEntity2);
         this.players.add(serverPlayerEntity2);
         this.playersByUuid.put(serverPlayerEntity2.getUuid(), serverPlayerEntity2);
@@ -886,7 +883,7 @@ public abstract class PlayerManager {
 
         for (ServerWorld serverWorld : this.server.getWorlds()) {
             if (serverWorld != null) {
-                serverWorld.getChunkMap().updateViewDistance(i);
+                serverWorld.getChunkSource().m_5351683(i);
                 serverWorld.getEntityMap().updateViewDistance(i);
             }
         }

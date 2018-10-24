@@ -46,7 +46,7 @@ public final class Monitor {
         this.currentMode = new VideoMode(gLFWVidMode);
     }
 
-    VideoMode getPreferredVideoMode(Optional<VideoMode> optional) {
+    public VideoMode getPreferredVideoMode(Optional<VideoMode> optional) {
         if (optional.isPresent()) {
             VideoMode videoMode = optional.get();
 
@@ -60,7 +60,7 @@ public final class Monitor {
         return this.getCurrentMode();
     }
 
-    int getPreferredVideoModeIndex(Optional<VideoMode> optional) {
+    public int getPreferredVideoModeIndex(Optional<VideoMode> optional) {
         if (optional.isPresent()) {
             VideoMode videoMode = optional.get();
 

@@ -9,9 +9,7 @@ import net.minecraft.block.state.property.Half;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.math.BlockPos;
@@ -84,31 +82,18 @@ public class BushBlock extends PlantBlock {
     @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         Half half = blockState.get(HALF);
-        boolean bl = half == Half.LOWER;
-        BlockPos blockPos2 = bl ? blockPos.up() : blockPos.down();
+        BlockPos blockPos2 = half == Half.LOWER ? blockPos.up() : blockPos.down();
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == this && blockState2.get(HALF) != half) {
             world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 35);
             world.doEvent(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
             if (!world.isClient && !playerEntity.isCreative()) {
-                if (bl) {
-                    this.dropItems(blockState, world, blockPos, playerEntity.getItemInMainHand());
-                } else {
-                    this.dropItems(blockState2, world, blockPos2, playerEntity.getItemInMainHand());
-                }
+                dropItems(blockState, world, blockPos, null, playerEntity, playerEntity.getItemInMainHand());
+                dropItems(blockState2, world, blockPos2, null, playerEntity, playerEntity.getItemInMainHand());
             }
         }
 
         super.beforeMinedByPlayer(world, blockPos, blockState, playerEntity);
-    }
-
-    protected void dropItems(BlockState blockState, World world, BlockPos blockPos, ItemStack itemStack) {
-        blockState.dropItems(world, blockPos, 0);
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return blockState.get(HALF) == Half.LOWER ? super.getDropItem(blockState, world, blockPos, i) : Items.AIR;
     }
 
     @Override

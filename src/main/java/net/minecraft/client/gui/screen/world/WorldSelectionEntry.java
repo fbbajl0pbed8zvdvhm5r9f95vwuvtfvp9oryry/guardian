@@ -29,6 +29,7 @@ import net.minecraft.unmapped.C_8714735;
 import net.minecraft.unmapped.C_9764232;
 import net.minecraft.util.Utils;
 import net.minecraft.world.WorldData;
+import net.minecraft.world.chunk.storage.RegionIo;
 import net.minecraft.world.storage.WorldSaveInfo;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
@@ -136,6 +137,18 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                                     + I18n.translate("selectWorld.tooltip.fromNewerVersion2")
                             );
                     }
+                } else {
+                    GuiElement.drawTexture(n, m, 64.0F, p, 32, 32, 256.0F, 256.0F);
+                    if (o < 32) {
+                        this.screen
+                            .setTooltip(
+                                Formatting.GOLD
+                                    + I18n.translate("selectWorld.tooltip.snapshot1")
+                                    + "\n"
+                                    + Formatting.GOLD
+                                    + I18n.translate("selectWorld.tooltip.snapshot2")
+                            );
+                    }
                 }
             } else {
                 GuiElement.drawTexture(n, m, 0.0F, p, 32, 32, 256.0F, 256.0F);
@@ -161,7 +174,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
     public void select() {
         if (this.info.isOutdated() || this.info.isOldCustomizedWorld()) {
             String string = I18n.translate("selectWorld.backupQuestion");
-            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "1.13.2");
+            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "18w43a");
             if (this.info.isOldCustomizedWorld()) {
                 string = I18n.translate("selectWorld.backupQuestion.customized");
                 string2 = I18n.translate("selectWorld.backupWarning.customized");
@@ -250,7 +263,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
             CreateWorldScreen createWorldScreen = new CreateWorldScreen(this.screen);
             WorldStorage worldStorage = this.minecraft.getWorldStorageSource().get(this.info.getSaveName(), null);
             WorldData worldData = worldStorage.loadData();
-            worldStorage.forceSave();
+            RegionIo.flush();
             if (worldData != null) {
                 createWorldScreen.copyWorld(worldData);
                 if (this.info.isOldCustomizedWorld()) {

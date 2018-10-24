@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -9,6 +11,10 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class BlockVeinFeature extends Feature<BlockVeinConfiguration> {
+    public BlockVeinFeature(Function<Dynamic<?>, ? extends BlockVeinConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
@@ -41,7 +47,7 @@ public class BlockVeinFeature extends Feature<BlockVeinConfiguration> {
 
             for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-k, -l, -m), blockPos.add(k, l, m))) {
                 if (blockPos2.squaredDistanceTo(blockPos) <= f * f) {
-                    worldAccess.setBlockState(blockPos2, blockVeinConfiguration.block.defaultState(), 4);
+                    worldAccess.setBlockState(blockPos2, blockVeinConfiguration.block, 4);
                 }
             }
 

@@ -88,7 +88,7 @@ public abstract class AbstractRailBlock extends Block {
             }
 
             if (bl && !world.isAir(blockPos)) {
-                blockState.dropItems(world, blockPos, 1.0F, 0);
+                dropItems(blockState, world, blockPos);
                 world.removeBlock(blockPos);
             } else {
                 this.updateState(blockState, world, blockPos, block);

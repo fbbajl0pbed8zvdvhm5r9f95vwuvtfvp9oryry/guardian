@@ -31,6 +31,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class VindicatorEntity extends IllagerEntity {
@@ -50,7 +51,7 @@ public class VindicatorEntity extends IllagerEntity {
         this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, true, VindicatorEntity.class));
+        this.targetSelector.addGoal(1, new RevengeGoal(this, IllagerEntity.class).m_0133861());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
@@ -109,8 +110,8 @@ public class VindicatorEntity extends IllagerEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        EntityData entityData2 = super.initialize(localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        EntityData entityData2 = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
         return entityData2;

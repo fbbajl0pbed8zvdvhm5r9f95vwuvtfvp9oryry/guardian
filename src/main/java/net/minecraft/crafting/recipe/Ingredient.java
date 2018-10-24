@@ -168,7 +168,7 @@ public final class Ingredient implements Predicate<ItemStack> {
 
         if (jsonObject.has("item")) {
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "item"));
-            Item item = Registry.ITEM.get(identifier);
+            Item item = Registry.ITEM.getOrDefault(identifier);
             if (item == null) {
                 throw new JsonSyntaxException("Unknown item '" + identifier + "'");
             } else {

@@ -53,7 +53,7 @@ public class EnchantmentHelper {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            Enchantment enchantment = Registry.ENCHANTMENT.get(Identifier.parse(nbtCompound.getString("id")));
+            Enchantment enchantment = Registry.ENCHANTMENT.getOrDefault(Identifier.parse(nbtCompound.getString("id")));
             if (enchantment != null) {
                 map.put(enchantment, nbtCompound.getInt("lvl"));
             }
@@ -93,7 +93,7 @@ public class EnchantmentHelper {
             for (int i = 0; i < nbtList.size(); i++) {
                 String string = nbtList.getCompound(i).getString("id");
                 int j = nbtList.getCompound(i).getInt("lvl");
-                Enchantment enchantment = Registry.ENCHANTMENT.get(Identifier.parse(string));
+                Enchantment enchantment = Registry.ENCHANTMENT.getOrDefault(Identifier.parse(string));
                 if (enchantment != null) {
                     attackModifier.accept(enchantment, j);
                 }

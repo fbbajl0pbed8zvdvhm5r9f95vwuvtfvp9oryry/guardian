@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
@@ -62,8 +63,9 @@ public class AnimalBreedGoal extends Goal {
         }
     }
 
+    @Nullable
     private AnimalEntity findMate() {
-        List<AnimalEntity> list = this.world.getEntitiesOfType(this.animalClass, this.animal.getShape().expand(8.0));
+        List<AnimalEntity> list = this.world.getEntities(this.animalClass, this.animal.getShape().expand(8.0));
         double d = Double.MAX_VALUE;
         AnimalEntity animalEntity = null;
 
@@ -98,20 +100,22 @@ public class AnimalBreedGoal extends Goal {
             passiveEntity.setPositionAndAngles(this.animal.x, this.animal.y, this.animal.z, 0.0F, 0.0F);
             this.world.addEntity(passiveEntity);
             Random random = this.animal.getRandom();
-
-            for (int i = 0; i < 7; i++) {
-                double d = random.nextGaussian() * 0.02;
-                double e = random.nextGaussian() * 0.02;
-                double f = random.nextGaussian() * 0.02;
-                double g = random.nextDouble() * this.animal.width * 2.0 - this.animal.width;
-                double h = 0.5 + random.nextDouble() * this.animal.height;
-                double j = random.nextDouble() * this.animal.width * 2.0 - this.animal.width;
-                this.world.addParticle(ParticleTypes.HEART, this.animal.x + g, this.animal.y + h, this.animal.z + j, d, e, f);
-            }
-
+            this.m_4238842(random);
             if (this.world.getGameRules().getBoolean("doMobLoot")) {
                 this.world.addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, random.nextInt(7) + 1));
             }
+        }
+    }
+
+    protected void m_4238842(Random random) {
+        for (int i = 0; i < 7; i++) {
+            double d = random.nextGaussian() * 0.02;
+            double e = random.nextGaussian() * 0.02;
+            double f = random.nextGaussian() * 0.02;
+            double g = random.nextDouble() * this.animal.width * 2.0 - this.animal.width;
+            double h = 0.5 + random.nextDouble() * this.animal.height;
+            double j = random.nextDouble() * this.animal.width * 2.0 - this.animal.width;
+            this.world.addParticle(ParticleTypes.HEART, this.animal.x + g, this.animal.y + h, this.animal.z + j, d, e, f);
         }
     }
 }

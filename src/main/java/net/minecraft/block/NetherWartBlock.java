@@ -1,9 +1,10 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
@@ -47,28 +48,7 @@ public class NetherWartBlock extends PlantBlock {
         super.tick(blockState, world, blockPos, random);
     }
 
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        if (!world.isClient) {
-            int j = 1;
-            if (blockState.get(AGE) >= 3) {
-                j = 2 + world.random.nextInt(3);
-                if (i > 0) {
-                    j += world.random.nextInt(i + 1);
-                }
-            }
-
-            for (int k = 0; k < j; k++) {
-                dropItem(world, blockPos, new ItemStack(Items.NETHER_WART));
-            }
-        }
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.AIR;
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Items.NETHER_WART);

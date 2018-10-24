@@ -166,10 +166,10 @@ public class TurtleEntity extends AnimalEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.setHomePos(new BlockPos(this.x, this.y, this.z));
         this.setTravelPos(BlockPos.ORIGIN);
-        return super.initialize(localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
     }
 
     @Override
@@ -337,14 +337,6 @@ public class TurtleEntity extends AnimalEntity {
     @Override
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
         this.takeDamage(DamageSource.LIGHTNING_BOLT, Float.MAX_VALUE);
-    }
-
-    @Override
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
-        if (damageSource == DamageSource.LIGHTNING_BOLT) {
-            this.dropItem(new ItemStack(Items.BOWL, 1), 0.0F);
-        }
     }
 
     static class GoHomeGoal extends Goal {
@@ -743,11 +735,6 @@ public class TurtleEntity extends AnimalEntity {
             } else {
                 return !this.turtle.isLandBound() && !this.turtle.isInWater() && !this.turtle.hasEgg() ? super.canStart() : false;
             }
-        }
-
-        @Override
-        public int m_3364102() {
-            return 1;
         }
 
         @Override

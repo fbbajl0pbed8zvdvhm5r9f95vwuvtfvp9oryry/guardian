@@ -78,7 +78,7 @@ public class AxeItem extends MinerItem {
     @Override
     public float getMiningSpeed(ItemStack itemStack, BlockState blockState) {
         Material material = blockState.getMaterial();
-        return material != Material.WOOD && material != Material.PLANT && material != Material.REPLACEABLE_PLANT
+        return material != Material.WOOD && material != Material.PLANT && material != Material.REPLACEABLE_PLANT && material != Material.BARRIER
             ? super.getMiningSpeed(itemStack, blockState)
             : this.miningSpeed;
     }

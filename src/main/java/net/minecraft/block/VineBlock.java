@@ -3,17 +3,11 @@ package net.minecraft.block;
 import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemLike;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.tag.BlockTags;
@@ -182,7 +176,7 @@ public class VineBlock extends Block {
                 if (this.isConnected(blockState2)) {
                     world.setBlockState(blockPos, blockState2, 2);
                 } else {
-                    blockState.dropItems(world, blockPos, 0);
+                    dropItems(blockState, world, blockPos);
                     world.removeBlock(blockPos);
                 }
             } else if (world.random.nextInt(4) == 0) {
@@ -318,24 +312,6 @@ public class VineBlock extends Block {
         }
 
         return bl ? blockState2 : null;
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.AIR;
-    }
-
-    @Override
-    public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
-    ) {
-        if (!world.isClient && itemStack.getItem() == Items.SHEARS) {
-            playerEntity.incrementStat(Stats.MINED.get(this));
-            playerEntity.addFatigue(0.005F);
-            dropItem(world, blockPos, new ItemStack(Blocks.VINE));
-        } else {
-            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
-        }
     }
 
     @Override

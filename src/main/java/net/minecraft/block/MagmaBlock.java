@@ -15,7 +15,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockBiomeView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -37,7 +37,7 @@ public class MagmaBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightColor(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public int getLightColor(BlockState blockState, BlockBiomeView blockBiomeView, BlockPos blockPos) {
         return 15728880;
     }
 

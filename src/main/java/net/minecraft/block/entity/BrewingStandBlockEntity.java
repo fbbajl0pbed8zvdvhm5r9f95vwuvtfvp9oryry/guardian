@@ -48,12 +48,6 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
         return this.customName != null;
     }
 
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.customName;
-    }
-
     public void setCustomName(@Nullable Text text) {
         this.customName = text;
     }

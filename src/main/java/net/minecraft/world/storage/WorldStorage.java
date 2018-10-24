@@ -25,8 +25,6 @@ public interface WorldStorage {
 
     PlayerDataStorage getPlayerDataStorage();
 
-    void forceSave();
-
     File getDirectory();
 
     @Nullable

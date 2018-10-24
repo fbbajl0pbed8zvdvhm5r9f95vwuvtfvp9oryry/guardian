@@ -35,6 +35,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SpiderEntity extends MonsterEntity {
@@ -57,7 +58,7 @@ public class SpiderEntity extends MonsterEntity {
         this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 0.8));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, false));
+        this.targetSelector.addGoal(1, new RevengeGoal(this));
         this.targetSelector.addGoal(2, new SpiderEntity.TargetGoal<>(this, PlayerEntity.class));
         this.targetSelector.addGoal(3, new SpiderEntity.TargetGoal<>(this, IronGolemEntity.class));
     }
@@ -155,20 +156,20 @@ public class SpiderEntity extends MonsterEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
-        if (this.world.random.nextInt(100) == 0) {
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+        if (worldAccess.getRandom().nextInt(100) == 0) {
             SkeletonEntity skeletonEntity = new SkeletonEntity(this.world);
             skeletonEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-            skeletonEntity.initialize(localDifficulty, null, null);
-            this.world.addEntity(skeletonEntity);
+            skeletonEntity.initialize(worldAccess, localDifficulty, null, null);
+            worldAccess.addEntity(skeletonEntity);
             skeletonEntity.startRiding(this);
         }
 
         if (entityData == null) {
             entityData = new SpiderEntity.Data();
-            if (this.world.getDifficulty() == Difficulty.HARD && this.world.random.nextFloat() < 0.1F * localDifficulty.getMultiplier()) {
-                ((SpiderEntity.Data)entityData).setEffect(this.world.random);
+            if (worldAccess.getDifficulty() == Difficulty.HARD && worldAccess.getRandom().nextFloat() < 0.1F * localDifficulty.getMultiplier()) {
+                ((SpiderEntity.Data)entityData).setEffect(worldAccess.getRandom());
             }
         }
 
@@ -207,6 +208,11 @@ public class SpiderEntity extends MonsterEntity {
     static class SpiderAttackGoal extends MeleeAttackGoal {
         public SpiderAttackGoal(SpiderEntity spiderEntity) {
             super(spiderEntity, 1.0, true);
+        }
+
+        @Override
+        public boolean canStart() {
+            return super.canStart() && !this.entity.hasPassengers();
         }
 
         @Override

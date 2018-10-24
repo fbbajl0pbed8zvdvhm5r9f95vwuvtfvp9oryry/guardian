@@ -1,8 +1,10 @@
 package net.minecraft.world.gen.carver;
 
 import com.google.common.collect.ImmutableSet;
+import com.mojang.datafixers.Dynamic;
 import java.util.BitSet;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -15,7 +17,8 @@ import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 public class UnderwaterRavineWorldCarver extends RavineWorldCarver {
     private final float[] buffer = new float[1024];
 
-    public UnderwaterRavineWorldCarver() {
+    public UnderwaterRavineWorldCarver(Function<Dynamic<?>, ? extends ProbabilityFeatureConfiguration> function) {
+        super(function);
         this.replaceable = ImmutableSet.of(
             Blocks.STONE,
             Blocks.GRANITE,
@@ -57,7 +60,7 @@ public class UnderwaterRavineWorldCarver extends RavineWorldCarver {
     }
 
     @Override
-    public boolean isStartChunk(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
+    public boolean m_5339150(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
         return random.nextFloat() <= probabilityFeatureConfiguration.probability;
     }
 

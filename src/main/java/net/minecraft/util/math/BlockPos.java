@@ -18,11 +18,12 @@ public class BlockPos extends Vec3i {
     private static final int OFFSET_X = 1 + MathHelper.log2(MathHelper.smallestEncompassingPowerOfTwo(30000000));
     private static final int OFFSET_Z = OFFSET_X;
     private static final int OFFSET_Y = 64 - OFFSET_X - OFFSET_Z;
-    private static final int SIZE_Y = 0 + OFFSET_Z;
-    private static final int SIZE_X = SIZE_Y + OFFSET_Y;
     private static final long MASK_X = (1L << OFFSET_X) - 1L;
     private static final long MASK_Y = (1L << OFFSET_Y) - 1L;
     private static final long MASK_Z = (1L << OFFSET_Z) - 1L;
+    private static final int SIZE_X = OFFSET_Y;
+    private static final int SIZE_Y = OFFSET_Y + OFFSET_Z;
+    private static final long SECTION_MASK = 15L << SIZE_Y | 15L | 15L << SIZE_X;
 
     public BlockPos(int i, int j, int k) {
         super(i, j, k);
@@ -42,6 +43,58 @@ public class BlockPos extends Vec3i {
 
     public BlockPos(Vec3i vec3i) {
         this(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+    }
+
+    public static long blockToSectionPos(long l) {
+        return l & ~SECTION_MASK;
+    }
+
+    public static long offset(long l, Direction direction) {
+        return offset(l, direction.getOffsetX(), direction.getOffsetY(), direction.getOffsetZ());
+    }
+
+    public static long offset(long l, int i, int j, int k) {
+        return toLong(parseX(l) + i, parseY(l) + j, parseZ(l) + k);
+    }
+
+    public static boolean m_6088457(long l) {
+        int i = parseY(l);
+        return i < 0 || i >= 256;
+    }
+
+    public static int parseX(long l) {
+        return (int)(l << 64 - SIZE_Y - OFFSET_X >> 64 - OFFSET_X);
+    }
+
+    public static int parseY(long l) {
+        return (int)(l << 64 - OFFSET_Y >> 64 - OFFSET_Y);
+    }
+
+    public static int parseZ(long l) {
+        return (int)(l << 64 - SIZE_X - OFFSET_Z >> 64 - OFFSET_Z);
+    }
+
+    public static BlockPos fromLong(long l) {
+        return new BlockPos(parseX(l), parseY(l), parseZ(l));
+    }
+
+    public static long toLong(int i, int j, int k) {
+        long l = 0L;
+        l |= (i & MASK_X) << SIZE_Y;
+        l |= (j & MASK_Y) << 0;
+        return l | (k & MASK_Z) << SIZE_X;
+    }
+
+    public static long m_4079177(long l) {
+        return l & -16L;
+    }
+
+    public static long m_7559758(long l) {
+        return l & ~(MASK_Y << 0);
+    }
+
+    public long toLong() {
+        return toLong(this.getX(), this.getY(), this.getZ());
     }
 
     public BlockPos add(double d, double e, double f) {
@@ -138,17 +191,6 @@ public class BlockPos extends Vec3i {
             this.getZ() * vec3i.getX() - this.getX() * vec3i.getZ(),
             this.getX() * vec3i.getY() - this.getY() * vec3i.getX()
         );
-    }
-
-    public long toLong() {
-        return (this.getX() & MASK_X) << SIZE_X | (this.getY() & MASK_Y) << SIZE_Y | (this.getZ() & MASK_Z) << 0;
-    }
-
-    public static BlockPos fromLong(long l) {
-        int i = (int)(l << 64 - SIZE_X - OFFSET_X >> 64 - OFFSET_X);
-        int j = (int)(l << 64 - SIZE_Y - OFFSET_Y >> 64 - OFFSET_Y);
-        int k = (int)(l << 64 - OFFSET_Z >> 64 - OFFSET_Z);
-        return new BlockPos(i, j, k);
     }
 
     public static Iterable<BlockPos> iterateRegion(BlockPos blockPos, BlockPos blockPos2) {

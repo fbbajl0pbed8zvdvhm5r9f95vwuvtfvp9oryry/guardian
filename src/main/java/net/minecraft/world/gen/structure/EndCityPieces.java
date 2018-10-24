@@ -371,7 +371,7 @@ public class EndCityPieces {
                 worldAccess.addEntity(shulkerEntity);
             } else if (string.startsWith("Elytra")) {
                 ItemFrameEntity itemFrameEntity = new ItemFrameEntity(worldAccess.getWorld(), blockPos, this.rotation.apply(Direction.SOUTH));
-                itemFrameEntity.setDisplayItem(new ItemStack(Items.ELYTRA));
+                itemFrameEntity.setDisplayItem(new ItemStack(Items.ELYTRA), false);
                 worldAccess.addEntity(itemFrameEntity);
             }
         }

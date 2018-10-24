@@ -2,8 +2,6 @@ package net.minecraft.client.network.handler;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.util.concurrent.FutureCallback;
-import com.google.common.util.concurrent.Futures;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import io.netty.buffer.Unpooled;
@@ -15,11 +13,13 @@ import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.Map.Entry;
+import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -74,7 +74,6 @@ import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.debug.BlockUpdateRenderer;
 import net.minecraft.client.render.debug.WorldGenAttemptRenderer;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.search.ReloadableIdSearchTree;
 import net.minecraft.client.search.SearchRegistry;
 import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -258,16 +257,21 @@ import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_5079592;
+import net.minecraft.unmapped.C_5955367;
+import net.minecraft.unmapped.C_8168133;
+import net.minecraft.unmapped.C_9202718;
+import net.minecraft.unmapped.C_9856223;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.LightType;
 import net.minecraft.world.WorldSettings;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.chunk.ChunkNibbleStorage;
 import net.minecraft.world.dimension.DimensionType;
-import net.minecraft.world.dimension.OverworldDimension;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.map.SavedMapData;
@@ -680,20 +684,26 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         float g = playerMoveS2CPacket.getYaw();
         float h = playerMoveS2CPacket.getPitch();
         if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.X)) {
+            playerEntity.prevX += d;
             d += playerEntity.x;
         } else {
+            playerEntity.prevX = d;
             playerEntity.velocityX = 0.0;
         }
 
         if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.Y)) {
+            playerEntity.prevY += e;
             e += playerEntity.y;
         } else {
+            playerEntity.prevY = e;
             playerEntity.velocityY = 0.0;
         }
 
         if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.Z)) {
+            playerEntity.prevZ += f;
             f += playerEntity.z;
         } else {
+            playerEntity.prevZ = f;
             playerEntity.velocityZ = 0.0;
         }
 
@@ -736,13 +746,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(worldChunkS2CPacket, this, this.minecraft);
         int i = worldChunkS2CPacket.getChunkZ();
         int j = worldChunkS2CPacket.getChunkX();
-        WorldChunk worldChunk = this.world
+        this.world
             .getChunkSource()
-            .replaceChunk(i, j, worldChunkS2CPacket.getReadBuffer(), worldChunkS2CPacket.getSections(), worldChunkS2CPacket.isFull());
+            .replaceChunk(this.world, i, j, worldChunkS2CPacket.getReadBuffer(), worldChunkS2CPacket.getSections(), worldChunkS2CPacket.isFull());
         this.world.notifyRegionChanged(i << 4, 0, j << 4, (i << 4) + 15, 256, (j << 4) + 15);
-        if (!worldChunkS2CPacket.isFull() || !(this.world.dimension instanceof OverworldDimension)) {
-            worldChunk.resetBorderLightChecks();
-        }
 
         for (NbtCompound nbtCompound : worldChunkS2CPacket.getBlockEntities()) {
             BlockPos blockPos = new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z"));
@@ -1375,13 +1382,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.craftingManager.register(recipe);
         }
 
-        ReloadableIdSearchTree<RecipeCollection> reloadableIdSearchTree = (ReloadableIdSearchTree<RecipeCollection>)this.minecraft
-            .<RecipeCollection>getSearchTree(SearchRegistry.RECIPE_COLLECTIONS);
-        reloadableIdSearchTree.clear();
+        C_9202718<RecipeCollection> c_9202718 = this.minecraft.getSearchTree(SearchRegistry.RECIPE_COLLECTIONS);
+        c_9202718.clear();
         ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
         clientRecipeBook.reload();
-        clientRecipeBook.getOrderedResults().forEach(reloadableIdSearchTree::add);
-        reloadableIdSearchTree.reload();
+        clientRecipeBook.getOrderedResults().forEach(c_9202718::add);
+        c_9202718.reload();
     }
 
     @Override
@@ -1495,7 +1501,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             BlockTags.reset(this.tags.getBlockTags());
             ItemTags.reset(this.tags.getItemTags());
             FluidTags.reset(this.tags.getFluidTags());
+            C_9856223.m_1710197(this.tags.m_7078913());
         }
+
+        this.minecraft.getSearchTree(SearchRegistry.f_0183296).reload();
     }
 
     @Override
@@ -1642,6 +1651,17 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void m_2520234(C_5955367 c_5955367) {
+        PacketUtils.ensureOnSameThread(c_5955367, this, this.minecraft);
+        Entity entity = this.world.getEntity(c_5955367.m_4841797());
+        if (entity != null) {
+            this.minecraft
+                .world
+                .playSound(this.minecraft.player, entity, c_5955367.m_1650189(), c_5955367.m_9324395(), c_5955367.m_1021761(), c_5955367.m_0597940());
+        }
+    }
+
+    @Override
     public void handleCustomSoundEvent(CustomSoundEventS2CPacket customSoundEventS2CPacket) {
         PacketUtils.ensureOnSameThread(customSoundEventS2CPacket, this, this.minecraft);
         this.minecraft
@@ -1673,57 +1693,44 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     File file = new File(this.minecraft.gameDir, "saves");
                     File file2 = new File(file, string3);
                     if (file2.isFile()) {
-                        this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.ACCEPTED));
-                        Futures.addCallback(this.minecraft.getResourcePacks().applyServerPack(file2), this.createServerResourcePackDownloadCallback());
+                        this.m_8398440(ResourcePackC2SPacket.Response.ACCEPTED);
+                        CompletableFuture<?> completableFuture = this.minecraft.getResourcePacks().applyServerPack(file2);
+                        this.m_0106410(completableFuture);
                         return;
                     }
-                } catch (UnsupportedEncodingException var7) {
+                } catch (UnsupportedEncodingException var8) {
                 }
 
-                this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
+                this.m_8398440(ResourcePackC2SPacket.Response.FAILED_DOWNLOAD);
             } else {
                 ServerListEntry serverListEntry = this.minecraft.getCurrentServerEntry();
                 if (serverListEntry != null && serverListEntry.getResourcePackStatus() == ServerListEntry.ResourcePackStatus.ENABLED) {
-                    this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.ACCEPTED));
-                    Futures.addCallback(this.minecraft.getResourcePacks().downloadServerPack(string, string2), this.createServerResourcePackDownloadCallback());
+                    this.m_8398440(ResourcePackC2SPacket.Response.ACCEPTED);
+                    this.m_0106410(this.minecraft.getResourcePacks().downloadServerPack(string, string2));
                 } else if (serverListEntry != null && serverListEntry.getResourcePackStatus() != ServerListEntry.ResourcePackStatus.PROMPT) {
-                    this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.DECLINED));
+                    this.m_8398440(ResourcePackC2SPacket.Response.DECLINED);
                 } else {
-                    this.minecraft
-                        .execute(
-                            () -> this.minecraft
-                                .openScreen(
-                                    new ConfirmScreen(
-                                        (bl, i) -> {
-                                            this.minecraft = Minecraft.getInstance();
-                                            ServerListEntry serverListEntryx = this.minecraft.getCurrentServerEntry();
-                                            if (bl) {
-                                                if (serverListEntryx != null) {
-                                                    serverListEntryx.setResourcePackStatus(ServerListEntry.ResourcePackStatus.ENABLED);
-                                                }
+                    this.minecraft.submitAsync(() -> this.minecraft.openScreen(new ConfirmScreen((bl, i) -> {
+                        this.minecraft = Minecraft.getInstance();
+                        ServerListEntry serverListEntryx = this.minecraft.getCurrentServerEntry();
+                        if (bl) {
+                            if (serverListEntryx != null) {
+                                serverListEntryx.setResourcePackStatus(ServerListEntry.ResourcePackStatus.ENABLED);
+                            }
 
-                                                this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.ACCEPTED));
-                                                Futures.addCallback(
-                                                    this.minecraft.getResourcePacks().downloadServerPack(string, string2),
-                                                    this.createServerResourcePackDownloadCallback()
-                                                );
-                                            } else {
-                                                if (serverListEntryx != null) {
-                                                    serverListEntryx.setResourcePackStatus(ServerListEntry.ResourcePackStatus.DISABLED);
-                                                }
+                            this.m_8398440(ResourcePackC2SPacket.Response.ACCEPTED);
+                            this.m_0106410(this.minecraft.getResourcePacks().downloadServerPack(string, string2));
+                        } else {
+                            if (serverListEntryx != null) {
+                                serverListEntryx.setResourcePackStatus(ServerListEntry.ResourcePackStatus.DISABLED);
+                            }
 
-                                                this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.DECLINED));
-                                            }
+                            this.m_8398440(ResourcePackC2SPacket.Response.DECLINED);
+                        }
 
-                                            ServerList.update(serverListEntryx);
-                                            this.minecraft.openScreen(null);
-                                        },
-                                        I18n.translate("multiplayer.texturePrompt.line1"),
-                                        I18n.translate("multiplayer.texturePrompt.line2"),
-                                        0
-                                    )
-                                )
-                        );
+                        ServerList.update(serverListEntryx);
+                        this.minecraft.openScreen(null);
+                    }, I18n.translate("multiplayer.texturePrompt.line1"), I18n.translate("multiplayer.texturePrompt.line2"), 0)));
                 }
             }
         }
@@ -1742,23 +1749,20 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 throw new URISyntaxException(string, "Invalid levelstorage resourcepack path");
             }
         } catch (URISyntaxException uRISyntaxException) {
-            this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
+            this.m_8398440(ResourcePackC2SPacket.Response.FAILED_DOWNLOAD);
             return false;
         }
     }
 
-    private FutureCallback<Object> createServerResourcePackDownloadCallback() {
-        return new FutureCallback<Object>() {
-            @Override
-            public void onSuccess(@Nullable Object object) {
-                ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED));
-            }
+    private void m_0106410(CompletableFuture<?> completableFuture) {
+        completableFuture.thenRun(() -> this.m_8398440(ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED)).exceptionally(throwable -> {
+            this.m_8398440(ResourcePackC2SPacket.Response.FAILED_DOWNLOAD);
+            return null;
+        });
+    }
 
-            @Override
-            public void onFailure(Throwable throwable) {
-                ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
-            }
-        };
+    private void m_8398440(ResourcePackC2SPacket.Response response) {
+        this.connection.send(new ResourcePackC2SPacket(response));
     }
 
     @Override
@@ -2079,6 +2083,30 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 } else if (this.minecraft.screen instanceof FurnaceScreen) {
                     ((FurnaceScreen)this.minecraft.screen).f_6026182.setGhostRecipe(recipe, inventoryMenu.slots);
                 }
+            }
+        }
+    }
+
+    @Override
+    public void m_3150215(C_8168133 c_8168133) {
+        PacketUtils.ensureOnSameThread(c_8168133, this, this.minecraft);
+        int i = c_8168133.m_6744672();
+        int j = c_8168133.m_3248312();
+        C_5079592 c_5079592 = this.world.getChunkSource().m_4366730();
+        int k = c_8168133.m_8665169();
+        Iterator<byte[]> iterator = c_8168133.m_6062481().iterator();
+        this.m_9751382(i, j, c_5079592, LightType.SKY, k, iterator);
+        int l = c_8168133.m_0031488();
+        Iterator<byte[]> iterator2 = c_8168133.m_0779556().iterator();
+        this.m_9751382(i, j, c_5079592, LightType.BLOCK, l, iterator2);
+    }
+
+    private void m_9751382(int i, int j, C_5079592 c_5079592, LightType lightType, int k, Iterator<byte[]> iterator) {
+        for (int l = 0; l < 18; l++) {
+            if ((k & 1 << l) != 0) {
+                int m = -1 + l;
+                c_5079592.m_2414596(lightType, i, m, j, new ChunkNibbleStorage((byte[])iterator.next().clone()));
+                this.world.notifyRegionChanged(i << 4, m << 4, j << 4, (i << 4) + 15, (m << 4) + 15, (j << 4) + 15);
             }
         }
     }

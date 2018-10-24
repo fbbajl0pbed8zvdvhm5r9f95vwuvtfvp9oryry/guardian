@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -16,8 +18,8 @@ public abstract class GiantTreeFeature<T extends Configuration> extends Abstract
     protected final BlockState leaves;
     protected int bonusHeight;
 
-    public GiantTreeFeature(boolean bl, int i, int j, BlockState blockState, BlockState blockState2) {
-        super(bl);
+    public GiantTreeFeature(Function<Dynamic<?>, ? extends T> function, boolean bl, int i, int j, BlockState blockState, BlockState blockState2) {
+        super(function, bl);
         this.baseHeight = i;
         this.bonusHeight = j;
         this.log = blockState;

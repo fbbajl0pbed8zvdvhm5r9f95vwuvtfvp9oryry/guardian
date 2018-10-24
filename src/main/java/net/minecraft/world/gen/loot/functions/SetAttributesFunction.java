@@ -1,5 +1,7 @@
 package net.minecraft.world.gen.loot.functions;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonElement;
@@ -7,6 +9,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
+import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -17,21 +20,20 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.RandomNumberBounds;
-import net.minecraft.world.gen.loot.conditions.LootItemCondition;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.minecraft.world.gen.loot.properties.LootEntityProperty;
 
 public class SetAttributesFunction extends LootItemFunction {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private final SetAttributesFunction.Modifier[] modifiers;
+    private final List<SetAttributesFunction.Modifier> modifiers;
 
-    public SetAttributesFunction(LootItemCondition[] lootItemConditions, SetAttributesFunction.Modifier[] modifiers) {
-        super(lootItemConditions);
-        this.modifiers = modifiers;
+    private SetAttributesFunction(LootEntityProperty[] lootEntityPropertys, List<SetAttributesFunction.Modifier> list) {
+        super(lootEntityPropertys);
+        this.modifiers = ImmutableList.copyOf(list);
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
+    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+        Random random = lootContext.getRandom();
+
         for (SetAttributesFunction.Modifier modifier : this.modifiers) {
             UUID uUID = modifier.id;
             if (uUID == null) {
@@ -50,16 +52,23 @@ public class SetAttributesFunction extends LootItemFunction {
     static class Modifier {
         private final String name;
         private final String attribute;
-        private final int operation;
+        private final AttributeModifier.C_7000130 operation;
         private final RandomNumberBounds amount;
         @Nullable
         private final UUID id;
         private final EquipmentSlot[] slots;
 
-        private Modifier(String string, String string2, int i, RandomNumberBounds randomNumberBounds, EquipmentSlot[] equipmentSlots, @Nullable UUID uUID) {
+        private Modifier(
+            String string,
+            String string2,
+            AttributeModifier.C_7000130 c_7000130,
+            RandomNumberBounds randomNumberBounds,
+            EquipmentSlot[] equipmentSlots,
+            @Nullable UUID uUID
+        ) {
             this.name = string;
             this.attribute = string2;
-            this.operation = i;
+            this.operation = c_7000130;
             this.amount = randomNumberBounds;
             this.id = uUID;
             this.slots = equipmentSlots;
@@ -93,7 +102,7 @@ public class SetAttributesFunction extends LootItemFunction {
         public static SetAttributesFunction.Modifier deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
             String string = JsonUtils.getString(jsonObject, "name");
             String string2 = JsonUtils.getString(jsonObject, "attribute");
-            int i = deserializeOperation(JsonUtils.getString(jsonObject, "operation"));
+            AttributeModifier.C_7000130 c_7000130 = deserializeOperation(JsonUtils.getString(jsonObject, "operation"));
             RandomNumberBounds randomNumberBounds = JsonUtils.deserialize(jsonObject, "amount", jsonDeserializationContext, RandomNumberBounds.class);
             UUID uUID = null;
             EquipmentSlot[] equipmentSlots;
@@ -106,10 +115,10 @@ public class SetAttributesFunction extends LootItemFunction {
 
                 JsonArray jsonArray = JsonUtils.getJsonArray(jsonObject, "slot");
                 equipmentSlots = new EquipmentSlot[jsonArray.size()];
-                int j = 0;
+                int i = 0;
 
                 for (JsonElement jsonElement : jsonArray) {
-                    equipmentSlots[j++] = EquipmentSlot.byKey(JsonUtils.asString(jsonElement, "slot"));
+                    equipmentSlots[i++] = EquipmentSlot.byKey(JsonUtils.asString(jsonElement, "slot"));
                 }
 
                 if (equipmentSlots.length == 0) {
@@ -127,41 +136,43 @@ public class SetAttributesFunction extends LootItemFunction {
                 }
             }
 
-            return new SetAttributesFunction.Modifier(string, string2, i, randomNumberBounds, equipmentSlots, uUID);
+            return new SetAttributesFunction.Modifier(string, string2, c_7000130, randomNumberBounds, equipmentSlots, uUID);
         }
 
-        private static String serializeOperation(int i) {
-            switch (i) {
-                case 0:
+        private static String serializeOperation(AttributeModifier.C_7000130 c_7000130) {
+            switch (c_7000130) {
+                case f_2317834:
                     return "addition";
-                case 1:
+                case f_6981478:
                     return "multiply_base";
-                case 2:
+                case f_4395526:
                     return "multiply_total";
                 default:
-                    throw new IllegalArgumentException("Unknown operation " + i);
+                    throw new IllegalArgumentException("Unknown operation " + c_7000130);
             }
         }
 
-        private static int deserializeOperation(String string) {
-            if ("addition".equals(string)) {
-                return 0;
-            } else if ("multiply_base".equals(string)) {
-                return 1;
-            } else if ("multiply_total".equals(string)) {
-                return 2;
-            } else {
-                throw new JsonSyntaxException("Unknown attribute modifier operation " + string);
+        private static AttributeModifier.C_7000130 deserializeOperation(String string) {
+            switch (string) {
+                case "addition":
+                    return AttributeModifier.C_7000130.f_2317834;
+                case "multiply_base":
+                    return AttributeModifier.C_7000130.f_6981478;
+                case "multiply_total":
+                    return AttributeModifier.C_7000130.f_4395526;
+                default:
+                    throw new JsonSyntaxException("Unknown attribute modifier operation " + string);
             }
         }
     }
 
-    public static class Serializer extends LootItemFunction.Serializer<SetAttributesFunction> {
+    public static class Serializer extends LootItemFunction.C_2184782<SetAttributesFunction> {
         public Serializer() {
             super(new Identifier("set_attributes"), SetAttributesFunction.class);
         }
 
-        public void serialize(JsonObject jsonObject, SetAttributesFunction setAttributesFunction, JsonSerializationContext jsonSerializationContext) {
+        public void m_6694184(JsonObject jsonObject, SetAttributesFunction setAttributesFunction, JsonSerializationContext jsonSerializationContext) {
+            super.m_3867471(jsonObject, setAttributesFunction, jsonSerializationContext);
             JsonArray jsonArray = new JsonArray();
 
             for (SetAttributesFunction.Modifier modifier : setAttributesFunction.modifiers) {
@@ -171,21 +182,20 @@ public class SetAttributesFunction extends LootItemFunction {
             jsonObject.add("modifiers", jsonArray);
         }
 
-        public SetAttributesFunction deserialize(
-            JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions
+        public SetAttributesFunction m_2226714(
+            JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootEntityProperty[] lootEntityPropertys
         ) {
             JsonArray jsonArray = JsonUtils.getJsonArray(jsonObject, "modifiers");
-            SetAttributesFunction.Modifier[] modifiers = new SetAttributesFunction.Modifier[jsonArray.size()];
-            int i = 0;
+            List<SetAttributesFunction.Modifier> list = Lists.newArrayListWithExpectedSize(jsonArray.size());
 
             for (JsonElement jsonElement : jsonArray) {
-                modifiers[i++] = SetAttributesFunction.Modifier.deserialize(JsonUtils.asJsonObject(jsonElement, "modifier"), jsonDeserializationContext);
+                list.add(SetAttributesFunction.Modifier.deserialize(JsonUtils.asJsonObject(jsonElement, "modifier"), jsonDeserializationContext));
             }
 
-            if (modifiers.length == 0) {
+            if (list.isEmpty()) {
                 throw new JsonSyntaxException("Invalid attribute modifiers array; cannot be empty");
             } else {
-                return new SetAttributesFunction(lootItemConditions, modifiers);
+                return new SetAttributesFunction(lootEntityPropertys, list);
             }
         }
     }

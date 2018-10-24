@@ -7,6 +7,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -47,8 +48,7 @@ public class TorchBlock extends Block {
         boolean bl = block instanceof FenceBlock
             || block instanceof StainedGlassBlock
             || block == Blocks.GLASS
-            || block == Blocks.COBBLESTONE_WALL
-            || block == Blocks.MOSSY_COBBLESTONE_WALL
+            || block.is(BlockTags.f_7578940)
             || blockState2.isFullBlock();
         return bl && block != Blocks.END_GATEWAY;
     }

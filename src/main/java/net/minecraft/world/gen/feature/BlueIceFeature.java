@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -11,13 +13,17 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class BlueIceFeature extends Feature<FeatureConfiguration> {
+public class BlueIceFeature extends Feature<FlowerConfiguration> {
+    public BlueIceFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         if (blockPos.getY() > worldAccess.getSeaLevel() - 1) {
             return false;

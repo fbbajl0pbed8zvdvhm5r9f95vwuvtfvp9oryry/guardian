@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -9,12 +11,12 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 
-public class SpruceTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
+public class SpruceTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultState();
     private static final BlockState LEAVES = Blocks.SPRUCE_LEAVES.defaultState();
 
-    public SpruceTreeFeature(boolean bl) {
-        super(bl);
+    public SpruceTreeFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function, boolean bl) {
+        super(function, bl);
     }
 
     @Override

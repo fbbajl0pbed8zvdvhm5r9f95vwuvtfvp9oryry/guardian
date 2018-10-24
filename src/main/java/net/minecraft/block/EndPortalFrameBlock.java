@@ -10,8 +10,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemLike;
-import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
@@ -36,11 +34,6 @@ public class EndPortalFrameBlock extends Block {
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.get(EYE) ? COMBINED_SHAPE : SHAPE;
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.AIR;
     }
 
     @Override

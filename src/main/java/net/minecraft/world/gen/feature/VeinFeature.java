@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.BitSet;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
@@ -10,6 +12,10 @@ import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class VeinFeature extends Feature<VeinConfiguration> {
+    public VeinFeature(Function<Dynamic<?>, ? extends VeinConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
@@ -124,7 +130,7 @@ public class VeinFeature extends Feature<VeinConfiguration> {
                                         if (!bitSet.get(tb)) {
                                             bitSet.set(tb);
                                             mutable.set(nb, pb, rb);
-                                            if (veinConfiguration.replaceable.test(worldAccess.getBlockState(mutable))) {
+                                            if (veinConfiguration.replaceable.m_7400596().test(worldAccess.getBlockState(mutable))) {
                                                 worldAccess.setBlockState(mutable, veinConfiguration.state, 2);
                                                 o++;
                                             }

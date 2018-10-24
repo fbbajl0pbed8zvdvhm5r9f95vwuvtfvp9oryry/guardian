@@ -46,13 +46,9 @@ public class WitherFloorSkullBlock extends FloorSkullBlock {
             BlockPattern blockPattern = getPattern();
             BlockPattern.Match match = blockPattern.find(world, blockPos);
             if (match != null) {
-                for (int i = 0; i < 3; i++) {
-                    SkullBlockEntity.doNotDrop(world, match.getBlock(i, 0, 0).getPos());
-                }
-
-                for (int j = 0; j < blockPattern.getHeight(); j++) {
-                    for (int k = 0; k < blockPattern.getWidth(); k++) {
-                        world.setBlockState(match.getBlock(j, k, 0).getPos(), Blocks.AIR.defaultState(), 2);
+                for (int i = 0; i < blockPattern.getHeight(); i++) {
+                    for (int j = 0; j < blockPattern.getWidth(); j++) {
+                        world.setBlockState(match.getBlock(i, j, 0).getPos(), Blocks.AIR.defaultState(), 2);
                     }
                 }
 
@@ -69,13 +65,13 @@ public class WitherFloorSkullBlock extends FloorSkullBlock {
                 witherEntity.bodyYaw = match.getForward().getAxis() == Direction.Axis.X ? 0.0F : 90.0F;
                 witherEntity.onSummoned();
 
-                for (ServerPlayerEntity serverPlayerEntity : world.getEntitiesOfType(ServerPlayerEntity.class, witherEntity.getShape().expand(50.0))) {
+                for (ServerPlayerEntity serverPlayerEntity : world.getEntities(ServerPlayerEntity.class, witherEntity.getShape().expand(50.0))) {
                     CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity, witherEntity);
                 }
 
                 world.addEntity(witherEntity);
 
-                for (int l = 0; l < 120; l++) {
+                for (int k = 0; k < 120; k++) {
                     world.addParticle(
                         ParticleTypes.ITEM_SNOWBALL,
                         blockPos2.getX() + world.random.nextDouble(),
@@ -87,9 +83,9 @@ public class WitherFloorSkullBlock extends FloorSkullBlock {
                     );
                 }
 
-                for (int m = 0; m < blockPattern.getHeight(); m++) {
-                    for (int n = 0; n < blockPattern.getWidth(); n++) {
-                        world.onBlockChanged(match.getBlock(m, n, 0).getPos(), Blocks.AIR);
+                for (int l = 0; l < blockPattern.getHeight(); l++) {
+                    for (int m = 0; m < blockPattern.getWidth(); m++) {
+                        world.onBlockChanged(match.getBlock(l, m, 0).getPos(), Blocks.AIR);
                     }
                 }
             }

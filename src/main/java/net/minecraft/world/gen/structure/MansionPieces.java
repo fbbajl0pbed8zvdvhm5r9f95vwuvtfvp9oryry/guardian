@@ -459,7 +459,7 @@ public class MansionPieces {
                 VindicatorEntity vindicatorEntity = new VindicatorEntity(worldAccess.getWorld());
                 vindicatorEntity.setPersistent();
                 vindicatorEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                vindicatorEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(vindicatorEntity)), null, null);
+                vindicatorEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(vindicatorEntity)), null, null);
                 worldAccess.addEntity(vindicatorEntity);
                 worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
             }

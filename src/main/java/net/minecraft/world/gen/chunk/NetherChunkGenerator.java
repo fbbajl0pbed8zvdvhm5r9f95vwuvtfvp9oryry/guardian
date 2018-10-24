@@ -1,22 +1,21 @@
 package net.minecraft.world.gen.chunk;
 
+import java.util.BitSet;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
-import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.gen.WorldGenRandom;
-import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.chunk.settings.NetherGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.noise.PerlinNoise;
@@ -29,8 +28,6 @@ public class NetherChunkGenerator extends AbstractChunkGenerator<NetherGenerator
     private final PerlinNoise minLimitPerlinNoise;
     private final PerlinNoise perlinNoise1;
     private final PerlinNoise lavaLakeNoise;
-    private final PerlinNoise scaleNoise;
-    private final PerlinNoise depthNoise;
     private final NetherGeneratorSettings settings;
     private final BlockState defaultBlock;
     private final BlockState defaultLiquid;
@@ -46,71 +43,28 @@ public class NetherChunkGenerator extends AbstractChunkGenerator<NetherGenerator
         this.perlinNoise1 = new PerlinNoise(worldGenRandom, 8);
         worldGenRandom.consumeCount(1048);
         this.lavaLakeNoise = new PerlinNoise(worldGenRandom, 4);
-        this.scaleNoise = new PerlinNoise(worldGenRandom, 10);
-        this.depthNoise = new PerlinNoise(worldGenRandom, 16);
+        worldGenRandom.consumeCount(6812);
         world.setSeaLevel(63);
     }
 
-    public void buildTerrain(int i, int j, ChunkAccess chunkAccess) {
-        int k = 4;
-        int l = this.world.getSeaLevel() / 2 + 1;
-        int m = 5;
-        int n = 17;
-        int o = 5;
-        double[] ds = this.generateHeightMap(i * 4, 0, j * 4, 5, 17, 5);
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
+    @Override
+    protected void generate(int i, int j, ChunkAccess chunkAccess) {
+        BitSet bitSet = chunkAccess.getNoiseMask();
+        int[] is = new int[256];
+        double[] ds = this.generateHeightMap(i * 4, 0, j * 4);
+        this.m_1972478(bitSet, is, ds, 4, 16, 8, 4);
+        HeightMap heightMap = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
+        HeightMap heightMap2 = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+        int k = this.world.getSeaLevel() / 2 + 1;
 
-        for (int p = 0; p < 4; p++) {
-            for (int q = 0; q < 4; q++) {
-                for (int r = 0; r < 16; r++) {
-                    double d = 0.125;
-                    double e = ds[((p + 0) * 5 + q + 0) * 17 + r + 0];
-                    double f = ds[((p + 0) * 5 + q + 1) * 17 + r + 0];
-                    double g = ds[((p + 1) * 5 + q + 0) * 17 + r + 0];
-                    double h = ds[((p + 1) * 5 + q + 1) * 17 + r + 0];
-                    double s = (ds[((p + 0) * 5 + q + 0) * 17 + r + 1] - e) * 0.125;
-                    double t = (ds[((p + 0) * 5 + q + 1) * 17 + r + 1] - f) * 0.125;
-                    double u = (ds[((p + 1) * 5 + q + 0) * 17 + r + 1] - g) * 0.125;
-                    double v = (ds[((p + 1) * 5 + q + 1) * 17 + r + 1] - h) * 0.125;
-
-                    for (int w = 0; w < 8; w++) {
-                        double x = 0.25;
-                        double y = e;
-                        double z = f;
-                        double ab = (g - e) * 0.25;
-                        double bb = (h - f) * 0.25;
-
-                        for (int cb = 0; cb < 4; cb++) {
-                            double db = 0.25;
-                            double eb = y;
-                            double fb = (z - y) * 0.25;
-
-                            for (int gb = 0; gb < 4; gb++) {
-                                BlockState blockState = AIR;
-                                if (r * 8 + w < l) {
-                                    blockState = this.defaultLiquid;
-                                }
-
-                                if (eb > 0.0) {
-                                    blockState = this.defaultBlock;
-                                }
-
-                                int hb = cb + p * 4;
-                                int ib = w + r * 8;
-                                int jb = gb + q * 4;
-                                chunkAccess.setBlockState(mutable.set(hb, ib, jb), blockState, false);
-                                eb += fb;
-                            }
-
-                            y += ab;
-                            z += bb;
-                        }
-
-                        e += s;
-                        f += t;
-                        g += u;
-                        h += v;
-                    }
+        for (int l = 0; l < 16; l++) {
+            for (int m = 0; m < 16; m++) {
+                int n = is[m + l * 16];
+                heightMap.update(l, n, m, this.defaultBlock);
+                if (n < k) {
+                    heightMap2.update(l, k, m, this.defaultLiquid);
+                } else {
+                    heightMap2.update(l, n, m, this.defaultBlock);
                 }
             }
         }
@@ -144,88 +98,85 @@ public class NetherChunkGenerator extends AbstractChunkGenerator<NetherGenerator
     }
 
     @Override
-    public void generate(ChunkAccess chunkAccess) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        int i = chunkPos.x;
-        int j = chunkPos.z;
-        WorldGenRandom worldGenRandom = new WorldGenRandom();
-        worldGenRandom.setBaseChunkSeed(i, j);
-        Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
-        chunkAccess.setBiomes(biomes);
-        this.buildTerrain(i, j, chunkAccess);
-        this.buildSurfaces(chunkAccess, biomes, worldGenRandom, this.world.getSeaLevel());
-        this.placeBedrock(chunkAccess, worldGenRandom);
-        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
-        chunkAccess.setStatus(ChunkStatus.BASE);
+    protected void m_6318238(ChunkAccess chunkAccess) {
+        BitSet bitSet = chunkAccess.getNoiseMask();
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+        for (int i = 0; i < 16; i++) {
+            for (int j = 0; j < 16; j++) {
+                for (int k = 0; k < 256; k++) {
+                    mutable.set(i, k, j);
+                    if (bitSet.get(i | j << 4 | k << 8)) {
+                        chunkAccess.setBlockState(mutable, this.defaultBlock, false);
+                    } else if (k < this.world.getSeaLevel() / 2 + 1) {
+                        chunkAccess.setBlockState(mutable, this.defaultLiquid, false);
+                    }
+                }
+            }
+        }
     }
 
-    private double[] generateHeightMap(int i, int j, int k, int l, int m, int n) {
-        double[] ds = new double[l * m * n];
+    private double[] generateHeightMap(int i, int j, int k) {
+        double[] ds = new double[425];
         double d = 684.412;
         double e = 2053.236;
-        double[] es = this.scaleNoise.getRegion(i, j, k, l, 1, n, 1.0, 0.0, 1.0);
-        double[] fs = this.depthNoise.getRegion(i, j, k, l, 1, n, 100.0, 0.0, 100.0);
-        double[] gs = this.perlinNoise1.getRegion(i, j, k, l, m, n, 8.555150000000001, 34.2206, 8.555150000000001);
-        double[] hs = this.maxLimitPerlinNoise.getRegion(i, j, k, l, m, n, 684.412, 2053.236, 684.412);
-        double[] is = this.minLimitPerlinNoise.getRegion(i, j, k, l, m, n, 684.412, 2053.236, 684.412);
-        double[] js = new double[m];
+        double[] es = this.perlinNoise1.getRegion(i, j, k, 5, 17, 5, 8.555150000000001, 34.2206, 8.555150000000001);
+        double[] fs = this.maxLimitPerlinNoise.getRegion(i, j, k, 5, 17, 5, 684.412, 2053.236, 684.412);
+        double[] gs = this.minLimitPerlinNoise.getRegion(i, j, k, 5, 17, 5, 684.412, 2053.236, 684.412);
+        double[] hs = new double[17];
 
-        for (int o = 0; o < m; o++) {
-            js[o] = Math.cos(o * Math.PI * 6.0 / m) * 2.0;
-            double f = o;
-            if (o > m / 2) {
-                f = m - 1 - o;
+        for (int l = 0; l < 17; l++) {
+            hs[l] = Math.cos(l * Math.PI * 6.0 / 17.0) * 2.0;
+            double f = l;
+            if (l > 8) {
+                f = 16 - l;
             }
 
             if (f < 4.0) {
                 f = 4.0 - f;
-                js[o] -= f * f * f * 10.0;
+                hs[l] -= f * f * f * 10.0;
             }
         }
 
-        int p = 0;
+        int m = 0;
 
-        for (int q = 0; q < l; q++) {
-            for (int r = 0; r < n; r++) {
+        for (int n = 0; n < 5; n++) {
+            for (int o = 0; o < 5; o++) {
                 double g = 0.0;
 
-                for (int s = 0; s < m; s++) {
-                    double h = js[s];
-                    double t = hs[p] / 512.0;
-                    double u = is[p] / 512.0;
-                    double v = (gs[p] / 10.0 + 1.0) / 2.0;
-                    double w;
-                    if (v < 0.0) {
-                        w = t;
-                    } else if (v > 1.0) {
-                        w = u;
-                    } else {
-                        w = t + (u - t) * v;
-                    }
-
-                    w -= h;
-                    if (s > m - 4) {
-                        double z = (s - (m - 4)) / 3.0F;
-                        w = w * (1.0 - z) - 10.0 * z;
-                    }
-
+                for (int p = 0; p < 17; p++) {
+                    double h = hs[p];
+                    double q = fs[m] / 512.0;
+                    double r = gs[m] / 512.0;
+                    double s = (es[m] / 10.0 + 1.0) / 2.0;
+                    double t;
                     if (s < 0.0) {
-                        double ab = (0.0 - s) / 4.0;
-                        ab = MathHelper.clamp(ab, 0.0, 1.0);
-                        w = w * (1.0 - ab) - 10.0 * ab;
+                        t = q;
+                    } else if (s > 1.0) {
+                        t = r;
+                    } else {
+                        t = q + (r - q) * s;
                     }
 
-                    ds[p] = w;
-                    p++;
+                    t -= h;
+                    if (p > 13) {
+                        double w = (p - 13) / 3.0F;
+                        t = t * (1.0 - w) - 10.0 * w;
+                    }
+
+                    if (p < 0.0) {
+                        double x = (0.0 - p) / 4.0;
+                        x = MathHelper.clamp(x, 0.0, 1.0);
+                        t = t * (1.0 - x) - 10.0 * x;
+                    }
+
+                    ds[m] = t;
+                    m++;
                 }
             }
         }
 
         return ds;
-    }
-
-    @Override
-    public void populate(WorldGenRegion worldGenRegion) {
     }
 
     @Override
@@ -240,13 +191,7 @@ public class NetherChunkGenerator extends AbstractChunkGenerator<NetherGenerator
             }
         }
 
-        Biome biome = this.world.getBiome(blockPos);
-        return biome.getSpawnEntries(mobCategory);
-    }
-
-    @Override
-    public int tickSpawners(World world, boolean bl, boolean bl2) {
-        return 0;
+        return super.getSpawnEntries(mobCategory, blockPos);
     }
 
     public NetherGeneratorSettings getSettings() {

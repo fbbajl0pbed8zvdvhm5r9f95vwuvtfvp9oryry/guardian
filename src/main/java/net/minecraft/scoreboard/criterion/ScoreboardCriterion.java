@@ -85,14 +85,14 @@ public class ScoreboardCriterion {
             return null;
         }
 
-        StatType<?> statType = Registry.STAT.get(Identifier.split(string.substring(0, i), '.'));
+        StatType<?> statType = Registry.STAT.getOrDefault(Identifier.split(string.substring(0, i), '.'));
         return statType == null ? null : getStat(statType, Identifier.split(string.substring(i + 1), '.'));
     }
 
     @Nullable
     private static <T> ScoreboardCriterion getStat(StatType<T> statType, Identifier identifier) {
         Registry<T> registry = statType.getRegistry();
-        return registry.containsKey(identifier) ? statType.get(registry.get(identifier)) : null;
+        return registry.containsKey(identifier) ? statType.get(registry.getOrDefault(identifier)) : null;
     }
 
     public String getName() {

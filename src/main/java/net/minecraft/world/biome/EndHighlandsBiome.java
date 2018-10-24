@@ -9,14 +9,14 @@ import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.EndGatewayConfiguration;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
-import net.minecraft.world.gen.structure.EndCityConfiguration;
-import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
+import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
+import net.minecraft.world.gen.surface.SurfaceBuilder;
 
 public class EndHighlandsBiome extends Biome {
     public EndHighlandsBiome() {
         super(
             new Biome.Builder()
-                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, THE_END_SURFACE_BUILDER_CONFIG))
+                .m_6265081(SurfaceBuilder.f_1836921, SurfaceBuilder.f_3536978)
                 .setPrecipitation(Biome.Precipitation.NONE)
                 .setBiomeCategory(Biome.BiomeCategory.END)
                 .setDepth(0.1F)
@@ -27,18 +27,18 @@ public class EndHighlandsBiome extends Biome {
                 .setWaterFogColor(329011)
                 .setParent(null)
         );
-        this.addStructure(Feature.END_CITY, new EndCityConfiguration());
+        this.addStructure(Feature.END_CITY, Configuration.NONE);
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.END_GATEWAY, new EndGatewayConfiguration(true), END_GATEWAY_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.END_GATEWAY, new EndGatewayConfiguration(true), FeatureDecorator.f_2945433, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.END_CITY, new EndCityConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.END_CITY, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.CHORUS_PLANT, Configuration.NONE, CHORUS_PLANT_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.CHORUS_PLANT, Configuration.NONE, FeatureDecorator.f_4561208, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 4, 4));
     }

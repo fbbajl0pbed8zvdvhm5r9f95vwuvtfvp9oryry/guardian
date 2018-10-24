@@ -148,7 +148,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     protected <T extends MinecartEntity> List<T> getMinecarts(World world, BlockPos blockPos, Class<T> class_, @Nullable Predicate<Entity> predicate) {
-        return world.getEntitiesOfType(class_, this.getBoundsForMinecarts(blockPos), predicate);
+        return world.getEntities(class_, this.getBoundsForMinecarts(blockPos), predicate);
     }
 
     private Box getBoundsForMinecarts(BlockPos blockPos) {

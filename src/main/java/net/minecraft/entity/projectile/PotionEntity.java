@@ -110,7 +110,7 @@ public class PotionEntity extends ThrownEntity {
 
     private void applyWater() {
         Box box = this.getShape().grown(4.0, 2.0, 4.0);
-        List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, box, AFFECTED_BY_WATER);
+        List<LivingEntity> list = this.world.getEntities(LivingEntity.class, box, AFFECTED_BY_WATER);
         if (!list.isEmpty()) {
             for (LivingEntity livingEntity : list) {
                 double d = this.squaredDistanceTo(livingEntity);
@@ -123,7 +123,7 @@ public class PotionEntity extends ThrownEntity {
 
     private void applySplashPotion(HitResult hitResult, List<StatusEffectInstance> list) {
         Box box = this.getShape().grown(4.0, 2.0, 4.0);
-        List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, box);
+        List<LivingEntity> list2 = this.world.getEntities(LivingEntity.class, box);
         if (!list2.isEmpty()) {
             for (LivingEntity livingEntity : list2) {
                 if (livingEntity.isAffectedBySplashPotions()) {

@@ -87,7 +87,7 @@ public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
         float g,
         float h
     ) {
-        blockState = blockState.next(POWERED);
+        blockState = blockState.m_2552062(POWERED);
         boolean bl = blockState.get(POWERED);
         if (world.isClient) {
             if (bl) {

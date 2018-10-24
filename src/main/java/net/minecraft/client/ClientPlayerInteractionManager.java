@@ -226,7 +226,6 @@ public class ClientPlayerInteractionManager {
 
         if (this.isMiningBlock(blockPos)) {
             BlockState blockState = this.minecraft.world.getBlockState(blockPos);
-            Block block = blockState.getBlock();
             if (blockState.isAir()) {
                 this.isMiningBlock = false;
                 return false;
@@ -234,7 +233,7 @@ public class ClientPlayerInteractionManager {
 
             this.miningProgress = this.miningProgress + blockState.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, blockPos);
             if (this.miningSoundTimer % 4.0F == 0.0F) {
-                BlockSounds blockSounds = block.getSounds();
+                BlockSounds blockSounds = blockState.m_2759403();
                 this.minecraft
                     .getSoundManager()
                     .play(

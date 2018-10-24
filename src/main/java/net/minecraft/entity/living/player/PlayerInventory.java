@@ -3,7 +3,6 @@ package net.minecraft.entity.living.player;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -523,12 +522,6 @@ public class PlayerInventory implements Inventory {
         return new TranslatableText("container.inventory");
     }
 
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return null;
-    }
-
     @Override
     public boolean hasCustomName() {
         return false;
@@ -541,6 +534,11 @@ public class PlayerInventory implements Inventory {
 
     public boolean canMineBlock(BlockState blockState) {
         return this.getItem(this.selectedSlot).canMineBlock(blockState);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int i) {
+        return this.armor.get(i);
     }
 
     public void damageArmor(float f) {
@@ -557,11 +555,6 @@ public class PlayerInventory implements Inventory {
                 }
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int i) {
-        return this.armor.get(i);
     }
 
     public void dropAll() {
@@ -581,13 +574,13 @@ public class PlayerInventory implements Inventory {
         this.changedCount++;
     }
 
+    public void setCursorItem(ItemStack itemStack) {
+        this.cursorItem = itemStack;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getChangedCount() {
         return this.changedCount;
-    }
-
-    public void setCursorItem(ItemStack itemStack) {
-        this.cursorItem = itemStack;
     }
 
     public ItemStack getCursorItem() {
@@ -611,6 +604,10 @@ public class PlayerInventory implements Inventory {
         return false;
     }
 
+    @Override
+    public void onOpen(PlayerEntity playerEntity) {
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean contains(Tag<Item> tag) {
         for (List<ItemStack> list : this.compartments) {
@@ -622,10 +619,6 @@ public class PlayerInventory implements Inventory {
         }
 
         return false;
-    }
-
-    @Override
-    public void onOpen(PlayerEntity playerEntity) {
     }
 
     @Override

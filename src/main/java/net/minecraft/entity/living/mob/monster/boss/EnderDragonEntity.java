@@ -385,7 +385,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         }
 
         if (this.random.nextInt(10) == 0) {
-            List<EnderCrystalEntity> list = this.world.getEntitiesOfType(EnderCrystalEntity.class, this.getShape().expand(32.0));
+            List<EnderCrystalEntity> list = this.world.getEntities(EnderCrystalEntity.class, this.getShape().expand(32.0));
             EnderCrystalEntity enderCrystalEntity = null;
             double d = Double.MAX_VALUE;
 

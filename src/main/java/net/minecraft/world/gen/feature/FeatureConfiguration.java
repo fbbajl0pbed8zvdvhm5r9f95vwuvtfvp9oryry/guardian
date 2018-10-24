@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.feature;
 
-import net.minecraft.world.gen.Configuration;
+import net.minecraft.unmapped.C_9291716;
 
-public class FeatureConfiguration implements Configuration {
+public class FeatureConfiguration implements C_9291716 {
 }
 

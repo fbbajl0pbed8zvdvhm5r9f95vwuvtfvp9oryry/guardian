@@ -42,7 +42,7 @@ public class RepeaterBlock extends DiodeBlock {
             return false;
         }
 
-        world.setBlockState(blockPos, blockState.next(DELAY), 3);
+        world.setBlockState(blockPos, blockState.m_2552062(DELAY), 3);
         return true;
     }
 

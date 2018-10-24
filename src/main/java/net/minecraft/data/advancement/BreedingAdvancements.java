@@ -54,7 +54,7 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
         Items.COOKED_COD,
         Items.COOKED_SALMON,
         Items.COOKIE,
-        Items.MELON,
+        Items.MELON_SLICE,
         Items.BEEF,
         Items.COOKED_BEEF,
         Items.CHICKEN,

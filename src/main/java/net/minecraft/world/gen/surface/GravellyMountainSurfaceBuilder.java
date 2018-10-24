@@ -1,11 +1,17 @@
 package net.minecraft.world.gen.surface;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
 
-public class GravellyMountainSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
+public class GravellyMountainSurfaceBuilder extends SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
+    public GravellyMountainSurfaceBuilder(Function<Dynamic<?>, ? extends BaseSurfaceBuilderConfiguration> function) {
+        super(function);
+    }
+
     public void build(
         Random random,
         ChunkAccess chunkAccess,
@@ -21,11 +27,11 @@ public class GravellyMountainSurfaceBuilder implements SurfaceBuilder<BaseSurfac
         BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
     ) {
         if (d < -1.0 || d > 2.0) {
-            Biome.DEFAULT_SURFACE_BUILDER.build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, Biome.GRAVEL_SURFACE_BUILDER_CONFIG);
+            SurfaceBuilder.f_1836921.build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, SurfaceBuilder.f_2238697);
         } else if (d > 1.0) {
-            Biome.DEFAULT_SURFACE_BUILDER.build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, Biome.STONE_SURFACE_BUILDER_CONFIG);
+            SurfaceBuilder.f_1836921.build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, SurfaceBuilder.f_1943709);
         } else {
-            Biome.DEFAULT_SURFACE_BUILDER.build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, Biome.GRASS_SURFACE_BUILDER_CONFIG);
+            SurfaceBuilder.f_1836921.build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, SurfaceBuilder.f_9995706);
         }
     }
 }

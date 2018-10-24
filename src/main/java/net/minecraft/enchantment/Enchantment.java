@@ -11,7 +11,6 @@ import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -130,48 +129,6 @@ public abstract class Enchantment {
 
     public boolean isCurse() {
         return false;
-    }
-
-    public static void init() {
-        EquipmentSlot[] equipmentSlots = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-        register("protection", new ProtectionEnchantment(Enchantment.Rarity.COMMON, ProtectionEnchantment.Type.ALL, equipmentSlots));
-        register("fire_protection", new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.FIRE, equipmentSlots));
-        register("feather_falling", new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.FALL, equipmentSlots));
-        register("blast_protection", new ProtectionEnchantment(Enchantment.Rarity.RARE, ProtectionEnchantment.Type.EXPLOSION, equipmentSlots));
-        register("projectile_protection", new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.PROJECTILE, equipmentSlots));
-        register("respiration", new RespirationEnchantment(Enchantment.Rarity.RARE, equipmentSlots));
-        register("aqua_affinity", new AquaAffinityEnchantment(Enchantment.Rarity.RARE, equipmentSlots));
-        register("thorns", new ThornsEnchantment(Enchantment.Rarity.VERY_RARE, equipmentSlots));
-        register("depth_strider", new DepthStriderEnchantment(Enchantment.Rarity.RARE, equipmentSlots));
-        register("frost_walker", new FrostWalkerEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.FEET));
-        register("binding_curse", new BindingCurseEnchantment(Enchantment.Rarity.VERY_RARE, equipmentSlots));
-        register("sharpness", new DamageEnchantment(Enchantment.Rarity.COMMON, 0, EquipmentSlot.MAIN_HAND));
-        register("smite", new DamageEnchantment(Enchantment.Rarity.UNCOMMON, 1, EquipmentSlot.MAIN_HAND));
-        register("bane_of_arthropods", new DamageEnchantment(Enchantment.Rarity.UNCOMMON, 2, EquipmentSlot.MAIN_HAND));
-        register("knockback", new KnockbackEnchantment(Enchantment.Rarity.UNCOMMON, EquipmentSlot.MAIN_HAND));
-        register("fire_aspect", new FireAspectEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
-        register("looting", new BetterLootEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.WEAPON, EquipmentSlot.MAIN_HAND));
-        register("sweeping", new SweepingEdgeEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
-        register("efficiency", new EfficiencyEnchantment(Enchantment.Rarity.COMMON, EquipmentSlot.MAIN_HAND));
-        register("silk_touch", new SilkTouchEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.MAIN_HAND));
-        register("unbreaking", new UnbreakingEnchantment(Enchantment.Rarity.UNCOMMON, EquipmentSlot.MAIN_HAND));
-        register("fortune", new BetterLootEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.DIGGER, EquipmentSlot.MAIN_HAND));
-        register("power", new PowerEnchantment(Enchantment.Rarity.COMMON, EquipmentSlot.MAIN_HAND));
-        register("punch", new PunchEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
-        register("flame", new FlameEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
-        register("infinity", new InfinityEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.MAIN_HAND));
-        register("luck_of_the_sea", new BetterLootEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.FISHING_ROD, EquipmentSlot.MAIN_HAND));
-        register("lure", new LureEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.FISHING_ROD, EquipmentSlot.MAIN_HAND));
-        register("loyalty", new LoyaltyEnchantment(Enchantment.Rarity.UNCOMMON, EquipmentSlot.MAIN_HAND));
-        register("impaling", new ImpalingEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
-        register("riptide", new RiptideEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
-        register("channeling", new ChannelingEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.MAIN_HAND));
-        register("mending", new MendingEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.values()));
-        register("vanishing_curse", new VanishingCurseEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.values()));
-    }
-
-    private static void register(String string, Enchantment enchantment) {
-        Registry.ENCHANTMENT.register(new Identifier(string), enchantment);
     }
 
     public enum Rarity {

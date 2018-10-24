@@ -1,8 +1,10 @@
 package net.minecraft.world.gen.carver;
 
 import com.google.common.collect.ImmutableSet;
+import com.mojang.datafixers.Dynamic;
 import java.util.BitSet;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
@@ -12,7 +14,8 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
 public class NetherCaveWorldCarver extends CaveWorldCarver {
-    public NetherCaveWorldCarver() {
+    public NetherCaveWorldCarver(Function<Dynamic<?>, ? extends ProbabilityFeatureConfiguration> function) {
+        super(function);
         this.replaceable = ImmutableSet.of(
             Blocks.STONE,
             Blocks.GRANITE,
@@ -28,12 +31,12 @@ public class NetherCaveWorldCarver extends CaveWorldCarver {
     }
 
     @Override
-    public boolean isStartChunk(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
+    public boolean m_5339150(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
         return random.nextFloat() <= probabilityFeatureConfiguration.probability;
     }
 
     @Override
-    public boolean carve(
+    public boolean m_9952818(
         WorldAccess worldAccess, Random random, int i, int j, int k, int l, BitSet bitSet, ProbabilityFeatureConfiguration probabilityFeatureConfiguration
     ) {
         int m = (this.getRange() * 2 - 1) * 16;

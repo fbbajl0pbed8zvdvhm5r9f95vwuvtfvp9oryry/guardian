@@ -31,12 +31,16 @@ public class ItemTags {
     public static final Tag<Item> SAND = register("sand");
     public static final Tag<Item> STAIRS = register("stairs");
     public static final Tag<Item> SLABS = register("slabs");
+    public static final Tag<Item> f_0585184 = register("walls");
     public static final Tag<Item> ANVIL = register("anvil");
     public static final Tag<Item> RAILS = register("rails");
     public static final Tag<Item> LEAVES = register("leaves");
     public static final Tag<Item> TRAPDOORS = register("trapdoors");
+    public static final Tag<Item> f_2147526 = register("small_flowers");
     public static final Tag<Item> BOATS = register("boats");
     public static final Tag<Item> FISHES = register("fishes");
+    public static final Tag<Item> f_9635755 = register("signs");
+    public static final Tag<Item> f_1298725 = register("music_discs");
 
     public static void reset(TagCollection<Item> tagCollection) {
         all = tagCollection;

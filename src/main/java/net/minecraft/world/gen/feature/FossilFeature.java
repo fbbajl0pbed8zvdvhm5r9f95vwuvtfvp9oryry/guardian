@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.resource.Identifier;
@@ -15,7 +17,7 @@ import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
 
-public class FossilFeature extends Feature<FeatureConfiguration> {
+public class FossilFeature extends Feature<FlowerConfiguration> {
     private static final Identifier SPINE_1 = new Identifier("fossil/spine_1");
     private static final Identifier SPINE_2 = new Identifier("fossil/spine_2");
     private static final Identifier SPINE_3 = new Identifier("fossil/spine_3");
@@ -37,12 +39,16 @@ public class FossilFeature extends Feature<FeatureConfiguration> {
         COAL_SPINE_1, COAL_SPINE_2, COAL_SPINE_3, COAL_SPINE_4, COAL_SKULL_1, COAL_SKULL_2, COAL_SKULL_3, COAL_SKULL_4
     };
 
+    public FossilFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         Random random2 = worldAccess.getRandom();
         BlockRotation[] blockRotations = BlockRotation.values();

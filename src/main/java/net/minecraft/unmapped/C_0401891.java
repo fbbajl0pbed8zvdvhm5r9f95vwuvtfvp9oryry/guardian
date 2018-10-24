@@ -1,0 +1,1002 @@
+package net.minecraft.unmapped;
+
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import net.minecraft.advancement.criterion.DamageSourcePredicate;
+import net.minecraft.advancement.criterion.EntityPredicate;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.ItemLike;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.tag.ItemTags;
+import net.minecraft.util.Utils;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
+import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootPool;
+import net.minecraft.world.gen.loot.LootTable;
+import net.minecraft.world.gen.loot.RandomNumberBounds;
+import net.minecraft.world.gen.loot.conditions.EntityPropertiesCondition;
+import net.minecraft.world.gen.loot.conditions.KilledByPlayerCondition;
+import net.minecraft.world.gen.loot.conditions.RandomChanceCondition;
+import net.minecraft.world.gen.loot.conditions.RandomChanceWithLootingCondition;
+import net.minecraft.world.gen.loot.entries.EmptyLootEntry;
+import net.minecraft.world.gen.loot.entries.ItemLootEntry;
+import net.minecraft.world.gen.loot.entries.LootTableLootEntry;
+import net.minecraft.world.gen.loot.functions.FurnaceSmeltFunction;
+import net.minecraft.world.gen.loot.functions.LootingEnchantFunction;
+import net.minecraft.world.gen.loot.functions.SetCountFunction;
+import net.minecraft.world.gen.loot.functions.SetNbtFunction;
+
+public class C_0401891 implements Consumer<BiConsumer<Identifier, LootTable.C_7790605>> {
+    private static final EntityPredicate.Builder f_7301031 = EntityPredicate.Builder.create()
+        .m_9888040(C_6168363.C_1845864.m_1507369().m_0727589(true).m_0125530());
+
+    private static LootTable.C_7790605 m_6687201(ItemLike itemLike) {
+        return LootTable.m_5881852()
+            .m_0503544(LootPool.m_1751991().m_1978498(C_8416772.m_4862033(1)).m_1067004(ItemLootEntry.m_5494999(itemLike)))
+            .m_0503544(LootPool.m_1751991().m_1978498(C_8416772.m_4862033(1)).m_1067004(LootTableLootEntry.m_8411805(BuiltInLootTables.SHEEP)));
+    }
+
+    public void accept(BiConsumer<Identifier, LootTable.C_7790605> biConsumer) {
+        biConsumer.accept(BuiltInLootTables.BAT, LootTable.m_5881852());
+        biConsumer.accept(
+            BuiltInLootTables.BLAZE,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.BLAZE_ROD)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.CAVE_SPIDER,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.STRING)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.SPIDER_EYE)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(-1.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.CHICKEN,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.FEATHER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.CHICKEN)
+                                .m_3536775(
+                                    FurnaceSmeltFunction.m_0485157().m_3259801(EntityPropertiesCondition.m_0258642(LootContext.EntityTarget.THIS, f_7301031))
+                                )
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.COD,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.COD)
+                                .m_3536775(
+                                    FurnaceSmeltFunction.m_0485157().m_3259801(EntityPropertiesCondition.m_0258642(LootContext.EntityTarget.THIS, f_7301031))
+                                )
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.BONE_MEAL))
+                        .m_3259801(RandomChanceCondition.m_7878467(0.05F))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.COW,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.LEATHER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.BEEF)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                                .m_3536775(
+                                    FurnaceSmeltFunction.m_0485157().m_3259801(EntityPropertiesCondition.m_0258642(LootContext.EntityTarget.THIS, f_7301031))
+                                )
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.CREEPER,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.GUNPOWDER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1067004(C_6090468.m_8467069(ItemTags.f_1298725))
+                        .m_3259801(
+                            EntityPropertiesCondition.m_0258642(
+                                LootContext.EntityTarget.KILLER, EntityPredicate.Builder.create().m_2753141(C_9856223.f_8256137)
+                            )
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.DOLPHIN,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.COD)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(
+                                    FurnaceSmeltFunction.m_0485157().m_3259801(EntityPropertiesCondition.m_0258642(LootContext.EntityTarget.THIS, f_7301031))
+                                )
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.DONKEY,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.LEATHER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.DROWNED,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.ROTTEN_FLESH)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.GOLD_INGOT))
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                        .m_3259801(RandomChanceWithLootingCondition.m_3759008(0.05F, 0.01F))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.ELDER_GUARDIAN,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.PRISMARINE_SHARD)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.COD)
+                                .m_3937490(3)
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(
+                                    FurnaceSmeltFunction.m_0485157().m_3259801(EntityPropertiesCondition.m_0258642(LootContext.EntityTarget.THIS, f_7301031))
+                                )
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.PRISMARINE_CRYSTALS)
+                                .m_3937490(2)
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_1067004(EmptyLootEntry.m_2876807())
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Blocks.WET_SPONGE))
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(LootTableLootEntry.m_8411805(BuiltInLootTables.FISHING_FISH_GAMEPLAY))
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                        .m_3259801(RandomChanceWithLootingCondition.m_3759008(0.025F, 0.01F))
+                )
+        );
+        biConsumer.accept(BuiltInLootTables.ENDER_DRAGON, LootTable.m_5881852());
+        biConsumer.accept(
+            BuiltInLootTables.ENDERMAN,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.ENDER_PEARL)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(BuiltInLootTables.ENDERMITE, LootTable.m_5881852());
+        biConsumer.accept(
+            BuiltInLootTables.EVOCATION_ILLAGER,
+            LootTable.m_5881852()
+                .m_0503544(LootPool.m_1751991().m_1978498(C_8416772.m_4862033(1)).m_1067004(ItemLootEntry.m_5494999(Items.TOTEM_OF_UNDYING)))
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.EMERALD)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.GHAST,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.GHAST_TEAR)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.GUNPOWDER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(BuiltInLootTables.GIANT, LootTable.m_5881852());
+        biConsumer.accept(
+            BuiltInLootTables.GUARDIAN,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.PRISMARINE_SHARD)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.COD)
+                                .m_3937490(2)
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(
+                                    FurnaceSmeltFunction.m_0485157().m_3259801(EntityPropertiesCondition.m_0258642(LootContext.EntityTarget.THIS, f_7301031))
+                                )
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.PRISMARINE_CRYSTALS)
+                                .m_3937490(2)
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_1067004(EmptyLootEntry.m_2876807())
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(LootTableLootEntry.m_8411805(BuiltInLootTables.FISHING_FISH_GAMEPLAY))
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                        .m_3259801(RandomChanceWithLootingCondition.m_3759008(0.025F, 0.01F))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.HORSE,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.LEATHER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.HUSK,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.ROTTEN_FLESH)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.IRON_INGOT))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.CARROT))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.POTATO))
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                        .m_3259801(RandomChanceWithLootingCondition.m_3759008(0.025F, 0.01F))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.f_8351190,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.SADDLE).m_3536775(SetCountFunction.m_6292668(C_8416772.m_4862033(1))))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.IRON_GOLEM,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Blocks.POPPY).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F))))
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.IRON_INGOT).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(3.0F, 5.0F))))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.LLAMA,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.LEATHER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.MAGMA_CUBE,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.MAGMA_CREAM)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(-2.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.MULE,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.LEATHER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.MUSHROOM_COW,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.LEATHER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.BEEF)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                                .m_3536775(
+                                    FurnaceSmeltFunction.m_0485157().m_3259801(EntityPropertiesCondition.m_0258642(LootContext.EntityTarget.THIS, f_7301031))
+                                )
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(BuiltInLootTables.OCELOT, LootTable.m_5881852());
+        biConsumer.accept(
+            BuiltInLootTables.f_9638979,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Blocks.BAMBOO).m_3536775(SetCountFunction.m_6292668(C_8416772.m_4862033(1))))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.PARROT,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.FEATHER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.PHANTOM,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.PHANTOM_MEMBRANE)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.PIG,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.PORKCHOP)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                                .m_3536775(
+                                    FurnaceSmeltFunction.m_0485157().m_3259801(EntityPropertiesCondition.m_0258642(LootContext.EntityTarget.THIS, f_7301031))
+                                )
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.POLAR_BEAR,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.COD)
+                                .m_3937490(3)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.SALMON)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.PUFFERFISH,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.PUFFERFISH).m_3536775(SetCountFunction.m_6292668(C_8416772.m_4862033(1))))
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.BONE_MEAL))
+                        .m_3259801(RandomChanceCondition.m_7878467(0.05F))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.RABBIT,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.RABBIT_HIDE)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.RABBIT)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(
+                                    FurnaceSmeltFunction.m_0485157().m_3259801(EntityPropertiesCondition.m_0258642(LootContext.EntityTarget.THIS, f_7301031))
+                                )
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.RABBIT_FOOT))
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                        .m_3259801(RandomChanceWithLootingCondition.m_3759008(0.1F, 0.03F))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.SALMON,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.SALMON)
+                                .m_3536775(
+                                    FurnaceSmeltFunction.m_0485157().m_3259801(EntityPropertiesCondition.m_0258642(LootContext.EntityTarget.THIS, f_7301031))
+                                )
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.BONE_MEAL))
+                        .m_3259801(RandomChanceCondition.m_7878467(0.05F))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.SHEEP,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.MUTTON)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 2.0F)))
+                                .m_3536775(
+                                    FurnaceSmeltFunction.m_0485157().m_3259801(EntityPropertiesCondition.m_0258642(LootContext.EntityTarget.THIS, f_7301031))
+                                )
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(BuiltInLootTables.BLACK_SHEEP, m_6687201(Blocks.BLACK_WOOL));
+        biConsumer.accept(BuiltInLootTables.BLUE_SHEEP, m_6687201(Blocks.BLUE_WOOL));
+        biConsumer.accept(BuiltInLootTables.BROWN_SHEEP, m_6687201(Blocks.BROWN_WOOL));
+        biConsumer.accept(BuiltInLootTables.CYAN_SHEEP, m_6687201(Blocks.CYAN_WOOL));
+        biConsumer.accept(BuiltInLootTables.GRAY_SHEEP, m_6687201(Blocks.GRAY_WOOL));
+        biConsumer.accept(BuiltInLootTables.GREEN_SHEEP, m_6687201(Blocks.GREEN_WOOL));
+        biConsumer.accept(BuiltInLootTables.LIGHT_BLUE_SHEEP, m_6687201(Blocks.LIGHT_BLUE_WOOL));
+        biConsumer.accept(BuiltInLootTables.LIGHT_GRAY_SHEEP, m_6687201(Blocks.LIGHT_GRAY_WOOL));
+        biConsumer.accept(BuiltInLootTables.LIME_SHEEP, m_6687201(Blocks.LIME_WOOL));
+        biConsumer.accept(BuiltInLootTables.MAGENTA_SHEEP, m_6687201(Blocks.MAGENTA_WOOL));
+        biConsumer.accept(BuiltInLootTables.ORANGE_SHEEP, m_6687201(Blocks.ORANGE_WOOL));
+        biConsumer.accept(BuiltInLootTables.PINK_SHEEP, m_6687201(Blocks.PINK_WOOL));
+        biConsumer.accept(BuiltInLootTables.PURPLE_SHEEP, m_6687201(Blocks.PURPLE_WOOL));
+        biConsumer.accept(BuiltInLootTables.RED_SHEEP, m_6687201(Blocks.RED_WOOL));
+        biConsumer.accept(BuiltInLootTables.WHITE_SHEEP, m_6687201(Blocks.WHITE_WOOL));
+        biConsumer.accept(BuiltInLootTables.YELLOW_SHEEP, m_6687201(Blocks.YELLOW_WOOL));
+        biConsumer.accept(
+            BuiltInLootTables.SHULKER,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.SHULKER_SHELL))
+                        .m_3259801(RandomChanceWithLootingCondition.m_3759008(0.5F, 0.0625F))
+                )
+        );
+        biConsumer.accept(BuiltInLootTables.SILVERFISH, LootTable.m_5881852());
+        biConsumer.accept(
+            BuiltInLootTables.SKELETON,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.ARROW)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.BONE)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.SKELETON_HORSE,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.BONE)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.SLIME,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.SLIME_BALL)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.SNOWMAN,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.SNOWBALL).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 15.0F))))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.SPIDER,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.STRING)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.SPIDER_EYE)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(-1.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.SQUID,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.INK_SAC)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.STRAY,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.ARROW)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.BONE)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.TIPPED_ARROW)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)).m_3537163(1))
+                                .m_3536775(
+                                    SetNbtFunction.m_4331560(
+                                        Utils.make(new NbtCompound(), nbtCompound -> nbtCompound.putString("Potion", "minecraft:slowness"))
+                                    )
+                                )
+                        )
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.TROPICAL_FISH,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.TROPICAL_FISH).m_3536775(SetCountFunction.m_6292668(C_8416772.m_4862033(1))))
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.BONE_MEAL))
+                        .m_3259801(RandomChanceCondition.m_7878467(0.05F))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.TURTLE,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Blocks.SEA_GRASS)
+                                .m_3937490(3)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.BOWL))
+                        .m_3259801(C_9605183.m_3367276(DamageSourcePredicate.Instance.damageType().m_6117342(true)))
+                )
+        );
+        biConsumer.accept(BuiltInLootTables.VEX, LootTable.m_5881852());
+        biConsumer.accept(BuiltInLootTables.VILLAGER_ENTITIE, LootTable.m_5881852());
+        biConsumer.accept(
+            BuiltInLootTables.VINDICATION_ILLAGER,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.EMERALD)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.WITCH,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(RandomNumberBounds.between(1.0F, 3.0F))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.GLOWSTONE_DUST)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.SUGAR)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.REDSTONE)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.SPIDER_EYE)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.GLASS_BOTTLE)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.GUNPOWDER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.STICK)
+                                .m_3937490(2)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.WITHER_SKELETON,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.COAL)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(-1.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.BONE)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Blocks.WITHER_SKELETON_SKULL))
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                        .m_3259801(RandomChanceWithLootingCondition.m_3759008(0.025F, 0.01F))
+                )
+        );
+        biConsumer.accept(BuiltInLootTables.WOLF, LootTable.m_5881852());
+        biConsumer.accept(
+            BuiltInLootTables.ZOMBIE,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.ROTTEN_FLESH)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.IRON_INGOT))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.CARROT))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.POTATO))
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                        .m_3259801(RandomChanceWithLootingCondition.m_3759008(0.025F, 0.01F))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.ZOMBIE_HORSE,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.ROTTEN_FLESH)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.ZOMBIE_PIGMAN,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.ROTTEN_FLESH)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.GOLD_NUGGET)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 1.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.GOLD_INGOT))
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                        .m_3259801(RandomChanceWithLootingCondition.m_3759008(0.025F, 0.01F))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.VILLAGER,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.ROTTEN_FLESH)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.IRON_INGOT))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.CARROT))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.POTATO))
+                        .m_3259801(KilledByPlayerCondition.m_4184087())
+                        .m_3259801(RandomChanceWithLootingCondition.m_3759008(0.025F, 0.01F))
+                )
+        );
+    }
+}
+

@@ -1,5 +1,6 @@
 package net.minecraft.advancement;
 
+import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -15,8 +16,12 @@ import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.JsonOps;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.io.StringReader;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
@@ -126,7 +131,7 @@ public class PlayerAdvancements {
                     dynamic = dynamic.set("DataVersion", dynamic.createInt(1343));
                 }
 
-                dynamic = this.server.getDataFixerUpper().update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.getInt("DataVersion"), 1631);
+                dynamic = this.server.getDataFixerUpper().update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.getInt("DataVersion"), 1901);
                 dynamic = dynamic.remove("DataVersion");
                 Map<Identifier, AdvancementProgress> map = GSON.getAdapter(TYPE_TOKEN).fromJsonTree(dynamic.getValue());
                 if (map == null) {
@@ -169,8 +174,14 @@ public class PlayerAdvancements {
             this.file.getParentFile().mkdirs();
         }
 
-        try {
-            Files.write(GSON.toJson(map), this.file, StandardCharsets.UTF_8);
+        JsonElement jsonElement = GSON.toJsonTree(map);
+        jsonElement.getAsJsonObject().addProperty("DataVersion", 1901);
+
+        try (
+            OutputStream outputStream = new FileOutputStream(this.file);
+            Writer writer = new OutputStreamWriter(outputStream, Charsets.UTF_8.newEncoder());
+        ) {
+            GSON.toJson(jsonElement, writer);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save player advancements to {}", this.file, iOException);
         }

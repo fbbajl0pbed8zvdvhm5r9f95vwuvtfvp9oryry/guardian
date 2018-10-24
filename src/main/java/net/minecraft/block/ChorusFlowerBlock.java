@@ -1,14 +1,13 @@
 package net.minecraft.block;
 
+import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemLike;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.util.math.BlockPos;
@@ -26,11 +25,6 @@ public class ChorusFlowerBlock extends Block {
         super(properties);
         this.plant = chorusPlantBlock;
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.AIR;
     }
 
     @Override
@@ -170,19 +164,6 @@ public class ChorusFlowerBlock extends Block {
     }
 
     @Override
-    public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
-    ) {
-        super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
-        dropItem(world, blockPos, new ItemStack(this));
-    }
-
-    @Override
-    protected ItemStack getSilkTouchDrop(BlockState blockState) {
-        return ItemStack.EMPTY;
-    }
-
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
     }
@@ -249,6 +230,17 @@ public class ChorusFlowerBlock extends Block {
     @Override
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
+    }
+
+    @Override
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
+        if (!world.isClient()) {
+            List<? extends Entity> list = world.getEntities(AbstractArrowEntity.class, blockState.getShape(world, blockPos).bounds().move(blockPos));
+            if (!list.isEmpty()) {
+                dropItem(world, blockPos, new ItemStack(this));
+                world.breakBlock(blockPos, true);
+            }
+        }
     }
 }
 

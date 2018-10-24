@@ -77,6 +77,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_7032605;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -612,6 +613,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.minecraft.openScreen(new EnchantingTableScreen(this.inventory, this.world, menuProvider));
         } else if ("minecraft:anvil".equals(string)) {
             this.minecraft.openScreen(new AnvilScreen(this.inventory, this.world));
+        } else if ("minecraft:loom".equals(string)) {
+            this.minecraft.openScreen(new C_7032605(this.inventory));
         }
     }
 

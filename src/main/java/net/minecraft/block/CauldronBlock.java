@@ -217,7 +217,7 @@ public class CauldronBlock extends Block {
             if (!(f < 0.15F)) {
                 BlockState blockState = world.getBlockState(blockPos);
                 if (blockState.get(LEVEL) < 3) {
-                    world.setBlockState(blockPos, blockState.next(LEVEL), 2);
+                    world.setBlockState(blockPos, blockState.m_2552062(LEVEL), 2);
                 }
             }
         }

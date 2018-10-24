@@ -166,11 +166,6 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
-    }
-
-    @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.MODEL;
     }

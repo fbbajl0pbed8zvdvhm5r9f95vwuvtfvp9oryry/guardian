@@ -155,7 +155,7 @@ public class PufferfishEntity extends FishEntity {
     public void mobTick() {
         super.mobTick();
         if (this.getPuffState() > 0) {
-            for (MobEntity mobEntity : this.world.getEntitiesOfType(MobEntity.class, this.getShape().expand(0.3), TRIGGERS_DAMAGE)) {
+            for (MobEntity mobEntity : this.world.getEntities(MobEntity.class, this.getShape().expand(0.3), TRIGGERS_DAMAGE)) {
                 if (mobEntity.isAlive()) {
                     this.m_6778409(mobEntity);
                 }
@@ -211,7 +211,7 @@ public class PufferfishEntity extends FishEntity {
         public boolean canStart() {
             List<LivingEntity> list = this.pufferfish
                 .world
-                .getEntitiesOfType(LivingEntity.class, this.pufferfish.getShape().expand(2.0), PufferfishEntity.TRIGGERS_DAMAGE);
+                .getEntities(LivingEntity.class, this.pufferfish.getShape().expand(2.0), PufferfishEntity.TRIGGERS_DAMAGE);
             return !list.isEmpty();
         }
 
@@ -230,7 +230,7 @@ public class PufferfishEntity extends FishEntity {
         public boolean shouldContinue() {
             List<LivingEntity> list = this.pufferfish
                 .world
-                .getEntitiesOfType(LivingEntity.class, this.pufferfish.getShape().expand(2.0), PufferfishEntity.TRIGGERS_DAMAGE);
+                .getEntities(LivingEntity.class, this.pufferfish.getShape().expand(2.0), PufferfishEntity.TRIGGERS_DAMAGE);
             return !list.isEmpty();
         }
     }

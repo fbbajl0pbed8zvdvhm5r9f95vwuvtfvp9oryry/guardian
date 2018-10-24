@@ -59,7 +59,7 @@ public class MobEntityPlayerTargetGoal extends Goal {
     @Override
     public boolean canStart() {
         double d = this.getFollowRange();
-        List<PlayerEntity> list = this.mob.world.getEntitiesOfType(PlayerEntity.class, this.mob.getShape().grown(d, 4.0, d), this.targetFilter);
+        List<PlayerEntity> list = this.mob.world.getEntities(PlayerEntity.class, this.mob.getShape().grown(d, 4.0, d), this.targetFilter);
         Collections.sort(list, this.comparator);
         if (list.isEmpty()) {
             return false;

@@ -23,7 +23,7 @@ import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockBiomeView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -155,8 +155,8 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightColor(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
-        return this.baseState.getLightColor(blockLightView, blockPos);
+    public int getLightColor(BlockState blockState, BlockBiomeView blockBiomeView, BlockPos blockPos) {
+        return this.baseState.getLightColor(blockBiomeView, blockPos);
     }
 
     @Override

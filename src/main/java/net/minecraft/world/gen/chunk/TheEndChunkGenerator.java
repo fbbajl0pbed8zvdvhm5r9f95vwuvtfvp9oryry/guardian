@@ -1,22 +1,19 @@
 package net.minecraft.world.gen.chunk;
 
-import java.util.List;
+import java.util.BitSet;
+import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
-import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.gen.WorldGenRandom;
-import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
 import net.minecraft.world.gen.noise.PerlinNoise;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
@@ -50,60 +47,35 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
         this.surfaceNoise = new PerlinSimplexNoise(new WorldGenRandom(this.seed), 4);
     }
 
-    public void buildTerrain(int i, int j, ChunkAccess chunkAccess) {
-        int k = 2;
-        int l = 3;
-        int m = 33;
-        int n = 3;
-        double[] ds = this.generateHeightMap(i * 2, 0, j * 2, 3, 33, 3);
+    @Override
+    protected void generate(int i, int j, ChunkAccess chunkAccess) {
+        BitSet bitSet = chunkAccess.getNoiseMask();
+        int[] is = new int[256];
+        double[] ds = this.generateHeightMap(i * 2, 0, j * 2);
+        this.m_1972478(bitSet, is, ds, 2, 32, 4, 8);
+        HeightMap heightMap = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
+        HeightMap heightMap2 = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+
+        for (int k = 0; k < 16; k++) {
+            for (int l = 0; l < 16; l++) {
+                int m = is[l + k * 16];
+                heightMap.update(k, m, l, this.defaultBlock);
+                heightMap2.update(k, m, l, this.defaultBlock);
+            }
+        }
+    }
+
+    @Override
+    protected void m_6318238(ChunkAccess chunkAccess) {
+        BitSet bitSet = chunkAccess.getNoiseMask();
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int o = 0; o < 2; o++) {
-            for (int p = 0; p < 2; p++) {
-                for (int q = 0; q < 32; q++) {
-                    double d = 0.25;
-                    double e = ds[((o + 0) * 3 + p + 0) * 33 + q + 0];
-                    double f = ds[((o + 0) * 3 + p + 1) * 33 + q + 0];
-                    double g = ds[((o + 1) * 3 + p + 0) * 33 + q + 0];
-                    double h = ds[((o + 1) * 3 + p + 1) * 33 + q + 0];
-                    double r = (ds[((o + 0) * 3 + p + 0) * 33 + q + 1] - e) * 0.25;
-                    double s = (ds[((o + 0) * 3 + p + 1) * 33 + q + 1] - f) * 0.25;
-                    double t = (ds[((o + 1) * 3 + p + 0) * 33 + q + 1] - g) * 0.25;
-                    double u = (ds[((o + 1) * 3 + p + 1) * 33 + q + 1] - h) * 0.25;
-
-                    for (int v = 0; v < 4; v++) {
-                        double w = 0.125;
-                        double x = e;
-                        double y = f;
-                        double z = (g - e) * 0.125;
-                        double ab = (h - f) * 0.125;
-
-                        for (int bb = 0; bb < 8; bb++) {
-                            double cb = 0.125;
-                            double db = x;
-                            double eb = (y - x) * 0.125;
-
-                            for (int fb = 0; fb < 8; fb++) {
-                                BlockState blockState = AIR;
-                                if (db > 0.0) {
-                                    blockState = this.defaultBlock;
-                                }
-
-                                int gb = bb + o * 8;
-                                int hb = v + q * 4;
-                                int ib = fb + p * 8;
-                                chunkAccess.setBlockState(mutable.set(gb, hb, ib), blockState, false);
-                                db += eb;
-                            }
-
-                            x += z;
-                            y += ab;
-                        }
-
-                        e += r;
-                        f += s;
-                        g += t;
-                        h += u;
+        for (int i = 0; i < 16; i++) {
+            for (int j = 0; j < 16; j++) {
+                for (int k = 0; k < 256; k++) {
+                    mutable.set(i, k, j);
+                    if (bitSet.get(i | j << 4 | k << 8)) {
+                        chunkAccess.setBlockState(mutable, this.defaultBlock, false);
                     }
                 }
             }
@@ -111,66 +83,69 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
     }
 
     @Override
-    public void generate(ChunkAccess chunkAccess) {
+    public void m_6667540(ChunkAccess chunkAccess) {
         ChunkPos chunkPos = chunkAccess.getPos();
         int i = chunkPos.x;
         int j = chunkPos.z;
+        this.m_6318238(chunkAccess);
+        chunkAccess.removeNoiseMask();
         WorldGenRandom worldGenRandom = new WorldGenRandom();
         worldGenRandom.setBaseChunkSeed(i, j);
-        Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
-        chunkAccess.setBiomes(biomes);
-        this.buildTerrain(i, j, chunkAccess);
-        this.buildSurfaces(chunkAccess, biomes, worldGenRandom, 0);
+        this.buildSurfaces(chunkAccess, worldGenRandom, 0);
+        this.placeBedrock(chunkAccess, worldGenRandom);
         chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
-        chunkAccess.setStatus(ChunkStatus.BASE);
     }
 
-    private double[] generateHeightMap(int i, int j, int k, int l, int m, int n) {
-        double[] ds = new double[l * m * n];
+    @Override
+    protected void placeBedrock(ChunkAccess chunkAccess, Random random) {
+    }
+
+    private double[] generateHeightMap(int i, int j, int k) {
+        double[] ds = new double[297];
         double d = 684.412;
         double e = 684.412;
         d *= 2.0;
-        double[] es = this.perlinNoise1.getRegion(i, j, k, l, m, n, d / 80.0, 4.277575000000001, d / 80.0);
-        double[] fs = this.maxLimitPerlinNoise.getRegion(i, j, k, l, m, n, d, 684.412, d);
-        double[] gs = this.minLimitPerlinNoise.getRegion(i, j, k, l, m, n, d, 684.412, d);
-        int o = i / 2;
-        int p = k / 2;
-        int q = 0;
+        double[] es = this.perlinNoise1.getRegion(i, j, k, 3, 33, 3, d / 80.0, 4.277575000000001, d / 80.0);
+        double[] fs = this.maxLimitPerlinNoise.getRegion(i, j, k, 3, 33, 3, d, 684.412, d);
+        double[] gs = this.minLimitPerlinNoise.getRegion(i, j, k, 3, 33, 3, d, 684.412, d);
+        int l = i / 2;
+        int m = k / 2;
+        int n = 0;
 
-        for (int r = 0; r < l; r++) {
-            for (int s = 0; s < n; s++) {
-                float f = this.biomeSource.getHeight(o, p, r, s);
+        for (int o = 0; o < 3; o++) {
+            for (int p = 0; p < 3; p++) {
+                float f = this.biomeSource.getHeight(l, m, o, p);
 
-                for (int t = 0; t < m; t++) {
-                    double g = fs[q] / 512.0;
-                    double h = gs[q] / 512.0;
-                    double u = (es[q] / 10.0 + 1.0) / 2.0;
-                    double v;
-                    if (u < 0.0) {
-                        v = g;
-                    } else if (u > 1.0) {
-                        v = h;
+                for (int q = 0; q < 33; q++) {
+                    double g = fs[n] / 512.0;
+                    double h = gs[n] / 512.0;
+                    double r = (es[n] / 10.0 + 1.0) / 2.0;
+                    double s;
+                    if (r < 0.0) {
+                        s = g;
+                    } else if (r > 1.0) {
+                        s = h;
                     } else {
-                        v = g + (h - g) * u;
+                        s = g + (h - g) * r;
                     }
 
-                    v -= 8.0;
-                    v += f;
-                    int y = 2;
-                    if (t > m / 2 - y) {
-                        double z = (t - (m / 2 - y)) / 64.0F;
-                        z = MathHelper.clamp(z, 0.0, 1.0);
-                        v = v * (1.0 - z) - 3000.0 * z;
+                    s -= 8.0;
+                    s += f;
+                    int v = 2;
+                    if (q > 16 - v) {
+                        double w = (q - (16 - v)) / 64.0F;
+                        w = MathHelper.clamp(w, 0.0, 1.0);
+                        s = s * (1.0 - w) - 3000.0 * w;
                     }
 
-                    int var36 = 8;
-                    if (t < var36) {
-                        double ab = (var36 - t) / (var36 - 1.0F);
-                        v = v * (1.0 - ab) - 30.0 * ab;
+                    int var33 = 8;
+                    if (q < var33) {
+                        double x = (var33 - q) / (var33 - 1.0F);
+                        s = s * (1.0 - x) - 30.0 * x;
                     }
 
-                    ds[q] = v;
-                    q++;
+                    ds[n] = s;
+                    n++;
                 }
             }
         }
@@ -178,22 +153,8 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
         return ds;
     }
 
-    @Override
-    public void populate(WorldGenRegion worldGenRegion) {
-    }
-
-    @Override
-    public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
-        return this.world.getBiome(blockPos).getSpawnEntries(mobCategory);
-    }
-
     public BlockPos getSpawnPoint() {
         return this.spawnPoint;
-    }
-
-    @Override
-    public int tickSpawners(World world, boolean bl, boolean bl2) {
-        return 0;
     }
 
     public TheEndGeneratorSettings getSettings() {

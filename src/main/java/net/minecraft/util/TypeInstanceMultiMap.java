@@ -3,86 +3,46 @@ package net.minecraft.util;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
-import java.util.AbstractSet;
+import java.util.AbstractCollection;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Map.Entry;
+import java.util.stream.Collectors;
 
-public class TypeInstanceMultiMap<T> extends AbstractSet<T> {
-    private static final Set<Class<?>> ALL_TYPES = Sets.newHashSet();
+public class TypeInstanceMultiMap<T> extends AbstractCollection<T> {
     private final Map<Class<?>, List<T>> delegate = Maps.newHashMap();
-    private final Set<Class<?>> types = Sets.newIdentityHashSet();
     private final Class<T> baseType;
     private final List<T> instances = Lists.newArrayList();
 
     public TypeInstanceMultiMap(Class<T> class_) {
         this.baseType = class_;
-        this.types.add(class_);
         this.delegate.put(class_, this.instances);
-
-        for (Class<?> class_2 : Lists.newArrayList(ALL_TYPES)) {
-            this.addType(class_2);
-        }
-    }
-
-    protected void addType(Class<?> class_) {
-        ALL_TYPES.add(class_);
-
-        for (T object : this.instances) {
-            if (class_.isAssignableFrom(object.getClass())) {
-                this.add(object, class_);
-            }
-        }
-
-        this.types.add(class_);
-    }
-
-    protected Class<?> findOrThrow(Class<?> class_) {
-        if (this.baseType.isAssignableFrom(class_)) {
-            if (!this.types.contains(class_)) {
-                this.addType(class_);
-            }
-
-            return class_;
-        } else {
-            throw new IllegalArgumentException("Don't know how to search for " + class_);
-        }
     }
 
     @Override
     public boolean add(T object) {
-        for (Class<?> class_ : this.types) {
-            if (class_.isAssignableFrom(object.getClass())) {
-                this.add(object, class_);
+        boolean bl = false;
+
+        for (Entry<Class<?>, List<T>> entry : this.delegate.entrySet()) {
+            if (entry.getKey().isInstance(object)) {
+                bl |= entry.getValue().add(object);
             }
         }
 
-        return true;
-    }
-
-    private void add(T object, Class<?> class_) {
-        List<T> list = this.delegate.get(class_);
-        if (list == null) {
-            this.delegate.put(class_, Lists.newArrayList(object));
-        } else {
-            list.add(object);
-        }
+        return bl;
     }
 
     @Override
     public boolean remove(Object object) {
-        T object2 = (T)object;
         boolean bl = false;
 
-        for (Class<?> class_ : this.types) {
-            if (class_.isAssignableFrom(object2.getClass())) {
-                List<T> list = this.delegate.get(class_);
-                if (list != null && list.remove(object2)) {
-                    bl = true;
-                }
+        for (Entry<Class<?>, List<T>> entry : this.delegate.entrySet()) {
+            if (entry.getKey().isInstance(object)) {
+                List<T> list = entry.getValue();
+                bl |= list.remove(object);
             }
         }
 
@@ -91,19 +51,16 @@ public class TypeInstanceMultiMap<T> extends AbstractSet<T> {
 
     @Override
     public boolean contains(Object object) {
-        return Iterators.contains(this.find(object.getClass()).iterator(), object);
+        return this.findOrThrow(object.getClass()).contains(object);
     }
 
-    public <S> Iterable<S> find(Class<S> class_) {
-        return () -> {
-            List<T> list = this.delegate.get(this.findOrThrow(class_));
-            if (list == null) {
-                return Collections.emptyIterator();
-            }
+    public <S> Collection<S> findOrThrow(Class<S> class_) {
+        if (!this.baseType.isAssignableFrom(class_)) {
+            throw new IllegalArgumentException("Don't know how to search for " + class_);
+        }
 
-            Iterator<T> iterator = list.iterator();
-            return Iterators.filter(iterator, class_);
-        };
+        List<T> list = this.delegate.computeIfAbsent(class_, class_x -> this.instances.stream().filter(class_x::isInstance).collect(Collectors.toList()));
+        return (Collection<S>)Collections.unmodifiableCollection(list);
     }
 
     @Override

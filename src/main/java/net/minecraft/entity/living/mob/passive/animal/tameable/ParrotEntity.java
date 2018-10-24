@@ -14,7 +14,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -50,6 +49,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -116,9 +116,9 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.setVariant(this.random.nextInt(5));
-        return super.initialize(localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
     }
 
     @Override
@@ -202,7 +202,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     private static boolean shouldImitateNearbyMob(World world, Entity entity) {
         if (!entity.isSilent() && world.random.nextInt(50) == 0) {
-            List<MobEntity> list = world.getEntitiesOfType(MobEntity.class, entity.getShape().expand(20.0), CAN_IMITATE);
+            List<MobEntity> list = world.getEntities(MobEntity.class, entity.getShape().expand(20.0), CAN_IMITATE);
             if (!list.isEmpty()) {
                 MobEntity mobEntity = list.get(world.random.nextInt(list.size()));
                 if (!mobEntity.isSilent()) {
@@ -284,7 +284,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
         Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-        return block instanceof LeavesBlock
+        return block.is(BlockTags.LEAVES)
             || block == Blocks.GRASS
             || block instanceof AbstractLogBlock
             || block == Blocks.AIR && super.canSpawn(worldAccess, bl);

@@ -42,10 +42,6 @@ public class EmptyWorldStorage implements WorldStorage {
         return null;
     }
 
-    @Override
-    public void forceSave() {
-    }
-
     @Nullable
     @Override
     public File getDataFile(DimensionType dimensionType, String string) {

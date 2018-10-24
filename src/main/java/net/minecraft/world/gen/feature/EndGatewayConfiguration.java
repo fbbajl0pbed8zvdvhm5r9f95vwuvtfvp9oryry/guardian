@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import net.minecraft.world.gen.Configuration;
 
 public class EndGatewayConfiguration implements Configuration {
@@ -11,6 +12,11 @@ public class EndGatewayConfiguration implements Configuration {
 
     public boolean isExitExact() {
         return this.exact;
+    }
+
+    public static <T> EndGatewayConfiguration m_9627383(Dynamic<T> dynamic) {
+        boolean bl = dynamic.getBoolean("exits_at_spawn", false);
+        return new EndGatewayConfiguration(bl);
     }
 }
 

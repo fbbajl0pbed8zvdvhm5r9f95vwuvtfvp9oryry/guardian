@@ -124,12 +124,6 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
         return this.customName != null ? this.customName : this.name;
     }
 
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.customName;
-    }
-
     @Override
     public boolean hasCustomName() {
         return this.customName != null;

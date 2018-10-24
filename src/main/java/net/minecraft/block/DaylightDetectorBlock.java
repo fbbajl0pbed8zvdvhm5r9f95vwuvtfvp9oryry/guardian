@@ -74,7 +74,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
                 return true;
             }
 
-            BlockState blockState2 = blockState.next(INVERTED);
+            BlockState blockState2 = blockState.m_2552062(INVERTED);
             world.setBlockState(blockPos, blockState2, 4);
             updateOutputState(blockState2, world, blockPos);
             return true;

@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -10,6 +12,10 @@ import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
 import net.minecraft.world.gen.feature.decorator.NoneDecoratorConfiguration;
 
 public class EmeraldOreDecorator extends FeatureDecorator<NoneDecoratorConfiguration> {
+    public EmeraldOreDecorator(Function<Dynamic<?>, ? extends NoneDecoratorConfiguration> function) {
+        super(function);
+    }
+
     public <C extends Configuration> boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,

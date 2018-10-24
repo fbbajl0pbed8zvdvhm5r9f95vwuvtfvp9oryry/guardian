@@ -9,21 +9,22 @@ import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_3564615;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class IdRegistry<V> implements Registry<V> {
+public class IdRegistry<T> extends C_3564615<T> {
     protected static final Logger LOGGER = LogManager.getLogger();
-    protected final CrudeIncrementalIntIdentityHashMap<V> ids = new CrudeIncrementalIntIdentityHashMap<>(256);
-    protected final BiMap<Identifier, V> values = HashBiMap.create();
+    protected final CrudeIncrementalIntIdentityHashMap<T> ids = new CrudeIncrementalIntIdentityHashMap<>(256);
+    protected final BiMap<Identifier, T> values = HashBiMap.create();
     protected Object[] cache;
     private int nextId;
 
     @Override
-    public void register(int i, Identifier identifier, V object) {
-        this.ids.put(object, i);
+    public <V extends T> V m_9695058(int i, Identifier identifier, V object) {
+        this.ids.put((T)object, i);
         Validate.notNull(identifier);
         Validate.notNull(object);
         this.cache = null;
@@ -31,52 +32,44 @@ public class IdRegistry<V> implements Registry<V> {
             LOGGER.debug("Adding duplicate key '{}' to registry", identifier);
         }
 
-        this.values.put(identifier, object);
+        this.values.put(identifier, (T)object);
         if (this.nextId <= i) {
             this.nextId = i + 1;
         }
+
+        return object;
     }
 
     @Override
-    public void register(Identifier identifier, V object) {
-        this.register(this.nextId, identifier, object);
+    public <V extends T> V m_8185171(Identifier identifier, V object) {
+        return this.m_9695058(this.nextId, identifier, object);
     }
 
     @Nullable
     @Override
-    public Identifier getKey(V object) {
+    public Identifier getKey(T object) {
         return this.values.inverse().get(object);
     }
 
     @Override
-    public V getOrDefault(@Nullable Identifier identifier) {
-        throw new UnsupportedOperationException("No default value");
-    }
-
-    @Override
-    public Identifier getDefaultKey() {
-        throw new UnsupportedOperationException("No default key");
-    }
-
-    @Override
-    public int getId(@Nullable V object) {
+    public int getId(@Nullable T object) {
         return this.ids.getId(object);
     }
 
     @Nullable
     @Override
-    public V get(int i) {
+    public T get(int i) {
         return this.ids.get(i);
     }
 
     @Override
-    public Iterator<V> iterator() {
+    public Iterator<T> iterator() {
         return this.ids.iterator();
     }
 
     @Nullable
     @Override
-    public V get(@Nullable Identifier identifier) {
+    public T getOrDefault(@Nullable Identifier identifier) {
         return this.values.get(identifier);
     }
 
@@ -86,13 +79,13 @@ public class IdRegistry<V> implements Registry<V> {
     }
 
     @Override
-    public boolean isEmpty() {
+    public boolean m_1706147() {
         return this.values.isEmpty();
     }
 
     @Nullable
     @Override
-    public V pick(Random random) {
+    public T pick(Random random) {
         if (this.cache == null) {
             Collection<?> collection = this.values.values();
             if (collection.isEmpty()) {
@@ -102,7 +95,7 @@ public class IdRegistry<V> implements Registry<V> {
             this.cache = collection.toArray(new Object[collection.size()]);
         }
 
-        return (V)this.cache[random.nextInt(this.cache.length)];
+        return (T)this.cache[random.nextInt(this.cache.length)];
     }
 
     @Override

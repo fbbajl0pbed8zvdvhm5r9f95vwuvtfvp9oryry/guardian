@@ -1,13 +1,19 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
+import net.minecraft.unmapped.C_4152082;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class RandomSelectorFeature extends Feature<RandomSelectorConfiguration> {
+    public RandomSelectorFeature(Function<Dynamic<?>, ? extends RandomSelectorConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
@@ -15,26 +21,13 @@ public class RandomSelectorFeature extends Feature<RandomSelectorConfiguration> 
         BlockPos blockPos,
         RandomSelectorConfiguration randomSelectorConfiguration
     ) {
-        for (int i = 0; i < randomSelectorConfiguration.features.length; i++) {
-            if (random.nextFloat() < randomSelectorConfiguration.weights[i]) {
-                return this.place(
-                    randomSelectorConfiguration.features[i], randomSelectorConfiguration.configs[i], worldAccess, chunkGenerator, random, blockPos
-                );
+        for (C_4152082<?> c_4152082 : randomSelectorConfiguration.features) {
+            if (random.nextFloat() < c_4152082.f_6252719) {
+                return c_4152082.m_6123812(worldAccess, chunkGenerator, random, blockPos);
             }
         }
 
-        return this.place(randomSelectorConfiguration.defaultFeature, randomSelectorConfiguration.defaultConfig, worldAccess, chunkGenerator, random, blockPos);
-    }
-
-    <FC extends Configuration> boolean place(
-        Feature<FC> feature,
-        Configuration configuration,
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos
-    ) {
-        return feature.place(worldAccess, chunkGenerator, random, blockPos, (FC)configuration);
+        return randomSelectorConfiguration.defaultFeature.m_4136252(worldAccess, chunkGenerator, random, blockPos);
     }
 }
 

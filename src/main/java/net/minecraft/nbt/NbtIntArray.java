@@ -121,6 +121,11 @@ public class NbtIntArray extends NbtCollection<NbtInt> {
     }
 
     @Override
+    public void addUnchecked(int i, NbtElement nbtElement) {
+        this.value = ArrayUtils.add(this.value, i, ((NbtNumber)nbtElement).getInt());
+    }
+
+    @Override
     public void setUnchecked(int i, NbtElement nbtElement) {
         this.value[i] = ((NbtNumber)nbtElement).getInt();
     }
@@ -128,6 +133,11 @@ public class NbtIntArray extends NbtCollection<NbtInt> {
     @Override
     public void removeUnchecked(int i) {
         this.value = ArrayUtils.remove(this.value, i);
+    }
+
+    @Override
+    public void clear() {
+        this.value = new int[0];
     }
 }
 

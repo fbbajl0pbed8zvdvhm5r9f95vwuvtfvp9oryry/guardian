@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSourceType;
 import net.minecraft.world.border.WorldBorder;
@@ -15,11 +16,10 @@ import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.gen.chunk.settings.NetherGeneratorSettings;
 
 public class NetherDimension extends Dimension {
-    @Override
-    public void initBiomeSource() {
+    public NetherDimension(World world, DimensionType dimensionType) {
+        super(world, dimensionType);
         this.yeetsWater = true;
         this.hasCeiling = true;
-        this.hasSkyLight = false;
     }
 
     @Environment(EnvType.CLIENT)

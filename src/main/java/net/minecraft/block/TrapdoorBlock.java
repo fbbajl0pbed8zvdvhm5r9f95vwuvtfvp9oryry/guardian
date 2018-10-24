@@ -95,7 +95,7 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements Bucketable, 
             return false;
         }
 
-        blockState = blockState.next(OPEN);
+        blockState = blockState.m_2552062(OPEN);
         world.setBlockState(blockPos, blockState, 2);
         if (blockState.get(WATERLOGGED)) {
             world.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(world));

@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -9,6 +11,10 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class LiquidFallFeature extends Feature<LiquidFallConfiguration> {
+    public LiquidFallFeature(Function<Dynamic<?>, ? extends LiquidFallConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
@@ -65,8 +71,8 @@ public class LiquidFallFeature extends Feature<LiquidFallConfiguration> {
         }
 
         if (j == 3 && k == 1) {
-            worldAccess.setBlockState(blockPos, liquidFallConfiguration.liquid.defaultState().getLegacyBlockState(), 2);
-            worldAccess.getFluidTicks().scheduleTick(blockPos, liquidFallConfiguration.liquid, 0);
+            worldAccess.setBlockState(blockPos, liquidFallConfiguration.liquid.getLegacyBlockState(), 2);
+            worldAccess.getFluidTicks().scheduleTick(blockPos, liquidFallConfiguration.liquid.getFluid(), 0);
             i++;
         }
 

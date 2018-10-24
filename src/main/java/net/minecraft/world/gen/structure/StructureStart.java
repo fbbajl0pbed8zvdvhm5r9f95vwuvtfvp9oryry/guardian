@@ -99,7 +99,7 @@ public abstract class StructureStart {
         this.chunkZ = nbtCompound.getInt("ChunkZ");
         this.references = nbtCompound.getInt("references");
         this.biome = nbtCompound.contains("biome")
-            ? Registry.BIOME.get(new Identifier(nbtCompound.getString("biome")))
+            ? Registry.BIOME.getOrDefault(new Identifier(nbtCompound.getString("biome")))
             : worldAccess.getChunkSource()
                 .getGenerator()
                 .getBiomeSource()

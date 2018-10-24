@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ResultConsumer;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -267,7 +268,7 @@ public class ExecuteCommand {
                 )
         );
 
-        for (DataCommand.DataSource dataSource : DataCommand.DATA_SOURCES) {
+        for (DataCommand.DataSource dataSource : DataCommand.f_1033017) {
             dataSource.wrap(
                 literalArgumentBuilder,
                 argumentBuilder -> argumentBuilder.then(
@@ -416,7 +417,7 @@ public class ExecuteCommand {
     private static ArgumentBuilder<CommandSourceStack, ?> addConditionals(
         CommandNode<CommandSourceStack> commandNode, LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder, boolean bl
     ) {
-        return literalArgumentBuilder.then(
+        literalArgumentBuilder.then(
                 CommandManager.literal("block")
                     .then(
                         CommandManager.argument("pos", BlockPosArgument.blockPos())
@@ -555,25 +556,55 @@ public class ExecuteCommand {
                                     commandContext, bl, !EntityArgument.getOptionalEntities(commandContext, "entities").isEmpty()
                                 )
                             )
-                            .executes(bl ? commandContext -> {
-                                int i = EntityArgument.getOptionalEntities(commandContext, "entities").size();
-                                if (i > 0) {
-                                    commandContext.getSource().sendSuccess(new TranslatableText("commands.execute.conditional.pass_count", i), false);
-                                    return i;
-                                } else {
-                                    throw CONDITIONAL_FAILED_EXCEPTION.create();
-                                }
-                            } : commandContext -> {
-                                int i = EntityArgument.getOptionalEntities(commandContext, "entities").size();
-                                if (i == 0) {
-                                    commandContext.getSource().sendSuccess(new TranslatableText("commands.execute.conditional.pass"), false);
-                                    return 1;
-                                } else {
-                                    throw CONDITIONAL_FAILED_COUNT_EXCEPTION.create(i);
-                                }
-                            })
+                            .executes(m_8648495(bl, commandContext -> EntityArgument.getOptionalEntities(commandContext, "entities").size()))
                     )
             );
+
+        for (DataCommand.DataSource dataSource : DataCommand.f_7271081) {
+            literalArgumentBuilder.then(
+                dataSource.wrap(
+                    CommandManager.literal("data"),
+                    argumentBuilder -> argumentBuilder.then(
+                        CommandManager.argument("path", NbtPathArgument.nbtPath())
+                            .fork(
+                                commandNode,
+                                commandContext -> getSourceOrEmptyForConditionFork(
+                                    commandContext, bl, m_0392931(dataSource.get(commandContext), NbtPathArgument.getNbtPath(commandContext, "path")) > 0
+                                )
+                            )
+                            .executes(
+                                m_8648495(bl, commandContext -> m_0392931(dataSource.get(commandContext), NbtPathArgument.getNbtPath(commandContext, "path")))
+                            )
+                    )
+                )
+            );
+        }
+
+        return literalArgumentBuilder;
+    }
+
+    private static Command<CommandSourceStack> m_8648495(boolean bl, ExecuteCommand.C_0396219 c_0396219) {
+        return bl ? commandContext -> {
+            int i = c_0396219.test(commandContext);
+            if (i > 0) {
+                commandContext.getSource().sendSuccess(new TranslatableText("commands.execute.conditional.pass_count", i), false);
+                return i;
+            } else {
+                throw CONDITIONAL_FAILED_EXCEPTION.create();
+            }
+        } : commandContext -> {
+            int i = c_0396219.test(commandContext);
+            if (i == 0) {
+                commandContext.getSource().sendSuccess(new TranslatableText("commands.execute.conditional.pass"), false);
+                return 1;
+            } else {
+                throw CONDITIONAL_FAILED_COUNT_EXCEPTION.create(i);
+            }
+        };
+    }
+
+    private static int m_0392931(DataAccess dataAccess, NbtPathArgument.NbtPath nbtPath) throws CommandSyntaxException {
+        return nbtPath.get(dataAccess.getData());
     }
 
     private static boolean testScoreCondition(CommandContext<CommandSourceStack> commandContext, BiPredicate<Integer, Integer> biPredicate) throws CommandSyntaxException {
@@ -644,12 +675,12 @@ public class ExecuteCommand {
 
     private static int executeNegativeBlockCondition(CommandContext<CommandSourceStack> commandContext, boolean bl) throws CommandSyntaxException {
         OptionalInt optionalInt = testBlocksCondition(commandContext, bl);
-        if (!optionalInt.isPresent()) {
-            commandContext.getSource().sendSuccess(new TranslatableText("commands.execute.conditional.pass"), false);
-            return 1;
-        } else {
+        if (optionalInt.isPresent()) {
             throw CONDITIONAL_FAILED_COUNT_EXCEPTION.create(optionalInt.getAsInt());
         }
+
+        commandContext.getSource().sendSuccess(new TranslatableText("commands.execute.conditional.pass"), false);
+        return 1;
     }
 
     private static OptionalInt testBlocksCondition(CommandContext<CommandSourceStack> commandContext, boolean bl) throws CommandSyntaxException {
@@ -713,6 +744,11 @@ public class ExecuteCommand {
         }
 
         return OptionalInt.of(j);
+    }
+
+    @FunctionalInterface
+    interface C_0396219 {
+        int test(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
     }
 
     @FunctionalInterface

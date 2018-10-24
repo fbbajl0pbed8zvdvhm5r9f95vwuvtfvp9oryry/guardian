@@ -33,7 +33,7 @@ public class EnchantmentArgument implements ArgumentType<Enchantment> {
 
     public Enchantment parse(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.parse(stringReader);
-        Enchantment enchantment = Registry.ENCHANTMENT.get(identifier);
+        Enchantment enchantment = Registry.ENCHANTMENT.getOrDefault(identifier);
         if (enchantment == null) {
             throw UNKNOWN_ENCHANTMENT_EXCEPTION.create(identifier);
         } else {

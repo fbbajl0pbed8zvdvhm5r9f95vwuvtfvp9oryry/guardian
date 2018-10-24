@@ -98,7 +98,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         setFuelTime(map, Items.BOW, 300);
         setFuelTime(map, Items.FISHING_ROD, 300);
         setFuelTime(map, Blocks.LADDER, 300);
-        setFuelTime(map, Items.SIGN, 200);
+        setFuelTime(map, ItemTags.f_9635755, 200);
         setFuelTime(map, Items.WOODEN_SHOVEL, 200);
         setFuelTime(map, Items.WOODEN_SWORD, 200);
         setFuelTime(map, Items.WOODEN_HOE, 200);
@@ -113,6 +113,9 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         setFuelTime(map, Items.BOWL, 100);
         setFuelTime(map, ItemTags.CARPETS, 67);
         setFuelTime(map, Blocks.DRIED_KELP_BLOCK, 4001);
+        setFuelTime(map, Items.CROSSBOW, 300);
+        setFuelTime(map, Blocks.BAMBOO, 50);
+        setFuelTime(map, Blocks.DEADBUSH, 100);
         return map;
     }
 
@@ -175,12 +178,6 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
     @Override
     public boolean hasCustomName() {
         return this.customName != null;
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.customName;
     }
 
     public void setCustomName(@Nullable Text text) {

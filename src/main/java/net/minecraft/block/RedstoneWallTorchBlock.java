@@ -34,7 +34,7 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return Blocks.WALL_TORCH.getShape(blockState, blockView, blockPos);
+        return WallTorchBlock.m_3863363(blockState);
     }
 
     @Override

@@ -29,6 +29,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombieVillagerEntity extends ZombieEntity {
@@ -77,9 +78,9 @@ public class ZombieVillagerEntity extends ZombieEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.setProfession(this.world.random.nextInt(6));
-        return super.initialize(localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
     }
 
     @Override
@@ -162,7 +163,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
         VillagerEntity villagerEntity = new VillagerEntity(this.world);
         villagerEntity.copyPositionAndRotationFrom(this);
         villagerEntity.setProfession(this.getProfession());
-        villagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(villagerEntity)), null, null, false);
+        villagerEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(villagerEntity)), null, null, false);
         villagerEntity.setConvertedZombie();
         if (this.isBaby()) {
             villagerEntity.setBreedingAge(-24000);

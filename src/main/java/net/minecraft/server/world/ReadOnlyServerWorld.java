@@ -55,6 +55,10 @@ public class ReadOnlyServerWorld extends ServerWorld {
     protected void saveData() {
     }
 
+    @Override
+    protected void tickTime() {
+    }
+
     public ReadOnlyServerWorld init() {
         String string = SavedVillageData.getId(this.dimension);
         SavedVillageData savedVillageData = this.loadSavedData(DimensionType.OVERWORLD, SavedVillageData::new, string);

@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -8,6 +10,10 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class RandomBooleanSelectorFeature extends Feature<RandomBooleanSelectorConfiguration> {
+    public RandomBooleanSelectorFeature(Function<Dynamic<?>, ? extends RandomBooleanSelectorConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
@@ -18,10 +24,20 @@ public class RandomBooleanSelectorFeature extends Feature<RandomBooleanSelectorC
         boolean bl = random.nextBoolean();
         return bl
             ? this.place(
-                randomBooleanSelectorConfiguration.featureTrue, randomBooleanSelectorConfiguration.configTrue, worldAccess, chunkGenerator, random, blockPos
+                randomBooleanSelectorConfiguration.featureTrue.f_9334621,
+                randomBooleanSelectorConfiguration.featureTrue.f_2408151,
+                worldAccess,
+                chunkGenerator,
+                random,
+                blockPos
             )
             : this.place(
-                randomBooleanSelectorConfiguration.featureFalse, randomBooleanSelectorConfiguration.configFalse, worldAccess, chunkGenerator, random, blockPos
+                randomBooleanSelectorConfiguration.featureFalse.f_9334621,
+                randomBooleanSelectorConfiguration.featureFalse.f_2408151,
+                worldAccess,
+                chunkGenerator,
+                random,
+                blockPos
             );
     }
 

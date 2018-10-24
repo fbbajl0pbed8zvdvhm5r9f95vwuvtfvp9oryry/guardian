@@ -28,7 +28,7 @@ public class EntitySummonArgument implements ArgumentType<Identifier> {
     }
 
     private static final Identifier verifyCanSummon(Identifier identifier) throws CommandSyntaxException {
-        EntityType<?> entityType = Registry.ENTITY_TYPE.get(identifier);
+        EntityType<?> entityType = Registry.ENTITY_TYPE.getOrDefault(identifier);
         if (entityType != null && entityType.isSummonable()) {
             return identifier;
         } else {

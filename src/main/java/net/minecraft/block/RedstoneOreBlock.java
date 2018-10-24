@@ -4,11 +4,12 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.DustParticleOptions;
-import net.minecraft.item.ItemLike;
-import net.minecraft.item.Items;
+import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
@@ -72,26 +73,11 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.REDSTONE;
-    }
-
-    @Override
-    public int getDropCount(BlockState blockState, int i, World world, BlockPos blockPos, Random random) {
-        return this.getBaseDropCount(blockState, random) + random.nextInt(i + 1);
-    }
-
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 4 + random.nextInt(2);
-    }
-
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        super.dropItems(blockState, world, blockPos, f, i);
-        if (this.getDropItem(blockState, world, blockPos, i) != this) {
-            int j = 1 + world.random.nextInt(5);
-            this.dropXp(world, blockPos, j);
+    public void handleSpecialDrops(BlockState blockState, World world, BlockPos blockPos, ItemStack itemStack) {
+        super.handleSpecialDrops(blockState, world, blockPos, itemStack);
+        if (EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) == 0) {
+            int i = 1 + world.random.nextInt(5);
+            this.dropXp(world, blockPos, i);
         }
     }
 

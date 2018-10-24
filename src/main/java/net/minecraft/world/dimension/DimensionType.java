@@ -1,33 +1,32 @@
 package net.minecraft.world.dimension;
 
 import java.io.File;
-import java.util.function.Supplier;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.World;
 
 public class DimensionType {
-    public static final DimensionType OVERWORLD = register("overworld", new DimensionType(1, "", "", OverworldDimension::new));
-    public static final DimensionType NETHER = register("the_nether", new DimensionType(0, "_nether", "DIM-1", NetherDimension::new));
-    public static final DimensionType THE_END = register("the_end", new DimensionType(2, "_end", "DIM1", TheEndDimension::new));
+    public static final DimensionType OVERWORLD = register("overworld", new DimensionType(1, "", "", OverworldDimension::new, true));
+    public static final DimensionType NETHER = register("the_nether", new DimensionType(0, "_nether", "DIM-1", NetherDimension::new, false));
+    public static final DimensionType THE_END = register("the_end", new DimensionType(2, "_end", "DIM1", TheEndDimension::new, false));
     private final int id;
     private final String key;
     private final String suffix;
-    private final Supplier<? extends Dimension> factory;
-
-    public static void init() {
-    }
+    private final BiFunction<World, DimensionType, ? extends Dimension> factory;
+    private final boolean f_7624803;
 
     private static DimensionType register(String string, DimensionType dimensionType) {
-        Registry.DIMENSION_TYPE.register(dimensionType.id, new Identifier(string), dimensionType);
-        return dimensionType;
+        return Registry.register(Registry.DIMENSION_TYPE, dimensionType.id, string, dimensionType);
     }
 
-    protected DimensionType(int i, String string, String string2, Supplier<? extends Dimension> supplier) {
+    protected DimensionType(int i, String string, String string2, BiFunction<World, DimensionType, ? extends Dimension> biFunction, boolean bl) {
         this.id = i;
         this.key = string;
         this.suffix = string2;
-        this.factory = supplier;
+        this.factory = biFunction;
+        this.f_7624803 = bl;
     }
 
     public static Iterable<DimensionType> getAll() {
@@ -46,8 +45,8 @@ public class DimensionType {
         return this.suffix.isEmpty() ? file : new File(file, this.suffix);
     }
 
-    public Dimension create() {
-        return this.factory.get();
+    public Dimension create(World world) {
+        return this.factory.apply(world, this);
     }
 
     @Override
@@ -62,12 +61,16 @@ public class DimensionType {
 
     @Nullable
     public static DimensionType byKey(Identifier identifier) {
-        return Registry.DIMENSION_TYPE.get(identifier);
+        return Registry.DIMENSION_TYPE.getOrDefault(identifier);
     }
 
     @Nullable
     public static Identifier getKey(DimensionType dimensionType) {
         return Registry.DIMENSION_TYPE.getKey(dimensionType);
+    }
+
+    public boolean m_9825624() {
+        return this.f_7624803;
     }
 }
 

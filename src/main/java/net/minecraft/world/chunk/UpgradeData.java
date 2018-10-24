@@ -229,8 +229,18 @@ public class UpgradeData {
             Blocks.GRAVEL,
             Blocks.SAND,
             Blocks.RED_SAND,
-            Blocks.STANDING_SIGN,
-            Blocks.WALL_SIGN
+            Blocks.OAK_STANDING_SIGN,
+            Blocks.SPRUCE_STANDING_SIGN,
+            Blocks.BIRCH_STANDING_SIGN,
+            Blocks.ACACIA_STANDING_SIGN,
+            Blocks.JUNGLE_STANDING_SIGN,
+            Blocks.DARK_OAK_STANDING_SIGN,
+            Blocks.OAK_WALL_SIGN,
+            Blocks.SPRUCE_WALL_SIGN,
+            Blocks.BIRCH_WALL_SIGN,
+            Blocks.ACACIA_WALL_SIGN,
+            Blocks.JUNGLE_WALL_SIGN,
+            Blocks.DARK_OAK_WALL_SIGN
         ) {
             @Override
             public BlockState updateShape(
@@ -316,7 +326,7 @@ public class UpgradeData {
                                 for (Direction direction : DIRECTIONS) {
                                     mutable.set(blockPos).move(direction);
                                     BlockState blockState2 = worldAccess.getBlockState(mutable);
-                                    if (blockState2.has(Properties.DISTANCE) && blockState.get(Properties.DISTANCE) > i) {
+                                    if (blockState2.m_7174942(Properties.DISTANCE) && blockState.get(Properties.DISTANCE) > i) {
                                         objectSet2.add(mutable.immutable());
                                     }
                                 }

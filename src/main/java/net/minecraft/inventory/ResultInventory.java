@@ -44,12 +44,6 @@ public class ResultInventory implements Inventory, RecipeUnlocker {
         return false;
     }
 
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return null;
-    }
-
     @Override
     public ItemStack removeItem(int i, int j) {
         return InventoryHelper.remove(this.items, 0);

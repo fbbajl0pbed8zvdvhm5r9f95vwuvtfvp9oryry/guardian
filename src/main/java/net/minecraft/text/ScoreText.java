@@ -2,16 +2,20 @@ package net.minecraft.text;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.EntitySelector;
 import net.minecraft.command.argument.EntitySelectorParser;
+import net.minecraft.entity.Entity;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.unmapped.C_4273591;
 
-public class ScoreText extends BaseText {
+public class ScoreText extends BaseText implements C_4273591 {
     private final String owner;
     @Nullable
     private final EntitySelector selector;
@@ -36,11 +40,6 @@ public class ScoreText extends BaseText {
         return this.owner;
     }
 
-    @Nullable
-    public EntitySelector getSelector() {
-        return this.selector;
-    }
-
     public String getObjective() {
         return this.objective;
     }
@@ -54,7 +53,7 @@ public class ScoreText extends BaseText {
         return this.value;
     }
 
-    public void resolve(CommandSourceStack commandSourceStack) {
+    private void resolve(CommandSourceStack commandSourceStack) {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
         if (minecraftServer != null && minecraftServer.hasGameDirectory() && StringUtils.isStringEmpty(this.value)) {
             Scoreboard scoreboard = minecraftServer.getScoreboard();
@@ -71,6 +70,35 @@ public class ScoreText extends BaseText {
     public ScoreText copy() {
         ScoreText scoreText = new ScoreText(this.owner, this.objective);
         scoreText.setValue(this.value);
+        return scoreText;
+    }
+
+    @Override
+    public Text m_9861597(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity) throws CommandSyntaxException {
+        if (commandSourceStack == null) {
+            return this.copy();
+        }
+
+        String string;
+        if (this.selector != null) {
+            List<? extends Entity> list = this.selector.findEntities(commandSourceStack);
+            if (list.isEmpty()) {
+                string = this.owner;
+            } else {
+                if (list.size() != 1) {
+                    throw EntityArgument.TOO_MANY_ENTITIES_EXCEPTION.create();
+                }
+
+                string = list.get(0).getScoreboardName();
+            }
+        } else {
+            string = this.owner;
+        }
+
+        String string5 = entity != null && string.equals("*") ? entity.getScoreboardName() : string;
+        ScoreText scoreText = new ScoreText(string5, this.objective);
+        scoreText.setValue(this.value);
+        scoreText.resolve(commandSourceStack);
         return scoreText;
     }
 

@@ -5,42 +5,46 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Random;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.LootContext;
-import net.minecraft.world.gen.loot.conditions.LootItemCondition;
+import net.minecraft.world.gen.loot.properties.LootEntityProperty;
 
 public class SetNbtFunction extends LootItemFunction {
     private final NbtCompound nbt;
 
-    public SetNbtFunction(LootItemCondition[] lootItemConditions, NbtCompound nbtCompound) {
-        super(lootItemConditions);
+    private SetNbtFunction(LootEntityProperty[] lootEntityPropertys, NbtCompound nbtCompound) {
+        super(lootEntityPropertys);
         this.nbt = nbtCompound;
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
+    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
         itemStack.getOrCreateNbt().merge(this.nbt);
         return itemStack;
     }
 
-    public static class Serializer extends LootItemFunction.Serializer<SetNbtFunction> {
+    public static LootItemFunction.C_0997128<?> m_4331560(NbtCompound nbtCompound) {
+        return m_8166050(lootEntityPropertys -> new SetNbtFunction(lootEntityPropertys, nbtCompound));
+    }
+
+    public static class Serializer extends LootItemFunction.C_2184782<SetNbtFunction> {
         public Serializer() {
             super(new Identifier("set_nbt"), SetNbtFunction.class);
         }
 
-        public void serialize(JsonObject jsonObject, SetNbtFunction setNbtFunction, JsonSerializationContext jsonSerializationContext) {
+        public void m_6694184(JsonObject jsonObject, SetNbtFunction setNbtFunction, JsonSerializationContext jsonSerializationContext) {
+            super.m_3867471(jsonObject, setNbtFunction, jsonSerializationContext);
             jsonObject.addProperty("tag", setNbtFunction.nbt.toString());
         }
 
-        public SetNbtFunction deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
+        public SetNbtFunction m_2226714(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootEntityProperty[] lootEntityPropertys) {
             try {
                 NbtCompound nbtCompound = SnbtParser.parse(JsonUtils.getString(jsonObject, "tag"));
-                return new SetNbtFunction(lootItemConditions, nbtCompound);
+                return new SetNbtFunction(lootEntityPropertys, nbtCompound);
             } catch (CommandSyntaxException commandSyntaxException) {
                 throw new JsonSyntaxException(commandSyntaxException.getMessage());
             }

@@ -18,18 +18,19 @@ import net.minecraft.client.render.model.entity.PlayerModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.UseAction;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
+import net.minecraft.unmapped.C_3262860;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.InteractionHand;
 
 @Environment(EnvType.CLIENT)
 public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
-    private float bodyRotation;
-
     public PlayerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         this(entityRenderDispatcher, false);
     }
@@ -82,8 +83,8 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             playerModel.leftSleeve.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.LEFT_SLEEVE);
             playerModel.rightSleeve.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.RIGHT_SLEEVE);
             playerModel.sneaking = clientPlayerEntity.isSneaking();
-            HumanoidModel.ArmPose armPose = this.getArmPose(clientPlayerEntity, itemStack);
-            HumanoidModel.ArmPose armPose2 = this.getArmPose(clientPlayerEntity, itemStack2);
+            HumanoidModel.ArmPose armPose = this.getArmPose(clientPlayerEntity, itemStack, itemStack2, InteractionHand.MAIN_HAND);
+            HumanoidModel.ArmPose armPose2 = this.getArmPose(clientPlayerEntity, itemStack, itemStack2, InteractionHand.OFF_HAND);
             if (clientPlayerEntity.getMainArm() == Arm.RIGHT) {
                 playerModel.rightArmPose = armPose;
                 playerModel.leftArmPose = armPose2;
@@ -92,6 +93,30 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
                 playerModel.leftArmPose = armPose;
             }
         }
+    }
+
+    private HumanoidModel.ArmPose getArmPose(ClientPlayerEntity clientPlayerEntity, ItemStack itemStack, ItemStack itemStack2, InteractionHand interactionHand) {
+        HumanoidModel.ArmPose armPose = HumanoidModel.ArmPose.EMPTY;
+        ItemStack itemStack3 = interactionHand == InteractionHand.MAIN_HAND ? itemStack : itemStack2;
+        if (!itemStack3.isEmpty()) {
+            armPose = HumanoidModel.ArmPose.ITEM;
+            if (clientPlayerEntity.getItemInUseDuration() > 0) {
+                UseAction useAction = itemStack3.getUseAction();
+                if (useAction == UseAction.BLOCK) {
+                    armPose = HumanoidModel.ArmPose.BLOCK;
+                } else if (useAction == UseAction.BOW) {
+                    armPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
+                } else if (useAction == UseAction.SPEAR) {
+                    armPose = HumanoidModel.ArmPose.THROW_SPEAR;
+                } else if (useAction == UseAction.f_1002061) {
+                    armPose = HumanoidModel.ArmPose.f_7499531;
+                }
+            } else if (itemStack3.getItem() == Items.CROSSBOW && C_3262860.m_0486217(itemStack3)) {
+                armPose = HumanoidModel.ArmPose.f_2906535;
+            }
+        }
+
+        return armPose;
     }
 
     public Identifier getTextureLocation(ClientPlayerEntity clientPlayerEntity) {
@@ -190,14 +215,8 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             }
         } else if (i > 0.0F) {
             super.applyRotation(clientPlayerEntity, f, g, h);
-            float n = this.lerpAngle(clientPlayerEntity.pitch, -90.0F - clientPlayerEntity.pitch, i);
-            if (!clientPlayerEntity.isSwimming()) {
-                n = this.getRotatedAngle(this.bodyRotation, 0.0F, 1.0F - i);
-            }
-
-            GlStateManager.rotatef(n, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(this.lerpAngle(clientPlayerEntity.pitch, -90.0F - clientPlayerEntity.pitch, i), 1.0F, 0.0F, 0.0F);
             if (clientPlayerEntity.isSwimming()) {
-                this.bodyRotation = n;
                 GlStateManager.translatef(0.0F, -1.0F, 0.3F);
             }
         } else {
@@ -207,29 +226,6 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
 
     private float lerpAngle(float f, float g, float h) {
         return f + (g - f) * h;
-    }
-
-    private HumanoidModel.ArmPose getArmPose(ClientPlayerEntity clientPlayerEntity, ItemStack itemStack) {
-        if (itemStack.isEmpty()) {
-            return HumanoidModel.ArmPose.EMPTY;
-        }
-
-        if (clientPlayerEntity.getItemInUseDuration() > 0) {
-            UseAction useAction = itemStack.getUseAction();
-            if (useAction == UseAction.BLOCK) {
-                return HumanoidModel.ArmPose.BLOCK;
-            }
-
-            if (useAction == UseAction.BOW) {
-                return HumanoidModel.ArmPose.BOW_AND_ARROW;
-            }
-
-            if (useAction == UseAction.SPEAR) {
-                return HumanoidModel.ArmPose.THROW_SPEAR;
-            }
-        }
-
-        return HumanoidModel.ArmPose.ITEM;
     }
 }
 

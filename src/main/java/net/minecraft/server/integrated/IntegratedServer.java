@@ -1,7 +1,6 @@
 package net.minecraft.server.integrated;
 
 import com.google.common.collect.Lists;
-import com.google.common.util.concurrent.Futures;
 import com.google.gson.JsonElement;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
@@ -9,7 +8,6 @@ import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
-import java.util.concurrent.FutureTask;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,7 +21,6 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.snooper.Snooper;
-import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -101,7 +98,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 1.13.2");
+        LOGGER.info("Starting integrated minecraft server version 18w43a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -123,19 +120,17 @@ public class IntegratedServer extends MinecraftServer {
         if (!bl && this.paused) {
             LOGGER.info("Saving and pausing game...");
             this.getPlayerManager().saveAll();
-            this.saveWorlds(false);
+            this.saveWorlds(false, true);
         }
 
-        FutureTask<?> futureTask;
         if (this.paused) {
-            while ((futureTask = this.pendingEvents.poll()) != null) {
-                Utils.run(futureTask, LOGGER);
-            }
+            this.runAllTasks();
         } else {
             super.tick(booleanSupplier);
-            if (this.minecraft.options.viewDistance != this.getPlayerManager().getChunkViewDistance()) {
-                LOGGER.info("Changing view distance to {}, from {}", this.minecraft.options.viewDistance, this.getPlayerManager().getChunkViewDistance());
-                this.getPlayerManager().updateViewDistance(this.minecraft.options.viewDistance);
+            int i = this.minecraft.options.viewDistance - 2;
+            if (i != this.getPlayerManager().getChunkViewDistance()) {
+                LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerManager().getChunkViewDistance());
+                this.getPlayerManager().updateViewDistance(i);
             }
 
             if (this.minecraft.world != null) {
@@ -286,13 +281,13 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public void stop() {
-        Futures.getUnchecked(this.execute(() -> {
+        this.submitAsync(() -> {
             for (ServerPlayerEntity serverPlayerEntity : Lists.newArrayList(this.getPlayerManager().getAll())) {
                 if (!serverPlayerEntity.getUuid().equals(this.localPlayerUuid)) {
                     this.getPlayerManager().remove(serverPlayerEntity);
                 }
             }
-        }));
+        }).join();
         super.stop();
         if (this.pinger != null) {
             this.pinger.interrupt();

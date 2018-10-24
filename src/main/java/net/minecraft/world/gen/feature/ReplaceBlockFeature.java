@@ -1,12 +1,18 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class ReplaceBlockFeature extends Feature<ReplaceBlockConfiguration> {
+    public ReplaceBlockFeature(Function<Dynamic<?>, ? extends ReplaceBlockConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
@@ -14,7 +20,7 @@ public class ReplaceBlockFeature extends Feature<ReplaceBlockConfiguration> {
         BlockPos blockPos,
         ReplaceBlockConfiguration replaceBlockConfiguration
     ) {
-        if (replaceBlockConfiguration.replacePredicate.test(worldAccess.getBlockState(blockPos))) {
+        if (worldAccess.getBlockState(blockPos).getBlock() == replaceBlockConfiguration.replacePredicate.getBlock()) {
             worldAccess.setBlockState(blockPos, replaceBlockConfiguration.state, 2);
         }
 

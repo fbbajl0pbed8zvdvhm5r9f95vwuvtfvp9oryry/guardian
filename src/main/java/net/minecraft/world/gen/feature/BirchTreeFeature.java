@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -9,13 +11,13 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 
-public class BirchTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
+public class BirchTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.BIRCH_LOG.defaultState();
     private static final BlockState LEAVES = Blocks.BIRCH_LEAVES.defaultState();
     private final boolean tall;
 
-    public BirchTreeFeature(boolean bl, boolean bl2) {
-        super(bl);
+    public BirchTreeFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function, boolean bl, boolean bl2) {
+        super(function, bl);
         this.tall = bl2;
     }
 

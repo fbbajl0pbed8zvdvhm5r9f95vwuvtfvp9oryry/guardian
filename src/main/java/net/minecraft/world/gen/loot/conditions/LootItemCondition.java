@@ -3,33 +3,42 @@ package net.minecraft.world.gen.loot.conditions;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Random;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_7908918;
 import net.minecraft.world.gen.loot.LootContext;
 
-public interface LootItemCondition {
-    boolean test(Random random, LootContext lootContext);
+public interface LootItemCondition extends C_7908918, BiFunction<ItemStack, LootContext, ItemStack> {
+    static Consumer<ItemStack> m_4611274(BiFunction<ItemStack, LootContext, ItemStack> biFunction, Consumer<ItemStack> consumer, LootContext lootContext) {
+        return itemStack -> consumer.accept(biFunction.apply(itemStack, lootContext));
+    }
 
-    abstract class Serializer<T extends LootItemCondition> {
-        private final Identifier id;
-        private final Class<T> type;
+    abstract class C_2492545<T extends LootItemCondition> {
+        private final Identifier f_0388231;
+        private final Class<T> f_3950430;
 
-        protected Serializer(Identifier identifier, Class<T> class_) {
-            this.id = identifier;
-            this.type = class_;
+        protected C_2492545(Identifier identifier, Class<T> class_) {
+            this.f_0388231 = identifier;
+            this.f_3950430 = class_;
         }
 
-        public Identifier getId() {
-            return this.id;
+        public Identifier m_2280717() {
+            return this.f_0388231;
         }
 
-        public Class<T> getType() {
-            return this.type;
+        public Class<T> m_9145146() {
+            return this.f_3950430;
         }
 
-        public abstract void serialize(JsonObject jsonObject, T lootItemCondition, JsonSerializationContext jsonSerializationContext);
+        public abstract void m_3867471(JsonObject jsonObject, T lootItemCondition, JsonSerializationContext jsonSerializationContext);
 
-        public abstract T deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext);
+        public abstract T m_1604062(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext);
+    }
+
+    interface C_8596756 {
+        LootItemCondition m_4840689();
     }
 }
 

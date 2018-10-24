@@ -11,6 +11,7 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.function.BiFunction;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.unmapped.C_0029341;
+import net.minecraft.unmapped.C_0080226;
 import net.minecraft.unmapped.C_0088668;
 import net.minecraft.unmapped.C_0555610;
 import net.minecraft.unmapped.C_0679584;
@@ -23,6 +24,7 @@ import net.minecraft.unmapped.C_1234609;
 import net.minecraft.unmapped.C_1585647;
 import net.minecraft.unmapped.C_1688157;
 import net.minecraft.unmapped.C_2191368;
+import net.minecraft.unmapped.C_2194777;
 import net.minecraft.unmapped.C_2271508;
 import net.minecraft.unmapped.C_2371978;
 import net.minecraft.unmapped.C_2428791;
@@ -58,8 +60,10 @@ import net.minecraft.unmapped.C_5836214;
 import net.minecraft.unmapped.C_6093461;
 import net.minecraft.unmapped.C_6106848;
 import net.minecraft.unmapped.C_6120550;
+import net.minecraft.unmapped.C_6121871;
 import net.minecraft.unmapped.C_6128795;
 import net.minecraft.unmapped.C_6267884;
+import net.minecraft.unmapped.C_6430641;
 import net.minecraft.unmapped.C_6660364;
 import net.minecraft.unmapped.C_6679075;
 import net.minecraft.unmapped.C_6752174;
@@ -71,6 +75,7 @@ import net.minecraft.unmapped.C_7347232;
 import net.minecraft.unmapped.C_7377706;
 import net.minecraft.unmapped.C_7659113;
 import net.minecraft.unmapped.C_7684347;
+import net.minecraft.unmapped.C_7985402;
 import net.minecraft.unmapped.C_8037344;
 import net.minecraft.unmapped.C_8280138;
 import net.minecraft.unmapped.C_8294997;
@@ -130,7 +135,7 @@ public class DataFixes {
     private static final DataFixer DATA_FIXER = buildDataFixer();
 
     private static DataFixer buildDataFixer() {
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1631);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1901);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(ForkJoinPool.commonPool());
     }
@@ -420,6 +425,39 @@ public class DataFixes {
         dataFixerBuilder.addFixer(C_8473338.m_7519824(schema72, "Rename coral fan blocks", string -> C_2191368.f_9210537.getOrDefault(string, string)));
         Schema schema73 = dataFixerBuilder.addSchema(1624, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_9521115(schema73, false));
+        Schema schema74 = dataFixerBuilder.addSchema(1800, C_0080226::new);
+        dataFixerBuilder.addFixer(new C_5756237(schema74, "Added 1.14 mobs fix", TypeReferences.ENTITY));
+        dataFixerBuilder.addFixer(C_9500687.m_4073060(schema74, "Rename dye items", string -> C_7985402.f_0659638.getOrDefault(string, string)));
+        Schema schema75 = dataFixerBuilder.addSchema(1801, C_2194777::new);
+        dataFixerBuilder.addFixer(new C_5756237(schema75, "Added Illager Beast", TypeReferences.ENTITY));
+        Schema schema76 = dataFixerBuilder.addSchema(1802, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(
+            C_8473338.m_7519824(
+                schema76,
+                "Rename sign blocks & stone slabs",
+                string -> ImmutableMap.of(
+                        "minecraft:stone_slab",
+                        "minecraft:smooth_stone_slab",
+                        "minecraft:sign",
+                        "minecraft:oak_sign",
+                        "minecraft:wall_sign",
+                        "minecraft:oak_wall_sign"
+                    )
+                    .getOrDefault(string, string)
+            )
+        );
+        dataFixerBuilder.addFixer(
+            C_9500687.m_4073060(
+                schema76,
+                "Rename sign item & stone slabs",
+                string -> ImmutableMap.of("minecraft:stone_slab", "minecraft:smooth_stone_slab", "minecraft:sign", "minecraft:oak_sign")
+                    .getOrDefault(string, string)
+            )
+        );
+        Schema schema77 = dataFixerBuilder.addSchema(1803, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_6121871(schema77, false));
+        Schema schema78 = dataFixerBuilder.addSchema(1900, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_6430641(schema78, false));
     }
 }
 

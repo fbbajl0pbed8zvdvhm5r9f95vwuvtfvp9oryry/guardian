@@ -1,13 +1,20 @@
 package net.minecraft.world.gen.feature;
 
-import net.minecraft.fluid.Fluid;
+import com.mojang.datafixers.Dynamic;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.world.gen.Configuration;
 
 public class LiquidFallConfiguration implements Configuration {
-    public final Fluid liquid;
+    public final FluidState liquid;
 
-    public LiquidFallConfiguration(Fluid fluid) {
-        this.liquid = fluid;
+    public LiquidFallConfiguration(FluidState fluidState) {
+        this.liquid = fluidState;
+    }
+
+    public static <T> LiquidFallConfiguration m_7677759(Dynamic<T> dynamic) {
+        FluidState fluidState = dynamic.get("state").map(FluidState::m_5067797).orElse(Fluids.EMPTY.defaultState());
+        return new LiquidFallConfiguration(fluidState);
     }
 }
 

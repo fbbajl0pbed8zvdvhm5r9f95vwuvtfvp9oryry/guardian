@@ -73,6 +73,8 @@ public final class Material {
     public static final Material SAND = new Material.Builder(MapColor.SAND).build();
     public static final Material SPONGE = new Material.Builder(MapColor.YELLOW).build();
     public static final Material WOOD = new Material.Builder(MapColor.WOOD).flammable().build();
+    public static final Material f_9544128 = new Material.Builder(MapColor.WOOD).flammable().destroyedWhenMoved().notBlocksMotion().build();
+    public static final Material BARRIER = new Material.Builder(MapColor.WOOD).flammable().destroyedWhenMoved().build();
     public static final Material WOOL = new Material.Builder(MapColor.WEB).flammable().build();
     public static final Material TNT = new Material.Builder(MapColor.LAVA).flammable().notTranslucent().build();
     public static final Material LEAVES = new Material.Builder(MapColor.FOLIAGE).flammable().notTranslucent().destroyedWhenMoved().build();
@@ -83,7 +85,7 @@ public final class Material {
     public static final Material IRON = new Material.Builder(MapColor.IRON).toolRequired().build();
     public static final Material SNOW = new Material.Builder(MapColor.WHITE).toolRequired().build();
     public static final Material ANVIL = new Material.Builder(MapColor.IRON).toolRequired().notMovable().build();
-    public static final Material BARRIER = new Material.Builder(MapColor.AIR).toolRequired().notMovable().build();
+    public static final Material f_7389537 = new Material.Builder(MapColor.AIR).toolRequired().notMovable().build();
     public static final Material PISTON = new Material.Builder(MapColor.STONE).notMovable().build();
     public static final Material CORAL = new Material.Builder(MapColor.FOLIAGE).destroyedWhenMoved().build();
     public static final Material PUMPKIN = new Material.Builder(MapColor.FOLIAGE).destroyedWhenMoved().build();

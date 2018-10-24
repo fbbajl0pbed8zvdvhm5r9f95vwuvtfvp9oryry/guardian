@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -10,14 +12,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
 
-public class GiantSpruceTreeFeature extends GiantTreeFeature<FeatureConfiguration> {
+public class GiantSpruceTreeFeature extends GiantTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultState();
     private static final BlockState LEAVES = Blocks.SPRUCE_LEAVES.defaultState();
     private static final BlockState PODZOL = Blocks.PODZOL.defaultState();
     private final boolean sparseLeaves;
 
-    public GiantSpruceTreeFeature(boolean bl, boolean bl2) {
-        super(bl, 13, 15, LOG, LEAVES);
+    public GiantSpruceTreeFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function, boolean bl, boolean bl2) {
+        super(function, bl, 13, 15, LOG, LEAVES);
         this.sparseLeaves = bl2;
     }
 

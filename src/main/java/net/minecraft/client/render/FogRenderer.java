@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.entity.Entity;
@@ -22,7 +23,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import org.lwjgl.opengl.GL;
 
 @Environment(EnvType.CLIENT)
 public class FogRenderer {
@@ -231,9 +231,7 @@ public class FogRenderer {
                 GlStateManager.fogEnd(g);
             }
 
-            if (GL.getCapabilities().GL_NV_fog_distance) {
-                GlStateManager.fog(34138, 34139);
-            }
+            GLX.m_9208512();
         } else if (fluidState.is(FluidTags.WATER)) {
             GlStateManager.fogMode(GlStateManager.FogMode.EXP2);
             if (entity instanceof LivingEntity) {
@@ -266,10 +264,7 @@ public class FogRenderer {
                 GlStateManager.fogEnd(k);
             }
 
-            if (GL.getCapabilities().GL_NV_fog_distance) {
-                GlStateManager.fog(34138, 34139);
-            }
-
+            GLX.m_9208512();
             if (this.minecraft.world.dimension.isFogThick((int)entity.x, (int)entity.z) || this.minecraft.gui.getBossEventOverlay().hasFog()) {
                 GlStateManager.fogStart(k * 0.05F);
                 GlStateManager.fogEnd(Math.min(k, 192.0F) * 0.5F);

@@ -43,14 +43,14 @@ public class RecipeSerializers {
     public static final RecipeSerializers.SimpleSerializer<BannerDuplicateRecipe> BANNER_DUPLICATE = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_bannerduplicate", BannerDuplicateRecipe::new)
     );
-    public static final RecipeSerializers.SimpleSerializer<BannerAddPatternRecipe> BANNER_ADD_PATTERN = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_banneraddpattern", BannerAddPatternRecipe::new)
-    );
     public static final RecipeSerializers.SimpleSerializer<ShieldDecorationRecipe> SHIELD_DECORATION = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_shielddecoration", ShieldDecorationRecipe::new)
     );
     public static final RecipeSerializers.SimpleSerializer<ShulkerBoxColoringRecipe> SHULKER_BOX_COLORING = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_shulkerboxcoloring", ShulkerBoxColoringRecipe::new)
+    );
+    public static final RecipeSerializers.SimpleSerializer<SuspiciousStewRecipe> SUSPICIOUS_STEW = register(
+        new RecipeSerializers.SimpleSerializer<>("crafting_special_suspiciousstew", SuspiciousStewRecipe::new)
     );
     public static final RecipeSerializer<SmeltingRecipe> SMELTING = register(new SmeltingRecipe.Serializer());
 

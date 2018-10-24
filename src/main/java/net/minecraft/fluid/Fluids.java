@@ -1,40 +1,25 @@
 package net.minecraft.fluid;
 
-import com.google.common.collect.Sets;
-import java.util.Set;
-import net.minecraft.Bootstrap;
-import net.minecraft.resource.Identifier;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.registry.Registry;
 
 public class Fluids {
-    private static final Set<Fluid> ALL;
-    public static final Fluid EMPTY;
-    public static final FlowingFluid FLOWING_WATER;
-    public static final FlowingFluid WATER;
-    public static final FlowingFluid FLOWING_LAVA;
-    public static final FlowingFluid LAVA;
+    public static final Fluid EMPTY = m_0690609("empty", new EmptyFluid());
+    public static final FlowingFluid FLOWING_WATER = m_0690609("flowing_water", new WaterFluid.Flowing());
+    public static final FlowingFluid WATER = m_0690609("water", new WaterFluid.Source());
+    public static final FlowingFluid FLOWING_LAVA = m_0690609("flowing_lava", new LavaFluid.Flowing());
+    public static final FlowingFluid LAVA = m_0690609("lava", new LavaFluid.Source());
 
-    private static Fluid getOrThrow(String string) {
-        Fluid fluid = Registry.FLUID.getOrDefault(new Identifier(string));
-        if (!ALL.add(fluid)) {
-            throw new IllegalStateException("Invalid Fluid requested: " + string);
-        } else {
-            return fluid;
-        }
+    private static <T extends Fluid> T m_0690609(String string, T fluid) {
+        return Registry.register(Registry.FLUID, string, fluid);
     }
 
     static {
-        if (!Bootstrap.isInitialized()) {
-            throw new RuntimeException("Accessed Fluids before Bootstrap!");
+        for (Fluid fluid : Registry.FLUID) {
+            for (FluidState fluidState : fluid.stateDefinition().all()) {
+                Fluid.STATE_REGISTRY.put(fluidState);
+            }
         }
-
-        ALL = Sets.newHashSet((Fluid)null);
-        EMPTY = getOrThrow("empty");
-        FLOWING_WATER = (FlowingFluid)getOrThrow("flowing_water");
-        WATER = (FlowingFluid)getOrThrow("water");
-        FLOWING_LAVA = (FlowingFluid)getOrThrow("flowing_lava");
-        LAVA = (FlowingFluid)getOrThrow("lava");
-        ALL.clear();
     }
 }
 

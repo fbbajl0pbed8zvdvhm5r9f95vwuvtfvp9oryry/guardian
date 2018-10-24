@@ -401,7 +401,7 @@ public class TrackedEntity {
     }
 
     private boolean isInViewOfPlayer(ServerPlayerEntity serverPlayerEntity) {
-        return serverPlayerEntity.getServerWorld().getChunkMap().isChunkWithinView(serverPlayerEntity, this.entity.chunkX, this.entity.chunkZ);
+        return serverPlayerEntity.getServerWorld().getChunkSource().m_8276379(serverPlayerEntity, this.entity.chunkX, this.entity.chunkZ);
     }
 
     public void updatePlayers(List<PlayerEntity> list) {

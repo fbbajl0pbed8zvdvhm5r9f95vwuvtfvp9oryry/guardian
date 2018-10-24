@@ -47,7 +47,6 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.chunk.WorldChunk;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -252,13 +251,13 @@ public class EntityMap {
         }
     }
 
-    public void addPlayer(ServerPlayerEntity serverPlayerEntity, WorldChunk worldChunk) {
+    public void addPlayer(ServerPlayerEntity serverPlayerEntity, int i, int j) {
         List<Entity> list = Lists.newArrayList();
         List<Entity> list2 = Lists.newArrayList();
 
         for (TrackedEntity trackedEntity : this.entities) {
             Entity entity = trackedEntity.getEntity();
-            if (entity != serverPlayerEntity && entity.chunkX == worldChunk.chunkX && entity.chunkZ == worldChunk.chunkZ) {
+            if (entity != serverPlayerEntity && entity.chunkX == i && entity.chunkZ == j) {
                 trackedEntity.updatePlayer(serverPlayerEntity);
                 if (entity instanceof MobEntity && ((MobEntity)entity).getLeashHolder() != null) {
                     list.add(entity);

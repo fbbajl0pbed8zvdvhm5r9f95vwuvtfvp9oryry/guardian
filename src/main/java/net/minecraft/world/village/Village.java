@@ -96,7 +96,7 @@ public class Village {
 
     private void updateIronGolemCount() {
         List<IronGolemEntity> list = this.world
-            .getEntitiesOfType(
+            .getEntities(
                 IronGolemEntity.class,
                 new Box(
                     this.center.getX() - this.radius,
@@ -112,7 +112,7 @@ public class Village {
 
     private void updatePopulationSize() {
         List<VillagerEntity> list = this.world
-            .getEntitiesOfType(
+            .getEntities(
                 VillagerEntity.class,
                 new Box(
                     this.center.getX() - this.radius,
@@ -320,6 +320,10 @@ public class Village {
     }
 
     private boolean isWoodenDoor(BlockPos blockPos) {
+        if (!this.world.hasChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
+            return true;
+        }
+
         BlockState blockState = this.world.getBlockState(blockPos);
         Block block = blockState.getBlock();
         return block instanceof DoorBlock ? blockState.getMaterial() == Material.WOOD : false;

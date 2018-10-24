@@ -11,20 +11,13 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public class IceBlock extends TransparentBlock {
     public IceBlock(Block.Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return Blocks.WATER.defaultState().getOpacity(blockView, blockPos);
     }
 
     @Override
@@ -36,28 +29,18 @@ public class IceBlock extends TransparentBlock {
     public void afterMinedByPlayer(
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
-        playerEntity.incrementStat(Stats.MINED.get(this));
-        playerEntity.addFatigue(0.005F);
-        if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
-            dropItem(world, blockPos, this.getSilkTouchDrop(blockState));
-        } else {
+        super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
+        if (EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) == 0) {
             if (world.dimension.yeetsWater()) {
                 world.removeBlock(blockPos);
                 return;
             }
 
-            int i = EnchantmentHelper.getLevel(Enchantments.FORTUNE, itemStack);
-            blockState.dropItems(world, blockPos, i);
             Material material = world.getBlockState(blockPos.down()).getMaterial();
             if (material.blocksMovement() || material.isLiquid()) {
                 world.setBlockState(blockPos, Blocks.WATER.defaultState());
             }
         }
-    }
-
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
     }
 
     @Override
@@ -71,7 +54,6 @@ public class IceBlock extends TransparentBlock {
         if (world.dimension.yeetsWater()) {
             world.removeBlock(blockPos);
         } else {
-            blockState.dropItems(world, blockPos, 0);
             world.setBlockState(blockPos, Blocks.WATER.defaultState());
             world.neighborChanged(blockPos, Blocks.WATER, blockPos);
         }

@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.surface;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -10,7 +12,7 @@ import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 
-public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
+public class FrozenOceanSurfaceBuilder extends SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
     protected static final BlockState PACKED_ICE = Blocks.PACKED_ICE.defaultState();
     protected static final BlockState SNOW = Blocks.SNOW.defaultState();
     private static final BlockState AIR = Blocks.AIR.defaultState();
@@ -19,6 +21,10 @@ public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuil
     private PerlinSimplexNoise icebergNoise;
     private PerlinSimplexNoise icebergRoofNoise;
     private long seed;
+
+    public FrozenOceanSurfaceBuilder(Function<Dynamic<?>, ? extends BaseSurfaceBuilderConfiguration> function) {
+        super(function);
+    }
 
     public void build(
         Random random,

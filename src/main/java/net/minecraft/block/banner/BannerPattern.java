@@ -40,14 +40,15 @@ public enum BannerPattern {
     HALF_HORIZONTAL_MIRROR("half_horizontal_bottom", "hhb", "   ", "###", "###"),
     BORDER("border", "bo", "###", "# #", "###"),
     CURLY_BORDER("curly_border", "cbo", new ItemStack(Blocks.VINE)),
-    CREEPER("creeper", "cre", new ItemStack(Items.CREEPER_HEAD)),
     GRADIENT("gradient", "gra", "# #", " # ", " # "),
     GRADIENT_UP("gradient_up", "gru", " # ", " # ", "# #"),
     BRICKS("bricks", "bri", new ItemStack(Blocks.BRICKS)),
+    CREEPER("creeper", "cre", new ItemStack(Items.CREEPER_HEAD)),
     SKULL("skull", "sku", new ItemStack(Items.WITHER_SKELETON_SKULL)),
     FLOWER("flower", "flo", new ItemStack(Blocks.OXEYE_DAISY)),
     MOJANG("mojang", "moj", new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
 
+    public static final int f_2563250 = values().length;
     private final String name;
     private final String id;
     private final String[] patterns = new String[3];
@@ -77,22 +78,6 @@ public enum BannerPattern {
 
     public String getId() {
         return this.id;
-    }
-
-    public String[] getPatterns() {
-        return this.patterns;
-    }
-
-    public boolean hasPattern() {
-        return !this.item.isEmpty() || this.patterns[0] != null;
-    }
-
-    public boolean hasItem() {
-        return !this.item.isEmpty();
-    }
-
-    public ItemStack getItem() {
-        return this.item;
     }
 
     @Nullable

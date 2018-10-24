@@ -118,8 +118,6 @@ public class SetBlockCommand {
 
     public enum Mode {
         REPLACE,
-        OUTLINE,
-        HOLLOW,
         DESTROY;
     }
 }

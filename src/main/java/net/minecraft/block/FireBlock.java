@@ -97,11 +97,6 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
-    }
-
-    @Override
     public int getTickRate(WorldView worldView) {
         return 30;
     }
@@ -436,6 +431,9 @@ public class FireBlock extends Block {
         fireBlock.setFlammable(Blocks.WHITE_TULIP, 60, 100);
         fireBlock.setFlammable(Blocks.PINK_TULIP, 60, 100);
         fireBlock.setFlammable(Blocks.OXEYE_DAISY, 60, 100);
+        fireBlock.setFlammable(Blocks.CORNFLOWER, 60, 100);
+        fireBlock.setFlammable(Blocks.LILY_OF_THE_VALLEY, 60, 100);
+        fireBlock.setFlammable(Blocks.WITHER_ROSE, 60, 100);
         fireBlock.setFlammable(Blocks.WHITE_WOOL, 30, 60);
         fireBlock.setFlammable(Blocks.ORANGE_WOOL, 30, 60);
         fireBlock.setFlammable(Blocks.MAGENTA_WOOL, 30, 60);
@@ -472,6 +470,7 @@ public class FireBlock extends Block {
         fireBlock.setFlammable(Blocks.RED_CARPET, 60, 20);
         fireBlock.setFlammable(Blocks.BLACK_CARPET, 60, 20);
         fireBlock.setFlammable(Blocks.DRIED_KELP_BLOCK, 30, 60);
+        fireBlock.setFlammable(Blocks.BAMBOO, 60, 60);
     }
 }
 

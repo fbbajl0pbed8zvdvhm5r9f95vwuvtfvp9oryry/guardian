@@ -54,7 +54,7 @@ public class EvokerEntity extends IllagerSpellcaster {
         this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, true, EvokerEntity.class));
+        this.targetSelector.addGoal(1, new RevengeGoal(this, IllagerEntity.class).m_0133861());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true).setMaxTimeWithoutVisibility(300));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false).setMaxTimeWithoutVisibility(300));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, false));
@@ -248,7 +248,7 @@ public class EvokerEntity extends IllagerSpellcaster {
                 return false;
             }
 
-            int i = EvokerEntity.this.world.getEntitiesOfType(VexEntity.class, EvokerEntity.this.getShape().expand(16.0)).size();
+            int i = EvokerEntity.this.world.getEntities(VexEntity.class, EvokerEntity.this.getShape().expand(16.0)).size();
             return EvokerEntity.this.random.nextInt(8) + 1 > i;
         }
 
@@ -268,7 +268,7 @@ public class EvokerEntity extends IllagerSpellcaster {
                 BlockPos blockPos = new BlockPos(EvokerEntity.this).add(-2 + EvokerEntity.this.random.nextInt(5), 1, -2 + EvokerEntity.this.random.nextInt(5));
                 VexEntity vexEntity = new VexEntity(EvokerEntity.this.world);
                 vexEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                vexEntity.initialize(EvokerEntity.this.world.getLocalDifficulty(blockPos), null, null);
+                vexEntity.initialize(EvokerEntity.this.world, EvokerEntity.this.world.getLocalDifficulty(blockPos), null, null);
                 vexEntity.setSummoner(EvokerEntity.this);
                 vexEntity.setBounds(blockPos);
                 vexEntity.setTicksToLive(20 * (30 + EvokerEntity.this.random.nextInt(90)));
@@ -309,7 +309,7 @@ public class EvokerEntity extends IllagerSpellcaster {
             }
 
             List<SheepEntity> list = EvokerEntity.this.world
-                .getEntitiesOfType(SheepEntity.class, EvokerEntity.this.getShape().grown(16.0, 4.0, 16.0), this.isValidTargetSheep);
+                .getEntities(SheepEntity.class, EvokerEntity.this.getShape().grown(16.0, 4.0, 16.0), this.isValidTargetSheep);
             if (list.isEmpty()) {
                 return false;
             }

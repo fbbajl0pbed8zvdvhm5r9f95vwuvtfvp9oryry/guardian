@@ -103,11 +103,6 @@ public class PortalBlock extends Block {
     }
 
     @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
-    }
-
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
     }
@@ -155,6 +150,7 @@ public class PortalBlock extends Block {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;

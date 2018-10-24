@@ -1,0 +1,143 @@
+package net.minecraft.unmapped;
+
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableMap.Builder;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.render.debug.DebugRenderer;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.world.chunk.ClientChunkCache;
+import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.world.chunk.ServerChunkCache;
+import net.minecraft.util.Utils;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.dimension.DimensionType;
+
+@Environment(EnvType.CLIENT)
+public class C_1908227 implements DebugRenderer.SimpleDebugRenderer {
+    private final Minecraft f_5211592;
+    private double f_2922906 = Double.MIN_VALUE;
+    private final int f_5156837 = 12;
+    @Nullable
+    private C_1908227.C_2129521 f_1189129;
+
+    public C_1908227(Minecraft minecraft) {
+        this.f_5211592 = minecraft;
+    }
+
+    @Override
+    public void render(float f, long l) {
+        double d = Utils.getTimeNanos();
+        if (d - this.f_2922906 > 3.0E9) {
+            this.f_2922906 = d;
+            IntegratedServer integratedServer = this.f_5211592.getServer();
+            if (integratedServer != null) {
+                this.f_1189129 = new C_1908227.C_2129521(integratedServer);
+            } else {
+                this.f_1189129 = null;
+            }
+        }
+
+        if (this.f_1189129 != null) {
+            GlStateManager.disableFog();
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
+            GlStateManager.lineWidth(2.0F);
+            GlStateManager.disableTexture();
+            GlStateManager.depthMask(false);
+            Map<ChunkPos, String> map = this.f_1189129.f_9879857.getNow(null);
+            double e = this.f_5211592.player.y * 0.85;
+
+            for (Entry<ChunkPos, String> entry : this.f_1189129.f_8665413.entrySet()) {
+                ChunkPos chunkPos = entry.getKey();
+                String string = entry.getValue();
+                if (map != null) {
+                    string = string + map.get(chunkPos);
+                }
+
+                String[] strings = string.split("\n");
+                int i = 0;
+
+                for (String string2 : strings) {
+                    DebugRenderer.renderText(string2, (chunkPos.x << 4) + 8, e + i, (chunkPos.z << 4) + 8, f, -1, 0.15F);
+                    i -= 2;
+                }
+            }
+
+            GlStateManager.depthMask(true);
+            GlStateManager.enableTexture();
+            GlStateManager.disableBlend();
+            GlStateManager.enableFog();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    final class C_2129521 {
+        private final Map<ChunkPos, String> f_8665413;
+        private final CompletableFuture<Map<ChunkPos, String>> f_9879857;
+
+        private C_2129521(IntegratedServer integratedServer) {
+            ClientWorld clientWorld = C_1908227.this.f_5211592.world;
+            DimensionType dimensionType = C_1908227.this.f_5211592.world.dimension.getType();
+            ServerWorld serverWorld;
+            if (integratedServer.getWorld(dimensionType) != null) {
+                serverWorld = integratedServer.getWorld(dimensionType);
+            } else {
+                serverWorld = null;
+            }
+
+            LocalClientPlayerEntity localClientPlayerEntity = C_1908227.this.f_5211592.player;
+            int i = (int)localClientPlayerEntity.x >> 4;
+            int j = (int)localClientPlayerEntity.z >> 4;
+            Builder<ChunkPos, String> builder = ImmutableMap.builder();
+            ClientChunkCache clientChunkCache = clientWorld.getChunkSource();
+
+            for (int k = i - 12; k <= i + 12; k++) {
+                for (int l = j - 12; l <= j + 12; l++) {
+                    ChunkPos chunkPos = new ChunkPos(k, l);
+                    String string = "";
+                    WorldChunk worldChunk = clientChunkCache.m_0495449(k, l, false);
+                    string = string + "Client: ";
+                    if (worldChunk == null) {
+                        string = string + "0n/a\n";
+                    } else {
+                        string = string + (worldChunk.isEmpty() ? " E" : "");
+                        string = string + "\n";
+                    }
+
+                    builder.put(chunkPos, string);
+                }
+            }
+
+            this.f_8665413 = builder.build();
+            this.f_9879857 = integratedServer.submit(() -> {
+                Builder<ChunkPos, String> builderx = ImmutableMap.builder();
+                ServerChunkCache serverChunkCache = serverWorld.getChunkSource();
+
+                for (int kx = i - 12; kx <= i + 12; kx++) {
+                    for (int lx = j - 12; lx <= j + 12; lx++) {
+                        ChunkPos chunkPosx = new ChunkPos(kx, lx);
+                        builderx.put(chunkPosx, "Server: " + serverChunkCache.m_6561631(chunkPosx));
+                    }
+                }
+
+                return builderx.build();
+            });
+        }
+    }
+}
+

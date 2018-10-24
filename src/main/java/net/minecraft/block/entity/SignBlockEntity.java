@@ -53,7 +53,7 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
             Text text = Text.Serializer.fromJson(string);
             if (this.world instanceof ServerWorld) {
                 try {
-                    this.lines[i] = TextUtils.updateForEntity(this.createCommandSourceStack(null), text, null);
+                    this.lines[i] = TextUtils.m_2905418(this.createCommandSourceStack(null), text, null);
                 } catch (CommandSyntaxException commandSyntaxException) {
                     this.lines[i] = text;
                 }

@@ -11,19 +11,30 @@ import com.google.gson.JsonSerializer;
 import com.google.gson.JsonSyntaxException;
 import java.lang.reflect.Type;
 import java.util.Map;
+import java.util.function.BiFunction;
+import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_0546124;
+import net.minecraft.unmapped.C_1686718;
+import net.minecraft.unmapped.C_2363830;
 import net.minecraft.unmapped.C_3669803;
 import net.minecraft.unmapped.C_4454841;
+import net.minecraft.unmapped.C_4751074;
+import net.minecraft.unmapped.C_5859706;
+import net.minecraft.unmapped.C_9210434;
+import net.minecraft.unmapped.C_9352069;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 
 public class LootItemFunctions {
-    private static final Map<Identifier, LootItemFunction.Serializer<?>> SERIALIZERS_BY_ID = Maps.newHashMap();
-    private static final Map<Class<? extends LootItemFunction>, LootItemFunction.Serializer<?>> SERIALIZERS_BY_TYPE = Maps.newHashMap();
+    private static final Map<Identifier, LootItemCondition.C_2492545<?>> SERIALIZERS_BY_ID = Maps.newHashMap();
+    private static final Map<Class<? extends LootItemCondition>, LootItemCondition.C_2492545<?>> SERIALIZERS_BY_TYPE = Maps.newHashMap();
+    public static final BiFunction<ItemStack, LootContext, ItemStack> f_8926916 = (itemStack, lootContext) -> itemStack;
 
-    public static <T extends LootItemFunction> void registerSerializer(LootItemFunction.Serializer<? extends T> serializer) {
-        Identifier identifier = serializer.getId();
-        Class<T> class_ = (Class<T>)serializer.getType();
+    public static <T extends LootItemCondition> void registerSerializer(LootItemCondition.C_2492545<? extends T> c_2492545) {
+        Identifier identifier = c_2492545.m_2280717();
+        Class<T> class_ = (Class<T>)c_2492545.m_9145146();
         if (SERIALIZERS_BY_ID.containsKey(identifier)) {
             throw new IllegalArgumentException("Can't re-register item function name " + identifier);
         }
@@ -32,25 +43,46 @@ public class LootItemFunctions {
             throw new IllegalArgumentException("Can't re-register item function class " + class_.getName());
         }
 
-        SERIALIZERS_BY_ID.put(identifier, serializer);
-        SERIALIZERS_BY_TYPE.put(class_, serializer);
+        SERIALIZERS_BY_ID.put(identifier, c_2492545);
+        SERIALIZERS_BY_TYPE.put(class_, c_2492545);
     }
 
-    public static LootItemFunction.Serializer<?> getSerializer(Identifier identifier) {
-        LootItemFunction.Serializer<?> serializer = SERIALIZERS_BY_ID.get(identifier);
-        if (serializer == null) {
+    public static LootItemCondition.C_2492545<?> getSerializer(Identifier identifier) {
+        LootItemCondition.C_2492545<?> c_2492545 = SERIALIZERS_BY_ID.get(identifier);
+        if (c_2492545 == null) {
             throw new IllegalArgumentException("Unknown loot item function '" + identifier + "'");
         } else {
-            return serializer;
+            return c_2492545;
         }
     }
 
-    public static <T extends LootItemFunction> LootItemFunction.Serializer<T> getSerializer(T lootItemFunction) {
-        LootItemFunction.Serializer<T> serializer = (LootItemFunction.Serializer<T>)SERIALIZERS_BY_TYPE.get(lootItemFunction.getClass());
-        if (serializer == null) {
-            throw new IllegalArgumentException("Unknown loot item function " + lootItemFunction);
+    public static <T extends LootItemCondition> LootItemCondition.C_2492545<T> getSerializer(T lootItemCondition) {
+        LootItemCondition.C_2492545<T> c_2492545 = (LootItemCondition.C_2492545<T>)SERIALIZERS_BY_TYPE.get(lootItemCondition.getClass());
+        if (c_2492545 == null) {
+            throw new IllegalArgumentException("Unknown loot item function " + lootItemCondition);
         } else {
-            return serializer;
+            return c_2492545;
+        }
+    }
+
+    public static BiFunction<ItemStack, LootContext, ItemStack> m_7446558(BiFunction<ItemStack, LootContext, ItemStack>[] biFunctions) {
+        switch (biFunctions.length) {
+            case 0:
+                return f_8926916;
+            case 1:
+                return biFunctions[0];
+            case 2:
+                BiFunction<ItemStack, LootContext, ItemStack> biFunction = biFunctions[0];
+                BiFunction<ItemStack, LootContext, ItemStack> biFunction2 = biFunctions[1];
+                return (itemStack, lootContext) -> biFunction2.apply(biFunction.apply(itemStack, lootContext), lootContext);
+            default:
+                return (itemStack, lootContext) -> {
+                    for (BiFunction<ItemStack, LootContext, ItemStack> biFunctionx : biFunctions) {
+                        itemStack = biFunctionx.apply(itemStack, lootContext);
+                    }
+
+                    return itemStack;
+                };
         }
     }
 
@@ -65,36 +97,35 @@ public class LootItemFunctions {
         registerSerializer(new SetAttributesFunction.Serializer());
         registerSerializer(new C_3669803.C_7279058());
         registerSerializer(new C_4454841.C_4383716());
+        registerSerializer(new C_5859706.C_6221354());
+        registerSerializer(new C_1686718.C_8546458());
+        registerSerializer(new C_4751074.C_2921708());
+        registerSerializer(new C_0546124.C_5352212());
+        registerSerializer(new C_9352069.C_5693163());
+        registerSerializer(new C_9210434.C_4881986());
+        registerSerializer(new C_2363830.C_6031240());
     }
 
-    public static class Serializer implements JsonDeserializer<LootItemFunction>, JsonSerializer<LootItemFunction> {
-        public LootItemFunction deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+    public static class Serializer implements JsonDeserializer<LootItemCondition>, JsonSerializer<LootItemCondition> {
+        public LootItemCondition deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "function");
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "function"));
 
-            LootItemFunction.Serializer<?> serializer;
+            LootItemCondition.C_2492545<?> c_2492545;
             try {
-                serializer = LootItemFunctions.getSerializer(identifier);
+                c_2492545 = LootItemFunctions.getSerializer(identifier);
             } catch (IllegalArgumentException illegalArgumentException) {
                 throw new JsonSyntaxException("Unknown function '" + identifier + "'");
             }
 
-            return serializer.deserialize(
-                jsonObject,
-                jsonDeserializationContext,
-                JsonUtils.deserializeOrDefault(jsonObject, "conditions", new LootItemCondition[0], jsonDeserializationContext, LootItemCondition[].class)
-            );
+            return c_2492545.m_1604062(jsonObject, jsonDeserializationContext);
         }
 
-        public JsonElement serialize(LootItemFunction lootItemFunction, Type type, JsonSerializationContext jsonSerializationContext) {
-            LootItemFunction.Serializer<LootItemFunction> serializer = LootItemFunctions.getSerializer(lootItemFunction);
+        public JsonElement serialize(LootItemCondition lootItemCondition, Type type, JsonSerializationContext jsonSerializationContext) {
+            LootItemCondition.C_2492545<LootItemCondition> c_2492545 = LootItemFunctions.getSerializer(lootItemCondition);
             JsonObject jsonObject = new JsonObject();
-            serializer.serialize(jsonObject, lootItemFunction, jsonSerializationContext);
-            jsonObject.addProperty("function", serializer.getId().toString());
-            if (lootItemFunction.getConditions() != null && lootItemFunction.getConditions().length > 0) {
-                jsonObject.add("conditions", jsonSerializationContext.serialize(lootItemFunction.getConditions()));
-            }
-
+            jsonObject.addProperty("function", c_2492545.m_2280717().toString());
+            c_2492545.m_3867471(jsonObject, lootItemCondition, jsonSerializationContext);
             return jsonObject;
         }
     }

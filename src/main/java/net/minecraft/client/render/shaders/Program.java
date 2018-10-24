@@ -2,8 +2,6 @@ package net.minecraft.client.render.shaders;
 
 import com.google.common.collect.Maps;
 import java.io.IOException;
-import java.nio.Buffer;
-import java.nio.ByteBuffer;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,7 +14,6 @@ import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.server.ChainedJsonException;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class Program {
@@ -53,30 +50,27 @@ public class Program {
         if (program == null) {
             Identifier identifier = new Identifier("shaders/program/" + string + type.getExtension());
             Resource resource = resourceManager.getResource(identifier);
-            ByteBuffer byteBuffer = null;
 
             try {
-                byteBuffer = TextureUtil.readResource(resource.asStream());
-                int i = byteBuffer.position();
-                ((Buffer)byteBuffer).rewind();
-                int j = GLX.createShader(type.getGlType());
-                String string2 = MemoryUtil.memASCII(byteBuffer, i);
-                GLX.shaderSource(j, string2);
-                GLX.compileShader(j);
-                if (GLX.getShader(j, GLX.GL_COMPILE_STATUS) == 0) {
-                    String string3 = StringUtils.trim(GLX.getShaderInfoLog(j, 32768));
+                String string2 = TextureUtil.m_0065211(resource.asStream());
+                if (string2 == null) {
+                    throw new IOException("Could not load program " + type.getName());
+                }
+
+                int i = GLX.createShader(type.getGlType());
+                GLX.shaderSource(i, string2);
+                GLX.compileShader(i);
+                if (GLX.getShader(i, GLX.GL_COMPILE_STATUS) == 0) {
+                    String string3 = StringUtils.trim(GLX.getShaderInfoLog(i, 32768));
                     ChainedJsonException chainedJsonException = new ChainedJsonException("Couldn't compile " + type.getName() + " program: " + string3);
                     chainedJsonException.setFileNameAndFlush(identifier.getPath());
                     throw chainedJsonException;
                 }
 
-                program = new Program(type, j, string);
+                program = new Program(type, i, string);
                 type.getPrograms().put(string, program);
             } finally {
                 IOUtils.closeQuietly(resource);
-                if (byteBuffer != null) {
-                    MemoryUtil.memFree(byteBuffer);
-                }
             }
         }
 

@@ -217,7 +217,7 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
         if (this.owner != null && this.owner.hasUuid("OwnerUUID")) {
             UUID uUID = this.owner.getUuid("OwnerUUID");
 
-            for (LlamaEntity llamaEntity : this.world.getEntitiesOfType(LlamaEntity.class, this.getShape().expand(15.0))) {
+            for (LlamaEntity llamaEntity : this.world.getEntities(LlamaEntity.class, this.getShape().expand(15.0))) {
                 if (llamaEntity.getUuid().equals(uUID)) {
                     this.llama = llamaEntity;
                     break;

@@ -4,8 +4,10 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleOptions;
@@ -88,7 +90,8 @@ public abstract class WaterFluid extends FlowingFluid {
 
     @Override
     protected void beforeBreakBlock(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
-        blockState.dropItems(worldAccess.getWorld(), blockPos, 0);
+        BlockEntity blockEntity = blockState.getBlock().hasBlockEntity() ? worldAccess.getBlockEntity(blockPos) : null;
+        Block.dropItems(blockState, worldAccess.getWorld(), blockPos, blockEntity);
     }
 
     @Override

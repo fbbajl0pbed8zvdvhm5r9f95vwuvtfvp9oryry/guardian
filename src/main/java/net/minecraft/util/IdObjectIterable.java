@@ -1,5 +1,9 @@
 package net.minecraft.util;
 
-public interface IdObjectIterable extends Iterable {
+import javax.annotation.Nullable;
+
+public interface IdObjectIterable<T> extends Iterable<T> {
+    @Nullable
+    T get(int i);
 }
 

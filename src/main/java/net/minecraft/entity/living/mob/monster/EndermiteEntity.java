@@ -41,7 +41,7 @@ public class EndermiteEntity extends MonsterEntity {
         this.goalSelector.addGoal(3, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, true));
+        this.targetSelector.addGoal(1, new RevengeGoal(this).m_0133861());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
     }
 

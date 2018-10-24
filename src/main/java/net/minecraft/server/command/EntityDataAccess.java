@@ -23,10 +23,10 @@ public class EntityDataAccess implements DataAccess {
     private static final SimpleCommandExceptionType INVALID_ENTITY_DATA_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.data.entity.invalid")
     );
-    public static final DataCommand.DataSource SOURCE = new DataCommand.DataSource() {
+    public static final Function<String, DataCommand.DataSource> SOURCE = string -> new DataCommand.DataSource() {
         @Override
         public DataAccess get(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
-            return new EntityDataAccess(EntityArgument.getEntity(commandContext, "target"));
+            return new EntityDataAccess(EntityArgument.getEntity(commandContext, string));
         }
 
         @Override
@@ -34,7 +34,10 @@ public class EntityDataAccess implements DataAccess {
             ArgumentBuilder<CommandSourceStack, ?> argumentBuilder,
             Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> function
         ) {
-            return argumentBuilder.then(CommandManager.literal("entity").then(function.apply(CommandManager.argument("target", EntityArgument.entity()))));
+            return argumentBuilder.then(
+                CommandManager.literal("entity")
+                    .then((ArgumentBuilder<CommandSourceStack, ?>)function.apply(CommandManager.argument(string, EntityArgument.entity())))
+            );
         }
     };
     private final Entity entity;

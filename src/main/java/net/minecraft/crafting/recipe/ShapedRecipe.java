@@ -258,7 +258,7 @@ public class ShapedRecipe implements Recipe {
 
     public static ItemStack stackFromJson(JsonObject jsonObject) {
         String string = JsonUtils.getString(jsonObject, "item");
-        Item item = Registry.ITEM.get(new Identifier(string));
+        Item item = Registry.ITEM.getOrDefault(new Identifier(string));
         if (item == null) {
             throw new JsonSyntaxException("Unknown item '" + string + "'");
         }

@@ -91,7 +91,7 @@ public class ServerPlayerStats extends PlayerStats {
 
                     for (String string2 : nbtCompound2.getKeys()) {
                         if (nbtCompound2.contains(string2, 10)) {
-                            StatType<?> statType = Registry.STAT.get(new Identifier(string2));
+                            StatType<?> statType = Registry.STAT.getOrDefault(new Identifier(string2));
                             if (statType == null) {
                                 LOGGER.warn("Invalid statistic type in {}: Don't know what {} is", this.file, string2);
                             } else {
@@ -130,7 +130,7 @@ public class ServerPlayerStats extends PlayerStats {
             return null;
         }
 
-        T object = statType.getRegistry().get(identifier);
+        T object = statType.getRegistry().getOrDefault(identifier);
         return object == null ? null : statType.get(object);
     }
 
@@ -168,7 +168,7 @@ public class ServerPlayerStats extends PlayerStats {
 
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", 1631);
+        jsonObject2.addProperty("DataVersion", 1901);
         return jsonObject2.toString();
     }
 

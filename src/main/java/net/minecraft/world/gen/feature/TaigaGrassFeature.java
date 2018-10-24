@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
@@ -9,7 +11,11 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class TaigaGrassFeature extends Feature<FeatureConfiguration> {
+public class TaigaGrassFeature extends Feature<FlowerConfiguration> {
+    public TaigaGrassFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
     public BlockState pickPlant(Random random) {
         return random.nextInt(5) > 0 ? Blocks.FERN.defaultState() : Blocks.GRASS.defaultState();
     }
@@ -19,7 +25,7 @@ public class TaigaGrassFeature extends Feature<FeatureConfiguration> {
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         BlockState blockState = this.pickPlant(random);
 

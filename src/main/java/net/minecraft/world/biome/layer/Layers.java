@@ -2,6 +2,7 @@ package net.minecraft.world.biome.layer;
 
 import com.google.common.collect.ImmutableList;
 import java.util.function.LongFunction;
+import net.minecraft.unmapped.C_9960978;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -78,6 +79,7 @@ public class Layers {
         areaFactory3 = RiverInitLayer.INSTANCE.run(longFunction.apply(100L), areaFactory3);
         AreaFactory<T> areaFactory4 = areaFactory;
         areaFactory4 = new BiomeInitLayer(worldGeneratorType, overworldGeneratorSettings).run(longFunction.apply(200L), areaFactory4);
+        areaFactory4 = C_9960978.f_0602805.run(longFunction.apply(1001L), areaFactory4);
         areaFactory4 = zoom(1000L, ZoomLayer.NORMAL, areaFactory4, 2, longFunction);
         areaFactory4 = BiomeEdgeLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory4);
         AreaFactory<T> areaFactory5 = areaFactory3;

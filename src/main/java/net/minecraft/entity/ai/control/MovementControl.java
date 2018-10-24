@@ -46,16 +46,6 @@ public class MovementControl {
         this.speed = 0.25;
     }
 
-    public void set(MovementControl movementControl) {
-        this.operation = movementControl.operation;
-        this.x = movementControl.x;
-        this.y = movementControl.y;
-        this.z = movementControl.z;
-        this.speed = Math.max(movementControl.speed, 1.0);
-        this.strafeForward = movementControl.strafeForward;
-        this.strafeRight = movementControl.strafeRight;
-    }
-
     public void tick() {
         if (this.operation == MovementControl.Operation.STRAFE) {
             float f = (float)this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();

@@ -18,6 +18,7 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.dimension.DimensionType;
+import net.minecraft.world.gen.feature.Feature;
 
 public class StoryAdvancements implements Consumer<Consumer<Advancement>> {
     public void accept(Consumer<Advancement> consumer) {
@@ -241,7 +242,7 @@ public class StoryAdvancements implements Consumer<Consumer<Advancement>> {
                 true,
                 false
             )
-            .criterion("in_stronghold", LocationTrigger.Instance.located(LocationPredicate.inStructure("Stronghold")))
+            .criterion("in_stronghold", LocationTrigger.Instance.located(LocationPredicate.inStructure(Feature.STRONGHOLD)))
             .build(consumer, "story/follow_ender_eye");
         Advancement advancement16 = Advancement.Builder.create()
             .parent(advancement15)

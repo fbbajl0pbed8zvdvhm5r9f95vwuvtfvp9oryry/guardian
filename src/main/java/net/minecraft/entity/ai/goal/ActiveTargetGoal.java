@@ -59,7 +59,7 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         }
 
         if (this.targetType != PlayerEntity.class && this.targetType != ServerPlayerEntity.class) {
-            List<T> list = this.mob.world.getEntitiesOfType(this.targetType, this.getSearchBox(this.getFollowRange()), this.targetFilter);
+            List<T> list = this.mob.world.getEntities(this.targetType, this.getSearchBox(this.getFollowRange()), this.targetFilter);
             if (list.isEmpty()) {
                 return false;
             }

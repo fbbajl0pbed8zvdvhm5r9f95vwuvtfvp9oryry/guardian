@@ -152,7 +152,7 @@ public class ItemEntity extends Entity {
     }
 
     private void mergeWithNearbyItems() {
-        for (ItemEntity itemEntity : this.world.getEntitiesOfType(ItemEntity.class, this.getShape().grown(0.5, 0.0, 0.5))) {
+        for (ItemEntity itemEntity : this.world.getEntities(ItemEntity.class, this.getShape().grown(0.5, 0.0, 0.5))) {
             this.mergeWith(itemEntity);
         }
     }

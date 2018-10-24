@@ -23,6 +23,7 @@ public class EntityAttributes {
         .setDisplayName("Flying Speed")
         .setTrackable(true);
     public static final EntityAttribute ATTACK_DAMAGE = new RangedEntityAttribute(null, "generic.attackDamage", 2.0, 0.0, 2048.0);
+    public static final EntityAttribute f_9018307 = new RangedEntityAttribute(null, "generic.attackKnockback", 0.0, 0.0, 5.0);
     public static final EntityAttribute ATTACK_SPEED = new RangedEntityAttribute(null, "generic.attackSpeed", 4.0, 0.0, 1024.0).setTrackable(true);
     public static final EntityAttribute ARMOR = new RangedEntityAttribute(null, "generic.armor", 0.0, 0.0, 30.0).setTrackable(true);
     public static final EntityAttribute ARMOR_TOUGHNESS = new RangedEntityAttribute(null, "generic.armorToughness", 0.0, 0.0, 20.0).setTrackable(true);
@@ -63,7 +64,7 @@ public class EntityAttributes {
         NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.putString("Name", attributeModifier.getName());
         nbtCompound.putDouble("Amount", attributeModifier.get());
-        nbtCompound.putInt("Operation", attributeModifier.getOperation());
+        nbtCompound.putInt("Operation", attributeModifier.getOperation().m_1092888());
         nbtCompound.putUuid("UUID", attributeModifier.getId());
         return nbtCompound;
     }
@@ -104,7 +105,8 @@ public class EntityAttributes {
         UUID uUID = nbtCompound.getUuid("UUID");
 
         try {
-            return new AttributeModifier(uUID, nbtCompound.getString("Name"), nbtCompound.getDouble("Amount"), nbtCompound.getInt("Operation"));
+            AttributeModifier.C_7000130 c_7000130 = AttributeModifier.C_7000130.m_9303325(nbtCompound.getInt("Operation"));
+            return new AttributeModifier(uUID, nbtCompound.getString("Name"), nbtCompound.getDouble("Amount"), c_7000130);
         } catch (Exception exception) {
             LOGGER.warn("Unable to create attribute: {}", exception.getMessage());
             return null;

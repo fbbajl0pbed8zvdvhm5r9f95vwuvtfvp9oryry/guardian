@@ -308,7 +308,7 @@ public class RabbitEntity extends AnimalEntity {
 
     public RabbitEntity makeChild(PassiveEntity passiveEntity) {
         RabbitEntity rabbitEntity = new RabbitEntity(this.world);
-        int i = this.getTypeFromPos();
+        int i = this.getTypeFromPos(this.world);
         if (this.random.nextInt(20) != 0) {
             if (passiveEntity instanceof RabbitEntity && this.random.nextBoolean()) {
                 i = ((RabbitEntity)passiveEntity).getSkin();
@@ -334,7 +334,7 @@ public class RabbitEntity extends AnimalEntity {
         if (i == 99) {
             this.getAttribute(EntityAttributes.ARMOR).setBase(8.0);
             this.goalSelector.addGoal(4, new RabbitEntity.EvilAttackGoal(this));
-            this.targetSelector.addGoal(1, new RevengeGoal(this, false));
+            this.targetSelector.addGoal(1, new RevengeGoal(this).m_0133861());
             this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
             this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, WolfEntity.class, true));
             if (!this.hasCustomName()) {
@@ -347,9 +347,9 @@ public class RabbitEntity extends AnimalEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
-        int i = this.getTypeFromPos();
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+        int i = this.getTypeFromPos(worldAccess);
         boolean bl = false;
         if (entityData instanceof RabbitEntity.Data) {
             i = ((RabbitEntity.Data)entityData).variant;
@@ -366,8 +366,8 @@ public class RabbitEntity extends AnimalEntity {
         return entityData;
     }
 
-    private int getTypeFromPos() {
-        Biome biome = this.world.getBiome(new BlockPos(this));
+    private int getTypeFromPos(WorldAccess worldAccess) {
+        Biome biome = worldAccess.getBiome(new BlockPos(this));
         int i = this.random.nextInt(100);
         if (biome.getPrecipitation() == Biome.Precipitation.SNOW) {
             return i < 80 ? 1 : 3;

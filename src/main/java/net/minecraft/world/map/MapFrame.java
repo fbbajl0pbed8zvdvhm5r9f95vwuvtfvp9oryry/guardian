@@ -6,8 +6,8 @@ import net.minecraft.util.math.BlockPos;
 
 public class MapFrame {
     private final BlockPos pos;
-    private int rotation;
-    private int id;
+    private final int rotation;
+    private final int id;
 
     public MapFrame(BlockPos blockPos, int i, int j) {
         this.pos = blockPos;

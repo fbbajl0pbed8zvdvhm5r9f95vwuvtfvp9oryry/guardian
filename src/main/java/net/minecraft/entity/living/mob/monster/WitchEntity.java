@@ -42,7 +42,9 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     private static final UUID DRINKING_SPEED_PENALTY_UUID = UUID.fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E");
-    private static final AttributeModifier DRINKING_SPEED_PENALTY = new AttributeModifier(DRINKING_SPEED_PENALTY_UUID, "Drinking speed penalty", -0.25, 0)
+    private static final AttributeModifier DRINKING_SPEED_PENALTY = new AttributeModifier(
+            DRINKING_SPEED_PENALTY_UUID, "Drinking speed penalty", -0.25, AttributeModifier.C_7000130.f_2317834
+        )
         .setSerialized(false);
     private static final DataAttribute<Boolean> DRINKING = SyncedData.registerSerializer(WitchEntity.class, DataSerializers.BOOLEAN);
     private int drinkTimeLeft;
@@ -59,7 +61,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
         this.goalSelector.addGoal(2, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(3, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, false));
+        this.targetSelector.addGoal(1, new RevengeGoal(this));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
     }
 

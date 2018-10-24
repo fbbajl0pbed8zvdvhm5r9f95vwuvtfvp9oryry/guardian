@@ -6,6 +6,7 @@ public enum UseAction {
     DRINK,
     BLOCK,
     BOW,
-    SPEAR;
+    SPEAR,
+    f_1002061;
 }
 

@@ -88,13 +88,6 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        if (!world.isClient) {
-            super.dropItems(blockState, world, blockPos, f, 0);
-        }
-    }
-
-    @Override
     public BlockEntity createBlockEntity(BlockView blockView) {
         return new JukeboxBlockEntity();
     }

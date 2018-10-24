@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.StandingSignBlock;
 import net.minecraft.block.WallSignBlock;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -15,6 +14,7 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.text.LiteralText;
 
 @Environment(EnvType.CLIENT)
@@ -116,7 +116,7 @@ public class SignEditScreen extends Screen {
         GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
         BlockState blockState = this.sign.getBlockState();
         float h;
-        if (blockState.getBlock() == Blocks.STANDING_SIGN) {
+        if (blockState.getBlock().is(BlockTags.f_0468199)) {
             h = blockState.get(StandingSignBlock.ROTATION) * 360 / 16.0F;
         } else {
             h = blockState.get(WallSignBlock.FACING).getRotation();

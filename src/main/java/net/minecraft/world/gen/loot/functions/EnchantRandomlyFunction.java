@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.loot.functions;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
@@ -8,10 +9,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
-import java.util.Collections;
+import java.util.Collection;
 import java.util.List;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.item.EnchantedBookItem;
@@ -22,7 +22,7 @@ import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.gen.loot.LootContext;
-import net.minecraft.world.gen.loot.conditions.LootItemCondition;
+import net.minecraft.world.gen.loot.properties.LootEntityProperty;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -30,13 +30,14 @@ public class EnchantRandomlyFunction extends LootItemFunction {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<Enchantment> enchantments;
 
-    public EnchantRandomlyFunction(LootItemCondition[] lootItemConditions, @Nullable List<Enchantment> list) {
-        super(lootItemConditions);
-        this.enchantments = list == null ? Collections.emptyList() : list;
+    private EnchantRandomlyFunction(LootEntityProperty[] lootEntityPropertys, Collection<Enchantment> collection) {
+        super(lootEntityPropertys);
+        this.enchantments = ImmutableList.copyOf(collection);
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
+    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+        Random random = lootContext.getRandom();
         Enchantment enchantment2;
         if (this.enchantments.isEmpty()) {
             List<Enchantment> list = Lists.newArrayList();
@@ -68,12 +69,17 @@ public class EnchantRandomlyFunction extends LootItemFunction {
         return itemStack;
     }
 
-    public static class Serializer extends LootItemFunction.Serializer<EnchantRandomlyFunction> {
+    public static LootItemFunction.C_0997128<?> m_3959064() {
+        return m_8166050(lootEntityPropertys -> new EnchantRandomlyFunction(lootEntityPropertys, ImmutableList.of()));
+    }
+
+    public static class Serializer extends LootItemFunction.C_2184782<EnchantRandomlyFunction> {
         public Serializer() {
             super(new Identifier("enchant_randomly"), EnchantRandomlyFunction.class);
         }
 
-        public void serialize(JsonObject jsonObject, EnchantRandomlyFunction enchantRandomlyFunction, JsonSerializationContext jsonSerializationContext) {
+        public void m_3867471(JsonObject jsonObject, EnchantRandomlyFunction enchantRandomlyFunction, JsonSerializationContext jsonSerializationContext) {
+            super.m_3867471(jsonObject, enchantRandomlyFunction, jsonSerializationContext);
             if (!enchantRandomlyFunction.enchantments.isEmpty()) {
                 JsonArray jsonArray = new JsonArray();
 
@@ -90,14 +96,14 @@ public class EnchantRandomlyFunction extends LootItemFunction {
             }
         }
 
-        public EnchantRandomlyFunction deserialize(
-            JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions
+        public EnchantRandomlyFunction m_2226714(
+            JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootEntityProperty[] lootEntityPropertys
         ) {
             List<Enchantment> list = Lists.newArrayList();
             if (jsonObject.has("enchantments")) {
                 for (JsonElement jsonElement : JsonUtils.getJsonArray(jsonObject, "enchantments")) {
                     String string = JsonUtils.asString(jsonElement, "enchantment");
-                    Enchantment enchantment = Registry.ENCHANTMENT.get(new Identifier(string));
+                    Enchantment enchantment = Registry.ENCHANTMENT.getOrDefault(new Identifier(string));
                     if (enchantment == null) {
                         throw new JsonSyntaxException("Unknown enchantment '" + string + "'");
                     }
@@ -106,7 +112,7 @@ public class EnchantRandomlyFunction extends LootItemFunction {
                 }
             }
 
-            return new EnchantRandomlyFunction(lootItemConditions, list);
+            return new EnchantRandomlyFunction(lootEntityPropertys, list);
         }
     }
 }

@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.layer;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.SkullBlock;
+import net.minecraft.block.BannerBlock;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.entity.SkullRenderer;
@@ -52,7 +52,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
 
             this.model.transform(0.0625F);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof SkullBlock) {
+            if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof BannerBlock) {
                 float o = 1.1875F;
                 GlStateManager.scalef(1.1875F, -1.1875F, -1.1875F);
                 if (bl) {
@@ -73,7 +73,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
                     }
                 }
 
-                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, null, 180.0F, ((SkullBlock)((BlockItem)item).getBlock()).getType(), gameProfile, -1, f);
+                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, null, 180.0F, ((BannerBlock)((BlockItem)item).getBlock()).m_5770511(), gameProfile, -1, f);
             } else if (!(item instanceof ArmorItem) || ((ArmorItem)item).getSlot() != EquipmentSlot.HEAD) {
                 float p = 0.625F;
                 GlStateManager.translatef(0.0F, -0.25F, 0.0F);

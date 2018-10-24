@@ -6,7 +6,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
@@ -24,16 +23,6 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPE;
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return world.random.nextInt(8) == 0 ? Items.WHEAT_SEEDS : Items.AIR;
-    }
-
-    @Override
-    public int getDropCount(BlockState blockState, int i, World world, BlockPos blockPos, Random random) {
-        return 1 + random.nextInt(i * 2 + 1);
     }
 
     @Override

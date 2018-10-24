@@ -48,6 +48,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SheepEntity extends AnimalEntity {
@@ -192,22 +193,8 @@ public class SheepEntity extends AnimalEntity {
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
-            if (!this.world.isClient) {
-                this.setSheared(true);
-                int i = 1 + this.random.nextInt(3);
-
-                for (int j = 0; j < i; j++) {
-                    ItemEntity itemEntity = this.dropItem(DROPS.get(this.getColor()), 1);
-                    if (itemEntity != null) {
-                        itemEntity.velocityY = itemEntity.velocityY + this.random.nextFloat() * 0.05F;
-                        itemEntity.velocityX = itemEntity.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
-                        itemEntity.velocityZ = itemEntity.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
-                    }
-                }
-            }
-
+            this.m_0733586();
             itemStack.takeDamageAndBreak(1, playerEntity);
-            this.playSound(SoundEvents.ENTITY_SHEEP_SHEAR, 1.0F, 1.0F);
         }
 
         return super.interactMob(playerEntity, interactionHand);
@@ -242,6 +229,24 @@ public class SheepEntity extends AnimalEntity {
         } else {
             return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.pitch * (float) (Math.PI / 180.0);
         }
+    }
+
+    public void m_0733586() {
+        if (!this.world.isClient) {
+            this.setSheared(true);
+            int i = 1 + this.random.nextInt(3);
+
+            for (int j = 0; j < i; j++) {
+                ItemEntity itemEntity = this.dropItem(DROPS.get(this.getColor()), 1);
+                if (itemEntity != null) {
+                    itemEntity.velocityY = itemEntity.velocityY + this.random.nextFloat() * 0.05F;
+                    itemEntity.velocityX = itemEntity.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                    itemEntity.velocityZ = itemEntity.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                }
+            }
+        }
+
+        this.playSound(SoundEvents.ENTITY_SHEEP_SHEAR, 1.0F, 1.0F);
     }
 
     @Override
@@ -332,9 +337,9 @@ public class SheepEntity extends AnimalEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
-        this.setColor(pickColor(this.world.random));
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+        this.setColor(pickColor(worldAccess.getRandom()));
         return entityData;
     }
 

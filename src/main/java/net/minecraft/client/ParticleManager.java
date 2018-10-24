@@ -147,6 +147,7 @@ public class ParticleManager {
         this.register(ParticleTypes.PORTAL, new PortalParticle.Factory());
         this.register(ParticleTypes.RAIN, new RainSplashParticle.Factory());
         this.register(ParticleTypes.SMOKE, new SmokeParticle.Factory());
+        this.register(ParticleTypes.f_6323916, new CloudParticle.C_5388741());
         this.register(ParticleTypes.SPIT, new SpitParticle.Factory());
         this.register(ParticleTypes.SWEEP_ATTACK, new SweepAttackParticle.Factory());
         this.register(ParticleTypes.TOTEM_OF_UNDYING, new TotemParticle.Factory());

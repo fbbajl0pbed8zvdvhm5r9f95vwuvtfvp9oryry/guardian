@@ -4,12 +4,12 @@ import com.google.common.collect.Lists;
 import java.util.BitSet;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.unmapped.C_3152949;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
@@ -17,8 +17,8 @@ import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
-import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRandom;
@@ -26,7 +26,6 @@ import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
-import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.spawner.PhantomSpawner;
 import net.minecraft.world.gen.structure.StructureFeature;
 import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
@@ -62,16 +61,16 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
         Map<String, Map<String, String>> map = this.settings.getFeatures();
 
         for (String string : map.keySet()) {
-            ConfiguredFeature<?, ?>[] configuredFeatures = FlatChunkGeneratorSettings.STRUCTURES.get(string);
-            if (configuredFeatures != null) {
-                for (ConfiguredFeature<?, ?> configuredFeature : configuredFeatures) {
-                    flatBiome.addFeature(FlatChunkGeneratorSettings.STRUCTURES_GENERATION_STEP.get(configuredFeature), configuredFeature);
-                    Feature<?> feature = configuredFeature.getFeature();
-                    if (feature instanceof StructureFeature) {
-                        Configuration configuration = biome.getStructureConfig((StructureFeature<?>)feature);
+            C_3152949<?>[] c_3152949s = FlatChunkGeneratorSettings.STRUCTURES.get(string);
+            if (c_3152949s != null) {
+                for (C_3152949<?> c_3152949 : c_3152949s) {
+                    flatBiome.addFeature(FlatChunkGeneratorSettings.STRUCTURES_GENERATION_STEP.get(c_3152949), c_3152949);
+                    C_3152949<?> c_31529492 = ((ConfiguredFeature)c_3152949.f_2408151).feature;
+                    if (c_31529492.f_9334621 instanceof StructureFeature) {
+                        StructureFeature<Configuration> structureFeature = (StructureFeature<Configuration>)c_31529492.f_9334621;
+                        Configuration configuration = biome.getStructureConfig(structureFeature);
                         flatBiome.addStructure(
-                            (StructureFeature)feature,
-                            configuration != null ? configuration : FlatChunkGeneratorSettings.STRUCTURE_CONFIGURATIONS.get(configuredFeature)
+                            structureFeature, configuration != null ? configuration : FlatChunkGeneratorSettings.STRUCTURE_CONFIGURATIONS.get(c_3152949)
                         );
                     }
                 }
@@ -86,8 +85,8 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
 
             for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
                 if (!list.contains(decoration)) {
-                    for (ConfiguredFeature<?, ?> configuredFeature2 : biome.getFeatures(decoration)) {
-                        flatBiome.addFeature(decoration, configuredFeature2);
+                    for (C_3152949<?> c_31529493 : biome.getFeatures(decoration)) {
+                        flatBiome.addFeature(decoration, c_31529493);
                     }
                 }
             }
@@ -97,15 +96,26 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     }
 
     @Override
-    public void generate(ChunkAccess chunkAccess) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        int i = chunkPos.x;
-        int j = chunkPos.z;
-        Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
-        chunkAccess.setBiomes(biomes);
-        this.placeLayers(i, j, chunkAccess);
-        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
-        chunkAccess.setStatus(ChunkStatus.BASE);
+    public void m_6667540(ChunkAccess chunkAccess) {
+        this.m_6318238(chunkAccess);
+        chunkAccess.removeNoiseMask();
+    }
+
+    @Override
+    protected void m_6318238(ChunkAccess chunkAccess) {
+        BlockState[] blockStates = this.settings.getBlocks();
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+        for (int i = 0; i < blockStates.length; i++) {
+            BlockState blockState = blockStates[i];
+            if (blockState != null) {
+                for (int j = 0; j < 16; j++) {
+                    for (int k = 0; k < 16; k++) {
+                        chunkAccess.setBlockState(mutable.set(j, i, k), blockState, false);
+                    }
+                }
+            }
+        }
     }
 
     @Override
@@ -125,8 +135,8 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
                     int n = listIterator.nextIndex();
                     ConfiguredWorldCarver<?> configuredWorldCarver = listIterator.next();
                     worldGenRandom.setLargeFeatureSeed(worldGenRegion.getWorld().getSeed() + n, l, m);
-                    if (configuredWorldCarver.isStartChunk(worldGenRegion, worldGenRandom, l, m, Configuration.NONE)) {
-                        configuredWorldCarver.carve(worldGenRegion, worldGenRandom, l, m, j, k, bitSet, Configuration.NONE);
+                    if (configuredWorldCarver.m_7393265(worldGenRegion, worldGenRandom, l, m)) {
+                        configuredWorldCarver.m_6117100(worldGenRegion, worldGenRandom, l, m, j, k, bitSet);
                     }
                 }
             }
@@ -164,19 +174,20 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     }
 
     @Override
-    public void populate(WorldGenRegion worldGenRegion) {
-    }
-
-    public void placeLayers(int i, int j, ChunkAccess chunkAccess) {
+    protected void generate(int i, int j, ChunkAccess chunkAccess) {
+        BitSet bitSet = chunkAccess.getNoiseMask();
         BlockState[] blockStates = this.settings.getBlocks();
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        HeightMap heightMap = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
+        HeightMap heightMap2 = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
 
         for (int k = 0; k < blockStates.length; k++) {
             BlockState blockState = blockStates[k];
             if (blockState != null) {
                 for (int l = 0; l < 16; l++) {
                     for (int m = 0; m < 16; m++) {
-                        chunkAccess.setBlockState(mutable.set(l, k, m), blockState, false);
+                        bitSet.set(l | m << 4 | k << 8);
+                        heightMap.update(l, k, m, blockState);
+                        heightMap2.update(l, k, m, blockState);
                     }
                 }
             }
@@ -184,15 +195,8 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     }
 
     @Override
-    public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
-        Biome biome = this.world.getBiome(blockPos);
-        return biome.getSpawnEntries(mobCategory);
-    }
-
-    @Override
-    public int tickSpawners(World world, boolean bl, boolean bl2) {
-        int i = 0;
-        return i + this.phantomSpawner.tick(world, bl, bl2);
+    public void tickSpawners(World world, boolean bl, boolean bl2) {
+        this.phantomSpawner.tick(world, bl, bl2);
     }
 
     @Override
@@ -202,14 +206,16 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
 
     @Nullable
     @Override
-    public Configuration getStructureConfiguration(Biome biome, StructureFeature<? extends Configuration> structureFeature) {
+    public <C extends Configuration> C getStructureConfiguration(Biome biome, StructureFeature<C> structureFeature) {
         return this.biome.getStructureConfig(structureFeature);
     }
 
     @Nullable
     @Override
     public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, int i, boolean bl) {
-        return !this.settings.getFeatures().keySet().contains(string) ? null : super.findNearestStructure(world, string, blockPos, i, bl);
+        return !this.settings.getFeatures().keySet().contains(string.toLowerCase(Locale.ROOT))
+            ? null
+            : super.findNearestStructure(world, string, blockPos, i, bl);
     }
 
     class FlatBiome extends Biome {

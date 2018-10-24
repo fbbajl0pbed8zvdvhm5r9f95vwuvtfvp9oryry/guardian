@@ -76,7 +76,7 @@ public abstract class LegacyStructureDataHandler {
         NbtCompound nbtCompound4 = nbtCompound3.getCompound("References");
 
         for (String string : this.getLegacyKeys()) {
-            StructureFeature<?> structureFeature = Feature.STRUCTURES.get(string.toLowerCase(Locale.ROOT));
+            StructureFeature<?> structureFeature = Feature.DEFAULT_SPAWN_ENTRIES.get(string.toLowerCase(Locale.ROOT));
             if (!nbtCompound4.contains(string, 12) && structureFeature != null) {
                 int i = structureFeature.getLookupRange();
                 LongList longList = new LongArrayList();

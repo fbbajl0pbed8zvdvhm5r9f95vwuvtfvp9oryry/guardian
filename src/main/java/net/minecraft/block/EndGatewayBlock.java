@@ -28,11 +28,6 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
         return false;
     }
 
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
@@ -61,6 +56,7 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;

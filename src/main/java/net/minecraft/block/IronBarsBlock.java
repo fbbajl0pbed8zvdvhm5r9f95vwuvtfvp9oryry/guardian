@@ -101,11 +101,6 @@ public class IronBarsBlock extends PaneBlock {
     }
 
     @Override
-    protected boolean hasSilkTouchDrops() {
-        return true;
-    }
-
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
     }

@@ -1,37 +1,45 @@
 package net.minecraft.world.gen.loot.conditions;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Random;
+import java.util.Set;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootContextParameter;
+import net.minecraft.world.gen.loot.LootContextParameters;
+import net.minecraft.world.gen.loot.properties.LootEntityProperty;
 
-public class KilledByPlayerCondition implements LootItemCondition {
-    private final boolean inverse;
+public class KilledByPlayerCondition implements LootEntityProperty {
+    private static final KilledByPlayerCondition inverse = new KilledByPlayerCondition();
 
-    public KilledByPlayerCondition(boolean bl) {
-        this.inverse = bl;
+    private KilledByPlayerCondition() {
     }
 
     @Override
-    public boolean test(Random random, LootContext lootContext) {
-        boolean bl = lootContext.getKillerPlayer() != null;
-        return bl == !this.inverse;
+    public Set<LootContextParameter<?>> m_1947393() {
+        return ImmutableSet.of(LootContextParameters.LAST_DAMAGE_PLAYER);
     }
 
-    public static class Serializer extends LootItemCondition.Serializer<KilledByPlayerCondition> {
+    public boolean test(LootContext lootContext) {
+        return lootContext.m_6939901(LootContextParameters.LAST_DAMAGE_PLAYER);
+    }
+
+    public static LootEntityProperty.C_4630898 m_4184087() {
+        return () -> inverse;
+    }
+
+    public static class Serializer extends LootEntityProperty.C_8711434<KilledByPlayerCondition> {
         protected Serializer() {
             super(new Identifier("killed_by_player"), KilledByPlayerCondition.class);
         }
 
-        public void serialize(JsonObject jsonObject, KilledByPlayerCondition killedByPlayerCondition, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.addProperty("inverse", killedByPlayerCondition.inverse);
+        public void m_7088413(JsonObject jsonObject, KilledByPlayerCondition killedByPlayerCondition, JsonSerializationContext jsonSerializationContext) {
         }
 
-        public KilledByPlayerCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            return new KilledByPlayerCondition(JsonUtils.getBooleanOrDefault(jsonObject, "inverse", false));
+        public KilledByPlayerCondition m_6542729(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+            return KilledByPlayerCondition.inverse;
         }
     }
 }

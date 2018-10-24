@@ -17,15 +17,19 @@ public class PounceAtTargetGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        this.targetEntity = this.mob.getAttackTarget();
-        if (this.targetEntity == null) {
+        if (this.mob.hasPassengers()) {
             return false;
         } else {
-            double d = this.mob.squaredDistanceTo(this.targetEntity);
-            if (d < 4.0 || d > 16.0) {
+            this.targetEntity = this.mob.getAttackTarget();
+            if (this.targetEntity == null) {
                 return false;
             } else {
-                return !this.mob.onGround ? false : this.mob.getRandom().nextInt(5) == 0;
+                double d = this.mob.squaredDistanceTo(this.targetEntity);
+                if (d < 4.0 || d > 16.0) {
+                    return false;
+                } else {
+                    return !this.mob.onGround ? false : this.mob.getRandom().nextInt(5) == 0;
+                }
             }
         }
     }

@@ -1,5 +1,7 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.world.gen.Configuration;
 
@@ -8,6 +10,11 @@ public class DoublePlantConfiguration implements Configuration {
 
     public DoublePlantConfiguration(BlockState blockState) {
         this.plant = blockState;
+    }
+
+    public static <T> DoublePlantConfiguration m_8239264(Dynamic<T> dynamic) {
+        BlockState blockState = dynamic.get("state").map(BlockState::m_3594061).orElse(Blocks.AIR.defaultState());
+        return new DoublePlantConfiguration(blockState);
     }
 }
 

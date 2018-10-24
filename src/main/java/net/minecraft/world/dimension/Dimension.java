@@ -16,15 +16,15 @@ import net.minecraft.world.gen.WorldGeneratorType;
 public abstract class Dimension {
     public static final float[] MOON_PHASE_TO_SIZE = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
     protected World world;
+    private final DimensionType f_4118588;
     protected boolean yeetsWater;
     protected boolean hasCeiling;
-    protected boolean hasSkyLight;
     protected final float[] brightnessTable = new float[16];
     private final float[] sunriseColor = new float[4];
 
-    public final void init(World world) {
+    public Dimension(World world, DimensionType dimensionType) {
         this.world = world;
-        this.initBiomeSource();
+        this.f_4118588 = dimensionType;
         this.initBrightnessTable();
     }
 
@@ -86,7 +86,7 @@ public abstract class Dimension {
     }
 
     public boolean hasSkyLight() {
-        return this.hasSkyLight;
+        return this.f_4118588.m_9825624();
     }
 
     public boolean hasCeiling() {
@@ -112,12 +112,6 @@ public abstract class Dimension {
 
     public void tick() {
     }
-
-    public boolean canChunkUnload(int i, int j) {
-        return !this.world.isChunkForced(i, j);
-    }
-
-    protected abstract void initBiomeSource();
 
     public abstract ChunkGenerator<?> createChunkGenerator();
 

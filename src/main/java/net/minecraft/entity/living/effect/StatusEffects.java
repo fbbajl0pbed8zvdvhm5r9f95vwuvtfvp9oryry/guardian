@@ -1,87 +1,105 @@
 package net.minecraft.entity.living.effect;
 
-import javax.annotation.Nullable;
-import net.minecraft.Bootstrap;
-import net.minecraft.resource.Identifier;
+import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.util.registry.Registry;
 
 public class StatusEffects {
-    public static final StatusEffect SPEED;
-    public static final StatusEffect SLOWNESS;
-    public static final StatusEffect HASTE;
-    public static final StatusEffect MINING_FATIGUE;
-    public static final StatusEffect STRENGTH;
-    public static final StatusEffect INSTANT_HEALTH;
-    public static final StatusEffect INSTANT_DAMAGE;
-    public static final StatusEffect JUMP_BOOST;
-    public static final StatusEffect NAUSEA;
-    public static final StatusEffect REGENERATION;
-    public static final StatusEffect RESISTANCE;
-    public static final StatusEffect FIRE_RESISTANCE;
-    public static final StatusEffect WATER_BREATHING;
-    public static final StatusEffect INVISIBILITY;
-    public static final StatusEffect BLINDNESS;
-    public static final StatusEffect NIGHT_VISION;
-    public static final StatusEffect HUNGER;
-    public static final StatusEffect WEAKNESS;
-    public static final StatusEffect POISON;
-    public static final StatusEffect WITHER;
-    public static final StatusEffect HEALTH_BOOST;
-    public static final StatusEffect ABSORPTION;
-    public static final StatusEffect SATURATION;
-    public static final StatusEffect GLOWING;
-    public static final StatusEffect LEVITATION;
-    public static final StatusEffect LUCK;
-    public static final StatusEffect UNLUCK;
-    public static final StatusEffect SLOW_FALLING;
-    public static final StatusEffect CONDUIT_POWER;
-    public static final StatusEffect DOLPHINS_GRACE;
+    public static final StatusEffect SPEED = m_2259573(
+        1,
+        "speed",
+        new StatusEffect(false, 8171462)
+            .setIcon(0, 0)
+            .addModifier(EntityAttributes.MOVEMENT_SPEED, "91AEAA56-376B-4498-935B-2F7F68070635", 0.2F, AttributeModifier.C_7000130.f_4395526)
+            .setUsable()
+    );
+    public static final StatusEffect SLOWNESS = m_2259573(
+        2,
+        "slowness",
+        new StatusEffect(true, 5926017)
+            .setIcon(1, 0)
+            .addModifier(EntityAttributes.MOVEMENT_SPEED, "7107DE5E-7CE8-4030-940E-514C1F160890", -0.15F, AttributeModifier.C_7000130.f_4395526)
+    );
+    public static final StatusEffect HASTE = m_2259573(
+        3,
+        "haste",
+        new StatusEffect(false, 14270531)
+            .setIcon(2, 0)
+            .setDurationMultiplier(1.5)
+            .setUsable()
+            .addModifier(EntityAttributes.ATTACK_SPEED, "AF8B6E3F-3328-4C0A-AA36-5BA2BB9DBEF3", 0.1F, AttributeModifier.C_7000130.f_4395526)
+    );
+    public static final StatusEffect MINING_FATIGUE = m_2259573(
+        4,
+        "mining_fatigue",
+        new StatusEffect(true, 4866583)
+            .setIcon(3, 0)
+            .addModifier(EntityAttributes.ATTACK_SPEED, "55FCED67-E92A-486E-9800-B47F202C4386", -0.1F, AttributeModifier.C_7000130.f_4395526)
+    );
+    public static final StatusEffect STRENGTH = m_2259573(
+        5,
+        "strength",
+        new CombatStatusEffect(false, 9643043, 3.0)
+            .setIcon(4, 0)
+            .addModifier(EntityAttributes.ATTACK_DAMAGE, "648D7064-6A60-4F59-8ABE-C2C23A6DD7A9", 0.0, AttributeModifier.C_7000130.f_2317834)
+            .setUsable()
+    );
+    public static final StatusEffect INSTANT_HEALTH = m_2259573(6, "instant_health", new InstantStatusEffect(false, 16262179).setUsable());
+    public static final StatusEffect INSTANT_DAMAGE = m_2259573(7, "instant_damage", new InstantStatusEffect(true, 4393481).setUsable());
+    public static final StatusEffect JUMP_BOOST = m_2259573(8, "jump_boost", new StatusEffect(false, 2293580).setIcon(2, 1).setUsable());
+    public static final StatusEffect NAUSEA = m_2259573(9, "nausea", new StatusEffect(true, 5578058).setIcon(3, 1).setDurationMultiplier(0.25));
+    public static final StatusEffect REGENERATION = m_2259573(
+        10, "regeneration", new StatusEffect(false, 13458603).setIcon(7, 0).setDurationMultiplier(0.25).setUsable()
+    );
+    public static final StatusEffect RESISTANCE = m_2259573(11, "resistance", new StatusEffect(false, 10044730).setIcon(6, 1).setUsable());
+    public static final StatusEffect FIRE_RESISTANCE = m_2259573(12, "fire_resistance", new StatusEffect(false, 14981690).setIcon(7, 1).setUsable());
+    public static final StatusEffect WATER_BREATHING = m_2259573(13, "water_breathing", new StatusEffect(false, 3035801).setIcon(0, 2).setUsable());
+    public static final StatusEffect INVISIBILITY = m_2259573(14, "invisibility", new StatusEffect(false, 8356754).setIcon(0, 1).setUsable());
+    public static final StatusEffect BLINDNESS = m_2259573(15, "blindness", new StatusEffect(true, 2039587).setIcon(5, 1).setDurationMultiplier(0.25));
+    public static final StatusEffect NIGHT_VISION = m_2259573(16, "night_vision", new StatusEffect(false, 2039713).setIcon(4, 1).setUsable());
+    public static final StatusEffect HUNGER = m_2259573(17, "hunger", new StatusEffect(true, 5797459).setIcon(1, 1));
+    public static final StatusEffect WEAKNESS = m_2259573(
+        18,
+        "weakness",
+        new CombatStatusEffect(true, 4738376, -4.0)
+            .setIcon(5, 0)
+            .addModifier(EntityAttributes.ATTACK_DAMAGE, "22653B89-116E-49DC-9B6B-9971489B5BE5", 0.0, AttributeModifier.C_7000130.f_2317834)
+    );
+    public static final StatusEffect POISON = m_2259573(19, "poison", new StatusEffect(true, 5149489).setIcon(6, 0).setDurationMultiplier(0.25));
+    public static final StatusEffect WITHER = m_2259573(20, "wither", new StatusEffect(true, 3484199).setIcon(1, 2).setDurationMultiplier(0.25));
+    public static final StatusEffect HEALTH_BOOST = m_2259573(
+        21,
+        "health_boost",
+        new HealthBoostStatusEffect(false, 16284963)
+            .setIcon(7, 2)
+            .addModifier(EntityAttributes.MAX_HEALTH, "5D6F0BA2-1186-46AC-B896-C61C5CEE99CC", 4.0, AttributeModifier.C_7000130.f_2317834)
+            .setUsable()
+    );
+    public static final StatusEffect ABSORPTION = m_2259573(22, "absorption", new AbsorptionStatusEffect(false, 2445989).setIcon(2, 2).setUsable());
+    public static final StatusEffect SATURATION = m_2259573(23, "saturation", new InstantStatusEffect(false, 16262179).setUsable());
+    public static final StatusEffect GLOWING = m_2259573(24, "glowing", new StatusEffect(false, 9740385).setIcon(4, 2));
+    public static final StatusEffect LEVITATION = m_2259573(25, "levitation", new StatusEffect(true, 13565951).setIcon(3, 2));
+    public static final StatusEffect LUCK = m_2259573(
+        26,
+        "luck",
+        new StatusEffect(false, 3381504)
+            .setIcon(5, 2)
+            .setUsable()
+            .addModifier(EntityAttributes.LUCK, "03C3C89D-7037-4B42-869F-B146BCB64D2E", 1.0, AttributeModifier.C_7000130.f_2317834)
+    );
+    public static final StatusEffect UNLUCK = m_2259573(
+        27,
+        "unluck",
+        new StatusEffect(true, 12624973)
+            .setIcon(6, 2)
+            .addModifier(EntityAttributes.LUCK, "CC5AF142-2BD2-4215-B636-2605AED11727", -1.0, AttributeModifier.C_7000130.f_2317834)
+    );
+    public static final StatusEffect SLOW_FALLING = m_2259573(28, "slow_falling", new StatusEffect(false, 16773073).setIcon(8, 0).setUsable());
+    public static final StatusEffect CONDUIT_POWER = m_2259573(29, "conduit_power", new StatusEffect(false, 1950417).setIcon(9, 0).setUsable());
+    public static final StatusEffect DOLPHINS_GRACE = m_2259573(30, "dolphins_grace", new StatusEffect(false, 8954814).setIcon(10, 0).setUsable());
 
-    @Nullable
-    private static StatusEffect getOrThrow(String string) {
-        StatusEffect statusEffect = Registry.STATUS_EFFECT.get(new Identifier(string));
-        if (statusEffect == null) {
-            throw new IllegalStateException("Invalid MobEffect requested: " + string);
-        } else {
-            return statusEffect;
-        }
-    }
-
-    static {
-        if (!Bootstrap.isInitialized()) {
-            throw new RuntimeException("Accessed MobEffects before Bootstrap!");
-        }
-
-        SPEED = getOrThrow("speed");
-        SLOWNESS = getOrThrow("slowness");
-        HASTE = getOrThrow("haste");
-        MINING_FATIGUE = getOrThrow("mining_fatigue");
-        STRENGTH = getOrThrow("strength");
-        INSTANT_HEALTH = getOrThrow("instant_health");
-        INSTANT_DAMAGE = getOrThrow("instant_damage");
-        JUMP_BOOST = getOrThrow("jump_boost");
-        NAUSEA = getOrThrow("nausea");
-        REGENERATION = getOrThrow("regeneration");
-        RESISTANCE = getOrThrow("resistance");
-        FIRE_RESISTANCE = getOrThrow("fire_resistance");
-        WATER_BREATHING = getOrThrow("water_breathing");
-        INVISIBILITY = getOrThrow("invisibility");
-        BLINDNESS = getOrThrow("blindness");
-        NIGHT_VISION = getOrThrow("night_vision");
-        HUNGER = getOrThrow("hunger");
-        WEAKNESS = getOrThrow("weakness");
-        POISON = getOrThrow("poison");
-        WITHER = getOrThrow("wither");
-        HEALTH_BOOST = getOrThrow("health_boost");
-        ABSORPTION = getOrThrow("absorption");
-        SATURATION = getOrThrow("saturation");
-        GLOWING = getOrThrow("glowing");
-        LEVITATION = getOrThrow("levitation");
-        LUCK = getOrThrow("luck");
-        UNLUCK = getOrThrow("unluck");
-        SLOW_FALLING = getOrThrow("slow_falling");
-        CONDUIT_POWER = getOrThrow("conduit_power");
-        DOLPHINS_GRACE = getOrThrow("dolphins_grace");
+    private static StatusEffect m_2259573(int i, String string, StatusEffect statusEffect) {
+        return Registry.register(Registry.STATUS_EFFECT, i, string, statusEffect);
     }
 }
 

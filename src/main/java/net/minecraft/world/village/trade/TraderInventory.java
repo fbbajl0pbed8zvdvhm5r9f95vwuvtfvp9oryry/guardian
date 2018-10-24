@@ -1,6 +1,5 @@
 package net.minecraft.world.village.trade;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
@@ -86,12 +85,6 @@ public class TraderInventory implements Inventory {
     @Override
     public boolean hasCustomName() {
         return false;
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return null;
     }
 
     @Override

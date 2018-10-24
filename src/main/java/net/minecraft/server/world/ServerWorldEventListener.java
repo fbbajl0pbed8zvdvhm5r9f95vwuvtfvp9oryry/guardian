@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.unmapped.C_5955367;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldEventListener;
@@ -68,16 +69,27 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
+    public void playSound(@Nullable PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, Entity entity, float f, float g) {
+        this.server
+            .getPlayerManager()
+            .sendPacket(
+                playerEntity,
+                entity.x,
+                entity.y,
+                entity.z,
+                f > 1.0F ? 16.0F * f : 16.0,
+                this.world.dimension.getType(),
+                new C_5955367(soundEvent, soundCategory, entity, f, g)
+            );
+    }
+
+    @Override
     public void notifyRegionChanged(int i, int j, int k, int l, int m, int n) {
     }
 
     @Override
     public void notifyBlockChanged(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
-        this.world.getChunkMap().onBlockChanged(blockPos);
-    }
-
-    @Override
-    public void notifyLightChanged(BlockPos blockPos) {
+        this.world.getChunkSource().m_4669967(blockPos);
     }
 
     @Override

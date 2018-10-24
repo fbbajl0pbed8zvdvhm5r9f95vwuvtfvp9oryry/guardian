@@ -298,7 +298,6 @@ public class AnvilMenu extends InventoryMenu {
         inventoryMenuListener.onDataChanged(this, 0, this.repairCost);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void setData(int i, int j) {
         if (i == 0) {

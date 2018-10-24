@@ -22,6 +22,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_3152949;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
@@ -31,79 +32,67 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.FlatWorldLayer;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.chunk.ChunkGeneratorType;
-import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.LakeConfiguration;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
-import net.minecraft.world.gen.feature.decorator.NoneDecoratorConfiguration;
-import net.minecraft.world.gen.structure.DesertTempleConfiguration;
-import net.minecraft.world.gen.structure.EndCityConfiguration;
-import net.minecraft.world.gen.structure.FortressConfiguration;
-import net.minecraft.world.gen.structure.IglooConfiguration;
-import net.minecraft.world.gen.structure.JungleTempleConfiguration;
-import net.minecraft.world.gen.structure.MansionConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
-import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinStructure;
 import net.minecraft.world.gen.structure.ShipwreckConfiguration;
-import net.minecraft.world.gen.structure.StrongholdConfiguration;
 import net.minecraft.world.gen.structure.VillageConfiguration;
 import net.minecraft.world.gen.structure.VillagePieces;
-import net.minecraft.world.gen.structure.WitchHutConfiguration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final ConfiguredFeature<MineshaftConfiguration, NoneDecoratorConfiguration> MINESHAFT = Biome.configureFeature(
-        Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> MINESHAFT = Biome.configureFeature(
+        Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<VillageConfiguration, NoneDecoratorConfiguration> VILLAGE = Biome.configureFeature(
-        Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> VILLAGE = Biome.configureFeature(
+        Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<StrongholdConfiguration, NoneDecoratorConfiguration> STRONGHOLD = Biome.configureFeature(
-        Feature.STRONGHOLD, new StrongholdConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> STRONGHOLD = Biome.configureFeature(
+        Feature.STRONGHOLD, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<WitchHutConfiguration, NoneDecoratorConfiguration> WITH_HUT = Biome.configureFeature(
-        Feature.WITCH_HUT, new WitchHutConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> WITH_HUT = Biome.configureFeature(
+        Feature.WITCH_HUT, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<DesertTempleConfiguration, NoneDecoratorConfiguration> DESERT_TEMPLE = Biome.configureFeature(
-        Feature.DESERT_TEMPLE, new DesertTempleConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> DESERT_TEMPLE = Biome.configureFeature(
+        Feature.DESERT_TEMPLE, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<JungleTempleConfiguration, NoneDecoratorConfiguration> JUNGLE_TEMPLE = Biome.configureFeature(
-        Feature.JUNGLE_TEMPLE, new JungleTempleConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> JUNGLE_TEMPLE = Biome.configureFeature(
+        Feature.JUNGLE_TEMPLE, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<IglooConfiguration, NoneDecoratorConfiguration> IGLOO = Biome.configureFeature(
-        Feature.IGLOO, new IglooConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> IGLOO = Biome.configureFeature(Feature.IGLOO, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE);
+    private static final C_3152949<?> SHIPWRECK = Biome.configureFeature(
+        Feature.SHIPWRECK, new ShipwreckConfiguration(false), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<ShipwreckConfiguration, NoneDecoratorConfiguration> SHIPWRECK = Biome.configureFeature(
-        Feature.SHIPWRECK, new ShipwreckConfiguration(false), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> OCEAN_MONUMENT = Biome.configureFeature(
+        Feature.OCEAN_MONUMENT, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<OceanMonumentConfiguration, NoneDecoratorConfiguration> OCEAN_MONUMENT = Biome.configureFeature(
-        Feature.OCEAN_MONUMENT, new OceanMonumentConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> WATER_LAKE = Biome.configureFeature(
+        Feature.LAKE, new LakeConfiguration(Blocks.WATER.defaultState()), FeatureDecorator.f_8273670, new LakeChanceDecoratorConfiguration(4)
     );
-    private static final ConfiguredFeature<LakeConfiguration, LakeChanceDecoratorConfiguration> WATER_LAKE = Biome.configureFeature(
-        Feature.LAKE, new LakeConfiguration(Blocks.WATER), Biome.WATER_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(4)
+    private static final C_3152949<?> LAVA_LAKE = Biome.configureFeature(
+        Feature.LAKE, new LakeConfiguration(Blocks.LAVA.defaultState()), FeatureDecorator.f_9202305, new LakeChanceDecoratorConfiguration(80)
     );
-    private static final ConfiguredFeature<LakeConfiguration, LakeChanceDecoratorConfiguration> LAVA_LAKE = Biome.configureFeature(
-        Feature.LAKE, new LakeConfiguration(Blocks.LAVA), Biome.LAVA_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(80)
+    private static final C_3152949<?> END_CITY = Biome.configureFeature(
+        Feature.END_CITY, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<EndCityConfiguration, NoneDecoratorConfiguration> END_CITY = Biome.configureFeature(
-        Feature.END_CITY, new EndCityConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> MANSION = Biome.configureFeature(
+        Feature.MANSION, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<MansionConfiguration, NoneDecoratorConfiguration> MANSION = Biome.configureFeature(
-        Feature.MANSION, new MansionConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> FORTRESS = Biome.configureFeature(
+        Feature.FORTRESS, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<FortressConfiguration, NoneDecoratorConfiguration> FORTRESS = Biome.configureFeature(
-        Feature.FORTRESS, new FortressConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final C_3152949<?> OCEAN_RUIN = Biome.configureFeature(
+        Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.1F), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<OceanRuinConfiguration, NoneDecoratorConfiguration> OCEAN_RUIN = Biome.configureFeature(
-        Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.1F), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
-    );
-    public static final Map<ConfiguredFeature<?, ?>, GenerationStep.Decoration> STRUCTURES_GENERATION_STEP = Utils.make(Maps.newHashMap(), hashMap -> {
+    public static final Map<C_3152949<?>, GenerationStep.Decoration> STRUCTURES_GENERATION_STEP = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(MINESHAFT, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
         hashMap.put(VILLAGE, GenerationStep.Decoration.SURFACE_STRUCTURES);
         hashMap.put(STRONGHOLD, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
@@ -120,32 +109,32 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         hashMap.put(FORTRESS, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
         hashMap.put(OCEAN_MONUMENT, GenerationStep.Decoration.SURFACE_STRUCTURES);
     });
-    public static final Map<String, ConfiguredFeature<?, ?>[]> STRUCTURES = Utils.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("mineshaft", new ConfiguredFeature[]{MINESHAFT});
-        hashMap.put("village", new ConfiguredFeature[]{VILLAGE});
-        hashMap.put("stronghold", new ConfiguredFeature[]{STRONGHOLD});
-        hashMap.put("biome_1", new ConfiguredFeature[]{WITH_HUT, DESERT_TEMPLE, JUNGLE_TEMPLE, IGLOO, OCEAN_RUIN, SHIPWRECK});
-        hashMap.put("oceanmonument", new ConfiguredFeature[]{OCEAN_MONUMENT});
-        hashMap.put("lake", new ConfiguredFeature[]{WATER_LAKE});
-        hashMap.put("lava_lake", new ConfiguredFeature[]{LAVA_LAKE});
-        hashMap.put("endcity", new ConfiguredFeature[]{END_CITY});
-        hashMap.put("mansion", new ConfiguredFeature[]{MANSION});
-        hashMap.put("fortress", new ConfiguredFeature[]{FORTRESS});
+    public static final Map<String, C_3152949<?>[]> STRUCTURES = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put("mineshaft", new C_3152949[]{MINESHAFT});
+        hashMap.put("village", new C_3152949[]{VILLAGE});
+        hashMap.put("stronghold", new C_3152949[]{STRONGHOLD});
+        hashMap.put("biome_1", new C_3152949[]{WITH_HUT, DESERT_TEMPLE, JUNGLE_TEMPLE, IGLOO, OCEAN_RUIN, SHIPWRECK});
+        hashMap.put("oceanmonument", new C_3152949[]{OCEAN_MONUMENT});
+        hashMap.put("lake", new C_3152949[]{WATER_LAKE});
+        hashMap.put("lava_lake", new C_3152949[]{LAVA_LAKE});
+        hashMap.put("endcity", new C_3152949[]{END_CITY});
+        hashMap.put("mansion", new C_3152949[]{MANSION});
+        hashMap.put("fortress", new C_3152949[]{FORTRESS});
     });
-    public static final Map<ConfiguredFeature<?, ?>, Configuration> STRUCTURE_CONFIGURATIONS = Utils.make(Maps.newHashMap(), hashMap -> {
+    public static final Map<C_3152949<?>, Configuration> STRUCTURE_CONFIGURATIONS = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         hashMap.put(VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK));
-        hashMap.put(STRONGHOLD, new StrongholdConfiguration());
-        hashMap.put(WITH_HUT, new WitchHutConfiguration());
-        hashMap.put(DESERT_TEMPLE, new DesertTempleConfiguration());
-        hashMap.put(JUNGLE_TEMPLE, new JungleTempleConfiguration());
-        hashMap.put(IGLOO, new IglooConfiguration());
+        hashMap.put(STRONGHOLD, Configuration.NONE);
+        hashMap.put(WITH_HUT, Configuration.NONE);
+        hashMap.put(DESERT_TEMPLE, Configuration.NONE);
+        hashMap.put(JUNGLE_TEMPLE, Configuration.NONE);
+        hashMap.put(IGLOO, Configuration.NONE);
         hashMap.put(OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F));
         hashMap.put(SHIPWRECK, new ShipwreckConfiguration(false));
-        hashMap.put(OCEAN_MONUMENT, new OceanMonumentConfiguration());
-        hashMap.put(END_CITY, new EndCityConfiguration());
-        hashMap.put(MANSION, new MansionConfiguration());
-        hashMap.put(FORTRESS, new FortressConfiguration());
+        hashMap.put(OCEAN_MONUMENT, Configuration.NONE);
+        hashMap.put(END_CITY, Configuration.NONE);
+        hashMap.put(MANSION, Configuration.NONE);
+        hashMap.put(FORTRESS, Configuration.NONE);
     });
     private final List<FlatWorldLayer> layers = Lists.newArrayList();
     private final Map<String, Map<String, String>> features = Maps.newHashMap();
@@ -381,7 +370,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
 
         flatChunkGeneratorSettings.getLayers().addAll(list2);
         flatChunkGeneratorSettings.processLayers();
-        flatChunkGeneratorSettings.setBiome(Registry.BIOME.get(new Identifier(dynamic.getString("biome"))));
+        flatChunkGeneratorSettings.setBiome(Registry.BIOME.getOrDefault(new Identifier(dynamic.getString("biome"))));
         dynamic.get("structures")
             .flatMap(Dynamic::getMapValues)
             .ifPresent(
@@ -417,7 +406,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
 
         flatChunkGeneratorSettings.getLayers().addAll(list);
         flatChunkGeneratorSettings.processLayers();
-        Biome biome = iterator.hasNext() ? Registry.BIOME.get(new Identifier(iterator.next())) : null;
+        Biome biome = iterator.hasNext() ? Registry.BIOME.getOrDefault(new Identifier(iterator.next())) : null;
         flatChunkGeneratorSettings.setBiome(biome == null ? Biomes.PLAINS : biome);
         if (iterator.hasNext()) {
             String[] strings = iterator.next().toLowerCase(Locale.ROOT).split(",");

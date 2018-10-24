@@ -22,11 +22,11 @@ public class BlockDataAccess implements DataAccess {
     private static final SimpleCommandExceptionType INVALID_BLOCK_DATA_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.data.block.invalid")
     );
-    public static final DataCommand.DataSource SOURCE = new DataCommand.DataSource() {
+    public static final Function<String, DataCommand.DataSource> SOURCE = string -> new DataCommand.DataSource() {
         @Override
         public DataAccess get(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
-            BlockPos blockPos = BlockPosArgument.getLoadedBlockPos(commandContext, "pos");
-            BlockEntity blockEntity = commandContext.getSource().getWorld().getBlockEntity(blockPos);
+            BlockPos blockPos = BlockPosArgument.getLoadedBlockPos(commandContext, string + "Pos");
+            BlockEntity blockEntity = ((CommandSourceStack)commandContext.getSource()).getWorld().getBlockEntity(blockPos);
             if (blockEntity == null) {
                 throw BlockDataAccess.INVALID_BLOCK_DATA_EXCEPTION.create();
             } else {
@@ -39,7 +39,10 @@ public class BlockDataAccess implements DataAccess {
             ArgumentBuilder<CommandSourceStack, ?> argumentBuilder,
             Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> function
         ) {
-            return argumentBuilder.then(CommandManager.literal("block").then(function.apply(CommandManager.argument("pos", BlockPosArgument.blockPos()))));
+            return argumentBuilder.then(
+                CommandManager.literal("block")
+                    .then((ArgumentBuilder<CommandSourceStack, ?>)function.apply(CommandManager.argument(string + "Pos", BlockPosArgument.blockPos())))
+            );
         }
     };
     private final BlockEntity blockEntity;

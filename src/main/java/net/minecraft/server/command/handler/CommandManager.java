@@ -94,6 +94,8 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_3122043;
+import net.minecraft.unmapped.C_6818696;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -111,12 +113,14 @@ public class CommandManager {
         DatapackCommand.register(this.dispatcher);
         DebugCommand.register(this.dispatcher);
         DefaultGameModeCommand.register(this.dispatcher);
+        C_3122043.m_6160411(this.dispatcher);
         DifficultyCommand.register(this.dispatcher);
         EffectCommand.register(this.dispatcher);
         MeCommand.register(this.dispatcher);
         EnchantCommand.register(this.dispatcher);
         ExperienceCommand.register(this.dispatcher);
         FillCommand.register(this.dispatcher);
+        ForceLoadCommand.register(this.dispatcher);
         FunctionCommand.register(this.dispatcher);
         GameModeCommand.register(this.dispatcher);
         GameRuleCommand.register(this.dispatcher);
@@ -134,6 +138,7 @@ public class CommandManager {
         RecipeCommand.register(this.dispatcher);
         ReplaceItemCommand.register(this.dispatcher);
         SayCommand.register(this.dispatcher);
+        C_6818696.m_8685750(this.dispatcher);
         ScoreboardCommand.register(this.dispatcher);
         SeedCommand.register(this.dispatcher);
         SetBlockCommand.register(this.dispatcher);
@@ -146,7 +151,6 @@ public class CommandManager {
         TeamCommand.register(this.dispatcher);
         TeleportCommand.register(this.dispatcher);
         TellRawCommand.register(this.dispatcher);
-        ForceLoadCommand.register(this.dispatcher);
         TimeCommand.register(this.dispatcher);
         TitleCommand.register(this.dispatcher);
         TriggerCommand.register(this.dispatcher);

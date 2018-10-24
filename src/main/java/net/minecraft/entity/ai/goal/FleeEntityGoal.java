@@ -60,7 +60,7 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
     public boolean canStart() {
         List<T> list = this.mob
             .world
-            .getEntitiesOfType(
+            .getEntities(
                 this.targetType,
                 this.mob.getShape().grown(this.range, 3.0, this.range),
                 entity -> this.f_2138174.test(entity) && this.entityFilter.test(entity) && this.targetFilter.test(entity)

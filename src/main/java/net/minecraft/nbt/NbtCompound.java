@@ -97,7 +97,6 @@ public class NbtCompound implements NbtElement {
         this.putLong(string + "Least", uUID.getLeastSignificantBits());
     }
 
-    @Nullable
     public UUID getUuid(String string) {
         return new UUID(this.getLong(string + "Most"), this.getLong(string + "Least"));
     }
@@ -142,6 +141,7 @@ public class NbtCompound implements NbtElement {
         this.putByte(string, (byte)(bl ? 1 : 0));
     }
 
+    @Nullable
     public NbtElement get(String string) {
         return this.elements.get(string);
     }

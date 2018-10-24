@@ -9,11 +9,12 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class EndExitPortalFeature extends Feature<FeatureConfiguration> {
+public class EndExitPortalFeature extends Feature<FlowerConfiguration> {
     public static final BlockPos PORTAL_POS = BlockPos.ORIGIN;
     private final boolean active;
 
     public EndExitPortalFeature(boolean bl) {
+        super(FlowerConfiguration::m_4910389);
         this.active = bl;
     }
 
@@ -22,7 +23,7 @@ public class EndExitPortalFeature extends Feature<FeatureConfiguration> {
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
             new BlockPos(blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4),

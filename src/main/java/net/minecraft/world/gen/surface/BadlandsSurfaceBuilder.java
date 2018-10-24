@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.surface;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Arrays;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -11,7 +13,7 @@ import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 
-public class BadlandsSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
+public class BadlandsSurfaceBuilder extends SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultState();
     private static final BlockState ORANGE_TERRACOTTA = Blocks.ORANGE_TERRACOTTA.defaultState();
     private static final BlockState HARDENED_CLAY = Blocks.HARDENED_CLAY.defaultState();
@@ -24,6 +26,10 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilder
     protected PerlinSimplexNoise pillarNoise;
     protected PerlinSimplexNoise pillarRoofNoise;
     protected PerlinSimplexNoise clayBandsOffsetNoise;
+
+    public BadlandsSurfaceBuilder(Function<Dynamic<?>, ? extends BaseSurfaceBuilderConfiguration> function) {
+        super(function);
+    }
 
     public void build(
         Random random,

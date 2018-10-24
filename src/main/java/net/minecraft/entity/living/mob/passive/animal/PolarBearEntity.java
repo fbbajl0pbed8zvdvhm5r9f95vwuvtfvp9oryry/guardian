@@ -182,7 +182,7 @@ public class PolarBearEntity extends AnimalEntity {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         if (entityData instanceof PolarBearEntity.Data) {
             if (((PolarBearEntity.Data)entityData).parent) {
                 this.setBreedingAge(-24000);
@@ -256,7 +256,7 @@ public class PolarBearEntity extends AnimalEntity {
 
     class PolarBearRevengeGoal extends RevengeGoal {
         public PolarBearRevengeGoal() {
-            super(PolarBearEntity.this, false);
+            super(PolarBearEntity.this);
         }
 
         @Override
@@ -289,7 +289,7 @@ public class PolarBearEntity extends AnimalEntity {
 
             if (super.canStart()) {
                 for (PolarBearEntity polarBearEntity : PolarBearEntity.this.world
-                    .getEntitiesOfType(PolarBearEntity.class, PolarBearEntity.this.getShape().grown(8.0, 4.0, 8.0))) {
+                    .getEntities(PolarBearEntity.class, PolarBearEntity.this.getShape().grown(8.0, 4.0, 8.0))) {
                     if (polarBearEntity.isBaby()) {
                         return true;
                     }

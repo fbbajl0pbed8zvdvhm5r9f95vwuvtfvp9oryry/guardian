@@ -1,5 +1,7 @@
 package net.minecraft.world.gen.feature.decorator;
 
+import com.mojang.datafixers.Dynamic;
+
 public class CountRangeDecoratorConfiguration implements DecoratorConfiguration {
     public final int count;
     public final int bottomOffset;
@@ -11,6 +13,14 @@ public class CountRangeDecoratorConfiguration implements DecoratorConfiguration 
         this.bottomOffset = j;
         this.topOffset = k;
         this.max = l;
+    }
+
+    public static CountRangeDecoratorConfiguration m_8141887(Dynamic<?> dynamic) {
+        int i = dynamic.getInt("count", 0);
+        int j = dynamic.getInt("bottom_offset", 0);
+        int k = dynamic.getInt("top_offset", 0);
+        int l = dynamic.getInt("maximum", 0);
+        return new CountRangeDecoratorConfiguration(i, j, k, l);
     }
 }
 

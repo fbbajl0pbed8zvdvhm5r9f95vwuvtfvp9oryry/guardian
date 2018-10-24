@@ -27,6 +27,10 @@ public class WanderAroundGoal extends Goal {
 
     @Override
     public boolean canStart() {
+        if (this.entity.hasPassengers()) {
+            return false;
+        }
+
         if (!this.shouldUpdateGoal) {
             if (this.entity.getDespawnTimer() >= 100) {
                 return false;

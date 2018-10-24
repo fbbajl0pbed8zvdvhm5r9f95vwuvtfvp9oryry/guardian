@@ -19,7 +19,6 @@ import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.dispenser.DispenseProjectileBehavior;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -30,9 +29,8 @@ import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.PrimedTntEntity;
-import net.minecraft.entity.decoration.Motive;
 import net.minecraft.entity.living.effect.StatusEffect;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
@@ -57,15 +55,13 @@ import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.locale.Language;
 import net.minecraft.potion.BrewingRecipes;
-import net.minecraft.potion.Potion;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.DebugPrintStreamLogger;
 import net.minecraft.util.PrintStreamLogger;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
 import net.minecraft.util.registry.Registry;
@@ -74,9 +70,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.source.BiomeSourceType;
-import net.minecraft.world.dimension.DimensionType;
-import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -84,10 +77,6 @@ public class Bootstrap {
     public static final PrintStream SYSOUT = System.out;
     private static boolean initialized;
     private static final Logger LOGGER = LogManager.getLogger();
-
-    public static boolean isInitialized() {
-        return initialized;
-    }
 
     static void registerDispenseBehaviors() {
         DispenserBlock.registerDispenseBehavior(Items.ARROW, new DispenseProjectileBehavior() {
@@ -426,36 +415,44 @@ public class Bootstrap {
         for (DyeColor dyeColor : DyeColor.values()) {
             DispenserBlock.registerDispenseBehavior(ShulkerBoxBlock.byColor(dyeColor).asItem(), new Bootstrap.DispenseShulkerBoxBehavior());
         }
+
+        DispenserBlock.registerDispenseBehavior(Items.SHEARS.asItem(), new Bootstrap.OptionalDispenseBehavior() {
+            @Override
+            protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                World world = iBlockSource.getWorld();
+                if (!world.isClient()) {
+                    BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
+
+                    for (SheepEntity sheepEntity : world.getEntities(SheepEntity.class, new Box(blockPos))) {
+                        if (!sheepEntity.isSheared() && !sheepEntity.isBaby()) {
+                            sheepEntity.m_0733586();
+                            itemStack.takeDamage(1, world.random, null);
+                            break;
+                        }
+                    }
+                }
+
+                return itemStack;
+            }
+        });
     }
 
     public static void init() {
         if (!initialized) {
             initialized = true;
-            SoundEvent.init();
-            Fluid.init();
-            Block.init();
+            if (Registry.REGISTRY.m_1706147()) {
+                throw new IllegalStateException("Unable to load registries");
+            }
+
             FireBlock.init();
-            StatusEffect.init();
-            Enchantment.init();
             if (EntityType.getKey(EntityType.PLAYER) == null) {
                 throw new IllegalStateException("Failed loading EntityTypes");
             }
 
-            Item.init();
-            Potion.init();
             BrewingRecipes.init();
-            Biome.init();
             EntitySelectorOptions.init();
-            ParticleType.init();
             registerDispenseBehaviors();
             ArgumentSerializers.init();
-            BiomeSourceType.init();
-            BlockEntityType.init();
-            ChunkGeneratorType.init();
-            DimensionType.init();
-            Motive.init();
-            Stats.init();
-            Registry.init();
             if (SharedConstants.isDevelopment) {
                 validate("block", Registry.BLOCK, Block::getTranslationKey);
                 validate("biome", Registry.BIOME, Biome::getTranslationKey);

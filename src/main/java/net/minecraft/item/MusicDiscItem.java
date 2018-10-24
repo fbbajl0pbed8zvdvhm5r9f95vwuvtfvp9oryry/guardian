@@ -1,10 +1,8 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,7 +21,6 @@ import net.minecraft.world.World;
 
 public class MusicDiscItem extends Item {
     private static final Map<SoundEvent, MusicDiscItem> RECORD_TYPES = Maps.newHashMap();
-    private static final List<MusicDiscItem> RECORDS = Lists.newArrayList();
     private final int analogSignal;
     private final SoundEvent sound;
 
@@ -32,11 +29,6 @@ public class MusicDiscItem extends Item {
         this.analogSignal = i;
         this.sound = soundEvent;
         RECORD_TYPES.put(this.sound, this);
-        RECORDS.add(this);
-    }
-
-    public static MusicDiscItem pick(Random random) {
-        return RECORDS.get(random.nextInt(RECORDS.size()));
     }
 
     @Override

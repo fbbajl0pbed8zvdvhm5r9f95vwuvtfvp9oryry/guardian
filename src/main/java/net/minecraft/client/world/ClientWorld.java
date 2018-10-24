@@ -37,10 +37,10 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_5766722;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
@@ -50,7 +50,6 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
-import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.storage.EmptyWorldStorage;
@@ -60,24 +59,29 @@ import net.minecraft.world.tick.TickList;
 @Environment(EnvType.CLIENT)
 public class ClientWorld extends World {
     private final ClientPlayNetworkHandler networkHandler;
-    private ClientChunkCache chunkCache;
     private final Set<Entity> forcedEntities = Sets.newHashSet();
     private final Set<Entity> pendingEntities = Sets.newHashSet();
     private final Minecraft minecraft = Minecraft.getInstance();
-    private final Set<ChunkPos> lastTickingChunks = Sets.newHashSet();
+    private int f_2110932 = 0;
+    private int f_5854613 = 0;
     private int ambientSoundDelay = this.random.nextInt(12000);
-    protected Set<ChunkPos> tickingChunks = Sets.newHashSet();
     private Scoreboard scoreboard = new Scoreboard();
 
     public ClientWorld(
         ClientPlayNetworkHandler clientPlayNetworkHandler, WorldSettings worldSettings, DimensionType dimensionType, Difficulty difficulty, Profiler profiler
     ) {
-        super(new EmptyWorldStorage(), new ClientSavedDataStorage(), new WorldData(worldSettings, "MpServer"), dimensionType.create(), profiler, true);
+        super(
+            new EmptyWorldStorage(),
+            new ClientSavedDataStorage(),
+            new WorldData(worldSettings, "MpServer"),
+            dimensionType,
+            (world, dimension) -> new ClientChunkCache(world),
+            profiler,
+            true
+        );
         this.networkHandler = clientPlayNetworkHandler;
         this.getData().setDifficulty(difficulty);
         this.setSpawnPoint(new BlockPos(8, 64, 8));
-        this.dimension.init(this);
-        this.chunkSource = this.createChunkCache();
         this.initAmbientDarkness();
         this.initWeather();
     }
@@ -85,11 +89,7 @@ public class ClientWorld extends World {
     @Override
     public void tick(BooleanSupplier booleanSupplier) {
         super.tick(booleanSupplier);
-        this.setTime(this.getTime() + 1L);
-        if (this.getGameRules().getBoolean("doDaylightCycle")) {
-            this.setTimeOfDay(this.getTimeOfDay() + 1L);
-        }
-
+        this.tickTime();
         this.profiler.push("reEntryProcessing");
 
         for (int i = 0; i < 10 && !this.pendingEntities.isEmpty(); i++) {
@@ -100,65 +100,56 @@ public class ClientWorld extends World {
             }
         }
 
-        this.profiler.swap("chunkCache");
-        this.chunkCache.tick(booleanSupplier);
         this.profiler.swap("blocks");
-        this.tickChunks();
+        this.chunkSource.tick(booleanSupplier);
+        this.m_9823496();
         this.profiler.pop();
-    }
-
-    @Override
-    protected ChunkSource createChunkCache() {
-        this.chunkCache = new ClientChunkCache(this);
-        return this.chunkCache;
     }
 
     @Override
     public boolean isChunkLoaded(int i, int j, boolean bl) {
-        return bl || this.getChunkSource().getChunk(i, j, true, false) != null;
+        return bl || this.getChunkSource().m_1631706(i, j);
     }
 
-    protected void purgeTickingChunks() {
-        this.tickingChunks.clear();
+    private void m_9823496() {
         int i = this.minecraft.options.viewDistance;
-        this.profiler.push("buildList");
         int j = MathHelper.floor(this.minecraft.player.x / 16.0);
         int k = MathHelper.floor(this.minecraft.player.z / 16.0);
-
-        for (int l = -i; l <= i; l++) {
-            for (int m = -i; m <= i; m++) {
-                this.tickingChunks.add(new ChunkPos(l + j, m + k));
-            }
-        }
-
-        this.profiler.pop();
-    }
-
-    @Override
-    protected void tickChunks() {
-        this.purgeTickingChunks();
         if (this.ambientSoundDelay > 0) {
             this.ambientSoundDelay--;
-        }
+        } else {
+            for (int l = 0; l < 10; l++) {
+                int m = j + this.f_2110932;
+                int n = k + this.f_5854613;
+                int o = m * 16;
+                int p = n * 16;
+                this.f_5854613++;
+                if (this.f_5854613 >= i) {
+                    this.f_5854613 = -i;
+                    this.f_2110932++;
+                    if (this.f_2110932 >= i) {
+                        this.f_2110932 = -i;
+                    }
+                }
 
-        this.lastTickingChunks.retainAll(this.tickingChunks);
-        if (this.lastTickingChunks.size() == this.tickingChunks.size()) {
-            this.lastTickingChunks.clear();
-        }
-
-        int i = 0;
-
-        for (ChunkPos chunkPos : this.tickingChunks) {
-            if (!this.lastTickingChunks.contains(chunkPos)) {
-                int j = chunkPos.x * 16;
-                int k = chunkPos.z * 16;
-                this.profiler.push("getChunk");
-                WorldChunk worldChunk = this.getChunkAt(chunkPos.x, chunkPos.z);
-                this.tickAmbienceAndLight(j, k, worldChunk);
-                this.profiler.pop();
-                this.lastTickingChunks.add(chunkPos);
-                if (++i >= 10) {
-                    return;
+                WorldChunk worldChunk = this.getChunkAt(m, n);
+                this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
+                int q = this.randomTickLCG >> 2;
+                int r = q & 15;
+                int s = q >> 8 & 15;
+                int t = q >> 16 & 0xFF;
+                double d = this.minecraft.player.squaredDistanceTo(r + 0.5, t + 0.5, s + 0.5);
+                if (this.minecraft.player != null && d > 4.0 && d < 256.0) {
+                    BlockPos blockPos = new BlockPos(r + o, t, s + p);
+                    BlockState blockState = worldChunk.getBlockState(blockPos);
+                    r += o;
+                    s += p;
+                    if (blockState.isAir() && this.getLight(blockPos, 0) <= this.random.nextInt(8) && this.getLight(LightType.SKY, blockPos) <= 0) {
+                        this.playSound(
+                            r + 0.5, t + 0.5, s + 0.5, SoundEvents.AMBIENT_CAVE, SoundCategory.AMBIENT, 0.7F, 0.8F + this.random.nextFloat() * 0.2F, false
+                        );
+                        this.ambientSoundDelay = this.random.nextInt(12000) + 6000;
+                    }
                 }
             }
         }
@@ -247,31 +238,6 @@ public class ClientWorld extends World {
 
     @Override
     protected void tickWeather() {
-    }
-
-    @Override
-    protected void tickAmbienceAndLight(int i, int j, WorldChunk worldChunk) {
-        super.tickAmbienceAndLight(i, j, worldChunk);
-        if (this.ambientSoundDelay == 0) {
-            this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-            int k = this.randomTickLCG >> 2;
-            int l = k & 15;
-            int m = k >> 8 & 15;
-            int n = k >> 16 & 0xFF;
-            BlockPos blockPos = new BlockPos(l + i, n, m + j);
-            BlockState blockState = worldChunk.getBlockState(blockPos);
-            l += i;
-            m += j;
-            if (blockState.isAir() && this.getLight(blockPos, 0) <= this.random.nextInt(8) && this.getLight(LightType.SKY, blockPos) <= 0) {
-                double d = this.minecraft.player.squaredDistanceTo(l + 0.5, n + 0.5, m + 0.5);
-                if (this.minecraft.player != null && d > 4.0 && d < 256.0) {
-                    this.playSound(
-                        l + 0.5, n + 0.5, m + 0.5, SoundEvents.AMBIENT_CAVE, SoundCategory.AMBIENT, 0.7F, 0.8F + this.random.nextFloat() * 0.2F, false
-                    );
-                    this.ambientSoundDelay = this.random.nextInt(12000) + 6000;
-                }
-            }
-        }
     }
 
     public void doRandomDisplayTicks(int i, int j, int k) {
@@ -414,6 +380,13 @@ public class ClientWorld extends World {
     ) {
         if (playerEntity == this.minecraft.player) {
             this.playSound(d, e, f, soundEvent, soundCategory, g, h, false);
+        }
+    }
+
+    @Override
+    public void playSound(@Nullable PlayerEntity playerEntity, Entity entity, SoundEvent soundEvent, SoundCategory soundCategory, float f, float g) {
+        if (playerEntity == this.minecraft.player) {
+            this.minecraft.getSoundManager().play(new C_5766722(soundEvent, soundCategory, entity));
         }
     }
 

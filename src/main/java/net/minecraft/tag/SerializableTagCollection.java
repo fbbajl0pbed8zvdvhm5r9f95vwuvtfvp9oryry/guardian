@@ -11,7 +11,7 @@ public class SerializableTagCollection<T> extends TagCollection<T> {
     private final Registry<T> registry;
 
     public SerializableTagCollection(Registry<T> registry, String string, String string2) {
-        super(registry::containsKey, registry::get, string, false, string2);
+        super(registry::containsKey, registry::getOrDefault, string, false, string2);
         this.registry = registry;
     }
 

@@ -1,15 +1,23 @@
 package net.minecraft.world.gen.feature;
 
-import net.minecraft.block.Block;
+import com.mojang.datafixers.Dynamic;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.world.gen.Configuration;
 
 public class BlockVeinConfiguration implements Configuration {
-    public final Block block;
+    public final BlockState block;
     public final int size;
 
-    public BlockVeinConfiguration(Block block, int i) {
-        this.block = block;
+    public BlockVeinConfiguration(BlockState blockState, int i) {
+        this.block = blockState;
         this.size = i;
+    }
+
+    public static <T> BlockVeinConfiguration m_6436848(Dynamic<T> dynamic) {
+        BlockState blockState = dynamic.get("state").map(BlockState::m_3594061).orElse(Blocks.AIR.defaultState());
+        int i = dynamic.getInt("start_radius", 0);
+        return new BlockVeinConfiguration(blockState, i);
     }
 }
 

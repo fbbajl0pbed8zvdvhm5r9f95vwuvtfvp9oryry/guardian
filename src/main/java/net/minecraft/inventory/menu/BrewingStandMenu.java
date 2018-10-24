@@ -1,7 +1,5 @@
 package net.minecraft.inventory.menu;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -65,7 +63,6 @@ public class BrewingStandMenu extends InventoryMenu {
         this.fuel = this.inventory.getData(1);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void setData(int i, int j) {
         this.inventory.setData(i, j);

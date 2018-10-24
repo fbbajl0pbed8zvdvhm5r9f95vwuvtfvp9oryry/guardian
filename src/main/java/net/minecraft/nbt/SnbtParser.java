@@ -122,7 +122,7 @@ public class SnbtParser {
         return new NbtString(string);
     }
 
-    protected NbtElement readValue() throws CommandSyntaxException {
+    public NbtElement readValue() throws CommandSyntaxException {
         this.reader.skipWhitespace();
         if (!this.reader.canRead()) {
             throw VALUE_EXPECTED_EXCEPTION.createWithContext(this.reader);

@@ -79,7 +79,7 @@ public class JsonUtils {
     public static Item asItem(JsonElement jsonElement, String string) {
         if (jsonElement.isJsonPrimitive()) {
             String string2 = jsonElement.getAsString();
-            Item item = Registry.ITEM.get(new Identifier(string2));
+            Item item = Registry.ITEM.getOrDefault(new Identifier(string2));
             if (item == null) {
                 throw new JsonSyntaxException("Expected " + string + " to be an item, was unknown string '" + string2 + "'");
             } else {
@@ -138,6 +138,18 @@ public class JsonUtils {
         return jsonObject.has(string) ? asFloat(jsonObject.get(string), string) : f;
     }
 
+    public static long m_7325936(JsonElement jsonElement, String string) {
+        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
+            return jsonElement.getAsLong();
+        } else {
+            throw new JsonSyntaxException("Expected " + string + " to be a Long, was " + getType(jsonElement));
+        }
+    }
+
+    public static long m_3457871(JsonObject jsonObject, String string, long l) {
+        return jsonObject.has(string) ? m_7325936(jsonObject.get(string), string) : l;
+    }
+
     public static int asInteger(JsonElement jsonElement, String string) {
         if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
             return jsonElement.getAsInt();
@@ -166,12 +178,8 @@ public class JsonUtils {
         }
     }
 
-    public static byte m_2215411(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return m_1475686(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Byte");
-        }
+    public static byte m_0544166(JsonObject jsonObject, String string, byte b) {
+        return jsonObject.has(string) ? m_1475686(jsonObject.get(string), string) : b;
     }
 
     public static JsonObject asJsonObject(JsonElement jsonElement, String string) {

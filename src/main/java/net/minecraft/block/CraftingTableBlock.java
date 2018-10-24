@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -57,12 +56,6 @@ public class CraftingTableBlock extends Block {
         @Override
         public boolean hasCustomName() {
             return false;
-        }
-
-        @Nullable
-        @Override
-        public Text getCustomName() {
-            return null;
         }
 
         @Override

@@ -2,12 +2,10 @@ package net.minecraft.block;
 
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemLike;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class PodzolBlock extends Block {
@@ -39,11 +37,6 @@ public class PodzolBlock extends Block {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(SNOWY);
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Blocks.DIRT;
     }
 }
 

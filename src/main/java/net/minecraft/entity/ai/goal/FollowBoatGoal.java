@@ -21,7 +21,7 @@ public class FollowBoatGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        List<BoatEntity> list = this.mob.world.getEntitiesOfType(BoatEntity.class, this.mob.getShape().expand(5.0));
+        List<BoatEntity> list = this.mob.world.getEntities(BoatEntity.class, this.mob.getShape().expand(5.0));
         boolean bl = false;
 
         for (BoatEntity boatEntity : list) {
@@ -52,7 +52,7 @@ public class FollowBoatGoal extends Goal {
 
     @Override
     public void start() {
-        for (BoatEntity boatEntity : this.mob.world.getEntitiesOfType(BoatEntity.class, this.mob.getShape().expand(5.0))) {
+        for (BoatEntity boatEntity : this.mob.world.getEntities(BoatEntity.class, this.mob.getShape().expand(5.0))) {
             if (boatEntity.getControllingPassenger() != null && boatEntity.getControllingPassenger() instanceof LivingEntity) {
                 this.following = (LivingEntity)boatEntity.getControllingPassenger();
                 break;

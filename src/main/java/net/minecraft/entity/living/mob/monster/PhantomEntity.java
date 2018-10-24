@@ -34,6 +34,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
@@ -159,10 +160,10 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.circlingCenter = new BlockPos(this).up(5);
         this.setPhantomSize(0);
-        return super.initialize(localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
     }
 
     @Override
@@ -313,7 +314,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
 
             this.delay = 60;
             Box box = PhantomEntity.this.getShape().grown(16.0, 64.0, 16.0);
-            List<PlayerEntity> list = PhantomEntity.this.world.getEntitiesOfType(PlayerEntity.class, box);
+            List<PlayerEntity> list = PhantomEntity.this.world.getEntities(PlayerEntity.class, box);
             if (!list.isEmpty()) {
                 list.sort((playerEntityx, playerEntity2) -> playerEntityx.y > playerEntity2.y ? -1 : 1);
 

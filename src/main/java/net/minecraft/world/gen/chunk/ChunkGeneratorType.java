@@ -3,7 +3,6 @@ package net.minecraft.world.gen.chunk;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -32,28 +31,20 @@ public class ChunkGeneratorType<C extends ChunkGeneratorSettings, T extends Chun
     public static final ChunkGeneratorType<FlatChunkGeneratorSettings, FlatChunkGenerator> FLAT = register(
         "flat", FlatChunkGenerator::new, FlatChunkGeneratorSettings::new, false
     );
-    private final Identifier key;
     private final ChunkGeneratorFactory<C, T> factory;
     private final boolean isPublic;
     private final Supplier<C> settingsFactory;
 
-    public static void init() {
+    private static <C extends ChunkGeneratorSettings, T extends ChunkGenerator<C>> ChunkGeneratorType<C, T> register(
+        String string, ChunkGeneratorFactory<C, T> chunkGeneratorFactory, Supplier<C> supplier, boolean bl
+    ) {
+        return Registry.register(Registry.CHUNK_GENERATOR_TYPE, string, new ChunkGeneratorType<>(chunkGeneratorFactory, bl, supplier));
     }
 
-    public ChunkGeneratorType(ChunkGeneratorFactory<C, T> chunkGeneratorFactory, boolean bl, Supplier<C> supplier, Identifier identifier) {
+    public ChunkGeneratorType(ChunkGeneratorFactory<C, T> chunkGeneratorFactory, boolean bl, Supplier<C> supplier) {
         this.factory = chunkGeneratorFactory;
         this.isPublic = bl;
         this.settingsFactory = supplier;
-        this.key = identifier;
-    }
-
-    public static <C extends ChunkGeneratorSettings, T extends ChunkGenerator<C>> ChunkGeneratorType<C, T> register(
-        String string, ChunkGeneratorFactory<C, T> chunkGeneratorFactory, Supplier<C> supplier, boolean bl
-    ) {
-        Identifier identifier = new Identifier(string);
-        ChunkGeneratorType<C, T> chunkGeneratorType = new ChunkGeneratorType<>(chunkGeneratorFactory, bl, supplier, identifier);
-        Registry.CHUNK_GENERATOR_TYPE.register(identifier, chunkGeneratorType);
-        return chunkGeneratorType;
     }
 
     @Override
@@ -68,10 +59,6 @@ public class ChunkGeneratorType<C extends ChunkGeneratorSettings, T extends Chun
     @Environment(EnvType.CLIENT)
     public boolean isPublic() {
         return this.isPublic;
-    }
-
-    public Identifier getKey() {
-        return this.key;
     }
 }
 

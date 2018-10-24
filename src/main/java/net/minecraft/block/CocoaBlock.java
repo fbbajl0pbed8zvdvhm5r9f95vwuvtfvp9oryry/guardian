@@ -6,8 +6,6 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.tag.BlockTags;
@@ -101,24 +99,6 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         return direction == blockState.get(FACING) && !blockState.canSurvive(worldAccess, blockPos)
             ? Blocks.AIR.defaultState()
             : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
-    }
-
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        int j = blockState.get(AGE);
-        int k = 1;
-        if (j >= 2) {
-            k = 3;
-        }
-
-        for (int l = 0; l < k; l++) {
-            dropItem(world, blockPos, new ItemStack(Items.COCOA_BEANS));
-        }
-    }
-
-    @Override
-    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Items.COCOA_BEANS);
     }
 
     @Override

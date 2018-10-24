@@ -11,19 +11,28 @@ import com.google.gson.JsonSerializer;
 import com.google.gson.JsonSyntaxException;
 import java.lang.reflect.Type;
 import java.util.Map;
-import java.util.Random;
-import javax.annotation.Nullable;
+import java.util.function.Predicate;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_0427905;
+import net.minecraft.unmapped.C_0515710;
+import net.minecraft.unmapped.C_1019343;
+import net.minecraft.unmapped.C_3861833;
+import net.minecraft.unmapped.C_5626112;
+import net.minecraft.unmapped.C_6865611;
+import net.minecraft.unmapped.C_8700495;
+import net.minecraft.unmapped.C_9605183;
+import net.minecraft.unmapped.C_9871839;
+import net.minecraft.unmapped.C_9989529;
 import net.minecraft.util.JsonUtils;
-import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.properties.LootEntityProperty;
 
 public class LootItemConditions {
-    private static final Map<Identifier, LootItemCondition.Serializer<?>> SERIALIZERS_BY_ID = Maps.newHashMap();
-    private static final Map<Class<? extends LootItemCondition>, LootItemCondition.Serializer<?>> SERIALIZERS_BY_TYPE = Maps.newHashMap();
+    private static final Map<Identifier, LootEntityProperty.C_8711434<?>> SERIALIZERS_BY_ID = Maps.newHashMap();
+    private static final Map<Class<? extends LootEntityProperty>, LootEntityProperty.C_8711434<?>> SERIALIZERS_BY_TYPE = Maps.newHashMap();
 
-    public static <T extends LootItemCondition> void registerSerializer(LootItemCondition.Serializer<? extends T> serializer) {
-        Identifier identifier = serializer.getId();
-        Class<T> class_ = (Class<T>)serializer.getType();
+    public static <T extends LootEntityProperty> void registerSerializer(LootEntityProperty.C_8711434<? extends T> c_8711434) {
+        Identifier identifier = c_8711434.m_2945603();
+        Class<T> class_ = (Class<T>)c_8711434.m_8275887();
         if (SERIALIZERS_BY_ID.containsKey(identifier)) {
             throw new IllegalArgumentException("Can't re-register item condition name " + identifier);
         }
@@ -32,70 +41,108 @@ public class LootItemConditions {
             throw new IllegalArgumentException("Can't re-register item condition class " + class_.getName());
         }
 
-        SERIALIZERS_BY_ID.put(identifier, serializer);
-        SERIALIZERS_BY_TYPE.put(class_, serializer);
+        SERIALIZERS_BY_ID.put(identifier, c_8711434);
+        SERIALIZERS_BY_TYPE.put(class_, c_8711434);
     }
 
-    public static boolean test(@Nullable LootItemCondition[] lootItemConditions, Random random, LootContext lootContext) {
-        if (lootItemConditions == null) {
-            return true;
-        }
-
-        for (LootItemCondition lootItemCondition : lootItemConditions) {
-            if (!lootItemCondition.test(random, lootContext)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    public static LootItemCondition.Serializer<?> getSerializer(Identifier identifier) {
-        LootItemCondition.Serializer<?> serializer = SERIALIZERS_BY_ID.get(identifier);
-        if (serializer == null) {
+    public static LootEntityProperty.C_8711434<?> getSerializer(Identifier identifier) {
+        LootEntityProperty.C_8711434<?> c_8711434 = SERIALIZERS_BY_ID.get(identifier);
+        if (c_8711434 == null) {
             throw new IllegalArgumentException("Unknown loot item condition '" + identifier + "'");
         } else {
-            return serializer;
+            return c_8711434;
         }
     }
 
-    public static <T extends LootItemCondition> LootItemCondition.Serializer<T> getSerializer(T lootItemCondition) {
-        LootItemCondition.Serializer<T> serializer = (LootItemCondition.Serializer<T>)SERIALIZERS_BY_TYPE.get(lootItemCondition.getClass());
-        if (serializer == null) {
-            throw new IllegalArgumentException("Unknown loot item condition " + lootItemCondition);
+    public static <T extends LootEntityProperty> LootEntityProperty.C_8711434<T> getSerializer(T lootEntityProperty) {
+        LootEntityProperty.C_8711434<T> c_8711434 = (LootEntityProperty.C_8711434<T>)SERIALIZERS_BY_TYPE.get(lootEntityProperty.getClass());
+        if (c_8711434 == null) {
+            throw new IllegalArgumentException("Unknown loot item condition " + lootEntityProperty);
         } else {
-            return serializer;
+            return c_8711434;
+        }
+    }
+
+    public static <T> Predicate<T> m_0912966(Predicate<T>[] predicates) {
+        switch (predicates.length) {
+            case 0:
+                return object -> true;
+            case 1:
+                return predicates[0];
+            case 2:
+                return predicates[0].and(predicates[1]);
+            default:
+                return object -> {
+                    for (Predicate<T> predicate : predicates) {
+                        if (!predicate.test(object)) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                };
+        }
+    }
+
+    public static <T> Predicate<T> m_5051460(Predicate<T>[] predicates) {
+        switch (predicates.length) {
+            case 0:
+                return object -> false;
+            case 1:
+                return predicates[0];
+            case 2:
+                return predicates[0].or(predicates[1]);
+            default:
+                return object -> {
+                    for (Predicate<T> predicate : predicates) {
+                        if (predicate.test(object)) {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                };
         }
     }
 
     static {
+        registerSerializer(new C_1019343.C_0314589());
+        registerSerializer(new C_8700495.C_7180818());
         registerSerializer(new RandomChanceCondition.Serializer());
         registerSerializer(new RandomChanceWithLootingCondition.Serializer());
         registerSerializer(new EntityPropertiesCondition.Serializer());
         registerSerializer(new KilledByPlayerCondition.Serializer());
         registerSerializer(new EntityScoresCondition.Serializer());
+        registerSerializer(new C_6865611.C_6509522());
+        registerSerializer(new C_5626112.C_9825281());
+        registerSerializer(new C_9871839.C_0534864());
+        registerSerializer(new C_9989529.C_1918787());
+        registerSerializer(new C_0515710.C_6811138());
+        registerSerializer(new C_9605183.C_3330294());
+        registerSerializer(new C_0427905.C_2073242());
+        registerSerializer(new C_3861833.C_7627944());
     }
 
-    public static class Serializer implements JsonDeserializer<LootItemCondition>, JsonSerializer<LootItemCondition> {
-        public LootItemCondition deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+    public static class Serializer implements JsonDeserializer<LootEntityProperty>, JsonSerializer<LootEntityProperty> {
+        public LootEntityProperty deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "condition");
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "condition"));
 
-            LootItemCondition.Serializer<?> serializer;
+            LootEntityProperty.C_8711434<?> c_8711434;
             try {
-                serializer = LootItemConditions.getSerializer(identifier);
+                c_8711434 = LootItemConditions.getSerializer(identifier);
             } catch (IllegalArgumentException illegalArgumentException) {
                 throw new JsonSyntaxException("Unknown condition '" + identifier + "'");
             }
 
-            return serializer.deserialize(jsonObject, jsonDeserializationContext);
+            return c_8711434.m_6542729(jsonObject, jsonDeserializationContext);
         }
 
-        public JsonElement serialize(LootItemCondition lootItemCondition, Type type, JsonSerializationContext jsonSerializationContext) {
-            LootItemCondition.Serializer<LootItemCondition> serializer = LootItemConditions.getSerializer(lootItemCondition);
+        public JsonElement serialize(LootEntityProperty lootEntityProperty, Type type, JsonSerializationContext jsonSerializationContext) {
+            LootEntityProperty.C_8711434<LootEntityProperty> c_8711434 = LootItemConditions.getSerializer(lootEntityProperty);
             JsonObject jsonObject = new JsonObject();
-            serializer.serialize(jsonObject, lootItemCondition, jsonSerializationContext);
-            jsonObject.addProperty("condition", serializer.getId().toString());
+            jsonObject.addProperty("condition", c_8711434.m_2945603().toString());
+            c_8711434.m_7088413(jsonObject, lootEntityProperty, jsonSerializationContext);
             return jsonObject;
         }
     }

@@ -28,7 +28,7 @@ public class HeightMap {
         this.chunk = chunkAccess;
     }
 
-    public void populate() {
+    public HeightMap populate() {
         int i = this.chunk.getHighestSectionOffset() + 16;
 
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
@@ -38,6 +38,8 @@ public class HeightMap {
                 }
             }
         }
+
+        return this;
     }
 
     public boolean update(int i, int j, int k, @Nullable BlockState blockState) {
@@ -77,6 +79,10 @@ public class HeightMap {
 
     public int get(int i, int j) {
         return this.get(index(i, j));
+    }
+
+    public int m_9174841(int i, int j) {
+        return this.get(index(i, j)) - 1;
     }
 
     private int get(int i) {

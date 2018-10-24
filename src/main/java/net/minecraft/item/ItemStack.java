@@ -49,6 +49,7 @@ import net.minecraft.tag.TagManager;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
@@ -99,7 +100,7 @@ public final class ItemStack {
     }
 
     private ItemStack(NbtCompound nbtCompound) {
-        Item item = Registry.ITEM.get(new Identifier(nbtCompound.getString("id")));
+        Item item = Registry.ITEM.getOrDefault(new Identifier(nbtCompound.getString("id")));
         this.item = item == null ? Items.AIR : item;
         this.size = nbtCompound.getByte("Count");
         if (nbtCompound.contains("tag", 10)) {
@@ -385,6 +386,10 @@ public final class ItemStack {
         this.getItem().stopUsing(this, world, livingEntity, i);
     }
 
+    public boolean m_8415062() {
+        return this.getItem().m_5039314(this);
+    }
+
     public boolean hasNbt() {
         return !this.cachedIsEmpty && this.nbt != null && !this.nbt.isEmpty();
     }
@@ -510,7 +515,7 @@ public final class ItemStack {
 
                 for (int j = 0; j < nbtList.size(); j++) {
                     NbtCompound nbtCompound = nbtList.getCompound(j);
-                    Enchantment enchantment = Registry.ENCHANTMENT.get(Identifier.parse(nbtCompound.getString("id")));
+                    Enchantment enchantment = Registry.ENCHANTMENT.getOrDefault(Identifier.parse(nbtCompound.getString("id")));
                     if (enchantment != null) {
                         list.add(enchantment.getName(nbtCompound.getInt("lvl")));
                     }
@@ -531,7 +536,16 @@ public final class ItemStack {
                     NbtList nbtList2 = nbtCompound2.getList("Lore", 8);
 
                     for (int k = 0; k < nbtList2.size(); k++) {
-                        list.add(new LiteralText(nbtList2.getString(k)).setFormatting(Formatting.DARK_PURPLE, Formatting.ITALIC));
+                        String string = nbtList2.getString(k);
+
+                        try {
+                            Text text2 = Text.Serializer.fromJson(string);
+                            if (text2 != null) {
+                                list.add(TextUtils.mergeStyles(text2, new Style().setColor(Formatting.DARK_PURPLE).setItalic(true)));
+                            }
+                        } catch (JsonParseException jsonParseException) {
+                            nbtCompound2.remove("Lore");
+                        }
                     }
                 }
             }
@@ -559,7 +573,8 @@ public final class ItemStack {
                     }
 
                     double f;
-                    if (attributeModifier.getOperation() != 1 && attributeModifier.getOperation() != 2) {
+                    if (attributeModifier.getOperation() != AttributeModifier.C_7000130.f_6981478
+                        && attributeModifier.getOperation() != AttributeModifier.C_7000130.f_4395526) {
                         f = d;
                     } else {
                         f = d * 100.0;
@@ -570,7 +585,7 @@ public final class ItemStack {
                             new LiteralText(" ")
                                 .append(
                                     new TranslatableText(
-                                        "attribute.modifier.equals." + attributeModifier.getOperation(),
+                                        "attribute.modifier.equals." + attributeModifier.getOperation().m_1092888(),
                                         MODIFIER_FORMAT.format(f),
                                         new TranslatableText("attribute.name." + entry.getKey())
                                     )
@@ -580,7 +595,7 @@ public final class ItemStack {
                     } else if (d > 0.0) {
                         list.add(
                             new TranslatableText(
-                                    "attribute.modifier.plus." + attributeModifier.getOperation(),
+                                    "attribute.modifier.plus." + attributeModifier.getOperation().m_1092888(),
                                     MODIFIER_FORMAT.format(f),
                                     new TranslatableText("attribute.name." + entry.getKey())
                                 )
@@ -590,7 +605,7 @@ public final class ItemStack {
                         f *= -1.0;
                         list.add(
                             new TranslatableText(
-                                    "attribute.modifier.take." + attributeModifier.getOperation(),
+                                    "attribute.modifier.take." + attributeModifier.getOperation().m_1092888(),
                                     MODIFIER_FORMAT.format(f),
                                     new TranslatableText("attribute.name." + entry.getKey())
                                 )
@@ -869,6 +884,10 @@ public final class ItemStack {
 
     public void decrease(int i) {
         this.increase(-i);
+    }
+
+    public void m_6620835(World world, LivingEntity livingEntity, int i) {
+        this.getItem().m_6189883(world, livingEntity, this, i);
     }
 }
 

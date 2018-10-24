@@ -43,7 +43,7 @@ public class ArmorItem extends Item {
     public static ItemStack dispense(IBlockSource iBlockSource, ItemStack itemStack) {
         BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
         List<LivingEntity> list = iBlockSource.getWorld()
-            .getEntitiesOfType(LivingEntity.class, new Box(blockPos), EntityFilter.NOT_SPECTATOR.and(new EntityFilter.CanPickUpItemsFilter(itemStack)));
+            .getEntities(LivingEntity.class, new Box(blockPos), EntityFilter.NOT_SPECTATOR.and(new EntityFilter.CanPickUpItemsFilter(itemStack)));
         if (list.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -106,11 +106,12 @@ public class ArmorItem extends Item {
         Multimap<String, AttributeModifier> multimap = super.getDefaultAttributeModifiers(equipmentSlot);
         if (equipmentSlot == this.slot) {
             multimap.put(
-                EntityAttributes.ARMOR.getName(), new AttributeModifier(ARMOR_MODIFIER_UUIDS[equipmentSlot.getId()], "Armor modifier", this.protection, 0)
+                EntityAttributes.ARMOR.getName(),
+                new AttributeModifier(ARMOR_MODIFIER_UUIDS[equipmentSlot.getId()], "Armor modifier", this.protection, AttributeModifier.C_7000130.f_2317834)
             );
             multimap.put(
                 EntityAttributes.ARMOR_TOUGHNESS.getName(),
-                new AttributeModifier(ARMOR_MODIFIER_UUIDS[equipmentSlot.getId()], "Armor toughness", this.toughness, 0)
+                new AttributeModifier(ARMOR_MODIFIER_UUIDS[equipmentSlot.getId()], "Armor toughness", this.toughness, AttributeModifier.C_7000130.f_2317834)
             );
         }
 

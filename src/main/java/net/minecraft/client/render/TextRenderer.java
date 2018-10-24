@@ -57,7 +57,7 @@ public class TextRenderer implements AutoCloseable {
         return this.draw(string, f, g, i, false);
     }
 
-    private String bidirectionalShaping(String string) {
+    public String bidirectionalShaping(String string) {
         try {
             Bidi bidi = new Bidi(new ArabicShaping(8).shape(string), 127);
             bidi.setReorderingMode(0);
@@ -226,8 +226,8 @@ public class TextRenderer implements AutoCloseable {
         return MathHelper.ceil(f);
     }
 
-    private float getWidth(char c) {
-        return c == 167 ? 0.0F : MathHelper.ceil(this.fonts.getGlyphInfo(c).getAdvance(false));
+    public float getWidth(char c) {
+        return c == 167 ? 0.0F : this.fonts.getGlyphInfo(c).getAdvance(false);
     }
 
     public String trim(String string, int i) {
@@ -332,7 +332,7 @@ public class TextRenderer implements AutoCloseable {
         return string2;
     }
 
-    private int indexAtWidth(String string, int i) {
+    public int indexAtWidth(String string, int i) {
         int j = Math.max(1, i);
         int k = string.length();
         float f = 0.0F;

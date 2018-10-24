@@ -33,7 +33,7 @@ public class DragonFireballEntity extends ProjectileEntity {
     protected void onHit(HitResult hitResult) {
         if (hitResult.entity == null || !hitResult.entity.is(this.shooter)) {
             if (!this.world.isClient) {
-                List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
+                List<LivingEntity> list = this.world.getEntities(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
                 AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
                 areaEffectCloudEntity.setOwner(this.shooter);
                 areaEffectCloudEntity.setParticleType(ParticleTypes.DRAGON_BREATH);

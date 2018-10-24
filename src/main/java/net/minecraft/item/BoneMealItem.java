@@ -18,9 +18,9 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 
-public class BoneMealItem extends DyeItem {
-    public BoneMealItem(DyeColor dyeColor, Item.Properties properties) {
-        super(dyeColor, properties);
+public class BoneMealItem extends Item {
+    public BoneMealItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

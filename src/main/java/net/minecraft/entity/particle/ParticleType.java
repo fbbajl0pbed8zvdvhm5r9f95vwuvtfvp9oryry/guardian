@@ -1,74 +1,12 @@
 package net.minecraft.entity.particle;
 
-import net.minecraft.resource.Identifier;
-import net.minecraft.util.registry.Registry;
-
 public class ParticleType<T extends ParticleOptions> {
-    private final Identifier key;
     private final boolean ignoreDistance;
     private final ParticleOptions.Deserializer<T> deserializer;
 
-    protected ParticleType(Identifier identifier, boolean bl, ParticleOptions.Deserializer<T> deserializer) {
-        this.key = identifier;
+    protected ParticleType(boolean bl, ParticleOptions.Deserializer<T> deserializer) {
         this.ignoreDistance = bl;
         this.deserializer = deserializer;
-    }
-
-    public static void init() {
-        register("ambient_entity_effect", false);
-        register("angry_villager", false);
-        register("barrier", false);
-        register("block", false, BlockParticleOptions.DESERIALIZER);
-        register("bubble", false);
-        register("cloud", false);
-        register("crit", false);
-        register("damage_indicator", true);
-        register("dragon_breath", false);
-        register("dripping_lava", false);
-        register("dripping_water", false);
-        register("dust", false, DustParticleOptions.DESERIALIZER);
-        register("effect", false);
-        register("elder_guardian", true);
-        register("enchanted_hit", false);
-        register("enchant", false);
-        register("end_rod", false);
-        register("entity_effect", false);
-        register("explosion_emitter", true);
-        register("explosion", true);
-        register("falling_dust", false, BlockParticleOptions.DESERIALIZER);
-        register("firework", false);
-        register("fishing", false);
-        register("flame", false);
-        register("happy_villager", false);
-        register("heart", false);
-        register("instant_effect", false);
-        register("item", false, ItemParticleOptions.DESERIALIZER);
-        register("item_slime", false);
-        register("item_snowball", false);
-        register("large_smoke", false);
-        register("lava", false);
-        register("mycelium", false);
-        register("note", false);
-        register("poof", true);
-        register("portal", false);
-        register("rain", false);
-        register("smoke", false);
-        register("spit", true);
-        register("squid_ink", true);
-        register("sweep_attack", true);
-        register("totem_of_undying", false);
-        register("underwater", false);
-        register("splash", false);
-        register("witch", false);
-        register("bubble_pop", false);
-        register("current_down", false);
-        register("bubble_column_up", false);
-        register("nautilus", false);
-        register("dolphin", false);
-    }
-
-    public Identifier getKey() {
-        return this.key;
     }
 
     public boolean ignoreDistance() {
@@ -77,14 +15,6 @@ public class ParticleType<T extends ParticleOptions> {
 
     public ParticleOptions.Deserializer<T> getDeserializer() {
         return this.deserializer;
-    }
-
-    private static void register(String string, boolean bl) {
-        Registry.PARTICLE_TYPE.register(new Identifier(string), new SimpleParticleType(new Identifier(string), bl));
-    }
-
-    private static <T extends ParticleOptions> void register(String string, boolean bl, ParticleOptions.Deserializer<T> deserializer) {
-        Registry.PARTICLE_TYPE.register(new Identifier(string), new ParticleType<>(new Identifier(string), bl, deserializer));
     }
 }
 

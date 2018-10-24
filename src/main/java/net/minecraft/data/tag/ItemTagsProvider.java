@@ -46,12 +46,14 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.LOGS, ItemTags.LOGS);
         this.copy(BlockTags.SAND, ItemTags.SAND);
         this.copy(BlockTags.SLABS, ItemTags.SLABS);
+        this.copy(BlockTags.f_7578940, ItemTags.f_0585184);
         this.copy(BlockTags.STAIRS, ItemTags.STAIRS);
         this.copy(BlockTags.ANVIL, ItemTags.ANVIL);
         this.copy(BlockTags.RAILS, ItemTags.RAILS);
         this.copy(BlockTags.LEAVES, ItemTags.LEAVES);
         this.copy(BlockTags.WOODEN_TRAPDOORS, ItemTags.WOODEN_TRAPDOORS);
         this.copy(BlockTags.TRAPDOORS, ItemTags.TRAPDOORS);
+        this.copy(BlockTags.f_3017628, ItemTags.f_2147526);
         this.getBuilder(ItemTags.BANNERS)
             .add(
                 Items.WHITE_BANNER,
@@ -73,6 +75,22 @@ public class ItemTagsProvider extends TagsProvider<Item> {
             );
         this.getBuilder(ItemTags.BOATS).add(Items.OAK_BOAT, Items.SPRUCE_BOAT, Items.BIRCH_BOAT, Items.JUNGLE_BOAT, Items.ACACIA_BOAT, Items.DARK_OAK_BOAT);
         this.getBuilder(ItemTags.FISHES).add(Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH);
+        this.copy(BlockTags.f_0468199, ItemTags.f_9635755);
+        this.getBuilder(ItemTags.f_1298725)
+            .add(
+                Items.RECORD_13,
+                Items.RECORD_CAT,
+                Items.RECORD_BLOCKS,
+                Items.RECORD_CHIRP,
+                Items.RECORD_FAR,
+                Items.RECORD_MALL,
+                Items.RECORD_MELLOHI,
+                Items.RECORD_STAL,
+                Items.RECORD_STRAD,
+                Items.RECORD_WARD,
+                Items.RECORD_11,
+                Items.RECORD_WAIT
+            );
     }
 
     protected void copy(Tag<Block> tag, Tag<Item> tag2) {

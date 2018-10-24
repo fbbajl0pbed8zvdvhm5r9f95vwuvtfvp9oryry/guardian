@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.pathing;
 
-import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
@@ -209,46 +208,21 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public PathBlockingType getBlockingType(
-        BlockView blockView,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        int n,
-        boolean bl,
-        boolean bl2,
-        EnumSet<PathBlockingType> enumSet,
-        PathBlockingType pathBlockingType,
-        BlockPos blockPos
-    ) {
-        for (int o = 0; o < l; o++) {
-            for (int p = 0; p < m; p++) {
-                for (int q = 0; q < n; q++) {
-                    int r = o + i;
-                    int s = p + j;
-                    int t = q + k;
-                    PathBlockingType pathBlockingType2 = this.getBlockingType(blockView, r, s, t);
-                    if (pathBlockingType2 == PathBlockingType.RAIL
-                        && !(blockView.getBlockState(blockPos).getBlock() instanceof AbstractRailBlock)
-                        && !(blockView.getBlockState(blockPos.down()).getBlock() instanceof AbstractRailBlock)) {
-                        pathBlockingType2 = PathBlockingType.FENCE;
-                    }
+    protected PathBlockingType getBlockingType(BlockView blockView, boolean bl, boolean bl2, BlockPos blockPos, PathBlockingType pathBlockingType) {
+        if (pathBlockingType == PathBlockingType.RAIL
+            && !(blockView.getBlockState(blockPos).getBlock() instanceof AbstractRailBlock)
+            && !(blockView.getBlockState(blockPos.down()).getBlock() instanceof AbstractRailBlock)) {
+            pathBlockingType = PathBlockingType.FENCE;
+        }
 
-                    if (pathBlockingType2 == PathBlockingType.DOOR_OPEN
-                        || pathBlockingType2 == PathBlockingType.DOOR_WOOD_CLOSED
-                        || pathBlockingType2 == PathBlockingType.DOOR_IRON_CLOSED) {
-                        pathBlockingType2 = PathBlockingType.BLOCKED;
-                    }
+        if (pathBlockingType == PathBlockingType.DOOR_OPEN
+            || pathBlockingType == PathBlockingType.DOOR_WOOD_CLOSED
+            || pathBlockingType == PathBlockingType.DOOR_IRON_CLOSED) {
+            pathBlockingType = PathBlockingType.BLOCKED;
+        }
 
-                    if (o == 0 && p == 0 && q == 0) {
-                        pathBlockingType = pathBlockingType2;
-                    }
-
-                    enumSet.add(pathBlockingType2);
-                }
-            }
+        if (pathBlockingType == PathBlockingType.f_3900073) {
+            pathBlockingType = PathBlockingType.BLOCKED;
         }
 
         return pathBlockingType;

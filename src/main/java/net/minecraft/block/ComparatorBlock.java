@@ -88,7 +88,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Nullable
     private ItemFrameEntity getItemFrame(World world, Direction direction, BlockPos blockPos) {
-        List<ItemFrameEntity> list = world.getEntitiesOfType(
+        List<ItemFrameEntity> list = world.getEntities(
             ItemFrameEntity.class,
             new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1),
             itemFrameEntity -> itemFrameEntity != null && itemFrameEntity.getHorizontalFacing() == direction
@@ -112,7 +112,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
             return false;
         }
 
-        blockState = blockState.next(MODE);
+        blockState = blockState.m_2552062(MODE);
         float i = blockState.get(MODE) == ComparatorMode.SUBTRACT ? 0.55F : 0.5F;
         world.playSound(playerEntity, blockPos, SoundEvents.BLOCK_COMPARATOR_CLICK, SoundCategory.BLOCKS, 0.3F, i);
         world.setBlockState(blockPos, blockState, 2);

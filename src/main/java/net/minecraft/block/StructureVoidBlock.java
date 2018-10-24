@@ -9,7 +9,6 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 
 public class StructureVoidBlock extends Block {
     private static final VoxelShape SHAPE = Block.block(5.0, 5.0, 5.0, 11.0, 11.0, 11.0);
@@ -37,10 +36,6 @@ public class StructureVoidBlock extends Block {
     @Override
     public float getAmbientOcclusionLightLevel(BlockState blockState) {
         return 1.0F;
-    }
-
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
     }
 
     @Override

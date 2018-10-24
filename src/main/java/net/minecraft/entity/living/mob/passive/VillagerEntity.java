@@ -78,6 +78,7 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.map.MapDecoration;
 import net.minecraft.world.map.SavedMapData;
@@ -543,6 +544,11 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         return this.inCaravan;
     }
 
+    @Nullable
+    public Village m_4423549() {
+        return this.village;
+    }
+
     @Override
     public void setAttacker(@Nullable LivingEntity livingEntity) {
         super.setAttacker(livingEntity);
@@ -830,14 +836,16 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        return this.initialize(localDifficulty, entityData, nbtCompound, true);
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        return this.initialize(worldAccess, localDifficulty, entityData, nbtCompound, true);
     }
 
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound, boolean bl) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound, boolean bl
+    ) {
+        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
         if (bl) {
-            this.setProfession(this.world.random.nextInt(6));
+            this.setProfession(worldAccess.getRandom().nextInt(6));
         }
 
         this.registerAgeDependentGoals();
@@ -851,7 +859,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
     public VillagerEntity makeChild(PassiveEntity passiveEntity) {
         VillagerEntity villagerEntity = new VillagerEntity(this.world);
-        villagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(villagerEntity)), null, null);
+        villagerEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(villagerEntity)), null, null);
         return villagerEntity;
     }
 
@@ -865,7 +873,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         if (!this.world.isClient && !this.removed) {
             WitchEntity witchEntity = new WitchEntity(this.world);
             witchEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
-            witchEntity.initialize(this.world.getLocalDifficulty(new BlockPos(witchEntity)), null, null);
+            witchEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(witchEntity)), null, null);
             witchEntity.setNoAi(this.isNoAi());
             if (this.hasCustomName()) {
                 witchEntity.setCustomName(this.getCustomName());

@@ -1,9 +1,10 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -16,11 +17,17 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 
-public class StrongholdStructure extends StructureFeature<StrongholdConfiguration> {
+public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
     private boolean positionsFound;
     private ChunkPos[] positions;
+    private final List<StructureStart> f_7790822 = Lists.newArrayList();
     private long currentSeed;
+
+    public StrongholdStructure(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
 
     @Override
     protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
@@ -45,6 +52,7 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
     private void reset() {
         this.positionsFound = false;
         this.positions = null;
+        this.f_7790822.clear();
     }
 
     @Override
@@ -62,6 +70,7 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
             start = new StrongholdStructure.Start(worldAccess, worldGenRandom, i, j, biome, k++);
         }
 
+        this.f_7790822.add(start);
         return start;
     }
 
@@ -125,19 +134,17 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
         int k = chunkGenerator.getSettings().getStrongholdsSpread();
         this.positions = new ChunkPos[j];
         int l = 0;
-        Long2ObjectMap<StructureStart> long2ObjectMap = chunkGenerator.getStructureStarts(this);
-        synchronized (long2ObjectMap) {
-            for (StructureStart structureStart : long2ObjectMap.values()) {
-                if (l < this.positions.length) {
-                    this.positions[l++] = new ChunkPos(structureStart.getChunkX(), structureStart.getChunkZ());
-                }
+
+        for (StructureStart structureStart : this.f_7790822) {
+            if (l < this.positions.length) {
+                this.positions[l++] = new ChunkPos(structureStart.getChunkX(), structureStart.getChunkZ());
             }
         }
 
         Random random = new Random();
         random.setSeed(chunkGenerator.getSeed());
         double d = random.nextDouble() * Math.PI * 2.0;
-        int m = long2ObjectMap.size();
+        int m = l;
         if (m < this.positions.length) {
             int n = 0;
             int o = 0;

@@ -1,6 +1,7 @@
 package net.minecraft.util;
 
 import com.google.common.collect.Iterators;
+import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.Hash.Strategy;
 import java.io.File;
 import java.io.IOException;
@@ -16,13 +17,13 @@ import java.nio.file.Paths;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.FutureTask;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -117,20 +118,6 @@ public class Utils {
         }
     }
 
-    @Nullable
-    public static <V> V run(FutureTask<V> futureTask, Logger logger) {
-        try {
-            futureTask.run();
-            return futureTask.get();
-        } catch (ExecutionException executionException) {
-            logger.fatal("Error executing task", executionException);
-        } catch (InterruptedException interruptedException) {
-            logger.fatal("Error executing task", interruptedException);
-        }
-
-        return null;
-    }
-
     public static <T> T getLast(List<T> list) {
         return list.get(list.size() - 1);
     }
@@ -185,6 +172,25 @@ public class Utils {
 
     public static <K> Strategy<K> identityStrategy() {
         return Utils.IdentityStrategy.INSTANCE;
+    }
+
+    public static <V> CompletableFuture<List<V>> m_7512452(List<? extends CompletableFuture<? extends V>> list) {
+        return list.stream()
+            .reduce(
+                CompletableFuture.completedFuture(Lists.newArrayList()),
+                (completableFuture, completableFuture2) -> completableFuture2.thenCombine(completableFuture, (object, listx) -> {
+                    List<V> list2 = new ArrayList<>(listx.size() + 1);
+                    list2.addAll(listx);
+                    list2.add((V)object);
+                    return list2;
+                }),
+                (completableFuture, completableFuture2) -> completableFuture.thenCombine(completableFuture2, (listx, list2) -> {
+                    List<V> list3 = new ArrayList<>(listx.size() + list2.size());
+                    list3.addAll(listx);
+                    list3.addAll(list2);
+                    return list3;
+                })
+            );
     }
 
     enum IdentityStrategy implements Strategy<Object> {

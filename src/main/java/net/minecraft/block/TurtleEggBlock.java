@@ -12,9 +12,7 @@ import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
@@ -112,21 +110,11 @@ public class TurtleEggBlock extends Block {
     }
 
     @Override
-    protected boolean hasSilkTouchDrops() {
-        return true;
-    }
-
-    @Override
     public void afterMinedByPlayer(
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
         super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
         this.decrease(world, blockPos, blockState);
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.AIR;
     }
 
     @Override

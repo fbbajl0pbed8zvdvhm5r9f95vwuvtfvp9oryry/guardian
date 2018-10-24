@@ -113,7 +113,6 @@ public class EnchantingTableMenu extends InventoryMenu {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void setData(int i, int j) {
         if (i >= 0 && i <= 2) {
@@ -272,18 +271,18 @@ public class EnchantingTableMenu extends InventoryMenu {
         return list;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getLapisCount() {
+        ItemStack itemStack = this.inventory.getItem(1);
+        return itemStack.isEmpty() ? 0 : itemStack.getSize();
+    }
+
     @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
         if (!this.world.isClient) {
             this.dropAll(playerEntity, playerEntity.world, this.inventory);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getLapisCount() {
-        ItemStack itemStack = this.inventory.getItem(1);
-        return itemStack.isEmpty() ? 0 : itemStack.getSize();
     }
 
     @Override

@@ -24,13 +24,13 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 
 public class ReplaceItemCommand {
-    private static final SimpleCommandExceptionType BLOCK_IS_NOT_INVENTORY_EXCEPTION = new SimpleCommandExceptionType(
+    public static final SimpleCommandExceptionType BLOCK_IS_NOT_INVENTORY_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.replaceitem.block.failed")
     );
-    private static final DynamicCommandExceptionType SLOT_IS_NOT_APPLICABLE_EXCEPTION = new DynamicCommandExceptionType(
+    public static final DynamicCommandExceptionType SLOT_IS_NOT_APPLICABLE_EXCEPTION = new DynamicCommandExceptionType(
         object -> new TranslatableText("commands.replaceitem.slot.inapplicable", object)
     );
-    private static final Dynamic2CommandExceptionType ENTITY_SLOT_FAILED_EXCEPTION = new Dynamic2CommandExceptionType(
+    public static final Dynamic2CommandExceptionType ENTITY_SLOT_FAILED_EXCEPTION = new Dynamic2CommandExceptionType(
         (object, object2) -> new TranslatableText("commands.replaceitem.entity.failed", object, object2)
     );
 

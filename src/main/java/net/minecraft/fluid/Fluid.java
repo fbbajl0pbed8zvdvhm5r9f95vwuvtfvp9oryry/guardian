@@ -10,14 +10,13 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.fluid.state.FluidStateImpl;
 import net.minecraft.item.Item;
-import net.minecraft.resource.Identifier;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.tag.Tag;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.registry.Registry;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -71,7 +70,7 @@ public abstract class Fluid {
         return null;
     }
 
-    protected abstract Vec3d getFlow(WorldView worldView, BlockPos blockPos, FluidState fluidState);
+    protected abstract Vec3d getFlow(BlockView blockView, BlockPos blockPos, FluidState fluidState);
 
     public abstract int getTickRate(WorldView worldView);
 
@@ -99,28 +98,6 @@ public abstract class Fluid {
 
     public boolean is(Tag<Fluid> tag) {
         return tag.contains(this);
-    }
-
-    public static void init() {
-        register(Registry.FLUID.getDefaultKey(), new EmptyFluid());
-        register("flowing_water", new WaterFluid.Flowing());
-        register("water", new WaterFluid.Source());
-        register("flowing_lava", new LavaFluid.Flowing());
-        register("lava", new LavaFluid.Source());
-
-        for (Fluid fluid : Registry.FLUID) {
-            for (FluidState fluidState : fluid.stateDefinition().all()) {
-                STATE_REGISTRY.put(fluidState);
-            }
-        }
-    }
-
-    private static void register(String string, Fluid fluid) {
-        register(new Identifier(string), fluid);
-    }
-
-    private static void register(Identifier identifier, Fluid fluid) {
-        Registry.FLUID.register(identifier, fluid);
     }
 }
 

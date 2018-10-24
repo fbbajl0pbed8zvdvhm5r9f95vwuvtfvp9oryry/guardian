@@ -122,8 +122,18 @@ public class NbtByteArray extends NbtCollection<NbtByte> {
     }
 
     @Override
+    public void addUnchecked(int i, NbtElement nbtElement) {
+        this.value = ArrayUtils.add(this.value, i, ((NbtNumber)nbtElement).getByte());
+    }
+
+    @Override
     public void removeUnchecked(int i) {
         this.value = ArrayUtils.remove(this.value, i);
+    }
+
+    @Override
+    public void clear() {
+        this.value = new byte[0];
     }
 }
 

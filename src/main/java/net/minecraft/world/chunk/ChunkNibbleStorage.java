@@ -1,10 +1,12 @@
 package net.minecraft.world.chunk;
 
+import javax.annotation.Nullable;
+
 public class ChunkNibbleStorage {
-    private final byte[] data;
+    @Nullable
+    protected byte[] data;
 
     public ChunkNibbleStorage() {
-        this.data = new byte[2048];
     }
 
     public ChunkNibbleStorage(byte[] bs) {
@@ -22,16 +24,24 @@ public class ChunkNibbleStorage {
         this.set(this.getId(i, j, k), l);
     }
 
-    private int getId(int i, int j, int k) {
+    protected int getId(int i, int j, int k) {
         return j << 8 | k << 4 | i;
     }
 
-    public int get(int i) {
+    private int get(int i) {
+        if (this.data == null) {
+            return 0;
+        }
+
         int j = this.getIndex(i);
         return this.isLower(i) ? this.data[j] & 15 : this.data[j] >> 4 & 15;
     }
 
-    public void set(int i, int j) {
+    private void set(int i, int j) {
+        if (this.data == null) {
+            this.data = new byte[2048];
+        }
+
         int k = this.getIndex(i);
         if (this.isLower(i)) {
             this.data[k] = (byte)(this.data[k] & 240 | j & 15);
@@ -49,7 +59,37 @@ public class ChunkNibbleStorage {
     }
 
     public byte[] getData() {
+        if (this.data == null) {
+            this.data = new byte[2048];
+        }
+
         return this.data;
+    }
+
+    public ChunkNibbleStorage m_5105535() {
+        return this.data == null ? new ChunkNibbleStorage() : new ChunkNibbleStorage((byte[])this.data.clone());
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder stringBuilder = new StringBuilder();
+
+        for (int i = 0; i < 4096; i++) {
+            stringBuilder.append(Integer.toHexString(this.get(i)));
+            if ((i & 15) == 15) {
+                stringBuilder.append("\n");
+            }
+
+            if ((i & 0xFF) == 255) {
+                stringBuilder.append("\n");
+            }
+        }
+
+        return stringBuilder.toString();
+    }
+
+    public boolean m_4701194() {
+        return this.data == null;
     }
 }
 

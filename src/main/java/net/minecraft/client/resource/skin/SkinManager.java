@@ -118,7 +118,7 @@ public class SkinManager {
                 }
             }
 
-            Minecraft.getInstance().execute(() -> {
+            Minecraft.getInstance().submitAsync(() -> {
                 if (map.containsKey(Type.SKIN)) {
                     this.register(map.get(Type.SKIN), Type.SKIN, skinTextureCallback);
                 }

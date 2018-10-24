@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
-import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -113,7 +114,7 @@ public class PistonHeadBlock extends FacingBlock {
             blockPos = blockPos.offset(direction);
             BlockState blockState3 = world.getBlockState(blockPos);
             if ((blockState3.getBlock() == Blocks.PISTON || blockState3.getBlock() == Blocks.STICKY_PISTON) && blockState3.get(PistonBaseBlock.EXTENDED)) {
-                blockState3.dropItems(world, blockPos, 0);
+                dropItems(blockState3, world, blockPos);
                 world.removeBlock(blockPos);
             }
         }
@@ -122,11 +123,6 @@ public class PistonHeadBlock extends FacingBlock {
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
-    }
-
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
     }
 
     @Override
@@ -152,6 +148,7 @@ public class PistonHeadBlock extends FacingBlock {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(blockState.get(TYPE) == PistonType.STICKY ? Blocks.STICKY_PISTON : Blocks.PISTON);

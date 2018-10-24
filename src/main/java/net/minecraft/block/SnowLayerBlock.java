@@ -2,19 +2,11 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemLike;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.tag.BlockTags;
@@ -101,36 +93,9 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
-    ) {
-        Integer integer = blockState.get(LAYERS);
-        if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
-            if (integer == 8) {
-                dropItem(world, blockPos, new ItemStack(Blocks.SNOW));
-            } else {
-                for (int i = 0; i < integer; i++) {
-                    dropItem(world, blockPos, this.getSilkTouchDrop(blockState));
-                }
-            }
-        } else {
-            dropItem(world, blockPos, new ItemStack(Items.SNOWBALL, integer));
-        }
-
-        world.removeBlock(blockPos);
-        playerEntity.incrementStat(Stats.MINED.get(this));
-        playerEntity.addFatigue(0.005F);
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.AIR;
-    }
-
-    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (world.getLight(LightType.BLOCK, blockPos) > 11) {
-            blockState.dropItems(world, blockPos, 0);
+            dropItems(blockState, world, blockPos);
             world.removeBlock(blockPos);
         }
     }
@@ -160,11 +125,6 @@ public class SnowLayerBlock extends Block {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LAYERS);
-    }
-
-    @Override
-    protected boolean hasSilkTouchDrops() {
-        return true;
     }
 }
 

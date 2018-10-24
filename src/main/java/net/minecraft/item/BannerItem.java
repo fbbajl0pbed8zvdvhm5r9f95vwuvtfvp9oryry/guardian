@@ -4,7 +4,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BannerBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.nbt.NbtCompound;
@@ -12,14 +11,15 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_4305217;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.Validate;
 
 public class BannerItem extends WheatSeedsItem {
     public BannerItem(Block block, Block block2, Item.Properties properties) {
         super(block, block2, properties);
-        Validate.isInstanceOf(BannerBlock.class, block);
-        Validate.isInstanceOf(BannerBlock.class, block2);
+        Validate.isInstanceOf(C_4305217.class, block);
+        Validate.isInstanceOf(C_4305217.class, block2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -40,7 +40,7 @@ public class BannerItem extends WheatSeedsItem {
     }
 
     public DyeColor getBaseColor() {
-        return ((BannerBlock)this.getBlock()).getColor();
+        return ((C_4305217)this.getBlock()).m_6707583();
     }
 
     @Environment(EnvType.CLIENT)

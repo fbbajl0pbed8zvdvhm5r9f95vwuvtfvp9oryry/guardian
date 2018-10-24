@@ -47,13 +47,6 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        if (!blockState.get(UNSTABLE)) {
-            super.dropItems(blockState, world, blockPos, f, i);
-        }
-    }
-
-    @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         if (!world.isClient() && !playerEntity.isCreative() && blockState.get(UNSTABLE)) {
             this.ignite(world, blockPos);

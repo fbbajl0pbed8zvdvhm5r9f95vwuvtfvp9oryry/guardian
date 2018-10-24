@@ -71,7 +71,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         this.goalSelector.addGoal(5, new DrownedEntity.LeaveWaterGoal(this, 1.0));
         this.goalSelector.addGoal(6, new DrownedEntity.TargetAboveWaterGoal(this, 1.0, this.world.getSeaLevel()));
         this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, true, DrownedEntity.class));
+        this.targetSelector.addGoal(1, new RevengeGoal(this, DrownedEntity.class).m_0133861(ZombiePigmanEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, new DrownedEntity.DrownedAttackPlayerGoal(this)));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
@@ -84,8 +84,8 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
         if (this.getEquipment(EquipmentSlot.OFF_HAND).isEmpty() && this.random.nextFloat() < 0.03F) {
             this.setEquipment(EquipmentSlot.OFF_HAND, new ItemStack(Items.NAUTILUS_SHELL));
             this.handDropChances[EquipmentSlot.OFF_HAND.getId()] = 2.0F;

@@ -104,8 +104,8 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
 
                 for (PathNode pathNode3 : path2.getClosed()) {
                     if (!(this.distanceToCamera(pathNode3) > 40.0F)) {
-                        DebugRenderer.renderText(String.format("%s", pathNode3.type), pathNode3.x + 0.5, pathNode3.y + 0.75, pathNode3.z + 0.5, f, -65536);
-                        DebugRenderer.renderText(
+                        DebugRenderer.m_5314584(String.format("%s", pathNode3.type), pathNode3.x + 0.5, pathNode3.y + 0.75, pathNode3.z + 0.5, f, -65536);
+                        DebugRenderer.m_5314584(
                             String.format(Locale.ROOT, "%.2f", pathNode3.f_7376914), pathNode3.x + 0.5, pathNode3.y + 0.25, pathNode3.z + 0.5, f, -65536
                         );
                     }
@@ -113,8 +113,8 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
 
                 for (PathNode pathNode4 : path2.getOpen()) {
                     if (!(this.distanceToCamera(pathNode4) > 40.0F)) {
-                        DebugRenderer.renderText(String.format("%s", pathNode4.type), pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5, f, -16776961);
-                        DebugRenderer.renderText(
+                        DebugRenderer.m_5314584(String.format("%s", pathNode4.type), pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5, f, -16776961);
+                        DebugRenderer.m_5314584(
                             String.format(Locale.ROOT, "%.2f", pathNode4.f_7376914), pathNode4.x + 0.5, pathNode4.y + 0.25, pathNode4.z + 0.5, f, -16776961
                         );
                     }
@@ -123,8 +123,8 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
                 for (int k = 0; k < path2.length(); k++) {
                     PathNode pathNode5 = path2.getNode(k);
                     if (!(this.distanceToCamera(pathNode5) > 40.0F)) {
-                        DebugRenderer.renderText(String.format("%s", pathNode5.type), pathNode5.x + 0.5, pathNode5.y + 0.75, pathNode5.z + 0.5, f, -1);
-                        DebugRenderer.renderText(
+                        DebugRenderer.m_5314584(String.format("%s", pathNode5.type), pathNode5.x + 0.5, pathNode5.y + 0.75, pathNode5.z + 0.5, f, -1);
+                        DebugRenderer.m_5314584(
                             String.format(Locale.ROOT, "%.2f", pathNode5.f_7376914), pathNode5.x + 0.5, pathNode5.y + 0.25, pathNode5.z + 0.5, f, -1
                         );
                     }

@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.structure;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -13,6 +15,10 @@ import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
 public class VillageStructure extends StructureFeature<VillageConfiguration> {
+    public VillageStructure(Function<Dynamic<?>, ? extends VillageConfiguration> function) {
+        super(function);
+    }
+
     @Override
     public String getName() {
         return "Village";
@@ -71,7 +77,7 @@ public class VillageStructure extends StructureFeature<VillageConfiguration> {
 
         public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            VillageConfiguration villageConfiguration = (VillageConfiguration)chunkGenerator.getStructureConfiguration(biome, Feature.VILLAGE);
+            VillageConfiguration villageConfiguration = chunkGenerator.getStructureConfiguration(biome, Feature.VILLAGE);
             List<VillagePieces.VillagePieceWeight> list = VillagePieces.getPieceWeights(worldGenRandom, villageConfiguration.size);
             VillagePieces.Start start = new VillagePieces.Start(0, worldGenRandom, (i << 4) + 2, (j << 4) + 2, list, villageConfiguration);
             this.pieces.add(start);

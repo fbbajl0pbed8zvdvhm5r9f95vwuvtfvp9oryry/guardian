@@ -59,7 +59,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
             snowGolemEntity.setPositionAndAngles(blockPos2.getX() + 0.5, blockPos2.getY() + 0.05, blockPos2.getZ() + 0.5, 0.0F, 0.0F);
             world.addEntity(snowGolemEntity);
 
-            for (ServerPlayerEntity serverPlayerEntity : world.getEntitiesOfType(ServerPlayerEntity.class, snowGolemEntity.getShape().expand(5.0))) {
+            for (ServerPlayerEntity serverPlayerEntity : world.getEntities(ServerPlayerEntity.class, snowGolemEntity.getShape().expand(5.0))) {
                 CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity, snowGolemEntity);
             }
 
@@ -86,7 +86,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
                 ironGolemEntity.setPositionAndAngles(blockPos3.getX() + 0.5, blockPos3.getY() + 0.05, blockPos3.getZ() + 0.5, 0.0F, 0.0F);
                 world.addEntity(ironGolemEntity);
 
-                for (ServerPlayerEntity serverPlayerEntity2 : world.getEntitiesOfType(ServerPlayerEntity.class, ironGolemEntity.getShape().expand(5.0))) {
+                for (ServerPlayerEntity serverPlayerEntity2 : world.getEntities(ServerPlayerEntity.class, ironGolemEntity.getShape().expand(5.0))) {
                     CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity2, ironGolemEntity);
                 }
 

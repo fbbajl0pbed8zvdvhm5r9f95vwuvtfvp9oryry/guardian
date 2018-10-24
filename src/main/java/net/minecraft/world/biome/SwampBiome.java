@@ -10,6 +10,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.carver.AbstractWorldCarver;
 import net.minecraft.world.gen.feature.BushConfiguration;
 import net.minecraft.world.gen.feature.DiskConfiguration;
 import net.minecraft.world.gen.feature.Feature;
@@ -17,7 +18,6 @@ import net.minecraft.world.gen.feature.GrassConfiguration;
 import net.minecraft.world.gen.feature.LakeConfiguration;
 import net.minecraft.world.gen.feature.LiquidFallConfiguration;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
-import net.minecraft.world.gen.feature.SeaGrassConfiguration;
 import net.minecraft.world.gen.feature.VeinConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.CountChanceDecoratorConfiguration;
@@ -27,17 +27,18 @@ import net.minecraft.world.gen.feature.decorator.CountRangeDecoratorConfiguratio
 import net.minecraft.world.gen.feature.decorator.CountWithExtraChanceDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.NoiseCountDecoratorConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
-import net.minecraft.world.gen.structure.WitchHutConfiguration;
-import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
+import net.minecraft.world.gen.surface.SurfaceBuilder;
 
 public final class SwampBiome extends Biome {
     protected SwampBiome() {
         super(
             new Biome.Builder()
-                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(SWAMP_SURFACE_BUILDER, GRASS_SURFACE_BUILDER_CONFIG))
+                .m_6265081(SurfaceBuilder.f_3355288, SurfaceBuilder.f_9995706)
                 .setPrecipitation(Biome.Precipitation.RAIN)
                 .setBiomeCategory(Biome.BiomeCategory.SWAMP)
                 .setDepth(-0.2F)
@@ -48,29 +49,33 @@ public final class SwampBiome extends Biome {
                 .setWaterFogColor(2302743)
                 .setParent(null)
         );
-        this.addStructure(Feature.WITCH_HUT, new WitchHutConfiguration());
+        this.addStructure(Feature.WITCH_HUT, Configuration.NONE);
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
-        this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));
-        this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
+        this.addCarver(GenerationStep.Carving.AIR, configureCarver(AbstractWorldCarver.f_6096565, new ProbabilityFeatureConfiguration(0.14285715F)));
+        this.addCarver(GenerationStep.Carving.AIR, configureCarver(AbstractWorldCarver.f_1474452, new ProbabilityFeatureConfiguration(0.02F)));
         this.addDefaultFeatures();
         this.addFeature(
             GenerationStep.Decoration.LOCAL_MODIFICATIONS,
-            configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.WATER), WATER_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(4))
+            configureFeature(
+                Feature.LAKE, new LakeConfiguration(Blocks.WATER.defaultState()), FeatureDecorator.f_8273670, new LakeChanceDecoratorConfiguration(4)
+            )
         );
         this.addFeature(
             GenerationStep.Decoration.LOCAL_MODIFICATIONS,
-            configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.LAVA), LAVA_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(80))
+            configureFeature(
+                Feature.LAKE, new LakeConfiguration(Blocks.LAVA.defaultState()), FeatureDecorator.f_9202305, new LakeChanceDecoratorConfiguration(80)
+            )
         );
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
-            configureFeature(Feature.DUNGEON, Configuration.NONE, DUNGEONS_DECORATOR, new DungeonsDecoratorConfiguration(8))
+            configureFeature(Feature.DUNGEON, Configuration.NONE, FeatureDecorator.f_3524014, new DungeonsDecoratorConfiguration(8))
         );
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIRT.defaultState(), 33),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_0315627.f_5266490, Blocks.DIRT.defaultState(), 33),
+                FeatureDecorator.f_2263920,
                 new CountRangeDecoratorConfiguration(10, 0, 0, 256)
             )
         );
@@ -78,8 +83,8 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GRAVEL.defaultState(), 33),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_0315627.f_5266490, Blocks.GRAVEL.defaultState(), 33),
+                FeatureDecorator.f_2263920,
                 new CountRangeDecoratorConfiguration(8, 0, 0, 256)
             )
         );
@@ -87,8 +92,8 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GRANITE.defaultState(), 33),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_0315627.f_5266490, Blocks.GRANITE.defaultState(), 33),
+                FeatureDecorator.f_2263920,
                 new CountRangeDecoratorConfiguration(10, 0, 0, 80)
             )
         );
@@ -96,8 +101,8 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIORITE.defaultState(), 33),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_0315627.f_5266490, Blocks.DIORITE.defaultState(), 33),
+                FeatureDecorator.f_2263920,
                 new CountRangeDecoratorConfiguration(10, 0, 0, 80)
             )
         );
@@ -105,8 +110,8 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.ANDESITE.defaultState(), 33),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_0315627.f_5266490, Blocks.ANDESITE.defaultState(), 33),
+                FeatureDecorator.f_2263920,
                 new CountRangeDecoratorConfiguration(10, 0, 0, 80)
             )
         );
@@ -114,8 +119,8 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.COAL_ORE.defaultState(), 17),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_0315627.f_5266490, Blocks.COAL_ORE.defaultState(), 17),
+                FeatureDecorator.f_2263920,
                 new CountRangeDecoratorConfiguration(20, 0, 0, 128)
             )
         );
@@ -123,8 +128,8 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.IRON_ORE.defaultState(), 9),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_0315627.f_5266490, Blocks.IRON_ORE.defaultState(), 9),
+                FeatureDecorator.f_2263920,
                 new CountRangeDecoratorConfiguration(20, 0, 0, 64)
             )
         );
@@ -132,8 +137,8 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GOLD_ORE.defaultState(), 9),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_0315627.f_5266490, Blocks.GOLD_ORE.defaultState(), 9),
+                FeatureDecorator.f_2263920,
                 new CountRangeDecoratorConfiguration(2, 0, 0, 32)
             )
         );
@@ -141,8 +146,8 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.REDSTONE_ORE.defaultState(), 8),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_0315627.f_5266490, Blocks.REDSTONE_ORE.defaultState(), 8),
+                FeatureDecorator.f_2263920,
                 new CountRangeDecoratorConfiguration(8, 0, 0, 16)
             )
         );
@@ -150,8 +155,8 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIAMOND_ORE.defaultState(), 8),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_0315627.f_5266490, Blocks.DIAMOND_ORE.defaultState(), 8),
+                FeatureDecorator.f_2263920,
                 new CountRangeDecoratorConfiguration(1, 0, 0, 16)
             )
         );
@@ -159,8 +164,8 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.LAPIS_ORE.defaultState(), 7),
-                COUNT_DEPTH_AVERAGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_0315627.f_5266490, Blocks.LAPIS_ORE.defaultState(), 7),
+                FeatureDecorator.f_3609193,
                 new CountDepthDecoratorConfiguration(1, 16, 16)
             )
         );
@@ -168,74 +173,75 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.DISK,
-                new DiskConfiguration(Blocks.CLAY, 4, 1, Lists.newArrayList(Blocks.DIRT, Blocks.CLAY)),
-                COUNT_TOP_SOLID_DECORATOR,
+                new DiskConfiguration(Blocks.CLAY.defaultState(), 4, 1, Lists.newArrayList(Blocks.DIRT.defaultState(), Blocks.CLAY.defaultState())),
+                FeatureDecorator.f_9797737,
                 new CountDecoratorConfiguration(1)
             )
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(
-                Feature.SWAMP_TREE, Configuration.NONE, COUNT_EXTRA_HEIGHT_MAP_DECORATOR, new CountWithExtraChanceDecoratorConfiguration(2, 0.1F, 1)
-            )
+            configureFeature(Feature.SWAMP_TREE, Configuration.NONE, FeatureDecorator.f_1181768, new CountWithExtraChanceDecoratorConfiguration(2, 0.1F, 1))
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFlowerFeature(Feature.SWAMP_FLOWER, COUNT_HEIGHT_MAP_32_DECORATOR, new CountDecoratorConfiguration(1))
+            configureFeature(Feature.SWAMP_FLOWER, Configuration.NONE, FeatureDecorator.f_1116800, new CountDecoratorConfiguration(1))
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(
-                Feature.GRASS, new GrassConfiguration(Blocks.GRASS.defaultState()), COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(5)
-            )
+            configureFeature(Feature.GRASS, new GrassConfiguration(Blocks.GRASS.defaultState()), FeatureDecorator.f_0467156, new CountDecoratorConfiguration(5))
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.DEAD_BUSH, Configuration.NONE, COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(1))
+            configureFeature(Feature.DEAD_BUSH, Configuration.NONE, FeatureDecorator.f_0467156, new CountDecoratorConfiguration(1))
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.LILY_PAD, Configuration.NONE, COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(4))
+            configureFeature(Feature.LILY_PAD, Configuration.NONE, FeatureDecorator.f_0467156, new CountDecoratorConfiguration(4))
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
-                Feature.BUSH, new BushConfiguration(Blocks.BROWN_MUSHROOM), COUNT_CHANCE_HEIGHT_MAP_DECORATOR, new CountChanceDecoratorConfiguration(8, 0.25F)
+                Feature.BUSH,
+                new BushConfiguration(Blocks.BROWN_MUSHROOM.defaultState()),
+                FeatureDecorator.f_6342200,
+                new CountChanceDecoratorConfiguration(8, 0.25F)
             )
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.BUSH,
-                new BushConfiguration(Blocks.RED_MUSHROOM),
-                COUNT_CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR,
+                new BushConfiguration(Blocks.RED_MUSHROOM.defaultState()),
+                FeatureDecorator.f_7235401,
                 new CountChanceDecoratorConfiguration(8, 0.125F)
             )
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
-                Feature.BUSH, new BushConfiguration(Blocks.BROWN_MUSHROOM), CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(4)
+                Feature.BUSH, new BushConfiguration(Blocks.BROWN_MUSHROOM.defaultState()), FeatureDecorator.f_1582764, new ChanceDecoratorConfiguration(4)
             )
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.BUSH, new BushConfiguration(Blocks.RED_MUSHROOM), CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(8))
+            configureFeature(
+                Feature.BUSH, new BushConfiguration(Blocks.RED_MUSHROOM.defaultState()), FeatureDecorator.f_1582764, new ChanceDecoratorConfiguration(8)
+            )
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.SUGAR_CANE, Configuration.NONE, COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(20))
+            configureFeature(Feature.SUGAR_CANE, Configuration.NONE, FeatureDecorator.f_0467156, new CountDecoratorConfiguration(20))
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.PUMPKIN_PATCH, Configuration.NONE, CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(32))
+            configureFeature(Feature.PUMPKIN_PATCH, Configuration.NONE, FeatureDecorator.f_1582764, new ChanceDecoratorConfiguration(32))
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Fluids.WATER),
-                COUNT_BIASED_RANGE_DECORATOR,
+                new LiquidFallConfiguration(Fluids.WATER.defaultState()),
+                FeatureDecorator.f_4792853,
                 new CountRangeDecoratorConfiguration(50, 8, 8, 256)
             )
         );
@@ -243,22 +249,22 @@ public final class SwampBiome extends Biome {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Fluids.LAVA),
-                COUNT_VERY_BIASED_RANGE_DECORATOR,
+                new LiquidFallConfiguration(Fluids.LAVA.defaultState()),
+                FeatureDecorator.f_5659889,
                 new CountRangeDecoratorConfiguration(20, 8, 16, 256)
             )
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(64, 0.6), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.SEA_GRASS, new NoiseCountDecoratorConfiguration(64, 0.6), FeatureDecorator.f_4720087, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_DECORATION,
-            configureFeature(Feature.FOSSIL, Configuration.NONE, CHANCE_PASSTHROUGH_DECORATOR, new ChanceDecoratorConfiguration(64))
+            configureFeature(Feature.FOSSIL, Configuration.NONE, FeatureDecorator.f_7132911, new ChanceDecoratorConfiguration(64))
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
-            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, NOPE_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.SHEEP, 12, 4, 4));
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.PIG, 10, 4, 4));

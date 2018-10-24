@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -10,6 +12,10 @@ import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class IcePatchFeature extends Feature<IcePatchConfiguration> {
     private final Block ice = Blocks.PACKED_ICE;
+
+    public IcePatchFeature(Function<Dynamic<?>, ? extends IcePatchConfiguration> function) {
+        super(function);
+    }
 
     public boolean place(
         WorldAccess worldAccess,

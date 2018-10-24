@@ -19,7 +19,6 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.tick.TickList;
 import net.minecraft.world.tick.TickPriority;
@@ -102,8 +101,7 @@ public class ServerTickList<T> implements TickList<T> {
         return this.ticksThisTick.contains(new ScheduledTick(blockPos, object));
     }
 
-    public List<ScheduledTick<T>> getScheduledTicks(WorldChunk worldChunk, boolean bl) {
-        ChunkPos chunkPos = worldChunk.getPos();
+    public List<ScheduledTick<T>> getScheduledTicks(boolean bl, ChunkPos chunkPos) {
         int i = (chunkPos.x << 4) - 2;
         int j = i + 16 + 2;
         int k = (chunkPos.z << 4) - 2;
@@ -158,8 +156,8 @@ public class ServerTickList<T> implements TickList<T> {
         }
     }
 
-    public NbtList toNbt(WorldChunk worldChunk) {
-        List<ScheduledTick<T>> list = this.getScheduledTicks(worldChunk, false);
+    public NbtList toNbt(ChunkPos chunkPos) {
+        List<ScheduledTick<T>> list = this.getScheduledTicks(false, chunkPos);
         long l = this.world.getTime();
         NbtList nbtList = new NbtList();
 

@@ -131,7 +131,7 @@ public class TitleCommand {
 
     private static int show(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, Text text, TitlesS2CPacket.Type type) throws CommandSyntaxException {
         for (ServerPlayerEntity serverPlayerEntity : collection) {
-            serverPlayerEntity.networkHandler.sendPacket(new TitlesS2CPacket(type, TextUtils.updateForEntity(commandSourceStack, text, serverPlayerEntity)));
+            serverPlayerEntity.networkHandler.sendPacket(new TitlesS2CPacket(type, TextUtils.m_2905418(commandSourceStack, text, serverPlayerEntity)));
         }
 
         if (collection.size() == 1) {

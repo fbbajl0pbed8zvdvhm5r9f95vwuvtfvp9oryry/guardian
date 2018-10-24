@@ -22,6 +22,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.ItemTags;
+import net.minecraft.unmapped.C_8477337;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -31,6 +32,8 @@ import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootContextParameters;
+import net.minecraft.world.gen.loot.LootTable;
 
 public class FishingBobberEntity extends Entity {
     private static final DataAttribute<Integer> HOOKED_ENTITY = SyncedData.registerSerializer(FishingBobberEntity.class, DataSerializers.INTEGER);
@@ -418,13 +421,13 @@ public class FishingBobberEntity extends Entity {
                 this.world.doEntityEvent(this, (byte)31);
                 i = this.hookedEntity instanceof ItemEntity ? 3 : 5;
             } else if (this.selfHitTimer > 0) {
-                LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world).setPos(new BlockPos(this));
-                builder.setLuck(this.luck + this.owner.getLuck());
-                List<ItemStack> list = this.world
-                    .getServer()
-                    .getLootTables()
-                    .get(BuiltInLootTables.FISHING_GAMEPLAY)
-                    .getRandomItems(this.random, builder.build());
+                LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world)
+                    .setParameter(LootContextParameters.POSITION, new BlockPos(this))
+                    .setParameter(LootContextParameters.TOOL, itemStack)
+                    .setRandom(this.random)
+                    .setLuck(this.luck + this.owner.getLuck());
+                LootTable lootTable = this.world.getServer().getLootTables().get(BuiltInLootTables.FISHING_GAMEPLAY);
+                List<ItemStack> list = lootTable.m_1949459(builder.build(C_8477337.f_7143492));
                 CriterionTriggers.FISHING_ROD_HOOKED.run((ServerPlayerEntity)this.owner, itemStack, this, list);
 
                 for (ItemStack itemStack2 : list) {

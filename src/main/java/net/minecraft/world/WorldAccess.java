@@ -1,18 +1,23 @@
 package net.minecraft.world;
 
+import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.tick.TickList;
@@ -43,6 +48,14 @@ public interface WorldAccess extends WorldView, SavedDataAccess, ModifiableWorld
 
     ChunkAccess getChunkAt(int i, int j);
 
+    ChunkAccess getChunkAt(int i, int j, ChunkStatus chunkStatus);
+
+    default <T extends Entity> List<T> getEntities(Class<? extends T> class_, Box box) {
+        return this.getEntities(class_, box, EntityFilter.NOT_SPECTATOR);
+    }
+
+    <T extends Entity> List<T> getEntities(Class<? extends T> class_, Box box, @Nullable java.util.function.Predicate<? super T> predicate);
+
     World getWorld();
 
     WorldData getData();
@@ -54,6 +67,10 @@ public interface WorldAccess extends WorldView, SavedDataAccess, ModifiableWorld
     }
 
     ChunkSource getChunkSource();
+
+    default boolean hasChunkAt(int i, int j) {
+        return this.getChunkSource().m_1631706(i, j);
+    }
 
     WorldStorage getStorage();
 

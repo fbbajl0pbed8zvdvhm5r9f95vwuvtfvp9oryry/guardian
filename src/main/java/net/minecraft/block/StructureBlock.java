@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
@@ -57,11 +56,6 @@ public class StructureBlock extends BlockWithBlockEntity {
                 }
             }
         }
-    }
-
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
     }
 
     @Override

@@ -34,14 +34,12 @@ import net.minecraft.util.math.Direction;
 public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements SidedInventory, Tickable {
     private static final int[] SLOTS = IntStream.range(0, 27).toArray();
     private DefaultedList<ItemStack> inventory = DefaultedList.of(27, ItemStack.EMPTY);
-    private boolean cleared;
     private int viewerCount;
     private ShulkerBoxBlockEntity.AnimationStage stage = ShulkerBoxBlockEntity.AnimationStage.CLOSED;
     private float progress;
     private float lastProgress;
     private DyeColor color;
     private boolean loadColorFromBlock;
-    private boolean brokenInCreativeMode;
 
     public ShulkerBoxBlockEntity(@Nullable DyeColor dyeColor) {
         super(BlockEntityType.SHULKER_BOX);
@@ -308,16 +306,6 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
         return true;
     }
 
-    @Override
-    public void clear() {
-        this.cleared = true;
-        super.clear();
-    }
-
-    public boolean isCleared() {
-        return this.cleared;
-    }
-
     public float getProgress(float f) {
         return this.lastProgress + (this.progress - this.lastProgress) * f;
     }
@@ -336,18 +324,6 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
     @Override
     public BlockEntityUpdateS2CPacket createUpdatePacket() {
         return new BlockEntityUpdateS2CPacket(this.pos, 10, this.toNbt());
-    }
-
-    public boolean wasBrokenInCreativeMode() {
-        return this.brokenInCreativeMode;
-    }
-
-    public void setBrokenInCreativeMode(boolean bl) {
-        this.brokenInCreativeMode = bl;
-    }
-
-    public boolean shouldSave() {
-        return !this.wasBrokenInCreativeMode() || !this.isEmpty() || this.hasCustomName() || this.lootTableId != null;
     }
 
     public enum AnimationStage {

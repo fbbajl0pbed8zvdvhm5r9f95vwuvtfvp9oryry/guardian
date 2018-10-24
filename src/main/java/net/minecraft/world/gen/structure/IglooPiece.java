@@ -16,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
@@ -48,7 +49,7 @@ public class IglooPiece {
         BlockRotation blockRotation,
         List<StructurePiece> list,
         Random random,
-        IglooConfiguration iglooConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         if (random.nextDouble() < 0.5) {
             int i = random.nextInt(8) + 4;

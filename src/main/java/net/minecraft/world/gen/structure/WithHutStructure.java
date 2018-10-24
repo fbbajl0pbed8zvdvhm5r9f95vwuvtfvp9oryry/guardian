@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.Dynamic;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
@@ -9,9 +11,14 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 
-public class WithHutStructure extends TempleFeature<WitchHutConfiguration> {
+public class WithHutStructure extends TempleFeature<FlowerConfiguration> {
     private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.WITCH, 1, 1, 1));
+
+    public WithHutStructure(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
 
     @Override
     protected String getName() {
@@ -40,7 +47,7 @@ public class WithHutStructure extends TempleFeature<WitchHutConfiguration> {
     }
 
     public boolean isWitchHut(WorldAccess worldAccess, BlockPos blockPos) {
-        StructureStart structureStart = this.findStructure(worldAccess, blockPos);
+        StructureStart structureStart = this.findStructure(worldAccess, blockPos, true);
         if (structureStart != INVALID && structureStart instanceof WithHutStructure.Start && !structureStart.getPieces().isEmpty()) {
             StructurePiece structurePiece = structureStart.getPieces().get(0);
             return structurePiece instanceof SwapHutPiece;

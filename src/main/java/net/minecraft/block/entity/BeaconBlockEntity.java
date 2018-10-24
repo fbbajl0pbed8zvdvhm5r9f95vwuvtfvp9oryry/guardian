@@ -104,7 +104,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
             int l = this.pos.getY();
             int m = this.pos.getZ();
             Box box = new Box(k, l, m, k + 1, l + 1, m + 1).expand(d).expanded(0.0, this.world.getHeight(), 0.0);
-            List<PlayerEntity> list = this.world.getEntitiesOfType(PlayerEntity.class, box);
+            List<PlayerEntity> list = this.world.getEntities(PlayerEntity.class, box);
 
             for (PlayerEntity playerEntity : list) {
                 playerEntity.addStatusEffect(new StatusEffectInstance(this.primaryEffect, j, i, true, true));
@@ -198,8 +198,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
         }
 
         if (!this.world.isClient && l < this.levels) {
-            for (ServerPlayerEntity serverPlayerEntity : this.world
-                .getEntitiesOfType(ServerPlayerEntity.class, new Box(i, j, k, i, j - 4, k).grown(10.0, 5.0, 10.0))) {
+            for (ServerPlayerEntity serverPlayerEntity : this.world.getEntities(ServerPlayerEntity.class, new Box(i, j, k, i, j - 4, k).grown(10.0, 5.0, 10.0))) {
                 CriterionTriggers.CONSTRUCT_BEACON.run(serverPlayerEntity, this);
             }
         }
@@ -266,6 +265,9 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
         this.primaryEffect = getBeaconEffect(nbtCompound.getInt("Primary"));
         this.secondaryEffect = getBeaconEffect(nbtCompound.getInt("Secondary"));
         this.levels = nbtCompound.getInt("Levels");
+        if (nbtCompound.contains("CustomName", 8)) {
+            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
+        }
     }
 
     @Override
@@ -274,6 +276,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
         nbtCompound.putInt("Primary", StatusEffect.getId(this.primaryEffect));
         nbtCompound.putInt("Secondary", StatusEffect.getId(this.secondaryEffect));
         nbtCompound.putInt("Levels", this.levels);
+        if (this.customName != null) {
+            nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
+        }
+
         return nbtCompound;
     }
 
@@ -331,12 +337,6 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
     @Override
     public boolean hasCustomName() {
         return this.customName != null;
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.customName;
     }
 
     public void setCustomName(@Nullable Text text) {

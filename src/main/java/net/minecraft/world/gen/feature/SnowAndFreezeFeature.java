@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PodzolBlock;
 import net.minecraft.block.state.BlockState;
@@ -12,13 +14,17 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class SnowAndFreezeFeature extends Feature<FeatureConfiguration> {
+public class SnowAndFreezeFeature extends Feature<FlowerConfiguration> {
+    public SnowAndFreezeFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         BlockPos.Mutable mutable2 = new BlockPos.Mutable();
@@ -38,7 +44,7 @@ public class SnowAndFreezeFeature extends Feature<FeatureConfiguration> {
                 if (biome.isSnowing(worldAccess, mutable)) {
                     worldAccess.setBlockState(mutable, Blocks.SNOW_LAYER.defaultState(), 2);
                     BlockState blockState = worldAccess.getBlockState(mutable2);
-                    if (blockState.has(PodzolBlock.SNOWY)) {
+                    if (blockState.m_7174942(PodzolBlock.SNOWY)) {
                         worldAccess.setBlockState(mutable2, blockState.set(PodzolBlock.SNOWY, true), 2);
                     }
                 }

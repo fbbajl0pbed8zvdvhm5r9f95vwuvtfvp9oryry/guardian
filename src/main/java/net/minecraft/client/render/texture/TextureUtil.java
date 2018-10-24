@@ -3,6 +3,7 @@ package net.minecraft.client.render.texture;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.FileChannel;
@@ -91,6 +92,24 @@ public class TextureUtil {
         }
 
         return byteBuffer;
+    }
+
+    public static String m_0065211(InputStream inputStream) {
+        ByteBuffer byteBuffer = null;
+
+        try {
+            byteBuffer = readResource(inputStream);
+            int i = byteBuffer.position();
+            ((Buffer)byteBuffer).rewind();
+            return MemoryUtil.memASCII(byteBuffer, i);
+        } catch (IOException var7) {
+        } finally {
+            if (byteBuffer != null) {
+                MemoryUtil.memFree(byteBuffer);
+            }
+        }
+
+        return null;
     }
 }
 

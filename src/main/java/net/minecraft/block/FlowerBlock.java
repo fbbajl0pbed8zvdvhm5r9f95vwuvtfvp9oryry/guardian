@@ -2,15 +2,20 @@ package net.minecraft.block;
 
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 
 public class FlowerBlock extends PlantBlock {
     protected static final VoxelShape SHAPE = Block.block(5.0, 0.0, 5.0, 11.0, 10.0, 11.0);
+    private final StatusEffect effect;
+    private final int effectDuration;
 
-    public FlowerBlock(Block.Properties properties) {
+    public FlowerBlock(StatusEffect statusEffect, int i, Block.Properties properties) {
         super(properties);
+        this.effect = statusEffect;
+        this.effectDuration = i * 20;
     }
 
     @Override
@@ -22,6 +27,14 @@ public class FlowerBlock extends PlantBlock {
     @Override
     public Block.OffsetType getOffsetType() {
         return Block.OffsetType.XZ;
+    }
+
+    public StatusEffect getEffect() {
+        return this.effect;
+    }
+
+    public int getEffectDuration() {
+        return this.effectDuration;
     }
 }
 

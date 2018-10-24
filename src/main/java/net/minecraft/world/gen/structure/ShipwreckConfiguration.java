@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.structure;
 
+import com.mojang.datafixers.Dynamic;
 import net.minecraft.world.gen.Configuration;
 
 public class ShipwreckConfiguration implements Configuration {
@@ -7,6 +8,11 @@ public class ShipwreckConfiguration implements Configuration {
 
     public ShipwreckConfiguration(boolean bl) {
         this.beached = bl;
+    }
+
+    public static <T> ShipwreckConfiguration m_3086730(Dynamic<T> dynamic) {
+        boolean bl = dynamic.getBoolean("is_beached", false);
+        return new ShipwreckConfiguration(bl);
     }
 }
 

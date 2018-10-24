@@ -2,8 +2,8 @@ package net.minecraft.world.chunk;
 
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.BitSet;
-import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
@@ -13,21 +13,21 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_5079592;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.registry.Registry;
-import net.minecraft.world.LightType;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.tick.ProtoTickList;
 
 public class ImposterProtoChunk extends ProtoChunk {
-    private final ChunkAccess delegate;
+    private final WorldChunk delegate;
 
-    public ImposterProtoChunk(ChunkAccess chunkAccess) {
-        super(chunkAccess.getPos(), UpgradeData.EMPTY);
-        this.delegate = chunkAccess;
+    public ImposterProtoChunk(WorldChunk worldChunk) {
+        super(worldChunk.getPos(), UpgradeData.EMPTY);
+        this.delegate = worldChunk;
     }
 
     @Nullable
@@ -75,19 +75,10 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.delegate.getSections();
     }
 
+    @Nullable
     @Override
-    public int getLight(LightType lightType, BlockPos blockPos, boolean bl) {
-        return this.delegate.getLight(lightType, blockPos, bl);
-    }
-
-    @Override
-    public int getLight(BlockPos blockPos, int i, boolean bl) {
-        return this.delegate.getLight(blockPos, i, bl);
-    }
-
-    @Override
-    public boolean hasSkyAccess(BlockPos blockPos) {
-        return this.delegate.hasSkyAccess(blockPos);
+    public C_5079592 m_2343296() {
+        return this.delegate.m_2343296();
     }
 
     @Override
@@ -135,7 +126,6 @@ public class ImposterProtoChunk extends ProtoChunk {
     public void setStructures(Map<String, StructureStart> map) {
     }
 
-    @Nullable
     @Override
     public LongSet getStructureReferences(String string) {
         return this.delegate.getStructureReferences(string);
@@ -178,11 +168,6 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void setLight(LightType lightType, boolean bl, BlockPos blockPos, int i) {
-        this.delegate.setLight(lightType, bl, blockPos, i);
-    }
-
-    @Override
     public void markForPostProcessing(BlockPos blockPos) {
     }
 
@@ -205,7 +190,7 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public List<BlockPos> getLights() {
+    public Stream<BlockPos> getLights() {
         return this.delegate.getLights();
     }
 
@@ -220,12 +205,37 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
+    public boolean hasNoiseMask() {
+        return this.delegate.hasNoiseMask();
+    }
+
+    @Override
+    public BitSet getNoiseMask() {
+        return this.delegate.getNoiseMask();
+    }
+
+    @Override
+    public void removeNoiseMask() {
+        this.delegate.removeNoiseMask();
+    }
+
+    @Override
     public BitSet getCarvingMask(GenerationStep.Carving carving) {
         return this.delegate.getCarvingMask(carving);
     }
 
+    public WorldChunk m_8442175() {
+        return this.delegate;
+    }
+
+    @Override
+    public boolean updatesHeightMaps() {
+        return this.delegate.updatesHeightMaps();
+    }
+
     @Override
     public void setUpdateHeightMaps(boolean bl) {
+        this.delegate.setUpdateHeightMaps(bl);
     }
 }
 

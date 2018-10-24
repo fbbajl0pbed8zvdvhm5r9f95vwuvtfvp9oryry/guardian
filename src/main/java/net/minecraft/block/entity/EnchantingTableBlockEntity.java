@@ -122,12 +122,6 @@ public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvi
         this.customName = text;
     }
 
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.customName;
-    }
-
     @Override
     public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
         return new EnchantingTableMenu(playerInventory, this.world, this.pos);

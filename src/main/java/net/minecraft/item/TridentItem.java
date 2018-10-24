@@ -73,6 +73,7 @@ public class TridentItem extends Item {
                             }
 
                             world.addEntity(tridentEntity);
+                            world.playSound(null, tridentEntity, SoundEvents.ITEM_TRIDENT_THROW, SoundCategory.PLAYERS, 1.0F, 1.0F);
                             if (!playerEntity.abilities.creativeMode) {
                                 playerEntity.inventory.removeItem(itemStack);
                             }
@@ -80,7 +81,6 @@ public class TridentItem extends Item {
                     }
 
                     playerEntity.incrementStat(Stats.USED.get(this));
-                    SoundEvent soundEvent = SoundEvents.ITEM_TRIDENT_THROW;
                     if (k > 0) {
                         float f = playerEntity.yaw;
                         float g = playerEntity.pitch;
@@ -93,6 +93,13 @@ public class TridentItem extends Item {
                         l *= o / n;
                         m *= o / n;
                         playerEntity.addVelocity(h, l, m);
+                        playerEntity.m_4914350(20);
+                        if (playerEntity.onGround) {
+                            float p = 1.1999999F;
+                            playerEntity.move(MoverType.SELF, 0.0, 1.1999999F, 0.0);
+                        }
+
+                        SoundEvent soundEvent;
                         if (k >= 3) {
                             soundEvent = SoundEvents.ITEM_TRIDENT_RIPTIDE_3;
                         } else if (k == 2) {
@@ -101,14 +108,8 @@ public class TridentItem extends Item {
                             soundEvent = SoundEvents.ITEM_TRIDENT_RIPTIDE_1;
                         }
 
-                        playerEntity.m_4914350(20);
-                        if (playerEntity.onGround) {
-                            float p = 1.1999999F;
-                            playerEntity.move(MoverType.SELF, 0.0, 1.1999999F, 0.0);
-                        }
+                        world.playSound(null, playerEntity, soundEvent, SoundCategory.PLAYERS, 1.0F, 1.0F);
                     }
-
-                    world.playSound(null, playerEntity.x, playerEntity.y, playerEntity.z, soundEvent, SoundCategory.PLAYERS, 1.0F, 1.0F);
                 }
             }
         }
@@ -148,8 +149,14 @@ public class TridentItem extends Item {
     public Multimap<String, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
         Multimap<String, AttributeModifier> multimap = super.getDefaultAttributeModifiers(equipmentSlot);
         if (equipmentSlot == EquipmentSlot.MAIN_HAND) {
-            multimap.put(EntityAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Tool modifier", 8.0, 0));
-            multimap.put(EntityAttributes.ATTACK_SPEED.getName(), new AttributeModifier(ATTACK_SPEED_MODIFIER_UUID, "Tool modifier", -2.9F, 0));
+            multimap.put(
+                EntityAttributes.ATTACK_DAMAGE.getName(),
+                new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Tool modifier", 8.0, AttributeModifier.C_7000130.f_2317834)
+            );
+            multimap.put(
+                EntityAttributes.ATTACK_SPEED.getName(),
+                new AttributeModifier(ATTACK_SPEED_MODIFIER_UUID, "Tool modifier", -2.9F, AttributeModifier.C_7000130.f_2317834)
+            );
         }
 
         return multimap;

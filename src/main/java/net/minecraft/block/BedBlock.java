@@ -20,9 +20,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
@@ -186,18 +184,15 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         BedPart bedPart = blockState.get(PART);
-        boolean bl = bedPart == BedPart.HEAD;
         BlockPos blockPos2 = blockPos.offset(getConnectedDirection(bedPart, blockState.get(FACING)));
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == this && blockState2.get(PART) != bedPart) {
             world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 35);
             world.doEvent(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
             if (!world.isClient && !playerEntity.isCreative()) {
-                if (bl) {
-                    blockState.dropItems(world, blockPos, 0);
-                } else {
-                    blockState2.dropItems(world, blockPos2, 0);
-                }
+                ItemStack itemStack = playerEntity.getItemInMainHand();
+                dropItems(blockState, world, blockPos, null, playerEntity, itemStack);
+                dropItems(blockState2, world, blockPos2, null, playerEntity, itemStack);
             }
 
             playerEntity.incrementStat(Stats.MINED.get(this));
@@ -213,11 +208,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         BlockPos blockPos = blockPlaceContext.getPos();
         BlockPos blockPos2 = blockPos.offset(direction);
         return blockPlaceContext.getWorld().getBlockState(blockPos2).canBeReplaced(blockPlaceContext) ? this.defaultState().set(FACING, direction) : null;
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return blockState.get(PART) == BedPart.FOOT ? Items.AIR : super.getDropItem(blockState, world, blockPos, i);
     }
 
     @Override

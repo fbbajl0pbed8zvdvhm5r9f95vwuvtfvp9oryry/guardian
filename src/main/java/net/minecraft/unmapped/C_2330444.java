@@ -26,7 +26,7 @@ public class C_2330444 extends Screen {
     private static final List<Identifier> f_3873140 = Registry.CHUNK_GENERATOR_TYPE
         .keySet()
         .stream()
-        .filter(identifier -> Registry.CHUNK_GENERATOR_TYPE.get(identifier).isPublic())
+        .filter(identifier -> Registry.CHUNK_GENERATOR_TYPE.getOrDefault(identifier).isPublic())
         .collect(Collectors.toList());
     private final CreateWorldScreen f_5124542;
     private final List<Identifier> f_2340390 = Lists.newArrayList();
@@ -46,8 +46,8 @@ public class C_2330444 extends Screen {
         }
 
         Arrays.sort(this.f_8693590, (identifierx, identifier2) -> {
-            String string = Registry.BIOME.get(identifierx).getName().getString();
-            String string2 = Registry.BIOME.get(identifier2).getName().getString();
+            String string = Registry.BIOME.getOrDefault(identifierx).getName().getString();
+            String string2 = Registry.BIOME.getOrDefault(identifier2).getName().getString();
             return string.compareTo(string2);
         });
         this.m_2487822(nbtCompound);
@@ -194,7 +194,7 @@ public class C_2330444 extends Screen {
 
         @Override
         protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
-            this.drawString(C_2330444.this.textRenderer, Registry.BIOME.get(C_2330444.this.f_8693590[i]).getName().getString(), j + 5, k + 2, 16777215);
+            this.drawString(C_2330444.this.textRenderer, Registry.BIOME.getOrDefault(C_2330444.this.f_8693590[i]).getName().getString(), j + 5, k + 2, 16777215);
         }
     }
 }

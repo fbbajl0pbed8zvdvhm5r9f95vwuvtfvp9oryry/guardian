@@ -2,6 +2,8 @@ package net.minecraft.block;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
@@ -9,7 +11,6 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -84,22 +85,10 @@ public class FlowerPotBlock extends Block {
         return true;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return this.content == Blocks.AIR ? super.getPickItem(blockView, blockPos, blockState) : new ItemStack(this.content);
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Blocks.FLOWER_POT;
-    }
-
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        super.dropItems(blockState, world, blockPos, f, i);
-        if (this.content != Blocks.AIR) {
-            dropItem(world, blockPos, new ItemStack(this.content));
-        }
     }
 
     @Override

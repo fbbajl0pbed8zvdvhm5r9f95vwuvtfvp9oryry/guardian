@@ -106,10 +106,18 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
         return k;
     }
 
-    public void set(int i, int j, int k, T object) {
+    public T set(int i, int j, int k, T object) {
         this.acquire();
-        this.set(getIndex(i, j, k), object);
+        T object2 = this.m_7724367(getIndex(i, j, k), object);
         this.release();
+        return object2;
+    }
+
+    protected T m_7724367(int i, T object) {
+        int j = this.palette.idFor(object);
+        int k = this.storage.m_5208409(i, j);
+        T object2 = this.palette.valueFor(k);
+        return object2 == null ? this.defaultValue : object2;
     }
 
     protected void set(int i, T object) {
@@ -147,16 +155,14 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
         this.release();
     }
 
-    public void read(NbtCompound nbtCompound, String string, String string2) {
+    public void read(NbtList nbtList, long[] ls) {
         this.acquire();
-        NbtList nbtList = nbtCompound.getList(string, 10);
         int i = Math.max(4, MathHelper.log2DeBruijn(nbtList.size()));
         if (i != this.bits) {
             this.setBits(i);
         }
 
         this.palette.read(nbtList);
-        long[] ls = nbtCompound.getLongArray(string2);
         int j = ls.length * 64 / 4096;
         if (this.palette == this.globalPalette) {
             Palette<T> palette = new HashMapPalette<>(this.registry, i, this.dummyPaletteResize, this.reader, this.writer);

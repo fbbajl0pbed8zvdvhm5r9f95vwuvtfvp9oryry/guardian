@@ -143,11 +143,6 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
     }
 
     @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return blockState.get(PICKLES);
-    }
-
-    @Override
     public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
         return true;
     }
