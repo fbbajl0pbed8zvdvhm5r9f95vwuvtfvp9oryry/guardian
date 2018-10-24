@@ -5,11 +5,13 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import javax.annotation.Nullable;
 import net.minecraft.command.argument.EntitySelector;
 import net.minecraft.command.argument.EntitySelectorParser;
+import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.unmapped.C_38850284;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class SelectorText extends BaseText {
+public class SelectorText extends BaseText implements C_38850284 {
     private static final Logger LOGGER = LogManager.getLogger();
     private final String pattern;
     @Nullable
@@ -33,8 +35,11 @@ public class SelectorText extends BaseText {
         return this.pattern;
     }
 
-    public Text resolve(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        return this.selector == null ? new LiteralText("") : EntitySelector.joinNames(this.selector.findEntities(commandSourceStack));
+    @Override
+    public Text m_26995187(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity) throws CommandSyntaxException {
+        return commandSourceStack != null && this.selector != null
+            ? EntitySelector.joinNames(this.selector.findEntities(commandSourceStack))
+            : new LiteralText("");
     }
 
     @Override

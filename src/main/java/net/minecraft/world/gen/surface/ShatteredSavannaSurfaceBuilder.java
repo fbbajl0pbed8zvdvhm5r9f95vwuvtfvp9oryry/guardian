@@ -1,11 +1,17 @@
 package net.minecraft.world.gen.surface;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
 
-public class ShatteredSavannaSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
+public class ShatteredSavannaSurfaceBuilder extends SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
+    public ShatteredSavannaSurfaceBuilder(Function<Dynamic<?>, ? extends BaseSurfaceBuilderConfiguration> function) {
+        super(function);
+    }
+
     public void build(
         Random random,
         ChunkAccess chunkAccess,
@@ -21,12 +27,11 @@ public class ShatteredSavannaSurfaceBuilder implements SurfaceBuilder<BaseSurfac
         BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
     ) {
         if (d > 1.75) {
-            Biome.DEFAULT_SURFACE_BUILDER.build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, Biome.STONE_SURFACE_BUILDER_CONFIG);
+            SurfaceBuilder.DEFAULT.build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, SurfaceBuilder.f_67926921);
         } else if (d > -0.5) {
-            Biome.DEFAULT_SURFACE_BUILDER
-                .build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, Biome.COARSE_DIRT_SURFACE_BUILDER_CONFIG);
+            SurfaceBuilder.DEFAULT.build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, SurfaceBuilder.f_37946188);
         } else {
-            Biome.DEFAULT_SURFACE_BUILDER.build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, Biome.GRASS_SURFACE_BUILDER_CONFIG);
+            SurfaceBuilder.DEFAULT.build(random, chunkAccess, biome, i, j, k, d, blockState, blockState2, l, m, SurfaceBuilder.f_77141475);
         }
     }
 }

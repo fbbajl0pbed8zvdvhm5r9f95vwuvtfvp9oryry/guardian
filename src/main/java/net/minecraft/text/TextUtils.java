@@ -8,9 +8,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.unmapped.C_38850284;
 
 public class TextUtils {
     public static Text mergeStyles(Text text, Style style) {
@@ -21,55 +21,11 @@ public class TextUtils {
         }
     }
 
-    public static Text updateForEntity(@Nullable CommandSourceStack commandSourceStack, Text text, @Nullable Entity entity) throws CommandSyntaxException {
-        Text text2;
-        if (text instanceof ScoreText && commandSourceStack != null) {
-            ScoreText scoreText = (ScoreText)text;
-            String string;
-            if (scoreText.getSelector() != null) {
-                List<? extends Entity> list = scoreText.getSelector().findEntities(commandSourceStack);
-                if (list.isEmpty()) {
-                    string = scoreText.getOwner();
-                } else {
-                    if (list.size() != 1) {
-                        throw EntityArgument.TOO_MANY_ENTITIES_EXCEPTION.create();
-                    }
+    public static Text m_58513138(@Nullable CommandSourceStack commandSourceStack, Text text, @Nullable Entity entity) throws CommandSyntaxException {
+        Text text2 = text instanceof C_38850284 ? ((C_38850284)text).m_26995187(commandSourceStack, entity) : text.copy();
 
-                    string = list.get(0).getScoreboardName();
-                }
-            } else {
-                string = scoreText.getOwner();
-            }
-
-            String string5 = entity != null && string.equals("*") ? entity.getScoreboardName() : string;
-            text2 = new ScoreText(string5, scoreText.getObjective());
-            ((ScoreText)text2).setValue(scoreText.getContent());
-            ((ScoreText)text2).resolve(commandSourceStack);
-        } else if (text instanceof SelectorText && commandSourceStack != null) {
-            text2 = ((SelectorText)text).resolve(commandSourceStack);
-        } else if (text instanceof LiteralText) {
-            text2 = new LiteralText(((LiteralText)text).getRawString());
-        } else if (text instanceof KeyBindingText) {
-            text2 = new KeyBindingText(((KeyBindingText)text).getName());
-        } else {
-            if (!(text instanceof TranslatableText)) {
-                return text;
-            }
-
-            Object[] objects = ((TranslatableText)text).getArgs();
-
-            for (int i = 0; i < objects.length; i++) {
-                Object object = objects[i];
-                if (object instanceof Text) {
-                    objects[i] = updateForEntity(commandSourceStack, (Text)object, entity);
-                }
-            }
-
-            text2 = new TranslatableText(((TranslatableText)text).getKey(), objects);
-        }
-
-        for (Text text8 : text.getSiblings()) {
-            text2.append(updateForEntity(commandSourceStack, text8, entity));
+        for (Text text3 : text.getSiblings()) {
+            text2.append(m_58513138(commandSourceStack, text3, entity));
         }
 
         return mergeStyles(text2, text.getStyle());

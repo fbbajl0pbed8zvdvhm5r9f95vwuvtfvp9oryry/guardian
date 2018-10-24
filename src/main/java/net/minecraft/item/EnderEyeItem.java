@@ -10,7 +10,6 @@ import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -82,7 +81,7 @@ public class EnderEyeItem extends Item {
 
         playerEntity.setHandInUse(interactionHand);
         if (!world.isClient) {
-            BlockPos blockPos = ((ServerWorld)world).getChunkSource().findNearestStructure(world, "Stronghold", new BlockPos(playerEntity), 100, false);
+            BlockPos blockPos = world.getChunkSource().getGenerator().findNearestStructure(world, "Stronghold", new BlockPos(playerEntity), 100, false);
             if (blockPos != null) {
                 EnderEyeEntity enderEyeEntity = new EnderEyeEntity(world, playerEntity.x, playerEntity.y + playerEntity.height / 2.0F, playerEntity.z);
                 enderEyeEntity.setTarget(blockPos);

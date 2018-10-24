@@ -26,6 +26,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class HorseEntity extends HorseBaseEntity {
@@ -145,7 +146,9 @@ public class HorseEntity extends HorseBaseEntity {
             int i = horseArmorTier.getBonus();
             if (i != 0) {
                 this.getAttribute(EntityAttributes.ARMOR)
-                    .addModifier(new AttributeModifier(HORSE_ARMOR_BONUS_ID, "Horse armor bonus", i, 0).setSerialized(false));
+                    .addModifier(
+                        new AttributeModifier(HORSE_ARMOR_BONUS_ID, "Horse armor bonus", i, AttributeModifier.C_61314145.ADDITION).setSerialized(false)
+                    );
             }
         }
     }
@@ -328,8 +331,8 @@ public class HorseEntity extends HorseBaseEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
         int i;
         if (entityData instanceof HorseEntity.Data) {
             i = ((HorseEntity.Data)entityData).variant;

@@ -1,6 +1,10 @@
 package net.minecraft.fluid.state;
 
+import com.mojang.datafixers.Dynamic;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
+import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,14 +12,17 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.fluid.Fluid;
+import net.minecraft.resource.Identifier;
 import net.minecraft.state.State;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.Property;
 import net.minecraft.tag.Tag;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public interface FluidState extends State<FluidState> {
     Fluid getFluid();
@@ -68,8 +75,8 @@ public interface FluidState extends State<FluidState> {
         this.getFluid().randomTick(world, blockPos, this, random);
     }
 
-    default Vec3d getFlow(WorldView worldView, BlockPos blockPos) {
-        return this.getFluid().getFlow(worldView, blockPos, this);
+    default Vec3d getFlow(BlockView blockView, BlockPos blockPos) {
+        return this.getFluid().getFlow(blockView, blockPos, this);
     }
 
     default BlockState getLegacyBlockState() {
@@ -97,6 +104,26 @@ public interface FluidState extends State<FluidState> {
 
     default boolean canBeReplaced(Fluid fluid, Direction direction) {
         return this.getFluid().canBeReplaced(this, fluid, direction);
+    }
+
+    static <T> FluidState m_81908934(Dynamic<T> dynamic) {
+        Fluid fluid = Registry.FLUID
+            .getOrDefault(new Identifier(dynamic.getElement("Name").flatMap(dynamic.getOps()::getStringValue).orElse("minecraft:empty")));
+        Optional<Map<Dynamic<T>, Dynamic<T>>> optional = dynamic.get("Properties").flatMap(Dynamic::getMapValues);
+        FluidState fluidState = fluid.defaultState();
+        if (optional.isPresent()) {
+            StateDefinition<Fluid, FluidState> stateDefinition = fluid.stateDefinition();
+
+            for (Entry<Dynamic<T>, Dynamic<T>> entry : optional.get().entrySet()) {
+                String string = entry.getKey().getStringValue().orElse("");
+                Property<?> property = stateDefinition.getProperty(string);
+                if (property != null) {
+                    fluidState = State.m_43912076(fluidState, property, string, dynamic.toString(), entry.getValue().getStringValue().orElse(""));
+                }
+            }
+        }
+
+        return fluidState;
     }
 }
 

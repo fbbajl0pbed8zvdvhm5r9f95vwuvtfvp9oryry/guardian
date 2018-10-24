@@ -3,13 +3,12 @@ package net.minecraft.entity.living.mob;
 import com.google.common.collect.Maps;
 import java.util.Arrays;
 import java.util.Map;
-import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BannerBlock;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.SkullBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -57,6 +56,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.tag.Tag;
+import net.minecraft.unmapped.C_70034155;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -67,6 +67,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootContextParameters;
 import net.minecraft.world.gen.loot.LootTable;
 
 public abstract class MobEntity extends LivingEntity {
@@ -119,6 +120,7 @@ public abstract class MobEntity extends LivingEntity {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttributes().register(EntityAttributes.FOLLOW_RANGE).setBase(16.0);
+        this.getAttributes().register(EntityAttributes.f_35907874);
     }
 
     protected PathNavigation createNavigation(World world) {
@@ -143,7 +145,12 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public MovementControl getMovementControl() {
-        return this.movementControl;
+        if (this.isRiding() && this.getMount() instanceof MobEntity) {
+            MobEntity mobEntity = (MobEntity)this.getMount();
+            return mobEntity.getMovementControl();
+        } else {
+            return this.movementControl;
+        }
     }
 
     public JumpControl getJumpControl() {
@@ -151,7 +158,12 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public PathNavigation getNavigation() {
-        return this.entityNavigation;
+        if (this.isRiding() && this.getMount() instanceof MobEntity) {
+            MobEntity mobEntity = (MobEntity)this.getMount();
+            return mobEntity.getNavigation();
+        } else {
+            return this.entityNavigation;
+        }
     }
 
     public MobVisibilityCache getMobVisibilityCache() {
@@ -446,28 +458,29 @@ public abstract class MobEntity extends LivingEntity {
         return null;
     }
 
+    @Nullable
+    public Identifier m_74652536() {
+        return this.lootTable != null ? this.lootTable : this.getDefaultLootTable();
+    }
+
     @Override
     protected void dropItemsFromLootTable(boolean bl, int i, DamageSource damageSource) {
-        Identifier identifier = this.lootTable;
-        if (identifier == null) {
-            identifier = this.getDefaultLootTable();
-        }
-
+        Identifier identifier = this.m_74652536();
         if (identifier != null) {
             LootTable lootTable = this.world.getServer().getLootTables().get(identifier);
             this.lootTable = null;
             LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world)
-                .setThisEntity(this)
-                .setDamageSource(damageSource)
-                .setPos(new BlockPos(this));
+                .setOptionalRandomSeed(this.lootTableSeed, this.random)
+                .setParameter(LootContextParameters.THIS_ENTITY, this)
+                .setParameter(LootContextParameters.POSITION, new BlockPos(this))
+                .setParameter(LootContextParameters.DAMAGE_SOURCE, damageSource)
+                .setOptionalParameter(LootContextParameters.KILLER_ENTITY, damageSource.getAttacker())
+                .setOptionalParameter(LootContextParameters.DIRECT_KILLER_ENTITY, damageSource.getSource());
             if (bl && this.attackingPlayer != null) {
-                builder = builder.setKillerPlayer(this.attackingPlayer).setLuck(this.attackingPlayer.getLuck());
+                builder = builder.setParameter(LootContextParameters.LAST_DAMAGE_PLAYER, this.attackingPlayer).setLuck(this.attackingPlayer.getLuck());
             }
 
-            for (ItemStack itemStack : lootTable.getRandomItems(this.lootTableSeed == 0L ? this.random : new Random(this.lootTableSeed), builder.build())) {
-                this.dropItem(itemStack);
-            }
-
+            lootTable.m_97532956(builder.build(C_70034155.f_42410675), this::dropItem);
             this.dropEquipment(bl, i);
         } else {
             super.dropItemsFromLootTable(bl, i, damageSource);
@@ -497,7 +510,7 @@ public abstract class MobEntity extends LivingEntity {
         super.mobTick();
         this.world.profiler.push("looting");
         if (!this.world.isClient && this.canPickupLoot() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
-            for (ItemEntity itemEntity : this.world.getEntitiesOfType(ItemEntity.class, this.getShape().grown(1.0, 0.0, 1.0))) {
+            for (ItemEntity itemEntity : this.world.getEntities(ItemEntity.class, this.getShape().grown(1.0, 0.0, 1.0))) {
                 if (!itemEntity.removed && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay()) {
                     this.updateInventory(itemEntity);
                 }
@@ -624,12 +637,6 @@ public abstract class MobEntity extends LivingEntity {
         this.world.profiler.push("mob tick");
         this.mobAiTick();
         this.world.profiler.pop();
-        if (this.isRiding() && this.getMount() instanceof MobEntity) {
-            MobEntity mobEntity = (MobEntity)this.getMount();
-            mobEntity.getNavigation().moveAlong(this.getNavigation().getPath(), 1.5);
-            mobEntity.getMovementControl().set(this.getMovementControl());
-        }
-
         this.world.profiler.push("controls");
         this.world.profiler.push("move");
         this.movementControl.tick();
@@ -649,7 +656,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public int getMaxHeadRotation() {
-        return 10;
+        return 75;
     }
 
     public void lookAt(Entity entity, float f, float g) {
@@ -696,13 +703,13 @@ public abstract class MobEntity extends LivingEntity {
         return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && worldView.isUnobstructed(this, this.getShape());
     }
 
+    public int getLimitPerChunk() {
+        return 4;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
-    }
-
-    public int getLimitPerChunk() {
-        return 4;
     }
 
     public boolean m_47978575(int i) {
@@ -828,7 +835,7 @@ public abstract class MobEntity extends LivingEntity {
 
     public static EquipmentSlot getEquipmentSlot(ItemStack itemStack) {
         Item item = itemStack.getItem();
-        if (item != Blocks.CARVED_PUMPKIN.asItem() && (!(item instanceof BlockItem) || !(((BlockItem)item).getBlock() instanceof SkullBlock))) {
+        if (item != Blocks.CARVED_PUMPKIN.asItem() && (!(item instanceof BlockItem) || !(((BlockItem)item).getBlock() instanceof BannerBlock))) {
             if (item instanceof ArmorItem) {
                 return ((ArmorItem)item).getSlot();
             } else if (item == Items.ELYTRA) {
@@ -919,8 +926,9 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Nullable
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        this.getAttribute(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, 1));
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        this.getAttribute(EntityAttributes.FOLLOW_RANGE)
+            .addModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, AttributeModifier.C_61314145.MULTIPLY_BASE));
         if (this.random.nextFloat() < 0.05F) {
             this.setLeftHanded(true);
         } else {
@@ -1050,7 +1058,7 @@ public abstract class MobEntity extends LivingEntity {
             if (this.leashNbt.hasUuid("UUID")) {
                 UUID uUID = this.leashNbt.getUuid("UUID");
 
-                for (LivingEntity livingEntity : this.world.getEntitiesOfType(LivingEntity.class, this.getShape().expand(10.0))) {
+                for (LivingEntity livingEntity : this.world.getEntities(LivingEntity.class, this.getShape().expand(10.0))) {
                     if (livingEntity.getUuid().equals(uUID)) {
                         this.attachLeash(livingEntity, true);
                         break;
@@ -1144,24 +1152,24 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     public boolean tryDamage(Entity entity) {
         float f = (float)this.getAttribute(EntityAttributes.ATTACK_DAMAGE).get();
-        int i = 0;
+        float g = (float)this.getAttribute(EntityAttributes.f_35907874).get();
         if (entity instanceof LivingEntity) {
             f += EnchantmentHelper.modifyDamage(this.getItemInMainHand(), ((LivingEntity)entity).getMobType());
-            i += EnchantmentHelper.getKnockbackLevel(this);
+            g += EnchantmentHelper.getKnockbackLevel(this);
         }
 
         boolean bl = entity.takeDamage(DamageSource.mob(this), f);
         if (bl) {
-            if (i > 0 && entity instanceof LivingEntity) {
+            if (g > 0.0F && entity instanceof LivingEntity) {
                 ((LivingEntity)entity)
-                    .applyKnockback(this, i * 0.5F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)));
+                    .applyKnockback(this, g * 0.5F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)));
                 this.velocityX *= 0.6;
                 this.velocityZ *= 0.6;
             }
 
-            int j = EnchantmentHelper.getFireAspectLevel(this);
-            if (j > 0) {
-                entity.setOnFireFor(j * 4);
+            int i = EnchantmentHelper.getFireAspectLevel(this);
+            if (i > 0) {
+                entity.setOnFireFor(i * 4);
             }
 
             if (entity instanceof PlayerEntity) {
@@ -1169,8 +1177,8 @@ public abstract class MobEntity extends LivingEntity {
                 ItemStack itemStack = this.getItemInMainHand();
                 ItemStack itemStack2 = playerEntity.isUsingItem() ? playerEntity.getItemInUse() : ItemStack.EMPTY;
                 if (!itemStack.isEmpty() && !itemStack2.isEmpty() && itemStack.getItem() instanceof AxeItem && itemStack2.getItem() == Items.SHIELD) {
-                    float g = 0.25F + EnchantmentHelper.getEfficiencyLevel(this) * 0.05F;
-                    if (this.random.nextFloat() < g) {
+                    float h = 0.25F + EnchantmentHelper.getEfficiencyLevel(this) * 0.05F;
+                    if (this.random.nextFloat() < h) {
                         playerEntity.getItemCooldownManager().set(Items.SHIELD, 100);
                         this.world.doEntityEvent(playerEntity, (byte)30);
                     }

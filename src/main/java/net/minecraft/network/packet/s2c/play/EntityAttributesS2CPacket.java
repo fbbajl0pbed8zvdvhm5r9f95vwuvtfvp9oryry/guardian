@@ -46,7 +46,14 @@ public class EntityAttributesS2CPacket implements Packet<ClientPlayPacketHandler
 
             for (int l = 0; l < k; l++) {
                 UUID uUID = packetByteBuf.readUuid();
-                list.add(new AttributeModifier(uUID, "Unknown synced attribute modifier", packetByteBuf.readDouble(), packetByteBuf.readByte()));
+                list.add(
+                    new AttributeModifier(
+                        uUID,
+                        "Unknown synced attribute modifier",
+                        packetByteBuf.readDouble(),
+                        AttributeModifier.C_61314145.m_35395144(packetByteBuf.readByte())
+                    )
+                );
             }
 
             this.entries.add(new EntityAttributesS2CPacket.Entry(string, d, list));
@@ -66,7 +73,7 @@ public class EntityAttributesS2CPacket implements Packet<ClientPlayPacketHandler
             for (AttributeModifier attributeModifier : entry.getModifiers()) {
                 packetByteBuf.writeUuid(attributeModifier.getId());
                 packetByteBuf.writeDouble(attributeModifier.get());
-                packetByteBuf.writeByte(attributeModifier.getOperation());
+                packetByteBuf.writeByte(attributeModifier.getOperation().m_90750444());
             }
         }
     }

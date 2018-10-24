@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.surface;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -11,6 +13,10 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultState();
     private static final BlockState ORANGE_TERRACOTTA = Blocks.ORANGE_TERRACOTTA.defaultState();
     private static final BlockState HARDENED_CLAY = Blocks.HARDENED_CLAY.defaultState();
+
+    public WoodedBadlandsSurfaceBuilder(Function<Dynamic<?>, ? extends BaseSurfaceBuilderConfiguration> function) {
+        super(function);
+    }
 
     @Override
     public void build(
@@ -62,7 +68,7 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                         q = p + Math.max(0, s - l);
                         if (s < l - 1) {
                             chunkAccess.setBlockState(mutable, blockState4, false);
-                            if (blockState4.getBlock() == WHITE_TERRACOTTA) {
+                            if (blockState4 == WHITE_TERRACOTTA) {
                                 chunkAccess.setBlockState(mutable, ORANGE_TERRACOTTA, false);
                             }
                         } else if (s > 86 + p * 2) {

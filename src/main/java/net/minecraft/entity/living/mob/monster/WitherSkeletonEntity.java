@@ -19,6 +19,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class WitherSkeletonEntity extends AbstractSkeletonEntity {
@@ -77,8 +78,8 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        EntityData entityData2 = super.initialize(localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        EntityData entityData2 = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(4.0);
         this.updateAttackType();
         return entityData2;
@@ -107,6 +108,11 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
         AbstractArrowEntity abstractArrowEntity = super.createArrowProjectile(f);
         abstractArrowEntity.setOnFireFor(100);
         return abstractArrowEntity;
+    }
+
+    @Override
+    public boolean canHaveStatusEffect(StatusEffectInstance statusEffectInstance) {
+        return statusEffectInstance.getEffect() == StatusEffects.WITHER ? false : super.canHaveStatusEffect(statusEffectInstance);
     }
 }
 

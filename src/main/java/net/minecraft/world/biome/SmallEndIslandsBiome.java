@@ -8,14 +8,14 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
-import net.minecraft.world.gen.structure.EndCityConfiguration;
-import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
+import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
+import net.minecraft.world.gen.surface.SurfaceBuilder;
 
-public class SmallEndIslandsBiome extends Biome {
+public final class SmallEndIslandsBiome extends Biome {
     public SmallEndIslandsBiome() {
         super(
             new Biome.Builder()
-                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, THE_END_SURFACE_BUILDER_CONFIG))
+                .m_93942393(SurfaceBuilder.DEFAULT, SurfaceBuilder.f_47003008)
                 .setPrecipitation(Biome.Precipitation.NONE)
                 .setBiomeCategory(Biome.BiomeCategory.END)
                 .setDepth(0.1F)
@@ -27,12 +27,12 @@ public class SmallEndIslandsBiome extends Biome {
                 .setParent(null)
         );
         this.addFeature(
-            GenerationStep.Decoration.RAW_GENERATION,
-            configureFeature(Feature.END_ISLAND, Configuration.NONE, SMALL_END_ISLAND_DECORATOR, DecoratorConfiguration.NONE)
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.END_ISLAND, Configuration.NONE, FeatureDecorator.END_SPIKE, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.END_CITY, new EndCityConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.END_CITY, Configuration.NONE, FeatureDecorator.NOPE, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 4, 4));
     }

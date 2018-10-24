@@ -1,6 +1,5 @@
 package net.minecraft.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ChestMenu;
@@ -59,12 +58,6 @@ public class DoubleInventory implements LockableMenuProvider {
     @Override
     public boolean hasCustomName() {
         return this.inventory1.hasCustomName() || this.inventory2.hasCustomName();
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.inventory1.hasCustomName() ? this.inventory1.getCustomName() : this.inventory2.getCustomName();
     }
 
     @Override

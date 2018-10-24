@@ -20,7 +20,7 @@ public class LlamaFollowCaravanGoal extends Goal {
         if (!this.llama.isLeashed() && !this.llama.isInCaravan()) {
             List<LlamaEntity> list = this.llama
                 .world
-                .getEntitiesOfType((Class<? extends LlamaEntity>)this.llama.getClass(), this.llama.getShape().grown(9.0, 4.0, 9.0));
+                .getEntities((Class<? extends LlamaEntity>)this.llama.getClass(), this.llama.getShape().grown(9.0, 4.0, 9.0));
             LlamaEntity llamaEntity = null;
             double d = Double.MAX_VALUE;
 

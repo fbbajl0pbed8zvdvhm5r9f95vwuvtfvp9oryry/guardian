@@ -220,7 +220,7 @@ public class ShulkerBulletEntity extends Entity {
             if (!this.world.isClient) {
                 if (this.target == null && this.targetUuid != null) {
                     for (LivingEntity livingEntity : this.world
-                        .getEntitiesOfType(LivingEntity.class, new Box(this.targetPos.add(-2, -2, -2), this.targetPos.add(2, 2, 2)))) {
+                        .getEntities(LivingEntity.class, new Box(this.targetPos.add(-2, -2, -2), this.targetPos.add(2, 2, 2)))) {
                         if (livingEntity.getUuid().equals(this.targetUuid)) {
                             this.target = livingEntity;
                             break;
@@ -232,7 +232,7 @@ public class ShulkerBulletEntity extends Entity {
 
                 if (this.owner == null && this.ownerUuid != null) {
                     for (LivingEntity livingEntity2 : this.world
-                        .getEntitiesOfType(LivingEntity.class, new Box(this.ownerPos.add(-2, -2, -2), this.ownerPos.add(2, 2, 2)))) {
+                        .getEntities(LivingEntity.class, new Box(this.ownerPos.add(-2, -2, -2), this.ownerPos.add(2, 2, 2)))) {
                         if (livingEntity2.getUuid().equals(this.ownerUuid)) {
                             this.owner = livingEntity2;
                             break;

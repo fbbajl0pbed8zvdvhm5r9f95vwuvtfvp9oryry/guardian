@@ -97,7 +97,7 @@ public class WrittenBookItem extends Item {
                     Text text2;
                     try {
                         text2 = Text.Serializer.fromJsonLenient(string);
-                        text2 = TextUtils.updateForEntity(playerEntity.createCommandSourceStack(), text2, playerEntity);
+                        text2 = TextUtils.m_58513138(playerEntity.createCommandSourceStack(), text2, playerEntity);
                     } catch (Exception exception) {
                         text2 = new LiteralText(string);
                     }

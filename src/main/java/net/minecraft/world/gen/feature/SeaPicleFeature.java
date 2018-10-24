@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SeaPickleBlock;
 import net.minecraft.block.state.BlockState;
@@ -10,6 +12,10 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
 
 public class SeaPicleFeature extends Feature<SeaPicleConfiguration> {
+    public SeaPicleFeature(Function<Dynamic<?>, ? extends SeaPicleConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, Random random, BlockPos blockPos, SeaPicleConfiguration seaPicleConfiguration
     ) {

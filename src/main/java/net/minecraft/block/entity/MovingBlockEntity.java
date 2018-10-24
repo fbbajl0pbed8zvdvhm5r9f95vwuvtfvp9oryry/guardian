@@ -286,7 +286,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
                     this.world.setBlockState(this.pos, this.movedState, 84);
                     Block.updateOrBreak(this.movedState, blockState, this.world, this.pos, 3);
                 } else {
-                    if (blockState.has(Properties.WATERLOGGED) && blockState.get(Properties.WATERLOGGED)) {
+                    if (blockState.m_32529332(Properties.WATERLOGGED) && blockState.get(Properties.WATERLOGGED)) {
                         blockState = blockState.set(Properties.WATERLOGGED, false);
                     }
 

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import java.util.Queue;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.fluid.Fluids;
@@ -66,7 +67,8 @@ public class SpongeBlock extends Block {
                             queue.add(new Pair<>(blockPos3, j + 1));
                         }
                     } else if (material == Material.WATER_PLANT || material == Material.REPLACEABLE_WATER_PLANT) {
-                        blockState.dropItems(world, blockPos3, 0);
+                        BlockEntity blockEntity = blockState.getBlock().hasBlockEntity() ? world.getBlockEntity(blockPos3) : null;
+                        dropItems(blockState, world, blockPos3, blockEntity);
                         world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 3);
                         i++;
                         if (j < 6) {

@@ -1,5 +1,10 @@
 package net.minecraft.world.gen.structure;
 
+import com.mojang.datafixers.Dynamic;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
@@ -10,6 +15,10 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class OceanRuinStructure extends TempleFeature<OceanRuinConfiguration> {
+    public OceanRuinStructure(Function<Dynamic<?>, ? extends OceanRuinConfiguration> function) {
+        super(function);
+    }
+
     @Override
     public String getName() {
         return "Ocean_Ruin";
@@ -47,7 +56,7 @@ public class OceanRuinStructure extends TempleFeature<OceanRuinConfiguration> {
 
         public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            OceanRuinConfiguration oceanRuinConfiguration = (OceanRuinConfiguration)chunkGenerator.getStructureConfiguration(biome, Feature.OCEAN_RUIN);
+            OceanRuinConfiguration oceanRuinConfiguration = chunkGenerator.getStructureConfiguration(biome, Feature.OCEAN_RUIN);
             int k = i * 16;
             int l = j * 16;
             BlockPos blockPos = new BlockPos(k, 90, l);
@@ -59,8 +68,24 @@ public class OceanRuinStructure extends TempleFeature<OceanRuinConfiguration> {
     }
 
     public enum Type {
-        WARM,
-        COLD;
+        WARM("warm"),
+        COLD("cold");
+
+        private static final Map<String, OceanRuinStructure.Type> f_68276305 = Arrays.stream(values())
+            .collect(Collectors.toMap(OceanRuinStructure.Type::m_17212088, type -> (OceanRuinStructure.Type)type));
+        private final String f_80298815;
+
+        Type(String string) {
+            this.f_80298815 = string;
+        }
+
+        public String m_17212088() {
+            return this.f_80298815;
+        }
+
+        public static OceanRuinStructure.Type m_89899097(String string) {
+            return f_68276305.get(string);
+        }
     }
 }
 

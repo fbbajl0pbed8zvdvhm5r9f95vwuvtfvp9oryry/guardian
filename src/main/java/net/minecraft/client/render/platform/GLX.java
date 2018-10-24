@@ -1,9 +1,12 @@
 package net.minecraft.client.render.platform;
 
+import com.google.common.base.Joiner;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -14,6 +17,13 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.Utils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.lwjgl.Version;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.glfw.GLFWErrorCallback;
+import org.lwjgl.glfw.GLFWErrorCallbackI;
+import org.lwjgl.glfw.GLFWVidMode;
 import org.lwjgl.opengl.ARBFramebufferObject;
 import org.lwjgl.opengl.ARBMultitexture;
 import org.lwjgl.opengl.ARBShaderObjects;
@@ -34,6 +44,7 @@ import oshi.hardware.Processor;
 
 @Environment(EnvType.CLIENT)
 public class GLX {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static boolean isNvidia;
     public static boolean isAmd;
     public static int GL_FRAMEBUFFER;
@@ -99,6 +110,79 @@ public class GLX {
         hashMap.put(1286, "Operation on incomplete framebuffer");
         hashMap.put(1286, "Operation on incomplete framebuffer");
     });
+
+    public static String m_99396081() {
+        return GLFW.glfwGetCurrentContext() == 0L
+            ? "NO CONTEXT"
+            : GlStateManager.getString(7937) + " GL version " + GlStateManager.getString(7938) + ", " + GlStateManager.getString(7936);
+    }
+
+    public static int m_10340337(Window window) {
+        long l = GLFW.glfwGetWindowMonitor(window.getWindow());
+        if (l == 0L) {
+            l = GLFW.glfwGetPrimaryMonitor();
+        }
+
+        GLFWVidMode gLFWVidMode = l == 0L ? null : GLFW.glfwGetVideoMode(l);
+        return gLFWVidMode == null ? 0 : gLFWVidMode.refreshRate();
+    }
+
+    public static String m_89035436() {
+        return Version.getVersion();
+    }
+
+    public static void m_05664291() {
+        Window.checkGlfwError((integer, stringx) -> {
+            throw new IllegalStateException(String.format("GLFW error before init: [0x%X]%s", integer, stringx));
+        });
+        List<String> list = Lists.newArrayList();
+        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback((i, l) -> list.add(String.format("GLFW error during init: [0x%X]%s", i, l)));
+        if (!GLFW.glfwInit()) {
+            throw new IllegalStateException("Failed to initialize GLFW, errors: " + Joiner.on(",").join(list));
+        }
+
+        Utils.time = () -> (long)(GLFW.glfwGetTime() * 1.0E9);
+
+        for (String string : list) {
+            LOGGER.error("GLFW error collected during initialization: {}", string);
+        }
+
+        m_95383413(gLFWErrorCallback);
+    }
+
+    public static void m_95383413(GLFWErrorCallbackI gLFWErrorCallbackI) {
+        GLFW.glfwSetErrorCallback(gLFWErrorCallbackI).free();
+    }
+
+    public static boolean m_66630548(Window window) {
+        return GLFW.glfwWindowShouldClose(window.getWindow());
+    }
+
+    public static void m_02537969() {
+        GLFW.glfwPollEvents();
+    }
+
+    public static String m_72438454() {
+        return GlStateManager.getString(7938);
+    }
+
+    public static String m_79901666() {
+        return GlStateManager.getString(7937);
+    }
+
+    public static String m_54460475() {
+        return GlStateManager.getString(7936);
+    }
+
+    public static void m_07228859() {
+        if (GL.getCapabilities().GL_NV_fog_distance) {
+            GlStateManager.fog(34138, 34139);
+        }
+    }
+
+    public static boolean m_91529298() {
+        return GL.getCapabilities().OpenGL20;
+    }
 
     public static void init() {
         GLCapabilities gLCapabilities = GL.getCapabilities();

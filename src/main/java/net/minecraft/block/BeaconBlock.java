@@ -8,7 +8,6 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.util.math.BlockPos;
@@ -16,7 +15,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.WorldChunk;
 
 public class BeaconBlock extends BlockWithBlockEntity {
     public BeaconBlock(Block.Properties properties) {
@@ -80,17 +78,15 @@ public class BeaconBlock extends BlockWithBlockEntity {
 
     public static void updateBeam(World world, BlockPos blockPos) {
         HttpUtil.DOWNLOAD_THREAD_FACTORY.submit(() -> {
-            WorldChunk worldChunk = world.getChunk(blockPos);
-
             for (int i = blockPos.getY() - 1; i >= 0; i--) {
                 BlockPos blockPos2 = new BlockPos(blockPos.getX(), i, blockPos.getZ());
-                if (!worldChunk.hasSkyAccess(blockPos2)) {
+                if (!world.hasSkyAccess(blockPos2)) {
                     break;
                 }
 
                 BlockState blockState = world.getBlockState(blockPos2);
                 if (blockState.getBlock() == Blocks.BEACON) {
-                    ((ServerWorld)world).executeTask(() -> {
+                    world.getServer().submitAsync(() -> {
                         BlockEntity blockEntity = world.getBlockEntity(blockPos2);
                         if (blockEntity instanceof BeaconBlockEntity) {
                             ((BeaconBlockEntity)blockEntity).update();

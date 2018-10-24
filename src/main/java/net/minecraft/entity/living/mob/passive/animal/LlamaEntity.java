@@ -49,6 +49,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
@@ -239,8 +240,8 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
         this.setRandomStrength();
         int i;
         if (entityData instanceof LlamaEntity.Data) {
@@ -422,9 +423,8 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
             }
 
             BlockState blockState = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.lastYaw, this.z));
-            Block block = blockState.getBlock();
             if (!blockState.isAir() && !this.isSilent()) {
-                BlockSounds blockSounds = block.getSounds();
+                BlockSounds blockSounds = blockState.m_40112543();
                 this.world
                     .playSound(
                         null,
@@ -523,7 +523,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     static class LlamaRevengeGoal extends RevengeGoal {
         public LlamaRevengeGoal(LlamaEntity llamaEntity) {
-            super(llamaEntity, false);
+            super(llamaEntity);
         }
 
         @Override

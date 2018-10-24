@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -8,13 +10,17 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class GlowstoneClusterFeature extends Feature<FeatureConfiguration> {
+public class GlowstoneClusterFeature extends Feature<FlowerConfiguration> {
+    public GlowstoneClusterFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         if (!worldAccess.isAir(blockPos)) {
             return false;

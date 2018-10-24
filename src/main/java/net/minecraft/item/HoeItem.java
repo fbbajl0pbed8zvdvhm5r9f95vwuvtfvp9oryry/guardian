@@ -72,8 +72,14 @@ public class HoeItem extends ToolItem {
     public Multimap<String, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
         Multimap<String, AttributeModifier> multimap = super.getDefaultAttributeModifiers(equipmentSlot);
         if (equipmentSlot == EquipmentSlot.MAIN_HAND) {
-            multimap.put(EntityAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Weapon modifier", 0.0, 0));
-            multimap.put(EntityAttributes.ATTACK_SPEED.getName(), new AttributeModifier(ATTACK_SPEED_MODIFIER_UUID, "Weapon modifier", this.attackSpeed, 0));
+            multimap.put(
+                EntityAttributes.ATTACK_DAMAGE.getName(),
+                new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Weapon modifier", 0.0, AttributeModifier.C_61314145.ADDITION)
+            );
+            multimap.put(
+                EntityAttributes.ATTACK_SPEED.getName(),
+                new AttributeModifier(ATTACK_SPEED_MODIFIER_UUID, "Weapon modifier", this.attackSpeed, AttributeModifier.C_61314145.ADDITION)
+            );
         }
 
         return multimap;

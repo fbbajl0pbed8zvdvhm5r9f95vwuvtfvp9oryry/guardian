@@ -2,9 +2,11 @@ package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -18,9 +20,14 @@ import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 
-public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfiguration> {
+public class OceanMonumentStructure extends StructureFeature<FlowerConfiguration> {
     private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.GUARDIAN, 1, 2, 4));
+
+    public OceanMonumentStructure(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
 
     @Override
     protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {

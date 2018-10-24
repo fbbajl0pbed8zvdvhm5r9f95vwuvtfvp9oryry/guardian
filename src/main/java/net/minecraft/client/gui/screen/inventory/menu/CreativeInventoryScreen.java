@@ -17,6 +17,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.search.SearchRegistry;
+import net.minecraft.client.search.SearchTree;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -32,6 +33,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.TooltipFlag;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.ItemTags;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -328,13 +330,21 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private void search() {
         CreativeInventoryScreen.CreativePlayerMenu creativePlayerMenu = (CreativeInventoryScreen.CreativePlayerMenu)this.menu;
         creativePlayerMenu.items.clear();
-        if (this.searchField.getText().isEmpty()) {
+        String string = this.searchField.getText();
+        if (string.isEmpty()) {
             for (Item item : Registry.ITEM) {
                 item.addToCreativeMenu(CreativeModeTab.SEARCH, creativePlayerMenu.items);
             }
         } else {
-            creativePlayerMenu.items
-                .addAll(this.minecraft.getSearchTree(SearchRegistry.CREATIVE_NAMES).search(this.searchField.getText().toLowerCase(Locale.ROOT)));
+            SearchTree<ItemStack> searchTree;
+            if (string.startsWith("#")) {
+                string = string.substring(1);
+                searchTree = this.minecraft.getSearchTree(SearchRegistry.f_61090001);
+            } else {
+                searchTree = this.minecraft.getSearchTree(SearchRegistry.CREATIVE_NAMES);
+            }
+
+            creativePlayerMenu.items.addAll(searchTree.search(string.toLowerCase(Locale.ROOT)));
         }
 
         this.scrollPosition = 0.0F;
@@ -581,6 +591,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                         }
                     }
                 }
+            }
+
+            for (Identifier identifier : ItemTags.getAll().getMatching(itemStack.getItem())) {
+                list2.add(1, "" + Formatting.BOLD + Formatting.DARK_PURPLE + "#" + identifier.toString());
             }
 
             if (creativeModeTab != null) {

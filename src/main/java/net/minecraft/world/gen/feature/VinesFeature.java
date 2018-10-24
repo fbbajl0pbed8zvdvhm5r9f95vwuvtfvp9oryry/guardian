@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.state.BlockState;
@@ -10,13 +12,17 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class VinesFeature extends Feature<FeatureConfiguration> {
+public class VinesFeature extends Feature<FlowerConfiguration> {
+    public VinesFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
 

@@ -43,6 +43,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public abstract class AbstractSkeletonEntity extends MonsterEntity implements RangedAttackMob {
     private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(AbstractSkeletonEntity.class, DataSerializers.BOOLEAN);
@@ -75,7 +76,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
         this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, false));
+        this.targetSelector.addGoal(1, new RevengeGoal(this));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, TurtleEntity.class, 10, true, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER));
@@ -147,8 +148,8 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
         this.updateAttackType();

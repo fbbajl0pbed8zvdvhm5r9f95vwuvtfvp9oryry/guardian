@@ -10,10 +10,11 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.server.ChunkHolder;
+import net.minecraft.unmapped.C_04050123;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -27,34 +28,23 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public boolean isAt(int i, int j) {
-        return i == this.chunkX && j == this.chunkZ;
-    }
-
-    @Override
-    public void populateHeightMapOnly() {
-    }
-
-    @Override
-    public void populateHeightMap() {
-    }
-
-    @Override
-    public BlockState getBlockState(BlockPos blockPos) {
+    public BlockState getBlockState(int i, int j, int k) {
         return Blocks.VOID_AIR.defaultState();
     }
 
     @Override
-    public int getLight(LightType lightType, BlockPos blockPos, boolean bl) {
-        return lightType.defaultValue;
+    public int getBlockOpacity(int i, int j, int k) {
+        return this.getMaxLight();
+    }
+
+    @Nullable
+    @Override
+    public C_04050123 m_42073865() {
+        return null;
     }
 
     @Override
-    public void setLight(LightType lightType, boolean bl, BlockPos blockPos, int i) {
-    }
-
-    @Override
-    public int getLight(BlockPos blockPos, int i, boolean bl) {
+    public int getBlockLight(int i, int j, int k) {
         return 0;
     }
 
@@ -68,11 +58,6 @@ public class EmptyChunk extends WorldChunk {
 
     @Override
     public void removeEntity(Entity entity, int i) {
-    }
-
-    @Override
-    public boolean hasSkyAccess(BlockPos blockPos) {
-        return false;
     }
 
     @Nullable
@@ -114,11 +99,6 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public boolean shouldSave(boolean bl) {
-        return false;
-    }
-
-    @Override
     public boolean isEmpty() {
         return true;
     }
@@ -126,6 +106,11 @@ public class EmptyChunk extends WorldChunk {
     @Override
     public boolean isEmpty(int i, int j) {
         return true;
+    }
+
+    @Override
+    public ChunkHolder.C_75441385 m_90749287() {
+        return ChunkHolder.C_75441385.BORDER;
     }
 }
 

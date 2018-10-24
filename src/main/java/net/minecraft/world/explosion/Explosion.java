@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.Entity;
@@ -21,6 +22,8 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -28,6 +31,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootContextParameters;
 
 public class Explosion {
     private final boolean createFire;
@@ -204,8 +209,15 @@ public class Explosion {
                 }
 
                 if (!blockState.isAir()) {
-                    if (block.shouldDropItemsOnExplosion(this)) {
-                        blockState.dropItems(this.world, blockPos, 1.0F / this.power, 0);
+                    if (block.shouldDropItemsOnExplosion(this) && this.world instanceof ServerWorld) {
+                        BlockEntity blockEntity = block.hasBlockEntity() ? this.world.getBlockEntity(blockPos) : null;
+                        LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world)
+                            .setRandom(this.world.random)
+                            .setParameter(LootContextParameters.POSITION, blockPos)
+                            .setParameter(LootContextParameters.TOOL, ItemStack.EMPTY)
+                            .setParameter(LootContextParameters.EXPLOSION_RADIUS, this.power)
+                            .setOptionalParameter(LootContextParameters.BLOCK_ENTITY, blockEntity);
+                        Block.dropItems(blockState, builder);
                     }
 
                     this.world.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);

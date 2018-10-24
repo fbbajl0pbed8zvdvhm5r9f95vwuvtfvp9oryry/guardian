@@ -1,136 +1,114 @@
 package net.minecraft.server;
 
-import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.function.Predicate;
+import com.google.common.collect.Maps;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
-import net.minecraft.network.packet.s2c.play.ForgetWorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.chunk.ServerChunkCache;
+import net.minecraft.unmapped.C_04050123;
+import net.minecraft.unmapped.C_08834914;
+import net.minecraft.unmapped.C_71214466;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.LightType;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class ChunkHolder {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private final ChunkMap chunkMap;
-    private final List<ServerPlayerEntity> players = Lists.newArrayList();
+    private static final ChunkStatus[] f_53490783 = ChunkStatus.values();
+    private static final ChunkHolder.C_75441385[] f_33747362 = ChunkHolder.C_75441385.values();
+    private final Map<ChunkStatus, CompletableFuture<ChunkAccess>> f_26594164 = Maps.newEnumMap(ChunkStatus.class);
+    @Nullable
+    private CompletableFuture<WorldChunk> f_51113260;
+    @Nullable
+    private CompletableFuture<WorldChunk> f_01061166;
+    private int f_60002653;
+    private final C_71214466 f_45375066;
     private final ChunkPos pos;
     private final short[] dirtyBlocks = new short[64];
-    @Nullable
-    private WorldChunk chunk;
     private int blocksChanged;
     private int dirtySections;
-    private long lastUpdateTime;
-    private boolean populated;
+    private int f_01509105;
+    private int f_29580497;
+    private final C_04050123 f_52229468;
 
-    public ChunkHolder(ChunkMap chunkMap, int i, int j) {
-        this.chunkMap = chunkMap;
-        this.pos = new ChunkPos(i, j);
-        ServerChunkCache serverChunkCache = chunkMap.getWorld().getChunkSource();
-        serverChunkCache.reloadChunk(i, j);
-        this.chunk = serverChunkCache.getChunk(i, j, true, false);
+    public ChunkHolder(ServerChunkCache serverChunkCache, ChunkPos chunkPos, int i, C_04050123 c_04050123, C_71214466 c_71214466) {
+        this.pos = chunkPos;
+        this.f_52229468 = c_04050123;
+        this.f_45375066 = c_71214466;
+        this.m_98696975(serverChunkCache, ServerChunkCache.f_31875654 + 1, i);
     }
 
-    public ChunkPos getPos() {
-        return this.pos;
+    @Nullable
+    public CompletableFuture<ChunkAccess> m_10026509(ChunkStatus chunkStatus) {
+        return this.f_26594164.get(chunkStatus);
     }
 
-    public void addPlayer(ServerPlayerEntity serverPlayerEntity) {
-        if (this.players.contains(serverPlayerEntity)) {
-            LOGGER.debug("Failed to add player. {} already is in chunk {}, {}", serverPlayerEntity, this.pos.x, this.pos.z);
-        } else {
-            if (this.players.isEmpty()) {
-                this.lastUpdateTime = this.chunkMap.getWorld().getTime();
-            }
-
-            this.players.add(serverPlayerEntity);
-            if (this.populated) {
-                this.sendChunk(serverPlayerEntity);
-            }
-        }
+    @Nullable
+    public CompletableFuture<ChunkAccess> m_96207847(ChunkStatus chunkStatus) {
+        return m_18316989(this.f_60002653).isAtLeast(chunkStatus) ? this.f_26594164.get(chunkStatus) : null;
     }
 
-    public void removePlayer(ServerPlayerEntity serverPlayerEntity) {
-        if (this.players.contains(serverPlayerEntity)) {
-            if (this.populated) {
-                serverPlayerEntity.networkHandler.sendPacket(new ForgetWorldChunkS2CPacket(this.pos.x, this.pos.z));
-            }
-
-            this.players.remove(serverPlayerEntity);
-            if (this.players.isEmpty()) {
-                this.chunkMap.unload(this);
-            }
-        }
+    @Nullable
+    public CompletableFuture<WorldChunk> m_49953931() {
+        return this.f_51113260;
     }
 
-    public boolean load(boolean bl) {
-        if (this.chunk != null) {
-            return true;
-        }
-
-        this.chunk = this.chunkMap.getWorld().getChunkSource().getChunk(this.pos.x, this.pos.z, true, bl);
-        return this.chunk != null;
+    @Nullable
+    public CompletableFuture<WorldChunk> m_55678831() {
+        return this.f_01061166;
     }
 
-    public boolean populate() {
-        if (this.populated) {
-            return true;
-        }
+    @Nullable
+    public WorldChunk m_80853977() {
+        CompletableFuture<WorldChunk> completableFuture = this.f_51113260;
+        return completableFuture == null ? null : completableFuture.getNow(null);
+    }
 
-        if (this.chunk == null) {
-            return false;
-        }
-
-        if (!this.chunk.isPopulated()) {
-            return false;
-        }
-
-        this.blocksChanged = 0;
-        this.dirtySections = 0;
-        this.populated = true;
-        if (!this.players.isEmpty()) {
-            Packet<?> packet = new WorldChunkS2CPacket(this.chunk, 65535);
-
-            for (ServerPlayerEntity serverPlayerEntity : this.players) {
-                serverPlayerEntity.networkHandler.sendPacket(packet);
-                this.chunkMap.getWorld().getEntityMap().addPlayer(serverPlayerEntity, this.chunk);
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public ChunkStatus m_43429543() {
+        for (int i = f_53490783.length - 1; i >= 0; i--) {
+            ChunkStatus chunkStatus = f_53490783[i];
+            CompletableFuture<ChunkAccess> completableFuture = this.f_26594164.get(chunkStatus);
+            if (completableFuture != null) {
+                return chunkStatus;
             }
         }
 
-        return true;
+        return null;
     }
 
-    public void sendChunk(ServerPlayerEntity serverPlayerEntity) {
-        if (this.populated) {
-            serverPlayerEntity.networkHandler.sendPacket(new WorldChunkS2CPacket(this.chunk, 65535));
-            this.chunkMap.getWorld().getEntityMap().addPlayer(serverPlayerEntity, this.chunk);
+    @Nullable
+    public ChunkAccess m_07544169() {
+        for (int i = f_53490783.length - 1; i >= 0; i--) {
+            ChunkStatus chunkStatus = f_53490783[i];
+            CompletableFuture<ChunkAccess> completableFuture = this.f_26594164.get(chunkStatus);
+            if (completableFuture != null) {
+                ChunkAccess chunkAccess = completableFuture.getNow(null);
+                if (chunkAccess != null) {
+                    return chunkAccess;
+                }
+            }
         }
-    }
 
-    public void updateInhabitedTime() {
-        long l = this.chunkMap.getWorld().getTime();
-        if (this.chunk != null) {
-            this.chunk.setInhabitedTime(this.chunk.getInhabitedTime() + l - this.lastUpdateTime);
-        }
-
-        this.lastUpdateTime = l;
+        return null;
     }
 
     public void onBlockChanged(int i, int j, int k) {
-        if (this.populated) {
-            if (this.blocksChanged == 0) {
-                this.chunkMap.markDirty(this);
-            }
-
+        WorldChunk worldChunk = this.m_80853977();
+        if (worldChunk != null) {
             this.dirtySections |= 1 << (j >> 4);
             if (this.blocksChanged < 64) {
                 short s = (short)(i << 12 | k << 8 | j);
@@ -146,98 +124,146 @@ public class ChunkHolder {
         }
     }
 
-    public void sendPacket(Packet<?> packet) {
-        if (this.populated) {
-            for (int i = 0; i < this.players.size(); i++) {
-                this.players.get(i).networkHandler.sendPacket(packet);
+    public void m_88239860(LightType lightType, int i) {
+        WorldChunk worldChunk = this.m_80853977();
+        if (worldChunk != null) {
+            if (lightType == LightType.SKY) {
+                this.f_29580497 |= 1 << i - -1;
+            } else {
+                this.f_01509105 |= 1 << i - -1;
             }
         }
     }
 
-    public void sendChanges() {
-        if (this.populated && this.chunk != null) {
-            if (this.blocksChanged != 0) {
-                if (this.blocksChanged == 1) {
-                    int i = (this.dirtyBlocks[0] >> 12 & 15) + this.pos.x * 16;
-                    int j = this.dirtyBlocks[0] & 255;
-                    int k = (this.dirtyBlocks[0] >> 8 & 15) + this.pos.z * 16;
-                    BlockPos blockPos = new BlockPos(i, j, k);
-                    this.sendPacket(new BlockUpdateS2CPacket(this.chunkMap.getWorld(), blockPos));
-                    if (this.chunkMap.getWorld().getBlockState(blockPos).getBlock().hasBlockEntity()) {
-                        this.sendBlockEntityUpdate(this.chunkMap.getWorld().getBlockEntity(blockPos));
-                    }
-                } else if (this.blocksChanged == 64) {
-                    this.sendPacket(new WorldChunkS2CPacket(this.chunk, this.dirtySections));
-                } else {
-                    this.sendPacket(new BlocksUpdateS2CPacket(this.blocksChanged, this.dirtyBlocks, this.chunk));
+    public void sendChanges(WorldChunk worldChunk, int i) {
+        if (this.blocksChanged != 0 || this.f_29580497 != 0 || this.f_01509105 != 0) {
+            World world = worldChunk.getWorld();
+            if (this.blocksChanged == 1) {
+                int j = (this.dirtyBlocks[0] >> 12 & 15) + this.pos.x * 16;
+                int k = this.dirtyBlocks[0] & 255;
+                int l = (this.dirtyBlocks[0] >> 8 & 15) + this.pos.z * 16;
+                BlockPos blockPos = new BlockPos(j, k, l);
+                this.sendPacket(new BlockUpdateS2CPacket(world, blockPos), false, i);
+                if (world.getBlockState(blockPos).getBlock().hasBlockEntity()) {
+                    this.sendBlockEntityUpdate(world, blockPos, i);
+                }
+            } else if (this.blocksChanged == 64) {
+                this.sendPacket(new WorldChunkS2CPacket(worldChunk, this.dirtySections), false, i);
+            } else if (this.blocksChanged != 0) {
+                this.sendPacket(new BlocksUpdateS2CPacket(this.blocksChanged, this.dirtyBlocks, worldChunk), false, i);
 
-                    for (int l = 0; l < this.blocksChanged; l++) {
-                        int m = (this.dirtyBlocks[l] >> 12 & 15) + this.pos.x * 16;
-                        int n = this.dirtyBlocks[l] & 255;
-                        int o = (this.dirtyBlocks[l] >> 8 & 15) + this.pos.z * 16;
-                        BlockPos blockPos2 = new BlockPos(m, n, o);
-                        if (this.chunkMap.getWorld().getBlockState(blockPos2).getBlock().hasBlockEntity()) {
-                            this.sendBlockEntityUpdate(this.chunkMap.getWorld().getBlockEntity(blockPos2));
-                        }
+                for (int m = 0; m < this.blocksChanged; m++) {
+                    int n = (this.dirtyBlocks[m] >> 12 & 15) + this.pos.x * 16;
+                    int o = this.dirtyBlocks[m] & 255;
+                    int p = (this.dirtyBlocks[m] >> 8 & 15) + this.pos.z * 16;
+                    BlockPos blockPos2 = new BlockPos(n, o, p);
+                    if (world.getBlockState(blockPos2).getBlock().hasBlockEntity()) {
+                        this.sendBlockEntityUpdate(world, blockPos2, i);
                     }
                 }
+            }
 
-                this.blocksChanged = 0;
-                this.dirtySections = 0;
+            this.blocksChanged = 0;
+            this.dirtySections = 0;
+            if (this.f_29580497 != 0 || this.f_01509105 != 0) {
+                this.sendPacket(new C_08834914(worldChunk.getPos(), this.f_52229468, this.f_29580497, this.f_01509105), true, i);
+                this.f_29580497 = 0;
+                this.f_01509105 = 0;
             }
         }
     }
 
-    private void sendBlockEntityUpdate(@Nullable BlockEntity blockEntity) {
+    private void sendBlockEntityUpdate(World world, BlockPos blockPos, int i) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity != null) {
             BlockEntityUpdateS2CPacket blockEntityUpdateS2CPacket = blockEntity.createUpdatePacket();
             if (blockEntityUpdateS2CPacket != null) {
-                this.sendPacket(blockEntityUpdateS2CPacket);
+                this.sendPacket(blockEntityUpdateS2CPacket, false, i);
             }
         }
     }
 
-    public boolean hasPlayer(ServerPlayerEntity serverPlayerEntity) {
-        return this.players.contains(serverPlayerEntity);
-    }
-
-    public boolean hasPlayer(Predicate<ServerPlayerEntity> predicate) {
-        return this.players.stream().anyMatch(predicate);
-    }
-
-    public boolean hasPlayer(double d, Predicate<ServerPlayerEntity> predicate) {
-        int i = 0;
-
-        for (int j = this.players.size(); i < j; i++) {
-            ServerPlayerEntity serverPlayerEntity = this.players.get(i);
-            if (predicate.test(serverPlayerEntity) && this.pos.squaredDistanceTo(serverPlayerEntity) < d * d) {
-                return true;
+    private void sendPacket(Packet<?> packet, boolean bl, int i) {
+        this.f_45375066.m_31487869(this.pos.toLong()).forEach(serverPlayerEntity -> {
+            int j = ServerChunkCache.m_97828905(this.pos, serverPlayerEntity);
+            if (j <= i) {
+                if (!bl || j >= i) {
+                    serverPlayerEntity.networkHandler.sendPacket(packet);
+                }
             }
+        });
+    }
+
+    public CompletableFuture<ChunkAccess> m_76831749(ChunkStatus chunkStatus, ServerChunkCache serverChunkCache) {
+        CompletableFuture<ChunkAccess> completableFuture = this.f_26594164.get(chunkStatus);
+        if (completableFuture != null) {
+            return completableFuture;
         }
 
-        return false;
+        CompletableFuture<ChunkAccess> completableFuture2 = serverChunkCache.m_52741985(this.pos, this.f_60002653, chunkStatus);
+        return this.f_26594164.computeIfAbsent(chunkStatus, chunkStatusx -> completableFuture2);
     }
 
-    public boolean isPopulated() {
-        return this.populated;
+    public ChunkPos getPos() {
+        return this.pos;
     }
 
     @Nullable
-    public WorldChunk getChunk() {
-        return this.chunk;
+    @Environment(EnvType.CLIENT)
+    public ChunkHolder.C_75441385 m_05387600() {
+        return m_60429249(this.f_60002653);
     }
 
-    public double squaredDistanceToNearestPlayer() {
-        double d = Double.MAX_VALUE;
+    public int m_45095840() {
+        return this.f_60002653;
+    }
 
-        for (ServerPlayerEntity serverPlayerEntity : this.players) {
-            double e = this.pos.squaredDistanceTo(serverPlayerEntity);
-            if (e < d) {
-                d = e;
-            }
+    public void m_98696975(ServerChunkCache serverChunkCache, int i, int j) {
+        this.f_60002653 = j;
+        if (j <= ServerChunkCache.f_31875654) {
+            this.m_76831749(m_18316989(j), serverChunkCache);
         }
 
-        return d;
+        ChunkHolder.C_75441385 c_75441385 = m_60429249(i);
+        ChunkHolder.C_75441385 c_754413852 = m_60429249(j);
+        boolean bl = c_75441385.m_68311977(ChunkHolder.C_75441385.TICKING);
+        boolean bl2 = c_754413852.m_68311977(ChunkHolder.C_75441385.TICKING);
+        if (!bl && bl2) {
+            CompletableFuture<ChunkAccess> completableFuture = this.m_76831749(ChunkStatus.FULL_CHUNK, serverChunkCache);
+            this.f_51113260 = completableFuture.thenCompose(chunkAccess -> serverChunkCache.m_22019512((WorldChunk)chunkAccess));
+        }
+
+        if (bl && !bl2) {
+            this.f_51113260 = null;
+        }
+
+        boolean bl3 = c_75441385.m_68311977(ChunkHolder.C_75441385.ENTITY_TICKING);
+        boolean bl4 = c_754413852.m_68311977(ChunkHolder.C_75441385.ENTITY_TICKING);
+        if (!bl3 && bl4) {
+            this.f_01061166 = serverChunkCache.m_97798409(this.pos);
+        }
+
+        if (bl3 && !bl4) {
+            this.f_01061166 = null;
+        }
+    }
+
+    public static ChunkStatus m_18316989(int i) {
+        return i <= 33 ? f_53490783[f_53490783.length - 1] : ChunkStatus.m_36707625(i - 33 - 1);
+    }
+
+    public static ChunkHolder.C_75441385 m_60429249(int i) {
+        return f_33747362[MathHelper.clamp(33 - i, 0, f_33747362.length - 1)];
+    }
+
+    public enum C_75441385 {
+        BORDER,
+        TICKING,
+        ENTITY_TICKING;
+
+        public boolean m_68311977(ChunkHolder.C_75441385 c_75441385) {
+            return this.ordinal() >= c_75441385.ordinal();
+        }
     }
 }
 

@@ -145,7 +145,7 @@ public class EntitySelector {
 
     private void collectEntities(List<Entity> list, ServerWorld serverWorld, Vec3d vec3d, Predicate<Entity> predicate) {
         if (this.bounds != null) {
-            list.addAll(serverWorld.getEntitiesOfType(this.type, this.bounds.move(vec3d), predicate::test));
+            list.addAll(serverWorld.getEntities(this.type, this.bounds.move(vec3d), predicate::test));
         } else {
             list.addAll(serverWorld.getEntities(this.type, predicate::test));
         }

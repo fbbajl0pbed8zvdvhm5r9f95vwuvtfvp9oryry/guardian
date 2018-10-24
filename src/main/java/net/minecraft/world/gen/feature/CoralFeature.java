@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.BaseCoralWallFanBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SeaPickleBlock;
@@ -12,13 +14,17 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public abstract class CoralFeature extends Feature<FeatureConfiguration> {
+public abstract class CoralFeature extends Feature<FlowerConfiguration> {
+    public CoralFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         BlockState blockState = BlockTags.CORAL_BLOCKS.pick(random).defaultState();
         return this.doPlace(worldAccess, random, blockPos, blockState);

@@ -10,6 +10,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
@@ -264,7 +265,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         PathBlockingType pathBlockingType = PathBlockingType.BLOCKED;
         double d = mobEntity.width / 2.0;
         BlockPos blockPos = new BlockPos(mobEntity);
-        pathBlockingType = this.getBlockingType(blockView, i, j, k, l, m, n, bl, bl2, enumSet, pathBlockingType, blockPos);
+        pathBlockingType = this.m_85455948(blockView, i, j, k, l, m, n, bl, bl2, enumSet, pathBlockingType, blockPos);
         if (enumSet.contains(PathBlockingType.FENCE)) {
             return PathBlockingType.FENCE;
         }
@@ -286,7 +287,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             : pathBlockingType2;
     }
 
-    public PathBlockingType getBlockingType(
+    public PathBlockingType m_85455948(
         BlockView blockView,
         int i,
         int j,
@@ -307,20 +308,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     int s = p + j;
                     int t = q + k;
                     PathBlockingType pathBlockingType2 = this.getBlockingType(blockView, r, s, t);
-                    if (pathBlockingType2 == PathBlockingType.DOOR_WOOD_CLOSED && bl && bl2) {
-                        pathBlockingType2 = PathBlockingType.WALKABLE;
-                    }
-
-                    if (pathBlockingType2 == PathBlockingType.DOOR_OPEN && !bl2) {
-                        pathBlockingType2 = PathBlockingType.BLOCKED;
-                    }
-
-                    if (pathBlockingType2 == PathBlockingType.RAIL
-                        && !(blockView.getBlockState(blockPos).getBlock() instanceof AbstractRailBlock)
-                        && !(blockView.getBlockState(blockPos.down()).getBlock() instanceof AbstractRailBlock)) {
-                        pathBlockingType2 = PathBlockingType.FENCE;
-                    }
-
+                    pathBlockingType2 = this.getBlockingType(blockView, bl, bl2, blockPos, pathBlockingType2);
                     if (o == 0 && p == 0 && q == 0) {
                         pathBlockingType = pathBlockingType2;
                     }
@@ -328,6 +316,28 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     enumSet.add(pathBlockingType2);
                 }
             }
+        }
+
+        return pathBlockingType;
+    }
+
+    protected PathBlockingType getBlockingType(BlockView blockView, boolean bl, boolean bl2, BlockPos blockPos, PathBlockingType pathBlockingType) {
+        if (pathBlockingType == PathBlockingType.DOOR_WOOD_CLOSED && bl && bl2) {
+            pathBlockingType = PathBlockingType.WALKABLE;
+        }
+
+        if (pathBlockingType == PathBlockingType.DOOR_OPEN && !bl2) {
+            pathBlockingType = PathBlockingType.BLOCKED;
+        }
+
+        if (pathBlockingType == PathBlockingType.RAIL
+            && !(blockView.getBlockState(blockPos).getBlock() instanceof AbstractRailBlock)
+            && !(blockView.getBlockState(blockPos.down()).getBlock() instanceof AbstractRailBlock)) {
+            pathBlockingType = PathBlockingType.FENCE;
+        }
+
+        if (pathBlockingType == PathBlockingType.LEAVES) {
+            pathBlockingType = PathBlockingType.BLOCKED;
         }
 
         return pathBlockingType;
@@ -423,6 +433,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
         if (block instanceof AbstractRailBlock) {
             return PathBlockingType.RAIL;
+        }
+
+        if (block instanceof LeavesBlock) {
+            return PathBlockingType.LEAVES;
         }
 
         if (!(block instanceof FenceBlock) && !(block instanceof WallBlock) && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {

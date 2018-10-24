@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.VineBlock;
@@ -12,12 +14,12 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 
-public class SwampTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
+public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.OAK_LOG.defaultState();
     private static final BlockState LEAVES = Blocks.OAK_LEAVES.defaultState();
 
-    public SwampTreeFeature() {
-        super(false);
+    public SwampTreeFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function, false);
     }
 
     @Override

@@ -14,7 +14,7 @@ import net.fabricmc.api.Environment;
 public class ModifiableEntityAttributeInstance implements EntityAttributeInstance {
     private final AbstractEntityAttributeContainer container;
     private final EntityAttribute attribute;
-    private final Map<Integer, Set<AttributeModifier>> modifiersByOperation = Maps.newHashMap();
+    private final Map<AttributeModifier.C_61314145, Set<AttributeModifier>> modifiersByOperation = Maps.newEnumMap(AttributeModifier.C_61314145.class);
     private final Map<String, Set<AttributeModifier>> modifiersByName = Maps.newHashMap();
     private final Map<UUID, AttributeModifier> modifiersById = Maps.newHashMap();
     private double base;
@@ -26,8 +26,8 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
         this.attribute = entityAttribute;
         this.base = entityAttribute.getDefault();
 
-        for (int i = 0; i < 3; i++) {
-            this.modifiersByOperation.put(i, Sets.newHashSet());
+        for (AttributeModifier.C_61314145 c_61314145 : AttributeModifier.C_61314145.values()) {
+            this.modifiersByOperation.put(c_61314145, Sets.newHashSet());
         }
     }
 
@@ -50,16 +50,16 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
     }
 
     @Override
-    public Collection<AttributeModifier> getModifiers(int i) {
-        return this.modifiersByOperation.get(i);
+    public Collection<AttributeModifier> getModifiers(AttributeModifier.C_61314145 c_61314145) {
+        return this.modifiersByOperation.get(c_61314145);
     }
 
     @Override
     public Collection<AttributeModifier> getModifiers() {
         Set<AttributeModifier> set = Sets.newHashSet();
 
-        for (int i = 0; i < 3; i++) {
-            set.addAll(this.getModifiers(i));
+        for (AttributeModifier.C_61314145 c_61314145 : AttributeModifier.C_61314145.values()) {
+            set.addAll(this.getModifiers(c_61314145));
         }
 
         return set;
@@ -82,12 +82,7 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
             throw new IllegalArgumentException("Modifier is already applied on this attribute!");
         }
 
-        Set<AttributeModifier> set = this.modifiersByName.get(attributeModifier.getName());
-        if (set == null) {
-            set = Sets.newHashSet();
-            this.modifiersByName.put(attributeModifier.getName(), set);
-        }
-
+        Set<AttributeModifier> set = this.modifiersByName.computeIfAbsent(attributeModifier.getName(), string -> Sets.newHashSet());
         this.modifiersByOperation.get(attributeModifier.getOperation()).add(attributeModifier);
         set.add(attributeModifier);
         this.modifiersById.put(attributeModifier.getId(), attributeModifier);
@@ -101,15 +96,14 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
 
     @Override
     public void removeModifier(AttributeModifier attributeModifier) {
-        for (int i = 0; i < 3; i++) {
-            Set<AttributeModifier> set = this.modifiersByOperation.get(i);
-            set.remove(attributeModifier);
+        for (AttributeModifier.C_61314145 c_61314145 : AttributeModifier.C_61314145.values()) {
+            this.modifiersByOperation.get(c_61314145).remove(attributeModifier);
         }
 
-        Set<AttributeModifier> set2 = this.modifiersByName.get(attributeModifier.getName());
-        if (set2 != null) {
-            set2.remove(attributeModifier);
-            if (set2.isEmpty()) {
+        Set<AttributeModifier> set = this.modifiersByName.get(attributeModifier.getName());
+        if (set != null) {
+            set.remove(attributeModifier);
+            if (set.isEmpty()) {
                 this.modifiersByName.remove(attributeModifier.getName());
             }
         }
@@ -150,30 +144,30 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
     private double computeValue() {
         double d = this.getBase();
 
-        for (AttributeModifier attributeModifier : this.getAppliedModifiers(0)) {
+        for (AttributeModifier attributeModifier : this.getAppliedModifiers(AttributeModifier.C_61314145.ADDITION)) {
             d += attributeModifier.get();
         }
 
         double e = d;
 
-        for (AttributeModifier attributeModifier2 : this.getAppliedModifiers(1)) {
+        for (AttributeModifier attributeModifier2 : this.getAppliedModifiers(AttributeModifier.C_61314145.MULTIPLY_BASE)) {
             e += d * attributeModifier2.get();
         }
 
-        for (AttributeModifier attributeModifier3 : this.getAppliedModifiers(2)) {
+        for (AttributeModifier attributeModifier3 : this.getAppliedModifiers(AttributeModifier.C_61314145.MULTIPLY_TOTAL)) {
             e *= 1.0 + attributeModifier3.get();
         }
 
         return this.attribute.clamp(e);
     }
 
-    private Collection<AttributeModifier> getAppliedModifiers(int i) {
-        Set<AttributeModifier> set = Sets.newHashSet(this.getModifiers(i));
+    private Collection<AttributeModifier> getAppliedModifiers(AttributeModifier.C_61314145 c_61314145) {
+        Set<AttributeModifier> set = Sets.newHashSet(this.getModifiers(c_61314145));
 
         for (EntityAttribute entityAttribute = this.attribute.getParent(); entityAttribute != null; entityAttribute = entityAttribute.getParent()) {
             EntityAttributeInstance entityAttributeInstance = this.container.get(entityAttribute);
             if (entityAttributeInstance != null) {
-                set.addAll(entityAttributeInstance.getModifiers(i));
+                set.addAll(entityAttributeInstance.getModifiers(c_61314145));
             }
         }
 

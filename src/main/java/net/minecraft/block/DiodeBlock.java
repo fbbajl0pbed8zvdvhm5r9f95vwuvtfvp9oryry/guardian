@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
@@ -73,7 +74,8 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         if (blockState.canSurvive(world, blockPos)) {
             this.checkOutputState(world, blockPos, blockState);
         } else {
-            blockState.dropItems(world, blockPos, 0);
+            BlockEntity blockEntity = this.hasBlockEntity() ? world.getBlockEntity(blockPos) : null;
+            dropItems(blockState, world, blockPos, blockEntity);
             world.removeBlock(blockPos);
 
             for (Direction direction : Direction.values()) {

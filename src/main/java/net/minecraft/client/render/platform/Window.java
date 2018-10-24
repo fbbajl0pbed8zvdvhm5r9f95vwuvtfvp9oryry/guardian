@@ -84,8 +84,8 @@ public final class Window implements AutoCloseable {
         this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
         this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 1.13.2", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
-        minecraft.focussed = true;
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 18w43a", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
+        minecraft.m_18405103(true);
         this.findBestMonitor();
         GLFW.glfwMakeContextCurrent(this.window);
         GL.createCapabilities();
@@ -190,7 +190,7 @@ public final class Window implements AutoCloseable {
         }
     }
 
-    void setGlErrorSection(String string) {
+    public void setGlErrorSection(String string) {
         this.errorSection = string;
     }
 
@@ -202,14 +202,14 @@ public final class Window implements AutoCloseable {
         throw new IllegalStateException("GLFW error " + i + ": " + MemoryUtil.memUTF8(l));
     }
 
-    void defaultErrorCallback(int i, long l) {
+    public void defaultErrorCallback(int i, long l) {
         String string = MemoryUtil.memUTF8(l);
         LOGGER.error("########## GL ERROR ##########");
         LOGGER.error("@ {}", this.errorSection);
         LOGGER.error("{}: {}", i, string);
     }
 
-    void setDefaultGlErrorCallback() {
+    public void setDefaultGlErrorCallback() {
         GLFW.glfwSetErrorCallback(this.defaultErrorCallback).free();
     }
 
@@ -266,7 +266,7 @@ public final class Window implements AutoCloseable {
 
     private void onFocus(long l, boolean bl) {
         if (l == this.window) {
-            this.minecraft.focussed = bl;
+            this.minecraft.m_18405103(bl);
         }
     }
 

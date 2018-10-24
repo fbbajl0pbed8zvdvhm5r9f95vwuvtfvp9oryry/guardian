@@ -34,9 +34,8 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.chunkX = worldChunk.chunkX;
         this.chunkZ = worldChunk.chunkZ;
         this.full = i == 65535;
-        boolean bl = worldChunk.getWorld().dimension.hasSkyLight();
-        this.data = new byte[this.findBufferSize(worldChunk, bl, i)];
-        this.sections = this.writeChunkData(new PacketByteBuf(this.getWriteBuffer()), worldChunk, bl, i);
+        this.data = new byte[this.findBufferSize(worldChunk, i)];
+        this.sections = this.writeChunkData(new PacketByteBuf(this.getWriteBuffer()), worldChunk, i);
         this.blockEntities = Lists.newArrayList();
 
         for (Entry<BlockPos, BlockEntity> entry : worldChunk.getBlockEntities().entrySet()) {
@@ -101,7 +100,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         return byteBuf;
     }
 
-    public int writeChunkData(PacketByteBuf packetByteBuf, WorldChunk worldChunk, boolean bl, int i) {
+    public int writeChunkData(PacketByteBuf packetByteBuf, WorldChunk worldChunk, int i) {
         int j = 0;
         WorldChunkSection[] worldChunkSections = worldChunk.getSections();
         int k = 0;
@@ -110,11 +109,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
             WorldChunkSection worldChunkSection = worldChunkSections[k];
             if (worldChunkSection != WorldChunk.EMPTY && (!this.isFull() || !worldChunkSection.isEmpty()) && (i & 1 << k) != 0) {
                 j |= 1 << k;
-                worldChunkSection.getBlockStateStorage().write(packetByteBuf);
-                packetByteBuf.writeBytes(worldChunkSection.getBlockLightStorage().getData());
-                if (bl) {
-                    packetByteBuf.writeBytes(worldChunkSection.getSkyLightStorage().getData());
-                }
+                worldChunkSection.m_66170254(packetByteBuf);
             }
         }
 
@@ -129,7 +124,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         return j;
     }
 
-    protected int findBufferSize(WorldChunk worldChunk, boolean bl, int i) {
+    protected int findBufferSize(WorldChunk worldChunk, int i) {
         int j = 0;
         WorldChunkSection[] worldChunkSections = worldChunk.getSections();
         int k = 0;
@@ -137,11 +132,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         for (int l = worldChunkSections.length; k < l; k++) {
             WorldChunkSection worldChunkSection = worldChunkSections[k];
             if (worldChunkSection != WorldChunk.EMPTY && (!this.isFull() || !worldChunkSection.isEmpty()) && (i & 1 << k) != 0) {
-                j += worldChunkSection.getBlockStateStorage().getSerializedSize();
-                j += worldChunkSection.getBlockLightStorage().getData().length;
-                if (bl) {
-                    j += worldChunkSection.getSkyLightStorage().getData().length;
-                }
+                j += worldChunkSection.m_41053491();
             }
         }
 

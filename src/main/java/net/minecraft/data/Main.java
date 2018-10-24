@@ -20,6 +20,8 @@ import net.minecraft.data.structure.SnbtToNbt;
 import net.minecraft.data.tag.BlockTagsProvider;
 import net.minecraft.data.tag.FluidTagsProvider;
 import net.minecraft.data.tag.ItemTagsProvider;
+import net.minecraft.unmapped.C_01952875;
+import net.minecraft.unmapped.C_60308303;
 
 public class Main {
     public static void main(String[] strings) throws IOException {
@@ -65,8 +67,10 @@ public class Main {
             dataGenerator.addProvider(new FluidTagsProvider(dataGenerator));
             dataGenerator.addProvider(new BlockTagsProvider(dataGenerator));
             dataGenerator.addProvider(new ItemTagsProvider(dataGenerator));
+            dataGenerator.addProvider(new C_01952875(dataGenerator));
             dataGenerator.addProvider(new RecipesProvider(dataGenerator));
             dataGenerator.addProvider(new AdvancementsProvider(dataGenerator));
+            dataGenerator.addProvider(new C_60308303(dataGenerator));
         }
 
         if (bl3) {

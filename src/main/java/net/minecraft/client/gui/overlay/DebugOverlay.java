@@ -4,7 +4,10 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Map.Entry;
+import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -19,12 +22,13 @@ import net.minecraft.entity.Entity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.network.Connection;
 import net.minecraft.resource.Identifier;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.Formatting;
+import net.minecraft.unmapped.C_04050123;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
@@ -43,10 +47,21 @@ public class DebugOverlay extends GuiElement {
     private final TextRenderer textRenderer;
     private HitResult f_85392259;
     private HitResult f_78594099;
+    @Nullable
+    private ChunkPos f_99616116;
+    @Nullable
+    private WorldChunk f_96358889;
+    @Nullable
+    private CompletableFuture<WorldChunk> f_07270911;
 
     public DebugOverlay(Minecraft minecraft) {
         this.minecraft = minecraft;
         this.textRenderer = minecraft.textRenderer;
+    }
+
+    public void m_45421484() {
+        this.f_07270911 = null;
+        this.f_96358889 = null;
     }
 
     public void render() {
@@ -120,7 +135,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 1.13.2 (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w43a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
@@ -157,9 +172,21 @@ public class DebugOverlay extends GuiElement {
             world = this.minecraft.world;
         }
 
+        ChunkPos chunkPos = new ChunkPos(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+        if (this.minecraft.world != null && !Objects.equals(this.f_99616116, chunkPos)) {
+            this.f_96358889 = this.minecraft.world.getChunkAt(chunkPos.x, chunkPos.z);
+            if (integratedServer != null && integratedServer.getWorld(dimensionType) != null) {
+                this.f_07270911 = integratedServer.submit(() -> world.getChunkAt(chunkPos.x, chunkPos.z));
+            } else {
+                this.f_07270911 = CompletableFuture.completedFuture(this.f_96358889);
+            }
+
+            this.f_99616116 = chunkPos;
+        }
+
         SavedForcedChunkData savedForcedChunkData = world.loadSavedData(dimensionType, SavedForcedChunkData::new, "chunks");
         List<String> list = Lists.newArrayList(
-            "Minecraft 1.13.2 ("
+            "Minecraft 18w43a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -193,40 +220,57 @@ public class DebugOverlay extends GuiElement {
             )
         );
         if (this.minecraft.world != null) {
-            WorldChunk worldChunk = this.minecraft.world.getChunk(blockPos);
-            if (!this.minecraft.world.isChunkLoaded(blockPos) || blockPos.getY() < 0 || blockPos.getY() >= 256) {
-                list.add("Outside of world...");
-            } else if (!worldChunk.isEmpty()) {
-                list.add("Biome: " + Registry.BIOME.getKey(worldChunk.getBiome(blockPos)));
-                list.add(
-                    "Light: "
-                        + worldChunk.getLight(blockPos, 0, worldChunk.getWorld().dimension.hasSkyLight())
-                        + " ("
-                        + worldChunk.getLight(LightType.SKY, blockPos, worldChunk.getWorld().dimension.hasSkyLight())
-                        + " sky, "
-                        + worldChunk.getLight(LightType.BLOCK, blockPos, worldChunk.getWorld().dimension.hasSkyLight())
-                        + " block)"
-                );
-                LocalDifficulty localDifficulty = this.minecraft.world.getLocalDifficulty(blockPos);
-                if (this.minecraft.isIntegratedServerRunning() && integratedServer != null) {
-                    ServerPlayerEntity serverPlayerEntity = integratedServer.getPlayerManager().get(this.minecraft.player.getUuid());
-                    if (serverPlayerEntity != null) {
-                        localDifficulty = serverPlayerEntity.world.getLocalDifficulty(new BlockPos(serverPlayerEntity));
+            if (this.minecraft.world.isChunkLoaded(blockPos)) {
+                if (this.f_96358889.isEmpty()) {
+                    list.add("Waiting for chunk...");
+                } else {
+                    list.add(
+                        "Client Light: "
+                            + this.f_96358889.getLight(blockPos, 0)
+                            + " ("
+                            + this.minecraft.world.getLight(LightType.SKY, blockPos)
+                            + " sky, "
+                            + this.minecraft.world.getLight(LightType.BLOCK, blockPos)
+                            + " block)"
+                    );
+                    WorldChunk worldChunk = this.f_07270911.getNow(null);
+                    if (worldChunk != null) {
+                        C_04050123 c_04050123 = world.getChunkSource().m_42492483();
+                        list.add(
+                            "Server Light: ("
+                                + c_04050123.m_29793286(LightType.SKY).m_01234367(blockPos)
+                                + " sky, "
+                                + c_04050123.m_29793286(LightType.BLOCK).m_01234367(blockPos)
+                                + " block)"
+                        );
+                    }
+
+                    if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
+                        list.add("Biome: " + Registry.BIOME.getKey(this.f_96358889.getBiome(blockPos)));
+                        long l = 0L;
+                        float h = 0.0F;
+                        if (worldChunk != null) {
+                            h = world.getMoonSize();
+                            l = worldChunk.getInhabitedTime();
+                        }
+
+                        LocalDifficulty localDifficulty = new LocalDifficulty(world.getDifficulty(), world.getTimeOfDay(), l, h);
+                        list.add(
+                            String.format(
+                                Locale.ROOT,
+                                "Local Difficulty: %.2f // %.2f (Day %d)",
+                                localDifficulty.get(),
+                                localDifficulty.getMultiplier(),
+                                this.minecraft.world.getTimeOfDay() / 24000L
+                            )
+                        );
                     }
                 }
-
-                list.add(
-                    String.format(
-                        Locale.ROOT,
-                        "Local Difficulty: %.2f // %.2f (Day %d)",
-                        localDifficulty.get(),
-                        localDifficulty.getMultiplier(),
-                        this.minecraft.world.getTimeOfDay() / 24000L
-                    )
-                );
             } else {
-                list.add("Waiting for chunk...");
+                list.add("Outside of world...");
             }
+        } else {
+            list.add("Outside of world...");
         }
 
         if (this.minecraft.gameRenderer != null && this.minecraft.gameRenderer.hasShader()) {
@@ -258,11 +302,9 @@ public class DebugOverlay extends GuiElement {
             "",
             String.format("CPU: %s", GLX.getCpuInfo()),
             "",
-            String.format(
-                "Display: %dx%d (%s)", Minecraft.getInstance().window.getWidth(), Minecraft.getInstance().window.getHeight(), GlStateManager.getString(7936)
-            ),
-            GlStateManager.getString(7937),
-            GlStateManager.getString(7938)
+            String.format("Display: %dx%d (%s)", Minecraft.getInstance().window.getWidth(), Minecraft.getInstance().window.getHeight(), GLX.m_54460475()),
+            GLX.m_79901666(),
+            GLX.m_72438454()
         );
         if (this.minecraft.hasReducedDebugInfo()) {
             return list;

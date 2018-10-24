@@ -12,7 +12,7 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
-import net.minecraft.world.gen.feature.FeatureConfiguration;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 
 public abstract class GiantTreeGenerator extends TreeGenerator {
     @Override
@@ -29,10 +29,10 @@ public abstract class GiantTreeGenerator extends TreeGenerator {
     }
 
     @Nullable
-    protected abstract AbstractTreeFeature<FeatureConfiguration> pickGiantTree(Random random);
+    protected abstract AbstractTreeFeature<FlowerConfiguration> pickGiantTree(Random random);
 
     public boolean growGiant(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Random random, int i, int j) {
-        AbstractTreeFeature<FeatureConfiguration> abstractTreeFeature = this.pickGiantTree(random);
+        AbstractTreeFeature<FlowerConfiguration> abstractTreeFeature = this.pickGiantTree(random);
         if (abstractTreeFeature == null) {
             return false;
         }

@@ -35,6 +35,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class VexEntity extends MonsterEntity {
@@ -79,7 +80,7 @@ public class VexEntity extends MonsterEntity {
         this.goalSelector.addGoal(8, new VexEntity.LookAtTargetGoal());
         this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, true, VexEntity.class));
+        this.targetSelector.addGoal(1, new RevengeGoal(this, IllagerEntity.class).m_30474081());
         this.targetSelector.addGoal(2, new VexEntity.TrackOwnerTargetGoal(this));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
     }
@@ -203,10 +204,10 @@ public class VexEntity extends MonsterEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
-        return super.initialize(localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
     }
 
     @Override

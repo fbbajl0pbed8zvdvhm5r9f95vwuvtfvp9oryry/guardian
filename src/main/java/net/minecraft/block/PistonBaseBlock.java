@@ -299,7 +299,8 @@ public class PistonBaseBlock extends FacingBlock {
         for (int k = list3.size() - 1; k >= 0; k--) {
             BlockPos blockPos4 = list3.get(k);
             BlockState blockState = world.getBlockState(blockPos4);
-            blockState.dropItems(world, blockPos4, 0);
+            BlockEntity blockEntity = blockState.getBlock().hasBlockEntity() ? world.getBlockEntity(blockPos4) : null;
+            dropItems(blockState, world, blockPos4, blockEntity);
             world.setBlockState(blockPos4, Blocks.AIR.defaultState(), 18);
             blockStates[--j] = blockState;
         }

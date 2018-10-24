@@ -25,6 +25,26 @@ public class BitStorage {
         }
     }
 
+    public int m_00047664(int i, int j) {
+        Validate.inclusiveBetween(0L, this.size - 1, i);
+        Validate.inclusiveBetween(0L, this.mask, j);
+        int k = i * this.bits;
+        int l = k / 64;
+        int m = ((i + 1) * this.bits - 1) / 64;
+        int n = k % 64;
+        int o = 0;
+        o |= (int)(this.data[l] >>> n & this.mask);
+        this.data[l] = this.data[l] & ~(this.mask << n) | (j & this.mask) << n;
+        if (l != m) {
+            int p = 64 - n;
+            int q = this.bits - p;
+            o |= (int)(this.data[m] << p & this.mask);
+            this.data[m] = this.data[m] >>> q << q | (j & this.mask) >> p;
+        }
+
+        return o;
+    }
+
     public void set(int i, int j) {
         Validate.inclusiveBetween(0L, this.size - 1, i);
         Validate.inclusiveBetween(0L, this.mask, j);

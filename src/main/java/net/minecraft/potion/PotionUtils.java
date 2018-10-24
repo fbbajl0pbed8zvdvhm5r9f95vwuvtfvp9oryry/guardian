@@ -190,7 +190,8 @@ public class PotionUtils {
                 AttributeModifier attributeModifier3 = pair.getRight();
                 double d = attributeModifier3.get();
                 double g;
-                if (attributeModifier3.getOperation() != 1 && attributeModifier3.getOperation() != 2) {
+                if (attributeModifier3.getOperation() != AttributeModifier.C_61314145.MULTIPLY_BASE
+                    && attributeModifier3.getOperation() != AttributeModifier.C_61314145.MULTIPLY_TOTAL) {
                     g = attributeModifier3.get();
                 } else {
                     g = attributeModifier3.get() * 100.0;
@@ -199,7 +200,7 @@ public class PotionUtils {
                 if (d > 0.0) {
                     list.add(
                         new TranslatableText(
-                                "attribute.modifier.plus." + attributeModifier3.getOperation(),
+                                "attribute.modifier.plus." + attributeModifier3.getOperation().m_90750444(),
                                 ItemStack.MODIFIER_FORMAT.format(g),
                                 new TranslatableText("attribute.name." + pair.getLeft())
                             )
@@ -209,7 +210,7 @@ public class PotionUtils {
                     g *= -1.0;
                     list.add(
                         new TranslatableText(
-                                "attribute.modifier.take." + attributeModifier3.getOperation(),
+                                "attribute.modifier.take." + attributeModifier3.getOperation().m_90750444(),
                                 ItemStack.MODIFIER_FORMAT.format(g),
                                 new TranslatableText("attribute.name." + pair.getLeft())
                             )

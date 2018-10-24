@@ -45,7 +45,7 @@ public class MobEntityActiveTargetGoal extends Goal {
     @Override
     public boolean canStart() {
         double d = this.getFollowRange();
-        List<LivingEntity> list = this.mob.world.getEntitiesOfType(this.targetType, this.mob.getShape().grown(d, 4.0, d), this.targetFilter);
+        List<LivingEntity> list = this.mob.world.getEntities(this.targetType, this.mob.getShape().grown(d, 4.0, d), this.targetFilter);
         Collections.sort(list, this.entityDistanceComparator);
         if (list.isEmpty()) {
             return false;

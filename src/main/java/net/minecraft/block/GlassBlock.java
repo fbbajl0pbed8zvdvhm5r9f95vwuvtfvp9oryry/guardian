@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.util.math.BlockPos;
@@ -17,11 +16,6 @@ public class GlassBlock extends TransparentBlock {
     }
 
     @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
-    }
-
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
     }
@@ -29,11 +23,6 @@ public class GlassBlock extends TransparentBlock {
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
-    }
-
-    @Override
-    protected boolean hasSilkTouchDrops() {
-        return true;
     }
 }
 

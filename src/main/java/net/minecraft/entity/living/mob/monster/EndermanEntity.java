@@ -48,7 +48,9 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class EndermanEntity extends MonsterEntity {
     private static final UUID ATTACK_SPEED_BOOST_UUID = UUID.fromString("020E0DFB-87AE-4653-9556-831010E291A0");
-    private static final AttributeModifier ATTACK_SPEED_BOOST = new AttributeModifier(ATTACK_SPEED_BOOST_UUID, "Attacking speed boost", 0.15F, 0)
+    private static final AttributeModifier ATTACK_SPEED_BOOST = new AttributeModifier(
+            ATTACK_SPEED_BOOST_UUID, "Attacking speed boost", 0.15F, AttributeModifier.C_61314145.ADDITION
+        )
         .setSerialized(false);
     private static final DataAttribute<Optional<BlockState>> CARRIED_BLOCK = SyncedData.registerSerializer(
         EndermanEntity.class, DataSerializers.OPTIONAL_BLOCK_STATE
@@ -74,7 +76,7 @@ public class EndermanEntity extends MonsterEntity {
         this.goalSelector.addGoal(10, new EndermanEntity.PlaceBlockGoal(this));
         this.goalSelector.addGoal(11, new EndermanEntity.PickUpBlockGoal(this));
         this.targetSelector.addGoal(1, new EndermanEntity.LookAtPlayerGoal(this));
-        this.targetSelector.addGoal(2, new RevengeGoal(this, false));
+        this.targetSelector.addGoal(2, new RevengeGoal(this));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, EndermiteEntity.class, 10, true, false, EndermiteEntity::isPlayerSpawned));
     }
 

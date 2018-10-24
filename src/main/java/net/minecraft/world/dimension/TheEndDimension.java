@@ -11,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.source.BiomeSourceType;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.dimension.end.DragonFight;
@@ -21,11 +22,10 @@ public class TheEndDimension extends Dimension {
     public static final BlockPos SPAWN_POINT = new BlockPos(100, 50, 0);
     private DragonFight dragonFight;
 
-    @Override
-    public void initBiomeSource() {
-        NbtCompound nbtCompound = this.world.getData().getDimensionData(DimensionType.THE_END);
-        this.dragonFight = this.world instanceof ServerWorld ? new DragonFight((ServerWorld)this.world, nbtCompound.getCompound("DragonFight")) : null;
-        this.hasSkyLight = false;
+    public TheEndDimension(World world, DimensionType dimensionType) {
+        super(world, dimensionType);
+        NbtCompound nbtCompound = world.getData().getDimensionData(DimensionType.THE_END);
+        this.dragonFight = world instanceof ServerWorld ? new DragonFight((ServerWorld)world, nbtCompound.getCompound("DragonFight")) : null;
     }
 
     @Override

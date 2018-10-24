@@ -6,10 +6,10 @@ import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class EmptyTickList<T> implements TickList<T> {
-    private static final EmptyTickList INSTANCE = new EmptyTickList();
+    private static final EmptyTickList<Object> INSTANCE = new EmptyTickList<>();
 
     public static <T> EmptyTickList<T> getInstance() {
-        return INSTANCE;
+        return (EmptyTickList<T>)INSTANCE;
     }
 
     @Override

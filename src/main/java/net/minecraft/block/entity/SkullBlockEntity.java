@@ -15,14 +15,11 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.GameProfileCache;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.Tickable;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
 
 public class SkullBlockEntity extends BlockEntity implements Tickable {
     private GameProfile profile;
     private int animationTicks;
     private boolean isAnimating;
-    private boolean dropWhenMined = true;
     private static GameProfileCache playerCache;
     private static MinecraftSessionService sessionService;
 
@@ -131,18 +128,6 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
         } else {
             return gameProfile;
         }
-    }
-
-    public static void doNotDrop(BlockView blockView, BlockPos blockPos) {
-        BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
-        if (blockEntity instanceof SkullBlockEntity) {
-            SkullBlockEntity skullBlockEntity = (SkullBlockEntity)blockEntity;
-            skullBlockEntity.dropWhenMined = false;
-        }
-    }
-
-    public boolean shouldDropWhenMined() {
-        return this.dropWhenMined;
     }
 }
 

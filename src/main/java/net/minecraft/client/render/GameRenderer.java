@@ -841,6 +841,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         Lighting.turnOff();
         this.minecraft.profiler.swap("terrain_setup");
+        this.minecraft.world.getChunkSource().m_42492483().m_21235404(Integer.MAX_VALUE, true, false);
         worldRenderer.setupRender(entity, f, culler, this.frameId++, this.minecraft.player.isSpectator());
         this.minecraft.profiler.swap("updatechunks");
         this.minecraft.worldRenderer.compileChunksUntil(l);

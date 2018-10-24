@@ -4,8 +4,10 @@ import com.google.common.collect.Lists;
 import com.google.common.primitives.Doubles;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.unmapped.C_07934004;
 
 @Environment(EnvType.CLIENT)
 public class ChunkCompileTask implements Comparable<ChunkCompileTask> {
@@ -14,15 +16,18 @@ public class ChunkCompileTask implements Comparable<ChunkCompileTask> {
     private final List<Runnable> cancelListeners = Lists.newArrayList();
     private final ChunkCompileTask.Type type;
     private final double distanceAtCreation;
+    @Nullable
+    private C_07934004 f_29695326;
     private ChunkBufferBuilders buffers;
     private CompiledChunk compiled;
     private ChunkCompileTask.Status status = ChunkCompileTask.Status.PENDING;
     private boolean cancelled;
 
-    public ChunkCompileTask(RenderChunk renderChunk, ChunkCompileTask.Type type, double d) {
+    public ChunkCompileTask(RenderChunk renderChunk, ChunkCompileTask.Type type, double d, @Nullable C_07934004 c_07934004) {
         this.chunk = renderChunk;
         this.type = type;
         this.distanceAtCreation = d;
+        this.f_29695326 = c_07934004;
     }
 
     public ChunkCompileTask.Status getStatus() {
@@ -31,6 +36,13 @@ public class ChunkCompileTask implements Comparable<ChunkCompileTask> {
 
     public RenderChunk getChunk() {
         return this.chunk;
+    }
+
+    @Nullable
+    public C_07934004 m_67283478() {
+        C_07934004 c_07934004 = this.f_29695326;
+        this.f_29695326 = null;
+        return c_07934004;
     }
 
     public CompiledChunk getCompiledChunk() {

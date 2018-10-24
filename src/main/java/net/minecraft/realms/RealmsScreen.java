@@ -1,8 +1,8 @@
 package net.minecraft.realms;
 
-import com.google.common.util.concurrent.ListenableFuture;
 import com.mojang.util.UUIDTypeAdapter;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -130,8 +130,8 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
         return this.proxy.height;
     }
 
-    public ListenableFuture<Object> m_15035535(RealmsScreen realmsScreen) {
-        return this.f_17113912.executeTask(() -> Realms.setScreen(realmsScreen));
+    public CompletableFuture<Object> m_15035535(RealmsScreen realmsScreen) {
+        return this.f_17113912.submitAsync(() -> Realms.setScreen(realmsScreen));
     }
 
     public int getFontHeight() {

@@ -10,10 +10,12 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import java.util.Random;
+import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_31499326;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.MathHelper;
 
-public class RandomNumberBounds {
+public class RandomNumberBounds implements C_31499326 {
     private final float min;
     private final float max;
 
@@ -27,6 +29,10 @@ public class RandomNumberBounds {
         this.max = f;
     }
 
+    public static RandomNumberBounds between(float f, float g) {
+        return new RandomNumberBounds(f, g);
+    }
+
     public float getMin() {
         return this.min;
     }
@@ -35,6 +41,7 @@ public class RandomNumberBounds {
         return this.max;
     }
 
+    @Override
     public int getInt(Random random) {
         return MathHelper.nextInt(random, MathHelper.floor(this.min), MathHelper.floor(this.max));
     }
@@ -45,6 +52,11 @@ public class RandomNumberBounds {
 
     public boolean contains(int i) {
         return i <= this.max && i >= this.min;
+    }
+
+    @Override
+    public Identifier m_97146588() {
+        return f_45539706;
     }
 
     public static class Serializer implements JsonDeserializer<RandomNumberBounds>, JsonSerializer<RandomNumberBounds> {

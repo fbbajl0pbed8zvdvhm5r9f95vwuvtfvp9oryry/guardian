@@ -1,20 +1,36 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.List;
-import net.minecraft.block.Block;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.world.gen.Configuration;
 
 public class DiskConfiguration implements Configuration {
-    public final Block block;
+    public final BlockState block;
     public final int radius;
     public final int height;
-    public final List<Block> targets;
+    public final List<BlockState> targets;
 
-    public DiskConfiguration(Block block, int i, int j, List<Block> list) {
-        this.block = block;
+    public DiskConfiguration(BlockState blockState, int i, int j, List<BlockState> list) {
+        this.block = blockState;
         this.radius = i;
         this.height = j;
         this.targets = list;
+    }
+
+    public static <T> DiskConfiguration m_43689114(Dynamic<T> dynamic) {
+        BlockState blockState = dynamic.get("state").map(BlockState::m_49083147).orElse(Blocks.AIR.defaultState());
+        int i = dynamic.getInt("radius", 0);
+        int j = dynamic.getInt("y_size", 0);
+        List<BlockState> list = dynamic.get("targets")
+            .flatMap(Dynamic::getStream)
+            .orElse(Stream.empty())
+            .map(BlockState::m_49083147)
+            .collect(Collectors.toList());
+        return new DiskConfiguration(blockState, i, j, list);
     }
 }
 

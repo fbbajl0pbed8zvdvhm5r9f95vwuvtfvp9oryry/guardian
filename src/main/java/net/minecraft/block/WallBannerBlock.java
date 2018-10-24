@@ -9,13 +9,14 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.DyeColor;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.unmapped.C_95557247;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class WallBannerBlock extends BannerBlock {
+public class WallBannerBlock extends C_95557247 {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
         ImmutableMap.of(

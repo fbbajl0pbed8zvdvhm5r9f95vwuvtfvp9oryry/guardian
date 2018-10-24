@@ -1,8 +1,8 @@
 package net.minecraft.world.gen;
 
-import net.minecraft.world.gen.feature.FeatureConfiguration;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 
 public interface Configuration {
-    FeatureConfiguration NONE = new FeatureConfiguration();
+    FlowerConfiguration NONE = new FlowerConfiguration();
 }
 

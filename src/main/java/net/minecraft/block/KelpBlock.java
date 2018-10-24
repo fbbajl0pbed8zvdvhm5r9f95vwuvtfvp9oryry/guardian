@@ -72,7 +72,7 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
             BlockPos blockPos2 = blockPos.up();
             BlockState blockState2 = world.getBlockState(blockPos2);
             if (blockState2.getBlock() == Blocks.WATER && blockState.get(AGE) < 25 && random.nextDouble() < 0.14) {
-                world.setBlockState(blockPos2, blockState.next(AGE));
+                world.setBlockState(blockPos2, blockState.m_70434050(AGE));
             }
         }
     }

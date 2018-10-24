@@ -10,7 +10,7 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     private final String warning;
     private final String copy;
     private final String link;
-    private boolean drawWarning = true;
+    private boolean drawWarning;
 
     public ConfirmChatLinkScreen(ConfirmationListener confirmationListener, String string, int i, boolean bl) {
         super(confirmationListener, I18n.translate(bl ? "chat.link.confirmTrusted" : "chat.link.confirm"), string, i);
@@ -18,6 +18,7 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
         this.abortText = I18n.translate(bl ? "gui.cancel" : "gui.no");
         this.copy = I18n.translate("chat.copy");
         this.warning = I18n.translate("chat.link.warning");
+        this.drawWarning = !bl;
         this.link = string;
     }
 
@@ -57,10 +58,6 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
         if (this.drawWarning) {
             this.drawCenteredString(this.textRenderer, this.warning, this.width / 2, 110, 16764108);
         }
-    }
-
-    public void noWarning() {
-        this.drawWarning = false;
     }
 }
 

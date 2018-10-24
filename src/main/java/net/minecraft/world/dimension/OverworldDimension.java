@@ -8,7 +8,6 @@ import com.mojang.datafixers.types.JsonOps;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtOps;
@@ -19,6 +18,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -47,19 +47,13 @@ import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
 
 public class OverworldDimension extends Dimension {
+    public OverworldDimension(World world, DimensionType dimensionType) {
+        super(world, dimensionType);
+    }
+
     @Override
     public DimensionType getType() {
         return DimensionType.OVERWORLD;
-    }
-
-    @Override
-    public boolean canChunkUnload(int i, int j) {
-        return !this.world.isSpawnChunk(i, j) && super.canChunkUnload(i, j);
-    }
-
-    @Override
-    protected void initBiomeSource() {
-        this.hasSkyLight = true;
     }
 
     @Override
@@ -100,7 +94,8 @@ public class OverworldDimension extends Dimension {
         if (jsonObject.has("biome_source")
             && jsonObject.getAsJsonObject("biome_source").has("type")
             && jsonObject.getAsJsonObject("biome_source").has("options")) {
-            Identifier identifier = new Identifier(jsonObject.getAsJsonObject("biome_source").getAsJsonPrimitive("type").getAsString());
+            BiomeSourceType<?, ?> biomeSourceType4 = Registry.BIOME_SOURCE_TYPE
+                .getOrDefault(new Identifier(jsonObject.getAsJsonObject("biome_source").getAsJsonPrimitive("type").getAsString()));
             JsonObject jsonObject2 = jsonObject.getAsJsonObject("biome_source").getAsJsonObject("options");
             Biome[] biomes = new Biome[]{Biomes.OCEAN};
             if (jsonObject2.has("biomes")) {
@@ -108,23 +103,23 @@ public class OverworldDimension extends Dimension {
                 biomes = jsonArray.size() > 0 ? new Biome[jsonArray.size()] : new Biome[]{Biomes.OCEAN};
 
                 for (int i = 0; i < jsonArray.size(); i++) {
-                    Biome biome = Registry.BIOME.get(new Identifier(jsonArray.get(i).getAsString()));
+                    Biome biome = Registry.BIOME.getOrDefault(new Identifier(jsonArray.get(i).getAsString()));
                     biomes[i] = biome != null ? biome : Biomes.OCEAN;
                 }
             }
 
-            if (BiomeSourceType.FIXED.getKey().equals(identifier)) {
+            if (BiomeSourceType.FIXED == biomeSourceType4) {
                 FixedBiomeSourceSettings fixedBiomeSourceSettings3 = biomeSourceType.createSettings().setBiome(biomes[0]);
                 biomeSource = biomeSourceType.create(fixedBiomeSourceSettings3);
             }
 
-            if (BiomeSourceType.CHECKERBOARD.getKey().equals(identifier)) {
+            if (BiomeSourceType.CHECKERBOARD == biomeSourceType4) {
                 int j = jsonObject2.has("size") ? jsonObject2.getAsJsonPrimitive("size").getAsInt() : 2;
                 CheckerboardBiomeSourceSettings checkerboardBiomeSourceSettings = biomeSourceType3.createSettings().setBiomes(biomes).setSize(j);
                 biomeSource = biomeSourceType3.create(checkerboardBiomeSourceSettings);
             }
 
-            if (BiomeSourceType.VANILLA_LAYERED.getKey().equals(identifier)) {
+            if (BiomeSourceType.VANILLA_LAYERED == biomeSourceType4) {
                 LayeredBiomeSourceSettings layeredBiomeSourceSettings = biomeSourceType2.createSettings()
                     .setGeneratorOptions(new OverworldGeneratorSettings())
                     .setWorldData(this.world.getData());
@@ -141,31 +136,26 @@ public class OverworldDimension extends Dimension {
         if (jsonObject.has("chunk_generator") && jsonObject.getAsJsonObject("chunk_generator").has("options")) {
             if (jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").has("default_block")) {
                 String string = jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").getAsJsonPrimitive("default_block").getAsString();
-                Block block = Registry.BLOCK.getOrDefault(new Identifier(string));
-                if (block != null) {
-                    blockState = block.defaultState();
-                }
+                blockState = Registry.BLOCK.getOrDefault(new Identifier(string)).defaultState();
             }
 
             if (jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").has("default_fluid")) {
                 String string2 = jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").getAsJsonPrimitive("default_fluid").getAsString();
-                Block block2 = Registry.BLOCK.getOrDefault(new Identifier(string2));
-                if (block2 != null) {
-                    blockState2 = block2.defaultState();
-                }
+                blockState2 = Registry.BLOCK.getOrDefault(new Identifier(string2)).defaultState();
             }
         }
 
         if (jsonObject.has("chunk_generator") && jsonObject.getAsJsonObject("chunk_generator").has("type")) {
-            Identifier identifier2 = new Identifier(jsonObject.getAsJsonObject("chunk_generator").getAsJsonPrimitive("type").getAsString());
-            if (ChunkGeneratorType.CAVES.getKey().equals(identifier2)) {
+            ChunkGeneratorType<?, ?> chunkGeneratorType6 = Registry.CHUNK_GENERATOR_TYPE
+                .getOrDefault(new Identifier(jsonObject.getAsJsonObject("chunk_generator").getAsJsonPrimitive("type").getAsString()));
+            if (ChunkGeneratorType.CAVES == chunkGeneratorType6) {
                 NetherGeneratorSettings netherGeneratorSettings = chunkGeneratorType3.createSettings();
                 netherGeneratorSettings.setDefaultBlock(blockState);
                 netherGeneratorSettings.setDefaultFluid(blockState2);
                 return chunkGeneratorType3.create(this.world, biomeSource, netherGeneratorSettings);
             }
 
-            if (ChunkGeneratorType.FLOATING_ISLANDS.getKey().equals(identifier2)) {
+            if (ChunkGeneratorType.FLOATING_ISLANDS == chunkGeneratorType6) {
                 TheEndGeneratorSettings theEndGeneratorSettings = chunkGeneratorType4.createSettings();
                 theEndGeneratorSettings.setSpawnPoint(new BlockPos(0, 64, 0));
                 theEndGeneratorSettings.setDefaultBlock(blockState);

@@ -115,14 +115,13 @@ public class FurnaceMenu extends AbstractRecipeMenu {
     }
 
     @Override
-    public boolean isValid(PlayerEntity playerEntity) {
-        return this.inventory.isValid(playerEntity);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public void setData(int i, int j) {
         this.inventory.setData(i, j);
+    }
+
+    @Override
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.inventory.isValid(playerEntity);
     }
 
     @Override

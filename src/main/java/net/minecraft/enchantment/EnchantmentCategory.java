@@ -1,8 +1,8 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.block.BannerBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.PumpkinBlock;
-import net.minecraft.block.SkullBlock;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BowItem;
@@ -12,6 +12,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.MinerItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.TridentItem;
+import net.minecraft.unmapped.C_83676245;
 
 public enum EnchantmentCategory {
     ALL {
@@ -96,7 +97,13 @@ public enum EnchantmentCategory {
         @Override
         public boolean canEnchant(Item item) {
             Block block = Block.byItem(item);
-            return item instanceof ArmorItem || item instanceof ElytraItem || block instanceof SkullBlock || block instanceof PumpkinBlock;
+            return item instanceof ArmorItem || item instanceof ElytraItem || block instanceof BannerBlock || block instanceof PumpkinBlock;
+        }
+    },
+    CROSSBOW {
+        @Override
+        public boolean canEnchant(Item item) {
+            return item instanceof C_83676245;
         }
     };
 

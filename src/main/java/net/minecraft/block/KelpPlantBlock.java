@@ -1,16 +1,16 @@
 package net.minecraft.block;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
-import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
@@ -69,11 +69,7 @@ public class KelpPlantBlock extends Block implements LiquidBlockContainer {
         return block != Blocks.MAGMA && (block == this || Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), Direction.UP));
     }
 
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Blocks.KELP;
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Blocks.KELP);

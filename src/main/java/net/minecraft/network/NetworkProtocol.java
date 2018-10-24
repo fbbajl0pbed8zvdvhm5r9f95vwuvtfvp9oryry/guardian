@@ -140,6 +140,8 @@ import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.network.packet.s2c.query.PingS2CPacket;
 import net.minecraft.network.packet.s2c.query.ServerStatusS2CPacket;
+import net.minecraft.unmapped.C_08834914;
+import net.minecraft.unmapped.C_58202347;
 import org.apache.logging.log4j.LogManager;
 
 public enum NetworkProtocol {
@@ -228,6 +230,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, TitlesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, StopSoundS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, SoundEventS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, C_58202347.class);
             this.register(PacketFlow.CLIENTBOUND, TabListS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityPickupS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityTeleportS2CPacket.class);
@@ -236,6 +239,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, EntityStatusEffectS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, RecipesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, TagsS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, C_08834914.class);
             this.register(PacketFlow.SERVERBOUND, AcceptTeleportC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, QueryBlockEntityNbtC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ChatMessageC2SPacket.class);

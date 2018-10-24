@@ -23,7 +23,7 @@ public class TellRawCommand {
 
                                         for (ServerPlayerEntity serverPlayerEntity : EntityArgument.getPlayers(commandContext, "targets")) {
                                             serverPlayerEntity.sendMessage(
-                                                TextUtils.updateForEntity(
+                                                TextUtils.m_58513138(
                                                     commandContext.getSource(), TextArgument.getText(commandContext, "message"), serverPlayerEntity
                                                 )
                                             );

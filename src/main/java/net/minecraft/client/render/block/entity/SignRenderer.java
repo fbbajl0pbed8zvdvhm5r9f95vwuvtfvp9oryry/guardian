@@ -3,6 +3,7 @@ package net.minecraft.client.render.block.entity;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StandingSignBlock;
 import net.minecraft.block.WallSignBlock;
@@ -12,19 +13,26 @@ import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.block.entity.SignModel;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
-    private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/entity/sign.png");
+    private static final Identifier f_20481925 = new Identifier("textures/entity/signs/oak.png");
+    private static final Identifier f_31031910 = new Identifier("textures/entity/signs/spruce.png");
+    private static final Identifier f_12618077 = new Identifier("textures/entity/signs/birch.png");
+    private static final Identifier f_72965974 = new Identifier("textures/entity/signs/acacia.png");
+    private static final Identifier f_04197170 = new Identifier("textures/entity/signs/jungle.png");
+    private static final Identifier f_80095105 = new Identifier("textures/entity/signs/dark_oak.png");
     private final SignModel model = new SignModel();
 
     public void render(SignBlockEntity signBlockEntity, double d, double e, double f, float g, int i) {
         BlockState blockState = signBlockEntity.getBlockState();
         GlStateManager.pushMatrix();
         float h = 0.6666667F;
-        if (blockState.getBlock() == Blocks.STANDING_SIGN) {
+        if (blockState.getBlock().is(BlockTags.STANDING_SIGNS)) {
             GlStateManager.translatef((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
             GlStateManager.rotatef(-(blockState.get(StandingSignBlock.ROTATION) * 360 / 16.0F), 0.0F, 1.0F, 0.0F);
             this.model.getPole().visible = true;
@@ -43,7 +51,7 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
             GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
             GlStateManager.matrixMode(5888);
         } else {
-            this.bindTexture(BACKGROUND_LOCATION);
+            this.bindTexture(this.m_66300639(blockState.getBlock()));
         }
 
         GlStateManager.enableRescaleNormal();
@@ -57,6 +65,7 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         GlStateManager.scalef(0.010416667F, -0.010416667F, 0.010416667F);
         GlStateManager.normal3f(0.0F, 0.0F, -0.010416667F);
         GlStateManager.depthMask(false);
+        Lighting.turnOff();
         if (i < 0) {
             for (int k = 0; k < 4; k++) {
                 String string = signBlockEntity.getLineForRendering(k, text -> {
@@ -68,11 +77,12 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
                         string = "> " + string + " <";
                     }
 
-                    textRenderer.draw(string, -textRenderer.getWidth(string) / 2, k * 10 - signBlockEntity.lines.length * 5, 0);
+                    textRenderer.draw(string, -textRenderer.getWidth(string) / 2, k * 10 - signBlockEntity.lines.length * 5, 16777215);
                 }
             }
         }
 
+        Lighting.turnOn();
         GlStateManager.depthMask(true);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.popMatrix();
@@ -80,6 +90,22 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
             GlStateManager.matrixMode(5890);
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5888);
+        }
+    }
+
+    private Identifier m_66300639(Block block) {
+        if (block == Blocks.OAK_STANDING_SIGN || block == Blocks.OAK_WALL_SIGN) {
+            return f_20481925;
+        } else if (block == Blocks.SPRUCE_STANDING_SIGN || block == Blocks.SPRUCE_WALL_SIGN) {
+            return f_31031910;
+        } else if (block == Blocks.BIRCH_STANDING_SIGN || block == Blocks.BIRCH_WALL_SIGN) {
+            return f_12618077;
+        } else if (block == Blocks.ACACIA_STANDING_SIGN || block == Blocks.ACACIA_WALL_SIGN) {
+            return f_72965974;
+        } else if (block == Blocks.JUNGLE_STANDING_SIGN || block == Blocks.JUNGLE_WALL_SIGN) {
+            return f_04197170;
+        } else {
+            return block != Blocks.DARK_OAK_STANDING_SIGN && block != Blocks.DARK_OAK_WALL_SIGN ? f_20481925 : f_80095105;
         }
     }
 }

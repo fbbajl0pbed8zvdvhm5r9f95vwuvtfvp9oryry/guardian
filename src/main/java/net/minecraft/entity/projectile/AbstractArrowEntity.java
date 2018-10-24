@@ -1,5 +1,7 @@
 package net.minecraft.entity.projectile;
 
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -7,6 +9,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -36,6 +39,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
@@ -44,6 +48,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     private static final Predicate<Entity> TARGETS = EntityFilter.NOT_SPECTATOR.and(EntityFilter.ALIVE.and(Entity::hasCollision));
     private static final DataAttribute<Byte> PROJECTILE_FLAGS = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.BYTE);
     protected static final DataAttribute<Optional<UUID>> OWNER_UUID = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.UUID);
+    private static final DataAttribute<Byte> f_03607080 = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.BYTE);
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
@@ -58,10 +63,14 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     private int inAirTicks;
     private double damage = 2.0;
     private int punchLevel;
+    private SoundEvent f_90271068;
+    private IntOpenHashSet f_61957492;
+    private List<Entity> f_04230145;
 
     protected AbstractArrowEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
         this.setSize(0.5F, 0.5F);
+        this.f_90271068 = SoundEvents.ENTITY_ARROW_HIT;
     }
 
     protected AbstractArrowEntity(EntityType<?> entityType, double d, double e, double f, World world) {
@@ -75,6 +84,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         if (livingEntity instanceof PlayerEntity) {
             this.pickup = AbstractArrowEntity.Pickup.ALLOWED;
         }
+    }
+
+    public void m_62441230(SoundEvent soundEvent) {
+        this.f_90271068 = soundEvent;
     }
 
     @Environment(EnvType.CLIENT)
@@ -93,6 +106,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     protected void registerSyncedData() {
         this.syncedData.register(PROJECTILE_FLAGS, (byte)0);
         this.syncedData.register(OWNER_UUID, Optional.empty());
+        this.syncedData.register(f_03607080, (byte)0);
     }
 
     public void shoot(Entity entity, float f, float g, float h, float i, float j) {
@@ -189,22 +203,30 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 vec3d2 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
             }
 
-            Entity entity = this.getEntityCollision(vec3d, vec3d2);
-            if (entity != null) {
-                hitResult = new HitResult(entity);
-            }
-
-            if (hitResult != null && hitResult.entity instanceof PlayerEntity) {
-                PlayerEntity playerEntity = (PlayerEntity)hitResult.entity;
-                Entity entity2 = this.getEntity();
-                if (entity2 instanceof PlayerEntity && !((PlayerEntity)entity2).canAttack(playerEntity)) {
-                    hitResult = null;
+            while (!this.removed) {
+                Entity entity = this.getEntityCollision(vec3d, vec3d2);
+                if (entity != null) {
+                    hitResult = new HitResult(entity);
                 }
-            }
 
-            if (hitResult != null && !bl) {
-                this.onCollision(hitResult);
-                this.velocityDirty = true;
+                if (hitResult != null && hitResult.entity instanceof PlayerEntity) {
+                    PlayerEntity playerEntity = (PlayerEntity)hitResult.entity;
+                    Entity entity2 = this.getEntity();
+                    if (entity2 instanceof PlayerEntity && !((PlayerEntity)entity2).canAttack(playerEntity)) {
+                        hitResult = null;
+                    }
+                }
+
+                if (hitResult != null && !bl) {
+                    this.onCollision(hitResult);
+                    this.velocityDirty = true;
+                }
+
+                if (entity == null || this.m_27494754() <= 0) {
+                    break;
+                }
+
+                hitResult = null;
             }
 
             if (this.isCritical()) {
@@ -336,9 +358,23 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.inGround = true;
             this.shake = 7;
             this.setCritical(false);
+            this.m_45289666((byte)0);
+            this.m_62441230(SoundEvents.ENTITY_ARROW_HIT);
+            this.m_35683353(false);
+            this.m_35061611();
             if (!blockState.isAir()) {
                 this.block.onEntityCollision(this.world, blockPos, this);
             }
+        }
+    }
+
+    private void m_35061611() {
+        if (this.f_04230145 != null) {
+            this.f_04230145.clear();
+        }
+
+        if (this.f_61957492 != null) {
+            this.f_61957492.clear();
         }
     }
 
@@ -346,6 +382,23 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         Entity entity = hitResult.entity;
         float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
         int i = MathHelper.ceil(f * this.damage);
+        if (this.m_27494754() > 0) {
+            if (this.f_61957492 == null) {
+                this.f_61957492 = new IntOpenHashSet(5);
+            }
+
+            if (this.f_04230145 == null) {
+                this.f_04230145 = new ArrayList<>(5);
+            }
+
+            if (this.f_61957492.size() >= this.m_27494754() + 1) {
+                this.remove();
+                return;
+            }
+
+            this.f_61957492.add(entity.getNetworkId());
+        }
+
         if (this.isCritical()) {
             i += this.random.nextInt(i / 2 + 2);
         }
@@ -365,7 +418,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         if (entity.takeDamage(damageSource, i)) {
             if (entity instanceof LivingEntity) {
                 LivingEntity livingEntity = (LivingEntity)entity;
-                if (!this.world.isClient) {
+                if (!this.world.isClient && this.m_27494754() <= 0) {
                     livingEntity.setStuckArrows(livingEntity.getStuckArrows() + 1);
                 }
 
@@ -385,10 +438,20 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 if (entity2 != null && livingEntity != entity2 && livingEntity instanceof PlayerEntity && entity2 instanceof ServerPlayerEntity) {
                     ((ServerPlayerEntity)entity2).networkHandler.sendPacket(new GameEventS2CPacket(6, 0.0F));
                 }
+
+                if (!entity.isAlive() && this.f_04230145 != null) {
+                    this.f_04230145.add(livingEntity);
+                }
+
+                if (!this.world.isClient && this.f_04230145 != null && entity2 instanceof ServerPlayerEntity) {
+                    int j = this.f_04230145.size();
+                    ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity2;
+                    CriterionTriggers.f_62870089.m_02102013(serverPlayerEntity, this.f_04230145, j);
+                }
             }
 
-            this.playSound(SoundEvents.ENTITY_ARROW_HIT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
-            if (!(entity instanceof EndermanEntity)) {
+            this.playSound(this.f_90271068, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+            if (this.m_27494754() <= 0 && !(entity instanceof EndermanEntity)) {
                 this.remove();
             }
         } else {
@@ -409,7 +472,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     }
 
     protected SoundEvent getHitSound() {
-        return SoundEvents.ENTITY_ARROW_HIT;
+        return this.f_90271068;
     }
 
     @Override
@@ -433,7 +496,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
         for (int i = 0; i < list.size(); i++) {
             Entity entity2 = list.get(i);
-            if (entity2 != this.getEntity() || this.inAirTicks >= 5) {
+            if ((entity2 != this.getEntity() || this.inAirTicks >= 5) && (this.f_61957492 == null || !this.f_61957492.contains(entity2.getNetworkId()))) {
                 Box box = entity2.getShape().expand(0.3F);
                 HitResult hitResult = box.clip(vec3d, vec3d2);
                 if (hitResult != null) {
@@ -464,9 +527,13 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         nbtCompound.putByte("pickup", (byte)this.pickup.ordinal());
         nbtCompound.putDouble("damage", this.damage);
         nbtCompound.putBoolean("crit", this.isCritical());
+        nbtCompound.putByte("PierceLevel", this.m_27494754());
         if (this.shooter != null) {
             nbtCompound.putUuid("OwnerUUID", this.shooter);
         }
+
+        nbtCompound.putInt("SoundEvent", Registry.SOUND_EVENT.getId(this.f_90271068));
+        nbtCompound.putBoolean("ShotFromCrossbow", this.m_22128904());
     }
 
     @Override
@@ -492,9 +559,13 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         this.setCritical(nbtCompound.getBoolean("crit"));
+        this.m_45289666(nbtCompound.getByte("PierceLevel"));
         if (nbtCompound.hasUuid("OwnerUUID")) {
             this.shooter = nbtCompound.getUuid("OwnerUUID");
         }
+
+        this.f_90271068 = Registry.SOUND_EVENT.get(nbtCompound.getInt("SoundEvent"));
+        this.m_35683353(nbtCompound.getBoolean("ShotFromCrossbow"));
     }
 
     public void setOwner(@Nullable Entity entity) {
@@ -556,6 +627,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         this.setCritical(1, bl);
     }
 
+    public void m_45289666(byte b) {
+        this.syncedData.set(f_03607080, b);
+    }
+
     private void setCritical(int i, boolean bl) {
         byte b = this.syncedData.get(PROJECTILE_FLAGS);
         if (bl) {
@@ -568,6 +643,15 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     public boolean isCritical() {
         byte b = this.syncedData.get(PROJECTILE_FLAGS);
         return (b & 1) != 0;
+    }
+
+    public boolean m_22128904() {
+        byte b = this.syncedData.get(PROJECTILE_FLAGS);
+        return (b & 4) != 0;
+    }
+
+    public byte m_27494754() {
+        return this.syncedData.get(f_03607080);
     }
 
     public void applyEnchantmentEffects(LivingEntity livingEntity, float f) {
@@ -598,6 +682,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
     public boolean isNoClip() {
         return !this.world.isClient ? this.noClip : (this.syncedData.get(PROJECTILE_FLAGS) & 2) != 0;
+    }
+
+    public void m_35683353(boolean bl) {
+        this.setCritical(4, bl);
     }
 
     public enum Pickup {

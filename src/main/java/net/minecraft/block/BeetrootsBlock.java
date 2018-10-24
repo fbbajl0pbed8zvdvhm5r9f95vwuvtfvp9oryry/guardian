@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.ItemLike;
@@ -34,14 +36,10 @@ public class BeetrootsBlock extends WheatBlock {
         return 3;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     protected ItemLike getSeedItem() {
         return Items.BEETROOT_SEEDS;
-    }
-
-    @Override
-    protected ItemLike getPlantItem() {
-        return Items.BEETROOT;
     }
 
     @Override

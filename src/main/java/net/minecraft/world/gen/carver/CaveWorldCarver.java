@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.carver;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.BitSet;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -12,11 +14,15 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
 public class CaveWorldCarver extends AbstractWorldCarver<ProbabilityFeatureConfiguration> {
-    public boolean isStartChunk(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
+    public CaveWorldCarver(Function<Dynamic<?>, ? extends ProbabilityFeatureConfiguration> function) {
+        super(function);
+    }
+
+    public boolean m_14921591(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
         return random.nextFloat() <= probabilityFeatureConfiguration.probability;
     }
 
-    public boolean carve(
+    public boolean m_51978137(
         WorldAccess worldAccess, Random random, int i, int j, int k, int l, BitSet bitSet, ProbabilityFeatureConfiguration probabilityFeatureConfiguration
     ) {
         int m = (this.getRange() * 2 - 1) * 16;

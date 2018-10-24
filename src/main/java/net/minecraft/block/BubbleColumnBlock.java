@@ -179,11 +179,6 @@ public class BubbleColumnBlock extends Block implements Bucketable {
     }
 
     @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
-    }
-
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
     }

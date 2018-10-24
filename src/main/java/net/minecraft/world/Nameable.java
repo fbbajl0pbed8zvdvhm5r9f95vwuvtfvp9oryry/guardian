@@ -1,6 +1,5 @@
 package net.minecraft.world;
 
-import javax.annotation.Nullable;
 import net.minecraft.text.Text;
 
 public interface Nameable {
@@ -11,8 +10,5 @@ public interface Nameable {
     default Text getDisplayName() {
         return this.getName();
     }
-
-    @Nullable
-    Text getCustomName();
 }
 

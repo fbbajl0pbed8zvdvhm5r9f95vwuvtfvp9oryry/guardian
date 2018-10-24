@@ -9,6 +9,7 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EndPillarFeature;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 
 public enum DragonRespawnStage {
@@ -62,7 +63,7 @@ public enum DragonRespawnStage {
                         }
 
                         serverWorld.explode(null, instance.getCenterX() + 0.5F, instance.getHeight(), instance.getCenterZ() + 0.5F, 5.0F, true);
-                        EndPillarFeature endPillarFeature = new EndPillarFeature();
+                        EndPillarFeature endPillarFeature = new EndPillarFeature(FlowerConfiguration::m_09962017);
                         endPillarFeature.prime(instance);
                         endPillarFeature.setCrystalInvulnerable(true);
                         endPillarFeature.setCrystalBeamTarget(new BlockPos(0, 128, 0));

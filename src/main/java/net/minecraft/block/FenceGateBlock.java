@@ -8,6 +8,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -115,7 +116,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     private boolean isWall(BlockState blockState) {
-        return blockState.getBlock() == Blocks.COBBLESTONE_WALL || blockState.getBlock() == Blocks.MOSSY_COBBLESTONE_WALL;
+        return blockState.getBlock().is(BlockTags.WALLS);
     }
 
     @Override

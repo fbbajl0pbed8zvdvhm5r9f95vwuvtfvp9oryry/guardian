@@ -69,7 +69,7 @@ public class ProjectileAttackGoal extends Goal {
             this.seenTargetTicks = 0;
         }
 
-        if (!(d > this.squaredAttackRange) && this.seenTargetTicks >= 20) {
+        if (!(d > this.squaredAttackRange) && this.seenTargetTicks >= 5) {
             this.mob.getNavigation().stop();
         } else {
             this.mob.getNavigation().moveTo(this.target, this.speed);

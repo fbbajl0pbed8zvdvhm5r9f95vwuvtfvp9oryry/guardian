@@ -1,19 +1,25 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public abstract class FlowerFeature extends Feature<FeatureConfiguration> {
+public abstract class FlowerFeature extends Feature<FlowerConfiguration> {
+    public FlowerFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function, false);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         BlockState blockState = this.pickFlower(random, blockPos);
         int i = 0;

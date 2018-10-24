@@ -22,6 +22,7 @@ import net.minecraft.world.World;
 public class FireworksEntity extends Entity {
     private static final DataAttribute<ItemStack> FIREWORKS_ITEM = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.ITEM_STACK);
     private static final DataAttribute<Integer> ATTACHED_ENTITY_ID = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Boolean> f_07002958 = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.BOOLEAN);
     private int age;
     private int maxAge;
     private LivingEntity attachedEntity;
@@ -35,6 +36,7 @@ public class FireworksEntity extends Entity {
     protected void registerSyncedData() {
         this.syncedData.register(FIREWORKS_ITEM, ItemStack.EMPTY);
         this.syncedData.register(ATTACHED_ENTITY_ID, 0);
+        this.syncedData.register(f_07002958, false);
     }
 
     @Environment(EnvType.CLIENT)
@@ -70,6 +72,36 @@ public class FireworksEntity extends Entity {
         this(world, livingEntity.x, livingEntity.y, livingEntity.z, itemStack);
         this.syncedData.set(ATTACHED_ENTITY_ID, livingEntity.getNetworkId());
         this.attachedEntity = livingEntity;
+    }
+
+    public FireworksEntity(World world, ItemStack itemStack, double d, double e, double f, boolean bl) {
+        this(world, d, e, f, itemStack);
+        this.syncedData.set(f_07002958, bl);
+    }
+
+    public void m_69656500(Entity entity, float f, float g) {
+        float h = -MathHelper.sin(f * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0));
+        float i = -MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0));
+        float j = MathHelper.cos(f * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0));
+        float k = MathHelper.sqrt(h * h + i * i + j * j);
+        h /= k;
+        i /= k;
+        j /= k;
+        h = (float)(h + this.random.nextGaussian() * 0.0075F * g);
+        i = (float)(i + this.random.nextGaussian() * 0.0075F * g);
+        j = (float)(j + this.random.nextGaussian() * 0.0075F * g);
+        this.velocityX = h;
+        this.velocityY = i;
+        this.velocityZ = j;
+        float l = MathHelper.sqrt(h * h + j * j);
+        this.yaw = (float)(MathHelper.fastAtan2(h, j) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(i, l) * 180.0F / (float)Math.PI);
+        this.lastYaw = this.yaw;
+        this.lastPitch = this.pitch;
+        this.age = 0;
+        this.velocityX = this.velocityX + entity.velocityX;
+        this.velocityY = this.velocityY + entity.velocityY;
+        this.velocityZ = this.velocityZ + entity.velocityZ;
     }
 
     @Environment(EnvType.CLIENT)
@@ -117,9 +149,12 @@ public class FireworksEntity extends Entity {
                 this.velocityZ = this.attachedEntity.velocityZ;
             }
         } else {
-            this.velocityX *= 1.15;
-            this.velocityZ *= 1.15;
-            this.velocityY += 0.04;
+            if (!this.m_56927515()) {
+                this.velocityX *= 1.15;
+                this.velocityZ *= 1.15;
+                this.velocityY += 0.04;
+            }
+
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
         }
 
@@ -187,7 +222,7 @@ public class FireworksEntity extends Entity {
             double d = 5.0;
             Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
 
-            for (LivingEntity livingEntity : this.world.getEntitiesOfType(LivingEntity.class, this.getShape().expand(5.0))) {
+            for (LivingEntity livingEntity : this.world.getEntities(LivingEntity.class, this.getShape().expand(5.0))) {
                 if (livingEntity != this.attachedEntity && !(this.squaredDistanceTo(livingEntity) > 25.0)) {
                     boolean bl = false;
 
@@ -219,14 +254,8 @@ public class FireworksEntity extends Entity {
         return this.syncedData.get(ATTACHED_ENTITY_ID) > 0;
     }
 
-    @Override
-    public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putInt("Life", this.age);
-        nbtCompound.putInt("LifeTime", this.maxAge);
-        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
-        if (!itemStack.isEmpty()) {
-            nbtCompound.put("FireworksItem", itemStack.writeNbt(new NbtCompound()));
-        }
+    private boolean m_56927515() {
+        return this.syncedData.get(f_07002958);
     }
 
     @Environment(EnvType.CLIENT)
@@ -242,12 +271,28 @@ public class FireworksEntity extends Entity {
     }
 
     @Override
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putInt("Life", this.age);
+        nbtCompound.putInt("LifeTime", this.maxAge);
+        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
+        if (!itemStack.isEmpty()) {
+            nbtCompound.put("FireworksItem", itemStack.writeNbt(new NbtCompound()));
+        }
+
+        nbtCompound.putBoolean("ShotAtAngle", this.syncedData.get(f_07002958));
+    }
+
+    @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         this.age = nbtCompound.getInt("Life");
         this.maxAge = nbtCompound.getInt("LifeTime");
         ItemStack itemStack = ItemStack.fromNbt(nbtCompound.getCompound("FireworksItem"));
         if (!itemStack.isEmpty()) {
             this.syncedData.set(FIREWORKS_ITEM, itemStack);
+        }
+
+        if (nbtCompound.contains("ShotAtAngle")) {
+            this.syncedData.set(f_07002958, nbtCompound.getBoolean("ShotAtAngle"));
         }
     }
 

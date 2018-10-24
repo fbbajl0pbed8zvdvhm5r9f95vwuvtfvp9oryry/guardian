@@ -43,7 +43,7 @@ public class ChestRenderer<T extends BlockEntity & Animated> extends BlockEntity
         GlStateManager.depthFunc(515);
         GlStateManager.depthMask(true);
         BlockState blockState = blockEntity.hasWorld() ? blockEntity.getBlockState() : Blocks.CHEST.defaultState().set(ChestBlock.FACING, Direction.SOUTH);
-        ChestType chestType = blockState.has(ChestBlock.TYPE) ? blockState.get(ChestBlock.TYPE) : ChestType.SINGLE;
+        ChestType chestType = blockState.m_32529332(ChestBlock.TYPE) ? blockState.get(ChestBlock.TYPE) : ChestType.SINGLE;
         if (chestType != ChestType.LEFT) {
             boolean bl = chestType != ChestType.SINGLE;
             ChestModel chestModel = this.getModelAndBindTexture(blockEntity, i, bl);

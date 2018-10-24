@@ -304,6 +304,17 @@ public class EntitySelectorParser {
         }
     }
 
+    public boolean m_52705830() {
+        this.reader.skipWhitespace();
+        if (this.reader.canRead() && this.reader.peek() == '#') {
+            this.reader.skip();
+            this.reader.skipWhitespace();
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public StringReader getReader() {
         return this.reader;
     }

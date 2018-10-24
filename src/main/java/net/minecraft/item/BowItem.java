@@ -9,12 +9,13 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.unmapped.C_61943377;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
-public class BowItem extends Item {
+public class BowItem extends C_61943377 {
     public BowItem(Item.Properties properties) {
         super(properties);
         this.addProperty(new Identifier("pull"), (itemStack, world, livingEntity) -> {
@@ -30,35 +31,12 @@ public class BowItem extends Item {
         );
     }
 
-    private ItemStack getSlotWithArrow(PlayerEntity playerEntity) {
-        if (this.isArrow(playerEntity.getItemInHand(InteractionHand.OFF_HAND))) {
-            return playerEntity.getItemInHand(InteractionHand.OFF_HAND);
-        }
-
-        if (this.isArrow(playerEntity.getItemInHand(InteractionHand.MAIN_HAND))) {
-            return playerEntity.getItemInHand(InteractionHand.MAIN_HAND);
-        }
-
-        for (int i = 0; i < playerEntity.inventory.getSize(); i++) {
-            ItemStack itemStack = playerEntity.inventory.getItem(i);
-            if (this.isArrow(itemStack)) {
-                return itemStack;
-            }
-        }
-
-        return ItemStack.EMPTY;
-    }
-
-    protected boolean isArrow(ItemStack itemStack) {
-        return itemStack.getItem() instanceof ArrowItem;
-    }
-
     @Override
     public void stopUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
         if (livingEntity instanceof PlayerEntity) {
             PlayerEntity playerEntity = (PlayerEntity)livingEntity;
             boolean bl = playerEntity.abilities.creativeMode || EnchantmentHelper.getLevel(Enchantments.INFINITY, itemStack) > 0;
-            ItemStack itemStack2 = this.getSlotWithArrow(playerEntity);
+            ItemStack itemStack2 = this.m_15595176(playerEntity);
             if (!itemStack2.isEmpty() || bl) {
                 if (itemStack2.isEmpty()) {
                     itemStack2 = new ItemStack(Items.ARROW);
@@ -146,18 +124,13 @@ public class BowItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        boolean bl = !this.getSlotWithArrow(playerEntity).isEmpty();
+        boolean bl = !this.m_15595176(playerEntity).isEmpty();
         if (playerEntity.abilities.creativeMode || bl) {
             playerEntity.setHandInUse(interactionHand);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
             return bl ? new InteractionResultHolder<>(InteractionResult.PASS, itemStack) : new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
-    }
-
-    @Override
-    public int getEnchantability() {
-        return 1;
     }
 }
 

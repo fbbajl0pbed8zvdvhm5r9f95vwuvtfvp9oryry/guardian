@@ -5,8 +5,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemLike;
-import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -61,16 +59,6 @@ public class ChorusPlantBlock extends PipeBlock {
         if (!blockState.canSurvive(world, blockPos)) {
             world.breakBlock(blockPos, true);
         }
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.CHORUS_FRUIT;
-    }
-
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return random.nextInt(2);
     }
 
     @Override

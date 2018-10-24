@@ -1,334 +1,366 @@
 package net.minecraft.block.state;
 
-import it.unimi.dsi.fastutil.objects.Object2ByteMap;
-import it.unimi.dsi.fastutil.objects.Object2ByteOpenHashMap;
+import com.google.common.collect.ImmutableMap;
+import com.mojang.datafixers.Dynamic;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
+import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.FaceShape;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
+import net.minecraft.state.AbstractState;
 import net.minecraft.state.State;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.Property;
 import net.minecraft.tag.Tag;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.util.registry.Registry;
+import net.minecraft.world.BlockBiomeView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.gen.loot.LootContext;
 
-public interface BlockState extends State<BlockState> {
-    ThreadLocal<Object2ByteMap<BlockState>> PROPAGATE_SKYLIGHT_CACHE = ThreadLocal.withInitial(() -> {
-        Object2ByteOpenHashMap<BlockState> object2ByteOpenHashMap = new Object2ByteOpenHashMap<>();
-        object2ByteOpenHashMap.defaultReturnValue((byte)127);
-        return object2ByteOpenHashMap;
-    });
-    ThreadLocal<Object2ByteMap<BlockState>> OPACITY_CACHE = ThreadLocal.withInitial(() -> {
-        Object2ByteOpenHashMap<BlockState> object2ByteOpenHashMap = new Object2ByteOpenHashMap<>();
-        object2ByteOpenHashMap.defaultReturnValue((byte)127);
-        return object2ByteOpenHashMap;
-    });
-    ThreadLocal<Object2ByteMap<BlockState>> OPAQUE_CACHE = ThreadLocal.withInitial(() -> {
-        Object2ByteOpenHashMap<BlockState> object2ByteOpenHashMap = new Object2ByteOpenHashMap<>();
-        object2ByteOpenHashMap.defaultReturnValue((byte)127);
-        return object2ByteOpenHashMap;
-    });
+public class BlockState extends AbstractState<Block, BlockState> implements State<BlockState> {
+    @Nullable
+    private BlockState.C_24890200 f_25355187 = null;
 
-    Block getBlock();
+    public BlockState(Block block, ImmutableMap<Property<?>, Comparable<?>> immutableMap) {
+        super(block, immutableMap);
+    }
 
-    default Material getMaterial() {
+    public void m_71620788() {
+        if (!this.getBlock().hasDynamicShape()) {
+            this.f_25355187 = new BlockState.C_24890200(
+                this.owner.isSolidRender(this, BlockState.C_84658683.INSTANCE, BlockPos.ORIGIN),
+                this.owner.propagatesSkyLight(this, BlockState.C_84658683.INSTANCE, BlockPos.ORIGIN),
+                this.owner.getOpacity(this, BlockState.C_84658683.INSTANCE, BlockPos.ORIGIN)
+            );
+        }
+    }
+
+    public Block getBlock() {
+        return this.owner;
+    }
+
+    public Material getMaterial() {
         return this.getBlock().getMaterial(this);
     }
 
-    default boolean canSpawn(Entity entity) {
+    public boolean canSpawn(Entity entity) {
         return this.getBlock().canSpawn(this, entity);
     }
 
-    default boolean propagateSkylight(BlockView blockView, BlockPos blockPos) {
-        Block block = this.getBlock();
-        Object2ByteMap<BlockState> object2ByteMap = block.hasDynamicShape() ? null : PROPAGATE_SKYLIGHT_CACHE.get();
-        if (object2ByteMap != null) {
-            byte b = object2ByteMap.getByte(this);
-            if (b != object2ByteMap.defaultReturnValue()) {
-                return b != 0;
-            }
-        }
-
-        boolean bl = block.propagatesSkyLight(this, blockView, blockPos);
-        if (object2ByteMap != null) {
-            object2ByteMap.put(this, (byte)(bl ? 1 : 0));
-        }
-
-        return bl;
+    public boolean propagateSkylight(BlockView blockView, BlockPos blockPos) {
+        return this.f_25355187 != null ? this.f_25355187.f_21334089 : this.getBlock().propagatesSkyLight(this, blockView, blockPos);
     }
 
-    default int getOpacity(BlockView blockView, BlockPos blockPos) {
-        Block block = this.getBlock();
-        Object2ByteMap<BlockState> object2ByteMap = block.hasDynamicShape() ? null : OPACITY_CACHE.get();
-        if (object2ByteMap != null) {
-            byte b = object2ByteMap.getByte(this);
-            if (b != object2ByteMap.defaultReturnValue()) {
-                return b;
-            }
-        }
-
-        int i = block.getOpacity(this, blockView, blockPos);
-        if (object2ByteMap != null) {
-            object2ByteMap.put(this, (byte)Math.min(i, blockView.getMaxLight()));
-        }
-
-        return i;
+    public int getOpacity(BlockView blockView, BlockPos blockPos) {
+        return this.f_25355187 != null ? this.f_25355187.f_08065887 : this.getBlock().getOpacity(this, blockView, blockPos);
     }
 
-    default int getLight() {
+    public int getLight() {
         return this.getBlock().getLight(this);
     }
 
-    default boolean isAir() {
+    public boolean isAir() {
         return this.getBlock().isAir(this);
     }
 
-    default boolean usesNeighborLight(BlockView blockView, BlockPos blockPos) {
+    public boolean usesNeighborLight(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().usesNeighborLight(this, blockView, blockPos);
     }
 
-    default MapColor getMapColor(BlockView blockView, BlockPos blockPos) {
+    public MapColor getMapColor(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getMapColor(this, blockView, blockPos);
     }
 
-    default BlockState rotate(BlockRotation blockRotation) {
+    public BlockState rotate(BlockRotation blockRotation) {
         return this.getBlock().rotate(this, blockRotation);
     }
 
-    default BlockState mirror(BlockMirror blockMirror) {
+    public BlockState mirror(BlockMirror blockMirror) {
         return this.getBlock().mirror(this, blockMirror);
     }
 
-    default boolean isCube() {
+    public boolean isCube() {
         return this.getBlock().isCube(this);
     }
 
     @Environment(EnvType.CLIENT)
-    default boolean hasCustomMiningProgress() {
+    public boolean hasCustomMiningProgress() {
         return this.getBlock().hasCustomMiningProgress(this);
     }
 
-    default RenderType getRenderType() {
+    public RenderType getRenderType() {
         return this.getBlock().getRenderType(this);
     }
 
-    default boolean blocksAmbientLight() {
+    public boolean blocksAmbientLight() {
         return this.getBlock().blocksAmbientLight(this);
     }
 
     @Environment(EnvType.CLIENT)
-    default int getLightColor(BlockLightView blockLightView, BlockPos blockPos) {
-        return this.getBlock().getLightColor(this, blockLightView, blockPos);
+    public int getLightColor(BlockBiomeView blockBiomeView, BlockPos blockPos) {
+        return this.getBlock().getLightColor(this, blockBiomeView, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
-    default float getAmbientOcclusionLightLevel() {
+    public float getAmbientOcclusionLightLevel() {
         return this.getBlock().getAmbientOcclusionLightLevel(this);
     }
 
-    default boolean isSolid() {
+    public boolean isSolid() {
         return this.getBlock().isSolid(this);
     }
 
-    default boolean isSignalSource() {
+    public boolean isSignalSource() {
         return this.getBlock().isSignalSource(this);
     }
 
-    default int getSignal(BlockView blockView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockView blockView, BlockPos blockPos, Direction direction) {
         return this.getBlock().getSignal(this, blockView, blockPos, direction);
     }
 
-    default boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource() {
         return this.getBlock().isAnalogSignalSource(this);
     }
 
-    default int getAnalogSignal(World world, BlockPos blockPos) {
+    public int getAnalogSignal(World world, BlockPos blockPos) {
         return this.getBlock().getAnalogSignal(this, world, blockPos);
     }
 
-    default float getMiningSpeed(BlockView blockView, BlockPos blockPos) {
+    public float getMiningSpeed(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getMiningTime(this, blockView, blockPos);
     }
 
-    default float getMiningSpeed(PlayerEntity playerEntity, BlockView blockView, BlockPos blockPos) {
+    public float getMiningSpeed(PlayerEntity playerEntity, BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getMiningSpeed(this, playerEntity, blockView, blockPos);
     }
 
-    default int getDirectSignal(BlockView blockView, BlockPos blockPos, Direction direction) {
+    public int getDirectSignal(BlockView blockView, BlockPos blockPos, Direction direction) {
         return this.getBlock().getDirectSignal(this, blockView, blockPos, direction);
     }
 
-    default PistonMoveBehavior getPistonMoveBehavior() {
+    public PistonMoveBehavior getPistonMoveBehavior() {
         return this.getBlock().getPistonMoveBehavior(this);
     }
 
-    default boolean isSolidRender(BlockView blockView, BlockPos blockPos) {
-        Block block = this.getBlock();
-        Object2ByteMap<BlockState> object2ByteMap = block.hasDynamicShape() ? null : OPAQUE_CACHE.get();
-        if (object2ByteMap != null) {
-            byte b = object2ByteMap.getByte(this);
-            if (b != object2ByteMap.defaultReturnValue()) {
-                return b != 0;
-            }
-        }
-
-        boolean bl = block.isSolidRender(this, blockView, blockPos);
-        if (object2ByteMap != null) {
-            object2ByteMap.put(this, (byte)(bl ? 1 : 0));
-        }
-
-        return bl;
+    public boolean isSolidRender(BlockView blockView, BlockPos blockPos) {
+        return this.f_25355187 != null ? this.f_25355187.f_97208337 : this.getBlock().isSolidRender(this, blockView, blockPos);
     }
 
-    default boolean hasAmbientOcclusion() {
+    public boolean hasAmbientOcclusion() {
         return this.getBlock().hasAmbientOcclusion(this);
     }
 
-    default VoxelShape getShape(BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getShape(this, blockView, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
-    default boolean shouldNotRender(BlockState blockState, Direction direction) {
+    public boolean shouldNotRender(BlockState blockState, Direction direction) {
         return this.getBlock().shouldNotRender(this, blockState, direction);
     }
 
-    default VoxelShape getCollisionShape(BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getCollisionShape(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getCollisionShape(this, blockView, blockPos);
     }
 
-    default VoxelShape getOcclusionShape(BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getOcclusionShape(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getOcclusionShape(this, blockView, blockPos);
     }
 
-    default VoxelShape getInteractionShape(BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getInteractionShape(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getInteractionShape(this, blockView, blockPos);
     }
 
-    default boolean isFullBlock() {
+    public boolean isFullBlock() {
         return this.getBlock().isFullBlock(this);
     }
 
-    default Vec3d getOffset(BlockView blockView, BlockPos blockPos) {
+    public Vec3d getOffset(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getOffset(this, blockView, blockPos);
     }
 
-    default boolean doEvent(World world, BlockPos blockPos, int i, int j) {
+    public boolean doEvent(World world, BlockPos blockPos, int i, int j) {
         return this.getBlock().doEvent(this, world, blockPos, i, j);
     }
 
-    default void neighborChanged(World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         this.getBlock().neighborChanged(this, world, blockPos, block, blockPos2);
     }
 
-    default void updateNeighborShapes(WorldAccess worldAccess, BlockPos blockPos, int i) {
+    public void updateNeighborShapes(WorldAccess worldAccess, BlockPos blockPos, int i) {
         this.getBlock().updateNeighborShapes(this, worldAccess, blockPos, i);
     }
 
-    default void updateIndirectNeighborShapes(WorldAccess worldAccess, BlockPos blockPos, int i) {
+    public void updateIndirectNeighborShapes(WorldAccess worldAccess, BlockPos blockPos, int i) {
         this.getBlock().updateIndirectNeighborShapes(this, worldAccess, blockPos, i);
     }
 
-    default void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
         this.getBlock().onAdded(this, world, blockPos, blockState);
     }
 
-    default void onRemoved(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
         this.getBlock().onRemoved(this, world, blockPos, blockState, bl);
     }
 
-    default void tick(World world, BlockPos blockPos, Random random) {
+    public void tick(World world, BlockPos blockPos, Random random) {
         this.getBlock().tick(this, world, blockPos, random);
     }
 
-    default void randomTick(World world, BlockPos blockPos, Random random) {
+    public void randomTick(World world, BlockPos blockPos, Random random) {
         this.getBlock().randomTick(this, world, blockPos, random);
     }
 
-    default void onEntityCollision(World world, BlockPos blockPos, Entity entity) {
+    public void onEntityCollision(World world, BlockPos blockPos, Entity entity) {
         this.getBlock().onEntityCollision(this, world, blockPos, entity);
     }
 
-    default void dropItems(World world, BlockPos blockPos, int i) {
-        this.dropItems(world, blockPos, 1.0F, i);
+    public void handleSpecialDrops(World world, BlockPos blockPos, ItemStack itemStack) {
+        this.getBlock().handleSpecialDrops(this, world, blockPos, itemStack);
     }
 
-    default void dropItems(World world, BlockPos blockPos, float f, int i) {
-        this.getBlock().dropItems(this, world, blockPos, f, i);
+    public List<ItemStack> getDropItems(LootContext.Builder builder) {
+        return this.getBlock().getDropItems(this, builder);
     }
 
-    default boolean use(
+    public boolean use(
         World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         return this.getBlock().use(this, world, blockPos, playerEntity, interactionHand, direction, f, g, h);
     }
 
-    default void startMining(World world, BlockPos blockPos, PlayerEntity playerEntity) {
+    public void startMining(World world, BlockPos blockPos, PlayerEntity playerEntity) {
         this.getBlock().startMining(this, world, blockPos, playerEntity);
     }
 
-    default boolean isViewBlocking() {
+    public boolean isViewBlocking() {
         return this.getBlock().isViewBlocking(this);
     }
 
-    default FaceShape getFaceShape(BlockView blockView, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockPos blockPos, Direction direction) {
         return this.getBlock().getFaceShape(blockView, this, blockPos, direction);
     }
 
-    default BlockState updateShape(Direction direction, BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(Direction direction, BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2) {
         return this.getBlock().updateShape(this, direction, blockState, worldAccess, blockPos, blockPos2);
     }
 
-    default boolean canWalkThrough(BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+    public boolean canWalkThrough(BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return this.getBlock().canWalkThrough(this, blockView, blockPos, entityNavigationType);
     }
 
-    default boolean canBeReplaced(BlockPlaceContext blockPlaceContext) {
+    public boolean canBeReplaced(BlockPlaceContext blockPlaceContext) {
         return this.getBlock().canBeReplaced(this, blockPlaceContext);
     }
 
-    default boolean canSurvive(WorldView worldView, BlockPos blockPos) {
+    public boolean canSurvive(WorldView worldView, BlockPos blockPos) {
         return this.getBlock().canBePlaced(this, worldView, blockPos);
     }
 
-    default boolean needsPostProcessing(BlockView blockView, BlockPos blockPos) {
+    public boolean needsPostProcessing(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().needsPostProcessing(this, blockView, blockPos);
     }
 
-    default boolean is(Tag<Block> tag) {
+    public boolean is(Tag<Block> tag) {
         return this.getBlock().is(tag);
     }
 
-    default FluidState getFluidState() {
+    public FluidState getFluidState() {
         return this.getBlock().getFluidState(this);
     }
 
-    default boolean ticksRandomly() {
+    public boolean ticksRandomly() {
         return this.getBlock().ticksRandomly(this);
     }
 
     @Environment(EnvType.CLIENT)
-    default long getSeed(BlockPos blockPos) {
+    public long getSeed(BlockPos blockPos) {
         return this.getBlock().getSeed(this, blockPos);
+    }
+
+    public BlockSounds m_40112543() {
+        return this.getBlock().getSounds(this);
+    }
+
+    public static <T> BlockState m_49083147(Dynamic<T> dynamic) {
+        Block block = Registry.BLOCK.getOrDefault(new Identifier(dynamic.getElement("Name").flatMap(dynamic.getOps()::getStringValue).orElse("minecraft:air")));
+        Optional<Map<Dynamic<T>, Dynamic<T>>> optional = dynamic.get("Properties").flatMap(Dynamic::getMapValues);
+        BlockState blockState = block.defaultState();
+        if (optional.isPresent()) {
+            StateDefinition<Block, BlockState> stateDefinition = block.stateDefinition();
+
+            for (Entry<Dynamic<T>, Dynamic<T>> entry : optional.get().entrySet()) {
+                String string = entry.getKey().getStringValue().orElse("");
+                Property<?> property = stateDefinition.getProperty(string);
+                if (property != null) {
+                    blockState = State.m_43912076(blockState, property, string, dynamic.toString(), entry.getValue().getStringValue().orElse(""));
+                }
+            }
+        }
+
+        return blockState;
+    }
+
+    static final class C_24890200 {
+        private final boolean f_97208337;
+        private final boolean f_21334089;
+        private final int f_08065887;
+
+        private C_24890200(boolean bl, boolean bl2, int i) {
+            this.f_97208337 = bl;
+            this.f_21334089 = bl2;
+            this.f_08065887 = i;
+        }
+    }
+
+    enum C_84658683 implements BlockView {
+        INSTANCE;
+
+        @Nullable
+        @Override
+        public BlockEntity getBlockEntity(BlockPos blockPos) {
+            return null;
+        }
+
+        @Override
+        public BlockState getBlockState(int i, int j, int k) {
+            return Blocks.AIR.defaultState();
+        }
+
+        @Override
+        public FluidState getFluidState(BlockPos blockPos) {
+            return Fluids.EMPTY.defaultState();
+        }
     }
 }
 

@@ -84,7 +84,7 @@ public class SummonCommand {
 
         entity2.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entity2.yaw, entity2.pitch);
         if (bl && entity2 instanceof MobEntity) {
-            ((MobEntity)entity2).initialize(commandSourceStack.getWorld().getLocalDifficulty(new BlockPos(entity2)), null, null);
+            ((MobEntity)entity2).initialize(commandSourceStack.getWorld(), commandSourceStack.getWorld().getLocalDifficulty(new BlockPos(entity2)), null, null);
         }
 
         commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", entity2.getDisplayName()), true);

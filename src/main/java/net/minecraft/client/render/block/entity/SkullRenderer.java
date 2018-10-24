@@ -8,8 +8,8 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BannerBlock;
 import net.minecraft.block.FloorSkullBlock;
-import net.minecraft.block.SkullBlock;
 import net.minecraft.block.WallSkullBlock;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -54,7 +54,7 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
         boolean bl = blockState.getBlock() instanceof WallSkullBlock;
         Direction direction = bl ? blockState.get(WallSkullBlock.FACING) : null;
         float j = 22.5F * (bl ? (2 + direction.getIdHorizontal()) * 4 : blockState.get(FloorSkullBlock.ROTATION));
-        this.render((float)d, (float)e, (float)f, direction, j, ((SkullBlock)blockState.getBlock()).getType(), skullBlockEntity.getProfile(), i, h);
+        this.render((float)d, (float)e, (float)f, direction, j, ((BannerBlock)blockState.getBlock()).m_40805337(), skullBlockEntity.getProfile(), i, h);
     }
 
     @Override

@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -10,12 +12,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 
-public class AcaciaTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
+public class AcaciaTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.ACACIA_LOG.defaultState();
     private static final BlockState LEAVES = Blocks.ACACIA_LEAVES.defaultState();
 
-    public AcaciaTreeFeature(boolean bl) {
-        super(bl);
+    public AcaciaTreeFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function, boolean bl) {
+        super(function, bl);
     }
 
     @Override

@@ -73,10 +73,10 @@ public class DolphinEntity extends WaterMobEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.setBreath(this.getMaxBreath());
         this.pitch = 0.0F;
-        return super.initialize(localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
     }
 
     @Override
@@ -155,7 +155,7 @@ public class DolphinEntity extends WaterMobEntity {
         this.goalSelector.addGoal(8, new DolphinEntity.PlayWithItemsGoal());
         this.goalSelector.addGoal(8, new FollowBoatGoal(this));
         this.goalSelector.addGoal(9, new FleeEntityGoal<>(this, GuardianEntity.class, 8.0F, 1.0, 1.0));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, true, GuardianEntity.class));
+        this.targetSelector.addGoal(1, new RevengeGoal(this, GuardianEntity.class).m_30474081());
     }
 
     @Override
@@ -461,14 +461,14 @@ public class DolphinEntity extends WaterMobEntity {
             }
 
             List<ItemEntity> list = DolphinEntity.this.world
-                .getEntitiesOfType(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
+                .getEntities(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
             return !list.isEmpty() || !DolphinEntity.this.getEquipment(EquipmentSlot.MAIN_HAND).isEmpty();
         }
 
         @Override
         public void start() {
             List<ItemEntity> list = DolphinEntity.this.world
-                .getEntitiesOfType(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
+                .getEntities(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
             if (!list.isEmpty()) {
                 DolphinEntity.this.getNavigation().moveTo(list.get(0), 1.2F);
                 DolphinEntity.this.playSound(SoundEvents.ENTITY_DOLPHIN_PLAY, 1.0F, 1.0F);
@@ -490,7 +490,7 @@ public class DolphinEntity extends WaterMobEntity {
         @Override
         public void tick() {
             List<ItemEntity> list = DolphinEntity.this.world
-                .getEntitiesOfType(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
+                .getEntities(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
             ItemStack itemStack = DolphinEntity.this.getEquipment(EquipmentSlot.MAIN_HAND);
             if (!itemStack.isEmpty()) {
                 DolphinEntity.this.throwItem(itemStack);

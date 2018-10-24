@@ -1,10 +1,10 @@
 package net.minecraft.world.gen.chunk;
 
+import java.util.BitSet;
 import java.util.List;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
@@ -13,8 +13,8 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
-import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -23,7 +23,6 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.noise.PerlinNoise;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 import net.minecraft.world.gen.spawner.PhantomSpawner;
-import net.minecraft.world.gen.structure.WithHutStructure;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -67,20 +66,44 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
     }
 
     @Override
-    public void generate(ChunkAccess chunkAccess) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        int i = chunkPos.x;
-        int j = chunkPos.z;
-        WorldGenRandom worldGenRandom = new WorldGenRandom();
-        worldGenRandom.setBaseChunkSeed(i, j);
-        Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
-        chunkAccess.setBiomes(biomes);
-        this.buildTerrain(i, j, chunkAccess);
-        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
-        this.buildSurfaces(chunkAccess, biomes, worldGenRandom, this.world.getSeaLevel());
-        this.placeBedrock(chunkAccess, worldGenRandom);
-        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
-        chunkAccess.setStatus(ChunkStatus.BASE);
+    protected void generate(int i, int j, ChunkAccess chunkAccess) {
+        BitSet bitSet = chunkAccess.getNoiseMask();
+        int[] is = new int[256];
+        double[] ds = this.generateHeightMap(chunkAccess);
+        this.m_55976499(bitSet, is, ds, 4, 32, 8, 4);
+        HeightMap heightMap = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
+        HeightMap heightMap2 = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+
+        for (int k = 0; k < 16; k++) {
+            for (int l = 0; l < 16; l++) {
+                int m = is[l + k * 16];
+                heightMap.update(k, m, l, this.defaultBlock);
+                if (m < this.world.getSeaLevel()) {
+                    heightMap2.update(k, this.world.getSeaLevel(), l, this.defaultLiquid);
+                } else {
+                    heightMap2.update(k, m, l, this.defaultBlock);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void m_77550574(ChunkAccess chunkAccess) {
+        BitSet bitSet = chunkAccess.getNoiseMask();
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+        for (int i = 0; i < 16; i++) {
+            for (int j = 0; j < 16; j++) {
+                for (int k = 0; k < 256; k++) {
+                    mutable.set(i, k, j);
+                    if (bitSet.get(i | j << 4 | k << 8)) {
+                        chunkAccess.setBlockState(mutable, this.defaultBlock, false);
+                    } else if (k < this.world.getSeaLevel()) {
+                        chunkAccess.setBlockState(mutable, this.defaultLiquid, false);
+                    }
+                }
+            }
+        }
     }
 
     @Override
@@ -93,117 +116,68 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
         NaturalSpawner.populateChunk(worldGenRegion, biome, i, j, worldGenRandom);
     }
 
-    public void buildTerrain(int i, int j, ChunkAccess chunkAccess) {
-        Biome[] biomes = this.biomeSource.getNoiseBiomes(chunkAccess.getPos().x * 4 - 2, chunkAccess.getPos().z * 4 - 2, 10, 10);
+    private double[] generateHeightMap(ChunkAccess chunkAccess) {
+        int i = chunkAccess.getPos().x;
+        int j = chunkAccess.getPos().z;
+        Biome[] biomes = this.biomeSource.getNoiseBiomes(i * 4 - 2, j * 4 - 2, 10, 10);
         double[] ds = new double[825];
-        this.generateHeightMap(biomes, chunkAccess.getPos().x * 4, 0, chunkAccess.getPos().z * 4, ds);
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-        for (int k = 0; k < 4; k++) {
-            int l = k * 5;
-            int m = (k + 1) * 5;
-
-            for (int n = 0; n < 4; n++) {
-                int o = (l + n) * 33;
-                int p = (l + n + 1) * 33;
-                int q = (m + n) * 33;
-                int r = (m + n + 1) * 33;
-
-                for (int s = 0; s < 32; s++) {
-                    double d = 0.125;
-                    double e = ds[o + s];
-                    double f = ds[p + s];
-                    double g = ds[q + s];
-                    double h = ds[r + s];
-                    double t = (ds[o + s + 1] - e) * 0.125;
-                    double u = (ds[p + s + 1] - f) * 0.125;
-                    double v = (ds[q + s + 1] - g) * 0.125;
-                    double w = (ds[r + s + 1] - h) * 0.125;
-
-                    for (int x = 0; x < 8; x++) {
-                        double y = 0.25;
-                        double z = e;
-                        double ab = f;
-                        double bb = (g - e) * 0.25;
-                        double cb = (h - f) * 0.25;
-
-                        for (int db = 0; db < 4; db++) {
-                            double eb = 0.25;
-                            double fb = z;
-                            double gb = (ab - z) * 0.25;
-                            fb -= gb;
-
-                            for (int hb = 0; hb < 4; hb++) {
-                                mutable.set(k * 4 + db, s * 8 + x, n * 4 + hb);
-                                if ((fb += gb) > 0.0) {
-                                    chunkAccess.setBlockState(mutable, this.defaultBlock, false);
-                                } else if (s * 8 + x < this.settings.getSeaLevel()) {
-                                    chunkAccess.setBlockState(mutable, this.defaultLiquid, false);
-                                }
-                            }
-
-                            z += bb;
-                            ab += cb;
-                        }
-
-                        e += t;
-                        f += u;
-                        g += v;
-                        h += w;
-                    }
-                }
-            }
-        }
-    }
-
-    private void generateHeightMap(Biome[] biomes, int i, int j, int k, double[] ds) {
         double[] es = this.depthNoise
-            .getRegion(i, k, 5, 5, this.settings.getDepthNoiseScaleX(), this.settings.getDepthNoiseScaleZ(), this.settings.getDepthNoiseScaleComponent());
-        float f = this.settings.getCoordinateScale();
-        float g = this.settings.getHeightScale();
+            .getRegion(
+                i * 4, j * 4, 5, 5, this.settings.getDepthNoiseScaleZ(), this.settings.getDepthNoiseScaleX(), this.settings.getDepthNoiseScaleComponent()
+            );
+        float f = this.settings.getHeightScale();
+        float g = this.settings.getCoordinateScale();
         double[] fs = this.perlinNoise1
             .getRegion(
-                i, j, k, 5, 33, 5, f / this.settings.getMainNoiseScaleX(), g / this.settings.getMainNoiseScaleY(), f / this.settings.getMainNoiseScaleZ()
+                i * 4,
+                0,
+                j * 4,
+                5,
+                33,
+                5,
+                f / this.settings.getMainNoiseScaleX(),
+                g / this.settings.getMainNoiseScaleY(),
+                f / this.settings.getMainNoiseScaleZ()
             );
-        double[] gs = this.minLimitPerlinNoise.getRegion(i, j, k, 5, 33, 5, f, g, f);
-        double[] hs = this.maxLimitPerlinNoise.getRegion(i, j, k, 5, 33, 5, f, g, f);
+        double[] gs = this.minLimitPerlinNoise.getRegion(i * 4, 0, j * 4, 5, 33, 5, f, g, f);
+        double[] hs = this.maxLimitPerlinNoise.getRegion(i * 4, 0, j * 4, 5, 33, 5, f, g, f);
+        int k = 0;
         int l = 0;
-        int m = 0;
 
-        for (int n = 0; n < 5; n++) {
-            for (int o = 0; o < 5; o++) {
+        for (int m = 0; m < 5; m++) {
+            for (int n = 0; n < 5; n++) {
                 float h = 0.0F;
+                float o = 0.0F;
                 float p = 0.0F;
-                float q = 0.0F;
-                int r = 2;
-                Biome biome = biomes[n + 2 + (o + 2) * 10];
+                int q = 2;
+                Biome biome = biomes[m + 2 + (n + 2) * 10];
 
-                for (int s = -2; s <= 2; s++) {
-                    for (int t = -2; t <= 2; t++) {
-                        Biome biome2 = biomes[n + s + 2 + (o + t + 2) * 10];
-                        float u = this.settings.getBiomeDepthOffset() + biome2.getDepth() * this.settings.getBiomeDepthWeight();
-                        float v = this.settings.getBiomeScaleOffset() + biome2.getScale() * this.settings.getBiomeScaleWeight();
-                        if (this.type == WorldGeneratorType.AMPLIFIED && u > 0.0F) {
-                            u = 1.0F + u * 2.0F;
-                            v = 1.0F + v * 4.0F;
+                for (int r = -2; r <= 2; r++) {
+                    for (int s = -2; s <= 2; s++) {
+                        Biome biome2 = biomes[m + r + 2 + (n + s + 2) * 10];
+                        float t = this.settings.getBiomeDepthOffset() + biome2.getDepth() * this.settings.getBiomeDepthWeight();
+                        float u = this.settings.getBiomeScaleOffset() + biome2.getScale() * this.settings.getBiomeScaleWeight();
+                        if (this.type == WorldGeneratorType.AMPLIFIED && t > 0.0F) {
+                            t = 1.0F + t * 2.0F;
+                            u = 1.0F + u * 4.0F;
                         }
 
-                        float w = this.biomeWeights[s + 2 + (t + 2) * 5] / (u + 2.0F);
+                        float v = this.biomeWeights[r + 2 + (s + 2) * 5] / (t + 2.0F);
                         if (biome2.getDepth() > biome.getDepth()) {
-                            w /= 2.0F;
+                            v /= 2.0F;
                         }
 
-                        h += v * w;
-                        p += u * w;
-                        q += w;
+                        h += u * v;
+                        o += t * v;
+                        p += v;
                     }
                 }
 
-                h /= q;
-                p /= q;
+                h /= p;
+                o /= p;
                 h = h * 0.9F + 0.1F;
-                p = (p * 4.0F - 1.0F) / 8.0F;
-                double d = es[m] / 8000.0;
+                o = (o * 4.0F - 1.0F) / 8.0F;
+                double d = es[l] / 8000.0;
                 if (d < 0.0) {
                     d = -d * 0.3;
                 }
@@ -225,51 +199,51 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
                     d /= 8.0;
                 }
 
-                m++;
-                double e = p;
-                double x = h;
+                l++;
+                double e = o;
+                double w = h;
                 e += d * 0.2;
                 e = e * this.settings.getBaseSize() / 8.0;
-                double y = this.settings.getBaseSize() + e * 4.0;
+                double x = this.settings.getBaseSize() + e * 4.0;
 
-                for (int z = 0; z < 33; z++) {
-                    double ab = (z - y) * this.settings.getStretchY() * 128.0 / 256.0 / x;
-                    if (ab < 0.0) {
-                        ab *= 4.0;
+                for (int y = 0; y < 33; y++) {
+                    double z = (y - x) * this.settings.getStretchY() * 128.0 / 256.0 / w;
+                    if (z < 0.0) {
+                        z *= 4.0;
                     }
 
-                    double bb = gs[l] / this.settings.getUpperLimitScale();
-                    double cb = hs[l] / this.settings.getLowerLimitScale();
-                    double db = (fs[l] / 10.0 + 1.0) / 2.0;
-                    double eb = MathHelper.clampedLerp(bb, cb, db) - ab;
-                    if (z > 29) {
-                        double fb = (z - 29) / 3.0F;
-                        eb = eb * (1.0 - fb) - 10.0 * fb;
+                    double ab = gs[k] / this.settings.getUpperLimitScale();
+                    double bb = hs[k] / this.settings.getLowerLimitScale();
+                    double cb = (fs[k] / 10.0 + 1.0) / 2.0;
+                    double db = MathHelper.clampedLerp(ab, bb, cb) - z;
+                    if (y > 29) {
+                        double eb = (y - 29) / 3.0F;
+                        db = db * (1.0 - eb) - 10.0 * eb;
                     }
 
-                    ds[l] = eb;
-                    l++;
+                    ds[k] = db;
+                    k++;
                 }
             }
         }
+
+        return ds;
     }
 
     @Override
     public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
-        Biome biome = this.world.getBiome(blockPos);
-        if (mobCategory == MobCategory.MONSTER && ((WithHutStructure)Feature.WITCH_HUT).isWitchHut(this.world, blockPos)) {
+        if (mobCategory == MobCategory.MONSTER && Feature.WITCH_HUT.isWitchHut(this.world, blockPos)) {
             return Feature.WITCH_HUT.getSpawnEntries();
         } else {
             return mobCategory == MobCategory.MONSTER && Feature.OCEAN_MONUMENT.isInsideBounds(this.world, blockPos)
                 ? Feature.OCEAN_MONUMENT.getSpawnEntries()
-                : biome.getSpawnEntries(mobCategory);
+                : super.getSpawnEntries(mobCategory, blockPos);
         }
     }
 
     @Override
-    public int tickSpawners(World world, boolean bl, boolean bl2) {
-        int i = 0;
-        return i + this.phantomSpawner.tick(world, bl, bl2);
+    public void tickSpawners(World world, boolean bl, boolean bl2) {
+        this.phantomSpawner.tick(world, bl, bl2);
     }
 
     public OverworldGeneratorSettings getSettings() {

@@ -1,6 +1,10 @@
 package net.minecraft.block;
 
+import java.util.Collections;
+import java.util.List;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
@@ -9,9 +13,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.PistonType;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
@@ -21,6 +23,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootContextParameters;
 
 public class MovingBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = PistonHeadBlock.FACING;
@@ -93,18 +97,9 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.AIR;
-    }
-
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        if (!world.isClient) {
-            MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(world, blockPos);
-            if (movingBlockEntity != null) {
-                movingBlockEntity.getMovedState().dropItems(world, blockPos, 0);
-            }
-        }
+    public List<ItemStack> getDropItems(BlockState blockState, LootContext.Builder builder) {
+        MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(builder.getWorld(), builder.getParameter(LootContextParameters.POSITION));
+        return movingBlockEntity == null ? Collections.emptyList() : movingBlockEntity.getMovedState().getDropItems(builder);
     }
 
     @Override
@@ -124,6 +119,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         return blockEntity instanceof MovingBlockEntity ? (MovingBlockEntity)blockEntity : null;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;

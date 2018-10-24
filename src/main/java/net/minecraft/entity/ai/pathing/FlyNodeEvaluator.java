@@ -212,7 +212,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         EnumSet<PathBlockingType> enumSet = EnumSet.noneOf(PathBlockingType.class);
         PathBlockingType pathBlockingType = PathBlockingType.BLOCKED;
         BlockPos blockPos = new BlockPos(mobEntity);
-        pathBlockingType = this.getBlockingType(blockView, i, j, k, l, m, n, bl, bl2, enumSet, pathBlockingType, blockPos);
+        pathBlockingType = this.m_85455948(blockView, i, j, k, l, m, n, bl, bl2, enumSet, pathBlockingType, blockPos);
         if (enumSet.contains(PathBlockingType.FENCE)) {
             return PathBlockingType.FENCE;
         }

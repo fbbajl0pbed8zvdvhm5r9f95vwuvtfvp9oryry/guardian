@@ -26,7 +26,6 @@ import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EndGatewayConfiguration;
-import net.minecraft.world.gen.feature.EndIslandFeature;
 import net.minecraft.world.gen.feature.Feature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -82,7 +81,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
         if (bl2) {
             this.teleportCooldown--;
         } else if (!this.world.isClient) {
-            List<Entity> list = this.world.getEntitiesOfType(Entity.class, new Box(this.getPos()));
+            List<Entity> list = this.world.getEntities(Entity.class, new Box(this.getPos()));
             if (!list.isEmpty()) {
                 this.teleport(list.get(0));
             }
@@ -184,7 +183,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
         if (this.exitPos == null) {
             this.exitPos = new BlockPos(vec3d2.x + 0.5, 75.0, vec3d2.z + 0.5);
             LOGGER.debug("Failed to find suitable block, settling on {}", this.exitPos);
-            new EndIslandFeature()
+            Feature.END_PILLAR
                 .place(
                     this.world,
                     (ChunkGenerator<? extends ChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),

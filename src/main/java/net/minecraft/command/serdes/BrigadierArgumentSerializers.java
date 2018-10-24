@@ -5,15 +5,14 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import net.minecraft.resource.Identifier;
 
 public class BrigadierArgumentSerializers {
     public static void init() {
-        ArgumentSerializers.register(new Identifier("brigadier:bool"), BoolArgumentType.class, new EmptyArgumentSerializer<>(BoolArgumentType::bool));
-        ArgumentSerializers.register(new Identifier("brigadier:float"), FloatArgumentType.class, new FloatArgumentSerializer());
-        ArgumentSerializers.register(new Identifier("brigadier:double"), DoubleArgumentType.class, new DoubleArgumentSerializer());
-        ArgumentSerializers.register(new Identifier("brigadier:integer"), IntegerArgumentType.class, new IntegerArgumentSerializer());
-        ArgumentSerializers.register(new Identifier("brigadier:string"), StringArgumentType.class, new StringArgumentSerializer());
+        ArgumentSerializers.register("brigadier:bool", BoolArgumentType.class, new EmptyArgumentSerializer<>(BoolArgumentType::bool));
+        ArgumentSerializers.register("brigadier:float", FloatArgumentType.class, new FloatArgumentSerializer());
+        ArgumentSerializers.register("brigadier:double", DoubleArgumentType.class, new DoubleArgumentSerializer());
+        ArgumentSerializers.register("brigadier:integer", IntegerArgumentType.class, new IntegerArgumentSerializer());
+        ArgumentSerializers.register("brigadier:string", StringArgumentType.class, new StringArgumentSerializer());
     }
 
     public static byte minMaxFlags(boolean bl, boolean bl2) {

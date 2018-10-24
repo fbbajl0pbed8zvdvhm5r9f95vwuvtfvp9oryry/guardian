@@ -1,125 +1,66 @@
 package net.minecraft.entity.particle;
 
-import net.minecraft.Bootstrap;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
 
 public class ParticleTypes {
-    public static final SimpleParticleType AMBIENT_ENTITY_EFFECT;
-    public static final SimpleParticleType ANGRY_VILLAGER;
-    public static final SimpleParticleType BARRIER;
-    public static final ParticleType<BlockParticleOptions> BLOCK;
-    public static final SimpleParticleType BUBBLE;
-    public static final SimpleParticleType BUBBLE_COLUMN_UP;
-    public static final SimpleParticleType CLOUD;
-    public static final SimpleParticleType CRIT;
-    public static final SimpleParticleType DAMAGE_INDICATOR;
-    public static final SimpleParticleType DRAGON_BREATH;
-    public static final SimpleParticleType DRIPPING_LAVA;
-    public static final SimpleParticleType DRIPPING_WATER;
-    public static final ParticleType<DustParticleOptions> DUST;
-    public static final SimpleParticleType EFFECT;
-    public static final SimpleParticleType ELDER_GUARDIAN;
-    public static final SimpleParticleType ENCHANTED_HIT;
-    public static final SimpleParticleType ENCHANT;
-    public static final SimpleParticleType END_ROD;
-    public static final SimpleParticleType ENTITY_EFFECT;
-    public static final SimpleParticleType EXPLOSION_EMITTER;
-    public static final SimpleParticleType EXPLOSION;
-    public static final ParticleType<BlockParticleOptions> FALLING_DUST;
-    public static final SimpleParticleType FIREWORK;
-    public static final SimpleParticleType FISHING;
-    public static final SimpleParticleType FLAME;
-    public static final SimpleParticleType HAPPY_VILLAGER;
-    public static final SimpleParticleType HEART;
-    public static final SimpleParticleType INSTANT_EFFECT;
-    public static final ParticleType<ItemParticleOptions> ITEM;
-    public static final SimpleParticleType ITEM_SLIME;
-    public static final SimpleParticleType ITEM_SNOWBALL;
-    public static final SimpleParticleType LARGE_SMOKE;
-    public static final SimpleParticleType LAVA;
-    public static final SimpleParticleType MYCELIUM;
-    public static final SimpleParticleType NOTE;
-    public static final SimpleParticleType POOF;
-    public static final SimpleParticleType PORTAL;
-    public static final SimpleParticleType RAIN;
-    public static final SimpleParticleType SMOKE;
-    public static final SimpleParticleType SPIT;
-    public static final SimpleParticleType SWEEP_ATTACK;
-    public static final SimpleParticleType TOTEM_OF_UNDYING;
-    public static final SimpleParticleType SUSPENDED;
-    public static final SimpleParticleType SPLASH;
-    public static final SimpleParticleType WITCH;
-    public static final SimpleParticleType BUBBLE_POP;
-    public static final SimpleParticleType CURRENT_DOWN;
-    public static final SimpleParticleType SQUID_INK;
-    public static final SimpleParticleType NAUTILUS;
-    public static final SimpleParticleType DOLPHIN;
+    public static final SimpleParticleType AMBIENT_ENTITY_EFFECT = m_33457524("ambient_entity_effect", false);
+    public static final SimpleParticleType ANGRY_VILLAGER = m_33457524("angry_villager", false);
+    public static final SimpleParticleType BARRIER = m_33457524("barrier", false);
+    public static final ParticleType<BlockParticleOptions> BLOCK = m_93178427("block", BlockParticleOptions.DESERIALIZER);
+    public static final SimpleParticleType BUBBLE = m_33457524("bubble", false);
+    public static final SimpleParticleType CLOUD = m_33457524("cloud", false);
+    public static final SimpleParticleType CRIT = m_33457524("crit", false);
+    public static final SimpleParticleType DAMAGE_INDICATOR = m_33457524("damage_indicator", true);
+    public static final SimpleParticleType DRAGON_BREATH = m_33457524("dragon_breath", false);
+    public static final SimpleParticleType DRIPPING_LAVA = m_33457524("dripping_lava", false);
+    public static final SimpleParticleType DRIPPING_WATER = m_33457524("dripping_water", false);
+    public static final ParticleType<DustParticleOptions> DUST = m_93178427("dust", DustParticleOptions.DESERIALIZER);
+    public static final SimpleParticleType EFFECT = m_33457524("effect", false);
+    public static final SimpleParticleType ELDER_GUARDIAN = m_33457524("elder_guardian", true);
+    public static final SimpleParticleType ENCHANTED_HIT = m_33457524("enchanted_hit", false);
+    public static final SimpleParticleType ENCHANT = m_33457524("enchant", false);
+    public static final SimpleParticleType END_ROD = m_33457524("end_rod", false);
+    public static final SimpleParticleType ENTITY_EFFECT = m_33457524("entity_effect", false);
+    public static final SimpleParticleType EXPLOSION_EMITTER = m_33457524("explosion_emitter", true);
+    public static final SimpleParticleType EXPLOSION = m_33457524("explosion", true);
+    public static final ParticleType<BlockParticleOptions> FALLING_DUST = m_93178427("falling_dust", BlockParticleOptions.DESERIALIZER);
+    public static final SimpleParticleType FIREWORK = m_33457524("firework", false);
+    public static final SimpleParticleType FISHING = m_33457524("fishing", false);
+    public static final SimpleParticleType FLAME = m_33457524("flame", false);
+    public static final SimpleParticleType HAPPY_VILLAGER = m_33457524("happy_villager", false);
+    public static final SimpleParticleType HEART = m_33457524("heart", false);
+    public static final SimpleParticleType INSTANT_EFFECT = m_33457524("instant_effect", false);
+    public static final ParticleType<ItemParticleOptions> ITEM = m_93178427("item", ItemParticleOptions.DESERIALIZER);
+    public static final SimpleParticleType ITEM_SLIME = m_33457524("item_slime", false);
+    public static final SimpleParticleType ITEM_SNOWBALL = m_33457524("item_snowball", false);
+    public static final SimpleParticleType LARGE_SMOKE = m_33457524("large_smoke", false);
+    public static final SimpleParticleType LAVA = m_33457524("lava", false);
+    public static final SimpleParticleType MYCELIUM = m_33457524("mycelium", false);
+    public static final SimpleParticleType NOTE = m_33457524("note", false);
+    public static final SimpleParticleType POOF = m_33457524("poof", true);
+    public static final SimpleParticleType PORTAL = m_33457524("portal", false);
+    public static final SimpleParticleType RAIN = m_33457524("rain", false);
+    public static final SimpleParticleType SMOKE = m_33457524("smoke", false);
+    public static final SimpleParticleType SNEEZE = m_33457524("sneeze", false);
+    public static final SimpleParticleType SPIT = m_33457524("spit", true);
+    public static final SimpleParticleType SQUID_INK = m_33457524("squid_ink", true);
+    public static final SimpleParticleType SWEEP_ATTACK = m_33457524("sweep_attack", true);
+    public static final SimpleParticleType TOTEM_OF_UNDYING = m_33457524("totem_of_undying", false);
+    public static final SimpleParticleType SUSPENDED = m_33457524("underwater", false);
+    public static final SimpleParticleType SPLASH = m_33457524("splash", false);
+    public static final SimpleParticleType WITCH = m_33457524("witch", false);
+    public static final SimpleParticleType BUBBLE_POP = m_33457524("bubble_pop", false);
+    public static final SimpleParticleType CURRENT_DOWN = m_33457524("current_down", false);
+    public static final SimpleParticleType BUBBLE_COLUMN_UP = m_33457524("bubble_column_up", false);
+    public static final SimpleParticleType NAUTILUS = m_33457524("nautilus", false);
+    public static final SimpleParticleType DOLPHIN = m_33457524("dolphin", false);
 
-    private static <T extends ParticleType<?>> T getOrThrow(String string) {
-        T particleType = (T)Registry.PARTICLE_TYPE.get(new Identifier(string));
-        if (particleType == null) {
-            throw new IllegalStateException("Invalid or unknown particle type: " + string);
-        } else {
-            return particleType;
-        }
+    private static SimpleParticleType m_33457524(String string, boolean bl) {
+        return Registry.register(Registry.PARTICLE_TYPE, string, new SimpleParticleType(bl));
     }
 
-    static {
-        if (!Bootstrap.isInitialized()) {
-            throw new RuntimeException("Accessed particles before Bootstrap!");
-        }
-
-        AMBIENT_ENTITY_EFFECT = getOrThrow("ambient_entity_effect");
-        ANGRY_VILLAGER = getOrThrow("angry_villager");
-        BARRIER = getOrThrow("barrier");
-        BLOCK = getOrThrow("block");
-        BUBBLE = getOrThrow("bubble");
-        BUBBLE_COLUMN_UP = getOrThrow("bubble_column_up");
-        CLOUD = getOrThrow("cloud");
-        CRIT = getOrThrow("crit");
-        DAMAGE_INDICATOR = getOrThrow("damage_indicator");
-        DRAGON_BREATH = getOrThrow("dragon_breath");
-        DRIPPING_LAVA = getOrThrow("dripping_lava");
-        DRIPPING_WATER = getOrThrow("dripping_water");
-        DUST = getOrThrow("dust");
-        EFFECT = getOrThrow("effect");
-        ELDER_GUARDIAN = getOrThrow("elder_guardian");
-        ENCHANTED_HIT = getOrThrow("enchanted_hit");
-        ENCHANT = getOrThrow("enchant");
-        END_ROD = getOrThrow("end_rod");
-        ENTITY_EFFECT = getOrThrow("entity_effect");
-        EXPLOSION_EMITTER = getOrThrow("explosion_emitter");
-        EXPLOSION = getOrThrow("explosion");
-        FALLING_DUST = getOrThrow("falling_dust");
-        FIREWORK = getOrThrow("firework");
-        FISHING = getOrThrow("fishing");
-        FLAME = getOrThrow("flame");
-        HAPPY_VILLAGER = getOrThrow("happy_villager");
-        HEART = getOrThrow("heart");
-        INSTANT_EFFECT = getOrThrow("instant_effect");
-        ITEM = getOrThrow("item");
-        ITEM_SLIME = getOrThrow("item_slime");
-        ITEM_SNOWBALL = getOrThrow("item_snowball");
-        LARGE_SMOKE = getOrThrow("large_smoke");
-        LAVA = getOrThrow("lava");
-        MYCELIUM = getOrThrow("mycelium");
-        NOTE = getOrThrow("note");
-        POOF = getOrThrow("poof");
-        PORTAL = getOrThrow("portal");
-        RAIN = getOrThrow("rain");
-        SMOKE = getOrThrow("smoke");
-        SPIT = getOrThrow("spit");
-        SWEEP_ATTACK = getOrThrow("sweep_attack");
-        TOTEM_OF_UNDYING = getOrThrow("totem_of_undying");
-        SUSPENDED = getOrThrow("underwater");
-        SPLASH = getOrThrow("splash");
-        WITCH = getOrThrow("witch");
-        BUBBLE_POP = getOrThrow("bubble_pop");
-        CURRENT_DOWN = getOrThrow("current_down");
-        SQUID_INK = getOrThrow("squid_ink");
-        NAUTILUS = getOrThrow("nautilus");
-        DOLPHIN = getOrThrow("dolphin");
+    private static <T extends ParticleOptions> ParticleType<T> m_93178427(String string, ParticleOptions.Deserializer<T> deserializer) {
+        return Registry.register(Registry.PARTICLE_TYPE, string, new ParticleType<>(false, deserializer));
     }
 }
 

@@ -22,13 +22,16 @@ import net.minecraft.unmapped.C_07048070;
 import net.minecraft.unmapped.C_07284136;
 import net.minecraft.unmapped.C_07669841;
 import net.minecraft.unmapped.C_08277653;
+import net.minecraft.unmapped.C_10261311;
 import net.minecraft.unmapped.C_11045438;
 import net.minecraft.unmapped.C_12380576;
 import net.minecraft.unmapped.C_13445011;
 import net.minecraft.unmapped.C_13499916;
+import net.minecraft.unmapped.C_13691061;
 import net.minecraft.unmapped.C_14633379;
 import net.minecraft.unmapped.C_15042954;
 import net.minecraft.unmapped.C_15874933;
+import net.minecraft.unmapped.C_16644759;
 import net.minecraft.unmapped.C_18097419;
 import net.minecraft.unmapped.C_18704686;
 import net.minecraft.unmapped.C_20331851;
@@ -42,6 +45,7 @@ import net.minecraft.unmapped.C_27908529;
 import net.minecraft.unmapped.C_27997083;
 import net.minecraft.unmapped.C_28155456;
 import net.minecraft.unmapped.C_29689164;
+import net.minecraft.unmapped.C_29690637;
 import net.minecraft.unmapped.C_31866512;
 import net.minecraft.unmapped.C_33433138;
 import net.minecraft.unmapped.C_35606293;
@@ -56,6 +60,7 @@ import net.minecraft.unmapped.C_41215634;
 import net.minecraft.unmapped.C_44893374;
 import net.minecraft.unmapped.C_51231156;
 import net.minecraft.unmapped.C_53162658;
+import net.minecraft.unmapped.C_53202358;
 import net.minecraft.unmapped.C_58716260;
 import net.minecraft.unmapped.C_60650826;
 import net.minecraft.unmapped.C_60660911;
@@ -130,7 +135,7 @@ public class DataFixes {
     private static final DataFixer DATA_FIXER = buildDataFixer();
 
     private static DataFixer buildDataFixer() {
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1631);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1901);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(ForkJoinPool.commonPool());
     }
@@ -420,6 +425,39 @@ public class DataFixes {
         dataFixerBuilder.addFixer(C_81767953.m_33050437(schema72, "Rename coral fan blocks", string -> C_82851500.f_76045350.getOrDefault(string, string)));
         Schema schema73 = dataFixerBuilder.addSchema(1624, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_05024358(schema73, false));
+        Schema schema74 = dataFixerBuilder.addSchema(1800, C_13691061::new);
+        dataFixerBuilder.addFixer(new C_08277653(schema74, "Added 1.14 mobs fix", TypeReferences.ENTITY));
+        dataFixerBuilder.addFixer(C_88295388.m_25520958(schema74, "Rename dye items", string -> C_10261311.f_76542816.getOrDefault(string, string)));
+        Schema schema75 = dataFixerBuilder.addSchema(1801, C_29690637::new);
+        dataFixerBuilder.addFixer(new C_08277653(schema75, "Added Illager Beast", TypeReferences.ENTITY));
+        Schema schema76 = dataFixerBuilder.addSchema(1802, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(
+            C_81767953.m_33050437(
+                schema76,
+                "Rename sign blocks & stone slabs",
+                string -> ImmutableMap.of(
+                        "minecraft:stone_slab",
+                        "minecraft:smooth_stone_slab",
+                        "minecraft:sign",
+                        "minecraft:oak_sign",
+                        "minecraft:wall_sign",
+                        "minecraft:oak_wall_sign"
+                    )
+                    .getOrDefault(string, string)
+            )
+        );
+        dataFixerBuilder.addFixer(
+            C_88295388.m_25520958(
+                schema76,
+                "Rename sign item & stone slabs",
+                string -> ImmutableMap.of("minecraft:stone_slab", "minecraft:smooth_stone_slab", "minecraft:sign", "minecraft:oak_sign")
+                    .getOrDefault(string, string)
+            )
+        );
+        Schema schema77 = dataFixerBuilder.addSchema(1803, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_53202358(schema77, false));
+        Schema schema78 = dataFixerBuilder.addSchema(1900, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_16644759(schema78, false));
     }
 }
 

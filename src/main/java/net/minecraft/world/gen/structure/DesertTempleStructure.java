@@ -1,13 +1,20 @@
 package net.minecraft.world.gen.structure;
 
+import com.mojang.datafixers.Dynamic;
+import java.util.function.Function;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 
-public class DesertTempleStructure extends TempleFeature<DesertTempleConfiguration> {
+public class DesertTempleStructure extends TempleFeature<FlowerConfiguration> {
+    public DesertTempleStructure(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
     @Override
     protected String getName() {
         return "Desert_Pyramid";

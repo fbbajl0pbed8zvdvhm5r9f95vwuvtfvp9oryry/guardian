@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature.decorator;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
@@ -11,6 +13,10 @@ import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 
 public class NoiseHeightMapDoubleDecorator extends FeatureDecorator<NoiseDecoratorConfiguration> {
+    public NoiseHeightMapDoubleDecorator(Function<Dynamic<?>, ? extends NoiseDecoratorConfiguration> function) {
+        super(function);
+    }
+
     public <C extends Configuration> boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,

@@ -70,6 +70,11 @@ public class PipeBlock extends Block {
     }
 
     @Override
+    public boolean propagatesSkyLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
+
+    @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return this.shapes[this.getShapeIndex(blockState)];
     }

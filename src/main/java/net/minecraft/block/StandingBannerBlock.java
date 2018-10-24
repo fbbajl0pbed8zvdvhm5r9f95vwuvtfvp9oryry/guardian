@@ -8,6 +8,7 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.DyeColor;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.unmapped.C_95557247;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -15,7 +16,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class StandingBannerBlock extends BannerBlock {
+public class StandingBannerBlock extends C_95557247 {
     public static final IntegerProperty ROTATION = net.minecraft.state.property.Properties.ROTATION;
     private static final Map<DyeColor, Block> BLOCKS_BY_COLOR = Maps.newHashMap();
     private static final VoxelShape SHAPE = Block.block(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);

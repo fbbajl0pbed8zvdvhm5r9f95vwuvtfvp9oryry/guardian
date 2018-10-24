@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.structure;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
@@ -10,6 +12,10 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGenRandom;
 
 public abstract class TempleFeature<C extends Configuration> extends StructureFeature<C> {
+    public TempleFeature(Function<Dynamic<?>, ? extends C> function) {
+        super(function);
+    }
+
     @Override
     protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
         int m = this.getSpacing(chunkGenerator);

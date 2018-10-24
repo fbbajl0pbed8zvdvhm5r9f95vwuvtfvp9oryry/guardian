@@ -154,7 +154,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         int l = this.pos.getY();
         int m = this.pos.getZ();
         Box box = new Box(k, l, m, k + 1, l + 1, m + 1).expand(j).expanded(0.0, this.world.getHeight(), 0.0);
-        List<PlayerEntity> list = this.world.getEntitiesOfType(PlayerEntity.class, box);
+        List<PlayerEntity> list = this.world.getEntities(PlayerEntity.class, box);
         if (!list.isEmpty()) {
             for (PlayerEntity playerEntity : list) {
                 if (this.pos.distanceTo(new BlockPos(playerEntity)) <= j && playerEntity.isTouchingWaterOrRain()) {
@@ -174,7 +174,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
             this.targetUuid = null;
         } else if (this.target == null) {
             List<LivingEntity> list = this.world
-                .getEntitiesOfType(
+                .getEntities(
                     LivingEntity.class, this.getEffectArea(), livingEntityx -> livingEntityx instanceof Monster && livingEntityx.isTouchingWaterOrRain()
                 );
             if (!list.isEmpty()) {
@@ -216,7 +216,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
     @Nullable
     private LivingEntity findTarget() {
         List<LivingEntity> list = this.world
-            .getEntitiesOfType(LivingEntity.class, this.getEffectArea(), livingEntity -> livingEntity.getUuid().equals(this.targetUuid));
+            .getEntities(LivingEntity.class, this.getEffectArea(), livingEntity -> livingEntity.getUuid().equals(this.targetUuid));
         return list.size() == 1 ? list.get(0) : null;
     }
 

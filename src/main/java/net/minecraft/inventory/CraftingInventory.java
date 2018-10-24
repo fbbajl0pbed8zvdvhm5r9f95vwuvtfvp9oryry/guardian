@@ -1,6 +1,5 @@
 package net.minecraft.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.crafting.recipe.RecipeInputProvider;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -52,12 +51,6 @@ public class CraftingInventory implements Inventory, RecipeInputProvider {
     @Override
     public boolean hasCustomName() {
         return false;
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return null;
     }
 
     @Override

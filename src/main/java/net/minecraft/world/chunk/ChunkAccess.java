@@ -1,9 +1,11 @@
 package net.minecraft.world.chunk;
 
-import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.shorts.ShortArrayList;
+import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.BitSet;
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
@@ -11,9 +13,10 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_04050123;
+import net.minecraft.unmapped.C_28364041;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GenerationStep;
@@ -21,15 +24,13 @@ import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.tick.TickList;
 import org.apache.logging.log4j.LogManager;
 
-public interface ChunkAccess extends BlockView {
+public interface ChunkAccess extends C_28364041 {
     @Nullable
     BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl);
 
     void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity);
 
     void addEntity(Entity entity);
-
-    void setStatus(ChunkStatus chunkStatus);
 
     @Nullable
     default WorldChunkSection getTopSection() {
@@ -49,13 +50,30 @@ public interface ChunkAccess extends BlockView {
         return worldChunkSection == null ? 0 : worldChunkSection.getOffsetY();
     }
 
+    Set<BlockPos> getBlockEntityPositions();
+
     WorldChunkSection[] getSections();
 
-    int getLight(LightType lightType, BlockPos blockPos, boolean bl);
+    @Nullable
+    C_04050123 m_42073865();
 
-    int getLight(BlockPos blockPos, int i, boolean bl);
+    default int m_78488376(BlockPos blockPos, int i, boolean bl) {
+        C_04050123 c_04050123 = this.m_42073865();
+        if (c_04050123 == null) {
+            return 0;
+        }
 
-    boolean hasSkyAccess(BlockPos blockPos);
+        int j = bl ? c_04050123.m_29793286(LightType.SKY).m_01234367(blockPos) - i : 0;
+        int k = c_04050123.m_29793286(LightType.BLOCK).m_01234367(blockPos);
+        return Math.max(k, j);
+    }
+
+    Set<HeightMap.Type> getHeightMapTypes();
+
+    @Nullable
+    HeightMap getHeightMap(HeightMap.Type type);
+
+    void setHeightMap(HeightMap.Type type, long[] ls);
 
     int getHeight(HeightMap.Type type, int i, int j);
 
@@ -63,30 +81,30 @@ public interface ChunkAccess extends BlockView {
 
     void setLastSaveTime(long l);
 
-    @Nullable
-    StructureStart getStructureStart(String string);
-
-    void setStructureStart(String string, StructureStart structureStart);
-
     Map<String, StructureStart> getStructureStarts();
 
-    @Nullable
-    LongSet getStructureReferences(String string);
-
-    void addStructureReference(String string, long l);
-
-    Map<String, LongSet> getStructureReferences();
+    void setStructures(Map<String, StructureStart> map);
 
     Biome[] getBiomes();
+
+    void setDirty(boolean bl);
+
+    boolean isDirty();
 
     ChunkStatus getStatus();
 
     void removeBlockEntity(BlockPos blockPos);
 
-    void setLight(LightType lightType, boolean bl, BlockPos blockPos, int i);
+    void setSource(ChunkSource chunkSource);
 
     default void markForPostProcessing(BlockPos blockPos) {
         LogManager.getLogger().warn("Trying to mark a block for PostProcessing @ {}, but this operation is not supported.", blockPos);
+    }
+
+    ShortList[] getPostProcessing();
+
+    default void markForPostProcessing(short s, int i) {
+        getOrAddShortList(this.getPostProcessing(), i).add(s);
     }
 
     default void loadBlockEntity(NbtCompound nbtCompound) {
@@ -106,14 +124,44 @@ public interface ChunkAccess extends BlockView {
         throw new UnsupportedOperationException();
     }
 
-    default List<BlockPos> getLights() {
-        throw new UnsupportedOperationException();
-    }
+    Stream<BlockPos> getLights();
 
     TickList<Block> getBlockTicks();
 
     TickList<Fluid> getFluidTicks();
 
-    BitSet getCarvingMask(GenerationStep.Carving carving);
+    default BitSet getCarvingMask(GenerationStep.Carving carving) {
+        throw new RuntimeException("Meaningless in this context");
+    }
+
+    UpgradeData getUpgradeData();
+
+    void setInhabitedTime(long l);
+
+    long getInhabitedTime();
+
+    static ShortList getOrAddShortList(ShortList[] shortLists, int i) {
+        if (shortLists[i] == null) {
+            shortLists[i] = new ShortArrayList();
+        }
+
+        return shortLists[i];
+    }
+
+    boolean updatesHeightMaps();
+
+    void setUpdateHeightMaps(boolean bl);
+
+    default boolean hasNoiseMask() {
+        return false;
+    }
+
+    default BitSet getNoiseMask() {
+        throw new RuntimeException("Meaningless in this context");
+    }
+
+    default void removeNoiseMask() {
+        throw new RuntimeException("Meaningless in this context");
+    }
 }
 

@@ -27,7 +27,6 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.MusicDiscItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
@@ -61,7 +60,7 @@ public class CreeperEntity extends MonsterEntity {
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.addGoal(2, new RevengeGoal(this, false));
+        this.targetSelector.addGoal(2, new RevengeGoal(this));
     }
 
     @Override
@@ -161,16 +160,13 @@ public class CreeperEntity extends MonsterEntity {
     @Override
     public void die(DamageSource damageSource) {
         super.die(damageSource);
-        if (this.world.getGameRules().getBoolean("doMobLoot")) {
-            if (damageSource.getAttacker() instanceof SkeletonEntity) {
-                this.dropItem(MusicDiscItem.pick(this.random));
-            } else if (damageSource.getAttacker() instanceof CreeperEntity
-                && damageSource.getAttacker() != this
-                && ((CreeperEntity)damageSource.getAttacker()).isCharged()
-                && ((CreeperEntity)damageSource.getAttacker()).shouldDropMobHead()) {
-                ((CreeperEntity)damageSource.getAttacker()).addMobHeadDrop();
-                this.dropItem(Items.CREEPER_HEAD);
-            }
+        if (this.world.getGameRules().getBoolean("doMobLoot")
+            && damageSource.getAttacker() instanceof CreeperEntity
+            && damageSource.getAttacker() != this
+            && ((CreeperEntity)damageSource.getAttacker()).isCharged()
+            && ((CreeperEntity)damageSource.getAttacker()).shouldDropMobHead()) {
+            ((CreeperEntity)damageSource.getAttacker()).addMobHeadDrop();
+            this.dropItem(Items.CREEPER_HEAD);
         }
     }
 

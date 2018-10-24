@@ -43,6 +43,7 @@ public class PickaxeItem extends MinerItem {
         Blocks.ANDESITE,
         Blocks.POLISHED_ANDESITE,
         Blocks.STONE_SLAB,
+        Blocks.SMOOTH_STONE_SLAB,
         Blocks.SANDSTONE_SLAB,
         Blocks.PETRIFIED_OAK_SLAB,
         Blocks.COBBLESTONE_SLAB,
@@ -57,7 +58,20 @@ public class PickaxeItem extends MinerItem {
         Blocks.SMOOTH_SANDSTONE,
         Blocks.SMOOTH_STONE,
         Blocks.STONE_BUTTON,
-        Blocks.STONE_PRESSURE_PLATE
+        Blocks.STONE_PRESSURE_PLATE,
+        Blocks.POLISHED_GRANITE_SLAB,
+        Blocks.SMOOTH_RED_SANDSTONE_SLAB,
+        Blocks.MOSSY_STONE_BRICK_SLAB,
+        Blocks.POLISHED_DIORITE_SLAB,
+        Blocks.MOSSY_COBBLESTONE_SLAB,
+        Blocks.END_STONE_BRICK_SLAB,
+        Blocks.SMOOTH_SANDSTONE_SLAB,
+        Blocks.SMOOTH_QUARTZ_SLAB,
+        Blocks.GRANITE_SLAB,
+        Blocks.ANDESITE_SLAB,
+        Blocks.RED_NETHER_BRICK_SLAB,
+        Blocks.POLISHED_ANDESITE_SLAB,
+        Blocks.DIORITE_SLAB
     );
 
     protected PickaxeItem(Tier tier, int i, float f, Item.Properties properties) {

@@ -1,5 +1,7 @@
 package net.minecraft.world.gen.surface;
 
+import com.mojang.datafixers.Dynamic;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 
 public class BaseSurfaceBuilderConfiguration implements SurfaceBuilderConfiguration {
@@ -25,6 +27,13 @@ public class BaseSurfaceBuilderConfiguration implements SurfaceBuilderConfigurat
 
     public BlockState getUnderwaterMaterial() {
         return this.underwaterMaterial;
+    }
+
+    public static BaseSurfaceBuilderConfiguration m_22098899(Dynamic<?> dynamic) {
+        BlockState blockState = dynamic.get("top_material").map(BlockState::m_49083147).orElse(Blocks.AIR.defaultState());
+        BlockState blockState2 = dynamic.get("under_material").map(BlockState::m_49083147).orElse(Blocks.AIR.defaultState());
+        BlockState blockState3 = dynamic.get("underwater_material").map(BlockState::m_49083147).orElse(Blocks.AIR.defaultState());
+        return new BaseSurfaceBuilderConfiguration(blockState, blockState2, blockState3);
     }
 }
 

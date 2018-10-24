@@ -2,7 +2,6 @@ package net.minecraft.server.network.handler;
 
 import com.google.common.primitives.Doubles;
 import com.google.common.primitives.Floats;
-import com.google.common.util.concurrent.Futures;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import io.netty.util.concurrent.Future;
@@ -261,12 +260,12 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void sendDisconnect(Text text) {
         this.connection.send(new DisconnectS2CPacket(text), future -> this.connection.disconnect(text));
         this.connection.disableAutoRead();
-        Futures.getUnchecked(this.server.executeTask(this.connection::handleDisconnection));
+        this.server.submitAsync(this.connection::handleDisconnection).join();
     }
 
     @Override
     public void handlePlayerInput(PlayerInputC2SPacket playerInputC2SPacket) {
-        PacketUtils.ensureOnSameThread(playerInputC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(playerInputC2SPacket, this, this.player.getServerWorld());
         this.player
             .setPlayerInput(
                 playerInputC2SPacket.getSidewaysSpeed(),
@@ -298,7 +297,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleVehicleMove(VehicleMoveC2SPacket vehicleMoveC2SPacket) {
-        PacketUtils.ensureOnSameThread(vehicleMoveC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(vehicleMoveC2SPacket, this, this.player.getServerWorld());
         if (isInvalidMove(vehicleMoveC2SPacket)) {
             this.sendDisconnect(new TranslatableText("multiplayer.disconnect.invalid_vehicle_movement"));
         } else {
@@ -366,7 +365,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleAcceptTeleport(AcceptTeleportC2SPacket acceptTeleportC2SPacket) {
-        PacketUtils.ensureOnSameThread(acceptTeleportC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(acceptTeleportC2SPacket, this, this.player.getServerWorld());
         if (acceptTeleportC2SPacket.getId() == this.requestedTeleportId) {
             this.player
                 .updatePositionAndAngles(
@@ -385,7 +384,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleRecipeBookUpdate(RecipeBookUpdateC2SPacket recipeBookUpdateC2SPacket) {
-        PacketUtils.ensureOnSameThread(recipeBookUpdateC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(recipeBookUpdateC2SPacket, this, this.player.getServerWorld());
         if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.Purpose.SHOWN) {
             Recipe recipe = this.server.getCraftingManager().getRecipe(recipeBookUpdateC2SPacket.getRecipe());
             if (recipe != null) {
@@ -401,7 +400,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleSeenAdvancements(SeenAdvancementsC2SPacket seenAdvancementsC2SPacket) {
-        PacketUtils.ensureOnSameThread(seenAdvancementsC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(seenAdvancementsC2SPacket, this, this.player.getServerWorld());
         if (seenAdvancementsC2SPacket.getAction() == SeenAdvancementsC2SPacket.Action.OPENED_TAB) {
             Identifier identifier = seenAdvancementsC2SPacket.getTab();
             Advancement advancement = this.server.getAdvancements().get(identifier);
@@ -413,7 +412,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleCommandSuggestions(CommandSuggestionsC2SPacket commandSuggestionsC2SPacket) {
-        PacketUtils.ensureOnSameThread(commandSuggestionsC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(commandSuggestionsC2SPacket, this, this.player.getServerWorld());
         StringReader stringReader = new StringReader(commandSuggestionsC2SPacket.getCommand());
         if (stringReader.canRead() && stringReader.peek() == '/') {
             stringReader.skip();
@@ -432,7 +431,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleCommandBlock(CommandBlockC2SPacket commandBlockC2SPacket) {
-        PacketUtils.ensureOnSameThread(commandBlockC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(commandBlockC2SPacket, this, this.player.getServerWorld());
         if (!this.server.areCommandBlocksEnabled()) {
             this.player.sendMessage(new TranslatableText("advMode.notEnabled"));
         } else if (!this.player.canUseMasterBlocks()) {
@@ -503,7 +502,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleCommandBlockMinecart(CommandBlockMinecartC2SPacket commandBlockMinecartC2SPacket) {
-        PacketUtils.ensureOnSameThread(commandBlockMinecartC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(commandBlockMinecartC2SPacket, this, this.player.getServerWorld());
         if (!this.server.areCommandBlocksEnabled()) {
             this.player.sendMessage(new TranslatableText("advMode.notEnabled"));
         } else if (!this.player.canUseMasterBlocks()) {
@@ -525,7 +524,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handlePickItem(PickItemC2SPacket pickItemC2SPacket) {
-        PacketUtils.ensureOnSameThread(pickItemC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(pickItemC2SPacket, this, this.player.getServerWorld());
         this.player.inventory.swapSlotWithHotbar(pickItemC2SPacket.getSlot());
         this.player
             .networkHandler
@@ -540,7 +539,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleRenameItem(RenameItemC2SPacket renameItemC2SPacket) {
-        PacketUtils.ensureOnSameThread(renameItemC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(renameItemC2SPacket, this, this.player.getServerWorld());
         if (this.player.menu instanceof AnvilMenu) {
             AnvilMenu anvilMenu = (AnvilMenu)this.player.menu;
             String string = SharedConstants.stripInvalidChars(renameItemC2SPacket.getName());
@@ -552,7 +551,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleBeacon(BeaconC2SPacket beaconC2SPacket) {
-        PacketUtils.ensureOnSameThread(beaconC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(beaconC2SPacket, this, this.player.getServerWorld());
         if (this.player.menu instanceof BeaconMenu) {
             BeaconMenu beaconMenu = (BeaconMenu)this.player.menu;
             InventorySlot inventorySlot = beaconMenu.getSlot(0);
@@ -568,7 +567,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleStructureBlock(StructureBlockC2SPacket structureBlockC2SPacket) {
-        PacketUtils.ensureOnSameThread(structureBlockC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(structureBlockC2SPacket, this, this.player.getServerWorld());
         if (this.player.canUseMasterBlocks()) {
             BlockPos blockPos = structureBlockC2SPacket.getPos();
             BlockState blockState = this.player.world.getBlockState(blockPos);
@@ -622,7 +621,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleSelectTrade(SelectTradeC2SPacket selectTradeC2SPacket) {
-        PacketUtils.ensureOnSameThread(selectTradeC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(selectTradeC2SPacket, this, this.player.getServerWorld());
         int i = selectTradeC2SPacket.getIndex();
         InventoryMenu inventoryMenu = this.player.menu;
         if (inventoryMenu instanceof TraderMenu) {
@@ -667,7 +666,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleQueryEntityNbt(QueryEntityNbtC2SPacket queryEntityNbtC2SPacket) {
-        PacketUtils.ensureOnSameThread(queryEntityNbtC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(queryEntityNbtC2SPacket, this, this.player.getServerWorld());
         if (this.player.hasPermissions(2)) {
             Entity entity = this.player.getServerWorld().getEntity(queryEntityNbtC2SPacket.getEntityId());
             if (entity != null) {
@@ -679,7 +678,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleQueryBlockEntityNbt(QueryBlockEntityNbtC2SPacket queryBlockEntityNbtC2SPacket) {
-        PacketUtils.ensureOnSameThread(queryBlockEntityNbtC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(queryBlockEntityNbtC2SPacket, this, this.player.getServerWorld());
         if (this.player.hasPermissions(2)) {
             BlockEntity blockEntity = this.player.getServerWorld().getBlockEntity(queryBlockEntityNbtC2SPacket.getPos());
             NbtCompound nbtCompound = blockEntity != null ? blockEntity.writeNbt(new NbtCompound()) : null;
@@ -689,7 +688,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handlePlayerMove(PlayerMoveC2SPacket playerMoveC2SPacket) {
-        PacketUtils.ensureOnSameThread(playerMoveC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(playerMoveC2SPacket, this, this.player.getServerWorld());
         if (isInvalidMove(playerMoveC2SPacket)) {
             this.sendDisconnect(new TranslatableText("multiplayer.disconnect.invalid_player_movement"));
         } else {
@@ -850,7 +849,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handlePlayerHandAction(PlayerHandActionC2SPacket playerHandActionC2SPacket) {
-        PacketUtils.ensureOnSameThread(playerHandActionC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(playerHandActionC2SPacket, this, this.player.getServerWorld());
         ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
         BlockPos blockPos = playerHandActionC2SPacket.getPos();
         this.player.updateLastActionTime();
@@ -917,7 +916,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handlePlayerUseBlock(PlayerUseBlockC2SPacket playerUseBlockC2SPacket) {
-        PacketUtils.ensureOnSameThread(playerUseBlockC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(playerUseBlockC2SPacket, this, this.player.getServerWorld());
         ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
         InteractionHand interactionHand = playerUseBlockC2SPacket.getHand();
         ItemStack itemStack = this.player.getItemInHand(interactionHand);
@@ -954,7 +953,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handlePlayerUseItem(PlayerUseItemC2SPacket playerUseItemC2SPacket) {
-        PacketUtils.ensureOnSameThread(playerUseItemC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(playerUseItemC2SPacket, this, this.player.getServerWorld());
         ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
         InteractionHand interactionHand = playerUseItemC2SPacket.getHand();
         ItemStack itemStack = this.player.getItemInHand(interactionHand);
@@ -966,7 +965,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handlePlayerSpectate(PlayerSpectateC2SPacket playerSpectateC2SPacket) {
-        PacketUtils.ensureOnSameThread(playerSpectateC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(playerSpectateC2SPacket, this, this.player.getServerWorld());
         if (this.player.isSpectator()) {
             Entity entity = null;
 
@@ -989,7 +988,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleBoatPaddle(BoatPaddleC2SPacket boatPaddleC2SPacket) {
-        PacketUtils.ensureOnSameThread(boatPaddleC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(boatPaddleC2SPacket, this, this.player.getServerWorld());
         Entity entity = this.player.getMount();
         if (entity instanceof BoatEntity) {
             ((BoatEntity)entity).setPaddleMovings(boatPaddleC2SPacket.getLeft(), boatPaddleC2SPacket.getRight());
@@ -1040,7 +1039,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleSelectSlot(SelectSlotC2SPacket selectSlotC2SPacket) {
-        PacketUtils.ensureOnSameThread(selectSlotC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(selectSlotC2SPacket, this, this.player.getServerWorld());
         if (selectSlotC2SPacket.getSlot() >= 0 && selectSlotC2SPacket.getSlot() < PlayerInventory.getHotbarSize()) {
             this.player.inventory.selectedSlot = selectSlotC2SPacket.getSlot();
             this.player.updateLastActionTime();
@@ -1051,7 +1050,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleChatMessage(ChatMessageC2SPacket chatMessageC2SPacket) {
-        PacketUtils.ensureOnSameThread(chatMessageC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(chatMessageC2SPacket, this, this.player.getServerWorld());
         if (this.player.getChatVisibility() == PlayerEntity.ChatVisibility.HIDDEN) {
             this.sendPacket(new ChatMessageS2CPacket(new TranslatableText("chat.cannotSend").setFormatting(Formatting.RED)));
         } else {
@@ -1086,14 +1085,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleArmSwing(ArmSwingC2SPacket armSwingC2SPacket) {
-        PacketUtils.ensureOnSameThread(armSwingC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(armSwingC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         this.player.swingArm(armSwingC2SPacket.getHand());
     }
 
     @Override
     public void handlePlayerMovementAction(PlayerMovementActionC2SPacket playerMovementActionC2SPacket) {
-        PacketUtils.ensureOnSameThread(playerMovementActionC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(playerMovementActionC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         switch (playerMovementActionC2SPacket.getAction()) {
             case START_SNEAKING:
@@ -1151,7 +1150,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleInteractEntity(PlayerInteractEntityC2SPacket playerInteractEntityC2SPacket) {
-        PacketUtils.ensureOnSameThread(playerInteractEntityC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(playerInteractEntityC2SPacket, this, this.player.getServerWorld());
         ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
         Entity entity = playerInteractEntityC2SPacket.getInteractTarget(serverWorld);
         this.player.updateLastActionTime();
@@ -1186,7 +1185,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleClientStatus(ClientStatusC2SPacket clientStatusC2SPacket) {
-        PacketUtils.ensureOnSameThread(clientStatusC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(clientStatusC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         ClientStatusC2SPacket.Status status = clientStatusC2SPacket.getStatus();
         switch (status) {
@@ -1214,13 +1213,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleCloseInventoryMenu(CloseInventoryMenuC2SPacket closeInventoryMenuC2SPacket) {
-        PacketUtils.ensureOnSameThread(closeInventoryMenuC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(closeInventoryMenuC2SPacket, this, this.player.getServerWorld());
         this.player.doCloseMenu();
     }
 
     @Override
     public void handleInventoryMenuClickSlot(InventoryMenuClickSlotC2SPacket inventoryMenuClickSlotC2SPacket) {
-        PacketUtils.ensureOnSameThread(inventoryMenuClickSlotC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(inventoryMenuClickSlotC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         if (this.player.menu.networkId == inventoryMenuClickSlotC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
             if (this.player.isSpectator()) {
@@ -1273,7 +1272,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handlePlaceRecipe(PlaceRecipeC2SPacket placeRecipeC2SPacket) {
-        PacketUtils.ensureOnSameThread(placeRecipeC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(placeRecipeC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         if (!this.player.isSpectator() && this.player.menu.networkId == placeRecipeC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
             Recipe recipe = this.server.getCraftingManager().getRecipe(placeRecipeC2SPacket.getRecipe());
@@ -1287,7 +1286,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleMenuClickButton(MenuClickButtonC2SPacket menuClickButtonC2SPacket) {
-        PacketUtils.ensureOnSameThread(menuClickButtonC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(menuClickButtonC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         if (this.player.menu.networkId == menuClickButtonC2SPacket.getMenuId() && this.player.menu.isSynced(this.player) && !this.player.isSpectator()) {
             this.player.menu.onButtonClick(this.player, menuClickButtonC2SPacket.getButtonId());
@@ -1297,7 +1296,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleCreativeMenuSlot(CreativeMenuSlotC2SPacket creativeMenuSlotC2SPacket) {
-        PacketUtils.ensureOnSameThread(creativeMenuSlotC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(creativeMenuSlotC2SPacket, this, this.player.getServerWorld());
         if (this.player.interactionManager.isCreative()) {
             boolean bl = creativeMenuSlotC2SPacket.getSlotId() < 0;
             ItemStack itemStack = creativeMenuSlotC2SPacket.getItem();
@@ -1336,7 +1335,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleInventoryMenuConfirm(InventoryMenuConfirmC2SPacket inventoryMenuConfirmC2SPacket) {
-        PacketUtils.ensureOnSameThread(inventoryMenuConfirmC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(inventoryMenuConfirmC2SPacket, this, this.player.getServerWorld());
         Short short_ = this.transactions.get(this.player.menu.networkId);
         if (short_ != null
             && inventoryMenuConfirmC2SPacket.getActionId() == short_
@@ -1349,7 +1348,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleSignUpdate(SignUpdateC2SPacket signUpdateC2SPacket) {
-        PacketUtils.ensureOnSameThread(signUpdateC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(signUpdateC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
         BlockPos blockPos = signUpdateC2SPacket.getPos();
@@ -1390,13 +1389,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handlePlayerAbilities(PlayerAbilitiesC2SPacket playerAbilitiesC2SPacket) {
-        PacketUtils.ensureOnSameThread(playerAbilitiesC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(playerAbilitiesC2SPacket, this, this.player.getServerWorld());
         this.player.abilities.flying = playerAbilitiesC2SPacket.isFlying() && this.player.abilities.canFly;
     }
 
     @Override
     public void handleClientSettings(ClientSettingsC2SPacket clientSettingsC2SPacket) {
-        PacketUtils.ensureOnSameThread(clientSettingsC2SPacket, this, this.player.getServerWorld());
+        PacketUtils.m_36694669(clientSettingsC2SPacket, this, this.player.getServerWorld());
         this.player.updateSettings(clientSettingsC2SPacket);
     }
 

@@ -8,8 +8,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 import net.minecraft.world.chunk.storage.ChunkStorage;
-import net.minecraft.world.chunk.storage.RegionIo;
-import net.minecraft.world.chunk.storage.io.ChunkIo;
 import net.minecraft.world.dimension.Dimension;
 
 public class AnvilWorldStorage extends AlphaWorldStorage {
@@ -28,17 +26,6 @@ public class AnvilWorldStorage extends AlphaWorldStorage {
     public void saveData(WorldData worldData, @Nullable NbtCompound nbtCompound) {
         worldData.setVersion(19133);
         super.saveData(worldData, nbtCompound);
-    }
-
-    @Override
-    public void forceSave() {
-        try {
-            ChunkIo.getInstance().waitUntilFinished();
-        } catch (InterruptedException interruptedException) {
-            interruptedException.printStackTrace();
-        }
-
-        RegionIo.flush();
     }
 }
 

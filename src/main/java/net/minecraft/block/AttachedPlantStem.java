@@ -3,10 +3,11 @@ package net.minecraft.block;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
@@ -14,7 +15,6 @@ import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class AttachedPlantStem extends PlantBlock {
@@ -58,6 +58,7 @@ public class AttachedPlantStem extends PlantBlock {
         return blockState.getBlock() == Blocks.FARMLAND;
     }
 
+    @Environment(EnvType.CLIENT)
     protected Item getSeedItem() {
         if (this.plant == Blocks.PUMPKIN) {
             return Items.PUMPKIN_SEEDS;
@@ -66,11 +67,7 @@ public class AttachedPlantStem extends PlantBlock {
         }
     }
 
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.AIR;
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this.getSeedItem());

@@ -59,11 +59,11 @@ public class BlockEntityType<T extends BlockEntity> {
         return Registry.BLOCK_ENTITY_TYPE.getKey(blockEntityType);
     }
 
-    public static <T extends BlockEntity> BlockEntityType<T> register(String string, BlockEntityType.Builder<T> builder) {
+    private static <T extends BlockEntity> BlockEntityType<T> register(String string, BlockEntityType.Builder<T> builder) {
         Type<?> type = null;
 
         try {
-            type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1631)).getChoiceType(TypeReferences.BLOCK_ENTITY, string);
+            type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1901)).getChoiceType(TypeReferences.BLOCK_ENTITY, string);
         } catch (IllegalStateException illegalStateException) {
             if (SharedConstants.isDevelopment) {
                 throw illegalStateException;
@@ -72,12 +72,7 @@ public class BlockEntityType<T extends BlockEntity> {
             LOGGER.warn("No data fixer registered for block entity {}", string);
         }
 
-        BlockEntityType<T> blockEntityType = builder.build(type);
-        Registry.BLOCK_ENTITY_TYPE.register(new Identifier(string), blockEntityType);
-        return blockEntityType;
-    }
-
-    public static void init() {
+        return Registry.register(Registry.BLOCK_ENTITY_TYPE, string, builder.build(type));
     }
 
     public BlockEntityType(Supplier<? extends T> supplier, Type<?> type) {
@@ -92,7 +87,7 @@ public class BlockEntityType<T extends BlockEntity> {
 
     @Nullable
     static BlockEntity create(String string) {
-        BlockEntityType<?> blockEntityType = Registry.BLOCK_ENTITY_TYPE.get(new Identifier(string));
+        BlockEntityType<?> blockEntityType = Registry.BLOCK_ENTITY_TYPE.getOrDefault(new Identifier(string));
         return blockEntityType == null ? null : blockEntityType.create();
     }
 

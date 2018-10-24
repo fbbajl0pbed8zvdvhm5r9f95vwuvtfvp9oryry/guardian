@@ -17,6 +17,9 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.unmapped.C_14861339;
+import net.minecraft.unmapped.C_72648535;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
@@ -74,10 +77,11 @@ public class WorldData {
     private final Map<DimensionType, NbtCompound> dimensionData = Maps.newIdentityHashMap();
     private NbtCompound customBossEvents;
     private final GameRules gameRules = new GameRules();
+    private final C_14861339<MinecraftServer> f_27009027 = new C_14861339<>(C_72648535.f_33345971);
 
     protected WorldData() {
         this.dataFixer = null;
-        this.playerDataVersion = 1631;
+        this.playerDataVersion = 1901;
         this.setGeneratorOptions(new NbtCompound());
     }
 
@@ -232,11 +236,15 @@ public class WorldData {
         if (nbtCompound.contains("CustomBossEvents", 10)) {
             this.customBossEvents = nbtCompound.getCompound("CustomBossEvents");
         }
+
+        if (nbtCompound.contains("ScheduledEvents", 9)) {
+            this.f_27009027.m_87348902(nbtCompound.getList("ScheduledEvents", 10));
+        }
     }
 
     public WorldData(WorldSettings worldSettings, String string) {
         this.dataFixer = null;
-        this.playerDataVersion = 1631;
+        this.playerDataVersion = 1901;
         this.setSettings(worldSettings);
         this.name = string;
         this.difficulty = DEFAULT_DIFFICULTY;
@@ -266,11 +274,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "1.13.2");
-        nbtCompound3.putInt("Id", 1631);
-        nbtCompound3.putBoolean("Snapshot", false);
+        nbtCompound3.putString("Name", "18w43a");
+        nbtCompound3.putInt("Id", 1901);
+        nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1631);
+        nbtCompound.putInt("DataVersion", 1901);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getName());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -346,6 +354,8 @@ public class WorldData {
         if (this.customBossEvents != null) {
             nbtCompound.put("CustomBossEvents", this.customBossEvents);
         }
+
+        nbtCompound.put("ScheduledEvents", this.f_27009027.m_87115564());
     }
 
     public long getSeed() {
@@ -379,7 +389,7 @@ public class WorldData {
 
     private void upgradePlayerData() {
         if (!this.upgradedPlayerData && this.playerData != null) {
-            if (this.playerDataVersion < 1631) {
+            if (this.playerDataVersion < 1901) {
                 if (this.dataFixer == null) {
                     throw new NullPointerException("Fixer Upper not set inside LevelData, and the player tag is not upgraded.");
                 }
@@ -641,6 +651,10 @@ public class WorldData {
         this.difficultyLocked = bl;
     }
 
+    public C_14861339<MinecraftServer> m_40744918() {
+        return this.f_27009027;
+    }
+
     public void populateCrashReport(CrashReportCategory crashReportCategory) {
         crashReportCategory.add("Level seed", () -> String.valueOf(this.getSeed()));
         crashReportCategory.add(
@@ -698,10 +712,6 @@ public class WorldData {
         this.dimensionData.put(dimensionType, nbtCompound);
     }
 
-    public Set<String> getDisabledDataPacks() {
-        return this.disabledDataPacks;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getVersionId() {
         return this.versionId;
@@ -715,6 +725,10 @@ public class WorldData {
     @Environment(EnvType.CLIENT)
     public String getVersionName() {
         return this.versionName;
+    }
+
+    public Set<String> getDisabledDataPacks() {
+        return this.disabledDataPacks;
     }
 
     public Set<String> getEnabledDataPacks() {

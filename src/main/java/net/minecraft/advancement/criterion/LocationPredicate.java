@@ -13,6 +13,7 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.structure.StructureFeature;
 
 public class LocationPredicate {
     public static final LocationPredicate ANY = new LocationPredicate(
@@ -24,7 +25,7 @@ public class LocationPredicate {
     @Nullable
     private final Biome biome;
     @Nullable
-    private final String structure;
+    private final StructureFeature<?> structure;
     @Nullable
     private final DimensionType dimension;
 
@@ -33,14 +34,14 @@ public class LocationPredicate {
         NumberPredicate.Floats floats2,
         NumberPredicate.Floats floats3,
         @Nullable Biome biome,
-        @Nullable String string,
+        @Nullable StructureFeature<?> structureFeature,
         @Nullable DimensionType dimensionType
     ) {
         this.x = floats;
         this.y = floats2;
         this.z = floats3;
         this.biome = biome;
-        this.structure = string;
+        this.structure = structureFeature;
         this.dimension = dimensionType;
     }
 
@@ -52,8 +53,8 @@ public class LocationPredicate {
         return new LocationPredicate(NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, null, null, dimensionType);
     }
 
-    public static LocationPredicate inStructure(String string) {
-        return new LocationPredicate(NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, null, string, null);
+    public static LocationPredicate inStructure(StructureFeature<?> structureFeature) {
+        return new LocationPredicate(NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, NumberPredicate.Floats.ANY, null, structureFeature, null);
     }
 
     public boolean matches(ServerWorld serverWorld, double d, double e, double f) {
@@ -80,7 +81,7 @@ public class LocationPredicate {
         BlockPos blockPos = new BlockPos(f, g, h);
         return this.biome != null && this.biome != serverWorld.getBiome(blockPos)
             ? false
-            : this.structure == null || Feature.isStructureValid(serverWorld, this.structure, blockPos);
+            : this.structure == null || this.structure.isValid(serverWorld, blockPos);
     }
 
     public JsonElement toJson() {
@@ -102,7 +103,7 @@ public class LocationPredicate {
         }
 
         if (this.structure != null) {
-            jsonObject.addProperty("feature", this.structure);
+            jsonObject.addProperty("feature", Feature.DEFAULT_SPAWN_ENTRIES.inverse().get(this.structure));
         }
 
         if (this.biome != null) {
@@ -122,19 +123,42 @@ public class LocationPredicate {
             DimensionType dimensionType = jsonObject.has("dimension")
                 ? DimensionType.byKey(new Identifier(JsonUtils.getString(jsonObject, "dimension")))
                 : null;
-            String string = jsonObject.has("feature") ? JsonUtils.getString(jsonObject, "feature") : null;
+            StructureFeature<?> structureFeature = jsonObject.has("feature")
+                ? Feature.DEFAULT_SPAWN_ENTRIES.get(JsonUtils.getString(jsonObject, "feature"))
+                : null;
             Biome biome = null;
             if (jsonObject.has("biome")) {
                 Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "biome"));
-                biome = Registry.BIOME.get(identifier);
+                biome = Registry.BIOME.getOrDefault(identifier);
                 if (biome == null) {
                     throw new JsonSyntaxException("Unknown biome '" + identifier + "'");
                 }
             }
 
-            return new LocationPredicate(floats, floats2, floats3, biome, string, dimensionType);
+            return new LocationPredicate(floats, floats2, floats3, biome, structureFeature, dimensionType);
         } else {
             return ANY;
+        }
+    }
+
+    public static class C_33264085 {
+        private NumberPredicate.Floats f_68054655 = NumberPredicate.Floats.ANY;
+        private NumberPredicate.Floats f_47835968 = NumberPredicate.Floats.ANY;
+        private NumberPredicate.Floats f_61462057 = NumberPredicate.Floats.ANY;
+        @Nullable
+        private Biome f_24551547;
+        @Nullable
+        private StructureFeature<?> f_63955320;
+        @Nullable
+        private DimensionType f_73603140;
+
+        public LocationPredicate.C_33264085 m_92365280(@Nullable Biome biome) {
+            this.f_24551547 = biome;
+            return this;
+        }
+
+        public LocationPredicate m_64473847() {
+            return new LocationPredicate(this.f_68054655, this.f_47835968, this.f_61462057, this.f_24551547, this.f_63955320, this.f_73603140);
         }
     }
 }

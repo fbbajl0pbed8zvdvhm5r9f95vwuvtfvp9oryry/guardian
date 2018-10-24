@@ -1,10 +1,7 @@
 package net.minecraft.server.world;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.util.concurrent.ListenableFuture;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -17,18 +14,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.global.LightningBoltEntity;
-import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.passive.Npc;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
-import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
@@ -43,7 +35,6 @@ import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.scoreboard.SavedScoreboardData;
-import net.minecraft.server.ChunkMap;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -54,39 +45,30 @@ import net.minecraft.server.world.tick.ServerTickList;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
-import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.LocalDifficulty;
-import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.chunk.WorldChunk;
-import net.minecraft.world.chunk.WorldChunkSection;
-import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.BonusChestFeature;
+import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.saveddata.SavedDataDirtyMarker;
 import net.minecraft.world.storage.DimensionDataStorage;
@@ -97,17 +79,15 @@ import net.minecraft.world.village.VillageSiege;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ServerWorld extends World implements BlockableEventLoop {
+public class ServerWorld extends World {
     private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftServer server;
     private final EntityMap entityMap;
-    private final ChunkMap chunkMap;
     private final Map<UUID, Entity> entitiesByUuid = Maps.newHashMap();
     public boolean savingDisabled;
     private boolean allPlayersSleeping;
     private int idleTimeout;
     private final PortalForcer portalForcer;
-    private final NaturalSpawner naturalSpawner = new NaturalSpawner();
     private final ServerTickList<Block> blockTicks = new ServerTickList<>(
         this, block -> block == null || block.defaultState().isAir(), Registry.BLOCK::getKey, Registry.BLOCK::getOrDefault, this::tickBlock
     );
@@ -126,12 +106,19 @@ public class ServerWorld extends World implements BlockableEventLoop {
         DimensionType dimensionType,
         Profiler profiler
     ) {
-        super(worldStorage, dimensionDataStorage, worldData, dimensionType.create(), profiler, false);
+        super(
+            worldStorage,
+            dimensionDataStorage,
+            worldData,
+            dimensionType,
+            (world, dimension) -> new ServerChunkCache(
+                world, worldStorage.getChunkStorage(dimension), dimension.createChunkGenerator(), minecraftServer.getPlayerManager().getChunkViewDistance(), 1
+            ),
+            profiler,
+            false
+        );
         this.server = minecraftServer;
         this.entityMap = new EntityMap(this);
-        this.chunkMap = new ChunkMap(this);
-        this.dimension.init(this);
-        this.chunkSource = this.createChunkCache();
         this.portalForcer = new PortalForcer(this);
         this.initAmbientDarkness();
         this.initWeather();
@@ -183,36 +170,22 @@ public class ServerWorld extends World implements BlockableEventLoop {
         if (this.canSkipNight()) {
             if (this.getGameRules().getBoolean("doDaylightCycle")) {
                 long l = this.data.getTimeOfDay() + 24000L;
-                this.data.setTimeOfDay(l - l % 24000L);
+                this.setTimeOfDay(l - l % 24000L);
             }
 
             this.wakeSleepingPlayers();
         }
 
-        this.profiler.push("spawner");
-        if (this.getGameRules().getBoolean("doMobSpawning") && this.data.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            this.naturalSpawner.tick(this, this.spawnAnimals, this.spawnMonsters, this.data.getTime() % 400L == 0L);
-            this.getChunkSource().tickSpawners(this, this.spawnAnimals, this.spawnMonsters);
-        }
-
-        this.profiler.swap("chunkSource");
-        this.chunkSource.tick(booleanSupplier);
         int i = this.calculateAmbientDarkness(1.0F);
         if (i != this.getAmbientDarkness()) {
             this.setAmbientDarkness(i);
         }
 
-        this.data.setTime(this.data.getTime() + 1L);
-        if (this.getGameRules().getBoolean("doDaylightCycle")) {
-            this.data.setTimeOfDay(this.data.getTimeOfDay() + 1L);
-        }
-
+        this.tickTime();
+        this.profiler.push("tickBlocks");
+        this.getChunkSource().tick(booleanSupplier);
         this.profiler.swap("tickPending");
         this.doScheduledTicks();
-        this.profiler.swap("tickBlocks");
-        this.tickChunks();
-        this.profiler.swap("chunkMap");
-        this.chunkMap.tick();
         this.profiler.swap("village");
         this.villages.tick();
         this.villageSiege.tick();
@@ -225,17 +198,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     public boolean isTicking() {
         return this.ticking;
-    }
-
-    @Nullable
-    public Biome.SpawnEntry pickSpawnEntry(MobCategory mobCategory, BlockPos blockPos) {
-        List<Biome.SpawnEntry> list = this.getChunkSource().getSpawnEntries(mobCategory, blockPos);
-        return list.isEmpty() ? null : WeightedPicker.pick(this.random, list);
-    }
-
-    public boolean isValidSpawnEntry(MobCategory mobCategory, Biome.SpawnEntry spawnEntry, BlockPos blockPos) {
-        List<Biome.SpawnEntry> list = this.getChunkSource().getSpawnEntries(mobCategory, blockPos);
-        return list != null && !list.isEmpty() ? list.contains(spawnEntry) : false;
     }
 
     @Override
@@ -319,143 +281,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public boolean isChunkLoaded(int i, int j, boolean bl) {
-        return this.isChunkLoaded(i, j);
-    }
-
-    public boolean isChunkLoaded(int i, int j) {
-        return this.getChunkSource().isChunkLoaded(i, j);
-    }
-
-    protected void playerCheckLight() {
-        this.profiler.push("playerCheckLight");
-        if (!this.players.isEmpty()) {
-            int i = this.random.nextInt(this.players.size());
-            PlayerEntity playerEntity = this.players.get(i);
-            int j = MathHelper.floor(playerEntity.x) + this.random.nextInt(11) - 5;
-            int k = MathHelper.floor(playerEntity.y) + this.random.nextInt(11) - 5;
-            int l = MathHelper.floor(playerEntity.z) + this.random.nextInt(11) - 5;
-            this.checkLight(new BlockPos(j, k, l));
-        }
-
-        this.profiler.pop();
-    }
-
-    @Override
-    protected void tickChunks() {
-        this.playerCheckLight();
-        if (this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            Iterator<WorldChunk> iterator = this.chunkMap.getTickingChunks();
-
-            while (iterator.hasNext()) {
-                iterator.next().tick(false);
-            }
-        } else {
-            int i = this.getGameRules().getInt("randomTickSpeed");
-            boolean bl = this.isRaining();
-            boolean bl2 = this.isThundering();
-            this.profiler.push("pollingChunks");
-
-            for (Iterator<WorldChunk> iterator2 = this.chunkMap.getTickingChunks(); iterator2.hasNext(); this.profiler.pop()) {
-                this.profiler.push("getChunk");
-                WorldChunk worldChunk = iterator2.next();
-                int j = worldChunk.chunkX * 16;
-                int k = worldChunk.chunkZ * 16;
-                this.profiler.swap("checkNextLight");
-                worldChunk.checkBorderLight();
-                this.profiler.swap("tickChunk");
-                worldChunk.tick(false);
-                this.profiler.swap("thunder");
-                if (bl && bl2 && this.random.nextInt(100000) == 0) {
-                    this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                    int l = this.randomTickLCG >> 2;
-                    BlockPos blockPos = this.findLightningTarget(new BlockPos(j + (l & 15), 0, k + (l >> 8 & 15)));
-                    if (this.isRaining(blockPos)) {
-                        LocalDifficulty localDifficulty = this.getLocalDifficulty(blockPos);
-                        boolean bl3 = this.getGameRules().getBoolean("doMobSpawning") && this.random.nextDouble() < localDifficulty.get() * 0.01;
-                        if (bl3) {
-                            SkeletonHorseEntity skeletonHorseEntity = new SkeletonHorseEntity(this);
-                            skeletonHorseEntity.setIsTrap(true);
-                            skeletonHorseEntity.setBreedingAge(0);
-                            skeletonHorseEntity.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-                            this.addEntity(skeletonHorseEntity);
-                        }
-
-                        this.addGlobalEntity(new LightningBoltEntity(this, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, bl3));
-                    }
-                }
-
-                this.profiler.swap("iceandsnow");
-                if (this.random.nextInt(16) == 0) {
-                    this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                    int m = this.randomTickLCG >> 2;
-                    BlockPos blockPos2 = this.getHeight(HeightMap.Type.MOTION_BLOCKING, new BlockPos(j + (m & 15), 0, k + (m >> 8 & 15)));
-                    BlockPos blockPos3 = blockPos2.down();
-                    Biome biome = this.getBiome(blockPos2);
-                    if (biome.isFreezing(this, blockPos3)) {
-                        this.setBlockState(blockPos3, Blocks.ICE.defaultState());
-                    }
-
-                    if (bl && biome.isSnowing(this, blockPos2)) {
-                        this.setBlockState(blockPos2, Blocks.SNOW_LAYER.defaultState());
-                    }
-
-                    if (bl && this.getBiome(blockPos3).getPrecipitation() == Biome.Precipitation.RAIN) {
-                        this.getBlockState(blockPos3).getBlock().randomPrecipitationTick(this, blockPos3);
-                    }
-                }
-
-                this.profiler.swap("tickBlocks");
-                if (i > 0) {
-                    for (WorldChunkSection worldChunkSection : worldChunk.getSections()) {
-                        if (worldChunkSection != WorldChunk.EMPTY && worldChunkSection.isRandomlyTicking()) {
-                            for (int n = 0; n < i; n++) {
-                                this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                                int o = this.randomTickLCG >> 2;
-                                int p = o & 15;
-                                int q = o >> 8 & 15;
-                                int r = o >> 16 & 15;
-                                BlockState blockState = worldChunkSection.getBlockState(p, r, q);
-                                FluidState fluidState = worldChunkSection.getFluidState(p, r, q);
-                                this.profiler.push("randomTick");
-                                if (blockState.ticksRandomly()) {
-                                    blockState.randomTick(this, new BlockPos(p + j, r + worldChunkSection.getOffsetY(), q + k), this.random);
-                                }
-
-                                if (fluidState.ticksRandomly()) {
-                                    fluidState.randomTick(this, new BlockPos(p + j, r + worldChunkSection.getOffsetY(), q + k), this.random);
-                                }
-
-                                this.profiler.pop();
-                            }
-                        }
-                    }
-                }
-            }
-
-            this.profiler.pop();
-        }
-    }
-
-    protected BlockPos findLightningTarget(BlockPos blockPos) {
-        BlockPos blockPos2 = this.getHeight(HeightMap.Type.MOTION_BLOCKING, blockPos);
-        Box box = new Box(blockPos2, new BlockPos(blockPos2.getX(), this.getHeight(), blockPos2.getZ())).expand(3.0);
-        List<LivingEntity> list = this.getEntitiesOfType(
-            LivingEntity.class, box, livingEntity -> livingEntity != null && livingEntity.isAlive() && this.hasSkyAccess(livingEntity.getSourceBlockPos())
-        );
-        if (!list.isEmpty()) {
-            return list.get(this.random.nextInt(list.size())).getSourceBlockPos();
-        }
-
-        if (blockPos2.getY() == -1) {
-            blockPos2 = blockPos2.up(2);
-        }
-
-        return blockPos2;
+        return this.hasChunkAt(i, j);
     }
 
     @Override
     public void tickEntities() {
-        if (this.players.isEmpty()) {
+        if (this.players.isEmpty() && !this.m_04591487()) {
             if (this.idleTimeout++ >= 300) {
                 return;
             }
@@ -559,12 +390,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     @Override
-    protected ChunkSource createChunkCache() {
-        ChunkStorage chunkStorage = this.storage.getChunkStorage(this.dimension);
-        return new ServerChunkCache(this, chunkStorage, this.dimension.createChunkGenerator(), this.server);
-    }
-
-    @Override
     public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
         return !this.server.isSpawnProtected(this, blockPos, playerEntity) && this.getWorldBorder().contains(blockPos);
     }
@@ -665,7 +490,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     protected void placeBonusChest() {
-        BonusChestFeature bonusChestFeature = new BonusChestFeature();
+        BonusChestFeature bonusChestFeature = Feature.f_51636534;
 
         for (int i = 0; i < 10; i++) {
             int j = this.data.getSpawnX() + this.random.nextInt(6) - this.random.nextInt(6);
@@ -684,9 +509,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
         return this.dimension.getForcedSpawnPoint();
     }
 
-    public void save(boolean bl, @Nullable ProgressListener progressListener) throws SessionLockException {
+    public void save(@Nullable ProgressListener progressListener, boolean bl) throws SessionLockException {
         ServerChunkCache serverChunkCache = this.getChunkSource();
-        if (serverChunkCache.shouldSave()) {
+        if (!this.savingDisabled) {
             if (progressListener != null) {
                 progressListener.progressStartNoAbort(new TranslatableText("menu.savingLevel"));
             }
@@ -697,19 +522,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
             }
 
             serverChunkCache.save(bl);
-
-            for (WorldChunk worldChunk : Lists.newArrayList(serverChunkCache.getLoadedChunks())) {
-                if (worldChunk != null && !this.chunkMap.hasChunk(worldChunk.chunkX, worldChunk.chunkZ)) {
-                    serverChunkCache.unloadChunk(worldChunk);
-                }
-            }
-        }
-    }
-
-    public void flushChunks() {
-        ServerChunkCache serverChunkCache = this.getChunkSource();
-        if (serverChunkCache.shouldSave()) {
-            serverChunkCache.flush();
         }
     }
 
@@ -881,7 +693,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public void close() {
-        this.storage.forceSave();
+        this.chunkSource.close();
         super.close();
     }
 
@@ -925,10 +737,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     public EntityMap getEntityMap() {
         return this.entityMap;
-    }
-
-    public ChunkMap getChunkMap() {
-        return this.chunkMap;
     }
 
     public PortalForcer getPortalForcer() {
@@ -982,20 +790,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
         return this.entitiesByUuid.get(uUID);
     }
 
-    @Override
-    public ListenableFuture<Object> executeTask(Runnable runnable) {
-        return this.server.executeTask(runnable);
-    }
-
-    @Override
-    public boolean isOnSameThread() {
-        return this.server.isOnSameThread();
-    }
-
     @Nullable
     @Override
     public BlockPos findNearestStructure(String string, BlockPos blockPos, int i, boolean bl) {
-        return this.getChunkSource().findNearestStructure(this, string, blockPos, i, bl);
+        return this.getChunkSource().getGenerator().findNearestStructure(this, string, blockPos, i, bl);
     }
 
     @Override
@@ -1006,6 +804,17 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     public TagManager getTagManager() {
         return this.server.getTags();
+    }
+
+    @Override
+    public void setTime(long l) {
+        super.setTime(l);
+        this.data.m_40744918().m_56009601(this.server, l);
+    }
+
+    @Override
+    public boolean m_20316284() {
+        return this.savingDisabled;
     }
 }
 

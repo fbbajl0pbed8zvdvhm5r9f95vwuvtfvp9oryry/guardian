@@ -77,20 +77,12 @@ public class NbtList extends NbtCollection<NbtElement> {
     }
 
     public boolean add(NbtElement nbtElement) {
-        if (nbtElement.getType() == 0) {
-            LOGGER.warn("Invalid TagEnd added to ListTag");
+        if (this.updateType(nbtElement)) {
+            this.elements.add(nbtElement);
+            return true;
+        } else {
             return false;
         }
-
-        if (this.type == 0) {
-            this.type = nbtElement.getType();
-        } else if (this.type != nbtElement.getType()) {
-            LOGGER.warn("Adding mismatching tag types to tag list");
-            return false;
-        }
-
-        this.elements.add(nbtElement);
-        return true;
     }
 
     @Override
@@ -231,6 +223,29 @@ public class NbtList extends NbtCollection<NbtElement> {
     }
 
     @Override
+    public void addUnchecked(int i, NbtElement nbtElement) {
+        if (this.updateType(nbtElement)) {
+            this.elements.add(i, nbtElement);
+        }
+    }
+
+    private boolean updateType(NbtElement nbtElement) {
+        if (nbtElement.getType() == 0) {
+            LOGGER.warn("Invalid TagEnd added to ListTag");
+            return false;
+        }
+
+        if (this.type == 0) {
+            this.type = nbtElement.getType();
+        } else if (this.type != nbtElement.getType()) {
+            LOGGER.warn("Adding mismatching tag types to tag list");
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
     public void removeUnchecked(int i) {
         this.elements.remove(i);
     }
@@ -288,6 +303,11 @@ public class NbtList extends NbtCollection<NbtElement> {
 
     public int getElementType() {
         return this.type;
+    }
+
+    @Override
+    public void clear() {
+        this.elements.clear();
     }
 }
 

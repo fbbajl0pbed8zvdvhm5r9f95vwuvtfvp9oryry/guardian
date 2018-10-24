@@ -74,6 +74,11 @@ public class PaneBlock extends Block implements Bucketable, LiquidBlockContainer
     }
 
     @Override
+    public boolean propagatesSkyLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
+
+    @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return this.collisionShapes[this.getShapeIndex(blockState)];
     }

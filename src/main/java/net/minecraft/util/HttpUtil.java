@@ -1,6 +1,5 @@
 package net.minecraft.util;
 
-import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
@@ -17,6 +16,7 @@ import java.net.URL;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -40,10 +40,10 @@ public class HttpUtil {
     );
 
     @Environment(EnvType.CLIENT)
-    public static ListenableFuture<?> downloadServerResourcePack(
+    public static CompletableFuture<?> downloadServerResourcePack(
         File file, String string, Map<String, String> map, int i, @Nullable ProgressListener progressListener, Proxy proxy
     ) {
-        return DOWNLOAD_THREAD_FACTORY.submit(() -> {
+        return CompletableFuture.supplyAsync(() -> {
             HttpURLConnection httpURLConnection = null;
             InputStream inputStream = null;
             OutputStream outputStream = null;
@@ -81,7 +81,7 @@ public class HttpUtil {
                             progressListener.setDone();
                         }
 
-                        return;
+                        return null;
                     }
 
                     LOGGER.warn("Deleting {} as it does not match what we currently have ({} vs our {}).", file, j, l);
@@ -99,16 +99,8 @@ public class HttpUtil {
                     throw new IOException("Filesize is bigger than maximum allowed (file is " + f + ", limit is " + i + ")");
                 }
 
-                while (true) {
-                    int k;
-                    if ((k = inputStream.read(bs)) < 0) {
-                        if (progressListener != null) {
-                            progressListener.setDone();
-                        }
-
-                        return;
-                    }
-
+                int k;
+                while ((k = inputStream.read(bs)) >= 0) {
                     f += k;
                     if (progressListener != null) {
                         progressListener.progressStagePercentage((int)(f / g * 100.0F));
@@ -127,10 +119,15 @@ public class HttpUtil {
                         if (progressListener != null) {
                             progressListener.setDone();
                         }
-                        break;
+
+                        return null;
                     }
 
                     outputStream.write(bs, 0, k);
+                }
+
+                if (progressListener != null) {
+                    progressListener.setDone();
                 }
             } catch (Throwable throwable) {
                 throwable.printStackTrace();
@@ -147,13 +144,13 @@ public class HttpUtil {
                 if (progressListener != null) {
                     progressListener.setDone();
                 }
-
-                return;
             } finally {
                 IOUtils.closeQuietly(inputStream);
                 IOUtils.closeQuietly(outputStream);
             }
-        });
+
+            return null;
+        }, DOWNLOAD_THREAD_FACTORY);
     }
 
     public static int getLocalPort() {

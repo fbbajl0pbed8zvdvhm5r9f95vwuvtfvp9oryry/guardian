@@ -392,7 +392,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             .stream()
             .flatMap(
                 box -> hopper.getWorld()
-                    .getEntitiesOfType(ItemEntity.class, box.moved(hopper.getX() - 0.5, hopper.getY() - 0.5, hopper.getZ() - 0.5), EntityFilter.ALIVE)
+                    .getEntities(ItemEntity.class, box.moved(hopper.getX() - 0.5, hopper.getY() - 0.5, hopper.getZ() - 0.5), EntityFilter.ALIVE)
                     .stream()
             )
             .collect(Collectors.toList());
@@ -420,7 +420,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         }
 
         if (inventory == null) {
-            List<Entity> list = world.getEntities(null, new Box(d - 0.5, e - 0.5, f - 0.5, d + 0.5, e + 0.5, f + 0.5), EntityFilter.INVENTORY);
+            List<Entity> list = world.getEntities((Entity)null, new Box(d - 0.5, e - 0.5, f - 0.5, d + 0.5, e + 0.5, f + 0.5), EntityFilter.INVENTORY);
             if (!list.isEmpty()) {
                 inventory = (Inventory)list.get(world.random.nextInt(list.size()));
             }

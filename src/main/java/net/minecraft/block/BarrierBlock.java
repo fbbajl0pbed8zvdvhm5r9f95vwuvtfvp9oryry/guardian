@@ -6,7 +6,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 
 public class BarrierBlock extends Block {
     protected BarrierBlock(Block.Properties properties) {
@@ -32,10 +31,6 @@ public class BarrierBlock extends Block {
     @Override
     public float getAmbientOcclusionLightLevel(BlockState blockState) {
         return 1.0F;
-    }
-
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
     }
 }
 

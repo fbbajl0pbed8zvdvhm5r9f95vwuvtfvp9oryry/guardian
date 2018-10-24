@@ -75,7 +75,7 @@ public class NoteBlock extends Block {
             return true;
         }
 
-        blockState = blockState.next(NOTE);
+        blockState = blockState.m_70434050(NOTE);
         world.setBlockState(blockPos, blockState, 3);
         this.playNote(world, blockPos);
         playerEntity.incrementStat(Stats.NOTE_BLOCKS_TUNED);

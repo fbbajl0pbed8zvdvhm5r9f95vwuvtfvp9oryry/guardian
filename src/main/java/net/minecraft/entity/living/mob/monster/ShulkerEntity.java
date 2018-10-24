@@ -44,11 +44,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ShulkerEntity extends GolemEntity implements Monster {
     private static final UUID ARMOR_BONUS_UUID = UUID.fromString("7E0292F2-9434-48D5-A29F-9583AF7DF27F");
-    private static final AttributeModifier ARMOR_BONUS = new AttributeModifier(ARMOR_BONUS_UUID, "Covered armor bonus", 20.0, 0).setSerialized(false);
+    private static final AttributeModifier ARMOR_BONUS = new AttributeModifier(
+            ARMOR_BONUS_UUID, "Covered armor bonus", 20.0, AttributeModifier.C_61314145.ADDITION
+        )
+        .setSerialized(false);
     protected static final DataAttribute<Direction> ATTACH_FACE = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.DIRECTION);
     protected static final DataAttribute<Optional<BlockPos>> POSITION = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.OPTIONAL_BLOCK_POS);
     protected static final DataAttribute<Byte> PEEK_DELAY = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.BYTE);
@@ -70,14 +74,14 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.bodyYaw = 180.0F;
         this.lastBodyYaw = 180.0F;
         this.yaw = 180.0F;
         this.lastYaw = 180.0F;
         this.headYaw = 180.0F;
         this.lastHeadYaw = 180.0F;
-        return super.initialize(localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
     }
 
     @Override
@@ -86,7 +90,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.goalSelector.addGoal(4, new ShulkerEntity.ShootBulletGoal());
         this.goalSelector.addGoal(7, new ShulkerEntity.PeekGoal());
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, true));
+        this.targetSelector.addGoal(1, new RevengeGoal(this).m_30474081());
         this.targetSelector.addGoal(2, new ShulkerEntity.TargetPlayerGoal(this));
         this.targetSelector.addGoal(3, new ShulkerEntity.TargetOtherTeamGoal(this));
     }

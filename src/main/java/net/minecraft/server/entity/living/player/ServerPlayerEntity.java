@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.WallBlock;
@@ -27,6 +28,7 @@ import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
+import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.ItemCooldownManager;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -57,6 +59,7 @@ import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.ForgetWorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuDataS2CPacket;
@@ -96,12 +99,15 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_61669465;
+import net.minecraft.unmapped.C_75699279;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
@@ -119,8 +125,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public ServerPlayNetworkHandler networkHandler;
     public final MinecraftServer server;
     public final ServerPlayerInteractionManager interactionManager;
-    public double trackedX;
-    public double trackedZ;
     private final List<Integer> removedEntities = Lists.newLinkedList();
     private final PlayerAdvancements advancements;
     private final ServerPlayerStats stats;
@@ -146,6 +150,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private int levitationStartTime;
     private boolean disconnected;
     private Vec3d enteredNetherPos;
+    private ChunkPos f_93879033 = new ChunkPos(0, 0);
+    @Nullable
+    private C_75699279<PlayerEntity> f_03692939;
     private int menuId;
     public boolean useItemCooldown;
     public int ping;
@@ -471,6 +478,13 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         if (livingEntity != null) {
             this.incrementStat(Stats.KILLED_BY.get(livingEntity.getType()));
             livingEntity.takeKillScore(this, this.score, damageSource);
+            if (!this.world.isClient && livingEntity instanceof WitherEntity) {
+                BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
+                BlockState blockState = Blocks.WITHER_ROSE.defaultState();
+                if (this.world.getBlockState(blockPos).isAir() && blockState.canSurvive(this.world, blockPos)) {
+                    this.world.setBlockState(blockPos, blockState, 3);
+                }
+            }
         }
 
         this.incrementStat(Stats.DEATHS);
@@ -1260,6 +1274,31 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.server.getPlayerManager().sendWorldInfo(this, serverWorld);
             this.server.getPlayerManager().sendPlayerInfo(this);
         }
+    }
+
+    public void m_93900877(ChunkPos chunkPos, Packet<?> packet, Packet<?> packet2) {
+        this.networkHandler.sendPacket(packet);
+        this.networkHandler.sendPacket(packet2);
+        this.getServerWorld().getEntityMap().addPlayer(this, chunkPos.x, chunkPos.z);
+    }
+
+    public void m_84085736(ChunkPos chunkPos) {
+        this.networkHandler.sendPacket(new ForgetWorldChunkS2CPacket(chunkPos.x, chunkPos.z));
+    }
+
+    public ChunkPos m_36445792() {
+        return this.f_93879033;
+    }
+
+    @Nullable
+    public C_75699279<PlayerEntity> m_87582000() {
+        return this.f_03692939;
+    }
+
+    public C_75699279<PlayerEntity> m_18865961(int i, long l) {
+        this.f_03692939 = new C_75699279<>(C_61669465.PLAYER, i, this, l);
+        this.f_93879033 = new ChunkPos(MathHelper.floor(this.x) >> 4, MathHelper.floor(this.z) >> 4);
+        return this.f_03692939;
     }
 }
 

@@ -25,7 +25,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockBiomeView;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer {
@@ -46,7 +46,7 @@ public class BlockModelRenderer {
     }
 
     public boolean render(
-        BlockLightView blockLightView,
+        BlockBiomeView blockBiomeView,
         BakedModel bakedModel,
         BlockState blockState,
         BlockPos blockPos,
@@ -59,8 +59,8 @@ public class BlockModelRenderer {
 
         try {
             return bl2
-                ? this.tesselateWithAmbientOcclusion(blockLightView, bakedModel, blockState, blockPos, bufferBuilder, bl, random, l)
-                : this.tesselateWithoutAmbientOcclusion(blockLightView, bakedModel, blockState, blockPos, bufferBuilder, bl, random, l);
+                ? this.tesselateWithAmbientOcclusion(blockBiomeView, bakedModel, blockState, blockPos, bufferBuilder, bl, random, l)
+                : this.tesselateWithoutAmbientOcclusion(blockBiomeView, bakedModel, blockState, blockPos, bufferBuilder, bl, random, l);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Tesselating block model");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block model being tesselated");
@@ -71,7 +71,7 @@ public class BlockModelRenderer {
     }
 
     public boolean tesselateWithAmbientOcclusion(
-        BlockLightView blockLightView,
+        BlockBiomeView blockBiomeView,
         BakedModel bakedModel,
         BlockState blockState,
         BlockPos blockPos,
@@ -88,8 +88,8 @@ public class BlockModelRenderer {
         for (Direction direction : Direction.values()) {
             random.setSeed(l);
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
-            if (!list.isEmpty() && (!bl || Block.shouldRender(blockState, blockLightView, blockPos, direction))) {
-                this.tesselateFaceWithAmbientOcclusion(blockLightView, blockState, blockPos, bufferBuilder, list, fs, bitSet, ambientOcclusionFace);
+            if (!list.isEmpty() && (!bl || Block.shouldRender(blockState, blockBiomeView, blockPos, direction))) {
+                this.tesselateFaceWithAmbientOcclusion(blockBiomeView, blockState, blockPos, bufferBuilder, list, fs, bitSet, ambientOcclusionFace);
                 bl2 = true;
             }
         }
@@ -97,7 +97,7 @@ public class BlockModelRenderer {
         random.setSeed(l);
         List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random);
         if (!list2.isEmpty()) {
-            this.tesselateFaceWithAmbientOcclusion(blockLightView, blockState, blockPos, bufferBuilder, list2, fs, bitSet, ambientOcclusionFace);
+            this.tesselateFaceWithAmbientOcclusion(blockBiomeView, blockState, blockPos, bufferBuilder, list2, fs, bitSet, ambientOcclusionFace);
             bl2 = true;
         }
 
@@ -105,7 +105,7 @@ public class BlockModelRenderer {
     }
 
     public boolean tesselateWithoutAmbientOcclusion(
-        BlockLightView blockLightView,
+        BlockBiomeView blockBiomeView,
         BakedModel bakedModel,
         BlockState blockState,
         BlockPos blockPos,
@@ -120,9 +120,9 @@ public class BlockModelRenderer {
         for (Direction direction : Direction.values()) {
             random.setSeed(l);
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
-            if (!list.isEmpty() && (!bl || Block.shouldRender(blockState, blockLightView, blockPos, direction))) {
-                int i = blockState.getLightColor(blockLightView, blockPos.offset(direction));
-                this.tesselateFaceWithoutAmbientOcclusion(blockLightView, blockState, blockPos, i, false, bufferBuilder, list, bitSet);
+            if (!list.isEmpty() && (!bl || Block.shouldRender(blockState, blockBiomeView, blockPos, direction))) {
+                int i = blockState.getLightColor(blockBiomeView, blockPos.offset(direction));
+                this.tesselateFaceWithoutAmbientOcclusion(blockBiomeView, blockState, blockPos, i, false, bufferBuilder, list, bitSet);
                 bl2 = true;
             }
         }
@@ -130,7 +130,7 @@ public class BlockModelRenderer {
         random.setSeed(l);
         List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random);
         if (!list2.isEmpty()) {
-            this.tesselateFaceWithoutAmbientOcclusion(blockLightView, blockState, blockPos, -1, true, bufferBuilder, list2, bitSet);
+            this.tesselateFaceWithoutAmbientOcclusion(blockBiomeView, blockState, blockPos, -1, true, bufferBuilder, list2, bitSet);
             bl2 = true;
         }
 
@@ -138,7 +138,7 @@ public class BlockModelRenderer {
     }
 
     private void tesselateFaceWithAmbientOcclusion(
-        BlockLightView blockLightView,
+        BlockBiomeView blockBiomeView,
         BlockState blockState,
         BlockPos blockPos,
         BufferBuilder bufferBuilder,
@@ -147,7 +147,7 @@ public class BlockModelRenderer {
         BitSet bitSet,
         BlockModelRenderer.AmbientOcclusionFace ambientOcclusionFace
     ) {
-        Vec3d vec3d = blockState.getOffset(blockLightView, blockPos);
+        Vec3d vec3d = blockState.getOffset(blockBiomeView, blockPos);
         double d = blockPos.getX() + vec3d.x;
         double e = blockPos.getY() + vec3d.y;
         double f = blockPos.getZ() + vec3d.z;
@@ -156,13 +156,13 @@ public class BlockModelRenderer {
         for (int j = list.size(); i < j; i++) {
             BakedQuad bakedQuad = list.get(i);
             this.computeFaceShape(blockState, bakedQuad.getVertices(), bakedQuad.getFace(), fs, bitSet);
-            ambientOcclusionFace.compute(blockLightView, blockState, blockPos, bakedQuad.getFace(), fs, bitSet);
+            ambientOcclusionFace.compute(blockBiomeView, blockState, blockPos, bakedQuad.getFace(), fs, bitSet);
             bufferBuilder.vertices(bakedQuad.getVertices());
             bufferBuilder.lightColor(
                 ambientOcclusionFace.lightMap[0], ambientOcclusionFace.lightMap[1], ambientOcclusionFace.lightMap[2], ambientOcclusionFace.lightMap[3]
             );
             if (bakedQuad.hasTint()) {
-                int k = this.colors.get(blockState, blockLightView, blockPos, bakedQuad.getTintIndex());
+                int k = this.colors.get(blockState, blockBiomeView, blockPos, bakedQuad.getTintIndex());
                 float g = (k >> 16 & 0xFF) / 255.0F;
                 float h = (k >> 8 & 0xFF) / 255.0F;
                 float l = (k & 0xFF) / 255.0F;
@@ -255,7 +255,7 @@ public class BlockModelRenderer {
     }
 
     private void tesselateFaceWithoutAmbientOcclusion(
-        BlockLightView blockLightView,
+        BlockBiomeView blockBiomeView,
         BlockState blockState,
         BlockPos blockPos,
         int i,
@@ -264,7 +264,7 @@ public class BlockModelRenderer {
         List<BakedQuad> list,
         BitSet bitSet
     ) {
-        Vec3d vec3d = blockState.getOffset(blockLightView, blockPos);
+        Vec3d vec3d = blockState.getOffset(blockBiomeView, blockPos);
         double d = blockPos.getX() + vec3d.x;
         double e = blockPos.getY() + vec3d.y;
         double f = blockPos.getZ() + vec3d.z;
@@ -275,13 +275,13 @@ public class BlockModelRenderer {
             if (bl) {
                 this.computeFaceShape(blockState, bakedQuad.getVertices(), bakedQuad.getFace(), null, bitSet);
                 BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(bakedQuad.getFace()) : blockPos;
-                i = blockState.getLightColor(blockLightView, blockPos2);
+                i = blockState.getLightColor(blockBiomeView, blockPos2);
             }
 
             bufferBuilder.vertices(bakedQuad.getVertices());
             bufferBuilder.lightColor(i, i, i, i);
             if (bakedQuad.hasTint()) {
-                int l = this.colors.get(blockState, blockLightView, blockPos, bakedQuad.getTintIndex());
+                int l = this.colors.get(blockState, blockBiomeView, blockPos, bakedQuad.getTintIndex());
                 float g = (l >> 16 & 0xFF) / 255.0F;
                 float h = (l >> 8 & 0xFF) / 255.0F;
                 float m = (l & 0xFF) / 255.0F;
@@ -355,7 +355,7 @@ public class BlockModelRenderer {
         LIGHT_COLOR_CACHE_ENABLED.set(false);
     }
 
-    private static int getLightColor(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    private static int getLightColor(BlockState blockState, BlockBiomeView blockBiomeView, BlockPos blockPos) {
         Boolean boolean_ = LIGHT_COLOR_CACHE_ENABLED.get();
         Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = null;
         if (boolean_) {
@@ -366,7 +366,7 @@ public class BlockModelRenderer {
             }
         }
 
-        int j = blockState.getLightColor(blockLightView, blockPos);
+        int j = blockState.getLightColor(blockBiomeView, blockPos);
         if (object2IntLinkedOpenHashMap != null) {
             if (object2IntLinkedOpenHashMap.size() == 50) {
                 object2IntLinkedOpenHashMap.removeFirstInt();
@@ -696,30 +696,30 @@ public class BlockModelRenderer {
         public AmbientOcclusionFace() {
         }
 
-        public void compute(BlockLightView blockLightView, BlockState blockState, BlockPos blockPos, Direction direction, float[] fs, BitSet bitSet) {
+        public void compute(BlockBiomeView blockBiomeView, BlockState blockState, BlockPos blockPos, Direction direction, float[] fs, BitSet bitSet) {
             BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(direction) : blockPos;
             BlockModelRenderer.AdjacencyData adjacencyData = BlockModelRenderer.AdjacencyData.byDirection(direction);
             BlockPos.Mutable mutable = new BlockPos.Mutable();
             mutable.set(blockPos2).move(adjacencyData.corners[0]);
-            int i = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
-            float f = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            int i = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
+            float f = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
             mutable.set(blockPos2).move(adjacencyData.corners[1]);
-            int j = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
-            float g = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            int j = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
+            float g = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
             mutable.set(blockPos2).move(adjacencyData.corners[2]);
-            int k = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
-            float h = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            int k = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
+            float h = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
             mutable.set(blockPos2).move(adjacencyData.corners[3]);
-            int l = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
-            float m = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            int l = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
+            float m = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
             mutable.set(blockPos2).move(adjacencyData.corners[0]).move(direction);
-            boolean bl = blockLightView.getBlockState(mutable).getOpacity(blockLightView, mutable) == 0;
+            boolean bl = blockBiomeView.getBlockState(mutable).getOpacity(blockBiomeView, mutable) == 0;
             mutable.set(blockPos2).move(adjacencyData.corners[1]).move(direction);
-            boolean bl2 = blockLightView.getBlockState(mutable).getOpacity(blockLightView, mutable) == 0;
+            boolean bl2 = blockBiomeView.getBlockState(mutable).getOpacity(blockBiomeView, mutable) == 0;
             mutable.set(blockPos2).move(adjacencyData.corners[2]).move(direction);
-            boolean bl3 = blockLightView.getBlockState(mutable).getOpacity(blockLightView, mutable) == 0;
+            boolean bl3 = blockBiomeView.getBlockState(mutable).getOpacity(blockBiomeView, mutable) == 0;
             mutable.set(blockPos2).move(adjacencyData.corners[3]).move(direction);
-            boolean bl4 = blockLightView.getBlockState(mutable).getOpacity(blockLightView, mutable) == 0;
+            boolean bl4 = blockBiomeView.getBlockState(mutable).getOpacity(blockBiomeView, mutable) == 0;
             float p;
             int q;
             if (!bl3 && !bl) {
@@ -727,8 +727,8 @@ public class BlockModelRenderer {
                 q = i;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[0]).move(adjacencyData.corners[2]);
-                p = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
-                q = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+                p = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                q = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
             }
 
             float t;
@@ -738,8 +738,8 @@ public class BlockModelRenderer {
                 u = i;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[0]).move(adjacencyData.corners[3]);
-                t = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
-                u = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+                t = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                u = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
             }
 
             float x;
@@ -749,8 +749,8 @@ public class BlockModelRenderer {
                 y = j;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[1]).move(adjacencyData.corners[2]);
-                x = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
-                y = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+                x = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                y = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
             }
 
             float bb;
@@ -760,19 +760,19 @@ public class BlockModelRenderer {
                 cb = j;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[1]).move(adjacencyData.corners[3]);
-                bb = blockLightView.getBlockState(mutable).getAmbientOcclusionLightLevel();
-                cb = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+                bb = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                cb = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
             }
 
-            int db = BlockModelRenderer.getLightColor(blockState, blockLightView, blockPos);
+            int db = BlockModelRenderer.getLightColor(blockState, blockBiomeView, blockPos);
             mutable.set(blockPos).move(direction);
-            if (bitSet.get(0) || !blockLightView.getBlockState(mutable).isSolidRender(blockLightView, mutable)) {
-                db = BlockModelRenderer.getLightColor(blockState, blockLightView, mutable);
+            if (bitSet.get(0) || !blockBiomeView.getBlockState(mutable).isSolidRender(blockBiomeView, mutable)) {
+                db = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
             }
 
             float eb = bitSet.get(0)
-                ? blockLightView.getBlockState(blockPos2).getAmbientOcclusionLightLevel()
-                : blockLightView.getBlockState(blockPos).getAmbientOcclusionLightLevel();
+                ? blockBiomeView.getBlockState(blockPos2).getAmbientOcclusionLightLevel()
+                : blockBiomeView.getBlockState(blockPos).getAmbientOcclusionLightLevel();
             BlockModelRenderer.AmbientVertexRemap ambientVertexRemap = BlockModelRenderer.AmbientVertexRemap.byDirection(direction);
             if (bitSet.get(1) && adjacencyData.nonCubicWeight) {
                 float jb = (m + f + t + eb) * 0.25F;

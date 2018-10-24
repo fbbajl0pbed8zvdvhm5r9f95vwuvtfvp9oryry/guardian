@@ -111,7 +111,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
             float f = 5.0F;
 
             for (PlayerEntity playerEntity : this.world
-                .getEntitiesOfType(PlayerEntity.class, new Box(i - 5.0F, j - 5.0F, k - 5.0F, i + 1 + 5.0F, j + 1 + 5.0F, k + 1 + 5.0F))) {
+                .getEntities(PlayerEntity.class, new Box(i - 5.0F, j - 5.0F, k - 5.0F, i + 1 + 5.0F, j + 1 + 5.0F, k + 1 + 5.0F))) {
                 if (playerEntity.menu instanceof ChestMenu) {
                     Inventory inventory = ((ChestMenu)playerEntity.menu).getChest();
                     if (inventory == this || inventory instanceof DoubleInventory && ((DoubleInventory)inventory).contains(this)) {

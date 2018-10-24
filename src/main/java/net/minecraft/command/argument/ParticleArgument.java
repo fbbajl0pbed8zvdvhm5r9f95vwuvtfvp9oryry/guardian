@@ -43,7 +43,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
 
     public static ParticleOptions parseParticle(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.parse(stringReader);
-        ParticleType<?> particleType = Registry.PARTICLE_TYPE.get(identifier);
+        ParticleType<?> particleType = Registry.PARTICLE_TYPE.getOrDefault(identifier);
         if (particleType == null) {
             throw UNKNOWN_PARTICLE_EXCEPTION.create(identifier);
         } else {

@@ -75,20 +75,15 @@ public class Stats {
     public static final Identifier SLEEP_IN_BED = register("sleep_in_bed", StatFormatter.NUMBER);
     public static final Identifier SHULKER_BOXES_OPENED = register("open_shulker_box", StatFormatter.NUMBER);
 
-    public static void init() {
-    }
-
     private static Identifier register(String string, StatFormatter statFormatter) {
         Identifier identifier = new Identifier(string);
-        Registry.CUSTOM_STAT.register(identifier, identifier);
+        Registry.register(Registry.CUSTOM_STAT, string, identifier);
         CUSTOM.get(identifier, statFormatter);
         return identifier;
     }
 
     private static <T> StatType<T> registerType(String string, Registry<T> registry) {
-        StatType<T> statType = new StatType<>(registry);
-        Registry.STAT.register(new Identifier(string), statType);
-        return statType;
+        return Registry.register(Registry.STAT, string, new StatType<>(registry));
     }
 }
 

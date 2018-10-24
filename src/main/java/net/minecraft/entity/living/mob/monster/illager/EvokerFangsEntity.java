@@ -92,7 +92,7 @@ public class EvokerFangsEntity extends Entity {
             }
         } else if (--this.warmupTicks < 0) {
             if (this.warmupTicks == -8) {
-                for (LivingEntity livingEntity : this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(0.2, 0.0, 0.2))) {
+                for (LivingEntity livingEntity : this.world.getEntities(LivingEntity.class, this.getShape().grown(0.2, 0.0, 0.2))) {
                     this.damage(livingEntity);
                 }
             }

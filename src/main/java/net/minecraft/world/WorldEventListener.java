@@ -12,11 +12,11 @@ import net.minecraft.util.math.BlockPos;
 public interface WorldEventListener {
     void notifyBlockChanged(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i);
 
-    void notifyLightChanged(BlockPos blockPos);
-
     void notifyRegionChanged(int i, int j, int k, int l, int m, int n);
 
     void playSound(@Nullable PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h);
+
+    void playSound(@Nullable PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, Entity entity, float f, float g);
 
     void playGlobalSound(SoundEvent soundEvent, BlockPos blockPos);
 

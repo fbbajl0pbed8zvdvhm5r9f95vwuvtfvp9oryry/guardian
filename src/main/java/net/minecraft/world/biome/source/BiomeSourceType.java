@@ -2,7 +2,6 @@ package net.minecraft.world.biome.source;
 
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.source.settings.BiomeSourceSettings;
 import net.minecraft.world.biome.source.settings.CheckerboardBiomeSourceSettings;
@@ -23,26 +22,18 @@ public class BiomeSourceType<C extends BiomeSourceSettings, T extends BiomeSourc
     public static final BiomeSourceType<TheEndBiomeSourceSettings, TheEndBiomeSource> THE_END = register(
         "the_end", TheEndBiomeSource::new, TheEndBiomeSourceSettings::new
     );
-    private final Identifier key;
     private final Function<C, T> factory;
     private final Supplier<C> settingsFactory;
 
-    public static void init() {
-    }
-
-    public BiomeSourceType(Function<C, T> function, Supplier<C> supplier, Identifier identifier) {
-        this.factory = function;
-        this.settingsFactory = supplier;
-        this.key = identifier;
-    }
-
-    public static <C extends BiomeSourceSettings, T extends BiomeSource> BiomeSourceType<C, T> register(
+    private static <C extends BiomeSourceSettings, T extends BiomeSource> BiomeSourceType<C, T> register(
         String string, Function<C, T> function, Supplier<C> supplier
     ) {
-        Identifier identifier = new Identifier(string);
-        BiomeSourceType<C, T> biomeSourceType = new BiomeSourceType<>(function, supplier, identifier);
-        Registry.BIOME_SOURCE_TYPE.register(identifier, biomeSourceType);
-        return biomeSourceType;
+        return Registry.register(Registry.BIOME_SOURCE_TYPE, string, new BiomeSourceType<>(function, supplier));
+    }
+
+    public BiomeSourceType(Function<C, T> function, Supplier<C> supplier) {
+        this.factory = function;
+        this.settingsFactory = supplier;
     }
 
     public T create(C biomeSourceSettings) {
@@ -51,10 +42,6 @@ public class BiomeSourceType<C extends BiomeSourceSettings, T extends BiomeSourc
 
     public C createSettings() {
         return this.settingsFactory.get();
-    }
-
-    public Identifier getKey() {
-        return this.key;
     }
 }
 

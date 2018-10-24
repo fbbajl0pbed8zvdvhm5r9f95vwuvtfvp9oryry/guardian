@@ -1,15 +1,21 @@
 package net.minecraft.world.gen.feature;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.Dynamic;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 
 public class CoralTreeFeature extends CoralFeature {
+    public CoralTreeFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
     @Override
     protected boolean doPlace(WorldAccess worldAccess, Random random, BlockPos blockPos, BlockState blockState) {
         BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);

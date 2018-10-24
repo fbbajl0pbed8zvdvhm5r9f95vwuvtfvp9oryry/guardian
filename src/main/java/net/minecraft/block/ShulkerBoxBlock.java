@@ -22,6 +22,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.TooltipFlag;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.EnumProperty;
@@ -36,9 +37,12 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootContextParameters;
 
 public class ShulkerBoxBlock extends BlockWithBlockEntity {
     public static final EnumProperty<Direction> FACING = FacingBlock.FACING;
+    public static final Identifier f_64302756 = new Identifier("contents");
     @Nullable
     private final DyeColor color;
 
@@ -131,17 +135,27 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
     @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
-        if (world.getBlockEntity(blockPos) instanceof ShulkerBoxBlockEntity) {
-            ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)world.getBlockEntity(blockPos);
-            shulkerBoxBlockEntity.setBrokenInCreativeMode(playerEntity.abilities.creativeMode);
-            shulkerBoxBlockEntity.unpackLoot(playerEntity);
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof ShulkerBoxBlockEntity) {
+            ((ShulkerBoxBlockEntity)blockEntity).unpackLoot(playerEntity);
         }
 
         super.beforeMinedByPlayer(world, blockPos, blockState, playerEntity);
     }
 
     @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
+    public List<ItemStack> getDropItems(BlockState blockState, LootContext.Builder builder) {
+        BlockEntity blockEntity = builder.getOptionalParameter(LootContextParameters.BLOCK_ENTITY);
+        if (blockEntity instanceof ShulkerBoxBlockEntity) {
+            ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
+            builder = builder.setDynamicDrop(f_64302756, (lootContext, consumer) -> {
+                for (int i = 0; i < shulkerBoxBlockEntity.getSize(); i++) {
+                    consumer.accept(shulkerBoxBlockEntity.getItem(i));
+                }
+            });
+        }
+
+        return super.getDropItems(blockState, builder);
     }
 
     @Override
@@ -159,18 +173,6 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         if (blockState.getBlock() != blockState2.getBlock()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof ShulkerBoxBlockEntity) {
-                ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
-                if (!shulkerBoxBlockEntity.isCleared() && shulkerBoxBlockEntity.shouldSave()) {
-                    ItemStack itemStack = new ItemStack(this);
-                    itemStack.getOrCreateNbt().put("BlockEntityTag", ((ShulkerBoxBlockEntity)blockEntity).saveNbt(new NbtCompound()));
-                    if (shulkerBoxBlockEntity.hasCustomName()) {
-                        itemStack.setHoverName(shulkerBoxBlockEntity.getCustomName());
-                        shulkerBoxBlockEntity.setCustomName(null);
-                    }
-
-                    dropItem(world, blockPos, itemStack);
-                }
-
                 world.updateNeighborComparators(blockPos, blockState.getBlock());
             }
 
@@ -241,28 +243,6 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         return InventoryMenu.getAnalogSignal((Inventory)world.getBlockEntity(blockPos));
     }
 
-    @Override
-    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
-        ItemStack itemStack = super.getPickItem(blockView, blockPos, blockState);
-        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockView.getBlockEntity(blockPos);
-        NbtCompound nbtCompound = shulkerBoxBlockEntity.saveNbt(new NbtCompound());
-        if (!nbtCompound.isEmpty()) {
-            itemStack.addToNbt("BlockEntityTag", nbtCompound);
-        }
-
-        return itemStack;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static DyeColor getColor(Item item) {
-        return getColor(Block.byItem(item));
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static DyeColor getColor(Block block) {
-        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : null;
-    }
-
     public static Block byColor(DyeColor dyeColor) {
         if (dyeColor == null) {
             return Blocks.SHULKER_BOX;
@@ -305,13 +285,36 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         }
     }
 
-    public static ItemStack getItemForColor(DyeColor dyeColor) {
-        return new ItemStack(byColor(dyeColor));
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        ItemStack itemStack = super.getPickItem(blockView, blockPos, blockState);
+        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockView.getBlockEntity(blockPos);
+        NbtCompound nbtCompound = shulkerBoxBlockEntity.saveNbt(new NbtCompound());
+        if (!nbtCompound.isEmpty()) {
+            itemStack.addToNbt("BlockEntityTag", nbtCompound);
+        }
+
+        return itemStack;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DyeColor getColor(Item item) {
+        return getColor(Block.byItem(item));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DyeColor getColor(Block block) {
+        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : null;
     }
 
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
+    }
+
+    public static ItemStack getItemForColor(DyeColor dyeColor) {
+        return new ItemStack(byColor(dyeColor));
     }
 
     @Override

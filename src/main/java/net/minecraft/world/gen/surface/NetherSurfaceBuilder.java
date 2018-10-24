@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.surface;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -9,13 +11,17 @@ import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.noise.PerlinNoise;
 
-public class NetherSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
+public class NetherSurfaceBuilder extends SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
     private static final BlockState AIR = Blocks.CAVE_AIR.defaultState();
     private static final BlockState NETHERRACK = Blocks.NETHERRACK.defaultState();
     private static final BlockState GRAVEL = Blocks.GRAVEL.defaultState();
     private static final BlockState SOUL_SAND = Blocks.SOUL_SAND.defaultState();
     protected long seed;
     protected PerlinNoise decorationNoise;
+
+    public NetherSurfaceBuilder(Function<Dynamic<?>, ? extends BaseSurfaceBuilderConfiguration> function) {
+        super(function);
+    }
 
     public void build(
         Random random,

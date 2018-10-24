@@ -288,7 +288,7 @@ public class ChestBlock extends BlockWithBlockEntity implements Bucketable, Liqu
     }
 
     private boolean isLockedByOcelot(World world, BlockPos blockPos) {
-        List<OcelotEntity> list = world.getEntitiesOfType(
+        List<OcelotEntity> list = world.getEntities(
             OcelotEntity.class, new Box(blockPos.getX(), blockPos.getY() + 1, blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 2, blockPos.getZ() + 1)
         );
         if (!list.isEmpty()) {

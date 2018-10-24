@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -17,8 +18,7 @@ import net.minecraft.fluid.FlowingFluid;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
-import net.minecraft.item.ItemLike;
-import net.minecraft.item.Items;
+import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
@@ -30,6 +30,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.gen.loot.LootContext;
 
 public class LiquidBlock extends Block implements Bucketable {
     public static final IntegerProperty LEVEL = net.minecraft.state.property.Properties.LEVEL_15;
@@ -103,8 +104,8 @@ public class LiquidBlock extends Block implements Bucketable {
     }
 
     @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.AIR;
+    public List<ItemStack> getDropItems(BlockState blockState, LootContext.Builder builder) {
+        return Collections.emptyList();
     }
 
     @Override

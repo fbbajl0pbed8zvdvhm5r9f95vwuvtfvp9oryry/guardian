@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TallSeaGrassBlock;
 import net.minecraft.block.state.BlockState;
@@ -10,24 +12,29 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.feature.decorator.NoiseCountDecoratorConfiguration;
 
-public class SeaGrassFeature extends Feature<SeaGrassConfiguration> {
+public class SeaGrassFeature extends Feature<NoiseCountDecoratorConfiguration> {
+    public SeaGrassFeature(Function<Dynamic<?>, ? extends NoiseCountDecoratorConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        SeaGrassConfiguration seaGrassConfiguration
+        NoiseCountDecoratorConfiguration noiseCountDecoratorConfiguration
     ) {
         int i = 0;
 
-        for (int j = 0; j < seaGrassConfiguration.count; j++) {
+        for (int j = 0; j < noiseCountDecoratorConfiguration.ratio; j++) {
             int k = random.nextInt(8) - random.nextInt(8);
             int l = random.nextInt(8) - random.nextInt(8);
             int m = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR, blockPos.getX() + k, blockPos.getZ() + l);
             BlockPos blockPos2 = new BlockPos(blockPos.getX() + k, m, blockPos.getZ() + l);
             if (worldAccess.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
-                boolean bl = random.nextDouble() < seaGrassConfiguration.tallProbability;
+                boolean bl = random.nextDouble() < noiseCountDecoratorConfiguration.noise;
                 BlockState blockState = bl ? Blocks.TALL_SEAGRASS.defaultState() : Blocks.SEA_GRASS.defaultState();
                 if (blockState.canSurvive(worldAccess, blockPos2)) {
                     if (bl) {

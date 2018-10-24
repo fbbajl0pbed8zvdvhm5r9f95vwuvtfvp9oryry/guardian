@@ -1,11 +1,5 @@
 package net.minecraft.client;
 
-import com.google.common.base.Joiner;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Queues;
-import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListenableFuture;
-import com.google.common.util.concurrent.ListenableFutureTask;
 import com.mojang.authlib.AuthenticationService;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
@@ -24,13 +18,11 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Queue;
 import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.Executors;
-import java.util.concurrent.FutureTask;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -97,7 +89,6 @@ import net.minecraft.client.resource.pack.UnopenedResourcePack;
 import net.minecraft.client.resource.skin.SkinManager;
 import net.minecraft.client.search.ReloadableIdSearchTree;
 import net.minecraft.client.search.SearchRegistry;
-import net.minecraft.client.search.SearchTree;
 import net.minecraft.client.sound.MusicManager;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.client.tutorial.Tutorial;
@@ -147,12 +138,15 @@ import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
+import net.minecraft.tag.ItemTags;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.KeyBindingText;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_22463526;
 import net.minecraft.unmapped.C_43624480;
+import net.minecraft.unmapped.C_46916402;
 import net.minecraft.unmapped.C_67120990;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.DefaultedList;
@@ -180,15 +174,11 @@ import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
-import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.Version;
-import org.lwjgl.glfw.GLFW;
-import org.lwjgl.glfw.GLFWErrorCallback;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft implements BlockableEventLoop, SnooperPopulator, ContainerEventHandler {
+public class Minecraft extends BlockableEventLoop implements SnooperPopulator, ContainerEventHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static final Identifier DEFAULT_FONT_LOCATION = new Identifier("default");
@@ -272,7 +262,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private FontManager fontManager;
     private final MinecraftSessionService sessionService;
     private SkinManager skinManager;
-    private final Queue<FutureTask<?>> tasks = Queues.newConcurrentLinkedQueue();
     private final Thread thread = Thread.currentThread();
     private ModelManager modelManager;
     private BlockRenderDispatcher blockRenderer;
@@ -283,7 +272,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private long f_13023707;
     private int fpsCounter;
     private final Tutorial tutorial;
-    boolean focussed;
+    private boolean focussed;
     private String openProfilerSection = "root";
 
     public Minecraft(RunArgs runArgs) {
@@ -378,7 +367,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.options = new GameOptions(this, this.gameDir);
         this.hotbarManager = new HotbarManager(this.gameDir, this.dfu);
         this.initTimerHackThread();
-        LOGGER.info("LWJGL Version: {}", Version.getVersion());
+        LOGGER.info("LWJGL Version: {}", GLX.m_89035436());
         RunArgs.Display display = this.display;
         if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
             display = new RunArgs.Display(
@@ -386,7 +375,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             );
         }
 
-        this.m_61009725();
+        GLX.m_05664291();
         this.screenManager = new ScreenManager(this);
         this.window = this.screenManager.newWindow(display, this.options.fullscreenResolution);
         GLX.init();
@@ -461,7 +450,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         }
 
         this.debugRenderer = new DebugRenderer(this);
-        GLFW.glfwSetErrorCallback(this::m_35961997).free();
+        GLX.m_95383413(this::m_35961997);
         if (this.options.fullscreen && !this.window.isFullscreen()) {
             this.window.toggleFullscreen();
         }
@@ -471,33 +460,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.worldRenderer.loadEntityOutline();
     }
 
-    private void m_61009725() {
-        Window.checkGlfwError((integer, stringx) -> {
-            throw new IllegalStateException(String.format("GLFW error before init: [0x%X]%s", integer, stringx));
-        });
-        List<String> list = Lists.newArrayList();
-        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback((i, l) -> list.add(String.format("GLFW error during init: [0x%X]%s", i, l)));
-        if (!GLFW.glfwInit()) {
-            throw new IllegalStateException("Failed to initialize GLFW, errors: " + Joiner.on(",").join(list));
-        }
-
-        Utils.time = () -> (long)(GLFW.glfwGetTime() * 1.0E9);
-
-        for (String string : list) {
-            LOGGER.error("GLFW error collected during initialization: {}", string);
-        }
-
-        GLFW.glfwSetErrorCallback(gLFWErrorCallback).free();
-    }
-
     private void initSearchRegistry() {
-        ReloadableIdSearchTree<ItemStack> reloadableIdSearchTree = new ReloadableIdSearchTree<>(
+        C_22463526<ItemStack> c_22463526 = new C_22463526<>(
             itemStack -> itemStack.getTooltip(null, TooltipFlag.Default.NORMAL)
                 .stream()
                 .map(text -> Formatting.strip(text.getString()).trim())
-                .filter(string -> !string.isEmpty())
-                .collect(Collectors.toList()),
-            itemStack -> Collections.singleton(Registry.ITEM.getKey(itemStack.getItem()))
+                .filter(string -> !string.isEmpty()),
+            itemStack -> Stream.of(Registry.ITEM.getKey(itemStack.getItem()))
+        );
+        ReloadableIdSearchTree<ItemStack> reloadableIdSearchTree = new ReloadableIdSearchTree<>(
+            itemStack -> ItemTags.getAll().getMatching(itemStack.getItem()).stream()
         );
         DefaultedList<ItemStack> defaultedList = DefaultedList.ofNull();
 
@@ -505,21 +477,21 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             item.addToCreativeMenu(CreativeModeTab.SEARCH, defaultedList);
         }
 
-        defaultedList.forEach(reloadableIdSearchTree::add);
-        ReloadableIdSearchTree<RecipeCollection> reloadableIdSearchTree2 = new ReloadableIdSearchTree<>(
+        defaultedList.forEach(itemStack -> {
+            c_22463526.add(itemStack);
+            reloadableIdSearchTree.add(itemStack);
+        });
+        C_22463526<RecipeCollection> c_224635262 = new C_22463526<>(
             recipeCollection -> recipeCollection.getRecipes()
                 .stream()
                 .flatMap(recipe -> recipe.getResult().getTooltip(null, TooltipFlag.Default.NORMAL).stream())
                 .map(text -> Formatting.strip(text.getString()).trim())
-                .filter(string -> !string.isEmpty())
-                .collect(Collectors.toList()),
-            recipeCollection -> recipeCollection.getRecipes()
-                .stream()
-                .map(recipe -> Registry.ITEM.getKey(recipe.getResult().getItem()))
-                .collect(Collectors.toList())
+                .filter(string -> !string.isEmpty()),
+            recipeCollection -> recipeCollection.getRecipes().stream().map(recipe -> Registry.ITEM.getKey(recipe.getResult().getItem()))
         );
-        this.searchRegistry.register(SearchRegistry.CREATIVE_NAMES, reloadableIdSearchTree);
-        this.searchRegistry.register(SearchRegistry.RECIPE_COLLECTIONS, reloadableIdSearchTree2);
+        this.searchRegistry.register(SearchRegistry.CREATIVE_NAMES, c_22463526);
+        this.searchRegistry.register(SearchRegistry.f_61090001, reloadableIdSearchTree);
+        this.searchRegistry.register(SearchRegistry.RECIPE_COLLECTIONS, c_224635262);
     }
 
     private void m_35961997(int i, long l) {
@@ -708,19 +680,14 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.window.setGlErrorSection("Pre render");
         long l = Utils.getTimeNanos();
         this.profiler.push("root");
-        if (GLFW.glfwWindowShouldClose(this.window.getWindow())) {
+        if (GLX.m_66630548(this.window)) {
             this.stop();
         }
 
         if (bl) {
             this.timer.advance(Utils.getTimeMillis());
             this.profiler.push("scheduledExecutables");
-
-            FutureTask<?> futureTask;
-            while ((futureTask = this.tasks.poll()) != null) {
-                Utils.run(futureTask, LOGGER);
-            }
-
+            this.runAllTasks();
             this.profiler.pop();
         }
 
@@ -735,7 +702,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
         this.mouseHandler.turnPlayer();
         this.window.setGlErrorSection("Render");
-        GLFW.glfwPollEvents();
+        GLX.m_02537969();
         long n = Utils.getTimeNanos() - m;
         this.profiler.swap("sound");
         this.soundManager.updateListener(this.player, this.timer.partialTick);
@@ -1113,9 +1080,13 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             Screen.wrapScreenError(() -> this.screen.tick(), "Ticking screen", this.screen.getClass().getCanonicalName());
         }
 
+        if (!this.options.debugEnabled) {
+            this.gui.m_05966955();
+        }
+
         if (this.screen == null || this.screen.passEvents) {
             this.profiler.swap("GLFW events");
-            GLFW.glfwPollEvents();
+            GLX.m_02537969();
             this.handleKeyBindings();
             if (this.attackCooldown > 0) {
                 this.attackCooldown--;
@@ -1347,7 +1318,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
                 Text text2 = this.server.getProgressType();
                 if (text2 != null) {
                     progressScreen.progressStage(text2);
-                    progressScreen.progressStagePercentage(this.server.getProgress());
                 } else {
                     progressScreen.progressStage(text);
                 }
@@ -1629,7 +1599,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             itemStack.addToNbt("BlockEntityTag", nbtCompound);
             NbtCompound nbtCompound3 = new NbtCompound();
             NbtList nbtList = new NbtList();
-            nbtList.add(new NbtString("(+NBT)"));
+            nbtList.add(new NbtString("\"(+NBT)\""));
             nbtCompound3.put("Lore", nbtList);
             itemStack.addToNbt("display", nbtCompound3);
             return itemStack;
@@ -1639,13 +1609,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     public CrashReport populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.getSystemDetails();
         crashReportCategory.add("Launched Version", () -> this.gameVersion);
-        crashReportCategory.add("LWJGL", Version::getVersion);
-        crashReportCategory.add(
-            "OpenGL",
-            () -> GLFW.glfwGetCurrentContext() == 0L
-                ? "NO CONTEXT"
-                : GlStateManager.getString(7937) + " GL version " + GlStateManager.getString(7938) + ", " + GlStateManager.getString(7936)
-        );
+        crashReportCategory.add("LWJGL", GLX::m_89035436);
+        crashReportCategory.add("OpenGL", GLX::m_99396081);
         crashReportCategory.add("GL Caps", GLX::getGlCapsInfo);
         crashReportCategory.add("Using VBOs", () -> this.options.useVbo ? "Yes" : "No");
         crashReportCategory.add(
@@ -1692,20 +1657,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         return INSTANCE;
     }
 
-    public ListenableFuture<Object> reloadResourcesAsync() {
-        return this.executeTask(this::reloadResources);
+    public CompletableFuture<Object> reloadResourcesAsync() {
+        return this.submitAsync(this::reloadResources);
     }
 
     @Override
     public void populateSnooper(Snooper snooper) {
         snooper.putDynamic("fps", currentFps);
         snooper.putDynamic("vsync_enabled", this.options.vsync);
-        long l = GLFW.glfwGetWindowMonitor(this.window.getWindow());
-        if (l == 0L) {
-            l = GLFW.glfwGetPrimaryMonitor();
-        }
-
-        snooper.putDynamic("display_frequency", GLFW.glfwGetVideoMode(l).refreshRate());
+        int i = GLX.m_10340337(this.window);
+        snooper.putDynamic("display_frequency", i);
         snooper.putDynamic("display_type", this.window.isFullscreen() ? "fullscreen" : "windowed");
         snooper.putDynamic("run_time", (Utils.getTimeMillis() - snooper.getInitTime()) / 60L * 1000L);
         snooper.putDynamic("current_action", this.getCurrentAction());
@@ -1714,15 +1675,15 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         snooper.putDynamic("endianness", string);
         snooper.putDynamic("subtitles", this.options.showSubtitles);
         snooper.putDynamic("touch", this.options.touchscreen ? "touch" : "mouse");
-        int i = 0;
+        int j = 0;
 
         for (UnopenedResourcePack unopenedResourcePack : this.packRepository.getSelected()) {
             if (!unopenedResourcePack.isRequired() && !unopenedResourcePack.isFixed()) {
-                snooper.putDynamic("resource_pack[" + i++ + "]", unopenedResourcePack.getId());
+                snooper.putDynamic("resource_pack[" + j++ + "]", unopenedResourcePack.getId());
             }
         }
 
-        snooper.putDynamic("resource_packs", i);
+        snooper.putDynamic("resource_packs", j);
         if (this.server != null && this.server.getSnooper() != null) {
             snooper.putDynamic("snooper_partner", this.server.getSnooper().getToken());
         }
@@ -1891,27 +1852,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.gameRenderer.updateShader(entity);
     }
 
-    public <V> ListenableFuture<V> executeTask(Callable<V> callable) {
-        Validate.notNull(callable);
-        if (this.isOnSameThread()) {
-            try {
-                return Futures.immediateFuture(callable.call());
-            } catch (Exception exception) {
-                return Futures.immediateFailedCheckedFuture(exception);
-            }
-        } else {
-            ListenableFutureTask<V> listenableFutureTask = ListenableFutureTask.create(callable);
-            this.tasks.add(listenableFutureTask);
-            return listenableFutureTask;
-        }
-    }
-
-    @Override
-    public ListenableFuture<Object> executeTask(Runnable runnable) {
-        Validate.notNull(runnable);
-        return this.executeTask(Executors.callable(runnable));
-    }
-
     @Override
     public boolean isOnSameThread() {
         return Thread.currentThread() == this.thread;
@@ -1933,7 +1873,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         return this.itemInHandRenderer;
     }
 
-    public <T> SearchTree<T> getSearchTree(SearchRegistry.Key<T> key) {
+    public <T> C_46916402<T> getSearchTree(SearchRegistry.Key<T> key) {
         return this.searchRegistry.getTree(key);
     }
 
@@ -1995,6 +1935,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
     public FontManager getFontManager() {
         return this.fontManager;
+    }
+
+    public void m_18405103(boolean bl) {
+        this.focussed = bl;
     }
 }
 

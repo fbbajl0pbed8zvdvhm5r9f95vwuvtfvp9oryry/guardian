@@ -114,7 +114,7 @@ public class ItemPredicate {
             Item item = null;
             if (jsonObject.has("item")) {
                 Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "item"));
-                item = Registry.ITEM.get(identifier);
+                item = Registry.ITEM.getOrDefault(identifier);
                 if (item == null) {
                     throw new JsonSyntaxException("Unknown item id '" + identifier + "'");
                 }
@@ -226,6 +226,11 @@ public class ItemPredicate {
 
         public ItemPredicate.Builder withCount(NumberPredicate.Ints ints) {
             this.count = ints;
+            return this;
+        }
+
+        public ItemPredicate.Builder m_72064536(EnchantmentPredicate enchantmentPredicate) {
+            this.enchantments.add(enchantmentPredicate);
             return this;
         }
 

@@ -1,7 +1,5 @@
 package net.minecraft.inventory.menu;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -37,7 +35,6 @@ public class BeaconMenu extends InventoryMenu {
         inventoryMenuListener.updateData(this, this.inventory);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void setData(int i, int j) {
         this.inventory.setData(i, j);

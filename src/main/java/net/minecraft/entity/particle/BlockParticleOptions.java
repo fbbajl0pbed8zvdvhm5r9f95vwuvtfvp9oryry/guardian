@@ -8,6 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.BlockStateParser;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.util.registry.Registry;
 
 public class BlockParticleOptions implements ParticleOptions {
     public static final ParticleOptions.Deserializer<BlockParticleOptions> DESERIALIZER = new ParticleOptions.Deserializer<BlockParticleOptions>() {
@@ -35,7 +36,7 @@ public class BlockParticleOptions implements ParticleOptions {
 
     @Override
     public String writeToString() {
-        return this.getType().getKey() + " " + BlockStateParser.serialize(this.state, null);
+        return Registry.PARTICLE_TYPE.getKey(this.getType()) + " " + BlockStateParser.serialize(this.state, null);
     }
 
     @Override

@@ -1,19 +1,12 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemLike;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntegerProperty;
@@ -42,7 +35,7 @@ public class LeavesBlock extends Block {
     @Override
     public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!blockState.get(PERSISTENT) && blockState.get(DISTANCE) == 7) {
-            blockState.dropItems(world, blockPos, 0);
+            dropItems(blockState, world, blockPos);
             world.removeBlock(blockPos);
         }
     }
@@ -104,64 +97,9 @@ public class LeavesBlock extends Block {
         }
     }
 
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return random.nextInt(20) == 0 ? 1 : 0;
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        Block block = blockState.getBlock();
-        if (block == Blocks.OAK_LEAVES) {
-            return Blocks.OAK_SAPLING;
-        } else if (block == Blocks.SPRUCE_LEAVES) {
-            return Blocks.POTTED_CORNFLOWER;
-        } else if (block == Blocks.BIRCH_LEAVES) {
-            return Blocks.BIRCH_SAPLING;
-        } else if (block == Blocks.JUNGLE_LEAVES) {
-            return Blocks.JUNGLE_SAPLING;
-        } else if (block == Blocks.ACACIA_LEAVES) {
-            return Blocks.ACACIA_SAPLING;
-        } else {
-            return block == Blocks.DARK_OAK_LEAVES ? Blocks.DARK_OAK_SAPLING : Blocks.OAK_SAPLING;
-        }
-    }
-
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        if (!world.isClient) {
-            int j = this.getSaplingDropChance(blockState);
-            if (i > 0) {
-                j -= 2 << i;
-                if (j < 10) {
-                    j = 10;
-                }
-            }
-
-            if (world.random.nextInt(j) == 0) {
-                dropItem(world, blockPos, new ItemStack(this.getDropItem(blockState, world, blockPos, i)));
-            }
-
-            j = 200;
-            if (i > 0) {
-                j -= 10 << i;
-                if (j < 40) {
-                    j = 40;
-                }
-            }
-
-            this.dropAppleWithChance(world, blockPos, blockState, j);
-        }
-    }
-
-    protected void dropAppleWithChance(World world, BlockPos blockPos, BlockState blockState, int i) {
-        if ((blockState.getBlock() == Blocks.OAK_LEAVES || blockState.getBlock() == Blocks.DARK_OAK_LEAVES) && world.random.nextInt(i) == 0) {
-            dropItem(world, blockPos, new ItemStack(Items.APPLE));
-        }
-    }
-
-    protected int getSaplingDropChance(BlockState blockState) {
-        return blockState.getBlock() == Blocks.JUNGLE_LEAVES ? 40 : 20;
+    @Environment(EnvType.CLIENT)
+    public static void setCulling(boolean bl) {
+        culling = bl;
     }
 
     @Override
@@ -169,27 +107,9 @@ public class LeavesBlock extends Block {
         return culling ? BlockLayer.CUTOUT_MIPPED : BlockLayer.SOLID;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static void setCulling(boolean bl) {
-        culling = bl;
-    }
-
     @Override
     public boolean isViewBlocking(BlockState blockState) {
         return false;
-    }
-
-    @Override
-    public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
-    ) {
-        if (!world.isClient && itemStack.getItem() == Items.SHEARS) {
-            playerEntity.incrementStat(Stats.MINED.get(this));
-            playerEntity.addFatigue(0.005F);
-            dropItem(world, blockPos, new ItemStack(this));
-        } else {
-            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
-        }
     }
 
     @Override

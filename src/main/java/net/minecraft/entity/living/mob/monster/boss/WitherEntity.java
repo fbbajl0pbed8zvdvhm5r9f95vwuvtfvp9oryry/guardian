@@ -29,6 +29,7 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
@@ -86,7 +87,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(7, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, false));
+        this.targetSelector.addGoal(1, new RevengeGoal(this));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, MobEntity.class, 0, false, false, UNDEAD_FILTER));
     }
 
@@ -285,7 +286,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
                         }
                     } else {
                         List<LivingEntity> list = this.world
-                            .getEntitiesOfType(LivingEntity.class, this.getShape().grown(20.0, 8.0, 20.0), UNDEAD_FILTER.and(EntityFilter.NOT_SPECTATOR));
+                            .getEntities(LivingEntity.class, this.getShape().grown(20.0, 8.0, 20.0), UNDEAD_FILTER.and(EntityFilter.NOT_SPECTATOR));
 
                         for (int l = 0; l < 10 && !list.isEmpty(); l++) {
                             LivingEntity livingEntity = list.get(this.random.nextInt(list.size()));
@@ -574,6 +575,11 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public void setAggressive(boolean bl) {
+    }
+
+    @Override
+    public boolean canHaveStatusEffect(StatusEffectInstance statusEffectInstance) {
+        return statusEffectInstance.getEffect() == StatusEffects.WITHER ? false : super.canHaveStatusEffect(statusEffectInstance);
     }
 
     class DescendAtHalfHealthGoal extends Goal {

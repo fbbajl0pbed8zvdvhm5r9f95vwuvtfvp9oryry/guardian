@@ -10,14 +10,14 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
-import net.minecraft.world.gen.feature.FeatureConfiguration;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 
 public abstract class TreeGenerator {
     @Nullable
-    protected abstract AbstractTreeFeature<FeatureConfiguration> pickTree(Random random);
+    protected abstract AbstractTreeFeature<FlowerConfiguration> pickTree(Random random);
 
     public boolean grow(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Random random) {
-        AbstractTreeFeature<FeatureConfiguration> abstractTreeFeature = this.pickTree(random);
+        AbstractTreeFeature<FlowerConfiguration> abstractTreeFeature = this.pickTree(random);
         if (abstractTreeFeature == null) {
             return false;
         }

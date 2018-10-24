@@ -2,12 +2,11 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.ItemLike;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class OreBlock extends Block {
@@ -15,64 +14,29 @@ public class OreBlock extends Block {
         super(properties);
     }
 
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+    protected int m_00318699(Random random) {
         if (this == Blocks.COAL_ORE) {
-            return Items.COAL;
+            return MathHelper.nextInt(random, 0, 2);
         } else if (this == Blocks.DIAMOND_ORE) {
-            return Items.DIAMOND;
-        } else if (this == Blocks.LAPIS_ORE) {
-            return Items.LAPIS_LAZULI;
+            return MathHelper.nextInt(random, 3, 7);
         } else if (this == Blocks.EMERALD_ORE) {
-            return Items.EMERALD;
+            return MathHelper.nextInt(random, 3, 7);
+        } else if (this == Blocks.LAPIS_ORE) {
+            return MathHelper.nextInt(random, 2, 5);
         } else {
-            return this == Blocks.QUARTZ_ORE ? Items.QUARTZ : this;
+            return this == Blocks.QUARTZ_ORE ? MathHelper.nextInt(random, 2, 5) : 0;
         }
     }
 
     @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return this == Blocks.LAPIS_ORE ? 4 + random.nextInt(5) : 1;
-    }
-
-    @Override
-    public int getDropCount(BlockState blockState, int i, World world, BlockPos blockPos, Random random) {
-        if (i > 0 && this != this.getDropItem(this.stateDefinition().all().iterator().next(), world, blockPos, i)) {
-            int j = random.nextInt(i + 2) - 1;
-            if (j < 0) {
-                j = 0;
+    public void handleSpecialDrops(BlockState blockState, World world, BlockPos blockPos, ItemStack itemStack) {
+        super.handleSpecialDrops(blockState, world, blockPos, itemStack);
+        if (EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) == 0) {
+            int i = this.m_00318699(world.random);
+            if (i > 0) {
+                this.dropXp(world, blockPos, i);
             }
-
-            return this.getBaseDropCount(blockState, random) * (j + 1);
-        } else {
-            return this.getBaseDropCount(blockState, random);
         }
-    }
-
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        super.dropItems(blockState, world, blockPos, f, i);
-        if (this.getDropItem(blockState, world, blockPos, i) != this) {
-            int j = 0;
-            if (this == Blocks.COAL_ORE) {
-                j = MathHelper.nextInt(world.random, 0, 2);
-            } else if (this == Blocks.DIAMOND_ORE) {
-                j = MathHelper.nextInt(world.random, 3, 7);
-            } else if (this == Blocks.EMERALD_ORE) {
-                j = MathHelper.nextInt(world.random, 3, 7);
-            } else if (this == Blocks.LAPIS_ORE) {
-                j = MathHelper.nextInt(world.random, 2, 5);
-            } else if (this == Blocks.QUARTZ_ORE) {
-                j = MathHelper.nextInt(world.random, 2, 5);
-            }
-
-            this.dropXp(world, blockPos, j);
-        }
-    }
-
-    @Override
-    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(this);
     }
 }
 

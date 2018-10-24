@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -40,11 +39,6 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(HALF, WATERLOGGED);
-    }
-
-    @Override
-    protected boolean hasSilkTouchDrops() {
-        return false;
     }
 
     @Override
@@ -91,11 +85,6 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
         return direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getFaceY() > 0.5))
             ? blockState2
             : blockState2.set(HALF, SlabType.TOP);
-    }
-
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return blockState.get(HALF) == SlabType.DOUBLE ? 2 : 1;
     }
 
     @Override

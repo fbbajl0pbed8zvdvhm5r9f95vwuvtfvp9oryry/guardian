@@ -134,7 +134,7 @@ public class BlockStateParser {
     private CompletableFuture<Suggestions> suggestProperty(SuggestionsBuilder suggestionsBuilder) {
         String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
-        for (Property<?> property : this.state.properties()) {
+        for (Property<?> property : this.state.m_77094580()) {
             if (!this.properties.containsKey(property) && property.getName().startsWith(string)) {
                 suggestionsBuilder.suggest(property.getName() + '=');
             }
@@ -201,7 +201,7 @@ public class BlockStateParser {
             suggestionsBuilder.suggest(String.valueOf(']'));
         }
 
-        if (suggestionsBuilder.getRemaining().isEmpty() && this.properties.size() < this.state.properties().size()) {
+        if (suggestionsBuilder.getRemaining().isEmpty() && this.properties.size() < this.state.m_77094580().size()) {
             suggestionsBuilder.suggest(String.valueOf(','));
         }
 
@@ -453,7 +453,7 @@ public class BlockStateParser {
 
     public static String serialize(BlockState blockState, @Nullable NbtCompound nbtCompound) {
         StringBuilder stringBuilder = new StringBuilder(Registry.BLOCK.getKey(blockState.getBlock()).toString());
-        if (!blockState.properties().isEmpty()) {
+        if (!blockState.m_77094580().isEmpty()) {
             stringBuilder.append('[');
             boolean bl = false;
 

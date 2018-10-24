@@ -3,33 +3,36 @@ package net.minecraft.world.gen.loot.conditions;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Random;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.properties.LootEntityProperty;
 
-public class RandomChanceCondition implements LootItemCondition {
+public class RandomChanceCondition implements LootEntityProperty {
     private final float chance;
 
-    public RandomChanceCondition(float f) {
+    private RandomChanceCondition(float f) {
         this.chance = f;
     }
 
-    @Override
-    public boolean test(Random random, LootContext lootContext) {
-        return random.nextFloat() < this.chance;
+    public boolean test(LootContext lootContext) {
+        return lootContext.getRandom().nextFloat() < this.chance;
     }
 
-    public static class Serializer extends LootItemCondition.Serializer<RandomChanceCondition> {
+    public static LootEntityProperty.C_99902508 m_73861721(float f) {
+        return () -> new RandomChanceCondition(f);
+    }
+
+    public static class Serializer extends LootEntityProperty.C_76358819<RandomChanceCondition> {
         protected Serializer() {
             super(new Identifier("random_chance"), RandomChanceCondition.class);
         }
 
-        public void serialize(JsonObject jsonObject, RandomChanceCondition randomChanceCondition, JsonSerializationContext jsonSerializationContext) {
+        public void m_05073551(JsonObject jsonObject, RandomChanceCondition randomChanceCondition, JsonSerializationContext jsonSerializationContext) {
             jsonObject.addProperty("chance", randomChanceCondition.chance);
         }
 
-        public RandomChanceCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+        public RandomChanceCondition m_60389314(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
             return new RandomChanceCondition(JsonUtils.getFloat(jsonObject, "chance"));
         }
     }

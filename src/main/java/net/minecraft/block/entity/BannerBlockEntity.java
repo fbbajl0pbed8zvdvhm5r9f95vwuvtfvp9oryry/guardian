@@ -6,7 +6,6 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BannerBlock;
 import net.minecraft.block.StandingBannerBlock;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.block.state.BlockState;
@@ -17,6 +16,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_95557247;
 import net.minecraft.world.Nameable;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
@@ -63,8 +63,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Nullable
-    @Override
-    public Text getCustomName() {
+    public Text m_08308950() {
         return this.customName;
     }
 
@@ -90,7 +89,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         }
 
         if (this.hasWorld()) {
-            this.baseColor = ((BannerBlock)this.getBlockState().getBlock()).getColor();
+            this.baseColor = ((C_95557247)this.getBlockState().getBlock()).m_34214788();
         } else {
             this.baseColor = null;
         }
@@ -196,7 +195,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
 
     public DyeColor getBaseColor(Supplier<BlockState> supplier) {
         if (this.baseColor == null) {
-            this.baseColor = ((BannerBlock)supplier.get().getBlock()).getColor();
+            this.baseColor = ((C_95557247)supplier.get().getBlock()).m_34214788();
         }
 
         return this.baseColor;

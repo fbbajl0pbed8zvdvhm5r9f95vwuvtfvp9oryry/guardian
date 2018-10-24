@@ -3,7 +3,7 @@ package net.minecraft.entity.particle;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
 
 public class SimpleParticleType extends ParticleType<SimpleParticleType> implements ParticleOptions {
     private static final ParticleOptions.Deserializer<SimpleParticleType> DESERIALIZER = new ParticleOptions.Deserializer<SimpleParticleType>() {
@@ -16,8 +16,8 @@ public class SimpleParticleType extends ParticleType<SimpleParticleType> impleme
         }
     };
 
-    protected SimpleParticleType(Identifier identifier, boolean bl) {
-        super(identifier, bl, DESERIALIZER);
+    protected SimpleParticleType(boolean bl) {
+        super(bl, DESERIALIZER);
     }
 
     @Override
@@ -31,7 +31,7 @@ public class SimpleParticleType extends ParticleType<SimpleParticleType> impleme
 
     @Override
     public String writeToString() {
-        return this.getKey().toString();
+        return Registry.PARTICLE_TYPE.getKey(this).toString();
     }
 }
 

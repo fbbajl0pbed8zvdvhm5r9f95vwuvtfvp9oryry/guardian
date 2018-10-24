@@ -4,10 +4,12 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.unmapped.C_62232938;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.FlowerConfiguration;
+import net.minecraft.world.gen.feature.ConfiguredFeature;
+import net.minecraft.world.gen.feature.FlowerFeature;
 
 public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable {
     public GrassBlock(Block.Properties properties) {
@@ -48,12 +50,12 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable 
             if (blockState3.isAir()) {
                 BlockState blockState4;
                 if (random.nextInt(8) == 0) {
-                    List<FlowerConfiguration<?>> list = world.getBiome(blockPos3).getFlowers();
+                    List<C_62232938<?>> list = world.getBiome(blockPos3).getFlowers();
                     if (list.isEmpty()) {
                         continue;
                     }
 
-                    blockState4 = list.get(0).pickFlower(random, blockPos3);
+                    blockState4 = ((FlowerFeature)((ConfiguredFeature)list.get(0).f_27609132).feature.f_72759072).pickFlower(random, blockPos3);
                 } else {
                     blockState4 = blockState2;
                 }

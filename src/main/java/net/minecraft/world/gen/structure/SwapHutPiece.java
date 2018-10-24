@@ -94,7 +94,7 @@ public class SwapHutPiece extends TemplePiece {
                 WitchEntity witchEntity = new WitchEntity(worldAccess.getWorld());
                 witchEntity.setPersistent();
                 witchEntity.setPositionAndAngles(k + 0.5, l, m + 0.5, 0.0F, 0.0F);
-                witchEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(k, l, m)), null, null);
+                witchEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(k, l, m)), null, null);
                 worldAccess.addEntity(witchEntity);
             }
         }

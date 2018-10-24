@@ -24,6 +24,7 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.state.property.Properties;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -51,20 +52,20 @@ public abstract class FlowingFluid extends Fluid {
     }
 
     @Override
-    public Vec3d getFlow(WorldView worldView, BlockPos blockPos, FluidState fluidState) {
+    public Vec3d getFlow(BlockView blockView, BlockPos blockPos, FluidState fluidState) {
         double d = 0.0;
         double e = 0.0;
 
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 pooledMutable.set(blockPos).move(direction);
-                FluidState fluidState2 = worldView.getFluidState(pooledMutable);
+                FluidState fluidState2 = blockView.getFluidState(pooledMutable);
                 if (this.canFlowInto(fluidState2)) {
                     float f = fluidState2.getHeight();
                     float g = 0.0F;
                     if (f == 0.0F) {
-                        if (!worldView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
-                            FluidState fluidState3 = worldView.getFluidState(pooledMutable.down());
+                        if (!blockView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
+                            FluidState fluidState3 = blockView.getFluidState(pooledMutable.down());
                             if (this.canFlowInto(fluidState3)) {
                                 f = fluidState3.getHeight();
                                 if (f > 0.0F) {
@@ -87,7 +88,7 @@ public abstract class FlowingFluid extends Fluid {
             if (fluidState.get(FALLING)) {
                 for (Direction direction2 : Direction.Plane.HORIZONTAL) {
                     pooledMutable.set(blockPos).move(direction2);
-                    if (this.isSolidFace(worldView, pooledMutable, direction2) || this.isSolidFace(worldView, pooledMutable.up(), direction2)) {
+                    if (this.isSolidFace(blockView, pooledMutable, direction2) || this.isSolidFace(blockView, pooledMutable.up(), direction2)) {
                         vec3d = vec3d.normalize().add(0.0, -6.0, 0.0);
                         break;
                     }
@@ -407,7 +408,7 @@ public abstract class FlowingFluid extends Fluid {
         if (block instanceof LiquidBlockContainer) {
             return ((LiquidBlockContainer)block).canPlaceLiquid(blockView, blockPos, blockState, fluid);
         } else if (!(block instanceof DoorBlock)
-            && block != Blocks.STANDING_SIGN
+            && !block.is(BlockTags.SIGNS)
             && block != Blocks.LADDER
             && block != Blocks.REEDS
             && block != Blocks.BUBBLE_COLUMN) {

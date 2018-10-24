@@ -203,10 +203,6 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     }
 
     @Override
-    public void forceSave() {
-    }
-
-    @Override
     public File getDataFile(DimensionType dimensionType, String string) {
         File file = new File(dimensionType.getDir(this.dir), "data");
         file.mkdirs();

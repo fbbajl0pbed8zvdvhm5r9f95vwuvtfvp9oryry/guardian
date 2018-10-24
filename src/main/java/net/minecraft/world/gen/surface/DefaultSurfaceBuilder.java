@@ -1,13 +1,19 @@
 package net.minecraft.world.gen.surface;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
 
-public class DefaultSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
+public class DefaultSurfaceBuilder extends SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
+    public DefaultSurfaceBuilder(Function<Dynamic<?>, ? extends BaseSurfaceBuilderConfiguration> function) {
+        super(function);
+    }
+
     public void build(
         Random random,
         ChunkAccess chunkAccess,

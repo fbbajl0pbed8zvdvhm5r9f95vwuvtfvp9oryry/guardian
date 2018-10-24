@@ -1,28 +1,20 @@
 package net.minecraft.unmapped;
 
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockBiomeView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.border.WorldBorder;
-import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
-import net.minecraft.world.dimension.Dimension;
 
 @Environment(EnvType.CLIENT)
-public class C_07934004 implements BlockLightView {
+public class C_07934004 implements BlockBiomeView {
     protected final int f_30738319;
     protected final int f_08240408;
     protected final BlockPos f_14078573;
@@ -30,7 +22,8 @@ public class C_07934004 implements BlockLightView {
     protected final int f_25272328;
     protected final int f_98645542;
     protected final WorldChunk[][] f_79466250;
-    protected final C_07934004.C_73407539[] f_07590295;
+    protected final BlockState[] f_48632632;
+    protected final FluidState[] f_55772446;
     protected final World f_08134756;
 
     @Nullable
@@ -77,28 +70,43 @@ public class C_07934004 implements BlockLightView {
         this.f_10114529 = blockPos2.getX() - blockPos.getX() + 1;
         this.f_25272328 = blockPos2.getY() - blockPos.getY() + 1;
         this.f_98645542 = blockPos2.getZ() - blockPos.getZ() + 1;
-        this.f_07590295 = new C_07934004.C_73407539[this.f_10114529 * this.f_25272328 * this.f_98645542];
+        this.f_48632632 = new BlockState[this.f_10114529 * this.f_25272328 * this.f_98645542];
+        this.f_55772446 = new FluidState[this.f_10114529 * this.f_25272328 * this.f_98645542];
 
         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
-            this.f_07590295[this.m_30976625(mutable)] = new C_07934004.C_73407539(world, mutable);
+            int k = (mutable.getX() >> 4) - i;
+            int l = (mutable.getZ() >> 4) - j;
+            WorldChunk worldChunk = worldChunks[k][l];
+            int m = this.m_87366295(mutable);
+            this.f_48632632[m] = worldChunk.getBlockState(mutable);
+            this.f_55772446[m] = worldChunk.getFluidState(mutable);
         }
     }
 
-    protected int m_30976625(BlockPos blockPos) {
-        int i = blockPos.getX() - this.f_14078573.getX();
-        int j = blockPos.getY() - this.f_14078573.getY();
-        int k = blockPos.getZ() - this.f_14078573.getZ();
-        return k * this.f_10114529 * this.f_25272328 + j * this.f_10114529 + i;
+    protected final int m_87366295(BlockPos blockPos) {
+        return this.m_30976625(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    }
+
+    protected int m_30976625(int i, int j, int k) {
+        int l = i - this.f_14078573.getX();
+        int m = j - this.f_14078573.getY();
+        int n = k - this.f_14078573.getZ();
+        return n * this.f_10114529 * this.f_25272328 + m * this.f_10114529 + l;
     }
 
     @Override
-    public BlockState getBlockState(BlockPos blockPos) {
-        return this.f_07590295[this.m_30976625(blockPos)].f_68260336;
+    public BlockState getBlockState(int i, int j, int k) {
+        return this.f_48632632[this.m_30976625(i, j, k)];
     }
 
     @Override
     public FluidState getFluidState(BlockPos blockPos) {
-        return this.f_07590295[this.m_30976625(blockPos)].f_31510318;
+        return this.f_55772446[this.m_87366295(blockPos)];
+    }
+
+    @Override
+    public int getLight(LightType lightType, BlockPos blockPos) {
+        return this.f_08134756.getLight(lightType, blockPos);
     }
 
     @Override
@@ -106,21 +114,6 @@ public class C_07934004 implements BlockLightView {
         int i = (blockPos.getX() >> 4) - this.f_30738319;
         int j = (blockPos.getZ() >> 4) - this.f_08240408;
         return this.f_79466250[i][j].getBiome(blockPos);
-    }
-
-    private int m_24690163(LightType lightType, BlockPos blockPos) {
-        return this.f_07590295[this.m_30976625(blockPos)].m_06434487(lightType, blockPos);
-    }
-
-    @Override
-    public int getLightColor(BlockPos blockPos, int i) {
-        int j = this.m_24690163(LightType.SKY, blockPos);
-        int k = this.m_24690163(LightType.BLOCK, blockPos);
-        if (k < i) {
-            k = i;
-        }
-
-        return j << 20 | k << 4;
     }
 
     @Nullable
@@ -134,194 +127,6 @@ public class C_07934004 implements BlockLightView {
         int i = (blockPos.getX() >> 4) - this.f_30738319;
         int j = (blockPos.getZ() >> 4) - this.f_08240408;
         return this.f_79466250[i][j].getBlockEntity(blockPos, blockEntityCreationType);
-    }
-
-    @Override
-    public float getBrightness(BlockPos blockPos) {
-        return this.f_08134756.dimension.getBrightnessTable()[this.getRawBrightness(blockPos)];
-    }
-
-    @Override
-    public int getBrightness(BlockPos blockPos, int i) {
-        if (this.getBlockState(blockPos).usesNeighborLight(this, blockPos)) {
-            int j = 0;
-
-            for (Direction direction : Direction.values()) {
-                int k = this.getLight(blockPos.offset(direction), i);
-                if (k > j) {
-                    j = k;
-                }
-
-                if (j >= 15) {
-                    return j;
-                }
-            }
-
-            return j;
-        } else {
-            return this.getLight(blockPos, i);
-        }
-    }
-
-    @Override
-    public Dimension getDimension() {
-        return this.f_08134756.getDimension();
-    }
-
-    @Override
-    public int getLight(BlockPos blockPos, int i) {
-        if (blockPos.getX() < -30000000 || blockPos.getZ() < -30000000 || blockPos.getX() >= 30000000 || blockPos.getZ() > 30000000) {
-            return 15;
-        }
-
-        if (blockPos.getY() < 0) {
-            return 0;
-        }
-
-        if (blockPos.getY() >= 256) {
-            int j = 15 - i;
-            if (j < 0) {
-                j = 0;
-            }
-
-            return j;
-        } else {
-            int k = (blockPos.getX() >> 4) - this.f_30738319;
-            int l = (blockPos.getZ() >> 4) - this.f_08240408;
-            return this.f_79466250[k][l].getLight(blockPos, i);
-        }
-    }
-
-    @Override
-    public boolean isChunkLoaded(int i, int j, boolean bl) {
-        return this.m_53081322(i, j);
-    }
-
-    @Override
-    public boolean hasSkyAccess(BlockPos blockPos) {
-        return false;
-    }
-
-    public boolean m_53081322(int i, int j) {
-        int k = i - this.f_30738319;
-        int l = j - this.f_08240408;
-        return k >= 0 && k < this.f_79466250.length && l >= 0 && l < this.f_79466250[k].length;
-    }
-
-    @Override
-    public int getHeight(HeightMap.Type type, int i, int j) {
-        throw new RuntimeException("NOT IMPLEMENTED!");
-    }
-
-    @Override
-    public WorldBorder getWorldBorder() {
-        return this.f_08134756.getWorldBorder();
-    }
-
-    @Override
-    public boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
-        throw new RuntimeException("This method should never be called here. No entity logic inside Region");
-    }
-
-    @Nullable
-    @Override
-    public PlayerEntity getNearestPlayer(double d, double e, double f, double g, Predicate<Entity> predicate) {
-        throw new RuntimeException("This method should never be called here. No entity logic inside Region");
-    }
-
-    @Override
-    public int getAmbientDarkness() {
-        return 0;
-    }
-
-    @Override
-    public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).isAir();
-    }
-
-    @Override
-    public int getLight(LightType lightType, BlockPos blockPos) {
-        if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
-            int i = (blockPos.getX() >> 4) - this.f_30738319;
-            int j = (blockPos.getZ() >> 4) - this.f_08240408;
-            return this.f_79466250[i][j].getLight(lightType, blockPos);
-        } else {
-            return lightType.defaultValue;
-        }
-    }
-
-    @Override
-    public int getDirectSignal(BlockPos blockPos, Direction direction) {
-        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
-    }
-
-    @Override
-    public boolean isClient() {
-        throw new RuntimeException("Not yet implemented");
-    }
-
-    @Override
-    public int getSeaLevel() {
-        throw new RuntimeException("Not yet implemented");
-    }
-
-    @Environment(EnvType.CLIENT)
-    public class C_73407539 {
-        protected final BlockState f_68260336;
-        protected final FluidState f_31510318;
-        private int[] f_16674589;
-
-        protected C_73407539(World world, BlockPos blockPos) {
-            this.f_68260336 = world.getBlockState(blockPos);
-            this.f_31510318 = world.getFluidState(blockPos);
-        }
-
-        protected int m_06434487(LightType lightType, BlockPos blockPos) {
-            if (this.f_16674589 == null) {
-                this.m_54100622(blockPos);
-            }
-
-            return this.f_16674589[lightType.ordinal()];
-        }
-
-        private void m_54100622(BlockPos blockPos) {
-            this.f_16674589 = new int[LightType.values().length];
-
-            for (LightType lightType : LightType.values()) {
-                this.f_16674589[lightType.ordinal()] = this.m_86166765(lightType, blockPos);
-            }
-        }
-
-        private int m_86166765(LightType lightType, BlockPos blockPos) {
-            if (lightType == LightType.SKY && !C_07934004.this.f_08134756.getDimension().hasSkyLight()) {
-                return 0;
-            }
-
-            if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
-                if (this.f_68260336.usesNeighborLight(C_07934004.this, blockPos)) {
-                    int i = 0;
-
-                    for (Direction direction : Direction.values()) {
-                        int j = C_07934004.this.getLight(lightType, blockPos.offset(direction));
-                        if (j > i) {
-                            i = j;
-                        }
-
-                        if (i >= 15) {
-                            return i;
-                        }
-                    }
-
-                    return i;
-                } else {
-                    int k = (blockPos.getX() >> 4) - C_07934004.this.f_30738319;
-                    int l = (blockPos.getZ() >> 4) - C_07934004.this.f_08240408;
-                    return C_07934004.this.f_79466250[k][l].getLight(lightType, blockPos);
-                }
-            } else {
-                return lightType.defaultValue;
-            }
-        }
     }
 }
 

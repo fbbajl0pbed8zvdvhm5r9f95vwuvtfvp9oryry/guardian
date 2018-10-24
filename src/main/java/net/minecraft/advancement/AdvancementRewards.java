@@ -20,9 +20,11 @@ import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_70034155;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootContextParameters;
 
 public class AdvancementRewards {
     public static final AdvancementRewards EMPTY = new AdvancementRewards(0, new Identifier[0], new Identifier[0], CommandFunction.Lazy.EMPTY);
@@ -41,13 +43,14 @@ public class AdvancementRewards {
     public void grant(ServerPlayerEntity serverPlayerEntity) {
         serverPlayerEntity.increaseXp(this.xp);
         LootContext lootContext = new LootContext.Builder(serverPlayerEntity.getServerWorld())
-            .setThisEntity(serverPlayerEntity)
-            .setPos(new BlockPos(serverPlayerEntity))
-            .build();
+            .setParameter(LootContextParameters.THIS_ENTITY, serverPlayerEntity)
+            .setParameter(LootContextParameters.POSITION, new BlockPos(serverPlayerEntity))
+            .setRandom(serverPlayerEntity.getRandom())
+            .build(C_70034155.f_14411575);
         boolean bl = false;
 
         for (Identifier identifier : this.loot) {
-            for (ItemStack itemStack : serverPlayerEntity.server.getLootTables().get(identifier).getRandomItems(serverPlayerEntity.getRandom(), lootContext)) {
+            for (ItemStack itemStack : serverPlayerEntity.server.getLootTables().get(identifier).m_91464349(lootContext)) {
                 if (serverPlayerEntity.addItem(itemStack)) {
                     serverPlayerEntity.world
                         .playSound(

@@ -94,7 +94,7 @@ public class SmeltingRecipe implements Recipe {
             }
 
             String string2 = JsonUtils.getString(jsonObject, "result");
-            Item item = Registry.ITEM.get(new Identifier(string2));
+            Item item = Registry.ITEM.getOrDefault(new Identifier(string2));
             if (item != null) {
                 ItemStack itemStack = new ItemStack(item);
                 float f = JsonUtils.getFloatOrDefault(jsonObject, "experience", 0.0F);

@@ -7,6 +7,7 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.unmapped.C_94774494;
 
 @Environment(EnvType.CLIENT)
 public class DebugRenderer {
@@ -21,6 +22,7 @@ public class DebugRenderer {
     public final DebugRenderer.SimpleDebugRenderer skyLightRenderer;
     public final DebugRenderer.SimpleDebugRenderer worldGenAttemptRenderer;
     public final DebugRenderer.SimpleDebugRenderer solidFaceRenderer;
+    public final DebugRenderer.SimpleDebugRenderer f_12526196;
     private boolean renderChunkBorders;
     private boolean renderPathfinding;
     private boolean renderWater;
@@ -45,6 +47,7 @@ public class DebugRenderer {
         this.skyLightRenderer = new SkyLightRenderer(minecraft);
         this.worldGenAttemptRenderer = new WorldGenAttemptRenderer(minecraft);
         this.solidFaceRenderer = new SolidFaceRenderer(minecraft);
+        this.f_12526196 = new C_94774494(minecraft);
     }
 
     public boolean shouldRender() {
@@ -111,21 +114,25 @@ public class DebugRenderer {
     }
 
     public static void renderText(String string, int i, int j, int k, float f, int l) {
-        renderText(string, i + 0.5, j + 0.5, k + 0.5, f, l);
+        m_47639228(string, i + 0.5, j + 0.5, k + 0.5, f, l);
     }
 
-    public static void renderText(String string, double d, double e, double f, float g, int i) {
+    public static void m_47639228(String string, double d, double e, double f, float g, int i) {
+        renderText(string, d, e, f, g, i, 0.02F);
+    }
+
+    public static void renderText(String string, double d, double e, double f, float g, int i, float h) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null && minecraft.getEntityRenderDispatcher() != null && minecraft.getEntityRenderDispatcher().options != null) {
             TextRenderer textRenderer = minecraft.textRenderer;
             PlayerEntity playerEntity = minecraft.player;
-            double h = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * g;
-            double j = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * g;
-            double k = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * g;
+            double j = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * g;
+            double k = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * g;
+            double l = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * g;
             GlStateManager.pushMatrix();
-            GlStateManager.translatef((float)(d - h), (float)(e - j) + 0.07F, (float)(f - k));
+            GlStateManager.translatef((float)(d - j), (float)(e - k) + 0.07F, (float)(f - l));
             GlStateManager.normal3f(0.0F, 1.0F, 0.0F);
-            GlStateManager.scalef(0.02F, -0.02F, 0.02F);
+            GlStateManager.scalef(h, -h, h);
             EntityRenderDispatcher entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
             GlStateManager.rotatef(-entityRenderDispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotatef((entityRenderDispatcher.options.perspective == 2 ? 1 : -1) * entityRenderDispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);

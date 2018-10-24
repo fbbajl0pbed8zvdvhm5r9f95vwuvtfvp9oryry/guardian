@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CocoaBlock;
@@ -14,7 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 
-public class TreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
+public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState DEFAULT_LOG = Blocks.OAK_LOG.defaultState();
     private static final BlockState DEFAULT_LEAVES = Blocks.OAK_LEAVES.defaultState();
     protected final int baseHeight;
@@ -22,12 +24,14 @@ public class TreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
     private final BlockState log;
     private final BlockState leaves;
 
-    public TreeFeature(boolean bl) {
-        this(bl, 4, DEFAULT_LOG, DEFAULT_LEAVES, false);
+    public TreeFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function, boolean bl) {
+        this(function, bl, 4, DEFAULT_LOG, DEFAULT_LEAVES, false);
     }
 
-    public TreeFeature(boolean bl, int i, BlockState blockState, BlockState blockState2, boolean bl2) {
-        super(bl);
+    public TreeFeature(
+        Function<Dynamic<?>, ? extends FlowerConfiguration> function, boolean bl, int i, BlockState blockState, BlockState blockState2, boolean bl2
+    ) {
+        super(function, bl);
         this.baseHeight = i;
         this.log = blockState;
         this.leaves = blockState2;

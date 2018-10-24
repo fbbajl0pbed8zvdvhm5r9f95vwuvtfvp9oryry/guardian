@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.fluid.Fluids;
@@ -11,6 +13,10 @@ import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class LiquidPocketFeature extends Feature<LiquidPocketConfiguration> {
     private static final BlockState NETHERRACK = Blocks.NETHERRACK.defaultState();
+
+    public LiquidPocketFeature(Function<Dynamic<?>, ? extends LiquidPocketConfiguration> function) {
+        super(function);
+    }
 
     public boolean place(
         WorldAccess worldAccess,

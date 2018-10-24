@@ -84,6 +84,8 @@ import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
+import net.minecraft.unmapped.C_08834914;
+import net.minecraft.unmapped.C_58202347;
 
 public interface ClientPlayPacketHandler extends PacketHandler {
     void handleAddEntity(AddEntityS2CPacket addEntityS2CPacket);
@@ -202,6 +204,8 @@ public interface ClientPlayPacketHandler extends PacketHandler {
 
     void handleSoundEvent(SoundEventS2CPacket soundEventS2CPacket);
 
+    void m_64173721(C_58202347 c_58202347);
+
     void handleCustomSoundEvent(CustomSoundEventS2CPacket customSoundEventS2CPacket);
 
     void handleEntityPickup(EntityPickupS2CPacket entityPickupS2CPacket);
@@ -251,5 +255,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleLookAt(LookAtS2CPacket lookAtS2CPacket);
 
     void handleNbtQuery(NbtQueryS2CPacket nbtQueryS2CPacket);
+
+    void m_91406371(C_08834914 c_08834914);
 }
 

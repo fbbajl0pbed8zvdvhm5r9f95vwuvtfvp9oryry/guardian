@@ -2,10 +2,6 @@ package net.minecraft.client.resource.pack;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.util.concurrent.FutureCallback;
-import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListenableFuture;
-import com.google.common.util.concurrent.SettableFuture;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -13,6 +9,7 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -45,7 +42,7 @@ public class ResourcePacks implements RepositorySource {
     private final File serverPackDir;
     private final ReentrantLock lock = new ReentrantLock();
     @Nullable
-    private ListenableFuture<?> serverPackFuture;
+    private CompletableFuture<?> serverPackFuture;
     @Nullable
     private UnopenedResourcePack serverPack;
 
@@ -74,16 +71,16 @@ public class ResourcePacks implements RepositorySource {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.13.2");
+        map.put("X-Minecraft-Version", "18w43a");
         map.put("X-Minecraft-Pack-Format", String.valueOf(4));
-        map.put("User-Agent", "Minecraft Java/1.13.2");
+        map.put("User-Agent", "Minecraft Java/18w43a");
         return map;
     }
 
-    public ListenableFuture<?> downloadServerPack(String string, String string2) {
+    public CompletableFuture<?> downloadServerPack(String string, String string2) {
         String string3 = DigestUtils.sha1Hex(string);
-        final String string4 = SHA1.matcher(string2).matches() ? string2 : "";
-        final File file = new File(this.serverPackDir, string3);
+        String string4 = SHA1.matcher(string2).matches() ? string2 : "";
+        File file = new File(this.serverPackDir, string3);
         this.lock.lock();
 
         try {
@@ -101,27 +98,20 @@ public class ResourcePacks implements RepositorySource {
             ProgressScreen progressScreen = new ProgressScreen();
             Map<String, String> map = getDownloadHeaders();
             Minecraft minecraft = Minecraft.getInstance();
-            Futures.getUnchecked(minecraft.executeTask(() -> minecraft.openScreen(progressScreen)));
-            final SettableFuture<Object> settableFuture = SettableFuture.create();
-            this.serverPackFuture = HttpUtil.downloadServerResourcePack(file, string, map, 52428800, progressScreen, minecraft.getNetworkProxy());
-            Futures.addCallback(this.serverPackFuture, new FutureCallback<Object>() {
-                @Override
-                public void onSuccess(@Nullable Object object) {
-                    if (ResourcePacks.this.checkHash(string4, file)) {
-                        ResourcePacks.this.applyServerPack(file);
-                        settableFuture.set(null);
+            minecraft.submitAsync(() -> minecraft.openScreen(progressScreen)).join();
+            this.serverPackFuture = HttpUtil.downloadServerResourcePack(file, string, map, 52428800, progressScreen, minecraft.getNetworkProxy())
+                .whenComplete((object, throwable) -> {
+                    if (throwable == null) {
+                        if (this.checkHash(string4, file)) {
+                            this.applyServerPack(file);
+                        } else {
+                            LOGGER.warn("Deleting file {}", file);
+                            FileUtils.deleteQuietly(file);
+                        }
                     } else {
-                        ResourcePacks.LOGGER.warn("Deleting file {}", file);
                         FileUtils.deleteQuietly(file);
                     }
-                }
-
-                @Override
-                public void onFailure(Throwable throwable) {
-                    FileUtils.deleteQuietly(file);
-                    settableFuture.setException(throwable);
-                }
-            });
+                });
             return this.serverPackFuture;
         } finally {
             this.lock.unlock();
@@ -184,7 +174,7 @@ public class ResourcePacks implements RepositorySource {
         }
     }
 
-    public ListenableFuture<Object> applyServerPack(File file) {
+    public CompletableFuture<Object> applyServerPack(File file) {
         PackMetadataSection packMetadataSection = null;
         NativeImage nativeImage = null;
 
@@ -199,21 +189,23 @@ public class ResourcePacks implements RepositorySource {
         }
 
         if (packMetadataSection == null) {
-            return Futures.immediateFailedFuture(new RuntimeException("Invalid resourcepack"));
+            CompletableFuture<Object> completableFuture = new CompletableFuture<>();
+            completableFuture.completeExceptionally(new RuntimeException("Invalid resourcepack"));
+            return completableFuture;
+        } else {
+            this.serverPack = new UnopenedResourcePack(
+                "server",
+                true,
+                () -> new ZippedPack(file),
+                new TranslatableText("resourcePack.server.name"),
+                packMetadataSection.getDescription(),
+                PackCompatibility.of(packMetadataSection.getFormat()),
+                UnopenedPack.Position.TOP,
+                true,
+                nativeImage
+            );
+            return Minecraft.getInstance().reloadResourcesAsync();
         }
-
-        this.serverPack = new UnopenedResourcePack(
-            "server",
-            true,
-            () -> new ZippedPack(file),
-            new TranslatableText("resourcePack.server.name"),
-            packMetadataSection.getDescription(),
-            PackCompatibility.of(packMetadataSection.getFormat()),
-            UnopenedPack.Position.TOP,
-            true,
-            nativeImage
-        );
-        return Minecraft.getInstance().reloadResourcesAsync();
     }
 }
 

@@ -1,8 +1,10 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
@@ -11,8 +13,9 @@ import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 
-public class FortressStructure extends StructureFeature<FortressConfiguration> {
+public class FortressStructure extends StructureFeature<FlowerConfiguration> {
     private static final List<Biome.SpawnEntry> MONSTER_SPAWN_ENTRIES = Lists.newArrayList(
         new Biome.SpawnEntry(EntityType.BLAZE, 10, 2, 3),
         new Biome.SpawnEntry(EntityType.ZOMBIE_PIGMAN, 5, 4, 4),
@@ -20,6 +23,10 @@ public class FortressStructure extends StructureFeature<FortressConfiguration> {
         new Biome.SpawnEntry(EntityType.SKELETON, 2, 5, 5),
         new Biome.SpawnEntry(EntityType.MAGMA_CUBE, 3, 4, 4)
     );
+
+    public FortressStructure(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
 
     @Override
     protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {

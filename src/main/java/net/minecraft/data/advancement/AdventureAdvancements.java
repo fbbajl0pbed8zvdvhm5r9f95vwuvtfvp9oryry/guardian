@@ -23,6 +23,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_14244240;
+import net.minecraft.unmapped.C_63270582;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -288,6 +290,75 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .criterion("used_totem", UsedTotemTrigger.Instance.usedTotem(Items.TOTEM_OF_UNDYING))
             .build(consumer, "adventure/totem_of_undying");
+        Advancement advancement13 = Advancement.Builder.create()
+            .parent(advancement)
+            .info(
+                Items.CROSSBOW,
+                new TranslatableText("advancements.adventure.ol_betsy.title"),
+                new TranslatableText("advancements.adventure.ol_betsy.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .criterion("shot_crossbow", C_14244240.C_12205099.m_39435854(Items.CROSSBOW))
+            .build(consumer, "adventure/ol_betsy");
+        Advancement advancement14 = Advancement.Builder.create()
+            .parent(advancement13)
+            .info(
+                Items.CROSSBOW,
+                new TranslatableText("advancements.adventure.whos_the_pillager_now.title"),
+                new TranslatableText("advancements.adventure.whos_the_pillager_now.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .criterion(
+                "kill_pillager",
+                KilledTrigger.C_22268524.m_59506633(
+                    EntityPredicate.Builder.create().type(EntityType.PILLAGER),
+                    DamageSourcePredicate.Instance.damageType().projectile(true).direct(EntityPredicate.Builder.create().type(EntityType.ARROW))
+                )
+            )
+            .build(consumer, "adventure/whos_the_pillager_now");
+        Advancement advancement15 = Advancement.Builder.create()
+            .parent(advancement13)
+            .info(
+                Items.CROSSBOW,
+                new TranslatableText("advancements.adventure.two_birds_one_arrow.title"),
+                new TranslatableText("advancements.adventure.two_birds_one_arrow.description"),
+                null,
+                FrameType.CHALLENGE,
+                true,
+                true,
+                false
+            )
+            .rewards(AdvancementRewards.Builder.xp(65))
+            .criterion(
+                "two_birds",
+                C_63270582.C_07911462.m_57482179(
+                    EntityPredicate.Builder.create().type(EntityType.PHANTOM), EntityPredicate.Builder.create().type(EntityType.PHANTOM)
+                )
+            )
+            .build(consumer, "adventure/two_birds_one_arrow");
+        Advancement advancement16 = Advancement.Builder.create()
+            .parent(advancement13)
+            .info(
+                Items.CROSSBOW,
+                new TranslatableText("advancements.adventure.arbalistic.title"),
+                new TranslatableText("advancements.adventure.arbalistic.description"),
+                null,
+                FrameType.CHALLENGE,
+                true,
+                true,
+                true
+            )
+            .rewards(AdvancementRewards.Builder.xp(85))
+            .criterion("arbalistic", C_63270582.C_07911462.m_95969029(NumberPredicate.Ints.of(5)))
+            .build(consumer, "adventure/arbalistic");
     }
 
     private Advancement.Builder addMobsToKill(Advancement.Builder builder) {

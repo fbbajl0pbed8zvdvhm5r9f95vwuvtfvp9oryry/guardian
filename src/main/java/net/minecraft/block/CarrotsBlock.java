@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.ItemLike;
@@ -23,13 +25,9 @@ public class CarrotsBlock extends WheatBlock {
         super(properties);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     protected ItemLike getSeedItem() {
-        return Items.CARROT;
-    }
-
-    @Override
-    protected ItemLike getPlantItem() {
         return Items.CARROT;
     }
 

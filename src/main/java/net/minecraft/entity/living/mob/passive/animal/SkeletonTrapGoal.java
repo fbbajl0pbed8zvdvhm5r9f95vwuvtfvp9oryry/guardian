@@ -42,7 +42,7 @@ public class SkeletonTrapGoal extends Goal {
 
     private HorseBaseEntity createHorse(LocalDifficulty localDifficulty) {
         SkeletonHorseEntity skeletonHorseEntity = new SkeletonHorseEntity(this.horse.world);
-        skeletonHorseEntity.initialize(localDifficulty, null, null);
+        skeletonHorseEntity.initialize(this.horse.world, localDifficulty, null, null);
         skeletonHorseEntity.setPosition(this.horse.x, this.horse.y, this.horse.z);
         skeletonHorseEntity.invulnerableTimer = 60;
         skeletonHorseEntity.setPersistent();
@@ -54,7 +54,7 @@ public class SkeletonTrapGoal extends Goal {
 
     private SkeletonEntity createSkeleton(LocalDifficulty localDifficulty, HorseBaseEntity horseBaseEntity) {
         SkeletonEntity skeletonEntity = new SkeletonEntity(horseBaseEntity.world);
-        skeletonEntity.initialize(localDifficulty, null, null);
+        skeletonEntity.initialize(horseBaseEntity.world, localDifficulty, null, null);
         skeletonEntity.setPosition(horseBaseEntity.x, horseBaseEntity.y, horseBaseEntity.z);
         skeletonEntity.invulnerableTimer = 60;
         skeletonEntity.setPersistent();

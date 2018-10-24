@@ -47,6 +47,10 @@ public class WallTorchBlock extends TorchBlock {
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return m_68832158(blockState);
+    }
+
+    public static VoxelShape m_68832158(BlockState blockState) {
         return SHAPES.get(blockState.get(FACING));
     }
 

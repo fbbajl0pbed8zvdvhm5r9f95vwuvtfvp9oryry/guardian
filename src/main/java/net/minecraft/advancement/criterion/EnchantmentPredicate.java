@@ -70,7 +70,7 @@ public class EnchantmentPredicate {
             Enchantment enchantment = null;
             if (jsonObject.has("enchantment")) {
                 Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "enchantment"));
-                enchantment = Registry.ENCHANTMENT.get(identifier);
+                enchantment = Registry.ENCHANTMENT.getOrDefault(identifier);
                 if (enchantment == null) {
                     throw new JsonSyntaxException("Unknown enchantment '" + identifier + "'");
                 }

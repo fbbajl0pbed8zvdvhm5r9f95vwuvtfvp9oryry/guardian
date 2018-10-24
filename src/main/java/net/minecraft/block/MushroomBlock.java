@@ -1,18 +1,13 @@
 package net.minecraft.block;
 
 import java.util.Map;
-import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemLike;
-import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class MushroomBlock extends Block {
@@ -23,23 +18,10 @@ public class MushroomBlock extends Block {
     public static final BooleanProperty UP = PipeBlock.UP;
     public static final BooleanProperty DOWN = PipeBlock.DOWN;
     private static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = PipeBlock.PROPERTIES_BY_DIRECTION;
-    @Nullable
-    private final Block plant;
 
-    public MushroomBlock(@Nullable Block block, Block.Properties properties) {
+    public MushroomBlock(Block.Properties properties) {
         super(properties);
-        this.plant = block;
         this.setDefaultState(this.stateDefinition.any().set(NORTH, true).set(EAST, true).set(SOUTH, true).set(WEST, true).set(UP, true).set(DOWN, true));
-    }
-
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return Math.max(0, random.nextInt(9) - 6);
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return this.plant == null ? Items.AIR : this.plant;
     }
 
     @Override

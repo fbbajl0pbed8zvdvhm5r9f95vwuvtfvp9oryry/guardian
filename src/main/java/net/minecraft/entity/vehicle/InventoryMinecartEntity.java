@@ -1,6 +1,5 @@
 package net.minecraft.entity.vehicle;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -15,6 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.unmapped.C_70034155;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -22,6 +22,7 @@ import net.minecraft.world.Lootable;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootContextParameters;
 import net.minecraft.world.gen.loot.LootTable;
 
 public abstract class InventoryMinecartEntity extends MinecartEntity implements LockableMenuProvider, Lootable {
@@ -227,19 +228,14 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
         if (this.lootTableId != null && this.world.getServer() != null) {
             LootTable lootTable = this.world.getServer().getLootTables().get(this.lootTableId);
             this.lootTableId = null;
-            Random random;
-            if (this.lootSeed == 0L) {
-                random = new Random();
-            } else {
-                random = new Random(this.lootSeed);
-            }
-
-            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world).setPos(new BlockPos(this));
+            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world)
+                .setParameter(LootContextParameters.POSITION, new BlockPos(this))
+                .setOptionalRandomSeed(this.lootSeed);
             if (playerEntity != null) {
                 builder.setLuck(playerEntity.getLuck());
             }
 
-            lootTable.fill(this, random, builder.build());
+            lootTable.fill(this, builder.build(C_70034155.f_44304498));
         }
     }
 

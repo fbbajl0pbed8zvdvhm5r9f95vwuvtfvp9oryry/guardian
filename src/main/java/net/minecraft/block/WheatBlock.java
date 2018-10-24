@@ -1,13 +1,17 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.unmapped.C_22685453;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
@@ -139,36 +143,21 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         return (worldView.getLight(blockPos, 0) >= 8 || worldView.hasSkyAccess(blockPos)) && super.canBePlaced(blockState, worldView, blockPos);
     }
 
+    @Override
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
+        if (entity instanceof C_22685453 && world.getGameRules().getBoolean("mobGriefing")) {
+            world.breakBlock(blockPos, true);
+        }
+
+        super.onEntityCollision(blockState, world, blockPos, entity);
+    }
+
+    @Environment(EnvType.CLIENT)
     protected ItemLike getSeedItem() {
         return Items.WHEAT_SEEDS;
     }
 
-    protected ItemLike getPlantItem() {
-        return Items.WHEAT;
-    }
-
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        super.dropItems(blockState, world, blockPos, f, 0);
-        if (!world.isClient) {
-            int j = this.getAge(blockState);
-            if (j >= this.getMaxAge()) {
-                int k = 3 + i;
-
-                for (int l = 0; l < k; l++) {
-                    if (world.random.nextInt(2 * this.getMaxAge()) <= j) {
-                        dropItem(world, blockPos, new ItemStack(this.getSeedItem()));
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return this.isMaxAge(blockState) ? this.getPlantItem() : this.getSeedItem();
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this.getSeedItem());

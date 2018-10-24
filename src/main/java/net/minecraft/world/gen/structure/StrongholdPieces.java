@@ -493,13 +493,25 @@ public class StrongholdPieces {
             this.fill(worldAccess, structureBox, 8, 1, 5, 8, 4, 9, false, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.fill(worldAccess, structureBox, 1, 4, 7, 3, 4, 9, false, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.fill(worldAccess, structureBox, 1, 3, 5, 3, 3, 6, false, random, StrongholdPieces.STONE_BRICK_PICKER);
-            this.fillWithOutline(worldAccess, structureBox, 1, 3, 4, 3, 3, 4, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
-            this.fillWithOutline(worldAccess, structureBox, 1, 4, 6, 3, 4, 6, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
+            this.fillWithOutline(
+                worldAccess, structureBox, 1, 3, 4, 3, 3, 4, Blocks.SMOOTH_STONE_SLAB.defaultState(), Blocks.SMOOTH_STONE_SLAB.defaultState(), false
+            );
+            this.fillWithOutline(
+                worldAccess, structureBox, 1, 4, 6, 3, 4, 6, Blocks.SMOOTH_STONE_SLAB.defaultState(), Blocks.SMOOTH_STONE_SLAB.defaultState(), false
+            );
             this.fill(worldAccess, structureBox, 5, 1, 7, 7, 1, 8, false, random, StrongholdPieces.STONE_BRICK_PICKER);
-            this.fillWithOutline(worldAccess, structureBox, 5, 1, 9, 7, 1, 9, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
-            this.fillWithOutline(worldAccess, structureBox, 5, 2, 7, 7, 2, 7, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
-            this.fillWithOutline(worldAccess, structureBox, 4, 5, 7, 4, 5, 9, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
-            this.fillWithOutline(worldAccess, structureBox, 8, 5, 7, 8, 5, 9, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
+            this.fillWithOutline(
+                worldAccess, structureBox, 5, 1, 9, 7, 1, 9, Blocks.SMOOTH_STONE_SLAB.defaultState(), Blocks.SMOOTH_STONE_SLAB.defaultState(), false
+            );
+            this.fillWithOutline(
+                worldAccess, structureBox, 5, 2, 7, 7, 2, 7, Blocks.SMOOTH_STONE_SLAB.defaultState(), Blocks.SMOOTH_STONE_SLAB.defaultState(), false
+            );
+            this.fillWithOutline(
+                worldAccess, structureBox, 4, 5, 7, 4, 5, 9, Blocks.SMOOTH_STONE_SLAB.defaultState(), Blocks.SMOOTH_STONE_SLAB.defaultState(), false
+            );
+            this.fillWithOutline(
+                worldAccess, structureBox, 8, 5, 7, 8, 5, 9, Blocks.SMOOTH_STONE_SLAB.defaultState(), Blocks.SMOOTH_STONE_SLAB.defaultState(), false
+            );
             this.fillWithOutline(
                 worldAccess,
                 structureBox,
@@ -509,8 +521,8 @@ public class StrongholdPieces {
                 7,
                 5,
                 9,
-                Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE),
-                Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE),
+                Blocks.SMOOTH_STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE),
+                Blocks.SMOOTH_STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE),
                 false
             );
             this.setBlockState(worldAccess, Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, Direction.SOUTH), 6, 5, 6, structureBox);
@@ -953,14 +965,14 @@ public class StrongholdPieces {
                     this.setBlockState(worldAccess, Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, Direction.EAST), 6, 3, 5, structureBox);
                     this.setBlockState(worldAccess, Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, Direction.SOUTH), 5, 3, 4, structureBox);
                     this.setBlockState(worldAccess, Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, Direction.NORTH), 5, 3, 6, structureBox);
-                    this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 4, 1, 4, structureBox);
-                    this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 4, 1, 5, structureBox);
-                    this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 4, 1, 6, structureBox);
-                    this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 6, 1, 4, structureBox);
-                    this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 6, 1, 5, structureBox);
-                    this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 6, 1, 6, structureBox);
-                    this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 5, 1, 4, structureBox);
-                    this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 5, 1, 6, structureBox);
+                    this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 4, 1, 4, structureBox);
+                    this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 4, 1, 5, structureBox);
+                    this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 4, 1, 6, structureBox);
+                    this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 6, 1, 4, structureBox);
+                    this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 6, 1, 5, structureBox);
+                    this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 6, 1, 6, structureBox);
+                    this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 5, 1, 4, structureBox);
+                    this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 5, 1, 6, structureBox);
                     break;
                 case 1:
                     for (int i = 0; i < 5; i++) {
@@ -1089,21 +1101,21 @@ public class StrongholdPieces {
             this.generateEntrance(worldAccess, random, structureBox, StrongholdPieces.StrongholdPiece.EntranceType.OPENING, 1, 1, 4);
             this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 2, 6, 1, structureBox);
             this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 1, 5, 1, structureBox);
-            this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 1, 6, 1, structureBox);
+            this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 1, 6, 1, structureBox);
             this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 1, 5, 2, structureBox);
             this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 1, 4, 3, structureBox);
-            this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 1, 5, 3, structureBox);
+            this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 1, 5, 3, structureBox);
             this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 2, 4, 3, structureBox);
             this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 3, 3, 3, structureBox);
-            this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 3, 4, 3, structureBox);
+            this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 3, 4, 3, structureBox);
             this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 3, 3, 2, structureBox);
             this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 3, 2, 1, structureBox);
-            this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 3, 3, 1, structureBox);
+            this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 3, 3, 1, structureBox);
             this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 2, 2, 1, structureBox);
             this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 1, 1, 1, structureBox);
-            this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 1, 2, 1, structureBox);
+            this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 1, 2, 1, structureBox);
             this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 1, 1, 2, structureBox);
-            this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState(), 1, 1, 3, structureBox);
+            this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState(), 1, 1, 3, structureBox);
             return true;
         }
     }

@@ -4,13 +4,14 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
-import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
+import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
+import net.minecraft.world.gen.surface.SurfaceBuilder;
 
 public final class VoidBiome extends Biome {
     public VoidBiome() {
         super(
             new Biome.Builder()
-                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(NOPE_SURFACE_BUILDER, STONE_SURFACE_BUILDER_CONFIG))
+                .m_93942393(SurfaceBuilder.NOPE, SurfaceBuilder.f_67926921)
                 .setPrecipitation(Biome.Precipitation.NONE)
                 .setBiomeCategory(Biome.BiomeCategory.NONE)
                 .setDepth(0.1F)
@@ -23,7 +24,7 @@ public final class VoidBiome extends Biome {
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
-            configureFeature(Feature.VOID_START_PLATFORM, Configuration.NONE, NOPE_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.VOID_START_PLATFORM, Configuration.NONE, FeatureDecorator.NOPE, DecoratorConfiguration.NONE)
         );
     }
 }

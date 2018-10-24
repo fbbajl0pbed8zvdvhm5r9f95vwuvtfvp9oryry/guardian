@@ -7,6 +7,7 @@ import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.carver.AbstractWorldCarver;
 import net.minecraft.world.gen.feature.BushConfiguration;
 import net.minecraft.world.gen.feature.DiskConfiguration;
 import net.minecraft.world.gen.feature.Feature;
@@ -21,18 +22,19 @@ import net.minecraft.world.gen.feature.decorator.CountDepthDecoratorConfiguratio
 import net.minecraft.world.gen.feature.decorator.CountRangeDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
 import net.minecraft.world.gen.structure.BuriedTreasureConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.ShipwreckConfiguration;
-import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
+import net.minecraft.world.gen.surface.SurfaceBuilder;
 
 public final class BeachBiome extends Biome {
     public BeachBiome() {
         super(
             new Biome.Builder()
-                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, DESERT_SURFACE_BUILDER_CONFIG))
+                .m_93942393(SurfaceBuilder.DEFAULT, SurfaceBuilder.f_49771669)
                 .setPrecipitation(Biome.Precipitation.RAIN)
                 .setBiomeCategory(Biome.BiomeCategory.BEACH)
                 .setDepth(0.0F)
@@ -46,27 +48,31 @@ public final class BeachBiome extends Biome {
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.BURIED_TREASURE, new BuriedTreasureConfiguration(0.01F));
         this.addStructure(Feature.SHIPWRECK, new ShipwreckConfiguration(true));
-        this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));
-        this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
+        this.addCarver(GenerationStep.Carving.AIR, configureCarver(AbstractWorldCarver.CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));
+        this.addCarver(GenerationStep.Carving.AIR, configureCarver(AbstractWorldCarver.CANYON, new ProbabilityFeatureConfiguration(0.02F)));
         this.addDefaultFeatures();
         this.addFeature(
             GenerationStep.Decoration.LOCAL_MODIFICATIONS,
-            configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.WATER), WATER_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(4))
+            configureFeature(
+                Feature.LAKE, new LakeConfiguration(Blocks.WATER.defaultState()), FeatureDecorator.WATER_LAKE, new LakeChanceDecoratorConfiguration(4)
+            )
         );
         this.addFeature(
             GenerationStep.Decoration.LOCAL_MODIFICATIONS,
-            configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.LAVA), LAVA_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(80))
+            configureFeature(
+                Feature.LAKE, new LakeConfiguration(Blocks.LAVA.defaultState()), FeatureDecorator.LAVA_LAKE, new LakeChanceDecoratorConfiguration(80)
+            )
         );
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
-            configureFeature(Feature.DUNGEON, Configuration.NONE, DUNGEONS_DECORATOR, new DungeonsDecoratorConfiguration(8))
+            configureFeature(Feature.DUNGEON, Configuration.NONE, FeatureDecorator.DUNGEONS, new DungeonsDecoratorConfiguration(8))
         );
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIRT.defaultState(), 33),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_78730165.NATURAL_STONE, Blocks.DIRT.defaultState(), 33),
+                FeatureDecorator.COUNT_RANGE,
                 new CountRangeDecoratorConfiguration(10, 0, 0, 256)
             )
         );
@@ -74,8 +80,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GRAVEL.defaultState(), 33),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_78730165.NATURAL_STONE, Blocks.GRAVEL.defaultState(), 33),
+                FeatureDecorator.COUNT_RANGE,
                 new CountRangeDecoratorConfiguration(8, 0, 0, 256)
             )
         );
@@ -83,8 +89,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GRANITE.defaultState(), 33),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_78730165.NATURAL_STONE, Blocks.GRANITE.defaultState(), 33),
+                FeatureDecorator.COUNT_RANGE,
                 new CountRangeDecoratorConfiguration(10, 0, 0, 80)
             )
         );
@@ -92,8 +98,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIORITE.defaultState(), 33),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_78730165.NATURAL_STONE, Blocks.DIORITE.defaultState(), 33),
+                FeatureDecorator.COUNT_RANGE,
                 new CountRangeDecoratorConfiguration(10, 0, 0, 80)
             )
         );
@@ -101,8 +107,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.ANDESITE.defaultState(), 33),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_78730165.NATURAL_STONE, Blocks.ANDESITE.defaultState(), 33),
+                FeatureDecorator.COUNT_RANGE,
                 new CountRangeDecoratorConfiguration(10, 0, 0, 80)
             )
         );
@@ -110,8 +116,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.COAL_ORE.defaultState(), 17),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_78730165.NATURAL_STONE, Blocks.COAL_ORE.defaultState(), 17),
+                FeatureDecorator.COUNT_RANGE,
                 new CountRangeDecoratorConfiguration(20, 0, 0, 128)
             )
         );
@@ -119,8 +125,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.IRON_ORE.defaultState(), 9),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_78730165.NATURAL_STONE, Blocks.IRON_ORE.defaultState(), 9),
+                FeatureDecorator.COUNT_RANGE,
                 new CountRangeDecoratorConfiguration(20, 0, 0, 64)
             )
         );
@@ -128,8 +134,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GOLD_ORE.defaultState(), 9),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_78730165.NATURAL_STONE, Blocks.GOLD_ORE.defaultState(), 9),
+                FeatureDecorator.COUNT_RANGE,
                 new CountRangeDecoratorConfiguration(2, 0, 0, 32)
             )
         );
@@ -137,8 +143,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.REDSTONE_ORE.defaultState(), 8),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_78730165.NATURAL_STONE, Blocks.REDSTONE_ORE.defaultState(), 8),
+                FeatureDecorator.COUNT_RANGE,
                 new CountRangeDecoratorConfiguration(8, 0, 0, 16)
             )
         );
@@ -146,8 +152,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIAMOND_ORE.defaultState(), 8),
-                COUNT_RANGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_78730165.NATURAL_STONE, Blocks.DIAMOND_ORE.defaultState(), 8),
+                FeatureDecorator.COUNT_RANGE,
                 new CountRangeDecoratorConfiguration(1, 0, 0, 16)
             )
         );
@@ -155,8 +161,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
-                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.LAPIS_ORE.defaultState(), 7),
-                COUNT_DEPTH_AVERAGE_DECORATOR,
+                new VeinConfiguration(VeinConfiguration.C_78730165.NATURAL_STONE, Blocks.LAPIS_ORE.defaultState(), 7),
+                FeatureDecorator.COUNT_DEPTH_AVERAGE,
                 new CountDepthDecoratorConfiguration(1, 16, 16)
             )
         );
@@ -164,8 +170,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.DISK,
-                new DiskConfiguration(Blocks.SAND, 7, 2, Lists.newArrayList(Blocks.DIRT, Blocks.GRASS_BLOCK)),
-                COUNT_TOP_SOLID_DECORATOR,
+                new DiskConfiguration(Blocks.SAND.defaultState(), 7, 2, Lists.newArrayList(Blocks.DIRT.defaultState(), Blocks.GRASS_BLOCK.defaultState())),
+                FeatureDecorator.COUNT_TOP_SOLID,
                 new CountDecoratorConfiguration(3)
             )
         );
@@ -173,8 +179,8 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.DISK,
-                new DiskConfiguration(Blocks.CLAY, 4, 1, Lists.newArrayList(Blocks.DIRT, Blocks.CLAY)),
-                COUNT_TOP_SOLID_DECORATOR,
+                new DiskConfiguration(Blocks.CLAY.defaultState(), 4, 1, Lists.newArrayList(Blocks.DIRT.defaultState(), Blocks.CLAY.defaultState())),
+                FeatureDecorator.COUNT_TOP_SOLID,
                 new CountDecoratorConfiguration(1)
             )
         );
@@ -182,45 +188,53 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.DISK,
-                new DiskConfiguration(Blocks.GRAVEL, 6, 2, Lists.newArrayList(Blocks.DIRT, Blocks.GRASS_BLOCK)),
-                COUNT_TOP_SOLID_DECORATOR,
+                new DiskConfiguration(Blocks.GRAVEL.defaultState(), 6, 2, Lists.newArrayList(Blocks.DIRT.defaultState(), Blocks.GRASS_BLOCK.defaultState())),
+                FeatureDecorator.COUNT_TOP_SOLID,
                 new CountDecoratorConfiguration(1)
             )
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFlowerFeature(Feature.DEFAULT_FLOWER, COUNT_HEIGHT_MAP_32_DECORATOR, new CountDecoratorConfiguration(2))
+            configureFeature(Feature.DEFAULT_FLOWER, Configuration.NONE, FeatureDecorator.COUNT_HEIGHTMAP_32, new CountDecoratorConfiguration(2))
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
-                Feature.GRASS, new GrassConfiguration(Blocks.GRASS.defaultState()), COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(1)
+                Feature.GRASS, new GrassConfiguration(Blocks.GRASS.defaultState()), FeatureDecorator.COUNT_HEIGHTMAP_DOUBLE, new CountDecoratorConfiguration(1)
             )
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
-                Feature.BUSH, new BushConfiguration(Blocks.BROWN_MUSHROOM), CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(4)
+                Feature.BUSH,
+                new BushConfiguration(Blocks.BROWN_MUSHROOM.defaultState()),
+                FeatureDecorator.CHANCE_HEIGHTMAP_DOUBLE,
+                new ChanceDecoratorConfiguration(4)
             )
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.BUSH, new BushConfiguration(Blocks.RED_MUSHROOM), CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(8))
+            configureFeature(
+                Feature.BUSH,
+                new BushConfiguration(Blocks.RED_MUSHROOM.defaultState()),
+                FeatureDecorator.CHANCE_HEIGHTMAP_DOUBLE,
+                new ChanceDecoratorConfiguration(8)
+            )
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.SUGAR_CANE, Configuration.NONE, COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(10))
+            configureFeature(Feature.SUGAR_CANE, Configuration.NONE, FeatureDecorator.COUNT_HEIGHTMAP_DOUBLE, new CountDecoratorConfiguration(10))
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.PUMPKIN_PATCH, Configuration.NONE, CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(32))
+            configureFeature(Feature.PUMPKIN_PATCH, Configuration.NONE, FeatureDecorator.CHANCE_HEIGHTMAP_DOUBLE, new ChanceDecoratorConfiguration(32))
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Fluids.WATER),
-                COUNT_BIASED_RANGE_DECORATOR,
+                new LiquidFallConfiguration(Fluids.WATER.defaultState()),
+                FeatureDecorator.COUNT_BIASED_RANGE,
                 new CountRangeDecoratorConfiguration(50, 8, 8, 256)
             )
         );
@@ -228,14 +242,14 @@ public final class BeachBiome extends Biome {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Fluids.LAVA),
-                COUNT_VERY_BIASED_RANGE_DECORATOR,
+                new LiquidFallConfiguration(Fluids.LAVA.defaultState()),
+                FeatureDecorator.COUNT_VERY_BIASED_RANGE,
                 new CountRangeDecoratorConfiguration(20, 8, 16, 256)
             )
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
-            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, NOPE_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, FeatureDecorator.NOPE, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.TURTLE, 5, 2, 5));
         this.addSpawnEntry(MobCategory.AMBIENT, new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));

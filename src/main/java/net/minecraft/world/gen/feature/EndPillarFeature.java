@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.IronBarsBlock;
@@ -13,10 +15,14 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class EndPillarFeature extends Feature<FeatureConfiguration> {
+public class EndPillarFeature extends Feature<FlowerConfiguration> {
     private boolean crystalInvulnerable;
     private EndPillarFeature.Instance instance;
     private BlockPos crystalBeamTarget;
+
+    public EndPillarFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
 
     public void prime(EndPillarFeature.Instance instance) {
         this.instance = instance;
@@ -31,7 +37,7 @@ public class EndPillarFeature extends Feature<FeatureConfiguration> {
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         if (this.instance == null) {
             throw new IllegalStateException("Decoration requires priming with a spike");

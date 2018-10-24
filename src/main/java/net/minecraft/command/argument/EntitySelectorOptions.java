@@ -35,8 +35,10 @@ import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.AdvancementManager;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_41742216;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
@@ -283,8 +285,10 @@ public class EntitySelectorOptions {
             register("type", entitySelectorParser -> {
                 entitySelectorParser.setSuggestions((suggestionsBuilder, consumer) -> {
                     SuggestionProvider.suggestResource(Registry.ENTITY_TYPE.keySet(), suggestionsBuilder, String.valueOf('!'));
+                    SuggestionProvider.suggestResource(C_41742216.m_19386046().getKeys(), suggestionsBuilder, "!#");
                     if (!entitySelectorParser.hasNotType()) {
                         SuggestionProvider.suggestResource(Registry.ENTITY_TYPE.keySet(), suggestionsBuilder);
+                        SuggestionProvider.suggestResource(C_41742216.m_19386046().getKeys(), suggestionsBuilder, String.valueOf('#'));
                     }
 
                     return suggestionsBuilder.buildFuture();
@@ -296,22 +300,35 @@ public class EntitySelectorOptions {
                     throw NOT_APPLICABLE_EXCEPTION.createWithContext(entitySelectorParser.getReader(), "type");
                 }
 
-                Identifier identifier = Identifier.parse(entitySelectorParser.getReader());
-                EntityType<? extends Entity> entityType = (EntityType<? extends Entity>)Registry.ENTITY_TYPE.get(identifier);
-                if (entityType == null) {
-                    entitySelectorParser.getReader().setCursor(i);
-                    throw INVALID_ENTITY_TYPE_EXCEPTION.createWithContext(entitySelectorParser.getReader(), identifier.toString());
-                }
-
-                if (Objects.equals(EntityType.PLAYER, entityType) && !bl) {
-                    entitySelectorParser.setAllowNonPlayers(false);
-                }
-
-                entitySelectorParser.addPredicate(entity -> Objects.equals(entityType, entity.getType()) != bl);
                 if (bl) {
                     entitySelectorParser.setHasNotType();
+                }
+
+                if (entitySelectorParser.m_52705830()) {
+                    Identifier identifier = Identifier.parse(entitySelectorParser.getReader());
+                    Tag<EntityType<?>> tag = C_41742216.m_19386046().get(identifier);
+                    if (tag == null) {
+                        entitySelectorParser.getReader().setCursor(i);
+                        throw INVALID_ENTITY_TYPE_EXCEPTION.createWithContext(entitySelectorParser.getReader(), identifier.toString());
+                    }
+
+                    entitySelectorParser.addPredicate(entity -> tag.contains(entity.getType()) != bl);
                 } else {
-                    entitySelectorParser.setType(entityType.getType());
+                    Identifier identifier2 = Identifier.parse(entitySelectorParser.getReader());
+                    EntityType<? extends Entity> entityType = (EntityType<? extends Entity>)Registry.ENTITY_TYPE.getOrDefault(identifier2);
+                    if (entityType == null) {
+                        entitySelectorParser.getReader().setCursor(i);
+                        throw INVALID_ENTITY_TYPE_EXCEPTION.createWithContext(entitySelectorParser.getReader(), identifier2.toString());
+                    }
+
+                    if (Objects.equals(EntityType.PLAYER, entityType) && !bl) {
+                        entitySelectorParser.setAllowNonPlayers(false);
+                    }
+
+                    entitySelectorParser.addPredicate(entity -> Objects.equals(entityType, entity.getType()) != bl);
+                    if (!bl) {
+                        entitySelectorParser.setType(entityType.getType());
+                    }
                 }
             }, entitySelectorParser -> !entitySelectorParser.hasType(), new TranslatableText("argument.entity.options.type.description"));
             register(

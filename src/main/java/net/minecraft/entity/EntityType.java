@@ -106,6 +106,9 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_22685453;
+import net.minecraft.unmapped.C_91679108;
+import net.minecraft.unmapped.C_93955679;
 import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
@@ -208,6 +211,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<MooshroomEntity> MOOSHROOM = register("mooshroom", EntityType.Builder.of(MooshroomEntity.class, MooshroomEntity::new));
     public static final EntityType<OcelotEntity> OCELOT = register("ocelot", EntityType.Builder.of(OcelotEntity.class, OcelotEntity::new));
     public static final EntityType<PaintingEntity> PAINTING = register("painting", EntityType.Builder.of(PaintingEntity.class, PaintingEntity::new));
+    public static final EntityType<C_93955679> PANDA = register("panda", EntityType.Builder.of(C_93955679.class, C_93955679::new));
     public static final EntityType<ParrotEntity> PARROT = register("parrot", EntityType.Builder.of(ParrotEntity.class, ParrotEntity::new));
     public static final EntityType<PigEntity> PIG = register("pig", EntityType.Builder.of(PigEntity.class, PigEntity::new));
     public static final EntityType<PufferfishEntity> PUFFERFISH = register("pufferfish", EntityType.Builder.of(PufferfishEntity.class, PufferfishEntity::new));
@@ -256,6 +260,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<VindicatorEntity> VINDICATION_ILLAGER = register(
         "vindicator", EntityType.Builder.of(VindicatorEntity.class, VindicatorEntity::new)
     );
+    public static final EntityType<C_91679108> PILLAGER = register("pillager", EntityType.Builder.of(C_91679108.class, C_91679108::new));
     public static final EntityType<WitchEntity> WITCH = register("witch", EntityType.Builder.of(WitchEntity.class, WitchEntity::new));
     public static final EntityType<WitherEntity> WITCHER = register("wither", EntityType.Builder.of(WitherEntity.class, WitherEntity::new));
     public static final EntityType<WitherSkeletonEntity> WITHER_SKELETON = register(
@@ -273,6 +278,7 @@ public class EntityType<T extends Entity> {
         "zombie_villager", EntityType.Builder.of(ZombieVillagerEntity.class, ZombieVillagerEntity::new)
     );
     public static final EntityType<PhantomEntity> PHANTOM = register("phantom", EntityType.Builder.of(PhantomEntity.class, PhantomEntity::new));
+    public static final EntityType<C_22685453> ILLAGER_BEAST = register("illager_beast", EntityType.Builder.of(C_22685453.class, C_22685453::new));
     public static final EntityType<LightningBoltEntity> LIGHTNING_BOLT = register(
         "lightning_bolt", EntityType.Builder.empty(LightningBoltEntity.class).notSerializable()
     );
@@ -292,10 +298,8 @@ public class EntityType<T extends Entity> {
     @Nullable
     private final Type<?> f_58223149;
 
-    public static <T extends Entity> EntityType<T> register(String string, EntityType.Builder<T> builder) {
-        EntityType<T> entityType = builder.build(string);
-        Registry.ENTITY_TYPE.register(new Identifier(string), entityType);
-        return entityType;
+    private static <T extends Entity> EntityType<T> register(String string, EntityType.Builder<T> builder) {
+        return Registry.register(Registry.ENTITY_TYPE, string, builder.build(string));
     }
 
     @Nullable
@@ -305,7 +309,7 @@ public class EntityType<T extends Entity> {
 
     @Nullable
     public static EntityType<?> getType(String string) {
-        return Registry.ENTITY_TYPE.get(Identifier.parse(string));
+        return Registry.ENTITY_TYPE.getOrDefault(Identifier.parse(string));
     }
 
     public EntityType(Class<? extends T> class_, Function<? super World, ? extends T> function, boolean bl, boolean bl2, @Nullable Type<?> type) {
@@ -362,7 +366,7 @@ public class EntityType<T extends Entity> {
             MobEntity mobEntity = (MobEntity)entity;
             mobEntity.headYaw = mobEntity.yaw;
             mobEntity.bodyYaw = mobEntity.yaw;
-            mobEntity.initialize(world.getLocalDifficulty(new BlockPos(mobEntity)), null, nbtCompound);
+            mobEntity.initialize(world, world.getLocalDifficulty(new BlockPos(mobEntity)), null, nbtCompound);
             mobEntity.playAmbientSound();
         }
 
@@ -436,7 +440,7 @@ public class EntityType<T extends Entity> {
 
     @Nullable
     public static Entity create(World world, Identifier identifier) {
-        return create(world, Registry.ENTITY_TYPE.get(identifier));
+        return create(world, Registry.ENTITY_TYPE.getOrDefault(identifier));
     }
 
     @Nullable
@@ -496,7 +500,7 @@ public class EntityType<T extends Entity> {
             Type<?> type = null;
             if (this.serializable) {
                 try {
-                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1631)).getChoiceType(TypeReferences.ENTITY_TREE, string);
+                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1901)).getChoiceType(TypeReferences.ENTITY_TREE, string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

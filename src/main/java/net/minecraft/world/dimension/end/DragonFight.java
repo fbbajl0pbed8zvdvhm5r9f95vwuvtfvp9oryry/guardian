@@ -30,6 +30,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.ChunkHolder;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerBossEvent;
 import net.minecraft.server.world.ServerWorld;
@@ -39,7 +40,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Configuration;
@@ -308,8 +308,8 @@ public class DragonFight {
 
         for (int m = i; m <= j; m++) {
             for (int n = k; n <= l; n++) {
-                WorldChunk worldChunk = this.world.getChunkAt(m, n);
-                bl &= worldChunk.getStatus() == ChunkStatus.POST_PROCESSED;
+                ChunkHolder.C_75441385 c_75441385 = this.world.getChunkAt(m, n).m_90749287();
+                bl &= c_75441385 != null && c_75441385.m_68311977(ChunkHolder.C_75441385.TICKING);
             }
         }
 
@@ -349,7 +349,7 @@ public class DragonFight {
         this.aliveCrystalCount = 0;
 
         for (EndPillarFeature.Instance instance : EndIslandDecorator.getPillars(this.world)) {
-            this.aliveCrystalCount = this.aliveCrystalCount + this.world.getEntitiesOfType(EnderCrystalEntity.class, instance.getCrystalBox()).size();
+            this.aliveCrystalCount = this.aliveCrystalCount + this.world.getEntities(EnderCrystalEntity.class, instance.getCrystalBox()).size();
         }
 
         LOGGER.debug("Found {} end crystals still alive", this.aliveCrystalCount);
@@ -475,7 +475,7 @@ public class DragonFight {
             BlockPos blockPos2 = blockPos.up(1);
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                List<EnderCrystalEntity> list2 = this.world.getEntitiesOfType(EnderCrystalEntity.class, new Box(blockPos2.offset(direction, 2)));
+                List<EnderCrystalEntity> list2 = this.world.getEntities(EnderCrystalEntity.class, new Box(blockPos2.offset(direction, 2)));
                 if (list2.isEmpty()) {
                     return;
                 }
@@ -512,7 +512,7 @@ public class DragonFight {
 
     public void resetCrystals() {
         for (EndPillarFeature.Instance instance : EndIslandDecorator.getPillars(this.world)) {
-            for (EnderCrystalEntity enderCrystalEntity : this.world.getEntitiesOfType(EnderCrystalEntity.class, instance.getCrystalBox())) {
+            for (EnderCrystalEntity enderCrystalEntity : this.world.getEntities(EnderCrystalEntity.class, instance.getCrystalBox())) {
                 enderCrystalEntity.setInvulnerable(false);
                 enderCrystalEntity.setBeamTarget(null);
             }

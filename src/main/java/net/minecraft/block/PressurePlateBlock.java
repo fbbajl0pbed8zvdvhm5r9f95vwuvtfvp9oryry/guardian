@@ -61,7 +61,7 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
                 list = world.getEntities(null, box);
                 break;
             case MOBS:
-                list = world.getEntitiesOfType(LivingEntity.class, box);
+                list = world.getEntities(LivingEntity.class, box);
                 break;
             default:
                 return 0;

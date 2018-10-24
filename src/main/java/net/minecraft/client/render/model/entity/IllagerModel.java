@@ -12,15 +12,16 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class IllagerModel extends Model {
-    private final ModelPart head;
+    protected final ModelPart head;
     private final ModelPart hat;
-    private final ModelPart body;
-    private final ModelPart arms;
-    private final ModelPart rightLeg;
-    private final ModelPart leftLeg;
+    protected final ModelPart body;
+    protected final ModelPart arms;
+    protected final ModelPart rightLeg;
+    protected final ModelPart leftLeg;
     private final ModelPart nose;
-    private final ModelPart rightArm;
-    private final ModelPart leftArm;
+    protected final ModelPart rightArm;
+    protected final ModelPart leftArm;
+    private float f_14665581;
 
     public IllagerModel(float f, float g, int i, int j) {
         this.head = new ModelPart(this).setTextureSize(i, j);
@@ -130,7 +131,29 @@ public class IllagerModel extends Model {
             this.leftArm.rotationX = -0.9424779F + this.head.rotationX;
             this.leftArm.rotationY = this.head.rotationY - 0.4F;
             this.leftArm.rotationZ = (float) (Math.PI / 2);
+        } else if (armPosition == IllagerEntity.ArmPosition.CROSSBOW_HOLD) {
+            this.rightArm.rotationY = -0.3F + this.head.rotationY;
+            this.leftArm.rotationY = 0.6F + this.head.rotationY;
+            this.rightArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX + 0.1F;
+            this.leftArm.rotationX = -1.5F + this.head.rotationX;
+        } else if (armPosition == IllagerEntity.ArmPosition.CROSSBOW_CHARGE) {
+            this.rightArm.rotationY = -0.8F;
+            this.rightArm.rotationX = -0.97079635F;
+            this.leftArm.rotationX = -0.97079635F;
+            float n = MathHelper.clamp(this.f_14665581, 0.0F, 25.0F);
+            this.leftArm.rotationY = this.m_13372432(0.4F, 0.85F, n / 25.0F);
+            this.leftArm.rotationX = this.m_13372432(this.leftArm.rotationX, (float) (-Math.PI / 2), n / 25.0F);
         }
+    }
+
+    private float m_13372432(float f, float g, float h) {
+        return f + (g - f) * h;
+    }
+
+    @Override
+    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+        this.f_14665581 = livingEntity.getTicksUsingItem();
+        super.prepare(livingEntity, f, g, h);
     }
 
     public ModelPart getArmModel(Arm arm) {

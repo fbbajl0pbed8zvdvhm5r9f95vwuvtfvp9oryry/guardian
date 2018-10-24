@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
@@ -11,6 +13,10 @@ import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
+    public EndGatewayFeature(Function<Dynamic<?>, ? extends EndGatewayConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,

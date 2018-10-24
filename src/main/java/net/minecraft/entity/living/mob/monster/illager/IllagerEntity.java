@@ -55,7 +55,9 @@ public abstract class IllagerEntity extends MonsterEntity {
         CROSSED,
         ATTACKING,
         SPELLCASTING,
-        BOW_AND_ARROW;
+        BOW_AND_ARROW,
+        CROSSBOW_HOLD,
+        CROSSBOW_CHARGE;
     }
 }
 

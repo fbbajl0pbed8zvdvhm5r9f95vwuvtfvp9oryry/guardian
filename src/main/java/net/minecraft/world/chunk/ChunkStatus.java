@@ -1,67 +1,209 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import java.util.List;
 import java.util.Map;
-import java.util.function.BiConsumer;
+import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
-import net.minecraft.util.Task;
+import net.minecraft.server.world.chunk.ServerChunkCache;
+import net.minecraft.unmapped.C_04050123;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.WorldGenRegion;
 
-public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
-    EMPTY("empty", null, -1, false, ChunkStatus.ChunkType.PROTO_CHUNK),
-    BASE("base", new BaseChunkTask(), 0, false, ChunkStatus.ChunkType.PROTO_CHUNK),
-    CARVED("carved", new CarveChunkTask(), 0, false, ChunkStatus.ChunkType.PROTO_CHUNK),
-    LIQUID_CARVED("liquid_carved", new CarveLiquidChunkTask(), 1, false, ChunkStatus.ChunkType.PROTO_CHUNK),
-    DECORATED("decorated", new DecorateChunkTask(), 1, true, ChunkStatus.ChunkType.PROTO_CHUNK) {
-        @Override
-        public void prepare(ChunkPos chunkPos, BiConsumer<ChunkPos, ChunkStatus> biConsumer) {
+public enum ChunkStatus {
+    EMPTY("empty", -1, false, ChunkStatus.ChunkType.PROTO_CHUNK),
+    BIOMES("biomes", 0, false, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+        if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+            chunkGenerator.m_50413944(chunkAccess);
+        }
+
+        return CompletableFuture.completedFuture(chunkAccess);
+    }),
+    NOISE("noise", 0, false, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+        if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+            chunkGenerator.generate(chunkAccess);
+        }
+
+        return CompletableFuture.completedFuture(chunkAccess);
+    }),
+    BASE(
+        "base",
+        0,
+        false,
+        ChunkStatus.ChunkType.PROTO_CHUNK,
+        (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> m_53185917(chunkStatus, serverChunkCache, chunkGenerator, chunkAccess)
+    ),
+    CARVED("carved", 0, false, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+        if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+            chunkGenerator.carve(new WorldGenRegion(world, list), GenerationStep.Carving.AIR);
+        }
+
+        return CompletableFuture.completedFuture(chunkAccess);
+    }),
+    LIQUID_CARVED("liquid_carved", 1, true, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+        if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+            chunkGenerator.carve(new WorldGenRegion(world, list), GenerationStep.Carving.LIQUID);
+            chunkAccess.addHeightMaps(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+        }
+
+        return CompletableFuture.completedFuture(chunkAccess);
+    }),
+    DECORATED("decorated", 8, true, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+        if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+            chunkGenerator.decorate(new WorldGenRegion(world, list));
+        }
+
+        return CompletableFuture.completedFuture(chunkAccess);
+    }),
+    LIGHTED(
+        "lighted",
+        1,
+        true,
+        ChunkStatus.ChunkType.PROTO_CHUNK,
+        (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+            if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+                chunkAccess.addHeightMaps(HeightMap.Type.LIGHT_BLOCKING);
+            }
+
+            chunkAccess.setSource(serverChunkCache);
+            ChunkPos chunkPos = chunkAccess.getPos();
             int i = chunkPos.x;
             int j = chunkPos.z;
-            ChunkStatus chunkStatus = this.getParent();
-            int k = 8;
+            boolean bl = chunkAccess.getStatus().isAtLeast(chunkStatus) && chunkAccess.updatesHeightMaps();
+            WorldChunkSection[] worldChunkSections = chunkAccess.getSections();
+            if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+                ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
+            }
 
-            for (int l = i - 8; l <= i + 8; l++) {
-                if (l < i - 1 || l > i + 1) {
-                    for (int m = j - 8; m <= j + 8; m++) {
-                        if (m < j - 1 || m > j + 1) {
-                            ChunkPos chunkPos2 = new ChunkPos(l, m);
-                            biConsumer.accept(chunkPos2, EMPTY);
-                        }
-                    }
+            C_04050123 c_04050123 = serverChunkCache.m_42492483();
+
+            for (int k = 0; k < 16; k++) {
+                WorldChunkSection worldChunkSection = worldChunkSections[k];
+                boolean bl2 = worldChunkSection == WorldChunk.EMPTY || worldChunkSection.isEmpty();
+                if (!bl2) {
+                    c_04050123.m_45169760(i, k, j, false);
                 }
             }
 
-            for (int n = i - 1; n <= i + 1; n++) {
-                for (int o = j - 1; o <= j + 1; o++) {
-                    ChunkPos chunkPos3 = new ChunkPos(n, o);
-                    biConsumer.accept(chunkPos3, chunkStatus);
-                }
+            if (!bl) {
+                c_04050123.m_60985086(i, j, false);
+                chunkAccess.getLights()
+                    .forEach(blockPos -> c_04050123.m_53998397(blockPos, chunkAccess.getBlockLight(blockPos.getX(), blockPos.getY(), blockPos.getZ())));
             }
+
+            return CompletableFuture.completedFuture(chunkAccess);
         }
-    },
-    LIGHTED("lighted", new LightChunkTask(), 1, true, ChunkStatus.ChunkType.PROTO_CHUNK),
-    MOBS_SPAWNED("mobs_spawned", new SpawnMobsChunkTask(), 0, true, ChunkStatus.ChunkType.PROTO_CHUNK),
-    FINALIZED("finalized", new FinalizeChunkTask(), 0, true, ChunkStatus.ChunkType.PROTO_CHUNK),
-    FULL_CHUNK("fullchunk", new EmptyChunkTask(), 0, true, ChunkStatus.ChunkType.WORLD_CHUNK),
-    POST_PROCESSED("postprocessed", new EmptyChunkTask(), 0, true, ChunkStatus.ChunkType.WORLD_CHUNK);
+    ),
+    MOBS_SPAWNED("mobs_spawned", 0, true, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+        if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+            chunkGenerator.populate(new WorldGenRegion(world, list));
+        }
+
+        return CompletableFuture.completedFuture(chunkAccess);
+    }),
+    FINALIZED(
+        "finalized",
+        0,
+        true,
+        ChunkStatus.ChunkType.PROTO_CHUNK,
+        (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+            if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+                ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
+                chunkAccess.addHeightMaps(
+                    HeightMap.Type.MOTION_BLOCKING,
+                    HeightMap.Type.MOTION_BLOCKING_NO_LEAVES,
+                    HeightMap.Type.LIGHT_BLOCKING,
+                    HeightMap.Type.OCEAN_FLOOR,
+                    HeightMap.Type.WORLD_SURFACE
+                );
+            }
+
+            return CompletableFuture.completedFuture(chunkAccess);
+        }
+    ),
+    FULL_CHUNK(
+        "fullchunk",
+        0,
+        true,
+        ChunkStatus.ChunkType.WORLD_CHUNK,
+        (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> serverChunkCache.m_66779346((ProtoChunk)chunkAccess)
+    );
 
     private static final Map<String, ChunkStatus> BY_KEY = Utils.make(Maps.newHashMap(), hashMap -> {
         for (ChunkStatus chunkStatus : values()) {
             hashMap.put(chunkStatus.getKey(), chunkStatus);
         }
     });
+    private static final List<ChunkStatus> f_11662116 = ImmutableList.of(FULL_CHUNK, DECORATED, LIQUID_CARVED, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY);
+    private static final IntList f_20615483 = Utils.make(new IntArrayList(values().length), intArrayList -> {
+        int i = 0;
+
+        for (int j = values().length - 1; j >= 0; j--) {
+            while (i + 1 < f_11662116.size() && j <= f_11662116.get(i + 1).ordinal()) {
+                i++;
+            }
+
+            intArrayList.add(0, i);
+        }
+    });
     private final String key;
-    @Nullable
-    private final ChunkTask task;
+    private final ChunkStatus.C_47540903 task;
     private final int range;
     private final ChunkStatus.ChunkType chunkType;
     private final boolean updateHeightMaps;
 
-    ChunkStatus(String string, ChunkTask chunkTask, int i, @Nullable boolean bl, ChunkStatus.ChunkType chunkType) {
+    private static CompletableFuture<ChunkAccess> m_53185917(
+        ChunkStatus chunkStatus, ServerChunkCache serverChunkCache, ChunkGenerator<?> chunkGenerator, ChunkAccess chunkAccess
+    ) {
+        if (!chunkAccess.getStatus().isAtLeast(LIGHTED) || !chunkAccess.updatesHeightMaps()) {
+            ChunkPos chunkPos = chunkAccess.getPos();
+            int i = chunkPos.x;
+            int j = chunkPos.z;
+            serverChunkCache.m_42492483().m_60985086(i, j, true);
+        }
+
+        if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+            chunkGenerator.m_64016995(chunkAccess);
+        }
+
+        return CompletableFuture.completedFuture(chunkAccess);
+    }
+
+    public static ChunkStatus m_36707625(int i) {
+        if (i >= f_11662116.size()) {
+            return EMPTY;
+        } else {
+            return i < 0 ? FULL_CHUNK : f_11662116.get(i);
+        }
+    }
+
+    public static int m_25463468() {
+        return f_11662116.size();
+    }
+
+    public static int m_18089344(ChunkStatus chunkStatus) {
+        return f_20615483.getInt(chunkStatus.ordinal());
+    }
+
+    ChunkStatus(String string, int i, boolean bl, ChunkStatus.ChunkType chunkType) {
+        this(
+            string,
+            i,
+            bl,
+            chunkType,
+            (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> CompletableFuture.completedFuture(chunkAccess)
+        );
+    }
+
+    ChunkStatus(String string, int i, boolean bl, ChunkStatus.ChunkType chunkType, ChunkStatus.C_47540903 c_47540903) {
         this.key = string;
-        this.task = chunkTask;
+        this.task = c_47540903;
         this.range = i;
         this.chunkType = chunkType;
         this.updateHeightMaps = bl;
@@ -71,20 +213,13 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
         return this.key;
     }
 
-    public ProtoChunk run(World world, ChunkGenerator<?> chunkGenerator, Map<ChunkPos, ProtoChunk> map, int i, int j) {
-        return this.task.run(this, world, chunkGenerator, map, i, j);
-    }
-
-    public void prepare(ChunkPos chunkPos, BiConsumer<ChunkPos, ChunkStatus> biConsumer) {
-        int i = chunkPos.x;
-        int j = chunkPos.z;
-        ChunkStatus chunkStatus = this.getParent();
-
-        for (int k = i - this.range; k <= i + this.range; k++) {
-            for (int l = j - this.range; l <= j + this.range; l++) {
-                biConsumer.accept(new ChunkPos(k, l), chunkStatus);
-            }
-        }
+    public CompletableFuture<ChunkAccess> run(ServerChunkCache serverChunkCache, World world, ChunkGenerator<?> chunkGenerator, List<ChunkAccess> list) {
+        ChunkAccess chunkAccess = list.get(list.size() / 2);
+        CompletableFuture<ChunkAccess> completableFuture = this.task.m_78823569(this, serverChunkCache, world, chunkGenerator, list, chunkAccess);
+        return this.chunkType == ChunkStatus.ChunkType.PROTO_CHUNK ? completableFuture.thenApply(chunkAccessx -> {
+            ((ProtoChunk)chunkAccessx).setStatus(this);
+            return chunkAccessx;
+        }) : completableFuture;
     }
 
     public int getRange() {
@@ -100,17 +235,23 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
         return BY_KEY.get(string);
     }
 
-    @Nullable
-    public ChunkStatus getParent() {
-        return this.ordinal() == 0 ? null : values()[this.ordinal() - 1];
-    }
-
     public boolean updateHeightMaps() {
         return this.updateHeightMaps;
     }
 
     public boolean isAtLeast(ChunkStatus chunkStatus) {
         return this.ordinal() >= chunkStatus.ordinal();
+    }
+
+    interface C_47540903 {
+        CompletableFuture<ChunkAccess> m_78823569(
+            ChunkStatus chunkStatus,
+            ServerChunkCache serverChunkCache,
+            World world,
+            ChunkGenerator<?> chunkGenerator,
+            List<ChunkAccess> list,
+            ChunkAccess chunkAccess
+        );
     }
 
     public enum ChunkType {

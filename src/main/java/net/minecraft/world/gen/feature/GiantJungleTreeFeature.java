@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.state.BlockState;
@@ -10,9 +12,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
 
-public class GiantJungleTreeFeature extends GiantTreeFeature<FeatureConfiguration> {
-    public GiantJungleTreeFeature(boolean bl, int i, int j, BlockState blockState, BlockState blockState2) {
-        super(bl, i, j, blockState, blockState2);
+public class GiantJungleTreeFeature extends GiantTreeFeature<FlowerConfiguration> {
+    public GiantJungleTreeFeature(
+        Function<Dynamic<?>, ? extends FlowerConfiguration> function, boolean bl, int i, int j, BlockState blockState, BlockState blockState2
+    ) {
+        super(function, bl, i, j, blockState, blockState2);
     }
 
     @Override

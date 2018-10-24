@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -19,8 +21,14 @@ public class ForestFlowerFeature extends FlowerFeature {
         Blocks.ORANGE_TULIP,
         Blocks.WHITE_TULIP,
         Blocks.PINK_TULIP,
-        Blocks.OXEYE_DAISY
+        Blocks.OXEYE_DAISY,
+        Blocks.CORNFLOWER,
+        Blocks.LILY_OF_THE_VALLEY
     };
+
+    public ForestFlowerFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
 
     @Override
     public BlockState pickFlower(Random random, BlockPos blockPos) {

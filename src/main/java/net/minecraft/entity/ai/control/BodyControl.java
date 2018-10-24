@@ -18,7 +18,7 @@ public class BodyControl {
         double e = this.entity.z - this.entity.lastZ;
         if (d * d + e * e > 2.5000003E-7F) {
             this.entity.bodyYaw = this.entity.yaw;
-            this.entity.headYaw = this.clampAndWrapAngle(this.entity.bodyYaw, this.entity.headYaw, 75.0F);
+            this.entity.headYaw = this.clampAndWrapAngle(this.entity.bodyYaw, this.entity.headYaw, ((MobEntity)this.entity).getMaxHeadRotation());
             this.lastHeadYaw = this.entity.headYaw;
             this.activeTicks = 0;
         } else {
@@ -31,7 +31,7 @@ public class BodyControl {
                     this.activeTicks++;
                     int i = 10;
                     if (this.activeTicks > 10) {
-                        f = Math.max(1.0F - (this.activeTicks - 10) / 10.0F, 0.0F) * 75.0F;
+                        f = Math.max(1.0F - (this.activeTicks - 10) / 10.0F, 0.0F) * ((MobEntity)this.entity).getMaxHeadRotation();
                     }
                 }
 

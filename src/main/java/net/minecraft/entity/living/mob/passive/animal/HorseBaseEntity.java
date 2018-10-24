@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
@@ -54,6 +53,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public abstract class HorseBaseEntity extends AnimalEntity implements InventoryListener, JumpingMount {
     private static final Predicate<Entity> BREED_FILTER = entity -> entity instanceof HorseBaseEntity && ((HorseBaseEntity)entity).isBred();
@@ -248,9 +248,8 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             }
 
             BlockState blockState = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.lastYaw, this.z));
-            Block block = blockState.getBlock();
             if (!blockState.isAir() && !this.isSilent()) {
-                BlockSounds blockSounds = block.getSounds();
+                BlockSounds blockSounds = blockState.m_40112543();
                 this.world
                     .playSound(
                         null,
@@ -368,9 +367,10 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     @Override
     protected void playStepSound(BlockPos blockPos, BlockState blockState) {
         if (!blockState.getMaterial().isLiquid()) {
-            BlockSounds blockSounds = blockState.getBlock().getSounds();
-            if (this.world.getBlockState(blockPos.up()).getBlock() == Blocks.SNOW_LAYER) {
-                blockSounds = Blocks.SNOW_LAYER.getSounds();
+            BlockState blockState2 = this.world.getBlockState(blockPos.up());
+            BlockSounds blockSounds = blockState.m_40112543();
+            if (blockState2.getBlock() == Blocks.SNOW_LAYER) {
+                blockSounds = blockState2.m_40112543();
             }
 
             if (this.hasPassengers() && this.canRun) {
@@ -1024,8 +1024,8 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
         if (this.random.nextInt(5) == 0) {
             this.setBreedingAge(-24000);
         }

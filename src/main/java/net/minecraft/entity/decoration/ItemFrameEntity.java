@@ -205,7 +205,7 @@ public class ItemFrameEntity extends DecorationEntity {
         this.setDisplayItem(itemStack, true);
     }
 
-    private void setDisplayItem(ItemStack itemStack, boolean bl) {
+    public void setDisplayItem(ItemStack itemStack, boolean bl) {
         if (!itemStack.isEmpty()) {
             itemStack = itemStack.copy();
             itemStack.setSize(1);
@@ -219,6 +219,16 @@ public class ItemFrameEntity extends DecorationEntity {
 
         if (bl && this.pos != null) {
             this.world.updateNeighborComparators(this.pos, Blocks.AIR);
+        }
+    }
+
+    @Override
+    public boolean replaceItem(int i, ItemStack itemStack) {
+        if (i == 0) {
+            this.setDisplayItem(itemStack);
+            return true;
+        } else {
+            return false;
         }
     }
 

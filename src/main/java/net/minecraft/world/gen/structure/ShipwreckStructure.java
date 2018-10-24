@@ -1,5 +1,7 @@
 package net.minecraft.world.gen.structure;
 
+import com.mojang.datafixers.Dynamic;
+import java.util.function.Function;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
@@ -9,6 +11,10 @@ import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
 public class ShipwreckStructure extends TempleFeature<ShipwreckConfiguration> {
+    public ShipwreckStructure(Function<Dynamic<?>, ? extends ShipwreckConfiguration> function) {
+        super(function);
+    }
+
     @Override
     protected String getName() {
         return "Shipwreck";
@@ -46,7 +52,7 @@ public class ShipwreckStructure extends TempleFeature<ShipwreckConfiguration> {
 
         public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            ShipwreckConfiguration shipwreckConfiguration = (ShipwreckConfiguration)chunkGenerator.getStructureConfiguration(biome, Feature.SHIPWRECK);
+            ShipwreckConfiguration shipwreckConfiguration = chunkGenerator.getStructureConfiguration(biome, Feature.SHIPWRECK);
             BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
             BlockPos blockPos = new BlockPos(i * 16, 90, j * 16);
             ShipwreckPieces.addPieces(

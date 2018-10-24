@@ -36,7 +36,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.commons.io.IOUtils;
-import org.lwjgl.opengl.GL;
 
 @Environment(EnvType.CLIENT)
 public class TitleScreen extends Screen {
@@ -94,7 +93,7 @@ public class TitleScreen extends Screen {
 
         this.ticks = RANDOM.nextFloat();
         this.outdatedGpuWarning = "";
-        if (!GL.getCapabilities().OpenGL20 && !GLX.isNextGen()) {
+        if (!GLX.m_91529298() && !GLX.isNextGen()) {
             this.outdatedGpuWarning = I18n.translate("title.oldgl1");
             this.warningInfo = I18n.translate("title.oldgl2");
             this.warningInfoLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
@@ -300,7 +299,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.13.2";
+        String string = "Minecraft 18w43a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {
@@ -339,7 +338,6 @@ public class TitleScreen extends Screen {
                 && e >= this.y1
                 && e <= this.y2) {
                 ConfirmChatLinkScreen confirmChatLinkScreen = new ConfirmChatLinkScreen(this, this.warningInfoLink, 13, true);
-                confirmChatLinkScreen.noWarning();
                 this.minecraft.openScreen(confirmChatLinkScreen);
                 return true;
             }

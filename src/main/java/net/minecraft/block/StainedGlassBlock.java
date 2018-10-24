@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.DyeColor;
@@ -28,16 +27,6 @@ public class StainedGlassBlock extends TransparentBlock {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
-    }
-
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
-    }
-
-    @Override
-    protected boolean hasSilkTouchDrops() {
-        return true;
     }
 
     @Override

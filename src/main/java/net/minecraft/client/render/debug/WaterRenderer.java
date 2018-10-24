@@ -61,7 +61,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         for (BlockPos blockPos3 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             FluidState fluidState2 = worldView.getFluidState(blockPos3);
             if (fluidState2.is(FluidTags.WATER)) {
-                DebugRenderer.renderText(
+                DebugRenderer.m_47639228(
                     String.valueOf(fluidState2.getLevel()),
                     blockPos3.getX() + 0.5,
                     blockPos3.getY() + fluidState2.getHeight(),

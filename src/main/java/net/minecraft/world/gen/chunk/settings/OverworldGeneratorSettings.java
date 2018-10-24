@@ -34,15 +34,11 @@ public class OverworldGeneratorSettings extends BaseChunkGeneratorSettings {
         return -1;
     }
 
-    public int getSeaLevel() {
-        return 63;
-    }
-
-    public double getDepthNoiseScaleX() {
+    public double getDepthNoiseScaleZ() {
         return 200.0;
     }
 
-    public double getDepthNoiseScaleZ() {
+    public double getDepthNoiseScaleX() {
         return 200.0;
     }
 
@@ -50,11 +46,11 @@ public class OverworldGeneratorSettings extends BaseChunkGeneratorSettings {
         return 0.5;
     }
 
-    public float getCoordinateScale() {
+    public float getHeightScale() {
         return 684.412F;
     }
 
-    public float getHeightScale() {
+    public float getCoordinateScale() {
         return 684.412F;
     }
 

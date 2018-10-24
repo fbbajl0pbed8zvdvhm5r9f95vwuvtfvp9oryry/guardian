@@ -2,9 +2,11 @@ package net.minecraft.world.gen.feature;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -18,8 +20,8 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public abstract class AbstractTreeFeature<T extends Configuration> extends Feature<T> {
-    public AbstractTreeFeature(boolean bl) {
-        super(bl);
+    public AbstractTreeFeature(Function<Dynamic<?>, ? extends T> function, boolean bl) {
+        super(function, bl);
     }
 
     protected boolean canReplace(Block block) {
@@ -79,7 +81,7 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
                         pooledMutable.set(blockPos2).move(direction);
                         if (!set.contains(pooledMutable)) {
                             BlockState blockState = worldAccess.getBlockState(pooledMutable);
-                            if (blockState.has(Properties.DISTANCE)) {
+                            if (blockState.m_32529332(Properties.DISTANCE)) {
                                 list.get(0).add(pooledMutable.immutable());
                                 this.doSetBlockState(worldAccess, pooledMutable, blockState.set(Properties.DISTANCE, 1));
                             }
@@ -97,7 +99,7 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
                         pooledMutable.set(blockPos3).move(direction2);
                         if (!set2.contains(pooledMutable) && !set3.contains(pooledMutable)) {
                             BlockState blockState2 = worldAccess.getBlockState(pooledMutable);
-                            if (blockState2.has(Properties.DISTANCE)) {
+                            if (blockState2.m_32529332(Properties.DISTANCE)) {
                                 int l = blockState2.get(Properties.DISTANCE);
                                 if (l > k + 1) {
                                     BlockState blockState3 = blockState2.set(Properties.DISTANCE, k + 1);

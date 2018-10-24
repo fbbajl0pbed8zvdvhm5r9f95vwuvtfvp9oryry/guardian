@@ -26,6 +26,7 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.dimension.DimensionType;
+import net.minecraft.world.gen.feature.Feature;
 
 public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
     public void accept(Consumer<Advancement> consumer) {
@@ -75,7 +76,7 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
                 true,
                 false
             )
-            .criterion("fortress", LocationTrigger.Instance.located(LocationPredicate.inStructure("Fortress")))
+            .criterion("fortress", LocationTrigger.Instance.located(LocationPredicate.inStructure(Feature.FORTRESS)))
             .build(consumer, "nether/find_fortress");
         Advancement advancement4 = Advancement.Builder.create()
             .parent(advancement)

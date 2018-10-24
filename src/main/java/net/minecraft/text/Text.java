@@ -23,9 +23,11 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.unmapped.C_77723852;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 import net.minecraft.util.Utils;
+import net.minecraft.util.math.BlockPos;
 
 public interface Text extends Message, Iterable<Text> {
     Text setStyle(Style style);
@@ -204,18 +206,18 @@ public interface Text extends Message, Iterable<Text> {
             if (!jsonElement.isJsonObject()) {
                 if (jsonElement.isJsonArray()) {
                     JsonArray jsonArray3 = jsonElement.getAsJsonArray();
-                    Text text9 = null;
+                    Text text12 = null;
 
                     for (JsonElement jsonElement2 : jsonArray3) {
-                        Text text10 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
-                        if (text9 == null) {
-                            text9 = text10;
+                        Text text13 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
+                        if (text12 == null) {
+                            text12 = text13;
                         } else {
-                            text9.append(text10);
+                            text12.append(text13);
                         }
                     }
 
-                    return text9;
+                    return text12;
                 } else {
                     throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                 }
@@ -256,12 +258,28 @@ public interface Text extends Message, Iterable<Text> {
                     }
                 } else if (jsonObject.has("selector")) {
                     text = new SelectorText(JsonUtils.getString(jsonObject, "selector"));
+                } else if (jsonObject.has("keybind")) {
+                    text = new KeyBindingText(JsonUtils.getString(jsonObject, "keybind"));
                 } else {
-                    if (!jsonObject.has("keybind")) {
+                    if (!jsonObject.has("nbt")) {
                         throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                     }
 
-                    text = new KeyBindingText(JsonUtils.getString(jsonObject, "keybind"));
+                    String string2 = JsonUtils.getString(jsonObject, "nbt");
+                    boolean bl = JsonUtils.getBooleanOrDefault(jsonObject, "interpret", false);
+                    if (jsonObject.has("block")) {
+                        JsonObject jsonObject3 = JsonUtils.getJsonObject(jsonObject, "block");
+                        int j = JsonUtils.getInteger(jsonObject3, "x");
+                        int k = JsonUtils.getInteger(jsonObject3, "y");
+                        int l = JsonUtils.getInteger(jsonObject3, "z");
+                        text = new C_77723852.C_19214540(string2, bl, new BlockPos(j, k, l));
+                    } else {
+                        if (!jsonObject.has("entity")) {
+                            throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
+                        }
+
+                        text = new C_77723852.C_21689447(string2, bl, JsonUtils.getString(jsonObject, "entity"));
+                    }
                 }
 
                 if (jsonObject.has("extra")) {
@@ -270,8 +288,8 @@ public interface Text extends Message, Iterable<Text> {
                         throw new JsonParseException("Unexpected empty array of components");
                     }
 
-                    for (int j = 0; j < jsonArray2.size(); j++) {
-                        text.append(this.deserialize(jsonArray2.get(j), type, jsonDeserializationContext));
+                    for (int m = 0; m < jsonArray2.size(); m++) {
+                        text.append(this.deserialize(jsonArray2.get(m), type, jsonDeserializationContext));
                     }
                 }
 
@@ -335,13 +353,33 @@ public interface Text extends Message, Iterable<Text> {
             } else if (text instanceof SelectorText) {
                 SelectorText selectorText = (SelectorText)text;
                 jsonObject.addProperty("selector", selectorText.getPattern());
+            } else if (text instanceof KeyBindingText) {
+                KeyBindingText keyBindingText = (KeyBindingText)text;
+                jsonObject.addProperty("keybind", keyBindingText.getName());
             } else {
-                if (!(text instanceof KeyBindingText)) {
+                if (!(text instanceof C_77723852)) {
                     throw new IllegalArgumentException("Don't know how to serialize " + text + " as a Component");
                 }
 
-                KeyBindingText keyBindingText = (KeyBindingText)text;
-                jsonObject.addProperty("keybind", keyBindingText.getName());
+                C_77723852 c_77723852 = (C_77723852)text;
+                jsonObject.addProperty("nbt", c_77723852.m_13463680());
+                jsonObject.addProperty("interpret", c_77723852.m_65782461());
+                if (text instanceof C_77723852.C_19214540) {
+                    C_77723852.C_19214540 c_19214540 = (C_77723852.C_19214540)text;
+                    BlockPos blockPos = c_19214540.m_05535296();
+                    jsonObject.add("block", Utils.make(new JsonObject(), jsonObjectx -> {
+                        jsonObjectx.addProperty("x", blockPos.getX());
+                        jsonObjectx.addProperty("y", blockPos.getY());
+                        jsonObjectx.addProperty("z", blockPos.getZ());
+                    }));
+                } else {
+                    if (!(text instanceof C_77723852.C_21689447)) {
+                        throw new IllegalArgumentException("Don't know how to serialize " + text + " as a Component");
+                    }
+
+                    C_77723852.C_21689447 c_21689447 = (C_77723852.C_21689447)text;
+                    jsonObject.addProperty("entity", c_21689447.m_40376430());
+                }
             }
 
             return jsonObject;

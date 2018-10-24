@@ -317,7 +317,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         int i = this.random.nextInt(3);
         if (i < 2 && this.random.nextFloat() < 0.5F * localDifficulty.getMultiplier()) {
             i++;
@@ -325,7 +325,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         int j = 1 << i;
         this.setSize(j, true);
-        return super.initialize(localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
     }
 
     protected SoundEvent getJumpSound() {

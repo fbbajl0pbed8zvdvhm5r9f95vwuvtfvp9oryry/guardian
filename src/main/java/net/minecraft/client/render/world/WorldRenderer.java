@@ -16,12 +16,12 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BannerBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.EnderChestBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.SignBlock;
-import net.minecraft.block.SkullBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
@@ -64,6 +64,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ItemParticleOptions;
 import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BoneMealItem;
 import net.minecraft.item.Item;
@@ -88,6 +89,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vector3d;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -1716,7 +1718,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 BlockMiningProgress blockMiningProgress = iterator.next();
                 BlockPos blockPos = blockMiningProgress.getPos();
                 Block block = this.world.getBlockState(blockPos).getBlock();
-                if (!(block instanceof ChestBlock) && !(block instanceof EnderChestBlock) && !(block instanceof SignBlock) && !(block instanceof SkullBlock)) {
+                if (!(block instanceof ChestBlock) && !(block instanceof EnderChestBlock) && !(block instanceof SignBlock) && !(block instanceof BannerBlock)) {
                     double h = blockPos.getX() - d;
                     double i = blockPos.getY() - e;
                     double j = blockPos.getZ() - g;
@@ -1892,11 +1894,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     @Override
-    public void notifyLightChanged(BlockPos blockPos) {
-        this.lightChanges.add(blockPos.immutable());
-    }
-
-    @Override
     public void notifyRegionChanged(int i, int j, int k, int l, int m, int n) {
         this.setDirty(i - 1, j - 1, k - 1, l + 1, m + 1, n + 1, false);
     }
@@ -1924,7 +1921,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     private void notifyEntitiesOfRecord(World world, BlockPos blockPos, boolean bl) {
-        for (LivingEntity livingEntity : world.getEntitiesOfType(LivingEntity.class, new Box(blockPos).expand(3.0))) {
+        for (LivingEntity livingEntity : world.getEntities(LivingEntity.class, new Box(blockPos).expand(3.0))) {
             livingEntity.setRecordPlayingNearby(blockPos, bl);
         }
     }
@@ -1933,6 +1930,10 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     public void playSound(
         @Nullable PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h
     ) {
+    }
+
+    @Override
+    public void playSound(@Nullable PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, Entity entity, float f, float g) {
     }
 
     @Override
@@ -1947,7 +1948,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Exception while adding particle");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being added");
-            crashReportCategory.add("ID", particleOptions.getType().getKey());
+            crashReportCategory.add("ID", Registry.PARTICLE_TYPE.getKey((ParticleType<? extends ParticleOptions>)particleOptions.getType()));
             crashReportCategory.add("Parameters", particleOptions.writeToString());
             crashReportCategory.add("Position", () -> CrashReportCategory.formatPosition(d, e, f));
             throw new CrashException(crashReport);
@@ -2284,7 +2285,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             case 2001:
                 BlockState blockState = Block.deserialize(j);
                 if (!blockState.isAir()) {
-                    BlockSounds blockSounds = blockState.getBlock().getSounds();
+                    BlockSounds blockSounds = blockState.m_40112543();
                     this.world
                         .playSound(
                             blockPos,

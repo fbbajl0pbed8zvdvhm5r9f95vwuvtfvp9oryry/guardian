@@ -2,29 +2,54 @@ package net.minecraft.world.chunk;
 
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_04050123;
+import net.minecraft.unmapped.C_23010493;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.BlockView;
 
-public interface ChunkSource extends AutoCloseable {
+public abstract class ChunkSource implements C_23010493, AutoCloseable {
     @Nullable
-    WorldChunk getChunk(int i, int j, boolean bl, boolean bl2);
-
-    @Nullable
-    default ChunkAccess getChunkForWorldGen(int i, int j, boolean bl) {
-        WorldChunk worldChunk = this.getChunk(i, j, true, false);
-        if (worldChunk == null && bl) {
-            throw new UnsupportedOperationException("Could not create an empty chunk");
-        } else {
-            return worldChunk;
-        }
+    public WorldChunk m_67323892(int i, int j, boolean bl) {
+        return (WorldChunk)this.getChunk(i, j, ChunkStatus.FULL_CHUNK, bl);
     }
 
-    boolean tick(BooleanSupplier booleanSupplier);
+    @Nullable
+    @Override
+    public BlockView m_16648713(int i, int j) {
+        return this.getChunk(i, j, ChunkStatus.EMPTY, false);
+    }
 
-    String getDebugInfo();
+    public boolean m_78010890(int i, int j) {
+        return this.getChunk(i, j, ChunkStatus.FULL_CHUNK, false) != null;
+    }
 
-    ChunkGenerator<?> getGenerator();
+    @Nullable
+    public abstract ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl);
+
+    @Environment(EnvType.CLIENT)
+    public abstract void tick(BooleanSupplier booleanSupplier);
+
+    public abstract String getDebugInfo();
+
+    public abstract ChunkGenerator<?> getGenerator();
 
     @Override
-    default void close() {
+    public void close() {
+    }
+
+    public abstract C_04050123 m_42492483();
+
+    public void m_31486492(boolean bl, boolean bl2) {
+    }
+
+    public void m_51642709(ChunkPos chunkPos, boolean bl) {
+    }
+
+    public boolean m_58065033(Entity entity) {
+        return true;
     }
 }
 

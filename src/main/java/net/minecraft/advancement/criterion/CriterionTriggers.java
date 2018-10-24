@@ -4,6 +4,8 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_14244240;
+import net.minecraft.unmapped.C_63270582;
 
 public class CriterionTriggers {
     private static final Map<Identifier, CriterionTrigger<?>> ALL = Maps.newHashMap();
@@ -38,6 +40,8 @@ public class CriterionTriggers {
     public static final NetherTravelTrigger NETHER_TRAVEL = register(new NetherTravelTrigger());
     public static final FishingRodHookedTrigger FISHING_ROD_HOOKED = register(new FishingRodHookedTrigger());
     public static final ChanneledLightningTrigger CHANNELED_LIGHTNING = register(new ChanneledLightningTrigger());
+    public static final C_14244240 f_30871016 = register(new C_14244240());
+    public static final C_63270582 f_62870089 = register(new C_63270582());
 
     private static <T extends CriterionTrigger<?>> T register(T criterionTrigger) {
         if (ALL.containsKey(criterionTrigger.getId())) {

@@ -3,7 +3,7 @@ package net.minecraft.server.world.tick;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.tick.TickPriority;
 
-public class ScheduledTick<T> implements Comparable<ScheduledTick<T>> {
+public class ScheduledTick<T> implements Comparable<ScheduledTick<?>> {
     private static long idCounter;
     private final T type;
     public final BlockPos pos;
@@ -29,7 +29,7 @@ public class ScheduledTick<T> implements Comparable<ScheduledTick<T>> {
             return false;
         }
 
-        ScheduledTick scheduledTick = (ScheduledTick)object;
+        ScheduledTick<?> scheduledTick = (ScheduledTick<?>)object;
         return this.pos.equals(scheduledTick.pos) && this.type == scheduledTick.type;
     }
 
@@ -38,20 +38,14 @@ public class ScheduledTick<T> implements Comparable<ScheduledTick<T>> {
         return this.pos.hashCode();
     }
 
-    public int compareTo(ScheduledTick scheduledTick) {
-        if (this.time < scheduledTick.time) {
-            return -1;
-        } else if (this.time > scheduledTick.time) {
-            return 1;
-        } else if (this.priority.ordinal() < scheduledTick.priority.ordinal()) {
-            return -1;
-        } else if (this.priority.ordinal() > scheduledTick.priority.ordinal()) {
-            return 1;
-        } else if (this.id < scheduledTick.id) {
-            return -1;
-        } else {
-            return this.id > scheduledTick.id ? 1 : 0;
+    public int compareTo(ScheduledTick<?> scheduledTick) {
+        int i = Long.compare(this.time, scheduledTick.time);
+        if (i != 0) {
+            return i;
         }
+
+        i = Integer.compare(this.priority.ordinal(), scheduledTick.priority.ordinal());
+        return i != 0 ? i : Long.compare(this.id, scheduledTick.id);
     }
 
     @Override

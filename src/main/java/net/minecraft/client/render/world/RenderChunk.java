@@ -122,9 +122,9 @@ public class RenderChunk {
                 chunkCompileTask.getLock().unlock();
             }
 
-            C_07934004 c_07934004 = C_07934004.m_51598896(world, blockPos.add(-1, -1, -1), blockPos.add(16, 16, 16), 1);
             ChunkOcclusionGraph chunkOcclusionGraph = new ChunkOcclusionGraph();
             Set<BlockEntity> set = Sets.newHashSet();
+            C_07934004 c_07934004 = chunkCompileTask.m_67283478();
             if (c_07934004 != null) {
                 updateCounter++;
                 boolean[] bls = new boolean[BlockLayer.values().length];
@@ -230,7 +230,10 @@ public class RenderChunk {
 
         try {
             this.cancelCompile();
-            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.REBUILD_CHUNK, this.squaredDistanceToPlayer());
+            BlockPos blockPos = this.origin.immutable();
+            int i = 1;
+            C_07934004 c_07934004 = C_07934004.m_51598896(this.world, blockPos.add(-1, -1, -1), blockPos.add(16, 16, 16), 1);
+            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.REBUILD_CHUNK, this.squaredDistanceToPlayer(), c_07934004);
             return this.pendingTask;
         } finally {
             this.taskLock.unlock();
@@ -251,7 +254,7 @@ public class RenderChunk {
                 this.pendingTask = null;
             }
 
-            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.RESORT_TRANSPARENCY, this.squaredDistanceToPlayer());
+            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.RESORT_TRANSPARENCY, this.squaredDistanceToPlayer(), null);
             this.pendingTask.setCompiledChunk(this.compiled);
             return this.pendingTask;
         } finally {

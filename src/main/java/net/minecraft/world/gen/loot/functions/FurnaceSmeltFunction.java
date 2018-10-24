@@ -2,27 +2,25 @@ package net.minecraft.world.gen.loot.functions;
 
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.gen.loot.LootContext;
-import net.minecraft.world.gen.loot.conditions.LootItemCondition;
+import net.minecraft.world.gen.loot.properties.LootEntityProperty;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class FurnaceSmeltFunction extends LootItemFunction {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public FurnaceSmeltFunction(LootItemCondition[] lootItemConditions) {
-        super(lootItemConditions);
+    private FurnaceSmeltFunction(LootEntityProperty[] lootEntityPropertys) {
+        super(lootEntityPropertys);
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
+    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
         if (itemStack.isEmpty()) {
             return itemStack;
         }
@@ -52,18 +50,19 @@ public class FurnaceSmeltFunction extends LootItemFunction {
         return null;
     }
 
-    public static class Serializer extends LootItemFunction.Serializer<FurnaceSmeltFunction> {
+    public static LootItemFunction.C_16118229<?> m_91804864() {
+        return m_79190698(FurnaceSmeltFunction::new);
+    }
+
+    public static class Serializer extends LootItemFunction.C_95443618<FurnaceSmeltFunction> {
         protected Serializer() {
             super(new Identifier("furnace_smelt"), FurnaceSmeltFunction.class);
         }
 
-        public void serialize(JsonObject jsonObject, FurnaceSmeltFunction furnaceSmeltFunction, JsonSerializationContext jsonSerializationContext) {
-        }
-
-        public FurnaceSmeltFunction deserialize(
-            JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions
+        public FurnaceSmeltFunction m_82384921(
+            JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootEntityProperty[] lootEntityPropertys
         ) {
-            return new FurnaceSmeltFunction(lootItemConditions);
+            return new FurnaceSmeltFunction(lootEntityPropertys);
         }
     }
 }

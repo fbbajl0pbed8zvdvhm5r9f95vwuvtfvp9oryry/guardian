@@ -63,7 +63,9 @@ public class ZombieEntity extends MonsterEntity {
     protected static final EntityAttribute REINFORCEMENTS_ATTRIBUTE = new RangedEntityAttribute(null, "zombie.spawnReinforcements", 0.0, 0.0, 1.0)
         .setDisplayName("Spawn Reinforcements Chance");
     private static final UUID BABY_SPEED_ID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
-    private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 1);
+    private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(
+        BABY_SPEED_ID, "Baby speed boost", 0.5, AttributeModifier.C_61314145.MULTIPLY_BASE
+    );
     private static final DataAttribute<Boolean> BABY = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
@@ -97,7 +99,7 @@ public class ZombieEntity extends MonsterEntity {
         this.goalSelector.addGoal(2, new ZombieAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(6, new WanderThroughVillageAtNightGoal(this, 1.0, false));
         this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, true, ZombiePigmanEntity.class));
+        this.targetSelector.addGoal(1, new RevengeGoal(this).m_30474081(ZombiePigmanEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
@@ -315,10 +317,11 @@ public class ZombieEntity extends MonsterEntity {
                             && !this.world.containsFluid(zombieEntity.getShape())) {
                             this.world.addEntity(zombieEntity);
                             zombieEntity.setAttackTarget(livingEntity);
-                            zombieEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null, null);
-                            this.getAttribute(REINFORCEMENTS_ATTRIBUTE).addModifier(new AttributeModifier("Zombie reinforcement caller charge", -0.05F, 0));
+                            zombieEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null, null);
+                            this.getAttribute(REINFORCEMENTS_ATTRIBUTE)
+                                .addModifier(new AttributeModifier("Zombie reinforcement caller charge", -0.05F, AttributeModifier.C_61314145.ADDITION));
                             zombieEntity.getAttribute(REINFORCEMENTS_ATTRIBUTE)
-                                .addModifier(new AttributeModifier("Zombie reinforcement callee charge", -0.05F, 0));
+                                .addModifier(new AttributeModifier("Zombie reinforcement callee charge", -0.05F, AttributeModifier.C_61314145.ADDITION));
                             break;
                         }
                     }
@@ -430,7 +433,7 @@ public class ZombieEntity extends MonsterEntity {
             ZombieVillagerEntity zombieVillagerEntity = new ZombieVillagerEntity(this.world);
             zombieVillagerEntity.copyPositionAndRotationFrom(villagerEntity);
             this.world.removeEntity(villagerEntity);
-            zombieVillagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), new ZombieEntity.Data(false), null);
+            zombieVillagerEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), new ZombieEntity.Data(false), null);
             zombieVillagerEntity.setProfession(villagerEntity.getProfession());
             zombieVillagerEntity.setBaby(villagerEntity.isBaby());
             zombieVillagerEntity.setNoAi(villagerEntity.isNoAi());
@@ -461,31 +464,31 @@ public class ZombieEntity extends MonsterEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
         float f = localDifficulty.getMultiplier();
         this.setCanPickupLoot(this.random.nextFloat() < 0.55F * f);
         if (entityData == null) {
-            entityData = new ZombieEntity.Data(this.world.random.nextFloat() < 0.05F);
+            entityData = new ZombieEntity.Data(worldAccess.getRandom().nextFloat() < 0.05F);
         }
 
         if (entityData instanceof ZombieEntity.Data) {
             ZombieEntity.Data data = (ZombieEntity.Data)entityData;
             if (data.baby) {
                 this.setBaby(true);
-                if (this.world.random.nextFloat() < 0.05) {
-                    List<ChickenEntity> list = this.world.getEntitiesOfType(ChickenEntity.class, this.getShape().grown(5.0, 3.0, 5.0), EntityFilter.NOT_RIDING);
+                if (worldAccess.getRandom().nextFloat() < 0.05) {
+                    List<ChickenEntity> list = worldAccess.getEntities(ChickenEntity.class, this.getShape().grown(5.0, 3.0, 5.0), EntityFilter.NOT_RIDING);
                     if (!list.isEmpty()) {
                         ChickenEntity chickenEntity = list.get(0);
                         chickenEntity.setHasJockey(true);
                         this.startRiding(chickenEntity);
                     }
-                } else if (this.world.random.nextFloat() < 0.05) {
+                } else if (worldAccess.getRandom().nextFloat() < 0.05) {
                     ChickenEntity chickenEntity2 = new ChickenEntity(this.world);
                     chickenEntity2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-                    chickenEntity2.initialize(localDifficulty, null, null);
+                    chickenEntity2.initialize(worldAccess, localDifficulty, null, null);
                     chickenEntity2.setHasJockey(true);
-                    this.world.addEntity(chickenEntity2);
+                    worldAccess.addEntity(chickenEntity2);
                     this.startRiding(chickenEntity2);
                 }
             }
@@ -518,15 +521,19 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     protected void applyAttributeModifiers(float f) {
-        this.getAttribute(EntityAttributes.KNOCKBACK_RESISTANCE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextDouble() * 0.05F, 0));
+        this.getAttribute(EntityAttributes.KNOCKBACK_RESISTANCE)
+            .addModifier(new AttributeModifier("Random spawn bonus", this.random.nextDouble() * 0.05F, AttributeModifier.C_61314145.ADDITION));
         double d = this.random.nextDouble() * 1.5 * f;
         if (d > 1.0) {
-            this.getAttribute(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random zombie-spawn bonus", d, 2));
+            this.getAttribute(EntityAttributes.FOLLOW_RANGE)
+                .addModifier(new AttributeModifier("Random zombie-spawn bonus", d, AttributeModifier.C_61314145.MULTIPLY_TOTAL));
         }
 
         if (this.random.nextFloat() < f * 0.05F) {
-            this.getAttribute(REINFORCEMENTS_ATTRIBUTE).addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 0.25 + 0.5, 0));
-            this.getAttribute(EntityAttributes.MAX_HEALTH).addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 3.0 + 1.0, 2));
+            this.getAttribute(REINFORCEMENTS_ATTRIBUTE)
+                .addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 0.25 + 0.5, AttributeModifier.C_61314145.ADDITION));
+            this.getAttribute(EntityAttributes.MAX_HEALTH)
+                .addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 3.0 + 1.0, AttributeModifier.C_61314145.MULTIPLY_TOTAL));
             this.setCanBreakDoors(this.shouldBreakDoors());
         }
     }

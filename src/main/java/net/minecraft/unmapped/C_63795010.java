@@ -129,7 +129,6 @@ public class C_63795010 {
         f_91175281.info("World optimizaton finished after {} ms", l);
         map.values().forEach(AnvilChunkStorage::flush);
         this.f_70966317.save();
-        this.f_36233940.forceSave();
         this.f_27652231 = true;
     }
 

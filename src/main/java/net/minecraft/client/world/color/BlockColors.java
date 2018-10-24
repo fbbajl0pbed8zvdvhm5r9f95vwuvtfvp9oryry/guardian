@@ -14,8 +14,8 @@ import net.minecraft.block.state.property.Half;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.BlockBiomeView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class BlockColors {
@@ -24,26 +24,26 @@ public class BlockColors {
     public static BlockColors create() {
         BlockColors blockColors = new BlockColors();
         blockColors.register(
-            (blockState, worldView, blockPos, i) -> worldView != null && blockPos != null
-                ? BiomeColors.getGrassColor(worldView, blockState.get(DoublePlantBlock.HALF) == Half.UPPER ? blockPos.down() : blockPos)
+            (blockState, blockBiomeView, blockPos, i) -> blockBiomeView != null && blockPos != null
+                ? BiomeColors.getGrassColor(blockBiomeView, blockState.get(DoublePlantBlock.HALF) == Half.UPPER ? blockPos.down() : blockPos)
                 : -1,
             Blocks.LARGE_FERN,
             Blocks.TALL_GRASS
         );
         blockColors.register(
-            (blockState, worldView, blockPos, i) -> worldView != null && blockPos != null
-                ? BiomeColors.getGrassColor(worldView, blockPos)
+            (blockState, blockBiomeView, blockPos, i) -> blockBiomeView != null && blockPos != null
+                ? BiomeColors.getGrassColor(blockBiomeView, blockPos)
                 : GrassColors.getColor(0.5, 1.0),
             Blocks.GRASS_BLOCK,
             Blocks.FERN,
             Blocks.GRASS,
             Blocks.POTTED_FERN
         );
-        blockColors.register((blockState, worldView, blockPos, i) -> FoliageColors.getSpruceColor(), Blocks.SPRUCE_LEAVES);
-        blockColors.register((blockState, worldView, blockPos, i) -> FoliageColors.getBirchColor(), Blocks.BIRCH_LEAVES);
+        blockColors.register((blockState, blockBiomeView, blockPos, i) -> FoliageColors.getSpruceColor(), Blocks.SPRUCE_LEAVES);
+        blockColors.register((blockState, blockBiomeView, blockPos, i) -> FoliageColors.getBirchColor(), Blocks.BIRCH_LEAVES);
         blockColors.register(
-            (blockState, worldView, blockPos, i) -> worldView != null && blockPos != null
-                ? BiomeColors.getFoliageColor(worldView, blockPos)
+            (blockState, blockBiomeView, blockPos, i) -> blockBiomeView != null && blockPos != null
+                ? BiomeColors.getFoliageColor(blockBiomeView, blockPos)
                 : FoliageColors.getDefaultColor(),
             Blocks.OAK_LEAVES,
             Blocks.JUNGLE_LEAVES,
@@ -52,26 +52,27 @@ public class BlockColors {
             Blocks.VINE
         );
         blockColors.register(
-            (blockState, worldView, blockPos, i) -> worldView != null && blockPos != null ? BiomeColors.getWaterColor(worldView, blockPos) : -1,
+            (blockState, blockBiomeView, blockPos, i) -> blockBiomeView != null && blockPos != null ? BiomeColors.getWaterColor(blockBiomeView, blockPos) : -1,
             Blocks.WATER,
             Blocks.BUBBLE_COLUMN,
             Blocks.CAULDRON
         );
         blockColors.register(
-            (blockState, worldView, blockPos, i) -> RedstoneWireBlock.getColorForPower(blockState.get(RedstoneWireBlock.POWER)), Blocks.REDSTONE_WIRE
+            (blockState, blockBiomeView, blockPos, i) -> RedstoneWireBlock.getColorForPower(blockState.get(RedstoneWireBlock.POWER)), Blocks.REDSTONE_WIRE
         );
         blockColors.register(
-            (blockState, worldView, blockPos, i) -> worldView != null && blockPos != null ? BiomeColors.getGrassColor(worldView, blockPos) : -1, Blocks.REEDS
+            (blockState, blockBiomeView, blockPos, i) -> blockBiomeView != null && blockPos != null ? BiomeColors.getGrassColor(blockBiomeView, blockPos) : -1,
+            Blocks.REEDS
         );
-        blockColors.register((blockState, worldView, blockPos, i) -> 14731036, Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM);
-        blockColors.register((blockState, worldView, blockPos, i) -> {
+        blockColors.register((blockState, blockBiomeView, blockPos, i) -> 14731036, Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM);
+        blockColors.register((blockState, blockBiomeView, blockPos, i) -> {
             int j = blockState.get(StemBlock.AGE);
             int k = j * 32;
             int l = 255 - j * 8;
             int m = j * 4;
             return k << 16 | l << 8 | m;
         }, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM);
-        blockColors.register((blockState, worldView, blockPos, i) -> worldView != null && blockPos != null ? 2129968 : 7455580, Blocks.LILY_PAD);
+        blockColors.register((blockState, blockBiomeView, blockPos, i) -> blockBiomeView != null && blockPos != null ? 2129968 : 7455580, Blocks.LILY_PAD);
         return blockColors;
     }
 
@@ -85,9 +86,9 @@ public class BlockColors {
         return mapColor != null ? mapColor.color : -1;
     }
 
-    public int get(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
+    public int get(BlockState blockState, @Nullable BlockBiomeView blockBiomeView, @Nullable BlockPos blockPos, int i) {
         BlockColor blockColor = this.registry.get(Registry.BLOCK.getId(blockState.getBlock()));
-        return blockColor == null ? -1 : blockColor.getColor(blockState, worldView, blockPos, i);
+        return blockColor == null ? -1 : blockColor.getColor(blockState, blockBiomeView, blockPos, i);
     }
 
     public void register(BlockColor blockColor, Block... blocks) {

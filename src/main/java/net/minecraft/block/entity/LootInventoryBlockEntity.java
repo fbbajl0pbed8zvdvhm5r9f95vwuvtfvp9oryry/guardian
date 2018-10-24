@@ -9,11 +9,13 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_70034155;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.Lootable;
 import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootContextParameters;
 import net.minecraft.world.gen.loot.LootTable;
 
 public abstract class LootInventoryBlockEntity extends InventoryBlockEntity implements Lootable {
@@ -59,20 +61,14 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
         if (this.lootTableId != null && this.world.getServer() != null) {
             LootTable lootTable = this.world.getServer().getLootTables().get(this.lootTableId);
             this.lootTableId = null;
-            Random random;
-            if (this.lootTableSeed == 0L) {
-                random = new Random();
-            } else {
-                random = new Random(this.lootTableSeed);
-            }
-
-            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
-            builder.setPos(this.pos);
+            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world)
+                .setParameter(LootContextParameters.POSITION, new BlockPos(this.pos))
+                .setOptionalRandomSeed(this.lootTableSeed);
             if (playerEntity != null) {
                 builder.setLuck(playerEntity.getLuck());
             }
 
-            lootTable.fill(this, random, builder.build());
+            lootTable.fill(this, builder.build(C_70034155.f_44304498));
         }
     }
 
@@ -96,7 +92,6 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
     }
 
     @Nullable
-    @Override
     public Text getCustomName() {
         return this.customName;
     }

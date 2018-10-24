@@ -1,9 +1,12 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
@@ -11,7 +14,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FurnaceBlock;
-import net.minecraft.block.GlassPaneBlock;
 import net.minecraft.block.IronBarsBlock;
 import net.minecraft.block.LadderBlock;
 import net.minecraft.block.SlabBlock;
@@ -260,7 +262,9 @@ public class VillagePieces {
             this.fillWithOutline(worldAccess, structureBox, 0, 1, 0, 9, 4, 6, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 0, 0, 9, 0, 6, blockState, blockState, false);
             this.fillWithOutline(worldAccess, structureBox, 0, 4, 0, 9, 4, 6, blockState, blockState, false);
-            this.fillWithOutline(worldAccess, structureBox, 0, 5, 0, 9, 5, 6, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
+            this.fillWithOutline(
+                worldAccess, structureBox, 0, 5, 0, 9, 5, 6, Blocks.SMOOTH_STONE_SLAB.defaultState(), Blocks.SMOOTH_STONE_SLAB.defaultState(), false
+            );
             this.fillWithOutline(worldAccess, structureBox, 1, 5, 1, 8, 5, 5, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 1, 1, 0, 2, 3, 0, blockState4, blockState4, false);
             this.fillWithOutline(worldAccess, structureBox, 0, 1, 0, 0, 4, 0, blockState6, blockState6, false);
@@ -284,19 +288,15 @@ public class VillagePieces {
             this.setBlockState(worldAccess, blockState, 6, 1, 3, structureBox);
             this.setBlockState(worldAccess, Blocks.FURNACE.defaultState().set(FurnaceBlock.FACING, Direction.SOUTH), 6, 2, 3, structureBox);
             this.setBlockState(worldAccess, Blocks.FURNACE.defaultState().set(FurnaceBlock.FACING, Direction.SOUTH), 6, 3, 3, structureBox);
-            this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE), 8, 1, 1, structureBox);
+            this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE), 8, 1, 1, structureBox);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 4, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 4, structureBox
             );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 2, 6, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 4, 2, 6, structureBox
-            );
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 2, 2, 6, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 4, 2, 6, structureBox);
             this.setBlockState(worldAccess, blockState7, 2, 1, 4, structureBox);
             this.setBlockState(worldAccess, Blocks.OAK_PRESSURE_PLATE.defaultState(), 2, 2, 4, structureBox);
             this.setBlockState(worldAccess, blockState4, 1, 1, 5, structureBox);
@@ -411,32 +411,26 @@ public class VillagePieces {
             this.setBlockState(worldAccess, blockState6, 8, 2, 1, structureBox);
             this.setBlockState(worldAccess, blockState6, 8, 2, 4, structureBox);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 3, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 3, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 8, 2, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 3, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 8, 2, 3, structureBox
             );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 2, 5, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 3, 2, 5, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 2, 0, structureBox
-            );
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 2, 2, 5, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 3, 2, 5, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 5, 2, 0, structureBox);
             this.setBlockState(worldAccess, blockState7, 2, 1, 3, structureBox);
             this.setBlockState(worldAccess, Blocks.OAK_PRESSURE_PLATE.defaultState(), 2, 2, 3, structureBox);
             this.setBlockState(worldAccess, blockState5, 1, 1, 4, structureBox);
             this.setBlockState(worldAccess, blockState10, 2, 1, 4, structureBox);
             this.setBlockState(worldAccess, blockState12, 1, 1, 3, structureBox);
-            BlockState blockState13 = Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE);
+            BlockState blockState13 = Blocks.SMOOTH_STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE);
             this.fillWithOutline(worldAccess, structureBox, 5, 0, 1, 7, 0, 3, blockState13, blockState13, false);
             this.setBlockState(worldAccess, blockState13, 6, 1, 1, structureBox);
             this.setBlockState(worldAccess, blockState13, 6, 1, 2, structureBox);
@@ -773,10 +767,10 @@ public class VillagePieces {
             this.fillWithOutline(worldAccess, structureBox, 1, 1, 0, 2, 3, 0, blockState2, blockState2, false);
             this.fillWithOutline(worldAccess, structureBox, 1, 1, 4, 2, 3, 4, blockState2, blockState2, false);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 3, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 3, 2, 2, structureBox
             );
             if (this.tablePosition > 0) {
                 this.setBlockState(
@@ -950,44 +944,42 @@ public class VillagePieces {
             this.setBlockState(worldAccess, blockState7, 0, 2, 1, structureBox);
             this.setBlockState(worldAccess, blockState7, 0, 2, 4, structureBox);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 3, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 3, structureBox
             );
             this.setBlockState(worldAccess, blockState7, 4, 2, 0, structureBox);
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 2, 0, structureBox
-            );
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 5, 2, 0, structureBox);
             this.setBlockState(worldAccess, blockState7, 6, 2, 0, structureBox);
             this.setBlockState(worldAccess, blockState7, 8, 2, 1, structureBox);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 8, 2, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 3, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 8, 2, 3, structureBox
             );
             this.setBlockState(worldAccess, blockState7, 8, 2, 4, structureBox);
             this.setBlockState(worldAccess, blockState6, 8, 2, 5, structureBox);
             this.setBlockState(worldAccess, blockState7, 8, 2, 6, structureBox);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 7, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 8, 2, 7, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 8, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 8, 2, 8, structureBox
             );
             this.setBlockState(worldAccess, blockState7, 8, 2, 9, structureBox);
             this.setBlockState(worldAccess, blockState7, 2, 2, 6, structureBox);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 2, 2, 7, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 2, 2, 7, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 2, 2, 8, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 2, 2, 8, structureBox
             );
             this.setBlockState(worldAccess, blockState7, 2, 2, 9, structureBox);
             this.setBlockState(worldAccess, blockState7, 4, 4, 10, structureBox);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 4, 10, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 5, 4, 10, structureBox
             );
             this.setBlockState(worldAccess, blockState7, 6, 4, 10, structureBox);
             this.setBlockState(worldAccess, blockState6, 5, 5, 10, structureBox);
@@ -1084,60 +1076,40 @@ public class VillagePieces {
             this.fillWithOutline(worldAccess, structureBox, 1, 2, 5, 7, 4, 5, blockState5, blockState5, false);
             this.fillWithOutline(worldAccess, structureBox, 8, 2, 1, 8, 4, 4, blockState5, blockState5, false);
             this.fillWithOutline(worldAccess, structureBox, 1, 2, 0, 7, 4, 0, blockState5, blockState5, false);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 4, 2, 0, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 5, 2, 0, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 6, 2, 0, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 4, 3, 0, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 5, 3, 0, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 6, 3, 0, structureBox);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 4, 2, 0, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 2, 0, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 3, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 6, 2, 0, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 3, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 4, 3, 0, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 3, 3, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 3, 0, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 8, 2, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 6, 3, 0, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 8, 2, 3, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 8, 3, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 3, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 8, 3, 3, structureBox
             );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 3, 2, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 3, 3, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 2, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 3, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 3, 2, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 3, 3, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 2, 5, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 3, 2, 5, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 2, 5, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 6, 2, 5, structureBox
-            );
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 2, 2, 5, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 3, 2, 5, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 5, 2, 5, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 6, 2, 5, structureBox);
             this.fillWithOutline(worldAccess, structureBox, 1, 4, 1, 7, 4, 1, blockState5, blockState5, false);
             this.fillWithOutline(worldAccess, structureBox, 1, 4, 4, 7, 4, 4, blockState5, blockState5, false);
             this.fillWithOutline(worldAccess, structureBox, 1, 3, 4, 7, 3, 4, Blocks.BOOKSHELF.defaultState(), Blocks.BOOKSHELF.defaultState(), false);
@@ -1242,50 +1214,40 @@ public class VillagePieces {
             this.setBlockState(worldAccess, blockState3, 1, 2, 7, structureBox);
             this.setBlockState(worldAccess, blockState4, 3, 2, 7, structureBox);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 3, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 3, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 4, 2, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 3, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 4, 3, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 6, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 6, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 7, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 7, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 6, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 4, 6, 2, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 7, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 4, 7, 2, structureBox
+            );
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 2, 6, 0, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 2, 7, 0, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 2, 6, 4, structureBox);
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 2, 7, 4, structureBox);
+            this.setBlockState(
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 3, 6, structureBox
             );
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 6, 0, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 4, 3, 6, structureBox
             );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 7, 0, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 6, 4, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 7, 4, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 3, 6, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 3, 6, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 3, 8, structureBox
-            );
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 2, 3, 8, structureBox);
             this.placeTorchIfNotZombie(worldAccess, Direction.SOUTH, 2, 4, 7, structureBox);
             this.placeTorchIfNotZombie(worldAccess, Direction.EAST, 1, 4, 6, structureBox);
             this.placeTorchIfNotZombie(worldAccess, Direction.WEST, 3, 4, 6, structureBox);
@@ -1624,13 +1586,11 @@ public class VillagePieces {
             this.fillWithOutline(worldAccess, structureBox, 4, 1, 1, 4, 3, 3, blockState2, blockState2, false);
             this.fillWithOutline(worldAccess, structureBox, 1, 1, 4, 3, 3, 4, blockState2, blockState2, false);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 2, structureBox
             );
+            this.setBlockState(worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true), 2, 2, 4, structureBox);
             this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 2, 4, structureBox
-            );
-            this.setBlockState(
-                worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 2, 2, structureBox
+                worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 4, 2, 2, structureBox
             );
             this.setBlockState(worldAccess, blockState2, 1, 1, 0, structureBox);
             this.setBlockState(worldAccess, blockState2, 1, 2, 0, structureBox);
@@ -1711,15 +1671,27 @@ public class VillagePieces {
     }
 
     public enum Variant {
-        OAK(0),
-        SANDSTONE(1),
-        ACACIA(2),
-        SPRUCE(3);
+        OAK("oak", 0),
+        SANDSTONE("sandstone", 1),
+        ACACIA("acacia", 2),
+        SPRUCE("spruce", 3);
 
+        private static final Map<String, VillagePieces.Variant> f_01190004 = Arrays.stream(values())
+            .collect(Collectors.toMap(VillagePieces.Variant::m_86159260, variant -> (VillagePieces.Variant)variant));
         private final int id;
+        private final String f_18399884;
 
-        Variant(int i) {
+        Variant(String string, int i) {
+            this.f_18399884 = string;
             this.id = i;
+        }
+
+        public String m_86159260() {
+            return this.f_18399884;
+        }
+
+        public static VillagePieces.Variant m_15087290(String string) {
+            return f_01190004.get(string);
         }
 
         public int getId() {
@@ -1861,7 +1833,7 @@ public class VillagePieces {
                     if (this.zombie) {
                         ZombieVillagerEntity zombieVillagerEntity = new ZombieVillagerEntity(worldAccess.getWorld());
                         zombieVillagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
-                        zombieVillagerEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), null, null);
+                        zombieVillagerEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), null, null);
                         zombieVillagerEntity.setProfession(this.getVillagerProfession(m, 0));
                         zombieVillagerEntity.setPersistent();
                         worldAccess.addEntity(zombieVillagerEntity);
@@ -1869,7 +1841,7 @@ public class VillagePieces {
                         VillagerEntity villagerEntity = new VillagerEntity(worldAccess.getWorld());
                         villagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
                         villagerEntity.setProfession(this.getVillagerProfession(m, worldAccess.getRandom().nextInt(6)));
-                        villagerEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(villagerEntity)), null, null, false);
+                        villagerEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(villagerEntity)), null, null, false);
                         worldAccess.addEntity(villagerEntity);
                     }
                 }

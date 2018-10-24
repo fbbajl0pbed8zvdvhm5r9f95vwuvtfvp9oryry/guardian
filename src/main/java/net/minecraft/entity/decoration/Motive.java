@@ -2,7 +2,6 @@ package net.minecraft.entity.decoration;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
 
 public class Motive {
@@ -37,7 +36,8 @@ public class Motive {
     private final int widthOffset;
     private final int heightOffset;
 
-    public static void init() {
+    private static Motive register(String string, int i, int j, int k, int l) {
+        return Registry.register(Registry.MOTIVE, string, new Motive(i, j, k, l));
     }
 
     public Motive(int i, int j, int k, int l) {
@@ -63,12 +63,6 @@ public class Motive {
     @Environment(EnvType.CLIENT)
     public int getHeightOffset() {
         return this.heightOffset;
-    }
-
-    public static Motive register(String string, int i, int j, int k, int l) {
-        Motive motive = new Motive(i, j, k, l);
-        Registry.MOTIVE.register(new Identifier(string), motive);
-        return motive;
     }
 }
 

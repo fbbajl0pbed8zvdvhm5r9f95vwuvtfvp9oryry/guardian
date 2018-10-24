@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
@@ -45,16 +44,6 @@ public class BaseCoralPlantTypeBlock extends Block implements Bucketable, Liquid
         }
 
         return false;
-    }
-
-    @Override
-    protected boolean hasSilkTouchDrops() {
-        return true;
-    }
-
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
     }
 
     @Nullable

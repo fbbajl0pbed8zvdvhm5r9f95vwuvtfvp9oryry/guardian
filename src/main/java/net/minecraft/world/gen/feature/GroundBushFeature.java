@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -9,12 +11,12 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 
-public class GroundBushFeature extends AbstractTreeFeature<FeatureConfiguration> {
+public class GroundBushFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private final BlockState leaves;
     private final BlockState log;
 
-    public GroundBushFeature(BlockState blockState, BlockState blockState2) {
-        super(false);
+    public GroundBushFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function, BlockState blockState, BlockState blockState2) {
+        super(function, false);
         this.log = blockState;
         this.leaves = blockState2;
     }

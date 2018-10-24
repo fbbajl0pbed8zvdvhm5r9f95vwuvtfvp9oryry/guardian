@@ -206,48 +206,30 @@ public class RedstoneWireBlock extends Block {
     private BlockState doUpdatePower(World world, BlockPos blockPos, BlockState blockState) {
         BlockState blockState2 = blockState;
         int i = blockState2.get(POWER);
-        int j = 0;
-        j = this.getHighestWirePower(j, blockState2);
         this.shouldSignal = false;
-        int k = world.getNeighborSignal(blockPos);
+        int j = world.getNeighborSignal(blockPos);
         this.shouldSignal = true;
-        if (k > 0 && k > j - 1) {
-            j = k;
-        }
-
-        int l = 0;
-
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos blockPos2 = blockPos.offset(direction);
-            boolean bl = blockPos2.getX() != blockPos.getX() || blockPos2.getZ() != blockPos.getZ();
-            BlockState blockState3 = world.getBlockState(blockPos2);
-            if (bl) {
-                l = this.getHighestWirePower(l, blockState3);
-            }
-
-            if (blockState3.isSolid() && !world.getBlockState(blockPos.up()).isSolid()) {
-                if (bl && blockPos.getY() >= blockPos.getY()) {
-                    l = this.getHighestWirePower(l, world.getBlockState(blockPos2.up()));
+        int k = 0;
+        if (j < 15) {
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                BlockPos blockPos2 = blockPos.offset(direction);
+                BlockState blockState3 = world.getBlockState(blockPos2);
+                k = this.getHighestWirePower(k, blockState3);
+                if (blockState3.isSolid() && !world.getBlockState(blockPos.up()).isSolid()) {
+                    k = this.getHighestWirePower(k, world.getBlockState(blockPos2.up()));
+                } else if (!blockState3.isSolid()) {
+                    k = this.getHighestWirePower(k, world.getBlockState(blockPos2.down()));
                 }
-            } else if (!blockState3.isSolid() && bl && blockPos.getY() <= blockPos.getY()) {
-                l = this.getHighestWirePower(l, world.getBlockState(blockPos2.down()));
             }
         }
 
-        if (l > j) {
-            j = l - 1;
-        } else if (j > 0) {
-            j--;
-        } else {
-            j = 0;
+        int l = k - 1;
+        if (j > l) {
+            l = j;
         }
 
-        if (k > j - 1) {
-            j = k;
-        }
-
-        if (i != j) {
-            blockState = blockState.set(POWER, j);
+        if (i != l) {
+            blockState = blockState.set(POWER, l);
             if (world.getBlockState(blockPos) == blockState2) {
                 world.setBlockState(blockPos, blockState, 2);
             }
@@ -338,7 +320,7 @@ public class RedstoneWireBlock extends Block {
             if (blockState.canSurvive(world, blockPos)) {
                 this.updatePower(world, blockPos, blockState);
             } else {
-                blockState.dropItems(world, blockPos, 0);
+                dropItems(blockState, world, blockPos);
                 world.removeBlock(blockPos);
             }
         }

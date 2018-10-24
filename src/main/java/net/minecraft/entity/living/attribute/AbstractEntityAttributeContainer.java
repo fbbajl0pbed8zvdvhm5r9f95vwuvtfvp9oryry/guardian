@@ -14,6 +14,7 @@ public abstract class AbstractEntityAttributeContainer {
     protected final Map<String, EntityAttributeInstance> byName = new LowercaseMap<>();
     protected final Multimap<EntityAttribute, EntityAttribute> byParent = HashMultimap.create();
 
+    @Nullable
     public EntityAttributeInstance get(EntityAttribute entityAttribute) {
         return this.byType.get(entityAttribute);
     }

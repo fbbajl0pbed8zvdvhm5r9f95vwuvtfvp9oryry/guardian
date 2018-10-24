@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.KelpBlock;
 import net.minecraft.block.state.BlockState;
@@ -10,13 +12,17 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class KelpFeature extends Feature<FeatureConfiguration> {
+public class KelpFeature extends Feature<FlowerConfiguration> {
+    public KelpFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         int i = 0;
         int j = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR, blockPos.getX(), blockPos.getZ());

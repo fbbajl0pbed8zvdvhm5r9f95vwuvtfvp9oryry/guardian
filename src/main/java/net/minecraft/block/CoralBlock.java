@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemLike;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -60,16 +59,6 @@ public class CoralBlock extends Block {
         }
 
         return this.defaultState();
-    }
-
-    @Override
-    protected boolean hasSilkTouchDrops() {
-        return true;
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return this.deadBlock;
     }
 }
 

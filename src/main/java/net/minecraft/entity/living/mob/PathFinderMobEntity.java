@@ -31,7 +31,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
     }
 
     public boolean isNavigating() {
-        return !this.entityNavigation.isDone();
+        return !this.getNavigation().isDone();
     }
 
     public boolean isInVillage() {

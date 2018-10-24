@@ -11,8 +11,6 @@ public interface ModifiableWorld {
 
     boolean removeBlock(BlockPos blockPos);
 
-    void setLight(LightType lightType, BlockPos blockPos, int i);
-
     boolean breakBlock(BlockPos blockPos, boolean bl);
 }
 

@@ -7,22 +7,27 @@ import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.util.Utils;
+import net.minecraft.unmapped.C_04050123;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.EmptyChunk;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.chunk.WorldChunkSection;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class ClientChunkCache implements ChunkSource {
+public class ClientChunkCache extends ChunkSource {
     private static final Logger LOGGER = LogManager.getLogger();
     private final WorldChunk empty;
+    private final C_04050123 f_07270262;
     private final Long2ObjectMap<WorldChunk> chunks = Long2ObjectMaps.synchronize(new Long2ObjectOpenHashMap<WorldChunk>(8192) {
         @Override
         protected void rehash(int i) {
@@ -31,11 +36,15 @@ public class ClientChunkCache implements ChunkSource {
             }
         }
     });
-    private final World world;
 
     public ClientChunkCache(World world) {
         this.empty = new EmptyChunk(world, 0, 0);
-        this.world = world;
+        this.f_07270262 = new C_04050123(this, world.getDimension().hasSkyLight());
+    }
+
+    @Override
+    public C_04050123 m_42492483() {
+        return this.f_07270262;
     }
 
     public void unloadChunk(int i, int j) {
@@ -46,35 +55,31 @@ public class ClientChunkCache implements ChunkSource {
     }
 
     @Nullable
-    @Override
-    public WorldChunk getChunk(int i, int j, boolean bl, boolean bl2) {
+    public WorldChunk getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         WorldChunk worldChunk = this.chunks.get(ChunkPos.toLong(i, j));
-        return bl2 && worldChunk == null ? this.empty : worldChunk;
+        return bl && worldChunk == null ? this.empty : worldChunk;
     }
 
-    public WorldChunk replaceChunk(int i, int j, PacketByteBuf packetByteBuf, int k, boolean bl) {
+    public void replaceChunk(World world, int i, int j, PacketByteBuf packetByteBuf, int k, boolean bl) {
+        long l = ChunkPos.toLong(i, j);
+        WorldChunk worldChunk;
         synchronized (this.chunks) {
-            long l = ChunkPos.toLong(i, j);
-            WorldChunk worldChunk = this.chunks.computeIfAbsent(l, lx -> new WorldChunk(this.world, i, j, new Biome[256]));
+            worldChunk = this.chunks.computeIfAbsent(l, lx -> new WorldChunk(world, i, j, new Biome[256]));
             worldChunk.update(packetByteBuf, k, bl);
             worldChunk.setLoaded(true);
-            return worldChunk;
+        }
+
+        WorldChunkSection[] worldChunkSections = worldChunk.getSections();
+        C_04050123 c_04050123 = this.m_42492483();
+
+        for (int m = 0; m < worldChunkSections.length; m++) {
+            WorldChunkSection worldChunkSection = worldChunkSections[m];
+            c_04050123.m_45169760(i, m, j, worldChunkSection == WorldChunk.EMPTY || worldChunkSection.isEmpty());
         }
     }
 
     @Override
-    public boolean tick(BooleanSupplier booleanSupplier) {
-        long l = Utils.getTimeMillis();
-
-        for (WorldChunk worldChunk : this.chunks.values()) {
-            worldChunk.tick(Utils.getTimeMillis() - l > 5L);
-        }
-
-        if (Utils.getTimeMillis() - l > 100L) {
-            LOGGER.info("Warning: Clientside chunk ticking took {} ms", Utils.getTimeMillis() - l);
-        }
-
-        return false;
+    public void tick(BooleanSupplier booleanSupplier) {
     }
 
     @Override
@@ -85,6 +90,11 @@ public class ClientChunkCache implements ChunkSource {
     @Override
     public ChunkGenerator<?> getGenerator() {
         return null;
+    }
+
+    @Override
+    public void m_52243058(LightType lightType, int i, int j, int k) {
+        Minecraft.getInstance().worldRenderer.notifyRegionChanged(i << 4, j << 4, k << 4, (i << 4) + 15, (j << 4) + 15, (k << 4) + 15);
     }
 }
 

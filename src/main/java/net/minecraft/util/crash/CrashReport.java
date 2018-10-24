@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.CompletionException;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -37,7 +38,7 @@ public class CrashReport {
     }
 
     private void fillSystemDetails() {
-        this.systemDetails.add("Minecraft Version", () -> "1.13.2");
+        this.systemDetails.add("Minecraft Version", () -> "18w43a");
         this.systemDetails
             .add(
                 "Operating System",
@@ -268,6 +269,10 @@ public class CrashReport {
     }
 
     public static CrashReport of(Throwable throwable, String string) {
+        while (throwable instanceof CompletionException && throwable.getCause() != null) {
+            throwable = throwable.getCause();
+        }
+
         CrashReport crashReport;
         if (throwable instanceof CrashException) {
             crashReport = ((CrashException)throwable).getReport();

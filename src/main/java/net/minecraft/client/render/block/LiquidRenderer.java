@@ -21,9 +21,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockBiomeView;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class LiquidRenderer {
@@ -62,20 +61,20 @@ public class LiquidRenderer {
         }
     }
 
-    public boolean render(BlockLightView blockLightView, BlockPos blockPos, BufferBuilder bufferBuilder, FluidState fluidState) {
+    public boolean render(BlockBiomeView blockBiomeView, BlockPos blockPos, BufferBuilder bufferBuilder, FluidState fluidState) {
         boolean bl = fluidState.is(FluidTags.LAVA);
         TextureAtlasSprite[] textureAtlasSprites = bl ? this.lavaSprites : this.waterSprites;
-        int i = bl ? 16777215 : BiomeColors.getWaterColor(blockLightView, blockPos);
+        int i = bl ? 16777215 : BiomeColors.getWaterColor(blockBiomeView, blockPos);
         float f = (i >> 16 & 0xFF) / 255.0F;
         float g = (i >> 8 & 0xFF) / 255.0F;
         float h = (i & 0xFF) / 255.0F;
-        boolean bl2 = !isNeighborSameLiquid(blockLightView, blockPos, Direction.UP, fluidState);
-        boolean bl3 = !isNeighborSameLiquid(blockLightView, blockPos, Direction.DOWN, fluidState)
-            && !shouldNotRender(blockLightView, blockPos, Direction.DOWN, 0.8888889F);
-        boolean bl4 = !isNeighborSameLiquid(blockLightView, blockPos, Direction.NORTH, fluidState);
-        boolean bl5 = !isNeighborSameLiquid(blockLightView, blockPos, Direction.SOUTH, fluidState);
-        boolean bl6 = !isNeighborSameLiquid(blockLightView, blockPos, Direction.WEST, fluidState);
-        boolean bl7 = !isNeighborSameLiquid(blockLightView, blockPos, Direction.EAST, fluidState);
+        boolean bl2 = !isNeighborSameLiquid(blockBiomeView, blockPos, Direction.UP, fluidState);
+        boolean bl3 = !isNeighborSameLiquid(blockBiomeView, blockPos, Direction.DOWN, fluidState)
+            && !shouldNotRender(blockBiomeView, blockPos, Direction.DOWN, 0.8888889F);
+        boolean bl4 = !isNeighborSameLiquid(blockBiomeView, blockPos, Direction.NORTH, fluidState);
+        boolean bl5 = !isNeighborSameLiquid(blockBiomeView, blockPos, Direction.SOUTH, fluidState);
+        boolean bl6 = !isNeighborSameLiquid(blockBiomeView, blockPos, Direction.WEST, fluidState);
+        boolean bl7 = !isNeighborSameLiquid(blockBiomeView, blockPos, Direction.EAST, fluidState);
         if (!bl2 && !bl3 && !bl7 && !bl6 && !bl4 && !bl5) {
             return false;
         }
@@ -85,21 +84,21 @@ public class LiquidRenderer {
         float k = 1.0F;
         float l = 0.8F;
         float m = 0.6F;
-        float n = this.getLiquidHeight(blockLightView, blockPos, fluidState.getFluid());
-        float o = this.getLiquidHeight(blockLightView, blockPos.south(), fluidState.getFluid());
-        float p = this.getLiquidHeight(blockLightView, blockPos.east().south(), fluidState.getFluid());
-        float q = this.getLiquidHeight(blockLightView, blockPos.east(), fluidState.getFluid());
+        float n = this.getLiquidHeight(blockBiomeView, blockPos, fluidState.getFluid());
+        float o = this.getLiquidHeight(blockBiomeView, blockPos.south(), fluidState.getFluid());
+        float p = this.getLiquidHeight(blockBiomeView, blockPos.east().south(), fluidState.getFluid());
+        float q = this.getLiquidHeight(blockBiomeView, blockPos.east(), fluidState.getFluid());
         double d = blockPos.getX();
         double e = blockPos.getY();
         double r = blockPos.getZ();
         float s = 0.001F;
-        if (bl2 && !shouldNotRender(blockLightView, blockPos, Direction.UP, Math.min(Math.min(n, o), Math.min(p, q)))) {
+        if (bl2 && !shouldNotRender(blockBiomeView, blockPos, Direction.UP, Math.min(Math.min(n, o), Math.min(p, q)))) {
             bl8 = true;
             n -= 0.001F;
             o -= 0.001F;
             p -= 0.001F;
             q -= 0.001F;
-            Vec3d vec3d = fluidState.getFlow(blockLightView, blockPos);
+            Vec3d vec3d = fluidState.getFlow(blockBiomeView, blockPos);
             float t;
             float v;
             float x;
@@ -134,7 +133,7 @@ public class LiquidRenderer {
                 ab = textureAtlasSprite2.getV(8.0F + (-db - cb) * 16.0F);
             }
 
-            int nb = this.getLightColor(blockLightView, blockPos);
+            int nb = this.getLightColor(blockBiomeView, blockPos);
             int ob = nb >> 16 & 65535;
             int pb = nb & 65535;
             float qb = 1.0F * f;
@@ -144,7 +143,7 @@ public class LiquidRenderer {
             bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(qb, rb, sb, 1.0F).texture(v, w).texture(ob, pb).nextVertex();
             bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(qb, rb, sb, 1.0F).texture(x, y).texture(ob, pb).nextVertex();
             bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(qb, rb, sb, 1.0F).texture(z, ab).texture(ob, pb).nextVertex();
-            if (fluidState.shouldRenderBackwardUpFace(blockLightView, blockPos.up())) {
+            if (fluidState.shouldRenderBackwardUpFace(blockBiomeView, blockPos.up())) {
                 bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(qb, rb, sb, 1.0F).texture(t, u).texture(ob, pb).nextVertex();
                 bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(qb, rb, sb, 1.0F).texture(z, ab).texture(ob, pb).nextVertex();
                 bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(qb, rb, sb, 1.0F).texture(x, y).texture(ob, pb).nextVertex();
@@ -157,7 +156,7 @@ public class LiquidRenderer {
             float ub = textureAtlasSprites[0].getUMax();
             float vb = textureAtlasSprites[0].getVMin();
             float wb = textureAtlasSprites[0].getVMax();
-            int xb = this.getLightColor(blockLightView, blockPos.down());
+            int xb = this.getLightColor(blockBiomeView, blockPos.down());
             int yb = xb >> 16 & 65535;
             int zb = xb & 65535;
             float ac = 0.5F * f;
@@ -217,12 +216,12 @@ public class LiquidRenderer {
                 bl9 = bl7;
             }
 
-            if (bl9 && !shouldNotRender(blockLightView, blockPos, direction, Math.max(ec, fc))) {
+            if (bl9 && !shouldNotRender(blockBiomeView, blockPos, direction, Math.max(ec, fc))) {
                 bl8 = true;
                 BlockPos blockPos2 = blockPos.offset(direction);
                 TextureAtlasSprite textureAtlasSprite3 = textureAtlasSprites[1];
                 if (!bl) {
-                    Block block = blockLightView.getBlockState(blockPos2).getBlock();
+                    Block block = blockBiomeView.getBlockState(blockPos2).getBlock();
                     if (block == Blocks.GLASS || block instanceof StainedGlassBlock) {
                         textureAtlasSprite3 = this.waterOverlay;
                     }
@@ -233,7 +232,7 @@ public class LiquidRenderer {
                 float ed = textureAtlasSprite3.getV((1.0F - ec) * 16.0F * 0.5F);
                 float fd = textureAtlasSprite3.getV((1.0F - fc) * 16.0F * 0.5F);
                 float gd = textureAtlasSprite3.getV(8.0);
-                int hd = this.getLightColor(blockLightView, blockPos2);
+                int hd = this.getLightColor(blockBiomeView, blockPos2);
                 int id = hd >> 16 & 65535;
                 int jd = hd & 65535;
                 float kd = dc < 2 ? 0.8F : 0.6F;
@@ -256,9 +255,9 @@ public class LiquidRenderer {
         return bl8;
     }
 
-    private int getLightColor(BlockLightView blockLightView, BlockPos blockPos) {
-        int i = blockLightView.getLightColor(blockPos, 0);
-        int j = blockLightView.getLightColor(blockPos.up(), 0);
+    private int getLightColor(BlockBiomeView blockBiomeView, BlockPos blockPos) {
+        int i = blockBiomeView.getLightColor(blockPos, 0);
+        int j = blockBiomeView.getLightColor(blockPos.up(), 0);
         int k = i & 0xFF;
         int l = j & 0xFF;
         int m = i >> 16 & 0xFF;
@@ -266,17 +265,17 @@ public class LiquidRenderer {
         return (k > l ? k : l) | (m > n ? m : n) << 16;
     }
 
-    private float getLiquidHeight(WorldView worldView, BlockPos blockPos, Fluid fluid) {
+    private float getLiquidHeight(BlockView blockView, BlockPos blockPos, Fluid fluid) {
         int i = 0;
         float f = 0.0F;
 
         for (int j = 0; j < 4; j++) {
             BlockPos blockPos2 = blockPos.add(-(j & 1), 0, -(j >> 1 & 1));
-            if (worldView.getFluidState(blockPos2.up()).getFluid().is(fluid)) {
+            if (blockView.getFluidState(blockPos2.up()).getFluid().is(fluid)) {
                 return 1.0F;
             }
 
-            FluidState fluidState = worldView.getFluidState(blockPos2);
+            FluidState fluidState = blockView.getFluidState(blockPos2);
             if (fluidState.getFluid().is(fluid)) {
                 if (fluidState.getHeight() >= 0.8F) {
                     f += fluidState.getHeight() * 10.0F;
@@ -285,7 +284,7 @@ public class LiquidRenderer {
                     f += fluidState.getHeight();
                     i++;
                 }
-            } else if (!worldView.getBlockState(blockPos2).getMaterial().isSolid()) {
+            } else if (!blockView.getBlockState(blockPos2).getMaterial().isSolid()) {
                 i++;
             }
         }

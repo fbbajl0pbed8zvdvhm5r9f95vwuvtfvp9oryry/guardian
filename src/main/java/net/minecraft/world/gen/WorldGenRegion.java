@@ -1,5 +1,7 @@
 package net.minecraft.world.gen;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -18,6 +20,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
@@ -31,7 +35,6 @@ import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.storage.DimensionDataStorage;
@@ -43,10 +46,9 @@ import org.apache.logging.log4j.Logger;
 
 public class WorldGenRegion implements WorldAccess {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final ProtoChunk[] cache;
+    private final List<ChunkAccess> cache;
     private final int chunkX;
     private final int chunkZ;
-    private final int sizeX;
     private final int sizeZ;
     private final World world;
     private final long seed;
@@ -58,12 +60,17 @@ public class WorldGenRegion implements WorldAccess {
     private final TickList<Block> blockTicks = new DelegatedTickList<>(blockPos -> this.getChunk(blockPos).getBlockTicks());
     private final TickList<Fluid> fluidTicks = new DelegatedTickList<>(blockPos -> this.getChunk(blockPos).getFluidTicks());
 
-    public WorldGenRegion(ProtoChunk[] protoChunks, int i, int j, int k, int l, World world) {
-        this.cache = protoChunks;
-        this.chunkX = k;
-        this.chunkZ = l;
-        this.sizeX = i;
-        this.sizeZ = j;
+    public WorldGenRegion(World world, List<ChunkAccess> list) {
+        int i = MathHelper.floor(Math.sqrt(list.size()));
+        if (i * i != list.size()) {
+            throw new IllegalStateException("Cache size is not a square.");
+        }
+
+        ChunkPos chunkPos = list.get(list.size() / 2).getPos();
+        this.cache = list;
+        this.chunkX = chunkPos.x;
+        this.chunkZ = chunkPos.z;
+        this.sizeZ = i;
         this.world = world;
         this.seed = world.getSeed();
         this.generatorSettings = world.getChunkSource().getGenerator().getSettings();
@@ -81,30 +88,49 @@ public class WorldGenRegion implements WorldAccess {
         return this.chunkZ;
     }
 
+    @Override
     public boolean hasChunkAt(int i, int j) {
-        ChunkAccess chunkAccess = this.cache[0];
-        ChunkAccess chunkAccess2 = this.cache[this.cache.length - 1];
+        ChunkAccess chunkAccess = this.cache.get(0);
+        ChunkAccess chunkAccess2 = this.cache.get(this.cache.size() - 1);
         return i >= chunkAccess.getPos().x && i <= chunkAccess2.getPos().x && j >= chunkAccess.getPos().z && j <= chunkAccess2.getPos().z;
     }
 
     @Override
     public ChunkAccess getChunkAt(int i, int j) {
+        return this.getChunkAt(i, j, ChunkStatus.EMPTY);
+    }
+
+    @Override
+    public ChunkAccess getChunkAt(int i, int j, ChunkStatus chunkStatus) {
+        ChunkAccess chunkAccess;
         if (this.hasChunkAt(i, j)) {
-            int k = i - this.cache[0].getPos().x;
-            int l = j - this.cache[0].getPos().z;
-            return this.cache[k + l * this.sizeX];
+            ChunkPos chunkPos = this.cache.get(0).getPos();
+            int k = i - chunkPos.x;
+            int l = j - chunkPos.z;
+            chunkAccess = this.cache.get(k + l * this.sizeZ);
+            if (chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+                return chunkAccess;
+            }
         } else {
-            ChunkAccess chunkAccess = this.cache[0];
-            ChunkAccess chunkAccess2 = this.cache[this.cache.length - 1];
-            LOGGER.error("Requested chunk : {} {}", i, j);
-            LOGGER.error("Region bounds : {} {} | {} {}", chunkAccess.getPos().x, chunkAccess.getPos().z, chunkAccess2.getPos().x, chunkAccess2.getPos().z);
+            chunkAccess = null;
+        }
+
+        ChunkAccess chunkAccess3 = this.cache.get(0);
+        ChunkAccess chunkAccess4 = this.cache.get(this.cache.size() - 1);
+        LOGGER.error("Requested chunk : {} {}", i, j);
+        LOGGER.error("Region bounds : {} {} | {} {}", chunkAccess3.getPos().x, chunkAccess3.getPos().z, chunkAccess4.getPos().x, chunkAccess4.getPos().z);
+        if (chunkAccess != null) {
+            throw new RuntimeException(
+                String.format("Chunk is not of correct status. Expecting %s, got %s | %s %s", chunkStatus, chunkAccess.getStatus(), i, j)
+            );
+        } else {
             throw new RuntimeException(String.format("We are asking a region for a chunk out of bound | %s %s", i, j));
         }
     }
 
     @Override
-    public BlockState getBlockState(BlockPos blockPos) {
-        return this.getChunk(blockPos).getBlockState(blockPos);
+    public BlockState getBlockState(int i, int j, int k) {
+        return this.getChunkAt(i >> 4, k >> 4).getBlockState(i, j, k);
     }
 
     @Override
@@ -140,13 +166,12 @@ public class WorldGenRegion implements WorldAccess {
 
     @Override
     public int getLight(LightType lightType, BlockPos blockPos) {
-        ChunkAccess chunkAccess = this.getChunk(blockPos);
-        return chunkAccess.getLight(lightType, blockPos, this.getDimension().hasSkyLight());
+        return this.getChunkSource().m_42492483().m_29793286(lightType).m_01234367(blockPos);
     }
 
     @Override
     public int getLight(BlockPos blockPos, int i) {
-        return this.getChunk(blockPos).getLight(blockPos, i, this.getDimension().hasSkyLight());
+        return this.getChunk(blockPos).m_78488376(blockPos, i, this.getDimension().hasSkyLight());
     }
 
     @Override
@@ -162,15 +187,11 @@ public class WorldGenRegion implements WorldAccess {
         }
 
         if (bl) {
-            blockState.dropItems(this.world, blockPos, 0);
+            BlockEntity blockEntity = blockState.getBlock().hasBlockEntity() ? this.getBlockEntity(blockPos) : null;
+            Block.dropItems(blockState, this.world, blockPos, blockEntity);
         }
 
         return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
-    }
-
-    @Override
-    public boolean hasSkyAccess(BlockPos blockPos) {
-        return this.getChunk(blockPos).hasSkyAccess(blockPos);
     }
 
     @Nullable
@@ -245,11 +266,6 @@ public class WorldGenRegion implements WorldAccess {
     @Override
     public boolean removeBlock(BlockPos blockPos) {
         return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
-    }
-
-    @Override
-    public void setLight(LightType lightType, BlockPos blockPos, int i) {
-        this.getChunk(blockPos).setLight(lightType, this.dimension.hasSkyLight(), blockPos, i);
     }
 
     @Override
@@ -358,6 +374,11 @@ public class WorldGenRegion implements WorldAccess {
     @Override
     public Dimension getDimension() {
         return this.dimension;
+    }
+
+    @Override
+    public <T extends Entity> List<T> getEntities(Class<? extends T> class_, Box box, @Nullable Predicate<? super T> predicate) {
+        return Collections.emptyList();
     }
 }
 

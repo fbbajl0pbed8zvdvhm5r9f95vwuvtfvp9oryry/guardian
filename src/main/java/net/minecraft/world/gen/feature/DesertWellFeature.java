@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.predicate.BlockStatePredicate;
@@ -10,18 +12,22 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class DesertWellFeature extends Feature<FeatureConfiguration> {
+public class DesertWellFeature extends Feature<FlowerConfiguration> {
     private static final BlockStatePredicate REPLACEABLE = BlockStatePredicate.of(Blocks.SAND);
     private final BlockState base = Blocks.SANDSTONE_SLAB.defaultState();
     private final BlockState slab = Blocks.SANDSTONE.defaultState();
     private final BlockState liquid = Blocks.WATER.defaultState();
+
+    public DesertWellFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
 
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
+        FlowerConfiguration flowerConfiguration
     ) {
         blockPos = blockPos.up();
 

@@ -104,7 +104,7 @@ public class StructureTemplate {
     }
 
     private void fillEntities(World world, BlockPos blockPos, BlockPos blockPos2) {
-        List<Entity> list = world.getEntitiesOfType(Entity.class, new Box(blockPos, blockPos2), entityx -> !(entityx instanceof PlayerEntity));
+        List<Entity> list = world.getEntities(Entity.class, new Box(blockPos, blockPos2), entityx -> !(entityx instanceof PlayerEntity));
         this.entities.clear();
 
         for (Entity entity : list) {
@@ -544,7 +544,7 @@ public class StructureTemplate {
 
         nbtCompound.put("entities", nbtList5);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
-        nbtCompound.putInt("DataVersion", 1631);
+        nbtCompound.putInt("DataVersion", 1901);
         return nbtCompound;
     }
 

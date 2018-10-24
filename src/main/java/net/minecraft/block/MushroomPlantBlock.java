@@ -12,7 +12,7 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.FeatureConfiguration;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 
 public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     protected static final VoxelShape SHAPE = Block.block(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
@@ -71,7 +71,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
 
     public boolean grow(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Random random) {
         worldAccess.removeBlock(blockPos);
-        Feature<FeatureConfiguration> feature = null;
+        Feature<FlowerConfiguration> feature = null;
         if (this == Blocks.BROWN_MUSHROOM) {
             feature = Feature.HUGE_BROWN_MUSHROOM;
         } else if (this == Blocks.RED_MUSHROOM) {

@@ -17,7 +17,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockBiomeView;
 
 @Environment(EnvType.CLIENT)
 public class BlockRenderDispatcher implements ResourceReloadListener {
@@ -37,16 +37,16 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         return this.modelShaper;
     }
 
-    public void renderMiningProgress(BlockState blockState, BlockPos blockPos, TextureAtlasSprite textureAtlasSprite, BlockLightView blockLightView) {
+    public void renderMiningProgress(BlockState blockState, BlockPos blockPos, TextureAtlasSprite textureAtlasSprite, BlockBiomeView blockBiomeView) {
         if (blockState.getRenderType() == RenderType.MODEL) {
             BakedModel bakedModel = this.modelShaper.getModel(blockState);
             long l = blockState.getSeed(blockPos);
             BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, this.random, l).build();
-            this.modelRenderer.render(blockLightView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true, this.random, l);
+            this.modelRenderer.render(blockBiomeView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true, this.random, l);
         }
     }
 
-    public boolean render(BlockState blockState, BlockPos blockPos, BlockLightView blockLightView, BufferBuilder bufferBuilder, Random random) {
+    public boolean render(BlockState blockState, BlockPos blockPos, BlockBiomeView blockBiomeView, BufferBuilder bufferBuilder, Random random) {
         try {
             RenderType renderType = blockState.getRenderType();
             if (renderType == RenderType.INVISIBLE) {
@@ -56,7 +56,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
             switch (renderType) {
                 case MODEL:
                     return this.modelRenderer
-                        .render(blockLightView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true, random, blockState.getSeed(blockPos));
+                        .render(blockBiomeView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true, random, blockState.getSeed(blockPos));
                 case ENTITYBLOCK_ANIMATED:
                     return false;
                 default:
@@ -70,9 +70,9 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         }
     }
 
-    public boolean tesselateLiquid(BlockPos blockPos, BlockLightView blockLightView, BufferBuilder bufferBuilder, FluidState fluidState) {
+    public boolean tesselateLiquid(BlockPos blockPos, BlockBiomeView blockBiomeView, BufferBuilder bufferBuilder, FluidState fluidState) {
         try {
-            return this.liquidRenderer.render(blockLightView, blockPos, bufferBuilder, fluidState);
+            return this.liquidRenderer.render(blockBiomeView, blockPos, bufferBuilder, fluidState);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Tesselating liquid in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");

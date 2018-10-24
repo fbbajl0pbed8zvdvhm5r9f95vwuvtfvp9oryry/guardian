@@ -132,8 +132,18 @@ public class NbtLongArray extends NbtCollection<NbtLong> {
     }
 
     @Override
+    public void addUnchecked(int i, NbtElement nbtElement) {
+        this.value = ArrayUtils.add(this.value, i, ((NbtNumber)nbtElement).getLong());
+    }
+
+    @Override
     public void removeUnchecked(int i) {
         this.value = ArrayUtils.remove(this.value, i);
+    }
+
+    @Override
+    public void clear() {
+        this.value = new long[0];
     }
 }
 

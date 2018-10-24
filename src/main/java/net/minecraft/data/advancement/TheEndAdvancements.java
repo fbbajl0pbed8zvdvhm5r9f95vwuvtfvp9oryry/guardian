@@ -21,6 +21,7 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.dimension.DimensionType;
+import net.minecraft.world.gen.feature.Feature;
 
 public class TheEndAdvancements implements Consumer<Consumer<Advancement>> {
     public void accept(Consumer<Advancement> consumer) {
@@ -91,7 +92,7 @@ public class TheEndAdvancements implements Consumer<Consumer<Advancement>> {
                 true,
                 false
             )
-            .criterion("in_city", LocationTrigger.Instance.located(LocationPredicate.inStructure("EndCity")))
+            .criterion("in_city", LocationTrigger.Instance.located(LocationPredicate.inStructure(Feature.END_CITY)))
             .build(consumer, "end/find_end_city");
         Advancement advancement6 = Advancement.Builder.create()
             .parent(advancement2)

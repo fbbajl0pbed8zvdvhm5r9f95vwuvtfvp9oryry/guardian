@@ -47,10 +47,7 @@ public class SaveAllCommand {
         serverWorld.savingDisabled = false;
 
         try {
-            serverWorld.save(true, null);
-            if (bl) {
-                serverWorld.flushChunks();
-            }
+            serverWorld.save(null, bl);
         } catch (SessionLockException sessionLockException) {
             return false;
         } finally {

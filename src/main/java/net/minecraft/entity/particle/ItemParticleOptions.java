@@ -8,6 +8,7 @@ import net.minecraft.command.argument.ItemInput;
 import net.minecraft.command.argument.ItemParser;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.util.registry.Registry;
 
 public class ItemParticleOptions implements ParticleOptions {
     public static final ParticleOptions.Deserializer<ItemParticleOptions> DESERIALIZER = new ParticleOptions.Deserializer<ItemParticleOptions>() {
@@ -37,7 +38,7 @@ public class ItemParticleOptions implements ParticleOptions {
 
     @Override
     public String writeToString() {
-        return this.getType().getKey() + " " + new ItemInput(this.item.getItem(), this.item.getNbt()).serialize();
+        return Registry.PARTICLE_TYPE.getKey(this.getType()) + " " + new ItemInput(this.item.getItem(), this.item.getNbt()).serialize();
     }
 
     @Override

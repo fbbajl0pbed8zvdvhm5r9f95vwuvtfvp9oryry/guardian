@@ -1405,7 +1405,7 @@ public class OceanMonumentPieces {
                 ElderGuardianEntity elderGuardianEntity = new ElderGuardianEntity(worldAccess.getWorld());
                 elderGuardianEntity.heal(elderGuardianEntity.getMaxHealth());
                 elderGuardianEntity.setPositionAndAngles(l + 0.5, m, n + 0.5, 0.0F, 0.0F);
-                elderGuardianEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(elderGuardianEntity)), null, null);
+                elderGuardianEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(elderGuardianEntity)), null, null);
                 worldAccess.addEntity(elderGuardianEntity);
                 return true;
             } else {

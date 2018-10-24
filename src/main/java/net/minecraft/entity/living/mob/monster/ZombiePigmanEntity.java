@@ -31,7 +31,9 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombiePigmanEntity extends ZombieEntity {
     private static final UUID ATTACKING_SPEED_BOOST_ID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
-    private static final AttributeModifier ATTACKING_SPEED_BOOST = new AttributeModifier(ATTACKING_SPEED_BOOST_ID, "Attacking speed boost", 0.05, 0)
+    private static final AttributeModifier ATTACKING_SPEED_BOOST = new AttributeModifier(
+            ATTACKING_SPEED_BOOST_ID, "Attacking speed boost", 0.05, AttributeModifier.C_61314145.ADDITION
+        )
         .setSerialized(false);
     private int angerValue;
     private int angerSoundDelay;
@@ -206,7 +208,8 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     static class RevengeGoal extends net.minecraft.entity.ai.goal.RevengeGoal {
         public RevengeGoal(ZombiePigmanEntity zombiePigmanEntity) {
-            super(zombiePigmanEntity, true);
+            super(zombiePigmanEntity);
+            this.m_30474081(ZombieEntity.class);
         }
 
         @Override

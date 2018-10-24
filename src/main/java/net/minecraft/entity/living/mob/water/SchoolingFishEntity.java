@@ -9,6 +9,7 @@ import net.minecraft.entity.ai.goal.FollowSchoolLeaderGoal;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public abstract class SchoolingFishEntity extends FishEntity {
     private SchoolingFishEntity leader;
@@ -69,7 +70,7 @@ public abstract class SchoolingFishEntity extends FishEntity {
     public void tick() {
         super.tick();
         if (this.hasFollowers() && this.world.random.nextInt(200) == 1) {
-            List<FishEntity> list = this.world.getEntitiesOfType((Class<? extends FishEntity>)this.getClass(), this.getShape().grown(8.0, 8.0, 8.0));
+            List<FishEntity> list = this.world.getEntities((Class<? extends FishEntity>)this.getClass(), this.getShape().grown(8.0, 8.0, 8.0));
             if (list.size() <= 1) {
                 this.schoolSize = 1;
             }
@@ -98,8 +99,8 @@ public abstract class SchoolingFishEntity extends FishEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        super.initialize(localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
         if (entityData == null) {
             entityData = new SchoolingFishEntity.Data(this);
         } else {

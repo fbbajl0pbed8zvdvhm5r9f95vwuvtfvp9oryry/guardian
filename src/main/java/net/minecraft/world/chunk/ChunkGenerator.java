@@ -1,11 +1,10 @@
 package net.minecraft.world.chunk;
 
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -14,16 +13,20 @@ import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.structure.StructureFeature;
-import net.minecraft.world.gen.structure.StructureStart;
 
 public interface ChunkGenerator<C extends ChunkGeneratorSettings> {
+    void m_50413944(ChunkAccess chunkAccess);
+
     void generate(ChunkAccess chunkAccess);
+
+    void m_64016995(ChunkAccess chunkAccess);
 
     void carve(WorldGenRegion worldGenRegion, GenerationStep.Carving carving);
 
     void decorate(WorldGenRegion worldGenRegion);
 
-    void populate(WorldGenRegion worldGenRegion);
+    default void populate(WorldGenRegion worldGenRegion) {
+    }
 
     List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos);
 
@@ -32,16 +35,13 @@ public interface ChunkGenerator<C extends ChunkGeneratorSettings> {
 
     C getSettings();
 
-    int tickSpawners(World world, boolean bl, boolean bl2);
+    default void tickSpawners(World world, boolean bl, boolean bl2) {
+    }
 
     boolean canGenerateStructure(Biome biome, StructureFeature<? extends Configuration> structureFeature);
 
     @Nullable
-    Configuration getStructureConfiguration(Biome biome, StructureFeature<? extends Configuration> structureFeature);
-
-    Long2ObjectMap<StructureStart> getStructureStarts(StructureFeature<? extends Configuration> structureFeature);
-
-    Long2ObjectMap<LongSet> getStructureReferences(StructureFeature<? extends Configuration> structureFeature);
+    <C extends Configuration> C getStructureConfiguration(Biome biome, StructureFeature<C> structureFeature);
 
     BiomeSource getBiomeSource();
 
@@ -50,5 +50,13 @@ public interface ChunkGenerator<C extends ChunkGeneratorSettings> {
     int getSpawnHeight();
 
     int getGenerationDepth();
+
+    default HeightMap m_07821243(int i, int j, HeightMap.Type type) {
+        ProtoChunk protoChunk = new ProtoChunk(new ChunkPos(i, j), UpgradeData.EMPTY);
+        this.m_50413944(protoChunk);
+        this.generate(protoChunk);
+        protoChunk.setStatus(ChunkStatus.NOISE);
+        return protoChunk.addHeightMap(type);
+    }
 }
 

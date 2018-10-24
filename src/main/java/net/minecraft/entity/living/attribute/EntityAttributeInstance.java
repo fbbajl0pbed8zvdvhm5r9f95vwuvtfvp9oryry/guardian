@@ -13,7 +13,7 @@ public interface EntityAttributeInstance {
 
     void setBase(double d);
 
-    Collection<AttributeModifier> getModifiers(int i);
+    Collection<AttributeModifier> getModifiers(AttributeModifier.C_61314145 c_61314145);
 
     Collection<AttributeModifier> getModifiers();
 

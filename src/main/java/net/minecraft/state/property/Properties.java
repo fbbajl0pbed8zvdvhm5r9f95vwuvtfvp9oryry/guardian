@@ -1,6 +1,7 @@
 package net.minecraft.state.property;
 
 import net.minecraft.block.state.property.AttachFace;
+import net.minecraft.block.state.property.BambooLeaves;
 import net.minecraft.block.state.property.BedPart;
 import net.minecraft.block.state.property.ChestType;
 import net.minecraft.block.state.property.ComparatorMode;
@@ -71,6 +72,7 @@ public class Properties {
             && railShape != RailShape.SOUTH_EAST
             && railShape != RailShape.SOUTH_WEST
     );
+    public static final IntegerProperty AGE_1 = IntegerProperty.of("age", 0, 1);
     public static final IntegerProperty AGE_2 = IntegerProperty.of("age", 0, 2);
     public static final IntegerProperty AGE_3 = IntegerProperty.of("age", 0, 3);
     public static final IntegerProperty AGE_5 = IntegerProperty.of("age", 0, 5);
@@ -101,5 +103,6 @@ public class Properties {
     public static final EnumProperty<SlabType> SLAB_TYPE = EnumProperty.of("type", SlabType.class);
     public static final EnumProperty<StairShape> STAIR_SHAPE = EnumProperty.of("shape", StairShape.class);
     public static final EnumProperty<StructureBlockMode> STRUCTURE_BLOCK_MODE = EnumProperty.of("mode", StructureBlockMode.class);
+    public static final EnumProperty<BambooLeaves> BAMBOO_LEAVES = EnumProperty.of("leaves", BambooLeaves.class);
 }
 

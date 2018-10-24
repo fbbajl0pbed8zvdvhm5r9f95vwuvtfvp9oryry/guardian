@@ -1,68 +1,61 @@
 package net.minecraft.world.gen.loot;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
+import java.util.Map;
+import java.util.Random;
 import java.util.Set;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
 
 public class LootContext {
+    private final Random random;
     private final float luck;
     private final ServerWorld world;
     private final LootTables lootTables;
-    @Nullable
-    private final Entity thisEntity;
-    @Nullable
-    private final PlayerEntity killerPlayer;
-    @Nullable
-    private final DamageSource damageSource;
-    @Nullable
-    private final BlockPos pos;
     private final Set<LootTable> visitedLootTables = Sets.newLinkedHashSet();
+    private final Map<LootContextParameter<?>, Object> f_22515907;
+    private final Map<Identifier, LootContext.DynamicDrop> f_36270948;
 
-    public LootContext(
+    private LootContext(
+        Random random,
         float f,
         ServerWorld serverWorld,
         LootTables lootTables,
-        @Nullable Entity entity,
-        @Nullable PlayerEntity playerEntity,
-        @Nullable DamageSource damageSource,
-        @Nullable BlockPos blockPos
+        Map<LootContextParameter<?>, Object> map,
+        Map<Identifier, LootContext.DynamicDrop> map2
     ) {
+        this.random = random;
         this.luck = f;
         this.world = serverWorld;
         this.lootTables = lootTables;
-        this.thisEntity = entity;
-        this.killerPlayer = playerEntity;
-        this.damageSource = damageSource;
-        this.pos = blockPos;
+        this.f_22515907 = ImmutableMap.copyOf(map);
+        this.f_36270948 = ImmutableMap.copyOf(map2);
+    }
+
+    public boolean m_90953964(LootContextParameter<?> lootContextParameter) {
+        return this.f_22515907.containsKey(lootContextParameter);
+    }
+
+    public void m_33400648(Identifier identifier, Consumer<ItemStack> consumer) {
+        LootContext.DynamicDrop dynamicDrop = this.f_36270948.get(identifier);
+        if (dynamicDrop != null) {
+            dynamicDrop.add(this, consumer);
+        }
     }
 
     @Nullable
-    public Entity getThis() {
-        return this.thisEntity;
-    }
-
-    @Nullable
-    public Entity getKillerPlayer() {
-        return this.killerPlayer;
-    }
-
-    @Nullable
-    public Entity getKiller() {
-        return this.damageSource == null ? null : this.damageSource.getAttacker();
-    }
-
-    @Nullable
-    public BlockPos getPosition() {
-        return this.pos;
+    public <T> T m_16290666(LootContextParameter<T> lootContextParameter) {
+        return (T)this.f_22515907.get(lootContextParameter);
     }
 
     public boolean addVisitedLootTable(LootTable lootTable) {
@@ -77,6 +70,10 @@ public class LootContext {
         return this.lootTables;
     }
 
+    public Random getRandom() {
+        return this.random;
+    }
+
     public float getLuck() {
         return this.luck;
     }
@@ -85,30 +82,38 @@ public class LootContext {
         return this.world;
     }
 
-    @Nullable
-    public Entity getTarget(LootContext.EntityTarget entityTarget) {
-        switch (entityTarget) {
-            case THIS:
-                return this.getThis();
-            case KILLER:
-                return this.getKiller();
-            case KILLER_PLAYER:
-                return this.getKillerPlayer();
-            default:
-                return null;
-        }
-    }
-
     public static class Builder {
         private final ServerWorld world;
+        private final Map<LootContextParameter<?>, Object> parameters = Maps.newIdentityHashMap();
+        private final Map<Identifier, LootContext.DynamicDrop> dynamicDrops = Maps.newHashMap();
+        private Random random;
         private float luck;
-        private Entity thisEntity;
-        private PlayerEntity killerPlayer;
-        private DamageSource damageSource;
-        private BlockPos pos;
 
         public Builder(ServerWorld serverWorld) {
             this.world = serverWorld;
+        }
+
+        public LootContext.Builder setRandom(Random random) {
+            this.random = random;
+            return this;
+        }
+
+        public LootContext.Builder setOptionalRandomSeed(long l) {
+            if (l != 0L) {
+                this.random = new Random(l);
+            }
+
+            return this;
+        }
+
+        public LootContext.Builder setOptionalRandomSeed(long l, Random random) {
+            if (l != 0L) {
+                this.random = new Random(l);
+            } else {
+                this.random = random;
+            }
+
+            return this;
         }
 
         public LootContext.Builder setLuck(float f) {
@@ -116,42 +121,89 @@ public class LootContext {
             return this;
         }
 
-        public LootContext.Builder setThisEntity(Entity entity) {
-            this.thisEntity = entity;
+        public <T> LootContext.Builder setParameter(LootContextParameter<T> lootContextParameter, T object) {
+            this.parameters.put(lootContextParameter, object);
             return this;
         }
 
-        public LootContext.Builder setKillerPlayer(PlayerEntity playerEntity) {
-            this.killerPlayer = playerEntity;
+        public <T> LootContext.Builder setOptionalParameter(LootContextParameter<T> lootContextParameter, @Nullable T object) {
+            if (object == null) {
+                this.parameters.remove(lootContextParameter);
+            } else {
+                this.parameters.put(lootContextParameter, object);
+            }
+
             return this;
         }
 
-        public LootContext.Builder setDamageSource(DamageSource damageSource) {
-            this.damageSource = damageSource;
-            return this;
+        public LootContext.Builder setDynamicDrop(Identifier identifier, LootContext.DynamicDrop dynamicDrop) {
+            LootContext.DynamicDrop dynamicDrop2 = this.dynamicDrops.put(identifier, dynamicDrop);
+            if (dynamicDrop2 != null) {
+                throw new IllegalStateException("Duplicated dynamic drop '" + this.dynamicDrops + "'");
+            } else {
+                return this;
+            }
         }
 
-        public LootContext.Builder setPos(BlockPos blockPos) {
-            this.pos = blockPos;
-            return this;
+        public ServerWorld getWorld() {
+            return this.world;
         }
 
-        public LootContext build() {
-            return new LootContext(
-                this.luck, this.world, this.world.getServer().getLootTables(), this.thisEntity, this.killerPlayer, this.damageSource, this.pos
-            );
+        public <T> T getParameter(LootContextParameter<T> lootContextParameter) {
+            T object = (T)this.parameters.get(lootContextParameter);
+            if (object == null) {
+                throw new IllegalArgumentException("No parameter " + lootContextParameter);
+            } else {
+                return object;
+            }
+        }
+
+        @Nullable
+        public <T> T getOptionalParameter(LootContextParameter<T> lootContextParameter) {
+            return (T)this.parameters.get(lootContextParameter);
+        }
+
+        public LootContext build(LootContextParameterSet lootContextParameterSet) {
+            Set<LootContextParameter<?>> set = Sets.difference(this.parameters.keySet(), lootContextParameterSet.getAllowed());
+            if (!set.isEmpty()) {
+                throw new IllegalArgumentException("Parameters not allowed in this parameter set: " + set);
+            }
+
+            Set<LootContextParameter<?>> set2 = Sets.difference(lootContextParameterSet.getRequired(), this.parameters.keySet());
+            if (!set2.isEmpty()) {
+                throw new IllegalArgumentException("Missing required parameters: " + set2);
+            }
+
+            Random random = this.random;
+            if (random == null) {
+                random = new Random();
+            }
+
+            return new LootContext(random, this.luck, this.world, this.world.getServer().getLootTables(), this.parameters, this.dynamicDrops);
         }
     }
 
+    @FunctionalInterface
+    public interface DynamicDrop {
+        void add(LootContext lootContext, Consumer<ItemStack> consumer);
+    }
+
     public enum EntityTarget {
-        THIS("this"),
-        KILLER("killer"),
-        KILLER_PLAYER("killer_player");
+        THIS("this", LootContextParameters.THIS_ENTITY),
+        KILLER("killer", LootContextParameters.KILLER_ENTITY),
+        DIRECT_KILLER("direct_killer", LootContextParameters.DIRECT_KILLER_ENTITY),
+        KILLER_PLAYER("killer_player", LootContextParameters.LAST_DAMAGE_PLAYER);
 
         private final String id;
+        private final LootContextParameter<? extends Entity> f_66011023;
 
-        EntityTarget(String string) {
+        EntityTarget(String string, LootContextParameter<? extends Entity> lootContextParameter) {
             this.id = string;
+            this.f_66011023 = lootContextParameter;
+        }
+
+        public LootContextParameter<? extends Entity> m_08857173() {
+            return this.f_66011023;
         }
 
         public static LootContext.EntityTarget byId(String string) {

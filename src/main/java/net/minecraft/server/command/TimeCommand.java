@@ -6,6 +6,7 @@ import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_42034298;
 
 public class TimeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
@@ -19,14 +20,14 @@ public class TimeCommand {
                         .then(CommandManager.literal("night").executes(commandContext -> setTimeOfDay(commandContext.getSource(), 13000)))
                         .then(CommandManager.literal("midnight").executes(commandContext -> setTimeOfDay(commandContext.getSource(), 18000)))
                         .then(
-                            CommandManager.argument("time", IntegerArgumentType.integer(0))
+                            CommandManager.argument("time", C_42034298.m_29777087())
                                 .executes(commandContext -> setTimeOfDay(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "time")))
                         )
                 )
                 .then(
                     CommandManager.literal("add")
                         .then(
-                            CommandManager.argument("time", IntegerArgumentType.integer(0))
+                            CommandManager.argument("time", C_42034298.m_29777087())
                                 .executes(commandContext -> addToTimeOfDay(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "time")))
                         )
                 )

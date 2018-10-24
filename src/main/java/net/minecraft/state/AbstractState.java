@@ -41,8 +41,7 @@ public abstract class AbstractState<O, S> implements State<S> {
         this.hashCode = immutableMap.hashCode();
     }
 
-    @Override
-    public <T extends Comparable<T>> S next(Property<T> property) {
+    public <T extends Comparable<T>> S m_70434050(Property<T> property) {
         return this.set(property, findNext(property.values(), this.get(property)));
     }
 
@@ -75,13 +74,11 @@ public abstract class AbstractState<O, S> implements State<S> {
         return stringBuilder.toString();
     }
 
-    @Override
-    public Collection<Property<?>> properties() {
+    public Collection<Property<?>> m_77094580() {
         return Collections.unmodifiableCollection(this.values.keySet());
     }
 
-    @Override
-    public <T extends Comparable<T>> boolean has(Property<T> property) {
+    public <T extends Comparable<T>> boolean m_32529332(Property<T> property) {
         return this.values.containsKey(property);
     }
 

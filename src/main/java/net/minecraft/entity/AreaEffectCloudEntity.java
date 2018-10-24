@@ -248,7 +248,7 @@ public class AreaEffectCloudEntity extends Entity {
                 if (list.isEmpty()) {
                     this.affectedEntities.clear();
                 } else {
-                    List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, this.getShape());
+                    List<LivingEntity> list2 = this.world.getEntities(LivingEntity.class, this.getShape());
                     if (!list2.isEmpty()) {
                         for (LivingEntity livingEntity : list2) {
                             if (!this.affectedEntities.containsKey(livingEntity) && livingEntity.isAffectedBySplashPotions()) {

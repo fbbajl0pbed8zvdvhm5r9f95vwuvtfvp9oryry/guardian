@@ -1,10 +1,12 @@
 package net.minecraft.world.gen.feature;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -15,12 +17,12 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
 
-public class LargeOakTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
+public class LargeOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.OAK_LOG.defaultState();
     private static final BlockState LEAVES = Blocks.OAK_LEAVES.defaultState();
 
-    public LargeOakTreeFeature(boolean bl) {
-        super(bl);
+    public LargeOakTreeFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function, boolean bl) {
+        super(function, bl);
     }
 
     private void placeCluster(WorldAccess worldAccess, BlockPos blockPos, float f) {

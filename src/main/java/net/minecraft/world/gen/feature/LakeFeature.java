@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -14,6 +16,10 @@ import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class LakeFeature extends Feature<LakeConfiguration> {
     private static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultState();
+
+    public LakeFeature(Function<Dynamic<?>, ? extends LakeConfiguration> function) {
+        super(function);
+    }
 
     public boolean place(
         WorldAccess worldAccess,
@@ -75,7 +81,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
                             return false;
                         }
 
-                        if (u < 4 && !material.isSolid() && worldAccess.getBlockState(blockPos.add(s, u, t)).getBlock() != lakeConfiguration.liquid) {
+                        if (u < 4 && !material.isSolid() && worldAccess.getBlockState(blockPos.add(s, u, t)) != lakeConfiguration.liquid) {
                             return false;
                         }
                     }
@@ -87,7 +93,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
             for (int w = 0; w < 16; w++) {
                 for (int x = 0; x < 8; x++) {
                     if (bls[(v * 16 + w) * 8 + x]) {
-                        worldAccess.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : lakeConfiguration.liquid.defaultState(), 2);
+                        worldAccess.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : lakeConfiguration.liquid, 2);
                     }
                 }
             }
@@ -111,7 +117,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
             }
         }
 
-        if (lakeConfiguration.liquid.defaultState().getMaterial() == Material.LAVA) {
+        if (lakeConfiguration.liquid.getMaterial() == Material.LAVA) {
             for (int bb = 0; bb < 16; bb++) {
                 for (int cb = 0; cb < 16; cb++) {
                     for (int db = 0; db < 8; db++) {
@@ -132,7 +138,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
             }
         }
 
-        if (lakeConfiguration.liquid.defaultState().getMaterial() == Material.WATER) {
+        if (lakeConfiguration.liquid.getMaterial() == Material.WATER) {
             for (int eb = 0; eb < 16; eb++) {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;

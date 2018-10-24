@@ -1,8 +1,10 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -12,12 +14,15 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.chunk.ProtoChunk;
-import net.minecraft.world.chunk.UpgradeData;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 
-public class MansionStructure extends StructureFeature<MansionConfiguration> {
+public class MansionStructure extends StructureFeature<FlowerConfiguration> {
+    public MansionStructure(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
     @Override
     protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
         int m = chunkGenerator.getSettings().getWoodlandMansionSpacing();
@@ -93,12 +98,11 @@ public class MansionStructure extends StructureFeature<MansionConfiguration> {
                 l = -5;
             }
 
-            ProtoChunk protoChunk = new ProtoChunk(new ChunkPos(i, j), UpgradeData.EMPTY);
-            chunkGenerator.generate(protoChunk);
-            int m = protoChunk.getHeight(HeightMap.Type.MOTION_BLOCKING, 7, 7);
-            int n = protoChunk.getHeight(HeightMap.Type.MOTION_BLOCKING, 7, 7 + l);
-            int o = protoChunk.getHeight(HeightMap.Type.MOTION_BLOCKING, 7 + k, 7);
-            int p = protoChunk.getHeight(HeightMap.Type.MOTION_BLOCKING, 7 + k, 7 + l);
+            HeightMap heightMap = chunkGenerator.m_07821243(i, j, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+            int m = heightMap.m_36446424(7, 7);
+            int n = heightMap.m_36446424(7, 7 + l);
+            int o = heightMap.m_36446424(7 + k, 7);
+            int p = heightMap.m_36446424(7 + k, 7 + l);
             int q = Math.min(Math.min(m, n), Math.min(o, p));
             if (q < 60) {
                 this.valid = false;

@@ -2,8 +2,9 @@ package net.minecraft.block;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import java.util.Random;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.living.mob.monster.SilverfishEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
@@ -19,11 +20,6 @@ public class InfestedBlock extends Block {
         BLOCKS_BY_HOST.put(block, this);
     }
 
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 0;
-    }
-
     public Block getHost() {
         return this.host;
     }
@@ -33,13 +29,9 @@ public class InfestedBlock extends Block {
     }
 
     @Override
-    protected ItemStack getSilkTouchDrop(BlockState blockState) {
-        return new ItemStack(this.host);
-    }
-
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        if (!world.isClient && world.getGameRules().getBoolean("doTileDrops")) {
+    public void handleSpecialDrops(BlockState blockState, World world, BlockPos blockPos, ItemStack itemStack) {
+        super.handleSpecialDrops(blockState, world, blockPos, itemStack);
+        if (!world.isClient && world.getGameRules().getBoolean("doTileDrops") && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) == 0) {
             SilverfishEntity silverfishEntity = new SilverfishEntity(world);
             silverfishEntity.setPositionAndAngles(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
             world.addEntity(silverfishEntity);

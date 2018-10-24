@@ -20,18 +20,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.gen.structure.StructureBox;
 
-public interface WorldView extends BlockView {
+public interface WorldView extends BlockBiomeView {
     boolean isAir(BlockPos blockPos);
-
-    Biome getBiome(BlockPos blockPos);
-
-    int getLight(LightType lightType, BlockPos blockPos);
 
     default boolean hasSkyAccessIgnoreLiquids(BlockPos blockPos) {
         if (blockPos.getY() >= this.getSeaLevel()) {
@@ -56,8 +51,6 @@ public interface WorldView extends BlockView {
     int getLight(BlockPos blockPos, int i);
 
     boolean isChunkLoaded(int i, int j, boolean bl);
-
-    boolean hasSkyAccess(BlockPos blockPos);
 
     default BlockPos getHeight(HeightMap.Type type, BlockPos blockPos) {
         return new BlockPos(blockPos.getX(), this.getHeight(type, blockPos.getX(), blockPos.getZ()), blockPos.getZ());

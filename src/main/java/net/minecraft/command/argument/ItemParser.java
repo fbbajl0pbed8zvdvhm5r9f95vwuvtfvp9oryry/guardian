@@ -61,7 +61,7 @@ public class ItemParser {
         int i = this.reader.getCursor();
         Identifier identifier = Identifier.parse(this.reader);
         if (Registry.ITEM.containsKey(identifier)) {
-            this.item = Registry.ITEM.get(identifier);
+            this.item = Registry.ITEM.getOrDefault(identifier);
         } else {
             this.reader.setCursor(i);
             throw INVALID_ID_EXCEPTION.createWithContext(this.reader, identifier.toString());

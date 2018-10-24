@@ -2,10 +2,11 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
@@ -76,24 +77,8 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         }
     }
 
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        super.dropItems(blockState, world, blockPos, f, i);
-        if (!world.isClient) {
-            Item item = this.getSeedsItem();
-            if (item != null) {
-                int j = blockState.get(AGE);
-
-                for (int k = 0; k < 3; k++) {
-                    if (world.random.nextInt(15) <= j) {
-                        dropItem(world, blockPos, new ItemStack(item));
-                    }
-                }
-            }
-        }
-    }
-
     @Nullable
+    @Environment(EnvType.CLIENT)
     protected Item getSeedsItem() {
         if (this.plant == Blocks.PUMPKIN) {
             return Items.PUMPKIN_SEEDS;
@@ -102,11 +87,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         }
     }
 
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Items.AIR;
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         Item item = this.getSeedsItem();

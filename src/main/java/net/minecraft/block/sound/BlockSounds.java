@@ -132,6 +132,24 @@ public class BlockSounds {
         SoundEvents.BLOCK_CORAL_BLOCK_HIT,
         SoundEvents.BLOCK_CORAL_BLOCK_FALL
     );
+    public static final BlockSounds BAMBOO = new BlockSounds(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_BAMBOO_BREAK,
+        SoundEvents.BLOCK_BAMBOO_STEP,
+        SoundEvents.BLOCK_BAMBOO_PLACE,
+        SoundEvents.BLOCK_BAMBOO_HIT,
+        SoundEvents.BLOCK_BAMBOO_FALL
+    );
+    public static final BlockSounds BAMBOO_SAPLING = new BlockSounds(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_BAMBOO_SAPLING_BREAK,
+        SoundEvents.BLOCK_BAMBOO_STEP,
+        SoundEvents.BLOCK_BAMBOO_SAPLING_PLACE,
+        SoundEvents.BLOCK_BAMBOO_SAPLING_HIT,
+        SoundEvents.BLOCK_BAMBOO_FALL
+    );
     public final float volume;
     public final float pitch;
     private final SoundEvent breaking;

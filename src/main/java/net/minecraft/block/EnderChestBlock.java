@@ -16,7 +16,6 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemLike;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
@@ -57,21 +56,6 @@ public class EnderChestBlock extends BlockWithBlockEntity implements Bucketable,
     @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.ENTITYBLOCK_ANIMATED;
-    }
-
-    @Override
-    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Blocks.OBSIDIAN;
-    }
-
-    @Override
-    public int getBaseDropCount(BlockState blockState, Random random) {
-        return 8;
-    }
-
-    @Override
-    protected boolean hasSilkTouchDrops() {
-        return true;
     }
 
     @Override
@@ -117,11 +101,6 @@ public class EnderChestBlock extends BlockWithBlockEntity implements Bucketable,
         return new EnderChestBlockEntity();
     }
 
-    @Override
-    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
-        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
@@ -136,6 +115,11 @@ public class EnderChestBlock extends BlockWithBlockEntity implements Bucketable,
             double l = random.nextFloat() * k;
             world.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, l);
         }
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override

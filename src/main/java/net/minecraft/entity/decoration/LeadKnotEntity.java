@@ -92,7 +92,7 @@ public class LeadKnotEntity extends DecorationEntity {
         boolean bl = false;
         double d = 7.0;
         List<MobEntity> list = this.world
-            .getEntitiesOfType(MobEntity.class, new Box(this.x - 7.0, this.y - 7.0, this.z - 7.0, this.x + 7.0, this.y + 7.0, this.z + 7.0));
+            .getEntities(MobEntity.class, new Box(this.x - 7.0, this.y - 7.0, this.z - 7.0, this.x + 7.0, this.y + 7.0, this.z + 7.0));
 
         for (MobEntity mobEntity : list) {
             if (mobEntity.isLeashed() && mobEntity.getLeashHolder() == playerEntity) {
@@ -133,7 +133,7 @@ public class LeadKnotEntity extends DecorationEntity {
         int j = blockPos.getY();
         int k = blockPos.getZ();
 
-        for (LeadKnotEntity leadKnotEntity : world.getEntitiesOfType(LeadKnotEntity.class, new Box(i - 1.0, j - 1.0, k - 1.0, i + 1.0, j + 1.0, k + 1.0))) {
+        for (LeadKnotEntity leadKnotEntity : world.getEntities(LeadKnotEntity.class, new Box(i - 1.0, j - 1.0, k - 1.0, i + 1.0, j + 1.0, k + 1.0))) {
             if (leadKnotEntity.getBlockPos().equals(blockPos)) {
                 return leadKnotEntity;
             }

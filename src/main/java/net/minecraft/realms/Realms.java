@@ -1,13 +1,13 @@
 package net.minecraft.realms;
 
-import com.google.common.util.concurrent.ListenableFuture;
 import com.mojang.authlib.GameProfile;
 import com.mojang.util.UUIDTypeAdapter;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.net.Proxy;
-import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -59,12 +59,12 @@ public class Realms {
         return Minecraft.getInstance().getSessionService().fillProfileProperties(new GameProfile(UUIDTypeAdapter.fromString(string), null), false).getName();
     }
 
-    public static <V> ListenableFuture<V> m_55538374(Callable<V> callable) {
-        return Minecraft.getInstance().executeTask(callable);
+    public static <V> CompletableFuture<V> m_55538374(Supplier<V> supplier) {
+        return Minecraft.getInstance().submit(supplier);
     }
 
     public static void m_20015322(Runnable runnable) {
-        Minecraft.getInstance().executeTask(runnable);
+        Minecraft.getInstance().submitAsync(runnable);
     }
 
     public static void setScreen(RealmsScreen realmsScreen) {
@@ -102,7 +102,7 @@ public class Realms {
         Minecraft.getInstance().setConnectedToRealms(bl);
     }
 
-    public static ListenableFuture m_59345816(String string, String string2) {
+    public static CompletableFuture<?> m_59345816(String string, String string2) {
         return Minecraft.getInstance().getResourcePacks().downloadServerPack(string, string2);
     }
 

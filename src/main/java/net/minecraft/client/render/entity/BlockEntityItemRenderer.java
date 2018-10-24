@@ -5,11 +5,11 @@ import java.util.Arrays;
 import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BannerBlock;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShulkerBoxBlock;
-import net.minecraft.block.SkullBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
@@ -80,7 +80,7 @@ public class BlockEntityItemRenderer {
             }
 
             GlStateManager.popMatrix();
-        } else if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof SkullBlock) {
+        } else if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof BannerBlock) {
             GameProfile gameProfile = null;
             if (itemStack.hasNbt()) {
                 NbtCompound nbtCompound = itemStack.getNbt();
@@ -97,7 +97,7 @@ public class BlockEntityItemRenderer {
             if (SkullRenderer.INSTANCE != null) {
                 GlStateManager.pushMatrix();
                 GlStateManager.disableCull();
-                SkullRenderer.INSTANCE.render(0.0F, 0.0F, 0.0F, null, 180.0F, ((SkullBlock)((BlockItem)item).getBlock()).getType(), gameProfile, -1, 0.0F);
+                SkullRenderer.INSTANCE.render(0.0F, 0.0F, 0.0F, null, 180.0F, ((BannerBlock)((BlockItem)item).getBlock()).m_40805337(), gameProfile, -1, 0.0F);
                 GlStateManager.enableCull();
                 GlStateManager.popMatrix();
             }
