@@ -188,9 +188,11 @@ public class TranslatableText extends BaseText implements C_4273591 {
         Object[] objects = new Object[this.args.length];
 
         for (int i = 0; i < objects.length; i++) {
-            Object object = objects[i];
+            Object object = this.args[i];
             if (object instanceof Text) {
                 objects[i] = TextUtils.m_2905418(commandSourceStack, (Text)object, entity);
+            } else {
+                objects[i] = object;
             }
         }
 

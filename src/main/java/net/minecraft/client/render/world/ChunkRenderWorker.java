@@ -14,10 +14,7 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -65,20 +62,9 @@ public class ChunkRenderWorker implements Runnable {
                 return;
             }
 
-            BlockPos blockPos = new BlockPos(Minecraft.getInstance().player);
-            BlockPos blockPos2 = chunkCompileTask.getChunk().getOrigin();
-            int i = 16;
-            int j = 8;
-            int k = 24;
-            if (blockPos2.add(8, 8, 8).squaredDistanceTo(blockPos) > 576.0) {
-                World world = chunkCompileTask.getChunk().getWorld();
-                BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos2);
-                if (!this.exists(mutable.set(blockPos2).move(Direction.WEST, 16), world)
-                    || !this.exists(mutable.set(blockPos2).move(Direction.NORTH, 16), world)
-                    || !this.exists(mutable.set(blockPos2).move(Direction.EAST, 16), world)
-                    || !this.exists(mutable.set(blockPos2).move(Direction.SOUTH, 16), world)) {
-                    return;
-                }
+            if (!chunkCompileTask.getChunk().m_4967169()) {
+                chunkCompileTask.cancel();
+                return;
             }
 
             chunkCompileTask.setStatus(ChunkCompileTask.Status.COMPILING);
@@ -189,10 +175,6 @@ public class ChunkRenderWorker implements Runnable {
                 }
             );
         }
-    }
-
-    private boolean exists(BlockPos blockPos, World world) {
-        return !world.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4).isEmpty();
     }
 
     private ChunkBufferBuilders takeBuffers() throws InterruptedException {

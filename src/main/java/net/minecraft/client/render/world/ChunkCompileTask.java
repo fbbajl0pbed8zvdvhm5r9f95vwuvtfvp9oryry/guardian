@@ -75,6 +75,7 @@ public class ChunkCompileTask implements Comparable<ChunkCompileTask> {
         this.lock.lock();
 
         try {
+            this.f_7131752 = null;
             if (this.type == ChunkCompileTask.Type.REBUILD_CHUNK && this.status != ChunkCompileTask.Status.DONE) {
                 this.chunk.setDirty(false);
             }

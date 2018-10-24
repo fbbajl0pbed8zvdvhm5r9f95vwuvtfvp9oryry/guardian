@@ -884,7 +884,7 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
         biConsumer.accept(BuiltInLootTables.f_8115615, m_3297809(Blocks.BIRCH_LEAVES, Blocks.BIRCH_SAPLING, f_7312667));
         biConsumer.accept(BuiltInLootTables.f_3106098, m_3297809(Blocks.ACACIA_LEAVES, Blocks.ACACIA_SAPLING, f_7312667));
         biConsumer.accept(BuiltInLootTables.f_7702641, m_3297809(Blocks.JUNGLE_LEAVES, Blocks.JUNGLE_SAPLING, f_8370086));
-        biConsumer.accept(BuiltInLootTables.f_6958131, m_3297809(Blocks.SPRUCE_LEAVES, Blocks.SPRUCE_LEAVES, f_7312667));
+        biConsumer.accept(BuiltInLootTables.f_6958131, m_3297809(Blocks.SPRUCE_LEAVES, Blocks.ALL, f_7312667));
         biConsumer.accept(BuiltInLootTables.f_5668693, m_0952430(Blocks.OAK_LEAVES, Blocks.OAK_SAPLING, f_7312667));
         biConsumer.accept(BuiltInLootTables.f_8000729, m_0952430(Blocks.DARK_OAK_LEAVES, Blocks.DARK_OAK_SAPLING, f_7312667));
         LootEntityProperty.C_4630898 c_4630898 = C_6865611.m_5085280(Blocks.BEETROOTS).m_8940967(BeetrootsBlock.AGE, 3);

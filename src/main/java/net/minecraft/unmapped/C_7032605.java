@@ -81,6 +81,7 @@ public class C_7032605 extends InventoryMenuScreen implements InventoryListener 
 
     @Override
     protected void renderMenuBackground(float f, int i, int j) {
+        this.renderBackground();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(f_3806736);
         int k = this.x;

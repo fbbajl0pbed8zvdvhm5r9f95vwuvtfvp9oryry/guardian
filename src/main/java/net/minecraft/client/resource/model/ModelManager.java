@@ -6,12 +6,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockModelShaper;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.ModelIdentifier;
+import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 
 @Environment(EnvType.CLIENT)
 public class ModelManager implements ResourceReloadListener {
-    private Map<ModelIdentifier, BakedModel> registry;
+    private Map<Identifier, BakedModel> registry;
     private final TextureAtlas blocksAtlas;
     private final BlockModelShaper modelShaper;
     private BakedModel missing;
@@ -23,8 +24,7 @@ public class ModelManager implements ResourceReloadListener {
 
     @Override
     public void reload(ResourceManager resourceManager) {
-        ModelBakery modelBakery = new ModelBakery(resourceManager, this.blocksAtlas);
-        this.registry = modelBakery.getBakedModels();
+        this.registry = new ModelBakery(resourceManager, this.blocksAtlas).getBakedModels();
         this.missing = this.registry.get(ModelBakery.MISSING);
         this.modelShaper.rebuildCache();
     }

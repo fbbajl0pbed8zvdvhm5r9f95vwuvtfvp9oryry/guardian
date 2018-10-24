@@ -21,6 +21,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.model.BakedModel;
+import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.client.resource.model.ModelRotation;
 import net.minecraft.client.resource.model.MultiPartBakedModel;
 import net.minecraft.resource.Identifier;
@@ -81,11 +82,11 @@ public class MultiPart implements Model {
 
     @Nullable
     @Override
-    public BakedModel bake(Function<Identifier, Model> function, Function<Identifier, TextureAtlasSprite> function2, ModelRotation modelRotation, boolean bl) {
+    public BakedModel bake(ModelBakery modelBakery, Function<Identifier, TextureAtlasSprite> function, ModelRotation modelRotation, boolean bl) {
         MultiPartBakedModel.Builder builder = new MultiPartBakedModel.Builder();
 
         for (Selector selector : this.getSelectors()) {
-            BakedModel bakedModel = selector.getVariant().bake(function, function2, modelRotation, bl);
+            BakedModel bakedModel = selector.getVariant().bake(modelBakery, function, modelRotation, bl);
             if (bakedModel != null) {
                 builder.add(selector.getPredicate(this.definition), bakedModel);
             }

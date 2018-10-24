@@ -67,6 +67,28 @@ public class RenderChunk {
         }
     }
 
+    private static boolean m_5530988(BlockPos blockPos, World world) {
+        return !world.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4).isEmpty();
+    }
+
+    public boolean m_4967169() {
+        BlockPos blockPos = new BlockPos(Minecraft.getInstance().player);
+        BlockPos blockPos2 = this.getOrigin();
+        int i = 16;
+        int j = 8;
+        int k = 24;
+        if (!(blockPos2.add(8, 8, 8).squaredDistanceTo(blockPos) > 576.0)) {
+            return true;
+        }
+
+        World world = this.getWorld();
+        BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos2);
+        return m_5530988(mutable.set(blockPos2).move(Direction.WEST, 16), world)
+            && m_5530988(mutable.set(blockPos2).move(Direction.NORTH, 16), world)
+            && m_5530988(mutable.set(blockPos2).move(Direction.EAST, 16), world)
+            && m_5530988(mutable.set(blockPos2).move(Direction.SOUTH, 16), world);
+    }
+
     public boolean setFrame(int i) {
         if (this.lastFrame == i) {
             return false;
