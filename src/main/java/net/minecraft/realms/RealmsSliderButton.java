@@ -3,7 +3,7 @@ package net.minecraft.realms;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)

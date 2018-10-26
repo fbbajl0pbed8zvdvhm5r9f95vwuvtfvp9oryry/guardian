@@ -6,8 +6,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.math.Matrix4f;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
@@ -29,7 +29,7 @@ public class Camera {
 
     public static void setup(PlayerEntity playerEntity, boolean bl, float f) {
         ((Buffer)f_2881977).clear();
-        GlStateManager.getFloat(2982, f_2881977);
+        GlStateManager.getMatrix(2982, f_2881977);
         Matrix4f matrix4f = new Matrix4f();
         matrix4f.load(f_2881977);
         matrix4f.m_5787056();

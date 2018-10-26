@@ -18,7 +18,7 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.block.entity.DragonSkullModel;
 import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
 import net.minecraft.client.render.model.block.entity.SkullModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
@@ -103,7 +103,7 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
         if (type == FloorSkullBlock.Types.PLAYER) {
-            GlStateManager.setProfile(GlStateManager.Profile.PLAYER_SKIN);
+            GlStateManager.setProfile(GlStateManager.q.PLAYER_SKIN);
         }
 
         model.render(null, k, 0.0F, 0.0F, i, 0.0F, 0.0625F);

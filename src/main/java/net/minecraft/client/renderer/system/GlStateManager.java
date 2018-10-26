@@ -1,4 +1,4 @@
-package net.minecraft.client.render.platform;
+package net.minecraft.client.renderer.system;
 
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
@@ -10,6 +10,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.math.Matrix4f;
+import net.minecraft.client.render.platform.DebugMemoryUntracker;
+import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.util.Utils;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
@@ -18,39 +20,43 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class GlStateManager {
+    private static final int LIGHT_COUNT = 8;
+    private static final int TEXTURE_COUNT = 8;
     private static final FloatBuffer MATRIX_BUFFER = Utils.make(
         MemoryUtil.memAllocFloat(16), floatBuffer -> DebugMemoryUntracker.untrack(MemoryUtil.memAddress(floatBuffer))
     );
     private static final FloatBuffer COLOR_BUFFER = Utils.make(
         MemoryUtil.memAllocFloat(4), floatBuffer -> DebugMemoryUntracker.untrack(MemoryUtil.memAddress(floatBuffer))
     );
-    private static final GlStateManager.Alpha ALPHA_TEST = new GlStateManager.Alpha();
-    private static final GlStateManager.GlState LIGHTING = new GlStateManager.GlState(2896);
-    private static final GlStateManager.GlState[] LIGHT_STATES = IntStream.range(0, 8)
-        .mapToObj(i -> new GlStateManager.GlState(16384 + i))
-        .toArray(GlStateManager.GlState[]::new);
-    private static final GlStateManager.ColorMaterial COLOR_MATERIAL = new GlStateManager.ColorMaterial();
-    private static final GlStateManager.Blend BLEND = new GlStateManager.Blend();
-    private static final GlStateManager.Depth DEPTH = new GlStateManager.Depth();
-    private static final GlStateManager.Fog FOG = new GlStateManager.Fog();
-    private static final GlStateManager.Cull CULL = new GlStateManager.Cull();
-    private static final GlStateManager.PolygonOffset POLYGON_OFFSET = new GlStateManager.PolygonOffset();
-    private static final GlStateManager.ColorLogicOp COLOR_LOGIC = new GlStateManager.ColorLogicOp();
-    private static final GlStateManager.TexGen TEX_GEN = new GlStateManager.TexGen();
-    private static final GlStateManager.Clear CLEAR = new GlStateManager.Clear();
-    private static final GlStateManager.Stencil STENCIL = new GlStateManager.Stencil();
-    private static final GlStateManager.GlState NORMALIZE = new GlStateManager.GlState(2977);
-    private static int texture;
-    private static final GlStateManager.Texture[] TEXTURES = IntStream.range(0, 8)
-        .mapToObj(i -> new GlStateManager.Texture())
-        .toArray(GlStateManager.Texture[]::new);
+    private static final GlStateManager.a ALPHA_TEST = new GlStateManager.a();
+    private static final GlStateManager.c LIGHTING = new GlStateManager.c(2896);
+    private static final GlStateManager.c[] LIGHT_ENABLE = IntStream.range(0, 8)
+        .mapToObj(i -> new GlStateManager.c(16384 + i))
+        .toArray(GlStateManager.c[]::new);
+    private static final GlStateManager.h COLOR_MATERIAL = new GlStateManager.h();
+    private static final GlStateManager.b BLEND = new GlStateManager.b();
+    private static final GlStateManager.k DEPTH = new GlStateManager.k();
+    private static final GlStateManager.n FOG = new GlStateManager.n();
+    private static final GlStateManager.j CULL = new GlStateManager.j();
+    private static final GlStateManager.p POLY_OFFSET = new GlStateManager.p();
+    private static final GlStateManager.f COLOR_LOGIC = new GlStateManager.f();
+    private static final GlStateManager.w TEX_GEN = new GlStateManager.w();
+    private static final GlStateManager.d CLEAR = new GlStateManager.d();
+    private static final GlStateManager.t STENCIL = new GlStateManager.t();
+    private static final GlStateManager.c NORMALIZE = new GlStateManager.c(2977);
+    private static int activeTexture;
+    private static final GlStateManager.x[] TEXTURES = IntStream.range(0, 8).mapToObj(i -> new GlStateManager.x()).toArray(GlStateManager.x[]::new);
     private static int shadeModel = 7425;
-    private static final GlStateManager.GlState RESCALE_NORMAL = new GlStateManager.GlState(32826);
-    private static final GlStateManager.ColorMask COLOR_MASK = new GlStateManager.ColorMask();
-    private static final GlStateManager.Color COLOR = new GlStateManager.Color();
+    private static final GlStateManager.c RESCALE_NORMAL = new GlStateManager.c(32826);
+    private static final GlStateManager.g COLOR_MASK = new GlStateManager.g();
+    private static final GlStateManager.e COLOR = new GlStateManager.e();
 
     public static void pushLightingAttributes() {
         GL11.glPushAttrib(8256);
+    }
+
+    public static void pushTextureAttributes() {
+        GL11.glPushAttrib(270336);
     }
 
     public static void popAttributes() {
@@ -82,11 +88,11 @@ public class GlStateManager {
     }
 
     public static void enableLight(int i) {
-        LIGHT_STATES[i].enable();
+        LIGHT_ENABLE[i].enable();
     }
 
     public static void disableLight(int i) {
-        LIGHT_STATES[i].disable();
+        LIGHT_ENABLE[i].disable();
     }
 
     public static void enableColorMaterial() {
@@ -147,8 +153,8 @@ public class GlStateManager {
         BLEND.state.enable();
     }
 
-    public static void blendFunc(GlStateManager.SourceFactor sourceFactor, GlStateManager.DestFactor destFactor) {
-        blendFunc(sourceFactor.value, destFactor.value);
+    public static void blendFunc(GlStateManager.r enum_, GlStateManager.l enum_2) {
+        blendFunc(enum_.value, enum_2.value);
     }
 
     public static void blendFunc(int i, int j) {
@@ -159,13 +165,8 @@ public class GlStateManager {
         }
     }
 
-    public static void blendFuncSeparate(
-        GlStateManager.SourceFactor sourceFactor,
-        GlStateManager.DestFactor destFactor,
-        GlStateManager.SourceFactor sourceFactor2,
-        GlStateManager.DestFactor destFactor2
-    ) {
-        blendFuncSeparate(sourceFactor.value, destFactor.value, sourceFactor2.value, destFactor2.value);
+    public static void blendFuncSeparate(GlStateManager.r enum_, GlStateManager.l enum_2, GlStateManager.r enum_3, GlStateManager.l enum_4) {
+        blendFuncSeparate(enum_.value, enum_2.value, enum_3.value, enum_4.value);
     }
 
     public static void blendFuncSeparate(int i, int j, int k, int l) {
@@ -174,7 +175,7 @@ public class GlStateManager {
             BLEND.dfactorRGB = j;
             BLEND.sfactorAlpha = k;
             BLEND.dfactorAlpha = l;
-            GLX.blendFuncSeparate(i, j, k, l);
+            GLX.glBlendFuncSeparate(i, j, k, l);
         }
     }
 
@@ -215,8 +216,8 @@ public class GlStateManager {
         FOG.state.disable();
     }
 
-    public static void fogMode(GlStateManager.FogMode fogMode) {
-        fogMode(fogMode.value);
+    public static void fogMode(GlStateManager.m enum_) {
+        fogMode(enum_.value);
     }
 
     private static void fogMode(int i) {
@@ -251,7 +252,7 @@ public class GlStateManager {
         GL11.glFogfv(i, floatBuffer);
     }
 
-    public static void fog(int i, int j) {
+    public static void fogi(int i, int j) {
         GL11.glFogi(i, j);
     }
 
@@ -263,13 +264,13 @@ public class GlStateManager {
         CULL.state.disable();
     }
 
-    public static void cullFace(GlStateManager.CullFace cullFace) {
-        cullFace(cullFace.mode);
+    public static void cullFace(GlStateManager.i enum_) {
+        cullFace(enum_.value);
     }
 
     private static void cullFace(int i) {
-        if (i != CULL.mode) {
-            CULL.mode = i;
+        if (i != CULL.face) {
+            CULL.face = i;
             GL11.glCullFace(i);
         }
     }
@@ -279,17 +280,25 @@ public class GlStateManager {
     }
 
     public static void enablePolygonOffset() {
-        POLYGON_OFFSET.fill.enable();
+        POLY_OFFSET.state.enable();
     }
 
     public static void disablePolygonOffset() {
-        POLYGON_OFFSET.fill.disable();
+        POLY_OFFSET.state.disable();
+    }
+
+    public static void enableLineOffset() {
+        POLY_OFFSET.fill.enable();
+    }
+
+    public static void disableLineOffset() {
+        POLY_OFFSET.fill.disable();
     }
 
     public static void polygonOffset(float f, float g) {
-        if (f != POLYGON_OFFSET.factor || g != POLYGON_OFFSET.units) {
-            POLYGON_OFFSET.factor = f;
-            POLYGON_OFFSET.units = g;
+        if (f != POLY_OFFSET.factor || g != POLY_OFFSET.units) {
+            POLY_OFFSET.factor = f;
+            POLY_OFFSET.units = g;
             GL11.glPolygonOffset(f, g);
         }
     }
@@ -302,8 +311,8 @@ public class GlStateManager {
         COLOR_LOGIC.state.disable();
     }
 
-    public static void logicOp(GlStateManager.LogicOp logicOp) {
-        logicOp(logicOp.value);
+    public static void logicOp(GlStateManager.o enum_) {
+        logicOp(enum_.value);
     }
 
     public static void logicOp(int i) {
@@ -313,28 +322,28 @@ public class GlStateManager {
         }
     }
 
-    public static void enableTexGen(GlStateManager.TexGenMode texGenMode) {
-        getTexGenCoord(texGenMode).state.enable();
+    public static void enableTexGen(GlStateManager.u enum_) {
+        getTexGen(enum_).state.enable();
     }
 
-    public static void disableTexGen(GlStateManager.TexGenMode texGenMode) {
-        getTexGenCoord(texGenMode).state.disable();
+    public static void disableTexGen(GlStateManager.u enum_) {
+        getTexGen(enum_).state.disable();
     }
 
-    public static void texGenMode(GlStateManager.TexGenMode texGenMode, int i) {
-        GlStateManager.TexGenCoord texGenCoord = getTexGenCoord(texGenMode);
-        if (i != texGenCoord.mode) {
-            texGenCoord.mode = i;
-            GL11.glTexGeni(texGenCoord.coord, 9472, i);
+    public static void texGenMode(GlStateManager.u enum_, int i) {
+        GlStateManager.v lvt2 = getTexGen(enum_);
+        if (i != lvt2.mode) {
+            lvt2.mode = i;
+            GL11.glTexGeni(lvt2.coord, 9472, i);
         }
     }
 
-    public static void texGenParam(GlStateManager.TexGenMode texGenMode, int i, FloatBuffer floatBuffer) {
-        GL11.glTexGenfv(getTexGenCoord(texGenMode).coord, i, floatBuffer);
+    public static void texGenParam(GlStateManager.u enum_, int i, FloatBuffer floatBuffer) {
+        GL11.glTexGenfv(getTexGen(enum_).coord, i, floatBuffer);
     }
 
-    private static GlStateManager.TexGenCoord getTexGenCoord(GlStateManager.TexGenMode texGenMode) {
-        switch (texGenMode) {
+    private static GlStateManager.v getTexGen(GlStateManager.u enum_) {
+        switch (enum_) {
             case S:
                 return TEX_GEN.s;
             case T:
@@ -349,18 +358,18 @@ public class GlStateManager {
     }
 
     public static void activeTexture(int i) {
-        if (texture != i - GLX.GL_TEXTURE0) {
-            texture = i - GLX.GL_TEXTURE0;
-            GLX.activeTexture(i);
+        if (activeTexture != i - GLX.GL_TEXTURE0) {
+            activeTexture = i - GLX.GL_TEXTURE0;
+            GLX.glActiveTexture(i);
         }
     }
 
     public static void enableTexture() {
-        TEXTURES[texture].state.enable();
+        TEXTURES[activeTexture].state.enable();
     }
 
     public static void disableTexture() {
-        TEXTURES[texture].state.disable();
+        TEXTURES[activeTexture].state.disable();
     }
 
     public static void texEnv(int i, int j, FloatBuffer floatBuffer) {
@@ -387,23 +396,23 @@ public class GlStateManager {
         return GL11.glGetTexLevelParameteri(i, j, k);
     }
 
-    public static int genTextures() {
+    public static int genTexture() {
         return GL11.glGenTextures();
     }
 
-    public static void deleteTextures(int i) {
+    public static void deleteTexture(int i) {
         GL11.glDeleteTextures(i);
 
-        for (GlStateManager.Texture texture : TEXTURES) {
-            if (texture.texture == i) {
-                texture.texture = -1;
+        for (GlStateManager.x lvt4 : TEXTURES) {
+            if (lvt4.texture == i) {
+                lvt4.texture = -1;
             }
         }
     }
 
     public static void bindTexture(int i) {
-        if (i != TEXTURES[texture].texture) {
-            TEXTURES[texture].texture = i;
+        if (i != TEXTURES[activeTexture].texture) {
+            TEXTURES[activeTexture].texture = i;
             GL11.glBindTexture(3553, i);
         }
     }
@@ -414,6 +423,10 @@ public class GlStateManager {
 
     public static void texSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p, long q) {
         GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, q);
+    }
+
+    public static void copyTexSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p) {
+        GL11.glCopyTexSubImage2D(i, j, k, l, m, n, o, p);
     }
 
     public static void getTexImage(int i, int j, int k, int l, long m) {
@@ -444,37 +457,69 @@ public class GlStateManager {
     }
 
     public static void viewport(int i, int j, int k, int l) {
-        GlStateManager.Viewport.INSTANCE.x = i;
-        GlStateManager.Viewport.INSTANCE.y = j;
-        GlStateManager.Viewport.INSTANCE.width = k;
-        GlStateManager.Viewport.INSTANCE.height = l;
+        GlStateManager.y.INSTANCE.x = i;
+        GlStateManager.y.INSTANCE.y = j;
+        GlStateManager.y.INSTANCE.width = k;
+        GlStateManager.y.INSTANCE.height = l;
         GL11.glViewport(i, j, k, l);
     }
 
     public static void colorMask(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
-        if (bl != COLOR_MASK.r || bl2 != COLOR_MASK.g || bl3 != COLOR_MASK.b || bl4 != COLOR_MASK.a) {
-            COLOR_MASK.r = bl;
-            COLOR_MASK.g = bl2;
-            COLOR_MASK.b = bl3;
-            COLOR_MASK.a = bl4;
+        if (bl != COLOR_MASK.f_6410862 || bl2 != COLOR_MASK.f_2994357 || bl3 != COLOR_MASK.f_9242982 || bl4 != COLOR_MASK.f_7467973) {
+            COLOR_MASK.f_6410862 = bl;
+            COLOR_MASK.f_2994357 = bl2;
+            COLOR_MASK.f_9242982 = bl3;
+            COLOR_MASK.f_7467973 = bl4;
             GL11.glColorMask(bl, bl2, bl3, bl4);
         }
     }
 
+    public static void stencilFunc(int i, int j, int k) {
+        if (i != STENCIL.f_2448841.f_7089620 || i != STENCIL.f_2448841.f_6749550 || i != STENCIL.f_2448841.f_9062318) {
+            STENCIL.f_2448841.f_7089620 = i;
+            STENCIL.f_2448841.f_6749550 = j;
+            STENCIL.f_2448841.f_9062318 = k;
+            GL11.glStencilFunc(i, j, k);
+        }
+    }
+
+    public static void stencilMask(int i) {
+        if (i != STENCIL.f_7569078) {
+            STENCIL.f_7569078 = i;
+            GL11.glStencilMask(i);
+        }
+    }
+
+    public static void stencilOp(int i, int j, int k) {
+        if (i != STENCIL.f_6787652 || j != STENCIL.f_3239727 || k != STENCIL.f_2015089) {
+            STENCIL.f_6787652 = i;
+            STENCIL.f_3239727 = j;
+            STENCIL.f_2015089 = k;
+            GL11.glStencilOp(i, j, k);
+        }
+    }
+
     public static void clearDepth(double d) {
-        if (d != CLEAR.depth) {
-            CLEAR.depth = d;
+        if (d != CLEAR.f_4844946) {
+            CLEAR.f_4844946 = d;
             GL11.glClearDepth(d);
         }
     }
 
     public static void clearColor(float f, float g, float h, float i) {
-        if (f != CLEAR.color.r || g != CLEAR.color.g || h != CLEAR.color.b || i != CLEAR.color.a) {
-            CLEAR.color.r = f;
-            CLEAR.color.g = g;
-            CLEAR.color.b = h;
-            CLEAR.color.a = i;
+        if (f != CLEAR.f_6858167.f_0131656 || g != CLEAR.f_6858167.f_0955936 || h != CLEAR.f_6858167.f_2993101 || i != CLEAR.f_6858167.f_9396530) {
+            CLEAR.f_6858167.f_0131656 = f;
+            CLEAR.f_6858167.f_0955936 = g;
+            CLEAR.f_6858167.f_2993101 = h;
+            CLEAR.f_6858167.f_9396530 = i;
             GL11.glClearColor(f, g, h, i);
+        }
+    }
+
+    public static void clearStencil(int i) {
+        if (i != CLEAR.f_8391095) {
+            CLEAR.f_8391095 = i;
+            GL11.glClearStencil(i);
         }
     }
 
@@ -501,8 +546,17 @@ public class GlStateManager {
         GL11.glPopMatrix();
     }
 
-    public static void getFloat(int i, FloatBuffer floatBuffer) {
+    public static void getMatrix(int i, FloatBuffer floatBuffer) {
         GL11.glGetFloatv(i, floatBuffer);
+    }
+
+    public static Matrix4f getMatrix4f(int i) {
+        GL11.glGetFloatv(i, MATRIX_BUFFER);
+        ((Buffer)MATRIX_BUFFER).rewind();
+        Matrix4f matrix4f = new Matrix4f();
+        matrix4f.load(MATRIX_BUFFER);
+        ((Buffer)MATRIX_BUFFER).rewind();
+        return matrix4f;
     }
 
     public static void ortho(double d, double e, double f, double g, double h, double i) {
@@ -544,11 +598,11 @@ public class GlStateManager {
     }
 
     public static void color4f(float f, float g, float h, float i) {
-        if (f != COLOR.r || g != COLOR.g || h != COLOR.b || i != COLOR.a) {
-            COLOR.r = f;
-            COLOR.g = g;
-            COLOR.b = h;
-            COLOR.a = i;
+        if (f != COLOR.f_0131656 || g != COLOR.f_0955936 || h != COLOR.f_2993101 || i != COLOR.f_9396530) {
+            COLOR.f_0131656 = f;
+            COLOR.f_0955936 = g;
+            COLOR.f_2993101 = h;
+            COLOR.f_9396530 = i;
             GL11.glColor4f(f, g, h, i);
         }
     }
@@ -557,11 +611,19 @@ public class GlStateManager {
         color4f(f, g, h, 1.0F);
     }
 
-    public static void clearColor() {
-        COLOR.r = -1.0F;
-        COLOR.g = -1.0F;
-        COLOR.b = -1.0F;
-        COLOR.a = -1.0F;
+    public static void texCoord2f(float f, float g) {
+        GL11.glTexCoord2f(f, g);
+    }
+
+    public static void vertex3f(float f, float g, float h) {
+        GL11.glVertex3f(f, g, h);
+    }
+
+    public static void clearCurrentColor() {
+        COLOR.f_0131656 = -1.0F;
+        COLOR.f_0955936 = -1.0F;
+        COLOR.f_2993101 = -1.0F;
+        COLOR.f_9396530 = -1.0F;
     }
 
     public static void normalPointer(int i, int j, int k) {
@@ -604,6 +666,14 @@ public class GlStateManager {
         GL11.glEnableClientState(i);
     }
 
+    public static void begin(int i) {
+        GL11.glBegin(i);
+    }
+
+    public static void end() {
+        GL11.glEnd();
+    }
+
     public static void drawArrays(int i, int j, int k) {
         GL11.glDrawArrays(i, j, k);
     }
@@ -640,6 +710,10 @@ public class GlStateManager {
         GL11.glPixelTransferf(i, f);
     }
 
+    public static void readPixels(int i, int j, int k, int l, int m, int n, ByteBuffer byteBuffer) {
+        GL11.glReadPixels(i, j, k, l, m, n, byteBuffer);
+    }
+
     public static void readPixels(int i, int j, int k, int l, int m, int n, long o) {
         GL11.glReadPixels(i, j, k, l, m, n, o);
     }
@@ -652,181 +726,50 @@ public class GlStateManager {
         return GL11.glGetString(i);
     }
 
-    public static void setProfile(GlStateManager.Profile profile) {
-        profile.apply();
+    public static void getInteger(int i, IntBuffer intBuffer) {
+        GL11.glGetIntegerv(i, intBuffer);
     }
 
-    public static void unsetProfile(GlStateManager.Profile profile) {
-        profile.clean();
+    public static int getInteger(int i) {
+        return GL11.glGetInteger(i);
+    }
+
+    public static void setProfile(GlStateManager.q enum_) {
+        enum_.m_0745575();
+    }
+
+    public static void unsetProfile(GlStateManager.q enum_) {
+        enum_.m_3055278();
     }
 
     @Environment(EnvType.CLIENT)
-    static class Alpha {
-        public GlStateManager.GlState state = new GlStateManager.GlState(3008);
+    static class a {
+        public GlStateManager.c state = new GlStateManager.c(3008);
         public int func = 519;
         public float ref = -1.0F;
 
-        private Alpha() {
+        private a() {
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class Blend {
-        public GlStateManager.GlState state = new GlStateManager.GlState(3042);
+    static class b {
+        public GlStateManager.c state = new GlStateManager.c(3042);
         public int sfactorRGB = 1;
         public int dfactorRGB = 0;
         public int sfactorAlpha = 1;
         public int dfactorAlpha = 0;
 
-        private Blend() {
+        private b() {
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class Clear {
-        public double depth = 1.0;
-        public GlStateManager.Color color = new GlStateManager.Color(0.0F, 0.0F, 0.0F, 0.0F);
-
-        private Clear() {
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class Color {
-        public float r = 1.0F;
-        public float g = 1.0F;
-        public float b = 1.0F;
-        public float a = 1.0F;
-
-        public Color() {
-            this(1.0F, 1.0F, 1.0F, 1.0F);
-        }
-
-        public Color(float f, float g, float h, float i) {
-            this.r = f;
-            this.g = g;
-            this.b = h;
-            this.a = i;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class ColorLogicOp {
-        public GlStateManager.GlState state = new GlStateManager.GlState(3058);
-        public int op = 5379;
-
-        private ColorLogicOp() {
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class ColorMask {
-        public boolean r = true;
-        public boolean g = true;
-        public boolean b = true;
-        public boolean a = true;
-
-        private ColorMask() {
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class ColorMaterial {
-        public GlStateManager.GlState state = new GlStateManager.GlState(2903);
-        public int face = 1032;
-        public int mode = 5634;
-
-        private ColorMaterial() {
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class Cull {
-        public GlStateManager.GlState state = new GlStateManager.GlState(2884);
-        public int mode = 1029;
-
-        private Cull() {
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum CullFace {
-        FRONT(1028),
-        BACK(1029),
-        FRONT_AND_BACK(1032);
-
-        public final int mode;
-
-        CullFace(int i) {
-            this.mode = i;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class Depth {
-        public GlStateManager.GlState state = new GlStateManager.GlState(2929);
-        public boolean mask = true;
-        public int func = 513;
-
-        private Depth() {
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum DestFactor {
-        CONSTANT_ALPHA(32771),
-        CONSTANT_COLOR(32769),
-        DST_ALPHA(772),
-        DST_COLOR(774),
-        ONE(1),
-        ONE_MINUS_CONSTANT_ALPHA(32772),
-        ONE_MINUS_CONSTANT_COLOR(32770),
-        ONE_MINUS_DST_ALPHA(773),
-        ONE_MINUS_DST_COLOR(775),
-        ONE_MINUS_SRC_ALPHA(771),
-        ONE_MINUS_SRC_COLOR(769),
-        SRC_ALPHA(770),
-        SRC_COLOR(768),
-        ZERO(0);
-
-        public final int value;
-
-        DestFactor(int i) {
-            this.value = i;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class Fog {
-        public GlStateManager.GlState state = new GlStateManager.GlState(2912);
-        public int mode = 2048;
-        public float density = 1.0F;
-        public float start;
-        public float end = 1.0F;
-
-        private Fog() {
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum FogMode {
-        LINEAR(9729),
-        EXP(2048),
-        EXP2(2049);
-
-        public final int value;
-
-        FogMode(int i) {
-            this.value = i;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class GlState {
+    static class c {
         private final int cap;
         private boolean enabled;
 
-        public GlState(int i) {
+        public c(int i) {
             this.cap = i;
         }
 
@@ -851,47 +794,187 @@ public class GlStateManager {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum LogicOp {
-        AND(5377),
-        AND_INVERTED(5380),
-        AND_REVERSE(5378),
-        CLEAR(5376),
-        COPY(5379),
-        COPY_INVERTED(5388),
-        EQUIV(5385),
-        INVERT(5386),
-        NAND(5390),
-        NOOP(5381),
-        NOR(5384),
-        OR(5383),
-        OR_INVERTED(5389),
-        OR_REVERSE(5387),
-        SET(5391),
-        XOR(5382);
+    static class d {
+        public double f_4844946 = 1.0;
+        public GlStateManager.e f_6858167 = new GlStateManager.e(0.0F, 0.0F, 0.0F, 0.0F);
+        public int f_8391095;
+
+        private d() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class e {
+        public float f_0131656 = 1.0F;
+        public float f_0955936 = 1.0F;
+        public float f_2993101 = 1.0F;
+        public float f_9396530 = 1.0F;
+
+        public e() {
+            this(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+
+        public e(float f, float g, float h, float i) {
+            this.f_0131656 = f;
+            this.f_0955936 = g;
+            this.f_2993101 = h;
+            this.f_9396530 = i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class f {
+        public GlStateManager.c state = new GlStateManager.c(3058);
+        public int op = 5379;
+
+        private f() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class g {
+        public boolean f_6410862 = true;
+        public boolean f_2994357 = true;
+        public boolean f_9242982 = true;
+        public boolean f_7467973 = true;
+
+        private g() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class h {
+        public GlStateManager.c state = new GlStateManager.c(2903);
+        public int face = 1032;
+        public int mode = 5634;
+
+        private h() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum i {
+        f_9662669(1028),
+        f_2723445(1029),
+        f_8783907(1032);
 
         public final int value;
 
-        LogicOp(int i) {
+        i(int i) {
             this.value = i;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class PolygonOffset {
-        public GlStateManager.GlState fill = new GlStateManager.GlState(32823);
-        public GlStateManager.GlState line = new GlStateManager.GlState(10754);
-        public float factor;
-        public float units;
+    static class j {
+        public GlStateManager.c state = new GlStateManager.c(2884);
+        public int face = 1029;
 
-        private PolygonOffset() {
+        private j() {
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public enum Profile {
+    static class k {
+        public GlStateManager.c state = new GlStateManager.c(2929);
+        public boolean mask = true;
+        public int func = 513;
+
+        private k() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum l {
+        f_0402751(32771),
+        f_8856714(32769),
+        f_0237758(772),
+        f_7684185(774),
+        f_4318298(1),
+        f_6910644(32772),
+        f_5639356(32770),
+        f_4026587(773),
+        f_2501722(775),
+        f_9515699(771),
+        f_8207255(769),
+        f_2898610(770),
+        f_1566083(768),
+        f_1370294(0);
+
+        public final int value;
+
+        l(int i) {
+            this.value = i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum m {
+        f_6295406(9729),
+        f_9724391(2048),
+        f_6157648(2049);
+
+        public final int value;
+
+        m(int i) {
+            this.value = i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class n {
+        public GlStateManager.c state = new GlStateManager.c(2912);
+        public int mode = 2048;
+        public float density = 1.0F;
+        public float start;
+        public float end = 1.0F;
+
+        private n() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum o {
+        f_5003251(5377),
+        f_1210711(5380),
+        f_1569096(5378),
+        f_5294198(5376),
+        f_8318849(5379),
+        f_5433537(5388),
+        f_6304550(5385),
+        f_9350210(5386),
+        f_5712975(5390),
+        f_1516769(5381),
+        f_7545470(5384),
+        f_9670903(5383),
+        f_8189721(5389),
+        f_1901352(5387),
+        f_1656577(5391),
+        f_6253547(5382);
+
+        public final int value;
+
+        o(int i) {
+            this.value = i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class p {
+        public GlStateManager.c state = new GlStateManager.c(32823);
+        public GlStateManager.c fill = new GlStateManager.c(10754);
+        public float factor;
+        public float units;
+
+        private p() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum q {
         DEFAULT {
             @Override
-            public void apply() {
+            public void m_0745575() {
                 GlStateManager.disableAlphaTest();
                 GlStateManager.alphaFunc(519, 0.0F);
                 GlStateManager.disableLighting();
@@ -916,40 +999,38 @@ public class GlStateManager {
                 GlStateManager.depthFunc(513);
                 GlStateManager.depthMask(true);
                 GlStateManager.disableBlend();
-                GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-                GlStateManager.blendFuncSeparate(
-                    GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
-                );
+                GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+                GlStateManager.blendFuncSeparate(GlStateManager.r.f_3216457, GlStateManager.l.f_1370294, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
                 GlStateManager.blendEquation(32774);
                 GlStateManager.disableFog();
-                GlStateManager.fog(2917, 2048);
+                GlStateManager.fogi(2917, 2048);
                 GlStateManager.fogDensity(1.0F);
                 GlStateManager.fogStart(0.0F);
                 GlStateManager.fogEnd(1.0F);
                 GlStateManager.fog(2918, Lighting.getBuffer(0.0F, 0.0F, 0.0F, 0.0F));
                 if (GL.getCapabilities().GL_NV_fog_distance) {
-                    GlStateManager.fog(2917, 34140);
+                    GlStateManager.fogi(2917, 34140);
                 }
 
                 GlStateManager.polygonOffset(0.0F, 0.0F);
                 GlStateManager.disableColorLogicOp();
                 GlStateManager.logicOp(5379);
-                GlStateManager.disableTexGen(GlStateManager.TexGenMode.S);
-                GlStateManager.texGenMode(GlStateManager.TexGenMode.S, 9216);
-                GlStateManager.texGenParam(GlStateManager.TexGenMode.S, 9474, Lighting.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
-                GlStateManager.texGenParam(GlStateManager.TexGenMode.S, 9217, Lighting.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
-                GlStateManager.disableTexGen(GlStateManager.TexGenMode.T);
-                GlStateManager.texGenMode(GlStateManager.TexGenMode.T, 9216);
-                GlStateManager.texGenParam(GlStateManager.TexGenMode.T, 9474, Lighting.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
-                GlStateManager.texGenParam(GlStateManager.TexGenMode.T, 9217, Lighting.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
-                GlStateManager.disableTexGen(GlStateManager.TexGenMode.R);
-                GlStateManager.texGenMode(GlStateManager.TexGenMode.R, 9216);
-                GlStateManager.texGenParam(GlStateManager.TexGenMode.R, 9474, Lighting.getBuffer(0.0F, 0.0F, 0.0F, 0.0F));
-                GlStateManager.texGenParam(GlStateManager.TexGenMode.R, 9217, Lighting.getBuffer(0.0F, 0.0F, 0.0F, 0.0F));
-                GlStateManager.disableTexGen(GlStateManager.TexGenMode.Q);
-                GlStateManager.texGenMode(GlStateManager.TexGenMode.Q, 9216);
-                GlStateManager.texGenParam(GlStateManager.TexGenMode.Q, 9474, Lighting.getBuffer(0.0F, 0.0F, 0.0F, 0.0F));
-                GlStateManager.texGenParam(GlStateManager.TexGenMode.Q, 9217, Lighting.getBuffer(0.0F, 0.0F, 0.0F, 0.0F));
+                GlStateManager.disableTexGen(GlStateManager.u.S);
+                GlStateManager.texGenMode(GlStateManager.u.S, 9216);
+                GlStateManager.texGenParam(GlStateManager.u.S, 9474, Lighting.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
+                GlStateManager.texGenParam(GlStateManager.u.S, 9217, Lighting.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
+                GlStateManager.disableTexGen(GlStateManager.u.T);
+                GlStateManager.texGenMode(GlStateManager.u.T, 9216);
+                GlStateManager.texGenParam(GlStateManager.u.T, 9474, Lighting.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
+                GlStateManager.texGenParam(GlStateManager.u.T, 9217, Lighting.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
+                GlStateManager.disableTexGen(GlStateManager.u.R);
+                GlStateManager.texGenMode(GlStateManager.u.R, 9216);
+                GlStateManager.texGenParam(GlStateManager.u.R, 9474, Lighting.getBuffer(0.0F, 0.0F, 0.0F, 0.0F));
+                GlStateManager.texGenParam(GlStateManager.u.R, 9217, Lighting.getBuffer(0.0F, 0.0F, 0.0F, 0.0F));
+                GlStateManager.disableTexGen(GlStateManager.u.Q);
+                GlStateManager.texGenMode(GlStateManager.u.Q, 9216);
+                GlStateManager.texGenParam(GlStateManager.u.Q, 9474, Lighting.getBuffer(0.0F, 0.0F, 0.0F, 0.0F));
+                GlStateManager.texGenParam(GlStateManager.u.Q, 9217, Lighting.getBuffer(0.0F, 0.0F, 0.0F, 0.0F));
                 GlStateManager.activeTexture(0);
                 GlStateManager.texParameter(3553, 10240, 9729);
                 GlStateManager.texParameter(3553, 10241, 9986);
@@ -989,118 +1070,96 @@ public class GlStateManager {
             }
 
             @Override
-            public void clean() {
+            public void m_3055278() {
             }
         },
         PLAYER_SKIN {
             @Override
-            public void apply() {
+            public void m_0745575() {
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             }
 
             @Override
-            public void clean() {
+            public void m_3055278() {
                 GlStateManager.disableBlend();
             }
         },
         TRANSPARENT_MODEL {
             @Override
-            public void apply() {
+            public void m_0745575() {
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.15F);
                 GlStateManager.depthMask(false);
                 GlStateManager.enableBlend();
-                GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+                GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
                 GlStateManager.alphaFunc(516, 0.003921569F);
             }
 
             @Override
-            public void clean() {
+            public void m_3055278() {
                 GlStateManager.disableBlend();
                 GlStateManager.alphaFunc(516, 0.1F);
                 GlStateManager.depthMask(true);
             }
         };
 
-        Profile() {
+        q() {
         }
 
-        public abstract void apply();
+        public abstract void m_0745575();
 
-        public abstract void clean();
+        public abstract void m_3055278();
     }
 
     @Environment(EnvType.CLIENT)
-    public enum SourceFactor {
-        CONSTANT_ALPHA(32771),
-        CONSTANT_COLOR(32769),
-        DST_ALPHA(772),
-        DST_COLOR(774),
-        ONE(1),
-        ONE_MINUS_CONSTANT_ALPHA(32772),
-        ONE_MINUS_CONSTANT_COLOR(32770),
-        ONE_MINUS_DST_ALPHA(773),
-        ONE_MINUS_DST_COLOR(775),
-        ONE_MINUS_SRC_ALPHA(771),
-        ONE_MINUS_SRC_COLOR(769),
-        SRC_ALPHA(770),
-        SRC_ALPHA_SATURATE(776),
-        SRC_COLOR(768),
-        ZERO(0);
+    public enum r {
+        f_5189583(32771),
+        f_2054210(32769),
+        f_3859295(772),
+        f_8143117(774),
+        f_3216457(1),
+        f_3312318(32772),
+        f_2975607(32770),
+        f_2575193(773),
+        f_6228007(775),
+        f_5283159(771),
+        f_3844407(769),
+        f_1752625(770),
+        f_0290823(776),
+        f_0594138(768),
+        f_8999057(0);
 
         public final int value;
 
-        SourceFactor(int i) {
+        r(int i) {
             this.value = i;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class Stencil {
-        public GlStateManager.StencilFunc func = new GlStateManager.StencilFunc();
-        public int mask = -1;
-        public int fail = 7680;
-        public int zfail = 7680;
-        public int zpass = 7680;
+    static class s {
+        public int f_7089620 = 519;
+        public int f_6749550;
+        public int f_9062318 = -1;
 
-        private Stencil() {
+        private s() {
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class StencilFunc {
-        public int func = 519;
-        public int mask = -1;
+    static class t {
+        public GlStateManager.s f_2448841 = new GlStateManager.s();
+        public int f_7569078 = -1;
+        public int f_6787652 = 7680;
+        public int f_3239727 = 7680;
+        public int f_2015089 = 7680;
 
-        private StencilFunc() {
+        private t() {
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class TexGen {
-        public GlStateManager.TexGenCoord s = new GlStateManager.TexGenCoord(8192, 3168);
-        public GlStateManager.TexGenCoord t = new GlStateManager.TexGenCoord(8193, 3169);
-        public GlStateManager.TexGenCoord r = new GlStateManager.TexGenCoord(8194, 3170);
-        public GlStateManager.TexGenCoord q = new GlStateManager.TexGenCoord(8195, 3171);
-
-        private TexGen() {
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class TexGenCoord {
-        public GlStateManager.GlState state;
-        public int coord;
-        public int mode = -1;
-
-        public TexGenCoord(int i, int j) {
-            this.coord = i;
-            this.state = new GlStateManager.GlState(j);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum TexGenMode {
+    public enum u {
         S,
         T,
         R,
@@ -1108,16 +1167,39 @@ public class GlStateManager {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Texture {
-        public GlStateManager.GlState state = new GlStateManager.GlState(3553);
-        public int texture;
+    static class v {
+        public GlStateManager.c state;
+        public int coord;
+        public int mode = -1;
 
-        private Texture() {
+        public v(int i, int j) {
+            this.coord = i;
+            this.state = new GlStateManager.c(j);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public enum Viewport {
+    static class w {
+        public GlStateManager.v s = new GlStateManager.v(8192, 3168);
+        public GlStateManager.v t = new GlStateManager.v(8193, 3169);
+        public GlStateManager.v r = new GlStateManager.v(8194, 3170);
+        public GlStateManager.v q = new GlStateManager.v(8195, 3171);
+
+        private w() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class x {
+        public GlStateManager.c state = new GlStateManager.c(3553);
+        public int texture;
+
+        private x() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum y {
         INSTANCE;
 
         protected int x;

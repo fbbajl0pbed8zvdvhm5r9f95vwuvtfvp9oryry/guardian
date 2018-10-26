@@ -48,6 +48,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.NaturalSpawner;
@@ -199,7 +200,7 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     private int m_6452456() {
-        return 33 - this.f_0827215 - 1;
+        return 33 - this.f_0827215;
     }
 
     public boolean m_7521319() {
@@ -308,7 +309,7 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     private void m_3311600() {
-        this.f_4636032.m_4302175();
+        this.f_4636032.m_4302175(this);
         int i = 256 - this.m_9576280();
 
         while (i-- > 0 && this.f_6558117 < this.f_7766732.size()) {
@@ -329,9 +330,12 @@ public class ServerChunkCache extends ChunkSource {
         }
     }
 
-    public void m_0041405(BooleanSupplier booleanSupplier) {
+    public void m_0041405(BooleanSupplier booleanSupplier, Profiler profiler) {
+        profiler.push("scheduling");
         this.m_3311600();
+        profiler.swap("addLight");
         CompletableFuture<Void> completableFuture = this.f_4570328.m_9888070();
+        profiler.swap("waitForLight");
 
         while (booleanSupplier.getAsBoolean()) {
             while (!completableFuture.isDone() && this.f_7054582.isEmpty() && booleanSupplier.getAsBoolean()) {
@@ -353,6 +357,8 @@ public class ServerChunkCache extends ChunkSource {
 
             runnable.run();
         }
+
+        profiler.pop();
     }
 
     @Override
@@ -451,7 +457,7 @@ public class ServerChunkCache extends ChunkSource {
                 long o = chunkPos2.toLong();
                 ChunkHolder chunkHolder = this.chunks.get(o);
                 if (chunkHolder == null) {
-                    chunkHolder = new ChunkHolder(this, chunkPos2, f_8714914 + 1, this.m_4366730(), this.f_2275423);
+                    chunkHolder = new ChunkHolder(chunkPos2, f_8714914 + 1, this.m_4366730(), this.f_2275423);
                     this.chunks.put(o, chunkHolder);
                     this.f_0513682 = true;
                 }
@@ -475,12 +481,13 @@ public class ServerChunkCache extends ChunkSource {
         return chunkStatus2;
     }
 
-    private void m_6807718(long l, int i, @Nullable ChunkHolder chunkHolder, int j) {
+    @Nullable
+    private ChunkHolder m_6807718(long l, int i, @Nullable ChunkHolder chunkHolder, int j) {
         if (i > f_8714914) {
             if (j <= f_8714914) {
                 this.chunksToUnload.add(l);
                 if (chunkHolder != null) {
-                    chunkHolder.m_1911196(this, j, i);
+                    chunkHolder.m_9637996(i);
                 }
             }
         } else {
@@ -502,13 +509,15 @@ public class ServerChunkCache extends ChunkSource {
             }
 
             if (chunkHolder == null) {
-                chunkHolder = new ChunkHolder(this, new ChunkPos(l), i, this.m_4366730(), this.f_2275423);
+                chunkHolder = new ChunkHolder(new ChunkPos(l), i, this.m_4366730(), this.f_2275423);
                 this.chunks.put(l, chunkHolder);
                 this.f_0513682 = true;
             } else {
-                chunkHolder.m_1911196(this, j, i);
+                chunkHolder.m_9637996(i);
             }
         }
+
+        return chunkHolder;
     }
 
     private void saveChunk(ChunkAccess chunkAccess, boolean bl) {
@@ -567,15 +576,22 @@ public class ServerChunkCache extends ChunkSource {
 
     @Override
     public void tick(BooleanSupplier booleanSupplier) {
+        this.world.profiler.push("purge");
         this.f_4636032.m_2549008();
-        this.m_0041405(f_4491840);
+        this.world.profiler.swap("light");
+        this.m_0041405(booleanSupplier, this.world.profiler);
+        this.world.profiler.swap("chunks");
         this.m_6552410();
+        this.world.profiler.swap("unload");
         this.m_8818944(booleanSupplier);
+        this.world.profiler.swap("storage");
 
         boolean bl;
         do {
             bl = this.storage.m_3920056();
         } while (bl && booleanSupplier.getAsBoolean());
+
+        this.world.profiler.pop();
     }
 
     private void m_8818944(BooleanSupplier booleanSupplier) {
@@ -872,9 +888,10 @@ public class ServerChunkCache extends ChunkSource {
             return ServerChunkCache.this.chunks.get(l);
         }
 
+        @Nullable
         @Override
-        protected void m_2717151(long l, int i, @Nullable ChunkHolder chunkHolder, int j) {
-            ServerChunkCache.this.m_6807718(l, i, chunkHolder, j);
+        protected ChunkHolder m_2717151(long l, int i, @Nullable ChunkHolder chunkHolder, int j) {
+            return ServerChunkCache.this.m_6807718(l, i, chunkHolder, j);
         }
     }
 }

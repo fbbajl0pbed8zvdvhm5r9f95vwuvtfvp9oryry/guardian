@@ -3,7 +3,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;

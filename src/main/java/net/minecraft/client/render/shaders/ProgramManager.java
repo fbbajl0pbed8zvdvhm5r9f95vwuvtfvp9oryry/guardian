@@ -4,7 +4,7 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Effect;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.renderer.system.GLX;
 import net.minecraft.server.ChainedJsonException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -28,11 +28,11 @@ public class ProgramManager {
     public void releaseProgram(Effect effect) {
         effect.getFragmentProgram().close();
         effect.getVertexProgram().close();
-        GLX.deleteProgram(effect.getId());
+        GLX.glDeleteProgram(effect.getId());
     }
 
     public int createProgram() throws ChainedJsonException {
-        int i = GLX.createProgram();
+        int i = GLX.glCreateProgram();
         if (i <= 0) {
             throw new ChainedJsonException("Could not create shader program (returned program ID " + i + ")");
         } else {
@@ -43,15 +43,15 @@ public class ProgramManager {
     public void linkProgram(Effect effect) throws IOException {
         effect.getFragmentProgram().attachToEffect(effect);
         effect.getVertexProgram().attachToEffect(effect);
-        GLX.linkProgram(effect.getId());
-        int i = GLX.getProgram(effect.getId(), GLX.GL_LINK_STATUS);
+        GLX.glLinkProgram(effect.getId());
+        int i = GLX.glGetProgrami(effect.getId(), GLX.GL_LINK_STATUS);
         if (i == 0) {
             LOGGER.warn(
                 "Error encountered when linking program containing VS {} and FS {}. Log output:",
                 effect.getVertexProgram().getName(),
                 effect.getFragmentProgram().getName()
             );
-            LOGGER.warn(GLX.getProgramInfoLog(effect.getId(), 32768));
+            LOGGER.warn(GLX.glGetProgramInfoLog(effect.getId(), 32768));
         }
     }
 }

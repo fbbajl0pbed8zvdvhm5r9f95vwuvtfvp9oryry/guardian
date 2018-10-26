@@ -4,6 +4,7 @@ import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)

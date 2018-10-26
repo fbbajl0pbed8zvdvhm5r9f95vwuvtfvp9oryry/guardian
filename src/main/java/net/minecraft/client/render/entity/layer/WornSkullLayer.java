@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;

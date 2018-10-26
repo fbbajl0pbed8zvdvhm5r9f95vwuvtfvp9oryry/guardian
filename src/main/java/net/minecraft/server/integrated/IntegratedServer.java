@@ -98,7 +98,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 18w43b");
+        LOGGER.info("Starting integrated minecraft server version 18w43c");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -127,7 +127,7 @@ public class IntegratedServer extends MinecraftServer {
             this.runAllTasks();
         } else {
             super.tick(booleanSupplier);
-            int i = this.minecraft.options.viewDistance - 2;
+            int i = Math.max(2, this.minecraft.options.viewDistance - 2);
             if (i != this.getPlayerManager().getChunkViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerManager().getChunkViewDistance());
                 this.getPlayerManager().updateViewDistance(i);

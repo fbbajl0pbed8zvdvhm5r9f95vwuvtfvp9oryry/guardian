@@ -18,7 +18,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelBakery;
-import net.minecraft.client.resource.model.ModelRotation;
 import net.minecraft.client.resource.model.WeightedBakedModel;
 import net.minecraft.resource.Identifier;
 
@@ -68,7 +67,7 @@ public class MultiVariant implements Model {
 
     @Nullable
     @Override
-    public BakedModel bake(ModelBakery modelBakery, Function<Identifier, TextureAtlasSprite> function, ModelRotation modelRotation, boolean bl) {
+    public BakedModel bake(ModelBakery modelBakery, Function<Identifier, TextureAtlasSprite> function, ModelState modelState) {
         if (this.getVariants().isEmpty()) {
             return null;
         }
@@ -76,7 +75,7 @@ public class MultiVariant implements Model {
         WeightedBakedModel.Builder builder = new WeightedBakedModel.Builder();
 
         for (Variant variant : this.getVariants()) {
-            BakedModel bakedModel = modelBakery.m_1584434(variant.getLocation(), variant.getRotation(), variant.isUvLocked());
+            BakedModel bakedModel = modelBakery.m_1584434(variant.getLocation(), variant);
             builder.add(bakedModel, variant.getWeight());
         }
 

@@ -5,8 +5,8 @@ import java.nio.ByteBuffer;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class BufferUploader {
@@ -29,10 +29,10 @@ public class BufferUploader {
                         GlStateManager.enableClientState(32884);
                         break;
                     case UV:
-                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + l);
+                        GLX.glClientActiveTexture(GLX.GL_TEXTURE0 + l);
                         GlStateManager.texCoordPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
                         GlStateManager.enableClientState(32888);
-                        GLX.clientActiveTexture(GLX.GL_TEXTURE0);
+                        GLX.glClientActiveTexture(GLX.GL_TEXTURE0);
                         break;
                     case COLOR:
                         GlStateManager.colorPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
@@ -56,13 +56,13 @@ public class BufferUploader {
                         GlStateManager.disableClientState(32884);
                         break;
                     case UV:
-                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + o);
+                        GLX.glClientActiveTexture(GLX.GL_TEXTURE0 + o);
                         GlStateManager.disableClientState(32888);
-                        GLX.clientActiveTexture(GLX.GL_TEXTURE0);
+                        GLX.glClientActiveTexture(GLX.GL_TEXTURE0);
                         break;
                     case COLOR:
                         GlStateManager.disableClientState(32886);
-                        GlStateManager.clearColor();
+                        GlStateManager.clearCurrentColor();
                         break;
                     case NORMAL:
                         GlStateManager.disableClientState(32885);

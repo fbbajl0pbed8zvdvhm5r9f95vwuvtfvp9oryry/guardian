@@ -19,12 +19,12 @@ import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.VertexBuffer;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.unmapped.C_8446601;
 import net.minecraft.util.Utils;
@@ -313,7 +313,7 @@ public class RenderChunk {
         GlStateManager.translatef(-8.0F, -8.0F, -8.0F);
         GlStateManager.scalef(1.000001F, 1.000001F, 1.000001F);
         GlStateManager.translatef(8.0F, 8.0F, 8.0F);
-        GlStateManager.getFloat(2982, this.matrix);
+        GlStateManager.getMatrix(2982, this.matrix);
         GlStateManager.popMatrix();
     }
 

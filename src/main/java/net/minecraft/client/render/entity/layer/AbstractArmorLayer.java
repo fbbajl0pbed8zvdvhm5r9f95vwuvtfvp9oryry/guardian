@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.Model;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
@@ -99,7 +99,7 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
 
         for (int o = 0; o < 2; o++) {
             GlStateManager.disableLighting();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
+            GlStateManager.blendFunc(GlStateManager.r.f_0594138, GlStateManager.l.f_4318298);
             float p = 0.76F;
             GlStateManager.color4f(0.38F, 0.19F, 0.608F, 1.0F);
             GlStateManager.matrixMode(5890);
@@ -110,7 +110,7 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
             GlStateManager.translatef(0.0F, m * (0.001F + o * 0.003F) * 20.0F, 0.0F);
             GlStateManager.matrixMode(5888);
             model.render(livingEntity, f, g, i, j, k, l);
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+            GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
         }
 
         GlStateManager.matrixMode(5890);

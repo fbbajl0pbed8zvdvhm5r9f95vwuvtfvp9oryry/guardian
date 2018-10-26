@@ -7,11 +7,11 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
@@ -38,12 +38,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
+        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
         GlStateManager.disableTexture();
         GlStateManager.disableDepthTest();
         BlockPos blockPos = new BlockPos(playerEntity.x, 0.0, playerEntity.z);

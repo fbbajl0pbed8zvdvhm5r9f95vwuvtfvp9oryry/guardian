@@ -1,49 +1,53 @@
-package net.minecraft.client.render.texture;
+package net.minecraft.client.renderer.system;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.FileChannel;
 import java.nio.channels.ReadableByteChannel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.opengl.GL11;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class TextureUtil {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final int MIN_MIPMAP_LEVEL = 0;
+    private static final int DEFAULT_IMAGE_BUFFER_SIZE = 8192;
 
-    public static int genTextures() {
-        return GlStateManager.genTextures();
+    public static int generateTextureId() {
+        return GlStateManager.genTexture();
     }
 
-    public static void deleteTextures(int i) {
-        GlStateManager.deleteTextures(i);
+    public static void releaseTextureId(int i) {
+        GlStateManager.deleteTexture(i);
     }
 
-    public static void prepare(int i, int j, int k) {
-        prepare(NativeImage.InternalGlFormat.RGBA, i, 0, j, k);
+    public static void prepareImage(int i, int j, int k) {
+        prepareImage(NativeImage.InternalGlFormat.RGBA, i, 0, j, k);
     }
 
-    public static void m_9065985(NativeImage.InternalGlFormat internalGlFormat, int i, int j, int k) {
-        prepare(internalGlFormat, i, 0, j, k);
+    public static void prepareImage(NativeImage.InternalGlFormat internalGlFormat, int i, int j, int k) {
+        prepareImage(internalGlFormat, i, 0, j, k);
     }
 
-    public static void m_4864924(int i, int j, int k, int l) {
-        prepare(NativeImage.InternalGlFormat.RGBA, i, j, k, l);
+    public static void prepareImage(int i, int j, int k, int l) {
+        prepareImage(NativeImage.InternalGlFormat.RGBA, i, j, k, l);
     }
 
-    public static void prepare(NativeImage.InternalGlFormat internalGlFormat, int i, int j, int k, int l) {
+    public static void prepareImage(NativeImage.InternalGlFormat internalGlFormat, int i, int j, int k, int l) {
         bind(i);
         if (j >= 0) {
             GlStateManager.texParameter(3553, 33085, j);
@@ -62,7 +66,7 @@ public class TextureUtil {
     }
 
     @Deprecated
-    public static int[] m_0580133(ResourceManager resourceManager, Identifier identifier) throws IOException {
+    public static int[] getPixels(ResourceManager resourceManager, Identifier identifier) throws IOException {
         try (
             Resource resource = resourceManager.getResource(identifier);
             NativeImage nativeImage = NativeImage.read(resource.asStream());
@@ -94,7 +98,7 @@ public class TextureUtil {
         return byteBuffer;
     }
 
-    public static String m_0065211(InputStream inputStream) {
+    public static String readResourceAsString(InputStream inputStream) {
         ByteBuffer byteBuffer = null;
 
         try {
@@ -110,6 +114,38 @@ public class TextureUtil {
         }
 
         return null;
+    }
+
+    public static void writeAsPNG(String string, int i, int j, int k, int l) {
+        bind(i);
+
+        for (int m = 0; m <= j; m++) {
+            String string2 = string + "_" + m + ".png";
+            int n = k >> m;
+            int o = l >> m;
+
+            try (NativeImage nativeImage = new NativeImage(n, o, false)) {
+                nativeImage.downloadTexture(m, false);
+                nativeImage.write(string2);
+                LOGGER.debug("Exported png to: {}", new File(string2).getAbsolutePath());
+            } catch (IOException iOException) {
+                LOGGER.debug("Unable to write: ", iOException);
+            }
+        }
+    }
+
+    public static void initTexture(IntBuffer intBuffer, int i, int j) {
+        GL11.glPixelStorei(3312, 0);
+        GL11.glPixelStorei(3313, 0);
+        GL11.glPixelStorei(3314, 0);
+        GL11.glPixelStorei(3315, 0);
+        GL11.glPixelStorei(3316, 0);
+        GL11.glPixelStorei(3317, 4);
+        GL11.glTexImage2D(3553, 0, 6408, i, j, 0, 32993, 33639, intBuffer);
+        GL11.glTexParameteri(3553, 10242, 10497);
+        GL11.glTexParameteri(3553, 10243, 10497);
+        GL11.glTexParameteri(3553, 10240, 9728);
+        GL11.glTexParameteri(3553, 10241, 9729);
     }
 }
 

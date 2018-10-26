@@ -7,11 +7,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.Direction;
@@ -28,8 +28,8 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
     public void render(EndPortalBlockEntity endPortalBlockEntity, double d, double e, double f, float g, int i) {
         GlStateManager.disableLighting();
         RANDOM.setSeed(31100L);
-        GlStateManager.getFloat(2982, MODELVIEW);
-        GlStateManager.getFloat(2983, PROJECTION);
+        GlStateManager.getMatrix(2982, MODELVIEW);
+        GlStateManager.getMatrix(2983, PROJECTION);
         double h = d * d + e * e + f * f;
         int j = this.getPasses(h);
         float k = this.getOffset();
@@ -42,7 +42,7 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
                 this.bindTexture(END_SKY_LOCATION);
                 m = 0.15F;
                 GlStateManager.enableBlend();
-                GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+                GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
             }
 
             if (l >= 1) {
@@ -53,18 +53,18 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
 
             if (l == 1) {
                 GlStateManager.enableBlend();
-                GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+                GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_4318298);
             }
 
-            GlStateManager.texGenMode(GlStateManager.TexGenMode.S, 9216);
-            GlStateManager.texGenMode(GlStateManager.TexGenMode.T, 9216);
-            GlStateManager.texGenMode(GlStateManager.TexGenMode.R, 9216);
-            GlStateManager.texGenParam(GlStateManager.TexGenMode.S, 9474, this.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
-            GlStateManager.texGenParam(GlStateManager.TexGenMode.T, 9474, this.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
-            GlStateManager.texGenParam(GlStateManager.TexGenMode.R, 9474, this.getBuffer(0.0F, 0.0F, 1.0F, 0.0F));
-            GlStateManager.enableTexGen(GlStateManager.TexGenMode.S);
-            GlStateManager.enableTexGen(GlStateManager.TexGenMode.T);
-            GlStateManager.enableTexGen(GlStateManager.TexGenMode.R);
+            GlStateManager.texGenMode(GlStateManager.u.S, 9216);
+            GlStateManager.texGenMode(GlStateManager.u.T, 9216);
+            GlStateManager.texGenMode(GlStateManager.u.R, 9216);
+            GlStateManager.texGenParam(GlStateManager.u.S, 9474, this.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
+            GlStateManager.texGenParam(GlStateManager.u.T, 9474, this.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
+            GlStateManager.texGenParam(GlStateManager.u.R, 9474, this.getBuffer(0.0F, 0.0F, 1.0F, 0.0F));
+            GlStateManager.enableTexGen(GlStateManager.u.S);
+            GlStateManager.enableTexGen(GlStateManager.u.T);
+            GlStateManager.enableTexGen(GlStateManager.u.R);
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5890);
             GlStateManager.pushMatrix();
@@ -132,9 +132,9 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
         }
 
         GlStateManager.disableBlend();
-        GlStateManager.disableTexGen(GlStateManager.TexGenMode.S);
-        GlStateManager.disableTexGen(GlStateManager.TexGenMode.T);
-        GlStateManager.disableTexGen(GlStateManager.TexGenMode.R);
+        GlStateManager.disableTexGen(GlStateManager.u.S);
+        GlStateManager.disableTexGen(GlStateManager.u.T);
+        GlStateManager.disableTexGen(GlStateManager.u.R);
         GlStateManager.enableLighting();
         if (bl) {
             Minecraft.getInstance().gameRenderer.resetFogColor(false);

@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.NativeImage;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
@@ -41,7 +42,7 @@ public class HttpTexture extends SimpleTexture {
     }
 
     private void uploadImage(NativeImage nativeImage) {
-        TextureUtil.prepare(this.getGlId(), nativeImage.getWidth(), nativeImage.getHeight());
+        TextureUtil.prepareImage(this.getGlId(), nativeImage.getWidth(), nativeImage.getHeight());
         nativeImage.upload(0, 0, 0, false);
     }
 

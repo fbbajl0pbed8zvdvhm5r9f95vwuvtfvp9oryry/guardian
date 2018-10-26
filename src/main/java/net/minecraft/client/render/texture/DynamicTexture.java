@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.NativeImage;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
@@ -14,13 +15,13 @@ public class DynamicTexture extends AbstractTexture implements AutoCloseable {
 
     public DynamicTexture(NativeImage nativeImage) {
         this.pixels = nativeImage;
-        TextureUtil.prepare(this.getGlId(), this.pixels.getWidth(), this.pixels.getHeight());
+        TextureUtil.prepareImage(this.getGlId(), this.pixels.getWidth(), this.pixels.getHeight());
         this.upload();
     }
 
     public DynamicTexture(int i, int j, boolean bl) {
         this.pixels = new NativeImage(i, j, bl);
-        TextureUtil.prepare(this.getGlId(), this.pixels.getWidth(), this.pixels.getHeight());
+        TextureUtil.prepareImage(this.getGlId(), this.pixels.getWidth(), this.pixels.getHeight());
     }
 
     @Override

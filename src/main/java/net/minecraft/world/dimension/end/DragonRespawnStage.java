@@ -1,15 +1,15 @@
 package net.minecraft.world.dimension.end;
 
+import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.unmapped.C_2799107;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
-import net.minecraft.world.gen.feature.EndPillarFeature;
-import net.minecraft.world.gen.feature.FlowerConfiguration;
+import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 
 public enum DragonRespawnStage {
@@ -44,36 +44,34 @@ public enum DragonRespawnStage {
             boolean bl = i % 40 == 0;
             boolean bl2 = i % 40 == 39;
             if (bl || bl2) {
-                EndPillarFeature.Instance[] instances = EndIslandDecorator.getPillars(serverWorld);
+                List<EndIslandDecorator.C_2547748> list2 = EndIslandDecorator.getPillars(serverWorld);
                 int k = i / 40;
-                if (k < instances.length) {
-                    EndPillarFeature.Instance instance = instances[k];
+                if (k < list2.size()) {
+                    EndIslandDecorator.C_2547748 c_2547748 = list2.get(k);
                     if (bl) {
                         for (EnderCrystalEntity enderCrystalEntity : list) {
-                            enderCrystalEntity.setBeamTarget(new BlockPos(instance.getCenterX(), instance.getHeight() + 1, instance.getCenterZ()));
+                            enderCrystalEntity.setBeamTarget(new BlockPos(c_2547748.m_9921332(), c_2547748.m_1248177() + 1, c_2547748.m_7270325()));
                         }
                     } else {
                         int l = 10;
 
                         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
-                            new BlockPos(instance.getCenterX() - 10, instance.getHeight() - 10, instance.getCenterZ() - 10),
-                            new BlockPos(instance.getCenterX() + 10, instance.getHeight() + 10, instance.getCenterZ() + 10)
+                            new BlockPos(c_2547748.m_9921332() - 10, c_2547748.m_1248177() - 10, c_2547748.m_7270325() - 10),
+                            new BlockPos(c_2547748.m_9921332() + 10, c_2547748.m_1248177() + 10, c_2547748.m_7270325() + 10)
                         )) {
                             serverWorld.removeBlock(mutable);
                         }
 
-                        serverWorld.explode(null, instance.getCenterX() + 0.5F, instance.getHeight(), instance.getCenterZ() + 0.5F, 5.0F, true);
-                        EndPillarFeature endPillarFeature = new EndPillarFeature(FlowerConfiguration::m_4910389);
-                        endPillarFeature.prime(instance);
-                        endPillarFeature.setCrystalInvulnerable(true);
-                        endPillarFeature.setCrystalBeamTarget(new BlockPos(0, 128, 0));
-                        endPillarFeature.place(
-                            serverWorld,
-                            (ChunkGenerator<? extends ChunkGeneratorSettings>)serverWorld.getChunkSource().getGenerator(),
-                            new Random(),
-                            new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()),
-                            Configuration.NONE
-                        );
+                        serverWorld.explode(null, c_2547748.m_9921332() + 0.5F, c_2547748.m_1248177(), c_2547748.m_7270325() + 0.5F, 5.0F, true);
+                        C_2799107 c_2799107 = new C_2799107(true, ImmutableList.of(c_2547748), new BlockPos(0, 128, 0));
+                        Feature.END_ISLAND
+                            .place(
+                                serverWorld,
+                                (ChunkGenerator<? extends ChunkGeneratorSettings>)serverWorld.getChunkSource().getGenerator(),
+                                new Random(),
+                                new BlockPos(c_2547748.m_9921332(), 45, c_2547748.m_7270325()),
+                                c_2799107
+                            );
                     }
                 } else if (bl) {
                     dragonFight.setRespawnStage(SUMMONING_DRAGON);

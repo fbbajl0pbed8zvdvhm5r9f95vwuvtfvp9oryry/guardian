@@ -56,12 +56,12 @@ import net.minecraft.client.entity.particle.WaterCurrentDownParticle;
 import net.minecraft.client.entity.particle.WaterSplashParticle;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.block.RenderType;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleType;
@@ -280,7 +280,7 @@ public class ParticleManager {
         Particle.lerpCameraZ = entity.prevZ + (entity.z - entity.prevZ) * f;
         Particle.cameraPos = entity.getRotationVec(f);
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
         GlStateManager.alphaFunc(516, 0.003921569F);
 
         for (int l = 0; l < 3; l++) {

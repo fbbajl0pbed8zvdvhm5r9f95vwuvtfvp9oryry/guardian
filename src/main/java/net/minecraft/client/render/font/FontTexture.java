@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.AbstractTexture;
-import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
 
@@ -20,7 +20,7 @@ public class FontTexture extends AbstractTexture implements Closeable {
         this.key = identifier;
         this.colored = bl;
         this.root = new FontTexture.Node(0, 0, 256, 256);
-        TextureUtil.m_9065985(bl ? NativeImage.InternalGlFormat.RGBA : NativeImage.InternalGlFormat.INTENSITY, this.getGlId(), 256, 256);
+        TextureUtil.prepareImage(bl ? NativeImage.InternalGlFormat.RGBA : NativeImage.InternalGlFormat.INTENSITY, this.getGlId(), 256, 256);
     }
 
     @Override

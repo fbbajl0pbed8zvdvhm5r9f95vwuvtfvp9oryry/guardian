@@ -30,7 +30,7 @@ public class ItemOverrides {
     public ItemOverrides(ModelBakery modelBakery, BlockModel blockModel, Function<Identifier, Model> function, List<ItemOverride> list) {
         this.overrideModels = list.stream().map(itemOverride -> {
             Model model = function.apply(itemOverride.getModel());
-            return Objects.equals(model, blockModel) ? null : modelBakery.m_1584434(itemOverride.getModel(), ModelRotation.X0_Y0, false);
+            return Objects.equals(model, blockModel) ? null : modelBakery.m_1584434(itemOverride.getModel(), ModelRotation.X0_Y0);
         }).collect(Collectors.toList());
         Collections.reverse(this.overrideModels);
 

@@ -15,9 +15,9 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.DynamicTexture;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.resource.Identifier;
@@ -174,7 +174,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
     public void select() {
         if (this.info.isOutdated() || this.info.isOldCustomizedWorld()) {
             String string = I18n.translate("selectWorld.backupQuestion");
-            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "18w43b");
+            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "18w43c");
             if (this.info.isOldCustomizedWorld()) {
                 string = I18n.translate("selectWorld.backupQuestion.customized");
                 string2 = I18n.translate("selectWorld.backupWarning.customized");

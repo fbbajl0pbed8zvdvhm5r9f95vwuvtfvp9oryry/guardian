@@ -3,11 +3,11 @@ package net.minecraft.client.render.entity.layer;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 
 @Environment(EnvType.CLIENT)
@@ -27,7 +27,7 @@ public class EnderDragonDeathLayer implements EntityRenderLayer<EnderDragonEntit
             GlStateManager.disableTexture();
             GlStateManager.shadeModel(7425);
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_4318298);
             GlStateManager.disableAlphaTest();
             GlStateManager.enableCull();
             GlStateManager.depthMask(false);

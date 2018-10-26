@@ -3,8 +3,8 @@ package net.minecraft.client.render.debug;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.FluidTags;
@@ -33,12 +33,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         BlockPos blockPos = this.minecraft.player.getSourceBlockPos();
         WorldView worldView = this.minecraft.player.world;
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
+        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
         GlStateManager.color4f(0.0F, 1.0F, 0.0F, 0.75F);
         GlStateManager.disableTexture();
         GlStateManager.lineWidth(6.0F);

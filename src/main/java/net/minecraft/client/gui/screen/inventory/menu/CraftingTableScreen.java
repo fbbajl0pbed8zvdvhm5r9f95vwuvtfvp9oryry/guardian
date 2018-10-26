@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;

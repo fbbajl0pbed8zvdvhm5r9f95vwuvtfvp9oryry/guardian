@@ -7,11 +7,11 @@ import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 
@@ -85,10 +85,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                     GlStateManager.disableTexture();
                     GlStateManager.enableBlend();
                     GlStateManager.blendFuncSeparate(
-                        GlStateManager.SourceFactor.SRC_ALPHA,
-                        GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                        GlStateManager.SourceFactor.ONE,
-                        GlStateManager.DestFactor.ZERO
+                        GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294
                     );
                     this.glTexture(true);
                     if (structureBlockEntity.getMode() == StructureBlockMode.SAVE || structureBlockEntity.showBoundingBox()) {

@@ -10,7 +10,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.BannerTextures;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.block.entity.BannerModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;

@@ -4,10 +4,10 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -48,9 +48,7 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         GlStateManager.disableCull();
         GlStateManager.disableBlend();
         GlStateManager.depthMask(true);
-        GlStateManager.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
-        );
+        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_4318298, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
         GlStateManager.pushMatrix();
         GlStateManager.translated(d + 0.5, e, f + 0.5);
         Tesselator tesselator = Tesselator.getInstance();
@@ -95,12 +93,7 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         tesselator.end();
         GlStateManager.popMatrix();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
+        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
         GlStateManager.depthMask(false);
         u = -m;
         v = -m;

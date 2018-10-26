@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.CreeperChargeLayer;
 import net.minecraft.client.render.model.entity.CreeperModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;

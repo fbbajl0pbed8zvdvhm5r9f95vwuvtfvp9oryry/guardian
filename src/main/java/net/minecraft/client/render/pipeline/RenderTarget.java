@@ -2,12 +2,12 @@ package net.minecraft.client.render.pipeline;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
+import net.minecraft.client.renderer.system.TextureUtil;
 
 @Environment(EnvType.CLIENT)
 public class RenderTarget {
@@ -36,7 +36,7 @@ public class RenderTarget {
     }
 
     public void resize(int i, int j) {
-        if (!GLX.useFbo()) {
+        if (!GLX.isUsingFBOs()) {
             this.viewWidth = i;
             this.viewHeight = j;
         } else {
@@ -46,27 +46,27 @@ public class RenderTarget {
             }
 
             this.createBuffers(i, j);
-            GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, 0);
+            GLX.glBindFramebuffer(GLX.GL_FRAMEBUFFER, 0);
         }
     }
 
     public void destroyBuffers() {
-        if (GLX.useFbo()) {
+        if (GLX.isUsingFBOs()) {
             this.unbindRead();
             this.unbindWrite();
             if (this.depthBufferId > -1) {
-                GLX.deleteRenderbuffers(this.depthBufferId);
+                GLX.glDeleteRenderbuffers(this.depthBufferId);
                 this.depthBufferId = -1;
             }
 
             if (this.colorTextureId > -1) {
-                TextureUtil.deleteTextures(this.colorTextureId);
+                TextureUtil.releaseTextureId(this.colorTextureId);
                 this.colorTextureId = -1;
             }
 
             if (this.frameBufferId > -1) {
-                GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, 0);
-                GLX.deleteFramebuffers(this.frameBufferId);
+                GLX.glBindFramebuffer(GLX.GL_FRAMEBUFFER, 0);
+                GLX.glDeleteFramebuffers(this.frameBufferId);
                 this.frameBufferId = -1;
             }
         }
@@ -77,24 +77,24 @@ public class RenderTarget {
         this.viewHeight = j;
         this.width = i;
         this.height = j;
-        if (!GLX.useFbo()) {
+        if (!GLX.isUsingFBOs()) {
             this.clear();
         } else {
-            this.frameBufferId = GLX.genFramebuffers();
-            this.colorTextureId = TextureUtil.genTextures();
+            this.frameBufferId = GLX.glGenFramebuffers();
+            this.colorTextureId = TextureUtil.generateTextureId();
             if (this.useDepth) {
-                this.depthBufferId = GLX.genRenderbuffers();
+                this.depthBufferId = GLX.glGenRenderbuffers();
             }
 
             this.setFilterMode(9728);
             GlStateManager.bindTexture(this.colorTextureId);
             GlStateManager.texImage2D(3553, 0, 32856, this.width, this.height, 0, 6408, 5121, null);
-            GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, this.frameBufferId);
-            GLX.framebufferTexture2D(GLX.GL_FRAMEBUFFER, GLX.GL_COLOR_ATTACHMENT0, 3553, this.colorTextureId, 0);
+            GLX.glBindFramebuffer(GLX.GL_FRAMEBUFFER, this.frameBufferId);
+            GLX.glFramebufferTexture2D(GLX.GL_FRAMEBUFFER, GLX.GL_COLOR_ATTACHMENT0, 3553, this.colorTextureId, 0);
             if (this.useDepth) {
-                GLX.bindRenderbuffer(GLX.GL_RENDERBUFFER, this.depthBufferId);
-                GLX.renderbufferStorage(GLX.GL_RENDERBUFFER, 33190, this.width, this.height);
-                GLX.framebufferRenderbuffer(GLX.GL_FRAMEBUFFER, GLX.GL_DEPTH_ATTACHMENT, GLX.GL_RENDERBUFFER, this.depthBufferId);
+                GLX.glBindRenderbuffer(GLX.GL_RENDERBUFFER, this.depthBufferId);
+                GLX.glRenderbufferStorage(GLX.GL_RENDERBUFFER, 33190, this.width, this.height);
+                GLX.glFramebufferRenderbuffer(GLX.GL_FRAMEBUFFER, GLX.GL_DEPTH_ATTACHMENT, GLX.GL_RENDERBUFFER, this.depthBufferId);
             }
 
             this.checkStatus();
@@ -104,7 +104,7 @@ public class RenderTarget {
     }
 
     public void setFilterMode(int i) {
-        if (GLX.useFbo()) {
+        if (GLX.isUsingFBOs()) {
             this.filterMode = i;
             GlStateManager.bindTexture(this.colorTextureId);
             GlStateManager.texParameter(3553, 10241, i);
@@ -116,7 +116,7 @@ public class RenderTarget {
     }
 
     public void checkStatus() {
-        int i = GLX.checkFramebufferStatus(GLX.GL_FRAMEBUFFER);
+        int i = GLX.glCheckFramebufferStatus(GLX.GL_FRAMEBUFFER);
         if (i != GLX.GL_FRAMEBUFFER_COMPLETE) {
             if (i == GLX.GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT) {
                 throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT");
@@ -133,20 +133,20 @@ public class RenderTarget {
     }
 
     public void bindRead() {
-        if (GLX.useFbo()) {
+        if (GLX.isUsingFBOs()) {
             GlStateManager.bindTexture(this.colorTextureId);
         }
     }
 
     public void unbindRead() {
-        if (GLX.useFbo()) {
+        if (GLX.isUsingFBOs()) {
             GlStateManager.bindTexture(0);
         }
     }
 
     public void bindWrite(boolean bl) {
-        if (GLX.useFbo()) {
-            GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, this.frameBufferId);
+        if (GLX.isUsingFBOs()) {
+            GLX.glBindFramebuffer(GLX.GL_FRAMEBUFFER, this.frameBufferId);
             if (bl) {
                 GlStateManager.viewport(0, 0, this.viewWidth, this.viewHeight);
             }
@@ -154,8 +154,8 @@ public class RenderTarget {
     }
 
     public void unbindWrite() {
-        if (GLX.useFbo()) {
-            GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, 0);
+        if (GLX.isUsingFBOs()) {
+            GLX.glBindFramebuffer(GLX.GL_FRAMEBUFFER, 0);
         }
     }
 
@@ -171,7 +171,7 @@ public class RenderTarget {
     }
 
     public void draw(int i, int j, boolean bl) {
-        if (GLX.useFbo()) {
+        if (GLX.isUsingFBOs()) {
             GlStateManager.colorMask(true, true, true, false);
             GlStateManager.disableDepthTest();
             GlStateManager.depthMask(false);

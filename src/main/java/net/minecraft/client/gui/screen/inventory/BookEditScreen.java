@@ -11,10 +11,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderUtils;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -290,7 +290,7 @@ public class BookEditScreen extends Screen {
         }
 
         if (Screen.isPaste(i)) {
-            this.handleClipboardPaste(Formatting.strip(this.minecraft.keyboardHandler.getClipboard().replaceAll("\\r", "")));
+            this.handleClipboardPaste(SharedConstants.stripInvalidChars(Formatting.strip(this.minecraft.keyboardHandler.getClipboard().replaceAll("\\r", ""))));
             this.f_1715666 = this.f_7933263;
             return true;
         }
@@ -676,7 +676,7 @@ public class BookEditScreen extends Screen {
         GlStateManager.color4f(0.0F, 0.0F, 255.0F, 255.0F);
         GlStateManager.disableTexture();
         GlStateManager.enableColorLogicOp();
-        GlStateManager.logicOp(GlStateManager.LogicOp.OR_REVERSE);
+        GlStateManager.logicOp(GlStateManager.o.f_1901352);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
         bufferBuilder.vertex(c_89407953.f_3562750, c_89407954.f_8043674, 0.0).nextVertex();
         bufferBuilder.vertex(c_89407954.f_3562750, c_89407954.f_8043674, 0.0).nextVertex();

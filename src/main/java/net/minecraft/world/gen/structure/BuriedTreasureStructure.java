@@ -35,7 +35,7 @@ public class BuriedTreasureStructure extends StructureFeature<BuriedTreasureConf
     @Override
     protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
-        return new BuriedTreasureStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
+        return new BuriedTreasureStructure.Start(worldAccess, worldGenRandom, i, j, biome);
     }
 
     @Override
@@ -52,7 +52,7 @@ public class BuriedTreasureStructure extends StructureFeature<BuriedTreasureConf
         public Start() {
         }
 
-        public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+        public Start(WorldAccess worldAccess, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
             int k = i * 16;
             int l = j * 16;

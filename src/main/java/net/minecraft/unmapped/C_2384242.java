@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.PhantomRenderer;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.PhantomEntity;
 import net.minecraft.resource.Identifier;
 
@@ -23,13 +23,13 @@ public class C_2384242 implements EntityRenderLayer<PhantomEntity> {
         this.f_1320469.bindTexture(f_9116554);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+        GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_4318298);
         GlStateManager.disableLighting();
         GlStateManager.depthMask(!phantomEntity.isInvisible());
         int m = 61680;
         int n = 61680;
         int o = 0;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, 61680.0F, 0.0F);
+        GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, 61680.0F, 0.0F);
         GlStateManager.enableLighting();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         Minecraft.getInstance().gameRenderer.resetFogColor(true);

@@ -3,7 +3,7 @@ package net.minecraft.client.render.world;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class GlListRenderChunkList extends RenderChunkList {
@@ -18,7 +18,7 @@ public class GlListRenderChunkList extends RenderChunkList {
                 GlStateManager.popMatrix();
             }
 
-            GlStateManager.clearColor();
+            GlStateManager.clearCurrentColor();
             this.chunks.clear();
         }
     }

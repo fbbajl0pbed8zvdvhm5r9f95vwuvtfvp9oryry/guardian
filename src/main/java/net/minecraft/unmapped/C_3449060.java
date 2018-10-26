@@ -216,14 +216,11 @@ public abstract class C_3449060<M extends C_3403949<M>> extends C_1126235 {
 
             this.f_4782633.clear();
             this.f_9334304 = false;
-            ObjectIterator<Entry<ChunkNibbleStorage>> objectIterator = this.f_2927387.long2ObjectEntrySet().iterator();
 
-            while (objectIterator.hasNext()) {
-                Entry<ChunkNibbleStorage> entry = objectIterator.next();
+            for (Entry<ChunkNibbleStorage> entry : this.f_2927387.long2ObjectEntrySet()) {
                 long n = entry.getLongKey();
                 if (this.m_3820382(n)) {
                     ChunkNibbleStorage chunkNibbleStorage = entry.getValue();
-                    objectIterator.remove();
                     if (this.f_5915417.m_5851222(n) != chunkNibbleStorage) {
                         this.m_0543054(c_9800569, n);
                         this.f_5915417.m_6750394(n, chunkNibbleStorage);
@@ -280,6 +277,16 @@ public abstract class C_3449060<M extends C_3403949<M>> extends C_1126235 {
                             }
                         }
                     }
+                }
+            }
+
+            ObjectIterator<Entry<ChunkNibbleStorage>> objectIterator = this.f_2927387.long2ObjectEntrySet().iterator();
+
+            while (objectIterator.hasNext()) {
+                Entry<ChunkNibbleStorage> entry2 = objectIterator.next();
+                long eb = entry2.getLongKey();
+                if (this.m_3820382(eb)) {
+                    objectIterator.remove();
                 }
             }
         }

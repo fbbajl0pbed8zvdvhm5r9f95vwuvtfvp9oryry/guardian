@@ -6,7 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.util.math.MathHelper;
 
@@ -33,7 +33,7 @@ public class TntMinecartRenderer extends MinecartRenderer<TntMinecartEntity> {
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.DST_ALPHA);
+            GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_0237758);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, (1.0F - (i - f + 1.0F) / 100.0F) * 0.8F);
             GlStateManager.pushMatrix();
             blockRenderDispatcher.renderAsItem(Blocks.TNT.defaultState(), 1.0F);

@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.WitherRenderer;
 import net.minecraft.client.render.model.entity.WitherModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -35,7 +35,7 @@ public class WitherChargeLayer implements EntityRenderLayer<WitherEntity> {
             float p = 0.5F;
             GlStateManager.color4f(0.5F, 0.5F, 0.5F, 1.0F);
             GlStateManager.disableLighting();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+            GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_4318298);
             this.model.prepare(witherEntity, f, g, h);
             this.model.copyPropertiesFrom(this.parent.getModel());
             Minecraft.getInstance().gameRenderer.resetFogColor(true);

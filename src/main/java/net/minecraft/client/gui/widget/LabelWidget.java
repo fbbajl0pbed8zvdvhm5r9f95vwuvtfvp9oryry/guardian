@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class LabelWidget extends GuiElement implements GuiEventListener {
@@ -28,12 +28,7 @@ public class LabelWidget extends GuiElement implements GuiEventListener {
     public void render(int i, int j, float f) {
         if (this.visible) {
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ONE,
-                GlStateManager.DestFactor.ZERO
-            );
+            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
             this.renderBorder(i, j, f);
             int k = this.y + this.height / 2 + this.offset / 2;
             int l = k - this.text.size() * 10 / 2;

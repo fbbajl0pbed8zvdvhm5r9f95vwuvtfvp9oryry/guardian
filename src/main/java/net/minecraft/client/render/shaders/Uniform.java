@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Effect;
 import net.minecraft.client.render.math.Matrix4f;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.renderer.system.GLX;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.system.MemoryUtil;
@@ -207,16 +207,16 @@ public class Uniform extends DummyUniform implements AutoCloseable {
         ((Buffer)this.floatValues).clear();
         switch (this.type) {
             case 0:
-                GLX.uniform1(this.location, this.intValues);
+                GLX.glUniform1(this.location, this.intValues);
                 break;
             case 1:
-                GLX.uniform2(this.location, this.intValues);
+                GLX.glUniform2(this.location, this.intValues);
                 break;
             case 2:
-                GLX.uniform3(this.location, this.intValues);
+                GLX.glUniform3(this.location, this.intValues);
                 break;
             case 3:
-                GLX.uniform4(this.location, this.intValues);
+                GLX.glUniform4(this.location, this.intValues);
                 break;
             default:
                 LOGGER.warn("Uniform.upload called, but count value ({}) is  not in the range of 1 to 4. Ignoring.", this.count);
@@ -227,16 +227,16 @@ public class Uniform extends DummyUniform implements AutoCloseable {
         ((Buffer)this.floatValues).clear();
         switch (this.type) {
             case 4:
-                GLX.uniform1(this.location, this.floatValues);
+                GLX.glUniform1(this.location, this.floatValues);
                 break;
             case 5:
-                GLX.uniform2(this.location, this.floatValues);
+                GLX.glUniform2(this.location, this.floatValues);
                 break;
             case 6:
-                GLX.uniform3(this.location, this.floatValues);
+                GLX.glUniform3(this.location, this.floatValues);
                 break;
             case 7:
-                GLX.uniform4(this.location, this.floatValues);
+                GLX.glUniform4(this.location, this.floatValues);
                 break;
             default:
                 LOGGER.warn("Uniform.upload called, but count value ({}) is not in the range of 1 to 4. Ignoring.", this.count);
@@ -247,13 +247,13 @@ public class Uniform extends DummyUniform implements AutoCloseable {
         ((Buffer)this.floatValues).clear();
         switch (this.type) {
             case 8:
-                GLX.uniformMatrix2(this.location, false, this.floatValues);
+                GLX.glUniformMatrix2(this.location, false, this.floatValues);
                 break;
             case 9:
-                GLX.uniformMatrix3(this.location, false, this.floatValues);
+                GLX.glUniformMatrix3(this.location, false, this.floatValues);
                 break;
             case 10:
-                GLX.uniformMatrix4(this.location, false, this.floatValues);
+                GLX.glUniformMatrix4(this.location, false, this.floatValues);
         }
     }
 }

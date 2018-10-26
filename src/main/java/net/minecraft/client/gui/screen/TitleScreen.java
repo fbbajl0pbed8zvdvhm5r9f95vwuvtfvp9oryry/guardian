@@ -20,8 +20,8 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LanguageButton;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.realms.RealmsBridge;
 import net.minecraft.resource.Identifier;
@@ -93,7 +93,7 @@ public class TitleScreen extends Screen {
 
         this.ticks = RANDOM.nextFloat();
         this.outdatedGpuWarning = "";
-        if (!GLX.m_9028308() && !GLX.isNextGen()) {
+        if (!GLX.supportsOpenGL2() && !GLX.isNextGen()) {
             this.outdatedGpuWarning = I18n.translate("title.oldgl1");
             this.warningInfo = I18n.translate("title.oldgl2");
             this.warningInfoLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
@@ -299,7 +299,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 18w43b";
+        String string = "Minecraft 18w43c";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {

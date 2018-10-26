@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.renderer.system.GLX;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
@@ -57,7 +57,7 @@ public class VideoOptionsScreen extends Screen {
                 VideoOptionsScreen.this.minecraft.openScreen(VideoOptionsScreen.this.parent);
             }
         });
-        if (GLX.useVbos) {
+        if (GLX.useVbo) {
             this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
         } else {
             GameOptions.Option[] options = new GameOptions.Option[VIDEO_OPTIONS.length - 1];

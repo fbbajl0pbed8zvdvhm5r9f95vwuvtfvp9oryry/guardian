@@ -1,10 +1,12 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,8 +15,8 @@ import net.minecraft.client.HotbarManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.search.SearchRegistry;
 import net.minecraft.client.search.SearchTree;
@@ -34,6 +36,8 @@ import net.minecraft.item.Items;
 import net.minecraft.item.TooltipFlag;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.ItemTags;
+import net.minecraft.tag.Tag;
+import net.minecraft.tag.TagCollection;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -55,6 +59,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private CreativeInventoryListener listener;
     private boolean isMouseButtonDown;
     private boolean f_9857631;
+    private Map<Identifier, Tag<Item>> f_4681755 = Maps.newTreeMap();
 
     public CreativeInventoryScreen(PlayerEntity playerEntity) {
         super(new CreativeInventoryScreen.CreativePlayerMenu(playerEntity));
@@ -330,6 +335,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private void search() {
         CreativeInventoryScreen.CreativePlayerMenu creativePlayerMenu = (CreativeInventoryScreen.CreativePlayerMenu)this.menu;
         creativePlayerMenu.items.clear();
+        this.f_4681755.clear();
         String string = this.searchField.getText();
         if (string.isEmpty()) {
             for (Item item : Registry.ITEM) {
@@ -340,6 +346,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             if (string.startsWith("#")) {
                 string = string.substring(1);
                 searchTree = this.minecraft.getSearchTree(SearchRegistry.f_0183296);
+                this.m_6718031(string);
             } else {
                 searchTree = this.minecraft.getSearchTree(SearchRegistry.CREATIVE_NAMES);
             }
@@ -349,6 +356,23 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
         this.scrollPosition = 0.0F;
         creativePlayerMenu.scrollItems(0.0F);
+    }
+
+    private void m_6718031(String string) {
+        int i = string.indexOf(58);
+        Predicate<Identifier> predicate;
+        if (i == -1) {
+            predicate = identifier -> identifier.getPath().contains(string);
+        } else {
+            String string2 = string.substring(0, i).trim();
+            String string3 = string.substring(i + 1).trim();
+            predicate = identifier -> identifier.getNamespace().contains(string2) && identifier.getPath().contains(string3);
+        }
+
+        TagCollection<Item> tagCollection = ItemTags.getAll();
+        tagCollection.getKeys().stream().filter(predicate).forEach(identifier -> {
+            Tag var10000 = this.f_4681755.put(identifier, tagCollection.get(identifier));
+        });
     }
 
     @Override
@@ -578,8 +602,9 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 list2.add(text.getFormattedString());
             }
 
-            CreativeModeTab creativeModeTab = itemStack.getItem().getCreativeModeTab();
-            if (creativeModeTab == null && itemStack.getItem() == Items.ENCHANTED_BOOK) {
+            Item item = itemStack.getItem();
+            CreativeModeTab creativeModeTab = item.getCreativeModeTab();
+            if (creativeModeTab == null && item == Items.ENCHANTED_BOOK) {
                 Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
                 if (map.size() == 1) {
                     Enchantment enchantment = map.keySet().iterator().next();
@@ -593,10 +618,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 }
             }
 
-            for (Identifier identifier : ItemTags.getAll().getMatching(itemStack.getItem())) {
-                list2.add(1, "" + Formatting.BOLD + Formatting.DARK_PURPLE + "#" + identifier.toString());
-            }
-
+            this.f_4681755.forEach((identifier, tag) -> {
+                if (tag.contains(item)) {
+                    list2.add(1, "" + Formatting.BOLD + Formatting.DARK_PURPLE + "#" + identifier);
+                }
+            });
             if (creativeModeTab != null) {
                 list2.add(1, "" + Formatting.BOLD + Formatting.BLUE + I18n.translate(creativeModeTab.getDisplayName()));
             }

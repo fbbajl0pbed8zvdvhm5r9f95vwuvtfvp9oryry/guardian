@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.DrownedOuterLayer;
 import net.minecraft.client.render.model.entity.DrownedModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.resource.Identifier;
 

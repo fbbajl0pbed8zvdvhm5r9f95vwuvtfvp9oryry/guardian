@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.debug.DebugRenderer;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.server.integrated.IntegratedServer;
@@ -50,12 +50,7 @@ public class C_1908227 implements DebugRenderer.SimpleDebugRenderer {
         if (this.f_1189129 != null) {
             GlStateManager.disableFog();
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ONE,
-                GlStateManager.DestFactor.ZERO
-            );
+            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
             GlStateManager.lineWidth(2.0F);
             GlStateManager.disableTexture();
             GlStateManager.depthMask(false);

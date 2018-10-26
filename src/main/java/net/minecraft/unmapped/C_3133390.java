@@ -16,7 +16,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.font.GlyphProvider;
 import net.minecraft.client.render.font.RawGlyph;
 import net.minecraft.client.render.platform.NativeImage;
-import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;

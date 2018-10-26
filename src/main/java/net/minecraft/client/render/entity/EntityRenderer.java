@@ -10,12 +10,12 @@ import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.RenderType;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -147,7 +147,7 @@ public abstract class EntityRenderer<T extends Entity> {
 
     private void renderShadow(Entity entity, double d, double e, double f, float g, float h) {
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
         this.dispatcher.textureManager.bind(SHADOW_LOCATION);
         WorldView worldView = this.getWorld();
         GlStateManager.depthMask(false);

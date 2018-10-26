@@ -3,42 +3,32 @@ package net.minecraft.world.gen.feature.decorator;
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.function.Function;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import net.minecraft.unmapped.C_1898756;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
-import net.minecraft.world.gen.feature.Feature;
 
-public class CountVeryBiasedRangeDecorator extends FeatureDecorator<CountRangeDecoratorConfiguration> {
+public class CountVeryBiasedRangeDecorator extends C_1898756<CountRangeDecoratorConfiguration> {
     public CountVeryBiasedRangeDecorator(Function<Dynamic<?>, ? extends CountRangeDecoratorConfiguration> function) {
         super(function);
     }
 
-    public <C extends Configuration> boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        CountRangeDecoratorConfiguration countRangeDecoratorConfiguration,
-        Feature<C> feature,
-        C configuration
-    ) {
-        for (int i = 0; i < countRangeDecoratorConfiguration.count; i++) {
-            int j = random.nextInt(16);
-            int k = random.nextInt(16);
-            int l = random.nextInt(
-                random.nextInt(
-                        random.nextInt(countRangeDecoratorConfiguration.max - countRangeDecoratorConfiguration.topOffset)
+    public Stream<BlockPos> m_0903937(Random random, CountRangeDecoratorConfiguration countRangeDecoratorConfiguration, BlockPos blockPos) {
+        return IntStream.range(0, countRangeDecoratorConfiguration.count)
+            .mapToObj(
+                i -> {
+                    int j = random.nextInt(16);
+                    int k = random.nextInt(16);
+                    int l = random.nextInt(
+                        random.nextInt(
+                                random.nextInt(countRangeDecoratorConfiguration.max - countRangeDecoratorConfiguration.topOffset)
+                                    + countRangeDecoratorConfiguration.bottomOffset
+                            )
                             + countRangeDecoratorConfiguration.bottomOffset
-                    )
-                    + countRangeDecoratorConfiguration.bottomOffset
+                    );
+                    return blockPos.add(j, l, k);
+                }
             );
-            BlockPos blockPos2 = blockPos.add(j, l, k);
-            feature.place(worldAccess, chunkGenerator, random, blockPos2, configuration);
-        }
-
-        return true;
     }
 }
 

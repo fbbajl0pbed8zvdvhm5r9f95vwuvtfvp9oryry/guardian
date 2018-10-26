@@ -16,14 +16,14 @@ import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.entity.PlayerRenderer;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
@@ -98,7 +98,7 @@ public class ItemInHandRenderer {
             .getLightColor(new BlockPos(clientPlayerEntity.x, clientPlayerEntity.y + clientPlayerEntity.getEyeHeight(), clientPlayerEntity.z), 0);
         float f = i & 65535;
         float g = i >> 16;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, f, g);
+        GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, f, g);
     }
 
     private void applyHandSway(float f) {
@@ -536,12 +536,7 @@ public class ItemInHandRenderer {
         float g = this.minecraft.player.getBrightness();
         GlStateManager.color4f(g, g, g, 0.1F);
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
+        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
         GlStateManager.pushMatrix();
         float h = 4.0F;
         float i = -1.0F;
@@ -569,12 +564,7 @@ public class ItemInHandRenderer {
         GlStateManager.depthFunc(519);
         GlStateManager.depthMask(false);
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
+        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
         float f = 1.0F;
 
         for (int i = 0; i < 2; i++) {

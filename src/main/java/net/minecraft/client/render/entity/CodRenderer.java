@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.water.CodEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_4554347;

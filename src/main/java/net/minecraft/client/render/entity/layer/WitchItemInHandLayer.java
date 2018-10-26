@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.entity.WitchRenderer;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;

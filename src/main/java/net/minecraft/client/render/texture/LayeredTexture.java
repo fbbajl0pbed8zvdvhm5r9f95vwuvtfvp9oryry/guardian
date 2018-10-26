@@ -7,6 +7,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.NativeImage;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
@@ -36,7 +37,7 @@ public class LayeredTexture extends AbstractTexture {
         ) {
             while (true) {
                 if (!iterator.hasNext()) {
-                    TextureUtil.prepare(this.getGlId(), nativeImage.getWidth(), nativeImage.getHeight());
+                    TextureUtil.prepareImage(this.getGlId(), nativeImage.getWidth(), nativeImage.getHeight());
                     nativeImage.upload(0, 0, 0, false);
                     break;
                 }

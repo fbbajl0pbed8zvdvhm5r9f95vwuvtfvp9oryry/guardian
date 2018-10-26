@@ -15,7 +15,7 @@ import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.PlayerModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -60,9 +60,9 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             }
 
             this.setModelStatus(clientPlayerEntity);
-            GlStateManager.setProfile(GlStateManager.Profile.PLAYER_SKIN);
+            GlStateManager.setProfile(GlStateManager.q.PLAYER_SKIN);
             super.render(clientPlayerEntity, d, i, f, g, h);
-            GlStateManager.unsetProfile(GlStateManager.Profile.PLAYER_SKIN);
+            GlStateManager.unsetProfile(GlStateManager.q.PLAYER_SKIN);
         }
     }
 

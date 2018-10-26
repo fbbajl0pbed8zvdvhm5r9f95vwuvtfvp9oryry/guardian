@@ -4,11 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.entity.GuardianModel;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.resource.Identifier;
@@ -65,10 +65,8 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
             GlStateManager.disableBlend();
             GlStateManager.depthMask(true);
             float j = 240.0F;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
-            GlStateManager.blendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
-            );
+            GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
+            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_4318298, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
             float k = (float)guardianEntity.world.getTime() + h;
             float l = k * 0.5F % 1.0F;
             float m = guardianEntity.getEyeHeight();

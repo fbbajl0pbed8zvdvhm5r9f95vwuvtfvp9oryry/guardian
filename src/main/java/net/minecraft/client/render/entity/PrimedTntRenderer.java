@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -47,7 +47,7 @@ public class PrimedTntRenderer extends EntityRenderer<PrimedTntEntity> {
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.DST_ALPHA);
+            GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_0237758);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, k);
             GlStateManager.polygonOffset(-3.0F, -3.0F);
             GlStateManager.enablePolygonOffset();

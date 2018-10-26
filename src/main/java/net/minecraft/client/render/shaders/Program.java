@@ -6,8 +6,8 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Effect;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
@@ -30,13 +30,13 @@ public class Program {
 
     public void attachToEffect(Effect effect) {
         this.references++;
-        GLX.attachShader(effect.getId(), this.id);
+        GLX.glAttachShader(effect.getId(), this.id);
     }
 
     public void close() {
         this.references--;
         if (this.references <= 0) {
-            GLX.deleteShader(this.id);
+            GLX.glDeleteShader(this.id);
             this.type.getPrograms().remove(this.name);
         }
     }
@@ -52,16 +52,16 @@ public class Program {
             Resource resource = resourceManager.getResource(identifier);
 
             try {
-                String string2 = TextureUtil.m_0065211(resource.asStream());
+                String string2 = TextureUtil.readResourceAsString(resource.asStream());
                 if (string2 == null) {
                     throw new IOException("Could not load program " + type.getName());
                 }
 
-                int i = GLX.createShader(type.getGlType());
-                GLX.shaderSource(i, string2);
-                GLX.compileShader(i);
-                if (GLX.getShader(i, GLX.GL_COMPILE_STATUS) == 0) {
-                    String string3 = StringUtils.trim(GLX.getShaderInfoLog(i, 32768));
+                int i = GLX.glCreateShader(type.getGlType());
+                GLX.glShaderSource(i, string2);
+                GLX.glCompileShader(i);
+                if (GLX.glGetShaderi(i, GLX.GL_COMPILE_STATUS) == 0) {
+                    String string3 = StringUtils.trim(GLX.glGetShaderInfoLog(i, 32768));
                     ChainedJsonException chainedJsonException = new ChainedJsonException("Couldn't compile " + type.getName() + " program: " + string3);
                     chainedJsonException.setFileNameAndFlush(identifier.getPath());
                     throw chainedJsonException;

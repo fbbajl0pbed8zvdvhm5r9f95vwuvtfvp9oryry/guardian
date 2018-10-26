@@ -5,12 +5,12 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.InputConstants;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -83,7 +83,7 @@ public abstract class InventoryMenuScreen extends Screen {
         this.hoveredSlot = null;
         int m = 240;
         int n = 240;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
+        GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int o = 0; o < this.menu.slots.size(); o++) {

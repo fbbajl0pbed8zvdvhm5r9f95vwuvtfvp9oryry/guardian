@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
@@ -177,12 +177,12 @@ public class EnderDragonModel extends Model {
             this.rearLeg.render(k);
             GlStateManager.scalef(-1.0F, 1.0F, 1.0F);
             if (w == 0) {
-                GlStateManager.cullFace(GlStateManager.CullFace.FRONT);
+                GlStateManager.cullFace(GlStateManager.i.f_9662669);
             }
         }
 
         GlStateManager.popMatrix();
-        GlStateManager.cullFace(GlStateManager.CullFace.BACK);
+        GlStateManager.cullFace(GlStateManager.i.f_2723445);
         GlStateManager.disableCull();
         float y = -((float)Math.sin(l * (float) (Math.PI * 2))) * 0.0F;
         t = l * (float) (Math.PI * 2);

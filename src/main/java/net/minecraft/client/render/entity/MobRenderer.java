@@ -4,11 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.Model;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -46,7 +46,7 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
         int i = mobEntity.getLightLevel();
         int j = i % 65536;
         int k = i / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, k);
+        GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, j, k);
     }
 
     private double lerp(double d, double e, double f) {

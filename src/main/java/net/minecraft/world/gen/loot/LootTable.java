@@ -49,18 +49,16 @@ public class LootTable {
 
     public static Consumer<ItemStack> m_5439937(Consumer<ItemStack> consumer) {
         return itemStack -> {
-            if (!itemStack.isEmpty()) {
-                if (itemStack.getSize() < itemStack.getMaxSize()) {
-                    consumer.accept(itemStack);
-                } else {
-                    int i = itemStack.getSize();
+            if (itemStack.getSize() < itemStack.getMaxSize()) {
+                consumer.accept(itemStack);
+            } else {
+                int i = itemStack.getSize();
 
-                    while (i > 0) {
-                        ItemStack itemStack2 = itemStack.copy();
-                        itemStack2.setSize(Math.min(itemStack.getMaxSize(), i));
-                        i -= itemStack2.getSize();
-                        consumer.accept(itemStack2);
-                    }
+                while (i > 0) {
+                    ItemStack itemStack2 = itemStack.copy();
+                    itemStack2.setSize(Math.min(itemStack.getMaxSize(), i));
+                    i -= itemStack2.getSize();
+                    consumer.accept(itemStack2);
                 }
             }
         };

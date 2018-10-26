@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 
@@ -43,7 +43,7 @@ public class EntityPickupParticle extends Particle {
         int t = this.getLightColor(f);
         int u = t % 65536;
         int v = t / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, u, v);
+        GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, u, v);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         q -= lerpCameraX;
         r -= lerpCameraY;

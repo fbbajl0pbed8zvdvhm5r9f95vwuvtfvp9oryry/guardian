@@ -69,8 +69,6 @@ import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.ScreenManager;
 import net.minecraft.client.render.platform.Window;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -80,6 +78,8 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.resource.model.ModelManager;
@@ -367,7 +367,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         this.options = new GameOptions(this, this.gameDir);
         this.hotbarManager = new HotbarManager(this.gameDir, this.dfu);
         this.initTimerHackThread();
-        LOGGER.info("LWJGL Version: {}", GLX.m_8389036());
+        LOGGER.info("LWJGL Version: {}", GLX.getLWJGLVersion());
         RunArgs.Display display = this.display;
         if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
             display = new RunArgs.Display(
@@ -375,7 +375,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
             );
         }
 
-        GLX.m_3427858();
+        GLX.initGlfw();
         this.screenManager = new ScreenManager(this);
         this.window = this.screenManager.newWindow(display, this.options.fullscreenResolution);
         GLX.init();
@@ -414,7 +414,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         GlStateManager.depthFunc(515);
         GlStateManager.enableAlphaTest();
         GlStateManager.alphaFunc(516, 0.1F);
-        GlStateManager.cullFace(GlStateManager.CullFace.BACK);
+        GlStateManager.cullFace(GlStateManager.i.f_2723445);
         GlStateManager.matrixMode(5889);
         GlStateManager.loadIdentity();
         GlStateManager.matrixMode(5888);
@@ -450,7 +450,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         }
 
         this.debugRenderer = new DebugRenderer(this);
-        GLX.m_8862664(this::m_6415751);
+        GLX.setGlfwErrorCallback(this::m_6415751);
         if (this.options.fullscreen && !this.window.isFullscreen()) {
             this.window.toggleFullscreen();
         }
@@ -680,7 +680,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         this.window.setGlErrorSection("Pre render");
         long l = Utils.getTimeNanos();
         this.profiler.push("root");
-        if (GLX.m_9551416(this.window)) {
+        if (GLX.shouldClose(this.window)) {
             this.stop();
         }
 
@@ -702,7 +702,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
 
         this.mouseHandler.turnPlayer();
         this.window.setGlErrorSection("Render");
-        GLX.m_6486769();
+        GLX.pollEvents();
         long n = Utils.getTimeNanos() - m;
         this.profiler.swap("sound");
         this.soundManager.updateListener(this.player, this.timer.partialTick);
@@ -1086,7 +1086,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
 
         if (this.screen == null || this.screen.passEvents) {
             this.profiler.swap("GLFW events");
-            GLX.m_6486769();
+            GLX.pollEvents();
             this.handleKeyBindings();
             if (this.attackCooldown > 0) {
                 this.attackCooldown--;
@@ -1609,9 +1609,9 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
     public CrashReport populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.getSystemDetails();
         crashReportCategory.add("Launched Version", () -> this.gameVersion);
-        crashReportCategory.add("LWJGL", GLX::m_8389036);
-        crashReportCategory.add("OpenGL", GLX::m_3763193);
-        crashReportCategory.add("GL Caps", GLX::getGlCapsInfo);
+        crashReportCategory.add("LWJGL", GLX::getLWJGLVersion);
+        crashReportCategory.add("OpenGL", GLX::getOpenGLVersionString);
+        crashReportCategory.add("GL Caps", GLX::getCapsString);
         crashReportCategory.add("Using VBOs", () -> this.options.useVbo ? "Yes" : "No");
         crashReportCategory.add(
             "Is Modded",
@@ -1665,7 +1665,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
     public void populateSnooper(Snooper snooper) {
         snooper.putDynamic("fps", currentFps);
         snooper.putDynamic("vsync_enabled", this.options.vsync);
-        int i = GLX.m_4670394(this.window);
+        int i = GLX.getRefreshRate(this.window);
         snooper.putDynamic("display_frequency", i);
         snooper.putDynamic("display_type", this.window.isFullscreen() ? "fullscreen" : "windowed");
         snooper.putDynamic("run_time", (Utils.getTimeMillis() - snooper.getInitTime()) / 60L * 1000L);

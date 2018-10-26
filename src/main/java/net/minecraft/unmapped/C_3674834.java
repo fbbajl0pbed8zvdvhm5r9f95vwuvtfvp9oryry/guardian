@@ -95,14 +95,15 @@ public abstract class C_3674834 extends BaseText implements C_4273591 {
                 Stream<String> stream2 = list.stream().map(NbtElement::asString);
                 if (this.f_4272984) {
                     Text text2 = new LiteralText("[");
-                    stream2.forEach(string -> {
+                    stream2.flatMap(string -> {
                         try {
-                            Text text2x = Text.Serializer.fromJson(string);
-                            text2.append(TextUtils.m_2905418(commandSourceStack, text2x, entity));
+                            Text text = Text.Serializer.fromJson(string);
+                            return Stream.of(TextUtils.m_2905418(commandSourceStack, text, entity));
                         } catch (Exception exception) {
                             f_4685650.warn("Failed to parse component: " + string, exception);
+                            return Stream.of();
                         }
-                    });
+                    }).reduce((text, text2x) -> text.append(", ").append(text2x)).ifPresent(text2x -> text2x.forEach(text2::append));
                     text2.append("]");
                     return text2;
                 } else {

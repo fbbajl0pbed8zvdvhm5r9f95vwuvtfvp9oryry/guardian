@@ -9,7 +9,7 @@ import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
 import net.minecraft.client.render.BannerTextures;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.living.player.PlayerInventory;

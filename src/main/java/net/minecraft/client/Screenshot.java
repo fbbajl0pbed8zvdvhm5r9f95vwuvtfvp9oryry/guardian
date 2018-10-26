@@ -9,9 +9,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.NativeImage;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.SimpleResource;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
@@ -61,13 +61,13 @@ public class Screenshot {
     }
 
     public static NativeImage take(int i, int j, RenderTarget renderTarget) {
-        if (GLX.useFbo()) {
+        if (GLX.isUsingFBOs()) {
             i = renderTarget.width;
             j = renderTarget.height;
         }
 
         NativeImage nativeImage = new NativeImage(i, j, false);
-        if (GLX.useFbo()) {
+        if (GLX.isUsingFBOs()) {
             GlStateManager.bindTexture(renderTarget.colorTextureId);
             nativeImage.downloadTexture(0, true);
         } else {

@@ -1,45 +1,43 @@
 package net.minecraft.world.gen.feature.decorator;
 
 import com.mojang.datafixers.Dynamic;
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.Function;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
-import net.minecraft.world.gen.feature.Feature;
 
 public class NoiseHeightMap32Decorator extends FeatureDecorator<NoiseDecoratorConfiguration> {
     public NoiseHeightMap32Decorator(Function<Dynamic<?>, ? extends NoiseDecoratorConfiguration> function) {
         super(function);
     }
 
-    public <C extends Configuration> boolean place(
+    public Stream<BlockPos> place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
-        BlockPos blockPos,
         NoiseDecoratorConfiguration noiseDecoratorConfiguration,
-        Feature<C> feature,
-        C configuration
+        BlockPos blockPos
     ) {
         double d = Biome.FOLIAGE_NOISE.getValue(blockPos.getX() / 200.0, blockPos.getZ() / 200.0);
         int i = d < noiseDecoratorConfiguration.noise ? noiseDecoratorConfiguration.below : noiseDecoratorConfiguration.above;
-
-        for (int j = 0; j < i; j++) {
+        return IntStream.range(0, i).mapToObj(ix -> {
+            int j = random.nextInt(16);
             int k = random.nextInt(16);
-            int l = random.nextInt(16);
-            int m = worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING, blockPos.add(k, 0, l)).getY() + 32;
-            if (m > 0) {
-                int n = random.nextInt(m);
-                feature.place(worldAccess, chunkGenerator, random, blockPos.add(k, n, l), configuration);
+            int l = worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING, blockPos.add(j, 0, k)).getY() + 32;
+            if (l <= 0) {
+                return null;
             }
-        }
 
-        return true;
+            int m = random.nextInt(l);
+            return blockPos.add(j, m, k);
+        }).filter(Objects::nonNull);
     }
 }
 

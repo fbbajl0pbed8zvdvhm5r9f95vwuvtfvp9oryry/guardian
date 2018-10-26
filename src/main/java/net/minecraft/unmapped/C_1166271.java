@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -8,14 +9,18 @@ import it.unimi.dsi.fastutil.objects.ObjectAVLTreeSet;
 import it.unimi.dsi.fastutil.objects.ObjectBidirectionalIterator;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectSortedSet;
+import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.server.ChunkHolder;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.util.math.ChunkPos;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class C_1166271 extends C_2806874 {
+    private static final Logger f_1855725 = LogManager.getLogger();
     private final Long2ObjectOpenHashMap<ObjectSortedSet<C_1583565<?>>> f_1746220 = new Long2ObjectOpenHashMap<>();
     private final C_1166271.C_0165189 f_1511932 = new C_1166271.C_0165189() {
         @Override
@@ -23,6 +28,7 @@ public abstract class C_1166271 extends C_2806874 {
             return C_1166271.this.m_7393622(l).stream().anyMatch(c_1583565 -> c_1583565.m_4867989() == C_0971125.f_3058799);
         }
     };
+    private final Set<ChunkHolder> f_9480356 = Sets.newHashSet();
     private long f_2661612;
 
     protected C_1166271() {
@@ -72,11 +78,15 @@ public abstract class C_1166271 extends C_2806874 {
         ChunkHolder chunkHolder = this.m_1614636(l);
         int j = chunkHolder == null ? ServerChunkCache.f_8714914 + 1 : chunkHolder.m_1169452();
         if (j != i) {
-            this.m_2717151(l, i, chunkHolder, j);
+            chunkHolder = this.m_2717151(l, i, chunkHolder, j);
+            if (chunkHolder != null) {
+                this.f_9480356.add(chunkHolder);
+            }
         }
     }
 
-    protected abstract void m_2717151(long l, int i, @Nullable ChunkHolder chunkHolder, int j);
+    @Nullable
+    protected abstract ChunkHolder m_2717151(long l, int i, @Nullable ChunkHolder chunkHolder, int j);
 
     @Override
     protected int m_9054999(long l) {
@@ -93,8 +103,10 @@ public abstract class C_1166271 extends C_2806874 {
         return this.m_4949222();
     }
 
-    public void m_4302175() {
+    public void m_4302175(ServerChunkCache serverChunkCache) {
         this.m_1026112(Integer.MAX_VALUE);
+        this.f_9480356.forEach(chunkHolder -> chunkHolder.m_1911196(serverChunkCache));
+        this.f_9480356.clear();
     }
 
     private void m_2878012(long l, C_1583565<?> c_1583565) {
@@ -179,8 +191,8 @@ public abstract class C_1166271 extends C_2806874 {
         private final Long2ByteMap f_9862790 = new Long2ByteOpenHashMap();
 
         protected C_0165189() {
-            super(9, 16, 256);
-            this.f_9862790.defaultReturnValue((byte)9);
+            super(10, 16, 256);
+            this.f_9862790.defaultReturnValue((byte)10);
         }
 
         @Override

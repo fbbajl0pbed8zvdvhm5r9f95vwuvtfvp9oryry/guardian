@@ -3,8 +3,8 @@ package net.minecraft.client.render.vertex;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class VertexBuffer {
@@ -14,16 +14,16 @@ public class VertexBuffer {
 
     public VertexBuffer(VertexFormat vertexFormat) {
         this.format = vertexFormat;
-        this.id = GLX.genBuffers();
+        this.id = GLX.glGenBuffers();
     }
 
     public void bind() {
-        GLX.bindBuffer(GLX.GL_ARRAY_BUFFER, this.id);
+        GLX.glBindBuffer(GLX.GL_ARRAY_BUFFER, this.id);
     }
 
     public void upload(ByteBuffer byteBuffer) {
         this.bind();
-        GLX.bufferData(GLX.GL_ARRAY_BUFFER, byteBuffer, 35044);
+        GLX.glBufferData(GLX.GL_ARRAY_BUFFER, byteBuffer, 35044);
         this.unbind();
         this.vertexCount = byteBuffer.limit() / this.format.getVertexSize();
     }
@@ -33,12 +33,12 @@ public class VertexBuffer {
     }
 
     public void unbind() {
-        GLX.bindBuffer(GLX.GL_ARRAY_BUFFER, 0);
+        GLX.glBindBuffer(GLX.GL_ARRAY_BUFFER, 0);
     }
 
     public void delete() {
         if (this.id >= 0) {
-            GLX.deleteBuffers(this.id);
+            GLX.glDeleteBuffers(this.id);
             this.id = -1;
         }
     }

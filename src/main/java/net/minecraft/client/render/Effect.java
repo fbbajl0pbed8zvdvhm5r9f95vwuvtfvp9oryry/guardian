@@ -14,14 +14,14 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.shaders.BlendMode;
 import net.minecraft.client.render.shaders.DummyUniform;
 import net.minecraft.client.render.shaders.Program;
 import net.minecraft.client.render.shaders.ProgramManager;
 import net.minecraft.client.render.shaders.Uniform;
 import net.minecraft.client.render.texture.Texture;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
@@ -128,7 +128,7 @@ public class Effect implements AutoCloseable {
             this.updateLocations();
             if (this.attributeNames != null) {
                 for (String string4 : this.attributeNames) {
-                    int l = GLX.getAttribLocation(this.programId, string4);
+                    int l = GLX.glGetAttribLocation(this.programId, string4);
                     this.attributes.add(l);
                 }
             }
@@ -153,7 +153,7 @@ public class Effect implements AutoCloseable {
     }
 
     public void clear() {
-        GLX.useProgram(0);
+        GLX.glUseProgram(0);
         lastProgramId = -1;
         lastAppliedEffect = null;
 
@@ -170,7 +170,7 @@ public class Effect implements AutoCloseable {
         lastAppliedEffect = this;
         this.blend.apply();
         if (this.programId != lastProgramId) {
-            GLX.useProgram(this.programId);
+            GLX.glUseProgram(this.programId);
             lastProgramId = this.programId;
         }
 
@@ -196,7 +196,7 @@ public class Effect implements AutoCloseable {
 
                 if (j != -1) {
                     GlStateManager.bindTexture(j);
-                    GLX.uniform1i(GLX.getUniformLocation(this.programId, this.samplerNames.get(i)), i);
+                    GLX.glUniform1i(GLX.glGetUniformLocation(this.programId, this.samplerNames.get(i)), i);
                 }
             }
         }
@@ -225,7 +225,7 @@ public class Effect implements AutoCloseable {
 
         for (int j = 0; i < this.samplerNames.size(); j++) {
             String string = this.samplerNames.get(i);
-            int k = GLX.getUniformLocation(this.programId, string);
+            int k = GLX.glGetUniformLocation(this.programId, string);
             if (k == -1) {
                 LOGGER.warn("Shader {}could not find sampler named {} in the specified shader program.", this.name, string);
                 this.samplerMap.remove(string);
@@ -240,7 +240,7 @@ public class Effect implements AutoCloseable {
 
         for (Uniform uniform : this.uniforms) {
             String string2 = uniform.getName();
-            int l = GLX.getUniformLocation(this.programId, string2);
+            int l = GLX.glGetUniformLocation(this.programId, string2);
             if (l == -1) {
                 LOGGER.warn("Could not find uniform named {} in the specified shader program.", string2);
             } else {

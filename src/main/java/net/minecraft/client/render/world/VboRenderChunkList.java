@@ -3,9 +3,9 @@ package net.minecraft.client.render.world;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.VertexBuffer;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class VboRenderChunkList extends RenderChunkList {
@@ -23,8 +23,8 @@ public class VboRenderChunkList extends RenderChunkList {
                 GlStateManager.popMatrix();
             }
 
-            GLX.bindBuffer(GLX.GL_ARRAY_BUFFER, 0);
-            GlStateManager.clearColor();
+            GLX.glBindBuffer(GLX.GL_ARRAY_BUFFER, 0);
+            GlStateManager.clearCurrentColor();
             this.chunks.clear();
         }
     }
@@ -33,9 +33,9 @@ public class VboRenderChunkList extends RenderChunkList {
         GlStateManager.vertexPointer(3, 5126, 28, 0);
         GlStateManager.colorPointer(4, 5121, 28, 12);
         GlStateManager.texCoordPointer(2, 5126, 28, 16);
-        GLX.clientActiveTexture(GLX.GL_TEXTURE1);
+        GLX.glClientActiveTexture(GLX.GL_TEXTURE1);
         GlStateManager.texCoordPointer(2, 5122, 28, 24);
-        GLX.clientActiveTexture(GLX.GL_TEXTURE0);
+        GLX.glClientActiveTexture(GLX.GL_TEXTURE0);
     }
 }
 

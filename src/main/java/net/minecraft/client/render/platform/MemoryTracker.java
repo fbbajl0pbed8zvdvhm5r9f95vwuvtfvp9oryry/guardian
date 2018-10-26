@@ -5,6 +5,8 @@ import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class MemoryTracker {
@@ -14,7 +16,7 @@ public class MemoryTracker {
             int k = GlStateManager.getError();
             String string = "No error code reported";
             if (k != 0) {
-                string = GLX.getError(k);
+                string = GLX.getErrorString(k);
             }
 
             throw new IllegalStateException("glGenLists returned an ID of 0 for a count of " + i + ", GL error (" + k + "): " + string);

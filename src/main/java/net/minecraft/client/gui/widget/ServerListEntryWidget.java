@@ -17,9 +17,9 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerServerListWidget;
 import net.minecraft.client.options.ServerListEntry;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.DynamicTexture;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
@@ -77,8 +77,8 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
             });
         }
 
-        boolean bl2 = this.entry.protocol > 441;
-        boolean bl3 = this.entry.protocol < 441;
+        boolean bl2 = this.entry.protocol > 442;
+        boolean bl3 = this.entry.protocol < 442;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, n + 32 + 3, m + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, i - 32 - 2);

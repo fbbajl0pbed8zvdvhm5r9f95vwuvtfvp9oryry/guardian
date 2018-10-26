@@ -6,7 +6,7 @@ import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.entity.ShulkerModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;

@@ -475,7 +475,7 @@ public class C_3122043 {
 
     private static void m_3681945(CommandSourceStack commandSourceStack, List<ItemStack> list, int i, Identifier identifier) {
         if (i == 1) {
-            ItemStack itemStack = list.get(0);
+            ItemStack itemStack = list.isEmpty() ? ItemStack.EMPTY : list.get(0);
             commandSourceStack.sendSuccess(
                 new TranslatableText("commands.drop.success.single_with_table", itemStack.getSize(), itemStack.getDisplayName(), identifier), false
             );

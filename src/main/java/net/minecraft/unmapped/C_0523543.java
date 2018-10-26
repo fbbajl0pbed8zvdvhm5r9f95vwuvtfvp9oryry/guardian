@@ -28,7 +28,7 @@ public class C_0523543<DC extends DecoratorConfiguration> {
     public <FC extends Configuration> boolean m_8887916(
         WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, C_3152949<FC> c_3152949
     ) {
-        return this.f_6705333.place(worldAccess, chunkGenerator, random, blockPos, this.f_0898855, c_3152949.f_9334621, c_3152949.f_2408151);
+        return this.f_6705333.m_7484339(worldAccess, chunkGenerator, random, blockPos, this.f_0898855, c_3152949);
     }
 
     public static <T> C_0523543<?> m_8618033(Dynamic<T> dynamic) {

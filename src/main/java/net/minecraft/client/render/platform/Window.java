@@ -16,7 +16,8 @@ import net.minecraft.client.MouseHandler;
 import net.minecraft.client.main.RunArgs;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.renderer.system.GlStateManager;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.pack.PackType;
 import net.minecraft.util.Utils;
@@ -84,7 +85,7 @@ public final class Window implements AutoCloseable {
         this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
         this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 18w43b", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 18w43c", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
         minecraft.m_1689315(true);
         this.findBestMonitor();
         GLFW.glfwMakeContextCurrent(this.window);

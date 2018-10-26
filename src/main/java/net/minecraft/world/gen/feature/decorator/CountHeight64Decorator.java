@@ -3,35 +3,31 @@ package net.minecraft.world.gen.feature.decorator;
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.function.Function;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
-import net.minecraft.world.gen.feature.Feature;
 
 public class CountHeight64Decorator extends FeatureDecorator<CountDecoratorConfiguration> {
     public CountHeight64Decorator(Function<Dynamic<?>, ? extends CountDecoratorConfiguration> function) {
         super(function);
     }
 
-    public <C extends Configuration> boolean place(
+    public Stream<BlockPos> place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
-        BlockPos blockPos,
         CountDecoratorConfiguration countDecoratorConfiguration,
-        Feature<C> feature,
-        C configuration
+        BlockPos blockPos
     ) {
-        for (int i = 0; i < countDecoratorConfiguration.count; i++) {
+        return IntStream.range(0, countDecoratorConfiguration.count).mapToObj(i -> {
             int j = random.nextInt(16);
             int k = 64;
             int l = random.nextInt(16);
-            feature.place(worldAccess, chunkGenerator, random, blockPos.add(j, 64, l), configuration);
-        }
-
-        return true;
+            return blockPos.add(j, 64, l);
+        });
     }
 }
 

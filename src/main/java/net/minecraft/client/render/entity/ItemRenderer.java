@@ -13,12 +13,12 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.item.ItemModelShaper;
 import net.minecraft.client.render.model.block.ModelTransformation;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
@@ -115,7 +115,7 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.depthMask(false);
         GlStateManager.depthFunc(514);
         GlStateManager.disableLighting();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
+        GlStateManager.blendFunc(GlStateManager.r.f_0594138, GlStateManager.l.f_4318298);
         textureManager.bind(ENCHANTMENT_GLINT_LOCATION);
         GlStateManager.matrixMode(5890);
         GlStateManager.pushMatrix();
@@ -133,7 +133,7 @@ public class ItemRenderer implements ResourceReloadListener {
         runnable.run();
         GlStateManager.popMatrix();
         GlStateManager.matrixMode(5888);
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
         GlStateManager.enableLighting();
         GlStateManager.depthFunc(515);
         GlStateManager.depthMask(true);
@@ -221,21 +221,16 @@ public class ItemRenderer implements ResourceReloadListener {
             GlStateManager.enableRescaleNormal();
             GlStateManager.alphaFunc(516, 0.1F);
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ONE,
-                GlStateManager.DestFactor.ZERO
-            );
+            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
             GlStateManager.pushMatrix();
             ModelTransformations modelTransformations = bakedModel.getTransformations();
             ModelTransformations.apply(modelTransformations.get(type), bl);
             if (this.shouldCullFrontFace(modelTransformations.get(type))) {
-                GlStateManager.cullFace(GlStateManager.CullFace.FRONT);
+                GlStateManager.cullFace(GlStateManager.i.f_9662669);
             }
 
             this.renderItem(itemStack, bakedModel);
-            GlStateManager.cullFace(GlStateManager.CullFace.BACK);
+            GlStateManager.cullFace(GlStateManager.i.f_2723445);
             GlStateManager.popMatrix();
             GlStateManager.disableRescaleNormal();
             GlStateManager.disableBlend();
@@ -260,7 +255,7 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.enableAlphaTest();
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.prepareGuiItemRender(i, j, bakedModel.isGui3d());
         bakedModel.getTransformations().apply(ModelTransformations.Type.GUI);

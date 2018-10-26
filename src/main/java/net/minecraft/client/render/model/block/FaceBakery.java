@@ -50,18 +50,17 @@ public class FaceBakery {
         BlockElementFace blockElementFace,
         TextureAtlasSprite textureAtlasSprite,
         Direction direction,
-        ModelRotation modelRotation,
+        ModelState modelState,
         @Nullable BlockElementRotation blockElementRotation,
-        boolean bl,
-        boolean bl2
+        boolean bl
     ) {
         BlockElementTexture blockElementTexture = blockElementFace.textureCoords;
-        if (bl) {
-            blockElementTexture = this.applyFixup(blockElementFace.textureCoords, direction, modelRotation);
+        if (modelState.isUvLocked()) {
+            blockElementTexture = this.applyFixup(blockElementFace.textureCoords, direction, modelState.getRotation());
         }
 
         int[] is = this.bakeVertices(
-            blockElementTexture, textureAtlasSprite, direction, this.getShape(vector3f, vector3f2), modelRotation, blockElementRotation, bl2
+            blockElementTexture, textureAtlasSprite, direction, this.getShape(vector3f, vector3f2), modelState.getRotation(), blockElementRotation, bl
         );
         Direction direction2 = getFacing(is);
         if (blockElementRotation == null) {

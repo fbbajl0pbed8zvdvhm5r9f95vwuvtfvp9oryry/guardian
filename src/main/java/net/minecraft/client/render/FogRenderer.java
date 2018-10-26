@@ -7,9 +7,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffects;
@@ -222,7 +222,7 @@ public class FogRenderer {
                 g = 5.0F + (this.gameRenderer.getRenderDistance() - 5.0F) * (1.0F - j / 20.0F);
             }
 
-            GlStateManager.fogMode(GlStateManager.FogMode.LINEAR);
+            GlStateManager.fogMode(GlStateManager.m.f_6295406);
             if (i == -1) {
                 GlStateManager.fogStart(0.0F);
                 GlStateManager.fogEnd(g * 0.8F);
@@ -231,9 +231,9 @@ public class FogRenderer {
                 GlStateManager.fogEnd(g);
             }
 
-            GLX.m_9208512();
+            GLX.setupNvFogDistance();
         } else if (fluidState.is(FluidTags.WATER)) {
-            GlStateManager.fogMode(GlStateManager.FogMode.EXP2);
+            GlStateManager.fogMode(GlStateManager.m.f_6157648);
             if (entity instanceof LivingEntity) {
                 if (entity instanceof LocalClientPlayerEntity) {
                     LocalClientPlayerEntity localClientPlayerEntity = (LocalClientPlayerEntity)entity;
@@ -251,11 +251,11 @@ public class FogRenderer {
                 GlStateManager.fogDensity(0.1F);
             }
         } else if (fluidState.is(FluidTags.LAVA)) {
-            GlStateManager.fogMode(GlStateManager.FogMode.EXP);
+            GlStateManager.fogMode(GlStateManager.m.f_9724391);
             GlStateManager.fogDensity(2.0F);
         } else {
             float k = this.gameRenderer.getRenderDistance();
-            GlStateManager.fogMode(GlStateManager.FogMode.LINEAR);
+            GlStateManager.fogMode(GlStateManager.m.f_6295406);
             if (i == -1) {
                 GlStateManager.fogStart(0.0F);
                 GlStateManager.fogEnd(k);
@@ -264,7 +264,7 @@ public class FogRenderer {
                 GlStateManager.fogEnd(k);
             }
 
-            GLX.m_9208512();
+            GLX.setupNvFogDistance();
             if (this.minecraft.world.dimension.isFogThick((int)entity.x, (int)entity.z) || this.minecraft.gui.getBossEventOverlay().hasFog()) {
                 GlStateManager.fogStart(k * 0.05F);
                 GlStateManager.fogEnd(Math.min(k, 192.0F) * 0.5F);

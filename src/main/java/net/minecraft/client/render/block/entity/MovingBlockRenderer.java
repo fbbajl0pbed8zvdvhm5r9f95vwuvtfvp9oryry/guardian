@@ -11,12 +11,12 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.PistonType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -32,7 +32,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             Lighting.turnOff();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+            GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
             GlStateManager.enableBlend();
             GlStateManager.disableCull();
             if (Minecraft.isAmbientOcclusionEnabled()) {

@@ -7,9 +7,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.IronGolemRenderer;
 import net.minecraft.client.render.model.entity.IronGolemModel;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 
 @Environment(EnvType.CLIENT)
@@ -33,7 +33,7 @@ public class IronGolemFlowerInHandLayer implements EntityRenderLayer<IronGolemEn
             int n = ironGolemEntity.getLightLevel();
             int o = n % 65536;
             int p = n / 65536;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, o, p);
+            GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, o, p);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             blockRenderDispatcher.renderAsItem(Blocks.POPPY.defaultState(), 1.0F);

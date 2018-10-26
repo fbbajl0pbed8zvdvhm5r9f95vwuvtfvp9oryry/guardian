@@ -11,10 +11,10 @@ import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.PlayerModelPart;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.DynamicTexture;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
@@ -201,12 +201,12 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             }
 
             if (bl2) {
-                GlStateManager.setProfile(GlStateManager.Profile.TRANSPARENT_MODEL);
+                GlStateManager.setProfile(GlStateManager.q.TRANSPARENT_MODEL);
             }
 
             this.model.render(livingEntity, f, g, h, i, j, k);
             if (bl2) {
-                GlStateManager.unsetProfile(GlStateManager.Profile.TRANSPARENT_MODEL);
+                GlStateManager.unsetProfile(GlStateManager.q.TRANSPARENT_MODEL);
             }
         }
     }

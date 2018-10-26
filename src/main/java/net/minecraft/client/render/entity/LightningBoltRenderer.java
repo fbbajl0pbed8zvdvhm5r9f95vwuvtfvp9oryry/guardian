@@ -4,10 +4,10 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.resource.Identifier;
 
@@ -23,7 +23,7 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBoltEntity> {
         GlStateManager.disableTexture();
         GlStateManager.disableLighting();
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_4318298);
         double[] ds = new double[8];
         double[] es = new double[8];
         double i = 0.0;

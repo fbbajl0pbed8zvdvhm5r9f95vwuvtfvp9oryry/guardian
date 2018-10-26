@@ -18,8 +18,8 @@ import net.minecraft.client.FrameTimeLogger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.network.Connection;
@@ -76,7 +76,12 @@ public class DebugOverlay extends GuiElement {
         this.drawSystemInfo();
         GlStateManager.popMatrix();
         if (this.minecraft.options.debugTpsEnabled) {
-            this.drawTpsChart();
+            int i = this.minecraft.window.getGuiScaledWidth();
+            this.m_0838794(this.minecraft.getFrameTimeLogger(), 0, i / 2, true);
+            IntegratedServer integratedServer = this.minecraft.getServer();
+            if (integratedServer != null) {
+                this.m_0838794(integratedServer.m_7135434(), i - Math.min(i / 2, 240), i / 2, false);
+            }
         }
 
         this.minecraft.profiler.pop();
@@ -137,7 +142,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w43b (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w43c (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
@@ -176,7 +181,7 @@ public class DebugOverlay extends GuiElement {
         World world = this.m_4326044();
         SavedForcedChunkData savedForcedChunkData = world.loadSavedData(dimensionType, SavedForcedChunkData::new, "chunks");
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w43b ("
+            "Minecraft 18w43c ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -321,9 +326,9 @@ public class DebugOverlay extends GuiElement {
             "",
             String.format("CPU: %s", GLX.getCpuInfo()),
             "",
-            String.format("Display: %dx%d (%s)", Minecraft.getInstance().window.getWidth(), Minecraft.getInstance().window.getHeight(), GLX.m_0913103()),
-            GLX.m_5155739(),
-            GLX.m_4560725()
+            String.format("Display: %dx%d (%s)", Minecraft.getInstance().window.getWidth(), Minecraft.getInstance().window.getHeight(), GLX.getVendor()),
+            GLX.getRenderer(),
+            GLX.getOpenGLVersion()
         );
         if (this.minecraft.hasReducedDebugInfo()) {
             return list;
@@ -384,36 +389,62 @@ public class DebugOverlay extends GuiElement {
         return property.getName() + ": " + string;
     }
 
-    private void drawTpsChart() {
+    private void m_0838794(FrameTimeLogger frameTimeLogger, int i, int j, boolean bl) {
         GlStateManager.disableDepthTest();
-        FrameTimeLogger frameTimeLogger = this.minecraft.getFrameTimeLogger();
-        int i = frameTimeLogger.getStartTime();
-        int j = frameTimeLogger.getEndTime();
+        int k = frameTimeLogger.getStartTime();
+        int l = frameTimeLogger.getEndTime();
         long[] ls = frameTimeLogger.getFrameTimes();
-        int k = i;
-        int l = 0;
-        int m = this.minecraft.window.getGuiScaledHeight();
-        fill(0, m - 60, 240, m, -1873784752);
+        int m = k;
+        int n = i;
+        int o = Math.max(0, ls.length - j);
+        int p = ls.length - o;
+        m = frameTimeLogger.wrapIndex(m + o);
+        long q = 0L;
+        int r = Integer.MAX_VALUE;
+        int s = Integer.MIN_VALUE;
 
-        while (k != j) {
-            int n = frameTimeLogger.scaleFrameTime(ls[k], 30);
-            int o = this.getFrameColor(MathHelper.clamp(n, 0, 60), 0, 30, 60);
-            this.drawVerticalLine(l, m, m - n, o);
-            l++;
-            k = frameTimeLogger.wrapIndex(k + 1);
+        for (int t = 0; t < p; t++) {
+            int u = (int)(ls[frameTimeLogger.wrapIndex(m + t)] / 1000000L);
+            r = Math.min(r, u);
+            s = Math.max(s, u);
+            q += u;
         }
 
-        fill(1, m - 30 + 1, 14, m - 30 + 10, -1873784752);
-        this.textRenderer.draw("60", 2.0F, m - 30 + 2, 14737632);
-        this.drawHorizontalLine(0, 239, m - 30, -1);
-        fill(1, m - 60 + 1, 14, m - 60 + 10, -1873784752);
-        this.textRenderer.draw("30", 2.0F, m - 60 + 2, 14737632);
-        this.drawHorizontalLine(0, 239, m - 60, -1);
-        this.drawHorizontalLine(0, 239, m - 1, -1);
-        this.drawVerticalLine(0, m - 60, m, -1);
-        this.drawVerticalLine(239, m - 60, m, -1);
+        int v = this.minecraft.window.getGuiScaledHeight();
+        fill(i, v - 60, i + p, v, -1873784752);
+
+        while (m != l) {
+            int w = frameTimeLogger.scaleFrameTime(ls[m], bl ? 30 : 60, bl ? 60 : 20);
+            int x = this.getFrameColor(MathHelper.clamp(w, 0, 60), 0, 30, 60);
+            this.drawVerticalLine(n, v, v - w, x);
+            n++;
+            m = frameTimeLogger.wrapIndex(m + 1);
+        }
+
+        if (bl) {
+            fill(i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
+            this.textRenderer.draw("30 FPS", i + 2, v - 30 + 2, 14737632);
+            this.drawHorizontalLine(i, i + p - 1, v - 30, -1);
+            fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            this.textRenderer.draw("60 FPS", i + 2, v - 60 + 2, 14737632);
+            this.drawHorizontalLine(i, i + p - 1, v - 60, -1);
+        } else {
+            fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            this.textRenderer.draw("20 TPS", i + 2, v - 60 + 2, 14737632);
+            this.drawHorizontalLine(i, i + p - 1, v - 60, -1);
+        }
+
+        this.drawHorizontalLine(i, i + p - 1, v - 1, -1);
+        this.drawVerticalLine(i, v - 60, v, -1);
+        this.drawVerticalLine(i + p - 1, v - 60, v, -1);
+        String string = r + " ms min";
+        String string2 = q / ls.length + " ms avg";
+        String string3 = s + " ms max";
+        this.textRenderer.drawWithShadow(string, i + 2, v - 60 - this.textRenderer.fontHeight, 14737632);
+        this.textRenderer.drawWithShadow(string2, i + p / 2 - this.textRenderer.getWidth(string2) / 2, v - 60 - this.textRenderer.fontHeight, 14737632);
+        this.textRenderer.drawWithShadow(string3, i + p - this.textRenderer.getWidth(string3), v - 60 - this.textRenderer.fontHeight, 14737632);
         if (this.minecraft.options.fpsLimit <= 120) {
-            this.drawHorizontalLine(0, 239, m - 60 + this.minecraft.options.fpsLimit / 2, -16711681);
+            this.drawHorizontalLine(i, i + p - 1, v - 60 + this.minecraft.options.fpsLimit / 2, -16711681);
         }
 
         GlStateManager.enableDepthTest();

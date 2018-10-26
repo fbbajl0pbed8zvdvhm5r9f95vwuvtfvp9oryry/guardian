@@ -4,6 +4,7 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.NativeImage;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.client.resource.metadata.TextureMetadata;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
@@ -41,7 +42,7 @@ public class SimpleTexture extends AbstractTexture {
             }
 
             this.bind();
-            TextureUtil.m_4864924(this.getGlId(), 0, nativeImage.getWidth(), nativeImage.getHeight());
+            TextureUtil.prepareImage(this.getGlId(), 0, nativeImage.getWidth(), nativeImage.getHeight());
             nativeImage.upload(0, 0, 0, 0, 0, nativeImage.getWidth(), nativeImage.getHeight(), bl, bl2, false);
         }
     }

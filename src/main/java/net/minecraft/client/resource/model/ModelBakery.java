@@ -34,6 +34,7 @@ import net.minecraft.client.render.model.block.BlockModel;
 import net.minecraft.client.render.model.block.BlockModelDefinition;
 import net.minecraft.client.render.model.block.ItemModelGenerator;
 import net.minecraft.client.render.model.block.Model;
+import net.minecraft.client.render.model.block.ModelState;
 import net.minecraft.client.render.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.ModelIdentifier;
@@ -156,7 +157,7 @@ public class ModelBakery {
             BakedModel bakedModel = null;
 
             try {
-                bakedModel = this.m_1584434(identifier, ModelRotation.X0_Y0, false);
+                bakedModel = this.m_1584434(identifier, ModelRotation.X0_Y0);
             } catch (Exception exception) {
                 LOGGER.warn("Unable to bake model: '{}': {}", identifier, exception);
             }
@@ -374,23 +375,23 @@ public class ModelBakery {
     }
 
     @Nullable
-    public BakedModel m_1584434(Identifier identifier, ModelRotation modelRotation, boolean bl) {
-        return this.f_7533876
-            .computeIfAbsent(
-                Triple.of(identifier, modelRotation, bl),
-                triple -> {
-                    Model model = this.getModel(triple.getLeft());
-                    if (model instanceof BlockModel) {
-                        BlockModel blockModel = (BlockModel)model;
-                        if (blockModel.getRoot() == GENERATION_MARKER) {
-                            return f_5141935.generate(this.blockAtlas::getSprite, blockModel)
-                                .bake(this, blockModel, this.blockAtlas::getSprite, triple.getMiddle(), triple.getRight());
-                        }
-                    }
+    public BakedModel m_1584434(Identifier identifier, ModelState modelState) {
+        Triple<Identifier, ModelRotation, Boolean> triple = Triple.of(identifier, modelState.getRotation(), modelState.isUvLocked());
+        if (this.f_7533876.containsKey(triple)) {
+            return this.f_7533876.get(triple);
+        }
 
-                    return model.bake(this, this.blockAtlas::getSprite, triple.getMiddle(), triple.getRight());
-                }
-            );
+        Model model = this.getModel(identifier);
+        if (model instanceof BlockModel) {
+            BlockModel blockModel = (BlockModel)model;
+            if (blockModel.getRoot() == GENERATION_MARKER) {
+                return f_5141935.generate(this.blockAtlas::getSprite, blockModel).bake(this, blockModel, this.blockAtlas::getSprite, modelState);
+            }
+        }
+
+        BakedModel bakedModel = model.bake(this, this.blockAtlas::getSprite, modelState);
+        this.f_7533876.put(triple, bakedModel);
+        return bakedModel;
     }
 
     private BlockModel loadBlockModel(Identifier identifier) throws IOException {

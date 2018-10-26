@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)

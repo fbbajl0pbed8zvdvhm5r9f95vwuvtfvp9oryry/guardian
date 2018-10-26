@@ -1,4 +1,4 @@
-package net.minecraft.client.render.platform;
+package net.minecraft.client.renderer.system;
 
 import com.google.common.base.Joiner;
 import com.google.common.collect.Lists;
@@ -13,9 +13,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.platform.Window;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.snooper.Snooper;
 import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -56,8 +58,8 @@ public class GLX {
     public static int GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT;
     public static int GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER;
     public static int GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER;
-    private static GLX.FboMode fboMode;
-    public static boolean useFramebufferObjects;
+    private static GLX.a fboMode;
+    public static boolean useFbo;
     private static boolean hasShaders;
     private static boolean useShaderArb;
     public static int GL_LINK_STATUS;
@@ -68,7 +70,7 @@ public class GLX {
     public static int GL_TEXTURE0;
     public static int GL_TEXTURE1;
     public static int GL_TEXTURE2;
-    private static boolean useTextureEnvCombineArb;
+    private static boolean useTexEnvCombineArb;
     public static int GL_COMBINE;
     public static int GL_INTERPOLATE;
     public static int GL_PRIMARY_COLOR;
@@ -90,16 +92,16 @@ public class GLX {
     public static int GL_OPERAND2_ALPHA;
     private static boolean separateBlend;
     public static boolean useSeparateBlendExt;
-    public static boolean openGl21;
+    public static boolean isOpenGl21;
     public static boolean usePostProcess;
-    private static String glCapsInfo = "";
+    private static String capsString = "";
     private static String cpuInfo;
-    public static boolean useVbos;
-    public static boolean useVbosAmd;
+    public static boolean useVbo;
+    public static boolean needVbo;
     private static boolean useVboArb;
     public static int GL_ARRAY_BUFFER;
     public static int GL_STATIC_DRAW;
-    private static final Map<Integer, String> ERRORS = Utils.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<Integer, String> LOOKUP_MAP = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(0, "No error");
         hashMap.put(1280, "Enum parameter is invalid for this function");
         hashMap.put(1281, "Parameter is invalid for this function");
@@ -111,13 +113,116 @@ public class GLX {
         hashMap.put(1286, "Operation on incomplete framebuffer");
     });
 
-    public static String m_3763193() {
+    public static void populateSnooperWithOpenGL(Snooper snooper) {
+        snooper.putFixed("opengl_version", GlStateManager.getString(7938));
+        snooper.putFixed("opengl_vendor", GlStateManager.getString(7936));
+        GLCapabilities gLCapabilities = GL.getCapabilities();
+        snooper.putFixed("gl_caps[ARB_arrays_of_arrays]", gLCapabilities.GL_ARB_arrays_of_arrays);
+        snooper.putFixed("gl_caps[ARB_base_instance]", gLCapabilities.GL_ARB_base_instance);
+        snooper.putFixed("gl_caps[ARB_blend_func_extended]", gLCapabilities.GL_ARB_blend_func_extended);
+        snooper.putFixed("gl_caps[ARB_clear_buffer_object]", gLCapabilities.GL_ARB_clear_buffer_object);
+        snooper.putFixed("gl_caps[ARB_color_buffer_float]", gLCapabilities.GL_ARB_color_buffer_float);
+        snooper.putFixed("gl_caps[ARB_compatibility]", gLCapabilities.GL_ARB_compatibility);
+        snooper.putFixed("gl_caps[ARB_compressed_texture_pixel_storage]", gLCapabilities.GL_ARB_compressed_texture_pixel_storage);
+        snooper.putFixed("gl_caps[ARB_compute_shader]", gLCapabilities.GL_ARB_compute_shader);
+        snooper.putFixed("gl_caps[ARB_copy_buffer]", gLCapabilities.GL_ARB_copy_buffer);
+        snooper.putFixed("gl_caps[ARB_copy_image]", gLCapabilities.GL_ARB_copy_image);
+        snooper.putFixed("gl_caps[ARB_depth_buffer_float]", gLCapabilities.GL_ARB_depth_buffer_float);
+        snooper.putFixed("gl_caps[ARB_compute_shader]", gLCapabilities.GL_ARB_compute_shader);
+        snooper.putFixed("gl_caps[ARB_copy_buffer]", gLCapabilities.GL_ARB_copy_buffer);
+        snooper.putFixed("gl_caps[ARB_copy_image]", gLCapabilities.GL_ARB_copy_image);
+        snooper.putFixed("gl_caps[ARB_depth_buffer_float]", gLCapabilities.GL_ARB_depth_buffer_float);
+        snooper.putFixed("gl_caps[ARB_depth_clamp]", gLCapabilities.GL_ARB_depth_clamp);
+        snooper.putFixed("gl_caps[ARB_depth_texture]", gLCapabilities.GL_ARB_depth_texture);
+        snooper.putFixed("gl_caps[ARB_draw_buffers]", gLCapabilities.GL_ARB_draw_buffers);
+        snooper.putFixed("gl_caps[ARB_draw_buffers_blend]", gLCapabilities.GL_ARB_draw_buffers_blend);
+        snooper.putFixed("gl_caps[ARB_draw_elements_base_vertex]", gLCapabilities.GL_ARB_draw_elements_base_vertex);
+        snooper.putFixed("gl_caps[ARB_draw_indirect]", gLCapabilities.GL_ARB_draw_indirect);
+        snooper.putFixed("gl_caps[ARB_draw_instanced]", gLCapabilities.GL_ARB_draw_instanced);
+        snooper.putFixed("gl_caps[ARB_explicit_attrib_location]", gLCapabilities.GL_ARB_explicit_attrib_location);
+        snooper.putFixed("gl_caps[ARB_explicit_uniform_location]", gLCapabilities.GL_ARB_explicit_uniform_location);
+        snooper.putFixed("gl_caps[ARB_fragment_layer_viewport]", gLCapabilities.GL_ARB_fragment_layer_viewport);
+        snooper.putFixed("gl_caps[ARB_fragment_program]", gLCapabilities.GL_ARB_fragment_program);
+        snooper.putFixed("gl_caps[ARB_fragment_shader]", gLCapabilities.GL_ARB_fragment_shader);
+        snooper.putFixed("gl_caps[ARB_fragment_program_shadow]", gLCapabilities.GL_ARB_fragment_program_shadow);
+        snooper.putFixed("gl_caps[ARB_framebuffer_object]", gLCapabilities.GL_ARB_framebuffer_object);
+        snooper.putFixed("gl_caps[ARB_framebuffer_sRGB]", gLCapabilities.GL_ARB_framebuffer_sRGB);
+        snooper.putFixed("gl_caps[ARB_geometry_shader4]", gLCapabilities.GL_ARB_geometry_shader4);
+        snooper.putFixed("gl_caps[ARB_gpu_shader5]", gLCapabilities.GL_ARB_gpu_shader5);
+        snooper.putFixed("gl_caps[ARB_half_float_pixel]", gLCapabilities.GL_ARB_half_float_pixel);
+        snooper.putFixed("gl_caps[ARB_half_float_vertex]", gLCapabilities.GL_ARB_half_float_vertex);
+        snooper.putFixed("gl_caps[ARB_instanced_arrays]", gLCapabilities.GL_ARB_instanced_arrays);
+        snooper.putFixed("gl_caps[ARB_map_buffer_alignment]", gLCapabilities.GL_ARB_map_buffer_alignment);
+        snooper.putFixed("gl_caps[ARB_map_buffer_range]", gLCapabilities.GL_ARB_map_buffer_range);
+        snooper.putFixed("gl_caps[ARB_multisample]", gLCapabilities.GL_ARB_multisample);
+        snooper.putFixed("gl_caps[ARB_multitexture]", gLCapabilities.GL_ARB_multitexture);
+        snooper.putFixed("gl_caps[ARB_occlusion_query2]", gLCapabilities.GL_ARB_occlusion_query2);
+        snooper.putFixed("gl_caps[ARB_pixel_buffer_object]", gLCapabilities.GL_ARB_pixel_buffer_object);
+        snooper.putFixed("gl_caps[ARB_seamless_cube_map]", gLCapabilities.GL_ARB_seamless_cube_map);
+        snooper.putFixed("gl_caps[ARB_shader_objects]", gLCapabilities.GL_ARB_shader_objects);
+        snooper.putFixed("gl_caps[ARB_shader_stencil_export]", gLCapabilities.GL_ARB_shader_stencil_export);
+        snooper.putFixed("gl_caps[ARB_shader_texture_lod]", gLCapabilities.GL_ARB_shader_texture_lod);
+        snooper.putFixed("gl_caps[ARB_shadow]", gLCapabilities.GL_ARB_shadow);
+        snooper.putFixed("gl_caps[ARB_shadow_ambient]", gLCapabilities.GL_ARB_shadow_ambient);
+        snooper.putFixed("gl_caps[ARB_stencil_texturing]", gLCapabilities.GL_ARB_stencil_texturing);
+        snooper.putFixed("gl_caps[ARB_sync]", gLCapabilities.GL_ARB_sync);
+        snooper.putFixed("gl_caps[ARB_tessellation_shader]", gLCapabilities.GL_ARB_tessellation_shader);
+        snooper.putFixed("gl_caps[ARB_texture_border_clamp]", gLCapabilities.GL_ARB_texture_border_clamp);
+        snooper.putFixed("gl_caps[ARB_texture_buffer_object]", gLCapabilities.GL_ARB_texture_buffer_object);
+        snooper.putFixed("gl_caps[ARB_texture_cube_map]", gLCapabilities.GL_ARB_texture_cube_map);
+        snooper.putFixed("gl_caps[ARB_texture_cube_map_array]", gLCapabilities.GL_ARB_texture_cube_map_array);
+        snooper.putFixed("gl_caps[ARB_texture_non_power_of_two]", gLCapabilities.GL_ARB_texture_non_power_of_two);
+        snooper.putFixed("gl_caps[ARB_uniform_buffer_object]", gLCapabilities.GL_ARB_uniform_buffer_object);
+        snooper.putFixed("gl_caps[ARB_vertex_blend]", gLCapabilities.GL_ARB_vertex_blend);
+        snooper.putFixed("gl_caps[ARB_vertex_buffer_object]", gLCapabilities.GL_ARB_vertex_buffer_object);
+        snooper.putFixed("gl_caps[ARB_vertex_program]", gLCapabilities.GL_ARB_vertex_program);
+        snooper.putFixed("gl_caps[ARB_vertex_shader]", gLCapabilities.GL_ARB_vertex_shader);
+        snooper.putFixed("gl_caps[EXT_bindable_uniform]", gLCapabilities.GL_EXT_bindable_uniform);
+        snooper.putFixed("gl_caps[EXT_blend_equation_separate]", gLCapabilities.GL_EXT_blend_equation_separate);
+        snooper.putFixed("gl_caps[EXT_blend_func_separate]", gLCapabilities.GL_EXT_blend_func_separate);
+        snooper.putFixed("gl_caps[EXT_blend_minmax]", gLCapabilities.GL_EXT_blend_minmax);
+        snooper.putFixed("gl_caps[EXT_blend_subtract]", gLCapabilities.GL_EXT_blend_subtract);
+        snooper.putFixed("gl_caps[EXT_draw_instanced]", gLCapabilities.GL_EXT_draw_instanced);
+        snooper.putFixed("gl_caps[EXT_framebuffer_multisample]", gLCapabilities.GL_EXT_framebuffer_multisample);
+        snooper.putFixed("gl_caps[EXT_framebuffer_object]", gLCapabilities.GL_EXT_framebuffer_object);
+        snooper.putFixed("gl_caps[EXT_framebuffer_sRGB]", gLCapabilities.GL_EXT_framebuffer_sRGB);
+        snooper.putFixed("gl_caps[EXT_geometry_shader4]", gLCapabilities.GL_EXT_geometry_shader4);
+        snooper.putFixed("gl_caps[EXT_gpu_program_parameters]", gLCapabilities.GL_EXT_gpu_program_parameters);
+        snooper.putFixed("gl_caps[EXT_gpu_shader4]", gLCapabilities.GL_EXT_gpu_shader4);
+        snooper.putFixed("gl_caps[EXT_packed_depth_stencil]", gLCapabilities.GL_EXT_packed_depth_stencil);
+        snooper.putFixed("gl_caps[EXT_separate_shader_objects]", gLCapabilities.GL_EXT_separate_shader_objects);
+        snooper.putFixed("gl_caps[EXT_shader_image_load_store]", gLCapabilities.GL_EXT_shader_image_load_store);
+        snooper.putFixed("gl_caps[EXT_shadow_funcs]", gLCapabilities.GL_EXT_shadow_funcs);
+        snooper.putFixed("gl_caps[EXT_shared_texture_palette]", gLCapabilities.GL_EXT_shared_texture_palette);
+        snooper.putFixed("gl_caps[EXT_stencil_clear_tag]", gLCapabilities.GL_EXT_stencil_clear_tag);
+        snooper.putFixed("gl_caps[EXT_stencil_two_side]", gLCapabilities.GL_EXT_stencil_two_side);
+        snooper.putFixed("gl_caps[EXT_stencil_wrap]", gLCapabilities.GL_EXT_stencil_wrap);
+        snooper.putFixed("gl_caps[EXT_texture_array]", gLCapabilities.GL_EXT_texture_array);
+        snooper.putFixed("gl_caps[EXT_texture_buffer_object]", gLCapabilities.GL_EXT_texture_buffer_object);
+        snooper.putFixed("gl_caps[EXT_texture_integer]", gLCapabilities.GL_EXT_texture_integer);
+        snooper.putFixed("gl_caps[EXT_texture_sRGB]", gLCapabilities.GL_EXT_texture_sRGB);
+        snooper.putFixed("gl_caps[ARB_vertex_shader]", gLCapabilities.GL_ARB_vertex_shader);
+        snooper.putFixed("gl_caps[gl_max_vertex_uniforms]", GlStateManager.getInteger(35658));
+        GlStateManager.getError();
+        snooper.putFixed("gl_caps[gl_max_fragment_uniforms]", GlStateManager.getInteger(35657));
+        GlStateManager.getError();
+        snooper.putFixed("gl_caps[gl_max_vertex_attribs]", GlStateManager.getInteger(34921));
+        GlStateManager.getError();
+        snooper.putFixed("gl_caps[gl_max_vertex_texture_image_units]", GlStateManager.getInteger(35660));
+        GlStateManager.getError();
+        snooper.putFixed("gl_caps[gl_max_texture_image_units]", GlStateManager.getInteger(34930));
+        GlStateManager.getError();
+        snooper.putFixed("gl_caps[gl_max_array_texture_layers]", GlStateManager.getInteger(35071));
+        GlStateManager.getError();
+    }
+
+    public static String getOpenGLVersionString() {
         return GLFW.glfwGetCurrentContext() == 0L
             ? "NO CONTEXT"
             : GlStateManager.getString(7937) + " GL version " + GlStateManager.getString(7938) + ", " + GlStateManager.getString(7936);
     }
 
-    public static int m_4670394(Window window) {
+    public static int getRefreshRate(Window window) {
         long l = GLFW.glfwGetWindowMonitor(window.getWindow());
         if (l == 0L) {
             l = GLFW.glfwGetPrimaryMonitor();
@@ -127,11 +232,11 @@ public class GLX {
         return gLFWVidMode == null ? 0 : gLFWVidMode.refreshRate();
     }
 
-    public static String m_8389036() {
+    public static String getLWJGLVersion() {
         return Version.getVersion();
     }
 
-    public static void m_3427858() {
+    public static void initGlfw() {
         Window.checkGlfwError((integer, stringx) -> {
             throw new IllegalStateException(String.format("GLFW error before init: [0x%X]%s", integer, stringx));
         });
@@ -147,61 +252,71 @@ public class GLX {
             LOGGER.error("GLFW error collected during initialization: {}", string);
         }
 
-        m_8862664(gLFWErrorCallback);
+        setGlfwErrorCallback(gLFWErrorCallback);
     }
 
-    public static void m_8862664(GLFWErrorCallbackI gLFWErrorCallbackI) {
+    public static void setGlfwErrorCallback(GLFWErrorCallbackI gLFWErrorCallbackI) {
         GLFW.glfwSetErrorCallback(gLFWErrorCallbackI).free();
     }
 
-    public static boolean m_9551416(Window window) {
+    public static boolean shouldClose(Window window) {
         return GLFW.glfwWindowShouldClose(window.getWindow());
     }
 
-    public static void m_6486769() {
+    public static void pollEvents() {
         GLFW.glfwPollEvents();
     }
 
-    public static String m_4560725() {
+    public static String getOpenGLVersion() {
         return GlStateManager.getString(7938);
     }
 
-    public static String m_5155739() {
+    public static String getRenderer() {
         return GlStateManager.getString(7937);
     }
 
-    public static String m_0913103() {
+    public static String getVendor() {
         return GlStateManager.getString(7936);
     }
 
-    public static void m_9208512() {
+    public static void setupNvFogDistance() {
         if (GL.getCapabilities().GL_NV_fog_distance) {
-            GlStateManager.fog(34138, 34139);
+            GlStateManager.fogi(34138, 34139);
         }
     }
 
-    public static boolean m_9028308() {
+    public static boolean supportsOpenGL2() {
         return GL.getCapabilities().OpenGL20;
+    }
+
+    public static void withTextureRestore(Runnable runnable) {
+        GL11.glPushAttrib(270336);
+
+        try {
+            runnable.run();
+        } finally {
+            GL11.glPopAttrib();
+        }
     }
 
     public static void init() {
         GLCapabilities gLCapabilities = GL.getCapabilities();
         useMultitextureArb = gLCapabilities.GL_ARB_multitexture && !gLCapabilities.OpenGL13;
-        useTextureEnvCombineArb = gLCapabilities.GL_ARB_texture_env_combine && !gLCapabilities.OpenGL13;
+        useTexEnvCombineArb = gLCapabilities.GL_ARB_texture_env_combine && !gLCapabilities.OpenGL13;
         if (useMultitextureArb) {
-            glCapsInfo = glCapsInfo + "Using ARB_multitexture.\n";
+            capsString = capsString + "Using ARB_multitexture.\n";
             GL_TEXTURE0 = 33984;
             GL_TEXTURE1 = 33985;
             GL_TEXTURE2 = 33986;
         } else {
-            glCapsInfo = glCapsInfo + "Using GL 1.3 multitexturing.\n";
+            capsString = capsString + "Using GL 1.3 multitexturing.\n";
             GL_TEXTURE0 = 33984;
             GL_TEXTURE1 = 33985;
             GL_TEXTURE2 = 33986;
         }
 
-        if (useTextureEnvCombineArb) {
-            glCapsInfo = glCapsInfo + "Using ARB_texture_env_combine.\n";
+        if (useTexEnvCombineArb) {
+            capsString = capsString + "Using ARB_texture_env_combine.\n";
             GL_COMBINE = 34160;
             GL_INTERPOLATE = 34165;
             GL_PRIMARY_COLOR = 34167;
@@ -222,7 +337,7 @@ public class GLX {
             GL_OPERAND1_ALPHA = 34201;
             GL_OPERAND2_ALPHA = 34202;
         } else {
-            glCapsInfo = glCapsInfo + "Using GL 1.3 texture combiners.\n";
+            capsString = capsString + "Using GL 1.3 texture combiners.\n";
             GL_COMBINE = 34160;
             GL_INTERPOLATE = 34165;
             GL_PRIMARY_COLOR = 34167;
@@ -246,13 +361,12 @@ public class GLX {
 
         useSeparateBlendExt = gLCapabilities.GL_EXT_blend_func_separate && !gLCapabilities.OpenGL14;
         separateBlend = gLCapabilities.OpenGL14 || gLCapabilities.GL_EXT_blend_func_separate;
-        useFramebufferObjects = separateBlend
-            && (gLCapabilities.GL_ARB_framebuffer_object || gLCapabilities.GL_EXT_framebuffer_object || gLCapabilities.OpenGL30);
-        if (useFramebufferObjects) {
-            glCapsInfo = glCapsInfo + "Using framebuffer objects because ";
+        useFbo = separateBlend && (gLCapabilities.GL_ARB_framebuffer_object || gLCapabilities.GL_EXT_framebuffer_object || gLCapabilities.OpenGL30);
+        if (useFbo) {
+            capsString = capsString + "Using framebuffer objects because ";
             if (gLCapabilities.OpenGL30) {
-                glCapsInfo = glCapsInfo + "OpenGL 3.0 is supported and separate blending is supported.\n";
-                fboMode = GLX.FboMode.BASE;
+                capsString = capsString + "OpenGL 3.0 is supported and separate blending is supported.\n";
+                fboMode = GLX.a.BASE;
                 GL_FRAMEBUFFER = 36160;
                 GL_RENDERBUFFER = 36161;
                 GL_COLOR_ATTACHMENT0 = 36064;
@@ -263,8 +377,8 @@ public class GLX {
                 GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER = 36059;
                 GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER = 36060;
             } else if (gLCapabilities.GL_ARB_framebuffer_object) {
-                glCapsInfo = glCapsInfo + "ARB_framebuffer_object is supported and separate blending is supported.\n";
-                fboMode = GLX.FboMode.ARB;
+                capsString = capsString + "ARB_framebuffer_object is supported and separate blending is supported.\n";
+                fboMode = GLX.a.ARB;
                 GL_FRAMEBUFFER = 36160;
                 GL_RENDERBUFFER = 36161;
                 GL_COLOR_ATTACHMENT0 = 36064;
@@ -275,8 +389,8 @@ public class GLX {
                 GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER = 36059;
                 GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER = 36060;
             } else if (gLCapabilities.GL_EXT_framebuffer_object) {
-                glCapsInfo = glCapsInfo + "EXT_framebuffer_object is supported.\n";
-                fboMode = GLX.FboMode.EXT;
+                capsString = capsString + "EXT_framebuffer_object is supported.\n";
+                fboMode = GLX.a.EXT;
                 GL_FRAMEBUFFER = 36160;
                 GL_RENDERBUFFER = 36161;
                 GL_COLOR_ATTACHMENT0 = 36064;
@@ -288,27 +402,27 @@ public class GLX {
                 GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER = 36060;
             }
         } else {
-            glCapsInfo = glCapsInfo + "Not using framebuffer objects because ";
-            glCapsInfo = glCapsInfo + "OpenGL 1.4 is " + (gLCapabilities.OpenGL14 ? "" : "not ") + "supported, ";
-            glCapsInfo = glCapsInfo + "EXT_blend_func_separate is " + (gLCapabilities.GL_EXT_blend_func_separate ? "" : "not ") + "supported, ";
-            glCapsInfo = glCapsInfo + "OpenGL 3.0 is " + (gLCapabilities.OpenGL30 ? "" : "not ") + "supported, ";
-            glCapsInfo = glCapsInfo + "ARB_framebuffer_object is " + (gLCapabilities.GL_ARB_framebuffer_object ? "" : "not ") + "supported, and ";
-            glCapsInfo = glCapsInfo + "EXT_framebuffer_object is " + (gLCapabilities.GL_EXT_framebuffer_object ? "" : "not ") + "supported.\n";
+            capsString = capsString + "Not using framebuffer objects because ";
+            capsString = capsString + "OpenGL 1.4 is " + (gLCapabilities.OpenGL14 ? "" : "not ") + "supported, ";
+            capsString = capsString + "EXT_blend_func_separate is " + (gLCapabilities.GL_EXT_blend_func_separate ? "" : "not ") + "supported, ";
+            capsString = capsString + "OpenGL 3.0 is " + (gLCapabilities.OpenGL30 ? "" : "not ") + "supported, ";
+            capsString = capsString + "ARB_framebuffer_object is " + (gLCapabilities.GL_ARB_framebuffer_object ? "" : "not ") + "supported, and ";
+            capsString = capsString + "EXT_framebuffer_object is " + (gLCapabilities.GL_EXT_framebuffer_object ? "" : "not ") + "supported.\n";
         }
 
-        openGl21 = gLCapabilities.OpenGL21;
-        hasShaders = openGl21 || gLCapabilities.GL_ARB_vertex_shader && gLCapabilities.GL_ARB_fragment_shader && gLCapabilities.GL_ARB_shader_objects;
-        glCapsInfo = glCapsInfo + "Shaders are " + (hasShaders ? "" : "not ") + "available because ";
+        isOpenGl21 = gLCapabilities.OpenGL21;
+        hasShaders = isOpenGl21 || gLCapabilities.GL_ARB_vertex_shader && gLCapabilities.GL_ARB_fragment_shader && gLCapabilities.GL_ARB_shader_objects;
+        capsString = capsString + "Shaders are " + (hasShaders ? "" : "not ") + "available because ";
         if (hasShaders) {
             if (gLCapabilities.OpenGL21) {
-                glCapsInfo = glCapsInfo + "OpenGL 2.1 is supported.\n";
+                capsString = capsString + "OpenGL 2.1 is supported.\n";
                 useShaderArb = false;
                 GL_LINK_STATUS = 35714;
                 GL_COMPILE_STATUS = 35713;
                 GL_VERTEX_SHADER = 35633;
                 GL_FRAGMENT_SHADER = 35632;
             } else {
-                glCapsInfo = glCapsInfo + "ARB_shader_objects, ARB_vertex_shader, and ARB_fragment_shader are supported.\n";
+                capsString = capsString + "ARB_shader_objects, ARB_vertex_shader, and ARB_fragment_shader are supported.\n";
                 useShaderArb = true;
                 GL_LINK_STATUS = 35714;
                 GL_COMPILE_STATUS = 35713;
@@ -316,25 +430,25 @@ public class GLX {
                 GL_FRAGMENT_SHADER = 35632;
             }
         } else {
-            glCapsInfo = glCapsInfo + "OpenGL 2.1 is " + (gLCapabilities.OpenGL21 ? "" : "not ") + "supported, ";
-            glCapsInfo = glCapsInfo + "ARB_shader_objects is " + (gLCapabilities.GL_ARB_shader_objects ? "" : "not ") + "supported, ";
-            glCapsInfo = glCapsInfo + "ARB_vertex_shader is " + (gLCapabilities.GL_ARB_vertex_shader ? "" : "not ") + "supported, and ";
-            glCapsInfo = glCapsInfo + "ARB_fragment_shader is " + (gLCapabilities.GL_ARB_fragment_shader ? "" : "not ") + "supported.\n";
+            capsString = capsString + "OpenGL 2.1 is " + (gLCapabilities.OpenGL21 ? "" : "not ") + "supported, ";
+            capsString = capsString + "ARB_shader_objects is " + (gLCapabilities.GL_ARB_shader_objects ? "" : "not ") + "supported, ";
+            capsString = capsString + "ARB_vertex_shader is " + (gLCapabilities.GL_ARB_vertex_shader ? "" : "not ") + "supported, and ";
+            capsString = capsString + "ARB_fragment_shader is " + (gLCapabilities.GL_ARB_fragment_shader ? "" : "not ") + "supported.\n";
         }
 
-        usePostProcess = useFramebufferObjects && hasShaders;
+        usePostProcess = useFbo && hasShaders;
         String string = GL11.glGetString(7936).toLowerCase(Locale.ROOT);
         isNvidia = string.contains("nvidia");
         useVboArb = !gLCapabilities.OpenGL15 && gLCapabilities.GL_ARB_vertex_buffer_object;
-        useVbos = gLCapabilities.OpenGL15 || useVboArb;
-        glCapsInfo = glCapsInfo + "VBOs are " + (useVbos ? "" : "not ") + "available because ";
-        if (useVbos) {
+        useVbo = gLCapabilities.OpenGL15 || useVboArb;
+        capsString = capsString + "VBOs are " + (useVbo ? "" : "not ") + "available because ";
+        if (useVbo) {
             if (useVboArb) {
-                glCapsInfo = glCapsInfo + "ARB_vertex_buffer_object is supported.\n";
+                capsString = capsString + "ARB_vertex_buffer_object is supported.\n";
                 GL_STATIC_DRAW = 35044;
                 GL_ARRAY_BUFFER = 34962;
             } else {
-                glCapsInfo = glCapsInfo + "OpenGL 1.5 is supported.\n";
+                capsString = capsString + "OpenGL 1.5 is supported.\n";
                 GL_STATIC_DRAW = 35044;
                 GL_ARRAY_BUFFER = 34962;
             }
@@ -342,8 +456,8 @@ public class GLX {
 
         isAmd = string.contains("ati");
         if (isAmd) {
-            if (useVbos) {
-                useVbosAmd = true;
+            if (useVbo) {
+                needVbo = true;
             } else {
                 GameOptions.Option.RENDER_DISTANCE.setMax(16.0F);
             }
@@ -360,15 +474,15 @@ public class GLX {
         return usePostProcess;
     }
 
-    public static String getGlCapsInfo() {
-        return glCapsInfo;
+    public static String getCapsString() {
+        return capsString;
     }
 
-    public static int getProgram(int i, int j) {
+    public static int glGetProgrami(int i, int j) {
         return useShaderArb ? ARBShaderObjects.glGetObjectParameteriARB(i, j) : GL20.glGetProgrami(i, j);
     }
 
-    public static void attachShader(int i, int j) {
+    public static void glAttachShader(int i, int j) {
         if (useShaderArb) {
             ARBShaderObjects.glAttachObjectARB(i, j);
         } else {
@@ -376,7 +490,7 @@ public class GLX {
         }
     }
 
-    public static void deleteShader(int i) {
+    public static void glDeleteShader(int i) {
         if (useShaderArb) {
             ARBShaderObjects.glDeleteObjectARB(i);
         } else {
@@ -384,11 +498,11 @@ public class GLX {
         }
     }
 
-    public static int createShader(int i) {
+    public static int glCreateShader(int i) {
         return useShaderArb ? ARBShaderObjects.glCreateShaderObjectARB(i) : GL20.glCreateShader(i);
     }
 
-    public static void shaderSource(int i, CharSequence charSequence) {
+    public static void glShaderSource(int i, CharSequence charSequence) {
         if (useShaderArb) {
             ARBShaderObjects.glShaderSourceARB(i, charSequence);
         } else {
@@ -396,7 +510,7 @@ public class GLX {
         }
     }
 
-    public static void compileShader(int i) {
+    public static void glCompileShader(int i) {
         if (useShaderArb) {
             ARBShaderObjects.glCompileShaderARB(i);
         } else {
@@ -404,19 +518,19 @@ public class GLX {
         }
     }
 
-    public static int getShader(int i, int j) {
+    public static int glGetShaderi(int i, int j) {
         return useShaderArb ? ARBShaderObjects.glGetObjectParameteriARB(i, j) : GL20.glGetShaderi(i, j);
     }
 
-    public static String getShaderInfoLog(int i, int j) {
+    public static String glGetShaderInfoLog(int i, int j) {
         return useShaderArb ? ARBShaderObjects.glGetInfoLogARB(i, j) : GL20.glGetShaderInfoLog(i, j);
     }
 
-    public static String getProgramInfoLog(int i, int j) {
+    public static String glGetProgramInfoLog(int i, int j) {
         return useShaderArb ? ARBShaderObjects.glGetInfoLogARB(i, j) : GL20.glGetProgramInfoLog(i, j);
     }
 
-    public static void useProgram(int i) {
+    public static void glUseProgram(int i) {
         if (useShaderArb) {
             ARBShaderObjects.glUseProgramObjectARB(i);
         } else {
@@ -424,11 +538,11 @@ public class GLX {
         }
     }
 
-    public static int createProgram() {
+    public static int glCreateProgram() {
         return useShaderArb ? ARBShaderObjects.glCreateProgramObjectARB() : GL20.glCreateProgram();
     }
 
-    public static void deleteProgram(int i) {
+    public static void glDeleteProgram(int i) {
         if (useShaderArb) {
             ARBShaderObjects.glDeleteObjectARB(i);
         } else {
@@ -436,7 +550,7 @@ public class GLX {
         }
     }
 
-    public static void linkProgram(int i) {
+    public static void glLinkProgram(int i) {
         if (useShaderArb) {
             ARBShaderObjects.glLinkProgramARB(i);
         } else {
@@ -444,11 +558,11 @@ public class GLX {
         }
     }
 
-    public static int getUniformLocation(int i, CharSequence charSequence) {
+    public static int glGetUniformLocation(int i, CharSequence charSequence) {
         return useShaderArb ? ARBShaderObjects.glGetUniformLocationARB(i, charSequence) : GL20.glGetUniformLocation(i, charSequence);
     }
 
-    public static void uniform1(int i, IntBuffer intBuffer) {
+    public static void glUniform1(int i, IntBuffer intBuffer) {
         if (useShaderArb) {
             ARBShaderObjects.glUniform1ivARB(i, intBuffer);
         } else {
@@ -456,7 +570,7 @@ public class GLX {
         }
     }
 
-    public static void uniform1i(int i, int j) {
+    public static void glUniform1i(int i, int j) {
         if (useShaderArb) {
             ARBShaderObjects.glUniform1iARB(i, j);
         } else {
@@ -464,7 +578,7 @@ public class GLX {
         }
     }
 
-    public static void uniform1(int i, FloatBuffer floatBuffer) {
+    public static void glUniform1(int i, FloatBuffer floatBuffer) {
         if (useShaderArb) {
             ARBShaderObjects.glUniform1fvARB(i, floatBuffer);
         } else {
@@ -472,7 +586,7 @@ public class GLX {
         }
     }
 
-    public static void uniform2(int i, IntBuffer intBuffer) {
+    public static void glUniform2(int i, IntBuffer intBuffer) {
         if (useShaderArb) {
             ARBShaderObjects.glUniform2ivARB(i, intBuffer);
         } else {
@@ -480,7 +594,7 @@ public class GLX {
         }
     }
 
-    public static void uniform2(int i, FloatBuffer floatBuffer) {
+    public static void glUniform2(int i, FloatBuffer floatBuffer) {
         if (useShaderArb) {
             ARBShaderObjects.glUniform2fvARB(i, floatBuffer);
         } else {
@@ -488,7 +602,7 @@ public class GLX {
         }
     }
 
-    public static void uniform3(int i, IntBuffer intBuffer) {
+    public static void glUniform3(int i, IntBuffer intBuffer) {
         if (useShaderArb) {
             ARBShaderObjects.glUniform3ivARB(i, intBuffer);
         } else {
@@ -496,7 +610,7 @@ public class GLX {
         }
     }
 
-    public static void uniform3(int i, FloatBuffer floatBuffer) {
+    public static void glUniform3(int i, FloatBuffer floatBuffer) {
         if (useShaderArb) {
             ARBShaderObjects.glUniform3fvARB(i, floatBuffer);
         } else {
@@ -504,7 +618,7 @@ public class GLX {
         }
     }
 
-    public static void uniform4(int i, IntBuffer intBuffer) {
+    public static void glUniform4(int i, IntBuffer intBuffer) {
         if (useShaderArb) {
             ARBShaderObjects.glUniform4ivARB(i, intBuffer);
         } else {
@@ -512,7 +626,7 @@ public class GLX {
         }
     }
 
-    public static void uniform4(int i, FloatBuffer floatBuffer) {
+    public static void glUniform4(int i, FloatBuffer floatBuffer) {
         if (useShaderArb) {
             ARBShaderObjects.glUniform4fvARB(i, floatBuffer);
         } else {
@@ -520,7 +634,7 @@ public class GLX {
         }
     }
 
-    public static void uniformMatrix2(int i, boolean bl, FloatBuffer floatBuffer) {
+    public static void glUniformMatrix2(int i, boolean bl, FloatBuffer floatBuffer) {
         if (useShaderArb) {
             ARBShaderObjects.glUniformMatrix2fvARB(i, bl, floatBuffer);
         } else {
@@ -528,7 +642,7 @@ public class GLX {
         }
     }
 
-    public static void uniformMatrix3(int i, boolean bl, FloatBuffer floatBuffer) {
+    public static void glUniformMatrix3(int i, boolean bl, FloatBuffer floatBuffer) {
         if (useShaderArb) {
             ARBShaderObjects.glUniformMatrix3fvARB(i, bl, floatBuffer);
         } else {
@@ -536,7 +650,7 @@ public class GLX {
         }
     }
 
-    public static void uniformMatrix4(int i, boolean bl, FloatBuffer floatBuffer) {
+    public static void glUniformMatrix4(int i, boolean bl, FloatBuffer floatBuffer) {
         if (useShaderArb) {
             ARBShaderObjects.glUniformMatrix4fvARB(i, bl, floatBuffer);
         } else {
@@ -544,15 +658,23 @@ public class GLX {
         }
     }
 
-    public static int getAttribLocation(int i, CharSequence charSequence) {
+    public static int glGetAttribLocation(int i, CharSequence charSequence) {
         return useShaderArb ? ARBVertexShader.glGetAttribLocationARB(i, charSequence) : GL20.glGetAttribLocation(i, charSequence);
     }
 
-    public static int genBuffers() {
+    public static int glGenBuffers() {
         return useVboArb ? ARBVertexBufferObject.glGenBuffersARB() : GL15.glGenBuffers();
     }
 
-    public static void bindBuffer(int i, int j) {
+    public static void glGenBuffers(IntBuffer intBuffer) {
+        if (useVboArb) {
+            ARBVertexBufferObject.glGenBuffersARB(intBuffer);
+        } else {
+            GL15.glGenBuffers(intBuffer);
+        }
+    }
+
+    public static void glBindBuffer(int i, int j) {
         if (useVboArb) {
             ARBVertexBufferObject.glBindBufferARB(i, j);
         } else {
@@ -560,7 +682,7 @@ public class GLX {
         }
     }
 
-    public static void bufferData(int i, ByteBuffer byteBuffer, int j) {
+    public static void glBufferData(int i, ByteBuffer byteBuffer, int j) {
         if (useVboArb) {
             ARBVertexBufferObject.glBufferDataARB(i, byteBuffer, j);
         } else {
@@ -568,7 +690,7 @@ public class GLX {
         }
     }
 
-    public static void deleteBuffers(int i) {
+    public static void glDeleteBuffers(int i) {
         if (useVboArb) {
             ARBVertexBufferObject.glDeleteBuffersARB(i);
         } else {
@@ -576,12 +698,20 @@ public class GLX {
         }
     }
 
-    public static boolean useVbo() {
-        return useVbos && Minecraft.getInstance().options.useVbo;
+    public static void glDeleteBuffers(IntBuffer intBuffer) {
+        if (useVboArb) {
+            ARBVertexBufferObject.glDeleteBuffersARB(intBuffer);
+        } else {
+            GL15.glDeleteBuffers(intBuffer);
+        }
     }
 
-    public static void bindFramebuffer(int i, int j) {
-        if (useFramebufferObjects) {
+    public static boolean useVbo() {
+        return useVbo && Minecraft.getInstance().options.useVbo;
+    }
+
+    public static void glBindFramebuffer(int i, int j) {
+        if (useFbo) {
             switch (fboMode) {
                 case BASE:
                     GL30.glBindFramebuffer(i, j);
@@ -595,8 +725,8 @@ public class GLX {
         }
     }
 
-    public static void bindRenderbuffer(int i, int j) {
-        if (useFramebufferObjects) {
+    public static void glBindRenderbuffer(int i, int j) {
+        if (useFbo) {
             switch (fboMode) {
                 case BASE:
                     GL30.glBindRenderbuffer(i, j);
@@ -610,8 +740,8 @@ public class GLX {
         }
     }
 
-    public static void deleteRenderbuffers(int i) {
-        if (useFramebufferObjects) {
+    public static void glDeleteRenderbuffers(int i) {
+        if (useFbo) {
             switch (fboMode) {
                 case BASE:
                     GL30.glDeleteRenderbuffers(i);
@@ -625,8 +755,8 @@ public class GLX {
         }
     }
 
-    public static void deleteFramebuffers(int i) {
-        if (useFramebufferObjects) {
+    public static void glDeleteFramebuffers(int i) {
+        if (useFbo) {
             switch (fboMode) {
                 case BASE:
                     GL30.glDeleteFramebuffers(i);
@@ -640,8 +770,8 @@ public class GLX {
         }
     }
 
-    public static int genFramebuffers() {
-        if (!useFramebufferObjects) {
+    public static int glGenFramebuffers() {
+        if (!useFbo) {
             return -1;
         }
 
@@ -657,8 +787,8 @@ public class GLX {
         }
     }
 
-    public static int genRenderbuffers() {
-        if (!useFramebufferObjects) {
+    public static int glGenRenderbuffers() {
+        if (!useFbo) {
             return -1;
         }
 
@@ -674,8 +804,8 @@ public class GLX {
         }
     }
 
-    public static void renderbufferStorage(int i, int j, int k, int l) {
-        if (useFramebufferObjects) {
+    public static void glRenderbufferStorage(int i, int j, int k, int l) {
+        if (useFbo) {
             switch (fboMode) {
                 case BASE:
                     GL30.glRenderbufferStorage(i, j, k, l);
@@ -689,8 +819,8 @@ public class GLX {
         }
     }
 
-    public static void framebufferRenderbuffer(int i, int j, int k, int l) {
-        if (useFramebufferObjects) {
+    public static void glFramebufferRenderbuffer(int i, int j, int k, int l) {
+        if (useFbo) {
             switch (fboMode) {
                 case BASE:
                     GL30.glFramebufferRenderbuffer(i, j, k, l);
@@ -704,8 +834,8 @@ public class GLX {
         }
     }
 
-    public static int checkFramebufferStatus(int i) {
-        if (!useFramebufferObjects) {
+    public static int glCheckFramebufferStatus(int i) {
+        if (!useFbo) {
             return -1;
         }
 
@@ -721,8 +851,8 @@ public class GLX {
         }
     }
 
-    public static void framebufferTexture2D(int i, int j, int k, int l, int m) {
-        if (useFramebufferObjects) {
+    public static void glFramebufferTexture2D(int i, int j, int k, int l, int m) {
+        if (useFbo) {
             switch (fboMode) {
                 case BASE:
                     GL30.glFramebufferTexture2D(i, j, k, l, m);
@@ -736,7 +866,24 @@ public class GLX {
         }
     }
 
-    public static void activeTexture(int i) {
+    public static int getBoundFramebuffer() {
+        if (!useFbo) {
+            return 0;
+        }
+
+        switch (fboMode) {
+            case BASE:
+                return GlStateManager.getInteger(36006);
+            case ARB:
+                return GlStateManager.getInteger(36006);
+            case EXT:
+                return GlStateManager.getInteger(36006);
+            default:
+                return 0;
+        }
+    }
+
+    public static void glActiveTexture(int i) {
         if (useMultitextureArb) {
             ARBMultitexture.glActiveTextureARB(i);
         } else {
@@ -744,7 +891,7 @@ public class GLX {
         }
     }
 
-    public static void clientActiveTexture(int i) {
+    public static void glClientActiveTexture(int i) {
         if (useMultitextureArb) {
             ARBMultitexture.glClientActiveTextureARB(i);
         } else {
@@ -752,7 +899,7 @@ public class GLX {
         }
     }
 
-    public static void multiTexCoord2f(int i, float f, float g) {
+    public static void glMultiTexCoord2f(int i, float f, float g) {
         if (useMultitextureArb) {
             ARBMultitexture.glMultiTexCoord2fARB(i, f, g);
         } else {
@@ -760,7 +907,7 @@ public class GLX {
         }
     }
 
-    public static void blendFuncSeparate(int i, int j, int k, int l) {
+    public static void glBlendFuncSeparate(int i, int j, int k, int l) {
         if (separateBlend) {
             if (useSeparateBlendExt) {
                 EXTBlendFuncSeparate.glBlendFuncSeparateEXT(i, j, k, l);
@@ -772,8 +919,8 @@ public class GLX {
         }
     }
 
-    public static boolean useFbo() {
-        return useFramebufferObjects && Minecraft.getInstance().options.fboEnable;
+    public static boolean isUsingFBOs() {
+        return useFbo && Minecraft.getInstance().options.fboEnable;
     }
 
     public static String getCpuInfo() {
@@ -830,12 +977,12 @@ public class GLX {
         GlStateManager.enableTexture();
     }
 
-    public static String getError(int i) {
-        return ERRORS.get(i);
+    public static String getErrorString(int i) {
+        return LOOKUP_MAP.get(i);
     }
 
     @Environment(EnvType.CLIENT)
-    enum FboMode {
+    enum a {
         BASE,
         ARB,
         EXT;

@@ -11,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.PngInfo;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
@@ -107,7 +108,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
         }
 
         LOGGER.info("Created: {}x{} {}-atlas", stitcher.getWidth(), stitcher.getHeight(), this.path);
-        TextureUtil.m_4864924(this.getGlId(), this.maxMipLevel, stitcher.getWidth(), stitcher.getHeight());
+        TextureUtil.prepareImage(this.getGlId(), this.maxMipLevel, stitcher.getWidth(), stitcher.getHeight());
 
         for (TextureAtlasSprite textureAtlasSprite4 : stitcher.collectSprites()) {
             if (textureAtlasSprite4 == this.missingSprite || this.loadSprite(resourceManager, textureAtlasSprite4)) {

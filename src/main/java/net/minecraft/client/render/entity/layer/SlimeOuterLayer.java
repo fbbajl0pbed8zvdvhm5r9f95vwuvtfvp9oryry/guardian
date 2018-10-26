@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.SlimeRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.SlimeModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 
 @Environment(EnvType.CLIENT)
@@ -22,7 +22,7 @@ public class SlimeOuterLayer implements EntityRenderLayer<SlimeEntity> {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableNormalize();
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+            GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
             this.model.copyPropertiesFrom(this.parent.getModel());
             this.model.render(slimeEntity, f, g, i, j, k, l);
             GlStateManager.disableBlend();

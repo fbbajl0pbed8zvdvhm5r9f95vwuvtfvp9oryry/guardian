@@ -182,7 +182,7 @@ public class ServerWorld extends World {
         }
 
         this.tickTime();
-        this.profiler.push("tickBlocks");
+        this.profiler.push("chunkSource");
         this.getChunkSource().tick(booleanSupplier);
         this.profiler.swap("tickPending");
         this.doScheduledTicks();

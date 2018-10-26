@@ -2,11 +2,11 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.decoration.Motive;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.resource.Identifier;
@@ -135,7 +135,7 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
         int l = this.dispatcher.world.getLightColor(new BlockPos(i, j, k), 0);
         int m = l % 65536;
         int n = l / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, m, n);
+        GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, m, n);
         GlStateManager.color3f(1.0F, 1.0F, 1.0F);
     }
 }

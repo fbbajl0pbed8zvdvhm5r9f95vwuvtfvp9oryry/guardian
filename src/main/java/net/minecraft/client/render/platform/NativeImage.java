@@ -7,6 +7,7 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.WritableByteChannel;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -15,7 +16,8 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.renderer.system.GlStateManager;
+import net.minecraft.client.renderer.system.TextureUtil;
 import org.apache.commons.io.IOUtils;
 import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
@@ -321,6 +323,10 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
+    public void write(String string) throws IOException {
+        this.write(FileSystems.getDefault().getPath(string));
+    }
+
     public void write(File file) throws IOException {
         this.write(file.toPath());
     }
@@ -540,7 +546,7 @@ public final class NativeImage implements AutoCloseable {
             this.glFormat = i;
         }
 
-        int glFormat() {
+        public int glFormat() {
             return this.glFormat;
         }
     }
