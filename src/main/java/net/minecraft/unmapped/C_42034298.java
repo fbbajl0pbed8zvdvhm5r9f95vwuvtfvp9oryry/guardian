@@ -15,13 +15,12 @@ import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.MathHelper;
 
 public class C_42034298 implements ArgumentType<Integer> {
     private static final Collection<String> f_80365756 = Arrays.asList("0d", "0s", "0t", "0");
     private static final SimpleCommandExceptionType f_21163486 = new SimpleCommandExceptionType(new TranslatableText("argument.time.invalid_unit"));
     private static final DynamicCommandExceptionType f_15056046 = new DynamicCommandExceptionType(
-        object -> new TranslatableText("argument.time.not_nonnegative_integer", object)
+        object -> new TranslatableText("argument.time.invalid_tick_count", object)
     );
     private static final Object2IntMap<String> f_62936269 = new Object2IntOpenHashMap<>();
 
@@ -36,12 +35,11 @@ public class C_42034298 implements ArgumentType<Integer> {
         if (i == 0) {
             throw f_21163486.create();
         } else {
-            float g = f * i;
-            int j = MathHelper.floor(g);
-            if (j >= 0 && g == j) {
-                return j;
+            int j = Math.round(f * i);
+            if (j < 0) {
+                throw f_15056046.create(j);
             } else {
-                throw f_15056046.create(g);
+                return j;
             }
         }
     }

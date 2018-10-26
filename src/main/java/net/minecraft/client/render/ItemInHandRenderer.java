@@ -16,14 +16,14 @@ import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.entity.PlayerRenderer;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
@@ -68,7 +68,7 @@ public class ItemInHandRenderer {
         if (!itemStack.isEmpty()) {
             Item item = itemStack.getItem();
             Block block = Block.byItem(item);
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             boolean bl2 = this.renderer.isGui3d(itemStack) && block.getRenderLayer() == BlockLayer.TRANSLUCENT;
             if (bl2) {
                 GlStateManager.depthMask(false);
@@ -79,16 +79,16 @@ public class ItemInHandRenderer {
                 GlStateManager.depthMask(true);
             }
 
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
     }
 
     private void rotate(float f, float g) {
-        GlStateManager.pushMatrix();
-        GlStateManager.rotatef(f, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotatef(g, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_51248307(f, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_51248307(g, 0.0F, 1.0F, 0.0F);
         Lighting.turnOn();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
     }
 
     private void setHandLightColor() {
@@ -105,8 +105,8 @@ public class ItemInHandRenderer {
         LocalClientPlayerEntity localClientPlayerEntity = this.minecraft.player;
         float g = localClientPlayerEntity.lastEasedPitch + (localClientPlayerEntity.easedPitch - localClientPlayerEntity.lastEasedPitch) * f;
         float h = localClientPlayerEntity.lastEasedYaw + (localClientPlayerEntity.easedYaw - localClientPlayerEntity.lastEasedYaw) * f;
-        GlStateManager.rotatef((localClientPlayerEntity.pitch - g) * 0.1F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotatef((localClientPlayerEntity.yaw - h) * 0.1F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307((localClientPlayerEntity.pitch - g) * 0.1F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_51248307((localClientPlayerEntity.yaw - h) * 0.1F, 0.0F, 1.0F, 0.0F);
     }
 
     private float getMapPitch(float f) {
@@ -118,11 +118,11 @@ public class ItemInHandRenderer {
     private void renderArms() {
         if (!this.minecraft.player.isInvisible()) {
             GlStateManager.disableCull();
-            GlStateManager.pushMatrix();
-            GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_55305366();
+            GlStateManager.m_51248307(90.0F, 0.0F, 1.0F, 0.0F);
             this.renderArm(Arm.RIGHT);
             this.renderArm(Arm.LEFT);
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
             GlStateManager.enableCull();
         }
     }
@@ -131,70 +131,70 @@ public class ItemInHandRenderer {
         this.minecraft.getTextureManager().bind(this.minecraft.player.getSkinTextureLocation());
         EntityRenderer<ClientPlayerEntity> entityRenderer = this.dispatcher.getRenderer(this.minecraft.player);
         PlayerRenderer playerRenderer = (PlayerRenderer)entityRenderer;
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         float f = arm == Arm.RIGHT ? 1.0F : -1.0F;
-        GlStateManager.rotatef(92.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(45.0F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotatef(f * -41.0F, 0.0F, 0.0F, 1.0F);
-        GlStateManager.translatef(f * 0.3F, -1.1F, 0.45F);
+        GlStateManager.m_51248307(92.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(45.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_51248307(f * -41.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_36201038(f * 0.3F, -1.1F, 0.45F);
         if (arm == Arm.RIGHT) {
             playerRenderer.renderRightHand(this.minecraft.player);
         } else {
             playerRenderer.renderPlayerLeftHandModel(this.minecraft.player);
         }
 
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
     }
 
     private void renderMapInFirstPerson(float f, Arm arm, float g, ItemStack itemStack) {
         float h = arm == Arm.RIGHT ? 1.0F : -1.0F;
-        GlStateManager.translatef(h * 0.125F, -0.125F, 0.0F);
+        GlStateManager.m_36201038(h * 0.125F, -0.125F, 0.0F);
         if (!this.minecraft.player.isInvisible()) {
-            GlStateManager.pushMatrix();
-            GlStateManager.rotatef(h * 10.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.m_55305366();
+            GlStateManager.m_51248307(h * 10.0F, 0.0F, 0.0F, 1.0F);
             this.renderHand(f, g, arm);
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
 
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef(h * 0.51F, -0.08F + f * -1.2F, -0.75F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038(h * 0.51F, -0.08F + f * -1.2F, -0.75F);
         float i = MathHelper.sqrt(g);
         float j = MathHelper.sin(i * (float) Math.PI);
         float k = -0.5F * j;
         float l = 0.4F * MathHelper.sin(i * (float) (Math.PI * 2));
         float m = -0.3F * MathHelper.sin(g * (float) Math.PI);
-        GlStateManager.translatef(h * k, l - 0.3F * j, m);
-        GlStateManager.rotatef(j * -45.0F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotatef(h * j * -30.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_36201038(h * k, l - 0.3F * j, m);
+        GlStateManager.m_51248307(j * -45.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_51248307(h * j * -30.0F, 0.0F, 1.0F, 0.0F);
         this.renderFilledMap(itemStack);
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
     }
 
     private void renderMapInFirstPerson(float f, float g, float h) {
         float i = MathHelper.sqrt(h);
         float j = -0.2F * MathHelper.sin(h * (float) Math.PI);
         float k = -0.4F * MathHelper.sin(i * (float) Math.PI);
-        GlStateManager.translatef(0.0F, -j / 2.0F, k);
+        GlStateManager.m_36201038(0.0F, -j / 2.0F, k);
         float l = this.getMapPitch(f);
-        GlStateManager.translatef(0.0F, 0.04F + g * -1.2F + l * -0.5F, -0.72F);
-        GlStateManager.rotatef(l * -85.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_36201038(0.0F, 0.04F + g * -1.2F + l * -0.5F, -0.72F);
+        GlStateManager.m_51248307(l * -85.0F, 1.0F, 0.0F, 0.0F);
         this.renderArms();
         float m = MathHelper.sin(i * (float) Math.PI);
-        GlStateManager.rotatef(m * 20.0F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.scalef(2.0F, 2.0F, 2.0F);
+        GlStateManager.m_51248307(m * 20.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_77345436(2.0F, 2.0F, 2.0F);
         this.renderFilledMap(this.itemInMainHand);
     }
 
     private void renderFilledMap(ItemStack itemStack) {
-        GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
-        GlStateManager.scalef(0.38F, 0.38F, 0.38F);
+        GlStateManager.m_51248307(180.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_77345436(0.38F, 0.38F, 0.38F);
         GlStateManager.disableLighting();
         this.minecraft.getTextureManager().bind(MAP_BACKGROUND_LOCATION);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
-        GlStateManager.translatef(-0.5F, -0.5F, 0.0F);
-        GlStateManager.scalef(0.0078125F, 0.0078125F, 0.0078125F);
+        GlStateManager.m_36201038(-0.5F, -0.5F, 0.0F);
+        GlStateManager.m_77345436(0.0078125F, 0.0078125F, 0.0078125F);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(-7.0, 135.0, 0.0).texture(0.0, 1.0).nextVertex();
         bufferBuilder.vertex(135.0, 135.0, 0.0).texture(1.0, 1.0).nextVertex();
@@ -216,19 +216,19 @@ public class ItemInHandRenderer {
         float j = -0.3F * MathHelper.sin(i * (float) Math.PI);
         float k = 0.4F * MathHelper.sin(i * (float) (Math.PI * 2));
         float l = -0.4F * MathHelper.sin(g * (float) Math.PI);
-        GlStateManager.translatef(h * (j + 0.64000005F), k + -0.6F + f * -0.6F, l + -0.71999997F);
-        GlStateManager.rotatef(h * 45.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_36201038(h * (j + 0.64000005F), k + -0.6F + f * -0.6F, l + -0.71999997F);
+        GlStateManager.m_51248307(h * 45.0F, 0.0F, 1.0F, 0.0F);
         float m = MathHelper.sin(g * g * (float) Math.PI);
         float n = MathHelper.sin(i * (float) Math.PI);
-        GlStateManager.rotatef(h * n * 70.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(h * m * -20.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_51248307(h * n * 70.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(h * m * -20.0F, 0.0F, 0.0F, 1.0F);
         ClientPlayerEntity clientPlayerEntity = this.minecraft.player;
         this.minecraft.getTextureManager().bind(clientPlayerEntity.getSkinTextureLocation());
-        GlStateManager.translatef(h * -1.0F, 3.6F, 3.5F);
-        GlStateManager.rotatef(h * 120.0F, 0.0F, 0.0F, 1.0F);
-        GlStateManager.rotatef(200.0F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotatef(h * -135.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.translatef(h * 5.6F, 0.0F, 0.0F);
+        GlStateManager.m_36201038(h * -1.0F, 3.6F, 3.5F);
+        GlStateManager.m_51248307(h * 120.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_51248307(200.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_51248307(h * -135.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_36201038(h * 5.6F, 0.0F, 0.0F);
         PlayerRenderer playerRenderer = (PlayerRenderer)this.dispatcher.<ClientPlayerEntity>getRenderer(clientPlayerEntity);
         GlStateManager.disableCull();
         if (bl) {
@@ -245,30 +245,30 @@ public class ItemInHandRenderer {
         float h = g / itemStack.getUseDuration();
         if (h < 0.8F) {
             float i = MathHelper.abs(MathHelper.cos(g / 4.0F * (float) Math.PI) * 0.1F);
-            GlStateManager.translatef(0.0F, i, 0.0F);
+            GlStateManager.m_36201038(0.0F, i, 0.0F);
         }
 
         float j = 1.0F - (float)Math.pow(h, 27.0);
         int k = arm == Arm.RIGHT ? 1 : -1;
-        GlStateManager.translatef(j * 0.6F * k, j * -0.5F, j * 0.0F);
-        GlStateManager.rotatef(k * j * 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(j * 10.0F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotatef(k * j * 30.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_36201038(j * 0.6F * k, j * -0.5F, j * 0.0F);
+        GlStateManager.m_51248307(k * j * 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(j * 10.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_51248307(k * j * 30.0F, 0.0F, 0.0F, 1.0F);
     }
 
     private void applyFirstPersonTransform(Arm arm, float f) {
         int i = arm == Arm.RIGHT ? 1 : -1;
         float g = MathHelper.sin(f * f * (float) Math.PI);
-        GlStateManager.rotatef(i * (45.0F + g * -20.0F), 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(i * (45.0F + g * -20.0F), 0.0F, 1.0F, 0.0F);
         float h = MathHelper.sin(MathHelper.sqrt(f) * (float) Math.PI);
-        GlStateManager.rotatef(i * h * -20.0F, 0.0F, 0.0F, 1.0F);
-        GlStateManager.rotatef(h * -80.0F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotatef(i * -45.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(i * h * -20.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_51248307(h * -80.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_51248307(i * -45.0F, 0.0F, 1.0F, 0.0F);
     }
 
     private void setupArmState(Arm arm, float f) {
         int i = arm == Arm.RIGHT ? 1 : -1;
-        GlStateManager.translatef(i * 0.56F, -0.52F + f * -0.6F, -0.72F);
+        GlStateManager.m_36201038(i * 0.56F, -0.52F + f * -0.6F, -0.72F);
     }
 
     public void renderInFirstPerson(float f) {
@@ -323,7 +323,7 @@ public class ItemInHandRenderer {
     ) {
         boolean bl = interactionHand == InteractionHand.MAIN_HAND;
         Arm arm = bl ? clientPlayerEntity.getMainArm() : clientPlayerEntity.getMainArm().opposite();
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         if (itemStack.isEmpty()) {
             if (bl && !clientPlayerEntity.isInvisible()) {
                 this.renderHand(i, h, arm);
@@ -341,10 +341,10 @@ public class ItemInHandRenderer {
                 int j = bl3 ? 1 : -1;
                 if (clientPlayerEntity.isUsingItem() && clientPlayerEntity.getItemInUseDuration() > 0 && clientPlayerEntity.getHandInUse() == interactionHand) {
                     this.setupArmState(arm, i);
-                    GlStateManager.translatef(j * -0.4785682F, -0.094387F, 0.05731531F);
-                    GlStateManager.rotatef(-11.935F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.rotatef(j * 65.3F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotatef(j * -9.785F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.m_36201038(j * -0.4785682F, -0.094387F, 0.05731531F);
+                    GlStateManager.m_51248307(-11.935F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.m_51248307(j * 65.3F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.m_51248307(j * -9.785F, 0.0F, 0.0F, 1.0F);
                     float k = itemStack.getUseDuration() - (this.minecraft.player.getItemInUseDuration() - f + 1.0F);
                     float l = k / C_83676245.m_22569727(itemStack);
                     if (l > 1.0F) {
@@ -355,22 +355,22 @@ public class ItemInHandRenderer {
                         float m = MathHelper.sin((k - 0.1F) * 1.3F);
                         float n = l - 0.1F;
                         float o = m * n;
-                        GlStateManager.translatef(o * 0.0F, o * 0.004F, o * 0.0F);
+                        GlStateManager.m_36201038(o * 0.0F, o * 0.004F, o * 0.0F);
                     }
 
-                    GlStateManager.translatef(l * 0.0F, l * 0.0F, l * 0.04F);
-                    GlStateManager.scalef(1.0F, 1.0F, 1.0F + l * 0.2F);
-                    GlStateManager.rotatef(j * 45.0F, 0.0F, -1.0F, 0.0F);
+                    GlStateManager.m_36201038(l * 0.0F, l * 0.0F, l * 0.04F);
+                    GlStateManager.m_77345436(1.0F, 1.0F, 1.0F + l * 0.2F);
+                    GlStateManager.m_51248307(j * 45.0F, 0.0F, -1.0F, 0.0F);
                 } else {
                     float p = -0.4F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
                     float q = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) (Math.PI * 2));
                     float r = -0.2F * MathHelper.sin(h * (float) Math.PI);
-                    GlStateManager.translatef(j * p, q, r);
+                    GlStateManager.m_36201038(j * p, q, r);
                     this.setupArmState(arm, i);
                     this.applyFirstPersonTransform(arm, h);
                     if (bl2 && h < 0.001F) {
-                        GlStateManager.translatef(j * -0.641864F, 0.0F, 0.0F);
-                        GlStateManager.rotatef(j * 10.0F, 0.0F, 1.0F, 0.0F);
+                        GlStateManager.m_36201038(j * -0.641864F, 0.0F, 0.0F);
+                        GlStateManager.m_51248307(j * 10.0F, 0.0F, 1.0F, 0.0F);
                     }
                 }
 
@@ -399,10 +399,10 @@ public class ItemInHandRenderer {
                         break;
                     case BOW:
                         this.setupArmState(arm, i);
-                        GlStateManager.translatef(s * -0.2785682F, 0.18344387F, 0.15731531F);
-                        GlStateManager.rotatef(-13.935F, 1.0F, 0.0F, 0.0F);
-                        GlStateManager.rotatef(s * 35.3F, 0.0F, 1.0F, 0.0F);
-                        GlStateManager.rotatef(s * -9.785F, 0.0F, 0.0F, 1.0F);
+                        GlStateManager.m_36201038(s * -0.2785682F, 0.18344387F, 0.15731531F);
+                        GlStateManager.m_51248307(-13.935F, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.m_51248307(s * 35.3F, 0.0F, 1.0F, 0.0F);
+                        GlStateManager.m_51248307(s * -9.785F, 0.0F, 0.0F, 1.0F);
                         float t = itemStack.getUseDuration() - (this.minecraft.player.getItemInUseDuration() - f + 1.0F);
                         float u = t / 20.0F;
                         u = (u * u + u * 2.0F) / 3.0F;
@@ -414,19 +414,19 @@ public class ItemInHandRenderer {
                             float v = MathHelper.sin((t - 0.1F) * 1.3F);
                             float w = u - 0.1F;
                             float x = v * w;
-                            GlStateManager.translatef(x * 0.0F, x * 0.004F, x * 0.0F);
+                            GlStateManager.m_36201038(x * 0.0F, x * 0.004F, x * 0.0F);
                         }
 
-                        GlStateManager.translatef(u * 0.0F, u * 0.0F, u * 0.04F);
-                        GlStateManager.scalef(1.0F, 1.0F, 1.0F + u * 0.2F);
-                        GlStateManager.rotatef(s * 45.0F, 0.0F, -1.0F, 0.0F);
+                        GlStateManager.m_36201038(u * 0.0F, u * 0.0F, u * 0.04F);
+                        GlStateManager.m_77345436(1.0F, 1.0F, 1.0F + u * 0.2F);
+                        GlStateManager.m_51248307(s * 45.0F, 0.0F, -1.0F, 0.0F);
                         break;
                     case SPEAR:
                         this.setupArmState(arm, i);
-                        GlStateManager.translatef(s * -0.5F, 0.7F, 0.1F);
-                        GlStateManager.rotatef(-55.0F, 1.0F, 0.0F, 0.0F);
-                        GlStateManager.rotatef(s * 35.3F, 0.0F, 1.0F, 0.0F);
-                        GlStateManager.rotatef(s * -9.785F, 0.0F, 0.0F, 1.0F);
+                        GlStateManager.m_36201038(s * -0.5F, 0.7F, 0.1F);
+                        GlStateManager.m_51248307(-55.0F, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.m_51248307(s * 35.3F, 0.0F, 1.0F, 0.0F);
+                        GlStateManager.m_51248307(s * -9.785F, 0.0F, 0.0F, 1.0F);
                         float y = itemStack.getUseDuration() - (this.minecraft.player.getItemInUseDuration() - f + 1.0F);
                         float z = y / 10.0F;
                         if (z > 1.0F) {
@@ -437,25 +437,25 @@ public class ItemInHandRenderer {
                             float ab = MathHelper.sin((y - 0.1F) * 1.3F);
                             float bb = z - 0.1F;
                             float cb = ab * bb;
-                            GlStateManager.translatef(cb * 0.0F, cb * 0.004F, cb * 0.0F);
+                            GlStateManager.m_36201038(cb * 0.0F, cb * 0.004F, cb * 0.0F);
                         }
 
-                        GlStateManager.translatef(0.0F, 0.0F, z * 0.2F);
-                        GlStateManager.scalef(1.0F, 1.0F, 1.0F + z * 0.2F);
-                        GlStateManager.rotatef(s * 45.0F, 0.0F, -1.0F, 0.0F);
+                        GlStateManager.m_36201038(0.0F, 0.0F, z * 0.2F);
+                        GlStateManager.m_77345436(1.0F, 1.0F, 1.0F + z * 0.2F);
+                        GlStateManager.m_51248307(s * 45.0F, 0.0F, -1.0F, 0.0F);
                 }
             } else if (clientPlayerEntity.isDoingSpinAttack()) {
                 this.setupArmState(arm, i);
                 int db = bl4 ? 1 : -1;
-                GlStateManager.translatef(db * -0.4F, 0.8F, 0.3F);
-                GlStateManager.rotatef(db * 65.0F, 0.0F, 1.0F, 0.0F);
-                GlStateManager.rotatef(db * -85.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_36201038(db * -0.4F, 0.8F, 0.3F);
+                GlStateManager.m_51248307(db * 65.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.m_51248307(db * -85.0F, 0.0F, 0.0F, 1.0F);
             } else {
                 float eb = -0.4F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
                 float fb = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) (Math.PI * 2));
                 float gb = -0.2F * MathHelper.sin(h * (float) Math.PI);
                 int hb = bl4 ? 1 : -1;
-                GlStateManager.translatef(hb * eb, fb, gb);
+                GlStateManager.m_36201038(hb * eb, fb, gb);
                 this.setupArmState(arm, i);
                 this.applyFirstPersonTransform(arm, h);
             }
@@ -465,7 +465,7 @@ public class ItemInHandRenderer {
             );
         }
 
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
     }
 
     public void renderScreenEffects(float f) {
@@ -508,8 +508,8 @@ public class ItemInHandRenderer {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         float f = 0.1F;
-        GlStateManager.color4f(0.1F, 0.1F, 0.1F, 0.5F);
-        GlStateManager.pushMatrix();
+        GlStateManager.m_64365553(0.1F, 0.1F, 0.1F, 0.5F);
+        GlStateManager.m_55305366();
         float g = -1.0F;
         float h = 1.0F;
         float i = -1.0F;
@@ -525,8 +525,8 @@ public class ItemInHandRenderer {
         bufferBuilder.vertex(1.0, 1.0, -0.5).texture(l, n).nextVertex();
         bufferBuilder.vertex(-1.0, 1.0, -0.5).texture(m, n).nextVertex();
         tesselator.end();
-        GlStateManager.popMatrix();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_23590488();
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private void renderInWaterEffect(float f) {
@@ -534,7 +534,7 @@ public class ItemInHandRenderer {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         float g = this.minecraft.player.getBrightness();
-        GlStateManager.color4f(g, g, g, 0.1F);
+        GlStateManager.m_64365553(g, g, g, 0.1F);
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -542,7 +542,7 @@ public class ItemInHandRenderer {
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         float h = 4.0F;
         float i = -1.0F;
         float j = 1.0F;
@@ -557,15 +557,15 @@ public class ItemInHandRenderer {
         bufferBuilder.vertex(1.0, 1.0, -0.5).texture(0.0F + n, 0.0F + o).nextVertex();
         bufferBuilder.vertex(-1.0, 1.0, -0.5).texture(4.0F + n, 0.0F + o).nextVertex();
         tesselator.end();
-        GlStateManager.popMatrix();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_23590488();
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableBlend();
     }
 
     private void renderOnFireEffect() {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.9F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 0.9F);
         GlStateManager.depthFunc(519);
         GlStateManager.depthMask(false);
         GlStateManager.enableBlend();
@@ -578,7 +578,7 @@ public class ItemInHandRenderer {
         float f = 1.0F;
 
         for (int i = 0; i < 2; i++) {
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             TextureAtlasSprite textureAtlasSprite = this.minecraft.getBlocksAtlas().getSprite(ModelBakery.FIRE_1_LOCATION);
             this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             float g = textureAtlasSprite.getUMin();
@@ -590,18 +590,18 @@ public class ItemInHandRenderer {
             float n = -0.5F;
             float o = 0.5F;
             float p = -0.5F;
-            GlStateManager.translatef(-(i * 2 - 1) * 0.24F, -0.3F, 0.0F);
-            GlStateManager.rotatef((i * 2 - 1) * 10.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_36201038(-(i * 2 - 1) * 0.24F, -0.3F, 0.0F);
+            GlStateManager.m_51248307((i * 2 - 1) * 10.0F, 0.0F, 1.0F, 0.0F);
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
             bufferBuilder.vertex(-0.5, -0.5, -0.5).texture(h, k).nextVertex();
             bufferBuilder.vertex(0.5, -0.5, -0.5).texture(g, k).nextVertex();
             bufferBuilder.vertex(0.5, 0.5, -0.5).texture(g, j).nextVertex();
             bufferBuilder.vertex(-0.5, 0.5, -0.5).texture(h, j).nextVertex();
             tesselator.end();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
 
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableBlend();
         GlStateManager.depthMask(true);
         GlStateManager.depthFunc(515);

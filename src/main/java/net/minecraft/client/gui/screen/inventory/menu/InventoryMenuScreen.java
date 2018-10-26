@@ -5,12 +5,12 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.InputConstants;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -76,15 +76,15 @@ public abstract class InventoryMenuScreen extends Screen {
         GlStateManager.disableDepthTest();
         super.render(i, j, f);
         Lighting.turnOnGui();
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef(k, l, 0.0F);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038(k, l, 0.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableRescaleNormal();
         this.hoveredSlot = null;
         int m = 240;
         int n = 240;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int o = 0; o < this.menu.slots.size(); o++) {
             InventorySlot inventorySlot = this.menu.slots.get(o);
@@ -98,9 +98,9 @@ public abstract class InventoryMenuScreen extends Screen {
                 GlStateManager.disableDepthTest();
                 int p = inventorySlot.x;
                 int q = inventorySlot.y;
-                GlStateManager.colorMask(true, true, true, false);
+                GlStateManager.m_61633217(true, true, true, false);
                 this.fillGradient(p, q, p + 16, q + 16, -2130706433, -2130706433);
-                GlStateManager.colorMask(true, true, true, true);
+                GlStateManager.m_61633217(true, true, true, true);
                 GlStateManager.enableLighting();
                 GlStateManager.enableDepthTest();
             }
@@ -143,7 +143,7 @@ public abstract class InventoryMenuScreen extends Screen {
             this.drawItem(this.touchDropReturningItem, v, w, null);
         }
 
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         GlStateManager.enableLighting();
         GlStateManager.enableDepthTest();
         Lighting.turnOn();
@@ -156,7 +156,7 @@ public abstract class InventoryMenuScreen extends Screen {
     }
 
     private void drawItem(ItemStack itemStack, int i, int j, String string) {
-        GlStateManager.translatef(0.0F, 0.0F, 32.0F);
+        GlStateManager.m_36201038(0.0F, 0.0F, 32.0F);
         this.drawOffset = 200.0F;
         this.itemRenderer.zOffset = 200.0F;
         this.itemRenderer.renderGuiItem(itemStack, i, j);

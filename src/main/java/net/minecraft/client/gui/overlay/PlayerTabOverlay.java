@@ -14,7 +14,7 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.model.PlayerModelPart;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
@@ -134,7 +134,7 @@ public class PlayerTabOverlay extends GuiElement {
             int ab = t + y * s + y * 5;
             int bb = u + z * 9;
             fill(ab, bb, ab + s, bb + 8, 553648127);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableAlphaTest();
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(
@@ -196,7 +196,7 @@ public class PlayerTabOverlay extends GuiElement {
     }
 
     protected void renderPing(int i, int j, int k, PlayerInfo playerInfo) {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(ICONS_LOCATION);
         int l = 0;
         int m;

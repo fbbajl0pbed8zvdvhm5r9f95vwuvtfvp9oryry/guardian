@@ -8,8 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 
@@ -102,10 +102,10 @@ public class ToastGui extends GuiElement {
                 this.visibleTime = l;
             }
 
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef(i - 160.0F * this.getVisibility(l), j * 32, 500 + j);
+            GlStateManager.m_55305366();
+            GlStateManager.m_36201038(i - 160.0F * this.getVisibility(l), j * 32, 500 + j);
             Toast.Visibility visibility = this.toast.render(ToastGui.this, l - this.visibleTime);
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
             if (visibility != this.visibility) {
                 this.time = l - (int)((1.0F - this.getVisibility(l)) * 600.0F);
                 this.visibility = visibility;

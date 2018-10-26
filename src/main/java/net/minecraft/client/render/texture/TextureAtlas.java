@@ -11,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.PngInfo;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;

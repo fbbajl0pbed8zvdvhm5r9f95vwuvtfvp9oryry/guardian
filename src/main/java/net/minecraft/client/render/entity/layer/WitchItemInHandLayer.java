@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.entity.WitchRenderer;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -24,45 +24,45 @@ public class WitchItemInHandLayer implements EntityRenderLayer<WitchEntity> {
     public void render(WitchEntity witchEntity, float f, float g, float h, float i, float j, float k, float l) {
         ItemStack itemStack = witchEntity.getItemInMainHand();
         if (!itemStack.isEmpty()) {
-            GlStateManager.color3f(1.0F, 1.0F, 1.0F);
-            GlStateManager.pushMatrix();
+            GlStateManager.m_38257475(1.0F, 1.0F, 1.0F);
+            GlStateManager.m_55305366();
             if (this.parent.getModel().isBaby) {
-                GlStateManager.translatef(0.0F, 0.625F, 0.0F);
-                GlStateManager.rotatef(-20.0F, -1.0F, 0.0F, 0.0F);
+                GlStateManager.m_36201038(0.0F, 0.625F, 0.0F);
+                GlStateManager.m_51248307(-20.0F, -1.0F, 0.0F, 0.0F);
                 float m = 0.5F;
-                GlStateManager.scalef(0.5F, 0.5F, 0.5F);
+                GlStateManager.m_77345436(0.5F, 0.5F, 0.5F);
             }
 
             this.parent.getModel().getNose().transform(0.0625F);
-            GlStateManager.translatef(-0.0625F, 0.53125F, 0.21875F);
+            GlStateManager.m_36201038(-0.0625F, 0.53125F, 0.21875F);
             Item item = itemStack.getItem();
             Minecraft minecraft = Minecraft.getInstance();
             if (Block.byItem(item).defaultState().getRenderType() == RenderType.ENTITYBLOCK_ANIMATED) {
-                GlStateManager.translatef(0.0F, 0.0625F, -0.25F);
-                GlStateManager.rotatef(30.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(-5.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.m_36201038(0.0F, 0.0625F, -0.25F);
+                GlStateManager.m_51248307(30.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(-5.0F, 0.0F, 1.0F, 0.0F);
                 float n = 0.375F;
-                GlStateManager.scalef(0.375F, -0.375F, 0.375F);
+                GlStateManager.m_77345436(0.375F, -0.375F, 0.375F);
             } else if (item == Items.BOW) {
-                GlStateManager.translatef(0.0F, 0.125F, -0.125F);
-                GlStateManager.rotatef(-45.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.m_36201038(0.0F, 0.125F, -0.125F);
+                GlStateManager.m_51248307(-45.0F, 0.0F, 1.0F, 0.0F);
                 float o = 0.625F;
-                GlStateManager.scalef(0.625F, -0.625F, 0.625F);
-                GlStateManager.rotatef(-100.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(-20.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.m_77345436(0.625F, -0.625F, 0.625F);
+                GlStateManager.m_51248307(-100.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(-20.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                GlStateManager.translatef(0.1875F, 0.1875F, 0.0F);
+                GlStateManager.m_36201038(0.1875F, 0.1875F, 0.0F);
                 float p = 0.875F;
-                GlStateManager.scalef(0.875F, 0.875F, 0.875F);
-                GlStateManager.rotatef(-20.0F, 0.0F, 0.0F, 1.0F);
-                GlStateManager.rotatef(-60.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(-30.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_77345436(0.875F, 0.875F, 0.875F);
+                GlStateManager.m_51248307(-20.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_51248307(-60.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(-30.0F, 0.0F, 0.0F, 1.0F);
             }
 
-            GlStateManager.rotatef(-15.0F, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(40.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.m_51248307(-15.0F, 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_51248307(40.0F, 0.0F, 0.0F, 1.0F);
             minecraft.getItemInHandRenderer().render(witchEntity, itemStack, ModelTransformations.Type.THIRD_PERSON_RIGHT_HAND);
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
     }
 

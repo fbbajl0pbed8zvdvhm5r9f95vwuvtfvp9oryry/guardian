@@ -6,7 +6,7 @@ import net.minecraft.client.render.entity.TropicalFishRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.TropicalFishModelA;
 import net.minecraft.client.render.model.entity.TropicalFishModelB;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.water.TropicalFishEntity;
 
 @Environment(EnvType.CLIENT)
@@ -26,7 +26,7 @@ public class TropicalFishPatternLayer implements EntityRenderLayer<TropicalFishE
             Model model = tropicalFishEntity.m_35086981() == 0 ? this.modelA : this.modelB;
             this.renderer.bindTexture(tropicalFishEntity.m_37487871());
             float[] fs = tropicalFishEntity.m_73893010();
-            GlStateManager.color3f(fs[0], fs[1], fs[2]);
+            GlStateManager.m_38257475(fs[0], fs[1], fs[2]);
             model.copyPropertiesFrom(this.renderer.getModel());
             model.prepare(tropicalFishEntity, f, g, h);
             model.render(tropicalFishEntity, f, g, i, j, k, l);

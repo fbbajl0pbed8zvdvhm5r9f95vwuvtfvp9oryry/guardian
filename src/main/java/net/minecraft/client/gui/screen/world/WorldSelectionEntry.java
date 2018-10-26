@@ -15,9 +15,9 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.DynamicTexture;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.resource.Identifier;
@@ -106,7 +106,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
         this.minecraft.textRenderer.draw(string, n + 32 + 3, m + 1, 16777215);
         this.minecraft.textRenderer.draw(string2, n + 32 + 3, m + this.minecraft.textRenderer.fontHeight + 3, 8421504);
         this.minecraft.textRenderer.draw(string3, n + 32 + 3, m + this.minecraft.textRenderer.fontHeight + this.minecraft.textRenderer.fontHeight + 3, 8421504);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(this.icon != null ? this.iconLocation : ICON_MISSING_LOCATION);
         GlStateManager.enableBlend();
         GuiElement.drawTexture(n, m, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
@@ -114,7 +114,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
         if (this.minecraft.options.touchscreen || bl) {
             this.minecraft.getTextureManager().bind(ICON_OVERLAY_LOCATION);
             GuiElement.fill(n, m, n + 32, m + 32, -1601138544);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             int o = k - n;
             int p = o < 32 ? 32 : 0;
             if (this.info.markInWorldList()) {
@@ -174,7 +174,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
     public void select() {
         if (this.info.isOutdated() || this.info.isOldCustomizedWorld()) {
             String string = I18n.translate("selectWorld.backupQuestion");
-            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "18w43b");
+            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "18w43c");
             if (this.info.isOldCustomizedWorld()) {
                 string = I18n.translate("selectWorld.backupQuestion.customized");
                 string2 = I18n.translate("selectWorld.backupWarning.customized");

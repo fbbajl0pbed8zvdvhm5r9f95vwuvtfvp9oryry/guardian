@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
@@ -110,14 +110,14 @@ public class EnderDragonModel extends Model {
 
     @Override
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         EnderDragonEntity enderDragonEntity = (EnderDragonEntity)entity;
         float l = enderDragonEntity.lastWingPosition + (enderDragonEntity.wingPosition - enderDragonEntity.lastWingPosition) * this.tickDelta;
         this.jaw.rotationX = (float)(Math.sin(l * (float) (Math.PI * 2)) + 1.0) * 0.2F;
         float m = (float)(Math.sin(l * (float) (Math.PI * 2) - 1.0F) + 1.0);
         m = (m * m + m * 2.0F) * 0.05F;
-        GlStateManager.translatef(0.0F, m - 2.0F, -3.0F);
-        GlStateManager.rotatef(m * 2.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_36201038(0.0F, m - 2.0F, -3.0F);
+        GlStateManager.m_51248307(m * 2.0F, 1.0F, 0.0F, 0.0F);
         float n = 0.0F;
         float o = 20.0F;
         float p = -12.0F;
@@ -152,10 +152,10 @@ public class EnderDragonModel extends Model {
         this.head.rotationX = this.tickRotation(enderDragonEntity.getChangeInNeckPitch(6, ds, fs)) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
         this.head.rotationZ = -this.tickRotation(fs[0] - s) * (float) (Math.PI / 180.0);
         this.head.render(k);
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef(0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(-r * 1.5F, 0.0F, 0.0F, 1.0F);
-        GlStateManager.translatef(0.0F, -1.0F, 0.0F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038(0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(-r * 1.5F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_36201038(0.0F, -1.0F, 0.0F);
         this.body.rotationZ = 0.0F;
         this.body.render(k);
 
@@ -175,13 +175,13 @@ public class EnderDragonModel extends Model {
             this.wing.render(k);
             this.frontLeg.render(k);
             this.rearLeg.render(k);
-            GlStateManager.scalef(-1.0F, 1.0F, 1.0F);
+            GlStateManager.m_77345436(-1.0F, 1.0F, 1.0F);
             if (w == 0) {
                 GlStateManager.cullFace(GlStateManager.CullFace.FRONT);
             }
         }
 
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         GlStateManager.cullFace(GlStateManager.CullFace.BACK);
         GlStateManager.disableCull();
         float y = -((float)Math.sin(l * (float) (Math.PI * 2))) * 0.0F;
@@ -206,7 +206,7 @@ public class EnderDragonModel extends Model {
             this.neck.render(k);
         }
 
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
     }
 
     private float tickRotation(double d) {

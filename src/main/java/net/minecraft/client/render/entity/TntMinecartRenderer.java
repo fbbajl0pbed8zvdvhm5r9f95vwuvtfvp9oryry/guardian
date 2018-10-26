@@ -6,7 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.util.math.MathHelper;
 
@@ -24,7 +24,7 @@ public class TntMinecartRenderer extends MinecartRenderer<TntMinecartEntity> {
             g *= g;
             g *= g;
             float h = 1.0F + g * 0.3F;
-            GlStateManager.scalef(h, h, h);
+            GlStateManager.m_77345436(h, h, h);
         }
 
         super.renderBlockInMinecart(tntMinecartEntity, f, blockState);
@@ -34,11 +34,11 @@ public class TntMinecartRenderer extends MinecartRenderer<TntMinecartEntity> {
             GlStateManager.disableLighting();
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.DST_ALPHA);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, (1.0F - (i - f + 1.0F) / 100.0F) * 0.8F);
-            GlStateManager.pushMatrix();
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, (1.0F - (i - f + 1.0F) / 100.0F) * 0.8F);
+            GlStateManager.m_55305366();
             blockRenderDispatcher.renderAsItem(Blocks.TNT.defaultState(), 1.0F);
-            GlStateManager.popMatrix();
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_23590488();
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableBlend();
             GlStateManager.enableLighting();
             GlStateManager.enableTexture();

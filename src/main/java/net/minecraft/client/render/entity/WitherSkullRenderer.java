@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.block.entity.SkullModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.resource.Identifier;
 
@@ -32,14 +32,14 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
     }
 
     public void render(WitherSkullEntity witherSkullEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         GlStateManager.disableCull();
         float i = this.getYaw(witherSkullEntity.lastYaw, witherSkullEntity.yaw, h);
         float j = witherSkullEntity.lastPitch + (witherSkullEntity.pitch - witherSkullEntity.lastPitch) * h;
-        GlStateManager.translatef((float)d, (float)e, (float)f);
+        GlStateManager.m_36201038((float)d, (float)e, (float)f);
         float k = 0.0625F;
         GlStateManager.enableRescaleNormal();
-        GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
+        GlStateManager.m_77345436(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
         this.bindTexture(witherSkullEntity);
         if (this.solidRender) {
@@ -53,7 +53,7 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
             GlStateManager.disableColorMaterial();
         }
 
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         super.render(witherSkullEntity, d, e, f, g, h);
     }
 

@@ -7,8 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.MinecartModel;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -25,14 +25,14 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
     }
 
     public void render(T minecartEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         this.bindTexture(minecartEntity);
         long l = minecartEntity.getNetworkId() * 493286711L;
         l = l * l * 4392167121L + l * 98761L;
         float i = (((float)(l >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         float j = (((float)(l >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         float k = (((float)(l >> 24 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
-        GlStateManager.translatef(i, j, k);
+        GlStateManager.m_36201038(i, j, k);
         double m = minecartEntity.prevX + (minecartEntity.x - minecartEntity.prevX) * h;
         double n = minecartEntity.prevY + (minecartEntity.y - minecartEntity.prevY) * h;
         double o = minecartEntity.prevZ + (minecartEntity.z - minecartEntity.prevZ) * h;
@@ -61,9 +61,9 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
             }
         }
 
-        GlStateManager.translatef((float)d, (float)e + 0.375F, (float)f);
-        GlStateManager.rotatef(180.0F - g, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(-q, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_36201038((float)d, (float)e + 0.375F, (float)f);
+        GlStateManager.m_51248307(180.0F - g, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(-q, 0.0F, 0.0F, 1.0F);
         float r = minecartEntity.getDamagedTimer() - h;
         float s = minecartEntity.getDamage() - h;
         if (s < 0.0F) {
@@ -71,7 +71,7 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
         }
 
         if (r > 0.0F) {
-            GlStateManager.rotatef(MathHelper.sin(r) * r * s / 10.0F * minecartEntity.getDamagedSwingDirection(), 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_51248307(MathHelper.sin(r) * r * s / 10.0F * minecartEntity.getDamagedSwingDirection(), 1.0F, 0.0F, 0.0F);
         }
 
         int t = minecartEntity.getDisplayBlockOffset();
@@ -82,20 +82,20 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
 
         BlockState blockState = minecartEntity.getDisplayBlock();
         if (blockState.getRenderType() != RenderType.INVISIBLE) {
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             float u = 0.75F;
-            GlStateManager.scalef(0.75F, 0.75F, 0.75F);
-            GlStateManager.translatef(-0.5F, (t - 8) / 16.0F, 0.5F);
+            GlStateManager.m_77345436(0.75F, 0.75F, 0.75F);
+            GlStateManager.m_36201038(-0.5F, (t - 8) / 16.0F, 0.5F);
             this.renderBlockInMinecart(minecartEntity, h, blockState);
-            GlStateManager.popMatrix();
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_23590488();
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindTexture(minecartEntity);
         }
 
-        GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
+        GlStateManager.m_77345436(-1.0F, -1.0F, 1.0F);
         this.model.render(minecartEntity, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
             GlStateManager.disableColorMaterial();
@@ -109,9 +109,9 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
     }
 
     protected void renderBlockInMinecart(T minecartEntity, float f, BlockState blockState) {
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         Minecraft.getInstance().getBlockRenderDispatcher().renderAsItem(blockState, minecartEntity.getBrightness());
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
     }
 }
 

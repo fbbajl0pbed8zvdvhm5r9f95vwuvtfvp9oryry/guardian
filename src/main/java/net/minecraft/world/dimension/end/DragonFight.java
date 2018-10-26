@@ -46,7 +46,6 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
 import net.minecraft.world.gen.feature.EndGatewayConfiguration;
-import net.minecraft.world.gen.feature.EndPillarFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 import org.apache.logging.log4j.LogManager;
@@ -348,8 +347,8 @@ public class DragonFight {
         this.ticksSinceCrystalsUpdate = 0;
         this.aliveCrystalCount = 0;
 
-        for (EndPillarFeature.Instance instance : EndIslandDecorator.getPillars(this.world)) {
-            this.aliveCrystalCount = this.aliveCrystalCount + this.world.getEntities(EnderCrystalEntity.class, instance.getCrystalBox()).size();
+        for (EndIslandDecorator.C_52940601 c_52940601 : EndIslandDecorator.getPillars(this.world)) {
+            this.aliveCrystalCount = this.aliveCrystalCount + this.world.getEntities(EnderCrystalEntity.class, c_52940601.m_22815084()).size();
         }
 
         LOGGER.debug("Found {} end crystals still alive", this.aliveCrystalCount);
@@ -511,8 +510,8 @@ public class DragonFight {
     }
 
     public void resetCrystals() {
-        for (EndPillarFeature.Instance instance : EndIslandDecorator.getPillars(this.world)) {
-            for (EnderCrystalEntity enderCrystalEntity : this.world.getEntities(EnderCrystalEntity.class, instance.getCrystalBox())) {
+        for (EndIslandDecorator.C_52940601 c_52940601 : EndIslandDecorator.getPillars(this.world)) {
+            for (EnderCrystalEntity enderCrystalEntity : this.world.getEntities(EnderCrystalEntity.class, c_52940601.m_22815084())) {
                 enderCrystalEntity.setInvulnerable(false);
                 enderCrystalEntity.setBeamTarget(null);
             }

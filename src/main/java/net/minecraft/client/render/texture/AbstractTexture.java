@@ -2,7 +2,8 @@ package net.minecraft.client.render.texture;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
+import net.minecraft.client.renderer.system.TextureUtil;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements Texture {
@@ -44,7 +45,7 @@ public abstract class AbstractTexture implements Texture {
     @Override
     public int getGlId() {
         if (this.glId == -1) {
-            this.glId = TextureUtil.genTextures();
+            this.glId = TextureUtil.m_92095050();
         }
 
         return this.glId;
@@ -52,7 +53,7 @@ public abstract class AbstractTexture implements Texture {
 
     public void clearGlId() {
         if (this.glId != -1) {
-            TextureUtil.deleteTextures(this.glId);
+            TextureUtil.m_63913887(this.glId);
             this.glId = -1;
         }
     }

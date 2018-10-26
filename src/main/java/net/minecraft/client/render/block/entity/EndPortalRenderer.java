@@ -7,11 +7,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.Direction;
@@ -28,15 +28,15 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
     public void render(EndPortalBlockEntity endPortalBlockEntity, double d, double e, double f, float g, int i) {
         GlStateManager.disableLighting();
         RANDOM.setSeed(31100L);
-        GlStateManager.getFloat(2982, MODELVIEW);
-        GlStateManager.getFloat(2983, PROJECTION);
+        GlStateManager.m_29750671(2982, MODELVIEW);
+        GlStateManager.m_29750671(2983, PROJECTION);
         double h = d * d + e * e + f * f;
         int j = this.getPasses(h);
         float k = this.getOffset();
         boolean bl = false;
 
         for (int l = 0; l < j; l++) {
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             float m = 2.0F / (18 - l);
             if (l == 0) {
                 this.bindTexture(END_SKY_LOCATION);
@@ -65,18 +65,18 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
             GlStateManager.enableTexGen(GlStateManager.TexGenMode.S);
             GlStateManager.enableTexGen(GlStateManager.TexGenMode.T);
             GlStateManager.enableTexGen(GlStateManager.TexGenMode.R);
-            GlStateManager.popMatrix();
-            GlStateManager.matrixMode(5890);
-            GlStateManager.pushMatrix();
-            GlStateManager.loadIdentity();
-            GlStateManager.translatef(0.5F, 0.5F, 0.0F);
-            GlStateManager.scalef(0.5F, 0.5F, 1.0F);
+            GlStateManager.m_23590488();
+            GlStateManager.m_76931806(5890);
+            GlStateManager.m_55305366();
+            GlStateManager.m_89802155();
+            GlStateManager.m_36201038(0.5F, 0.5F, 0.0F);
+            GlStateManager.m_77345436(0.5F, 0.5F, 1.0F);
             float n = l + 1;
-            GlStateManager.translatef(17.0F / n, (2.0F + n / 1.5F) * ((float)Utils.getTimeMillis() % 800000.0F / 800000.0F), 0.0F);
-            GlStateManager.rotatef((n * n * 4321.0F + n * 9.0F) * 2.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.scalef(4.5F - n / 4.0F, 4.5F - n / 4.0F, 1.0F);
-            GlStateManager.multMatrix(PROJECTION);
-            GlStateManager.multMatrix(MODELVIEW);
+            GlStateManager.m_36201038(17.0F / n, (2.0F + n / 1.5F) * ((float)Utils.getTimeMillis() % 800000.0F / 800000.0F), 0.0F);
+            GlStateManager.m_51248307((n * n * 4321.0F + n * 9.0F) * 2.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.m_77345436(4.5F - n / 4.0F, 4.5F - n / 4.0F, 1.0F);
+            GlStateManager.m_95707439(PROJECTION);
+            GlStateManager.m_95707439(MODELVIEW);
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
@@ -126,8 +126,8 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
             }
 
             tesselator.end();
-            GlStateManager.popMatrix();
-            GlStateManager.matrixMode(5888);
+            GlStateManager.m_23590488();
+            GlStateManager.m_76931806(5888);
             this.bindTexture(END_SKY_LOCATION);
         }
 

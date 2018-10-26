@@ -2,12 +2,12 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -24,8 +24,8 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
 
     public void render(ExperienceOrbEntity experienceOrbEntity, double d, double e, double f, float g, float h) {
         if (!this.solidRender) {
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef((float)d, (float)e, (float)f);
+            GlStateManager.m_55305366();
+            GlStateManager.m_36201038((float)d, (float)e, (float)f);
             this.bindTexture(experienceOrbEntity);
             Lighting.turnOn();
             int i = experienceOrbEntity.getSize();
@@ -40,17 +40,17 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
             int r = q % 65536;
             int s = q / 65536;
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, r, s);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             float t = 255.0F;
             float u = (experienceOrbEntity.renderTicks + h) / 2.0F;
             int v = (int)((MathHelper.sin(u + 0.0F) + 1.0F) * 0.5F * 255.0F);
             int w = 255;
             int x = (int)((MathHelper.sin(u + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
-            GlStateManager.translatef(0.0F, 0.1F, 0.0F);
-            GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_36201038(0.0F, 0.1F, 0.0F);
+            GlStateManager.m_51248307(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_51248307((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
             float y = 0.3F;
-            GlStateManager.scalef(0.3F, 0.3F, 0.3F);
+            GlStateManager.m_77345436(0.3F, 0.3F, 0.3F);
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
@@ -61,7 +61,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
             tesselator.end();
             GlStateManager.disableBlend();
             GlStateManager.disableRescaleNormal();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
             super.render(experienceOrbEntity, d, e, f, g, h);
         }
     }

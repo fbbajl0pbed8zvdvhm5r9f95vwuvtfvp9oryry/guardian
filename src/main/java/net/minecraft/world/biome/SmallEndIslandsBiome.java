@@ -1,9 +1,11 @@
 package net.minecraft.world.biome;
 
+import com.google.common.collect.ImmutableList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.unmapped.C_24859560;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.Feature;
@@ -28,7 +30,7 @@ public final class SmallEndIslandsBiome extends Biome {
         );
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.END_ISLAND, Configuration.NONE, FeatureDecorator.END_SPIKE, DecoratorConfiguration.NONE)
+            configureFeature(Feature.END_ISLAND, new C_24859560(false, ImmutableList.of(), null), FeatureDecorator.NOPE, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,

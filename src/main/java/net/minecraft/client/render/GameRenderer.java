@@ -21,8 +21,6 @@ import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.shaders.ProgramManager;
@@ -31,6 +29,8 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -418,7 +418,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             float g = livingEntity.damagedTimer - f;
             if (livingEntity.getHealth() <= 0.0F) {
                 float h = livingEntity.deathTicks + f;
-                GlStateManager.rotatef(40.0F - 8000.0F / (h + 200.0F), 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_51248307(40.0F - 8000.0F / (h + 200.0F), 0.0F, 0.0F, 1.0F);
             }
 
             if (g < 0.0F) {
@@ -428,9 +428,9 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             g /= livingEntity.damagedTime;
             g = MathHelper.sin(g * g * g * g * (float) Math.PI);
             float i = livingEntity.damagedSwingDir;
-            GlStateManager.rotatef(-i, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(-g * 14.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.rotatef(i, 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_51248307(-i, 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_51248307(-g * 14.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.m_51248307(i, 0.0F, 1.0F, 0.0F);
         }
     }
 
@@ -441,10 +441,10 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             float h = -(playerEntity.walkDistance + g * f);
             float i = playerEntity.lastBob + (playerEntity.bob - playerEntity.lastBob) * f;
             float j = playerEntity.lastTilt + (playerEntity.tilt - playerEntity.lastTilt) * f;
-            GlStateManager.translatef(MathHelper.sin(h * (float) Math.PI) * i * 0.5F, -Math.abs(MathHelper.cos(h * (float) Math.PI) * i), 0.0F);
-            GlStateManager.rotatef(MathHelper.sin(h * (float) Math.PI) * i * 3.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.rotatef(Math.abs(MathHelper.cos(h * (float) Math.PI - 0.2F) * i) * 5.0F, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(j, 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_36201038(MathHelper.sin(h * (float) Math.PI) * i * 0.5F, -Math.abs(MathHelper.cos(h * (float) Math.PI) * i), 0.0F);
+            GlStateManager.m_51248307(MathHelper.sin(h * (float) Math.PI) * i * 3.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.m_51248307(Math.abs(MathHelper.cos(h * (float) Math.PI - 0.2F) * i) * 5.0F, 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_51248307(j, 1.0F, 0.0F, 0.0F);
         }
     }
 
@@ -456,22 +456,22 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         double h = entity.lastZ + (entity.z - entity.lastZ) * f;
         if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
             g = (float)(g + 1.0);
-            GlStateManager.translatef(0.0F, 0.3F, 0.0F);
+            GlStateManager.m_36201038(0.0F, 0.3F, 0.0F);
             if (!this.minecraft.options.debugCamera) {
                 BlockPos blockPos = new BlockPos(entity);
                 BlockState blockState = this.minecraft.world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
                 if (block instanceof BedBlock) {
-                    GlStateManager.rotatef(blockState.get(BedBlock.FACING).getRotation(), 0.0F, 1.0F, 0.0F);
+                    GlStateManager.m_51248307(blockState.get(BedBlock.FACING).getRotation(), 0.0F, 1.0F, 0.0F);
                 }
 
-                GlStateManager.rotatef(entity.lastYaw + (entity.yaw - entity.lastYaw) * f + 180.0F, 0.0F, -1.0F, 0.0F);
-                GlStateManager.rotatef(entity.lastPitch + (entity.pitch - entity.lastPitch) * f, -1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(entity.lastYaw + (entity.yaw - entity.lastYaw) * f + 180.0F, 0.0F, -1.0F, 0.0F);
+                GlStateManager.m_51248307(entity.lastPitch + (entity.pitch - entity.lastPitch) * f, -1.0F, 0.0F, 0.0F);
             }
         } else if (this.minecraft.options.perspective > 0) {
             double i = this.newCamPos + (4.0F - this.newCamPos) * f;
             if (this.minecraft.options.debugCamera) {
-                GlStateManager.translatef(0.0F, 0.0F, (float)(-i));
+                GlStateManager.m_36201038(0.0F, 0.0F, (float)(-i));
             } else {
                 float j = entity.yaw;
                 float k = entity.pitch;
@@ -500,37 +500,37 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 }
 
                 if (this.minecraft.options.perspective == 2) {
-                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.m_51248307(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                GlStateManager.rotatef(entity.pitch - k, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(entity.yaw - j, 0.0F, 1.0F, 0.0F);
-                GlStateManager.translatef(0.0F, 0.0F, (float)(-i));
-                GlStateManager.rotatef(j - entity.yaw, 0.0F, 1.0F, 0.0F);
-                GlStateManager.rotatef(k - entity.pitch, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(entity.pitch - k, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(entity.yaw - j, 0.0F, 1.0F, 0.0F);
+                GlStateManager.m_36201038(0.0F, 0.0F, (float)(-i));
+                GlStateManager.m_51248307(j - entity.yaw, 0.0F, 1.0F, 0.0F);
+                GlStateManager.m_51248307(k - entity.pitch, 1.0F, 0.0F, 0.0F);
             }
         } else if (!this.debugCamera) {
-            GlStateManager.translatef(0.0F, 0.0F, 0.05F);
+            GlStateManager.m_36201038(0.0F, 0.0F, 0.05F);
         }
 
         if (!this.minecraft.options.debugCamera) {
-            GlStateManager.rotatef(entity.getPitch(f), 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(entity.getYaw(f) + 180.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_51248307(entity.getPitch(f), 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_51248307(entity.getYaw(f) + 180.0F, 0.0F, 1.0F, 0.0F);
         }
 
-        GlStateManager.translatef(0.0F, -g, 0.0F);
+        GlStateManager.m_36201038(0.0F, -g, 0.0F);
     }
 
     private void setupCamera(float f) {
         this.renderDistance = this.minecraft.options.viewDistance * 16;
-        GlStateManager.matrixMode(5889);
-        GlStateManager.loadIdentity();
+        GlStateManager.m_76931806(5889);
+        GlStateManager.m_89802155();
         if (this.zoom != 1.0) {
-            GlStateManager.translatef((float)this.zoomX, (float)(-this.zoomY), 0.0F);
-            GlStateManager.scaled(this.zoom, this.zoom, 1.0);
+            GlStateManager.m_36201038((float)this.zoomX, (float)(-this.zoomY), 0.0F);
+            GlStateManager.m_55521633(this.zoom, this.zoom, 1.0);
         }
 
-        GlStateManager.multMatrix(
+        GlStateManager.m_05864007(
             Matrix4f.m_73986996(
                 this.getFov(f, true),
                 (float)this.minecraft.window.getWidth() / this.minecraft.window.getHeight(),
@@ -538,8 +538,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 this.renderDistance * MathHelper.SQRT_TWO
             )
         );
-        GlStateManager.matrixMode(5888);
-        GlStateManager.loadIdentity();
+        GlStateManager.m_76931806(5888);
+        GlStateManager.m_89802155();
         this.applyHurtCam(f);
         if (this.minecraft.options.viewBobbing) {
             this.applyViewBobbing(f);
@@ -554,9 +554,9 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
             float h = 5.0F / (g * g + 5.0F) - g * 0.04F;
             h *= h;
-            GlStateManager.rotatef((this.ticks + f) * i, 0.0F, 1.0F, 1.0F);
-            GlStateManager.scalef(1.0F / h, 1.0F, 1.0F);
-            GlStateManager.rotatef(-(this.ticks + f) * i, 0.0F, 1.0F, 1.0F);
+            GlStateManager.m_51248307((this.ticks + f) * i, 0.0F, 1.0F, 1.0F);
+            GlStateManager.m_77345436(1.0F / h, 1.0F, 1.0F);
+            GlStateManager.m_51248307(-(this.ticks + f) * i, 0.0F, 1.0F, 1.0F);
         }
 
         this.transformCamera(f);
@@ -564,16 +564,16 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
     private void renderItemInHand(float f) {
         if (!this.debugCamera) {
-            GlStateManager.matrixMode(5889);
-            GlStateManager.loadIdentity();
-            GlStateManager.multMatrix(
+            GlStateManager.m_76931806(5889);
+            GlStateManager.m_89802155();
+            GlStateManager.m_05864007(
                 Matrix4f.m_73986996(
                     this.getFov(f, false), (float)this.minecraft.window.getWidth() / this.minecraft.window.getHeight(), 0.05F, this.renderDistance * 2.0F
                 )
             );
-            GlStateManager.matrixMode(5888);
-            GlStateManager.loadIdentity();
-            GlStateManager.pushMatrix();
+            GlStateManager.m_76931806(5888);
+            GlStateManager.m_89802155();
+            GlStateManager.m_55305366();
             this.applyHurtCam(f);
             if (this.minecraft.options.viewBobbing) {
                 this.applyViewBobbing(f);
@@ -589,7 +589,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 this.disableLightMap();
             }
 
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
             if (this.minecraft.options.perspective == 0 && !bl) {
                 this.itemInHandRenderer.renderScreenEffects(f);
                 this.applyHurtCam(f);
@@ -646,11 +646,11 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 if (GLX.usePostProcess) {
                     this.minecraft.worldRenderer.renderEntityOutlines();
                     if (this.shaderEffect != null && this.shadersEnabled) {
-                        GlStateManager.matrixMode(5890);
-                        GlStateManager.pushMatrix();
-                        GlStateManager.loadIdentity();
+                        GlStateManager.m_76931806(5890);
+                        GlStateManager.m_55305366();
+                        GlStateManager.m_89802155();
                         this.shaderEffect.process(f);
-                        GlStateManager.popMatrix();
+                        GlStateManager.m_23590488();
                     }
 
                     this.minecraft.getRenderTarget().bindWrite(true);
@@ -667,15 +667,15 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 this.minecraft.profiler.pop();
             } else {
                 GlStateManager.viewport(0, 0, this.minecraft.window.getWidth(), this.minecraft.window.getHeight());
-                GlStateManager.matrixMode(5889);
-                GlStateManager.loadIdentity();
-                GlStateManager.matrixMode(5888);
-                GlStateManager.loadIdentity();
+                GlStateManager.m_76931806(5889);
+                GlStateManager.m_89802155();
+                GlStateManager.m_76931806(5888);
+                GlStateManager.m_89802155();
                 this.minecraft.window.setupGuiState();
             }
 
             if (this.minecraft.screen != null) {
-                GlStateManager.clear(256);
+                GlStateManager.m_10221654(256);
 
                 try {
                     this.minecraft.screen.render(i, j, this.minecraft.getTickDelta());
@@ -792,7 +792,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         this.minecraft.profiler.swap("clear");
         GlStateManager.viewport(0, 0, this.minecraft.window.getWidth(), this.minecraft.window.getHeight());
         this.fogRenderer.setupClearColor(f);
-        GlStateManager.clear(16640);
+        GlStateManager.m_10221654(16640);
         this.minecraft.profiler.swap("camera");
         this.setupCamera(f);
         Camera.setup(this.minecraft.player, this.minecraft.options.perspective == 2, this.renderDistance);
@@ -808,18 +808,18 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         if (this.minecraft.options.viewDistance >= 4) {
             this.fogRenderer.setupFog(-1, f);
             this.minecraft.profiler.swap("sky");
-            GlStateManager.matrixMode(5889);
-            GlStateManager.loadIdentity();
-            GlStateManager.multMatrix(
+            GlStateManager.m_76931806(5889);
+            GlStateManager.m_89802155();
+            GlStateManager.m_05864007(
                 Matrix4f.m_73986996(
                     this.getFov(f, true), (float)this.minecraft.window.getWidth() / this.minecraft.window.getHeight(), 0.05F, this.renderDistance * 2.0F
                 )
             );
-            GlStateManager.matrixMode(5888);
+            GlStateManager.m_76931806(5888);
             worldRenderer.renderSky(f);
-            GlStateManager.matrixMode(5889);
-            GlStateManager.loadIdentity();
-            GlStateManager.multMatrix(
+            GlStateManager.m_76931806(5889);
+            GlStateManager.m_89802155();
+            GlStateManager.m_05864007(
                 Matrix4f.m_73986996(
                     this.getFov(f, true),
                     (float)this.minecraft.window.getWidth() / this.minecraft.window.getHeight(),
@@ -827,7 +827,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     this.renderDistance * MathHelper.SQRT_TWO
                 )
             );
-            GlStateManager.matrixMode(5888);
+            GlStateManager.m_76931806(5888);
         }
 
         this.fogRenderer.setupFog(0, f);
@@ -846,8 +846,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         this.minecraft.profiler.swap("updatechunks");
         this.minecraft.worldRenderer.compileChunksUntil(l);
         this.minecraft.profiler.swap("terrain");
-        GlStateManager.matrixMode(5888);
-        GlStateManager.pushMatrix();
+        GlStateManager.m_76931806(5888);
+        GlStateManager.m_55305366();
         GlStateManager.disableAlphaTest();
         worldRenderer.render(BlockLayer.SOLID, f, entity);
         GlStateManager.enableAlphaTest();
@@ -857,16 +857,16 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).popFilter();
         GlStateManager.shadeModel(7424);
         GlStateManager.alphaFunc(516, 0.1F);
-        GlStateManager.matrixMode(5888);
-        GlStateManager.popMatrix();
-        GlStateManager.pushMatrix();
+        GlStateManager.m_76931806(5888);
+        GlStateManager.m_23590488();
+        GlStateManager.m_55305366();
         Lighting.turnOn();
         this.minecraft.profiler.swap("entities");
         worldRenderer.renderEntities(entity, culler, f);
         Lighting.turnOff();
         this.disableLightMap();
-        GlStateManager.matrixMode(5888);
-        GlStateManager.popMatrix();
+        GlStateManager.m_76931806(5888);
+        GlStateManager.m_23590488();
         if (bl && this.minecraft.crosshairTarget != null) {
             PlayerEntity playerEntity = (PlayerEntity)entity;
             GlStateManager.disableAlphaTest();
@@ -930,7 +930,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
         this.minecraft.profiler.swap("hand");
         if (this.newCamPitch) {
-            GlStateManager.clear(256);
+            GlStateManager.m_10221654(256);
             this.renderItemInHand(f);
         }
     }
@@ -938,22 +938,22 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
     private void renderClouds(WorldRenderer worldRenderer, float f, double d, double e, double g) {
         if (this.minecraft.options.getCloudRenderMode() != 0) {
             this.minecraft.profiler.swap("clouds");
-            GlStateManager.matrixMode(5889);
-            GlStateManager.loadIdentity();
-            GlStateManager.multMatrix(
+            GlStateManager.m_76931806(5889);
+            GlStateManager.m_89802155();
+            GlStateManager.m_05864007(
                 Matrix4f.m_73986996(
                     this.getFov(f, true), (float)this.minecraft.window.getWidth() / this.minecraft.window.getHeight(), 0.05F, this.renderDistance * 4.0F
                 )
             );
-            GlStateManager.matrixMode(5888);
-            GlStateManager.pushMatrix();
+            GlStateManager.m_76931806(5888);
+            GlStateManager.m_55305366();
             this.fogRenderer.setupFog(0, f);
             worldRenderer.renderClouds(f, d, e, g);
             GlStateManager.disableFog();
-            GlStateManager.popMatrix();
-            GlStateManager.matrixMode(5889);
-            GlStateManager.loadIdentity();
-            GlStateManager.multMatrix(
+            GlStateManager.m_23590488();
+            GlStateManager.m_76931806(5889);
+            GlStateManager.m_89802155();
+            GlStateManager.m_05864007(
                 Matrix4f.m_73986996(
                     this.getFov(f, true),
                     (float)this.minecraft.window.getWidth() / this.minecraft.window.getHeight(),
@@ -961,7 +961,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     this.renderDistance * MathHelper.SQRT_TWO
                 )
             );
-            GlStateManager.matrixMode(5888);
+            GlStateManager.m_76931806(5888);
         }
     }
 
@@ -1080,7 +1080,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             int n = -1;
             float o = this.ticks + f;
             bufferBuilder.offset(-d, -e, -h);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             BlockPos.Mutable mutable = new BlockPos.Mutable();
 
             for (int p = k - m; p <= k + m; p++) {
@@ -1227,12 +1227,12 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
     }
 
     public static void renderNameTag(TextRenderer textRenderer, String string, float f, float g, float h, int i, float j, float k, boolean bl, boolean bl2) {
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef(f, g, h);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038(f, g, h);
         GlStateManager.normal3f(0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(-j, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef((bl ? -1 : 1) * k, 1.0F, 0.0F, 0.0F);
-        GlStateManager.scalef(-0.025F, -0.025F, 0.025F);
+        GlStateManager.m_51248307(-j, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307((bl ? -1 : 1) * k, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_77345436(-0.025F, -0.025F, 0.025F);
         GlStateManager.disableLighting();
         GlStateManager.depthMask(false);
         if (!bl2) {
@@ -1266,8 +1266,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         textRenderer.draw(string, -textRenderer.getWidth(string) / 2, i, bl2 ? 553648127 : -1);
         GlStateManager.enableLighting();
         GlStateManager.disableBlend();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.popMatrix();
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_23590488();
     }
 
     public void m_33193085(ItemStack itemStack) {
@@ -1288,20 +1288,20 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             float o = this.f_99409787 * (i / 4);
             float p = this.f_94132695 * (j / 4);
             GlStateManager.enableAlphaTest();
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             GlStateManager.pushLightingAttributes();
             GlStateManager.enableDepthTest();
             GlStateManager.disableCull();
             Lighting.turnOn();
-            GlStateManager.translatef(i / 2 + o * MathHelper.abs(MathHelper.sin(n * 2.0F)), j / 2 + p * MathHelper.abs(MathHelper.sin(n * 2.0F)), -50.0F);
+            GlStateManager.m_36201038(i / 2 + o * MathHelper.abs(MathHelper.sin(n * 2.0F)), j / 2 + p * MathHelper.abs(MathHelper.sin(n * 2.0F)), -50.0F);
             float q = 50.0F + 175.0F * MathHelper.sin(n);
-            GlStateManager.scalef(q, -q, q);
-            GlStateManager.rotatef(900.0F * MathHelper.abs(MathHelper.sin(n)), 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(6.0F * MathHelper.cos(g * 8.0F), 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(6.0F * MathHelper.cos(g * 8.0F), 0.0F, 0.0F, 1.0F);
+            GlStateManager.m_77345436(q, -q, q);
+            GlStateManager.m_51248307(900.0F * MathHelper.abs(MathHelper.sin(n)), 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_51248307(6.0F * MathHelper.cos(g * 8.0F), 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_51248307(6.0F * MathHelper.cos(g * 8.0F), 0.0F, 0.0F, 1.0F);
             this.minecraft.getItemRenderer().renderItemInHand(this.f_05130525, ModelTransformations.Type.FIXED);
             GlStateManager.popAttributes();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
             Lighting.turnOff();
             GlStateManager.enableCull();
             GlStateManager.disableDepthTest();

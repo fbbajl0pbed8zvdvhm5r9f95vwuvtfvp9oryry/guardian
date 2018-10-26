@@ -7,8 +7,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.Utils;
 
@@ -41,7 +41,7 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        GlStateManager.lineWidth(2.0F);
+        GlStateManager.m_16290917(2.0F);
         GlStateManager.disableTexture();
         GlStateManager.depthMask(false);
 

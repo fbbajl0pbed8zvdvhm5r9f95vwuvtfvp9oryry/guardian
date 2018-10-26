@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.LlamaSpitModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.resource.Identifier;
 
@@ -17,10 +17,10 @@ public class LlamaSpitRenderer extends EntityRenderer<LlamaSpitEntity> {
     }
 
     public void render(LlamaSpitEntity llamaSpitEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)d, (float)e + 0.15F, (float)f);
-        GlStateManager.rotatef(llamaSpitEntity.lastYaw + (llamaSpitEntity.yaw - llamaSpitEntity.lastYaw) * h - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(llamaSpitEntity.lastPitch + (llamaSpitEntity.pitch - llamaSpitEntity.lastPitch) * h, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038((float)d, (float)e + 0.15F, (float)f);
+        GlStateManager.m_51248307(llamaSpitEntity.lastYaw + (llamaSpitEntity.yaw - llamaSpitEntity.lastYaw) * h - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(llamaSpitEntity.lastPitch + (llamaSpitEntity.pitch - llamaSpitEntity.lastPitch) * h, 0.0F, 0.0F, 1.0F);
         this.bindTexture(llamaSpitEntity);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();
@@ -33,7 +33,7 @@ public class LlamaSpitRenderer extends EntityRenderer<LlamaSpitEntity> {
             GlStateManager.disableColorMaterial();
         }
 
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         super.render(llamaSpitEntity, d, e, f, g, h);
     }
 

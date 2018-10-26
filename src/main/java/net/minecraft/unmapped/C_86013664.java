@@ -6,7 +6,7 @@ import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.MobRenderer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.resource.Identifier;
@@ -31,7 +31,7 @@ public class C_86013664 extends MobRenderer<MonsterEntity> {
 
     protected void applyScale(MonsterEntity monsterEntity, float f) {
         float g = 0.9375F;
-        GlStateManager.scalef(0.9375F, 0.9375F, 0.9375F);
+        GlStateManager.m_77345436(0.9375F, 0.9375F, 0.9375F);
     }
 }
 

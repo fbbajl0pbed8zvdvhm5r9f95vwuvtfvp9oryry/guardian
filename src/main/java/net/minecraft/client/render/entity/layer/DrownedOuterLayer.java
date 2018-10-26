@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.DrownedRenderer;
 import net.minecraft.client.render.model.entity.DrownedModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.DrownedEntity;
 import net.minecraft.resource.Identifier;
 
@@ -22,7 +22,7 @@ public class DrownedOuterLayer implements EntityRenderLayer<DrownedEntity> {
         if (!drownedEntity.isInvisible()) {
             this.model.copyPropertiesFrom(this.renderer.getModel());
             this.model.prepare(drownedEntity, f, g, h);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             this.renderer.bindTexture(TEXTURE_LOCATION);
             this.model.render(drownedEntity, f, g, i, j, k, l);
         }

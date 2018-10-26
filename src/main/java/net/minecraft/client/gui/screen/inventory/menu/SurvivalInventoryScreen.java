@@ -9,9 +9,9 @@ import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -103,7 +103,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
     @Override
     protected void renderMenuBackground(float f, int i, int j) {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = this.x;
         int l = this.y;
@@ -113,25 +113,25 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
     public static void renderEntity(int i, int j, int k, float f, float g, LivingEntity livingEntity) {
         GlStateManager.enableColorMaterial();
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef(i, j, 50.0F);
-        GlStateManager.scalef(-k, k, k);
-        GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038(i, j, 50.0F);
+        GlStateManager.m_77345436(-k, k, k);
+        GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
         float h = livingEntity.bodyYaw;
         float l = livingEntity.yaw;
         float m = livingEntity.pitch;
         float n = livingEntity.lastHeadYaw;
         float o = livingEntity.headYaw;
-        GlStateManager.rotatef(135.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(135.0F, 0.0F, 1.0F, 0.0F);
         Lighting.turnOn();
-        GlStateManager.rotatef(-135.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(-((float)Math.atan(g / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_51248307(-135.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(-((float)Math.atan(g / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
         livingEntity.bodyYaw = (float)Math.atan(f / 40.0F) * 20.0F;
         livingEntity.yaw = (float)Math.atan(f / 40.0F) * 40.0F;
         livingEntity.pitch = -((float)Math.atan(g / 40.0F)) * 20.0F;
         livingEntity.headYaw = livingEntity.yaw;
         livingEntity.lastHeadYaw = livingEntity.yaw;
-        GlStateManager.translatef(0.0F, 0.0F, 0.0F);
+        GlStateManager.m_36201038(0.0F, 0.0F, 0.0F);
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         entityRenderDispatcher.setCameraYaw(180.0F);
         entityRenderDispatcher.setRenderShadow(false);
@@ -142,7 +142,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
         livingEntity.pitch = m;
         livingEntity.lastHeadYaw = n;
         livingEntity.headYaw = o;
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         Lighting.turnOff();
         GlStateManager.disableRescaleNormal();
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);

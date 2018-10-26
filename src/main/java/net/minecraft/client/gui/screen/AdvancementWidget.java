@@ -14,8 +14,8 @@ import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.AdvancementStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -135,7 +135,7 @@ public class AdvancementWidget extends GuiElement {
             }
 
             this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableBlend();
             this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus.getId() * 26, 26, 26);
             Lighting.turnOnGui();
@@ -188,7 +188,7 @@ public class AdvancementWidget extends GuiElement {
 
         int o = this.width - n;
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
         int p = j + this.y;
         int q;

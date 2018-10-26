@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.LargePufferfishModel;
 import net.minecraft.client.render.model.entity.MediumPufferfishModel;
 import net.minecraft.client.render.model.entity.SmallPufferfishModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.water.PufferfishEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -47,7 +47,7 @@ public class PufferfishRenderer extends MobRenderer<PufferfishEntity> {
     }
 
     protected void applyRotation(PufferfishEntity pufferfishEntity, float f, float g, float h) {
-        GlStateManager.translatef(0.0F, MathHelper.cos(f * 0.05F) * 0.08F, 0.0F);
+        GlStateManager.m_36201038(0.0F, MathHelper.cos(f * 0.05F) * 0.08F, 0.0F);
         super.applyRotation(pufferfishEntity, f, g, h);
     }
 }

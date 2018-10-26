@@ -16,7 +16,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.font.GlyphProvider;
 import net.minecraft.client.render.font.RawGlyph;
 import net.minecraft.client.render.platform.NativeImage;
-import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
@@ -155,7 +155,7 @@ public class C_21274231 implements GlyphProvider {
         public GlyphProvider m_11575379(ResourceManager resourceManager) {
             try (Resource resource = resourceManager.getResource(new Identifier(this.f_87815917.getNamespace(), "font/" + this.f_87815917.getPath()))) {
                 C_21274231.f_41232190.info("Loading font");
-                ByteBuffer byteBuffer = TextureUtil.readResource(resource.asStream());
+                ByteBuffer byteBuffer = TextureUtil.m_21306410(resource.asStream());
                 ((Buffer)byteBuffer).flip();
                 STBTTFontinfo sTBTTFontinfo = STBTTFontinfo.create();
                 C_21274231.f_41232190.info("Reading font");

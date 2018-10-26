@@ -16,11 +16,11 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.EntityType;
@@ -162,7 +162,7 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     private void renderSlot(int i, int j, int k, int l) {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(STATS_ICONS_LOCATION);
         float f = 0.0078125F;
         float g = 0.0078125F;

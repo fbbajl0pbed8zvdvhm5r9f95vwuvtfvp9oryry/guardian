@@ -3,7 +3,7 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 
@@ -56,20 +56,20 @@ public class PolarBearModel extends QuadrupedModel {
             float l = 2.0F;
             this.babyHeadHeightOffset = 16.0F;
             this.babyHeadOffset = 4.0F;
-            GlStateManager.pushMatrix();
-            GlStateManager.scalef(0.6666667F, 0.6666667F, 0.6666667F);
-            GlStateManager.translatef(0.0F, this.babyHeadHeightOffset * k, this.babyHeadOffset * k);
+            GlStateManager.m_55305366();
+            GlStateManager.m_77345436(0.6666667F, 0.6666667F, 0.6666667F);
+            GlStateManager.m_36201038(0.0F, this.babyHeadHeightOffset * k, this.babyHeadOffset * k);
             this.head.render(k);
-            GlStateManager.popMatrix();
-            GlStateManager.pushMatrix();
-            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-            GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
+            GlStateManager.m_23590488();
+            GlStateManager.m_55305366();
+            GlStateManager.m_77345436(0.5F, 0.5F, 0.5F);
+            GlStateManager.m_36201038(0.0F, 24.0F * k, 0.0F);
             this.body.render(k);
             this.backRightLeg.render(k);
             this.backLeftLeg.render(k);
             this.frontRightLeg.render(k);
             this.frontLeftLeg.render(k);
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         } else {
             this.head.render(k);
             this.body.render(k);

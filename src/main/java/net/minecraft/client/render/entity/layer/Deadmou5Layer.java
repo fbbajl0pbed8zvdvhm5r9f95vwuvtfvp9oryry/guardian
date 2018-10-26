@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.entity.PlayerRenderer;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class Deadmou5Layer implements EntityRenderLayer<ClientPlayerEntity> {
@@ -23,17 +23,17 @@ public class Deadmou5Layer implements EntityRenderLayer<ClientPlayerEntity> {
                     + (clientPlayerEntity.yaw - clientPlayerEntity.lastYaw) * h
                     - (clientPlayerEntity.lastBodyYaw + (clientPlayerEntity.bodyYaw - clientPlayerEntity.lastBodyYaw) * h);
                 float o = clientPlayerEntity.lastPitch + (clientPlayerEntity.pitch - clientPlayerEntity.lastPitch) * h;
-                GlStateManager.pushMatrix();
-                GlStateManager.rotatef(n, 0.0F, 1.0F, 0.0F);
-                GlStateManager.rotatef(o, 1.0F, 0.0F, 0.0F);
-                GlStateManager.translatef(0.375F * (m * 2 - 1), 0.0F, 0.0F);
-                GlStateManager.translatef(0.0F, -0.375F, 0.0F);
-                GlStateManager.rotatef(-o, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(-n, 0.0F, 1.0F, 0.0F);
+                GlStateManager.m_55305366();
+                GlStateManager.m_51248307(n, 0.0F, 1.0F, 0.0F);
+                GlStateManager.m_51248307(o, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_36201038(0.375F * (m * 2 - 1), 0.0F, 0.0F);
+                GlStateManager.m_36201038(0.0F, -0.375F, 0.0F);
+                GlStateManager.m_51248307(-o, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(-n, 0.0F, 1.0F, 0.0F);
                 float p = 1.3333334F;
-                GlStateManager.scalef(1.3333334F, 1.3333334F, 1.3333334F);
+                GlStateManager.m_77345436(1.3333334F, 1.3333334F, 1.3333334F);
                 this.parent.getModel().renderEars(0.0625F);
-                GlStateManager.popMatrix();
+                GlStateManager.m_23590488();
             }
         }
     }

@@ -1,4 +1,4 @@
-package net.minecraft.client.render.platform;
+package net.minecraft.client.renderer.system;
 
 import com.google.common.base.Joiner;
 import com.google.common.collect.Lists;
@@ -13,9 +13,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.platform.Window;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.snooper.Snooper;
 import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -50,7 +52,7 @@ public class GLX {
     public static int GL_FRAMEBUFFER;
     public static int GL_RENDERBUFFER;
     public static int GL_COLOR_ATTACHMENT0;
-    public static int GL_DEPTH_ATTACHMENT;
+    public static int GL_COLOR_ATTACHMENT;
     public static int GL_FRAMEBUFFER_COMPLETE;
     public static int GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT;
     public static int GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT;
@@ -95,11 +97,11 @@ public class GLX {
     private static String glCapsInfo = "";
     private static String cpuInfo;
     public static boolean useVbos;
-    public static boolean useVbosAmd;
+    public static boolean f_18973486;
     private static boolean useVboArb;
     public static int GL_ARRAY_BUFFER;
     public static int GL_STATIC_DRAW;
-    private static final Map<Integer, String> ERRORS = Utils.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<Integer, String> f_20141605 = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(0, "No error");
         hashMap.put(1280, "Enum parameter is invalid for this function");
         hashMap.put(1281, "Parameter is invalid for this function");
@@ -110,6 +112,109 @@ public class GLX {
         hashMap.put(1286, "Operation on incomplete framebuffer");
         hashMap.put(1286, "Operation on incomplete framebuffer");
     });
+
+    public static void populateSnooper(Snooper snooper) {
+        snooper.putFixed("opengl_version", GlStateManager.getString(7938));
+        snooper.putFixed("opengl_vendor", GlStateManager.getString(7936));
+        GLCapabilities gLCapabilities = GL.getCapabilities();
+        snooper.putFixed("gl_caps[ARB_arrays_of_arrays]", gLCapabilities.GL_ARB_arrays_of_arrays);
+        snooper.putFixed("gl_caps[ARB_base_instance]", gLCapabilities.GL_ARB_base_instance);
+        snooper.putFixed("gl_caps[ARB_blend_func_extended]", gLCapabilities.GL_ARB_blend_func_extended);
+        snooper.putFixed("gl_caps[ARB_clear_buffer_object]", gLCapabilities.GL_ARB_clear_buffer_object);
+        snooper.putFixed("gl_caps[ARB_color_buffer_float]", gLCapabilities.GL_ARB_color_buffer_float);
+        snooper.putFixed("gl_caps[ARB_compatibility]", gLCapabilities.GL_ARB_compatibility);
+        snooper.putFixed("gl_caps[ARB_compressed_texture_pixel_storage]", gLCapabilities.GL_ARB_compressed_texture_pixel_storage);
+        snooper.putFixed("gl_caps[ARB_compute_shader]", gLCapabilities.GL_ARB_compute_shader);
+        snooper.putFixed("gl_caps[ARB_copy_buffer]", gLCapabilities.GL_ARB_copy_buffer);
+        snooper.putFixed("gl_caps[ARB_copy_image]", gLCapabilities.GL_ARB_copy_image);
+        snooper.putFixed("gl_caps[ARB_depth_buffer_float]", gLCapabilities.GL_ARB_depth_buffer_float);
+        snooper.putFixed("gl_caps[ARB_compute_shader]", gLCapabilities.GL_ARB_compute_shader);
+        snooper.putFixed("gl_caps[ARB_copy_buffer]", gLCapabilities.GL_ARB_copy_buffer);
+        snooper.putFixed("gl_caps[ARB_copy_image]", gLCapabilities.GL_ARB_copy_image);
+        snooper.putFixed("gl_caps[ARB_depth_buffer_float]", gLCapabilities.GL_ARB_depth_buffer_float);
+        snooper.putFixed("gl_caps[ARB_depth_clamp]", gLCapabilities.GL_ARB_depth_clamp);
+        snooper.putFixed("gl_caps[ARB_depth_texture]", gLCapabilities.GL_ARB_depth_texture);
+        snooper.putFixed("gl_caps[ARB_draw_buffers]", gLCapabilities.GL_ARB_draw_buffers);
+        snooper.putFixed("gl_caps[ARB_draw_buffers_blend]", gLCapabilities.GL_ARB_draw_buffers_blend);
+        snooper.putFixed("gl_caps[ARB_draw_elements_base_vertex]", gLCapabilities.GL_ARB_draw_elements_base_vertex);
+        snooper.putFixed("gl_caps[ARB_draw_indirect]", gLCapabilities.GL_ARB_draw_indirect);
+        snooper.putFixed("gl_caps[ARB_draw_instanced]", gLCapabilities.GL_ARB_draw_instanced);
+        snooper.putFixed("gl_caps[ARB_explicit_attrib_location]", gLCapabilities.GL_ARB_explicit_attrib_location);
+        snooper.putFixed("gl_caps[ARB_explicit_uniform_location]", gLCapabilities.GL_ARB_explicit_uniform_location);
+        snooper.putFixed("gl_caps[ARB_fragment_layer_viewport]", gLCapabilities.GL_ARB_fragment_layer_viewport);
+        snooper.putFixed("gl_caps[ARB_fragment_program]", gLCapabilities.GL_ARB_fragment_program);
+        snooper.putFixed("gl_caps[ARB_fragment_shader]", gLCapabilities.GL_ARB_fragment_shader);
+        snooper.putFixed("gl_caps[ARB_fragment_program_shadow]", gLCapabilities.GL_ARB_fragment_program_shadow);
+        snooper.putFixed("gl_caps[ARB_framebuffer_object]", gLCapabilities.GL_ARB_framebuffer_object);
+        snooper.putFixed("gl_caps[ARB_framebuffer_sRGB]", gLCapabilities.GL_ARB_framebuffer_sRGB);
+        snooper.putFixed("gl_caps[ARB_geometry_shader4]", gLCapabilities.GL_ARB_geometry_shader4);
+        snooper.putFixed("gl_caps[ARB_gpu_shader5]", gLCapabilities.GL_ARB_gpu_shader5);
+        snooper.putFixed("gl_caps[ARB_half_float_pixel]", gLCapabilities.GL_ARB_half_float_pixel);
+        snooper.putFixed("gl_caps[ARB_half_float_vertex]", gLCapabilities.GL_ARB_half_float_vertex);
+        snooper.putFixed("gl_caps[ARB_instanced_arrays]", gLCapabilities.GL_ARB_instanced_arrays);
+        snooper.putFixed("gl_caps[ARB_map_buffer_alignment]", gLCapabilities.GL_ARB_map_buffer_alignment);
+        snooper.putFixed("gl_caps[ARB_map_buffer_range]", gLCapabilities.GL_ARB_map_buffer_range);
+        snooper.putFixed("gl_caps[ARB_multisample]", gLCapabilities.GL_ARB_multisample);
+        snooper.putFixed("gl_caps[ARB_multitexture]", gLCapabilities.GL_ARB_multitexture);
+        snooper.putFixed("gl_caps[ARB_occlusion_query2]", gLCapabilities.GL_ARB_occlusion_query2);
+        snooper.putFixed("gl_caps[ARB_pixel_buffer_object]", gLCapabilities.GL_ARB_pixel_buffer_object);
+        snooper.putFixed("gl_caps[ARB_seamless_cube_map]", gLCapabilities.GL_ARB_seamless_cube_map);
+        snooper.putFixed("gl_caps[ARB_shader_objects]", gLCapabilities.GL_ARB_shader_objects);
+        snooper.putFixed("gl_caps[ARB_shader_stencil_export]", gLCapabilities.GL_ARB_shader_stencil_export);
+        snooper.putFixed("gl_caps[ARB_shader_texture_lod]", gLCapabilities.GL_ARB_shader_texture_lod);
+        snooper.putFixed("gl_caps[ARB_shadow]", gLCapabilities.GL_ARB_shadow);
+        snooper.putFixed("gl_caps[ARB_shadow_ambient]", gLCapabilities.GL_ARB_shadow_ambient);
+        snooper.putFixed("gl_caps[ARB_stencil_texturing]", gLCapabilities.GL_ARB_stencil_texturing);
+        snooper.putFixed("gl_caps[ARB_sync]", gLCapabilities.GL_ARB_sync);
+        snooper.putFixed("gl_caps[ARB_tessellation_shader]", gLCapabilities.GL_ARB_tessellation_shader);
+        snooper.putFixed("gl_caps[ARB_texture_border_clamp]", gLCapabilities.GL_ARB_texture_border_clamp);
+        snooper.putFixed("gl_caps[ARB_texture_buffer_object]", gLCapabilities.GL_ARB_texture_buffer_object);
+        snooper.putFixed("gl_caps[ARB_texture_cube_map]", gLCapabilities.GL_ARB_texture_cube_map);
+        snooper.putFixed("gl_caps[ARB_texture_cube_map_array]", gLCapabilities.GL_ARB_texture_cube_map_array);
+        snooper.putFixed("gl_caps[ARB_texture_non_power_of_two]", gLCapabilities.GL_ARB_texture_non_power_of_two);
+        snooper.putFixed("gl_caps[ARB_uniform_buffer_object]", gLCapabilities.GL_ARB_uniform_buffer_object);
+        snooper.putFixed("gl_caps[ARB_vertex_blend]", gLCapabilities.GL_ARB_vertex_blend);
+        snooper.putFixed("gl_caps[ARB_vertex_buffer_object]", gLCapabilities.GL_ARB_vertex_buffer_object);
+        snooper.putFixed("gl_caps[ARB_vertex_program]", gLCapabilities.GL_ARB_vertex_program);
+        snooper.putFixed("gl_caps[ARB_vertex_shader]", gLCapabilities.GL_ARB_vertex_shader);
+        snooper.putFixed("gl_caps[EXT_bindable_uniform]", gLCapabilities.GL_EXT_bindable_uniform);
+        snooper.putFixed("gl_caps[EXT_blend_equation_separate]", gLCapabilities.GL_EXT_blend_equation_separate);
+        snooper.putFixed("gl_caps[EXT_blend_func_separate]", gLCapabilities.GL_EXT_blend_func_separate);
+        snooper.putFixed("gl_caps[EXT_blend_minmax]", gLCapabilities.GL_EXT_blend_minmax);
+        snooper.putFixed("gl_caps[EXT_blend_subtract]", gLCapabilities.GL_EXT_blend_subtract);
+        snooper.putFixed("gl_caps[EXT_draw_instanced]", gLCapabilities.GL_EXT_draw_instanced);
+        snooper.putFixed("gl_caps[EXT_framebuffer_multisample]", gLCapabilities.GL_EXT_framebuffer_multisample);
+        snooper.putFixed("gl_caps[EXT_framebuffer_object]", gLCapabilities.GL_EXT_framebuffer_object);
+        snooper.putFixed("gl_caps[EXT_framebuffer_sRGB]", gLCapabilities.GL_EXT_framebuffer_sRGB);
+        snooper.putFixed("gl_caps[EXT_geometry_shader4]", gLCapabilities.GL_EXT_geometry_shader4);
+        snooper.putFixed("gl_caps[EXT_gpu_program_parameters]", gLCapabilities.GL_EXT_gpu_program_parameters);
+        snooper.putFixed("gl_caps[EXT_gpu_shader4]", gLCapabilities.GL_EXT_gpu_shader4);
+        snooper.putFixed("gl_caps[EXT_packed_depth_stencil]", gLCapabilities.GL_EXT_packed_depth_stencil);
+        snooper.putFixed("gl_caps[EXT_separate_shader_objects]", gLCapabilities.GL_EXT_separate_shader_objects);
+        snooper.putFixed("gl_caps[EXT_shader_image_load_store]", gLCapabilities.GL_EXT_shader_image_load_store);
+        snooper.putFixed("gl_caps[EXT_shadow_funcs]", gLCapabilities.GL_EXT_shadow_funcs);
+        snooper.putFixed("gl_caps[EXT_shared_texture_palette]", gLCapabilities.GL_EXT_shared_texture_palette);
+        snooper.putFixed("gl_caps[EXT_stencil_clear_tag]", gLCapabilities.GL_EXT_stencil_clear_tag);
+        snooper.putFixed("gl_caps[EXT_stencil_two_side]", gLCapabilities.GL_EXT_stencil_two_side);
+        snooper.putFixed("gl_caps[EXT_stencil_wrap]", gLCapabilities.GL_EXT_stencil_wrap);
+        snooper.putFixed("gl_caps[EXT_texture_array]", gLCapabilities.GL_EXT_texture_array);
+        snooper.putFixed("gl_caps[EXT_texture_buffer_object]", gLCapabilities.GL_EXT_texture_buffer_object);
+        snooper.putFixed("gl_caps[EXT_texture_integer]", gLCapabilities.GL_EXT_texture_integer);
+        snooper.putFixed("gl_caps[EXT_texture_sRGB]", gLCapabilities.GL_EXT_texture_sRGB);
+        snooper.putFixed("gl_caps[ARB_vertex_shader]", gLCapabilities.GL_ARB_vertex_shader);
+        snooper.putFixed("gl_caps[gl_max_vertex_uniforms]", GlStateManager.m_25647647(35658));
+        GlStateManager.m_07769953();
+        snooper.putFixed("gl_caps[gl_max_fragment_uniforms]", GlStateManager.m_25647647(35657));
+        GlStateManager.m_07769953();
+        snooper.putFixed("gl_caps[gl_max_vertex_attribs]", GlStateManager.m_25647647(34921));
+        GlStateManager.m_07769953();
+        snooper.putFixed("gl_caps[gl_max_vertex_texture_image_units]", GlStateManager.m_25647647(35660));
+        GlStateManager.m_07769953();
+        snooper.putFixed("gl_caps[gl_max_texture_image_units]", GlStateManager.m_25647647(34930));
+        GlStateManager.m_07769953();
+        snooper.putFixed("gl_caps[gl_max_array_texture_layers]", GlStateManager.m_25647647(35071));
+        GlStateManager.m_07769953();
+    }
 
     public static String m_99396081() {
         return GLFW.glfwGetCurrentContext() == 0L
@@ -184,6 +289,16 @@ public class GLX {
         return GL.getCapabilities().OpenGL20;
     }
 
+    public static void m_46206767(Runnable runnable) {
+        GL11.glPushAttrib(270336);
+
+        try {
+            runnable.run();
+        } finally {
+            GL11.glPopAttrib();
+        }
+    }
+
     public static void init() {
         GLCapabilities gLCapabilities = GL.getCapabilities();
         useMultitextureArb = gLCapabilities.GL_ARB_multitexture && !gLCapabilities.OpenGL13;
@@ -256,7 +371,7 @@ public class GLX {
                 GL_FRAMEBUFFER = 36160;
                 GL_RENDERBUFFER = 36161;
                 GL_COLOR_ATTACHMENT0 = 36064;
-                GL_DEPTH_ATTACHMENT = 36096;
+                GL_COLOR_ATTACHMENT = 36096;
                 GL_FRAMEBUFFER_COMPLETE = 36053;
                 GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT = 36054;
                 GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT = 36055;
@@ -268,7 +383,7 @@ public class GLX {
                 GL_FRAMEBUFFER = 36160;
                 GL_RENDERBUFFER = 36161;
                 GL_COLOR_ATTACHMENT0 = 36064;
-                GL_DEPTH_ATTACHMENT = 36096;
+                GL_COLOR_ATTACHMENT = 36096;
                 GL_FRAMEBUFFER_COMPLETE = 36053;
                 GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT = 36055;
                 GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT = 36054;
@@ -280,7 +395,7 @@ public class GLX {
                 GL_FRAMEBUFFER = 36160;
                 GL_RENDERBUFFER = 36161;
                 GL_COLOR_ATTACHMENT0 = 36064;
-                GL_DEPTH_ATTACHMENT = 36096;
+                GL_COLOR_ATTACHMENT = 36096;
                 GL_FRAMEBUFFER_COMPLETE = 36053;
                 GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT = 36055;
                 GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT = 36054;
@@ -343,7 +458,7 @@ public class GLX {
         isAmd = string.contains("ati");
         if (isAmd) {
             if (useVbos) {
-                useVbosAmd = true;
+                f_18973486 = true;
             } else {
                 GameOptions.Option.RENDER_DISTANCE.setMax(16.0F);
             }
@@ -552,6 +667,14 @@ public class GLX {
         return useVboArb ? ARBVertexBufferObject.glGenBuffersARB() : GL15.glGenBuffers();
     }
 
+    public static void genBuffers(IntBuffer intBuffer) {
+        if (useVboArb) {
+            ARBVertexBufferObject.glGenBuffersARB(intBuffer);
+        } else {
+            GL15.glGenBuffers(intBuffer);
+        }
+    }
+
     public static void bindBuffer(int i, int j) {
         if (useVboArb) {
             ARBVertexBufferObject.glBindBufferARB(i, j);
@@ -560,7 +683,7 @@ public class GLX {
         }
     }
 
-    public static void bufferData(int i, ByteBuffer byteBuffer, int j) {
+    public static void findBuffer(int i, ByteBuffer byteBuffer, int j) {
         if (useVboArb) {
             ARBVertexBufferObject.glBufferDataARB(i, byteBuffer, j);
         } else {
@@ -573,6 +696,14 @@ public class GLX {
             ARBVertexBufferObject.glDeleteBuffersARB(i);
         } else {
             GL15.glDeleteBuffers(i);
+        }
+    }
+
+    public static void deleteBuffer(IntBuffer intBuffer) {
+        if (useVboArb) {
+            ARBVertexBufferObject.glDeleteBuffersARB(intBuffer);
+        } else {
+            GL15.glDeleteBuffers(intBuffer);
         }
     }
 
@@ -674,7 +805,7 @@ public class GLX {
         }
     }
 
-    public static void renderbufferStorage(int i, int j, int k, int l) {
+    public static void genBufferStorage(int i, int j, int k, int l) {
         if (useFramebufferObjects) {
             switch (fboMode) {
                 case BASE:
@@ -733,6 +864,23 @@ public class GLX {
                 case EXT:
                     EXTFramebufferObject.glFramebufferTexture2DEXT(i, j, k, l, m);
             }
+        }
+    }
+
+    public static int m_32205374() {
+        if (!useFramebufferObjects) {
+            return 0;
+        }
+
+        switch (fboMode) {
+            case BASE:
+                return GlStateManager.m_25647647(36006);
+            case ARB:
+                return GlStateManager.m_25647647(36006);
+            case EXT:
+                return GlStateManager.m_25647647(36006);
+            default:
+                return 0;
         }
     }
 
@@ -830,8 +978,8 @@ public class GLX {
         GlStateManager.enableTexture();
     }
 
-    public static String getError(int i) {
-        return ERRORS.get(i);
+    public static String m_17255296(int i) {
+        return f_20141605.get(i);
     }
 
     @Environment(EnvType.CLIENT)

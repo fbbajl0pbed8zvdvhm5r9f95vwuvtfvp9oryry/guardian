@@ -20,8 +20,8 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LanguageButton;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.realms.RealmsBridge;
 import net.minecraft.resource.Identifier;
@@ -277,7 +277,7 @@ public class TitleScreen extends Screen {
         this.minecraft.getTextureManager().bind(new Identifier("textures/gui/title/background/panorama_overlay.png"));
         drawTexture(0, 0, 0.0F, 0.0F, 16, 128, this.width, this.height, 16.0F, 128.0F);
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.ticks < 1.0E-4) {
             this.drawTexture(l + 0, 30, 0, 0, 99, 44);
             this.drawTexture(l + 99, 30, 129, 0, 27, 44);
@@ -291,15 +291,15 @@ public class TitleScreen extends Screen {
 
         this.minecraft.getTextureManager().bind(EDITION_LOCATION);
         drawTexture(l + 88, 67, 0.0F, 0.0F, 98, 14, 128.0F, 16.0F);
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef(this.width / 2 + 90, 70.0F, 0.0F);
-        GlStateManager.rotatef(-20.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038(this.width / 2 + 90, 70.0F, 0.0F);
+        GlStateManager.m_51248307(-20.0F, 0.0F, 0.0F, 1.0F);
         float g = 1.8F - MathHelper.abs(MathHelper.sin((float)(Utils.getTimeMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
         g = g * 100.0F / (this.textRenderer.getWidth(this.splashText) + 32);
-        GlStateManager.scalef(g, g, g);
+        GlStateManager.m_77345436(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
-        GlStateManager.popMatrix();
-        String string = "Minecraft 18w43b";
+        GlStateManager.m_23590488();
+        String string = "Minecraft 18w43c";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {

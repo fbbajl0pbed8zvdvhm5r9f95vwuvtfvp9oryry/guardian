@@ -3,10 +3,10 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -27,10 +27,10 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
     public void render(FishingBobberEntity fishingBobberEntity, double d, double e, double f, float g, float h) {
         PlayerEntity playerEntity = fishingBobberEntity.getOwner();
         if (playerEntity != null && !this.solidRender) {
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef((float)d, (float)e, (float)f);
+            GlStateManager.m_55305366();
+            GlStateManager.m_36201038((float)d, (float)e, (float)f);
             GlStateManager.enableRescaleNormal();
-            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
+            GlStateManager.m_77345436(0.5F, 0.5F, 0.5F);
             this.bindTexture(fishingBobberEntity);
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
@@ -43,8 +43,8 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
             float o = 1.0F;
             float p = 0.5F;
             float q = 0.5F;
-            GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_51248307(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_51248307((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
             if (this.solidRender) {
                 GlStateManager.enableColorMaterial();
                 GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(fishingBobberEntity));
@@ -62,7 +62,7 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
             }
 
             GlStateManager.disableRescaleNormal();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
             int r = playerEntity.getMainArm() == Arm.RIGHT ? 1 : -1;
             ItemStack itemStack = playerEntity.getItemInMainHand();
             if (itemStack.getItem() != Items.FISHING_ROD) {

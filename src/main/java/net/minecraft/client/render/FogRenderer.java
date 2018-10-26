@@ -7,9 +7,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffects;
@@ -126,7 +126,7 @@ public class FogRenderer {
             this.fogBlue = this.fogBlue * (1.0F - k) + this.fogBlue * l * k;
         }
 
-        GlStateManager.clearColor(this.fogRed, this.fogGreen, this.fogBlue, 0.0F);
+        GlStateManager.m_50954362(this.fogRed, this.fogGreen, this.fogBlue, 0.0F);
     }
 
     private void updateColorForLand(Entity entity, World world, float f) {
@@ -213,7 +213,7 @@ public class FogRenderer {
         Entity entity = this.minecraft.getCamera();
         this.resetColor(false);
         GlStateManager.normal3f(0.0F, -1.0F, 0.0F);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         FluidState fluidState = Camera.getFluidInside(this.minecraft.world, entity, f);
         if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
             float g = 5.0F;

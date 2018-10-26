@@ -13,6 +13,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.unmapped.C_02496452;
 import net.minecraft.unmapped.C_04375631;
 import net.minecraft.unmapped.C_09995215;
+import net.minecraft.unmapped.C_24859560;
 import net.minecraft.unmapped.C_92943935;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
@@ -22,6 +23,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 import net.minecraft.world.gen.feature.decorator.NoiseCountDecoratorConfiguration;
 import net.minecraft.world.gen.structure.BuriedTreasureConfiguration;
 import net.minecraft.world.gen.structure.BuriedTreasureStructure;
@@ -162,7 +164,7 @@ public abstract class Feature<FC extends Configuration> {
         "emerald_ore", new ReplaceBlockFeature(ReplaceBlockConfiguration::m_43782931)
     );
     public static final Feature<LiquidFallConfiguration> LIQUID_FALL = m_38513235("spring_feature", new LiquidFallFeature(LiquidFallConfiguration::m_29179169));
-    public static final Feature<FlowerConfiguration> END_ISLAND = m_38513235("end_spike", new EndPillarFeature(FlowerConfiguration::m_09962017));
+    public static final Feature<C_24859560> END_ISLAND = m_38513235("end_spike", new EndIslandDecorator(C_24859560::m_72886508));
     public static final Feature<FlowerConfiguration> END_PILLAR = m_38513235("end_island", new EndIslandFeature(FlowerConfiguration::m_09962017));
     public static final Feature<FlowerConfiguration> CHORUS_PLANT = m_38513235("chorus_plant", new ChorusPlantFeature(FlowerConfiguration::m_09962017));
     public static final Feature<EndGatewayConfiguration> END_GATEWAY = m_38513235("end_gateway", new EndGatewayFeature(EndGatewayConfiguration::m_73333532));

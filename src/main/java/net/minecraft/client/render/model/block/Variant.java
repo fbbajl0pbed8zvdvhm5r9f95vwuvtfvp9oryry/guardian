@@ -13,7 +13,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)
-public class Variant {
+public class Variant implements ModelState {
     private final Identifier location;
     private final ModelRotation rotation;
     private final boolean uvLock;
@@ -30,10 +30,12 @@ public class Variant {
         return this.location;
     }
 
+    @Override
     public ModelRotation getRotation() {
         return this.rotation;
     }
 
+    @Override
     public boolean isUvLocked() {
         return this.uvLock;
     }

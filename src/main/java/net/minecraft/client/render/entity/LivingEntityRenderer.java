@@ -11,10 +11,10 @@ import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.PlayerModelPart;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.DynamicTexture;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
@@ -72,7 +72,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     }
 
     public void render(T livingEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         GlStateManager.disableCull();
         this.model.attackAnimationProgress = this.getAttackAnimationProgress(livingEntity, h);
         this.model.riding = livingEntity.isRiding();
@@ -164,16 +164,16 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         GlStateManager.enableTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         GlStateManager.enableCull();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         super.render(livingEntity, d, e, f, g, h);
     }
 
     public float scale(T livingEntity, float f) {
         GlStateManager.enableRescaleNormal();
-        GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
+        GlStateManager.m_77345436(-1.0F, -1.0F, 1.0F);
         this.applyScale(livingEntity, f);
         float g = 0.0625F;
-        GlStateManager.translatef(0.0F, -1.501F, 0.0F);
+        GlStateManager.m_36201038(0.0F, -1.501F, 0.0F);
         return 0.0625F;
     }
 
@@ -201,12 +201,12 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             }
 
             if (bl2) {
-                GlStateManager.setProfile(GlStateManager.Profile.TRANSPARENT_MODEL);
+                GlStateManager.m_85985826(GlStateManager.Profile.TRANSPARENT_MODEL);
             }
 
             this.model.render(livingEntity, f, g, h, i, j, k);
             if (bl2) {
-                GlStateManager.unsetProfile(GlStateManager.Profile.TRANSPARENT_MODEL);
+                GlStateManager.m_40276143(GlStateManager.Profile.TRANSPARENT_MODEL);
             }
         }
     }
@@ -315,7 +315,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 8448);
         GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
         GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, 5890);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.activeTexture(GLX.GL_TEXTURE2);
         GlStateManager.disableTexture();
         GlStateManager.bindTexture(0);
@@ -332,11 +332,11 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     }
 
     protected void applyTranslation(T livingEntity, double d, double e, double f) {
-        GlStateManager.translatef((float)d, (float)e, (float)f);
+        GlStateManager.m_36201038((float)d, (float)e, (float)f);
     }
 
     protected void applyRotation(T livingEntity, float f, float g, float h) {
-        GlStateManager.rotatef(180.0F - g, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(180.0F - g, 0.0F, 1.0F, 0.0F);
         if (livingEntity.deathTicks > 0) {
             float i = (livingEntity.deathTicks + h - 1.0F) / 20.0F * 1.6F;
             i = MathHelper.sqrt(i);
@@ -344,17 +344,17 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
                 i = 1.0F;
             }
 
-            GlStateManager.rotatef(i * this.getDeathYaw(livingEntity), 0.0F, 0.0F, 1.0F);
+            GlStateManager.m_51248307(i * this.getDeathYaw(livingEntity), 0.0F, 0.0F, 1.0F);
         } else if (livingEntity.isDoingSpinAttack()) {
-            GlStateManager.rotatef(-90.0F - livingEntity.pitch, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef((livingEntity.ticks + h) * -75.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_51248307(-90.0F - livingEntity.pitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_51248307((livingEntity.ticks + h) * -75.0F, 0.0F, 1.0F, 0.0F);
         } else if (livingEntity.hasCustomName() || livingEntity instanceof PlayerEntity) {
             String string = Formatting.strip(livingEntity.getName().getString());
             if (string != null
                 && ("Dinnerbone".equals(string) || "Grumm".equals(string))
                 && (!(livingEntity instanceof PlayerEntity) || ((PlayerEntity)livingEntity).isModelPartVisible(PlayerModelPart.CAPE))) {
-                GlStateManager.translatef(0.0F, livingEntity.height + 0.1F, 0.0F);
-                GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_36201038(0.0F, livingEntity.height + 0.1F, 0.0F);
+                GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
             }
         }
     }

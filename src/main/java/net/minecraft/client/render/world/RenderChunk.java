@@ -19,12 +19,12 @@ import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.VertexBuffer;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.unmapped.C_07934004;
 import net.minecraft.util.Utils;
@@ -307,18 +307,18 @@ public class RenderChunk {
     }
 
     private void glTransform() {
-        GlStateManager.pushMatrix();
-        GlStateManager.loadIdentity();
+        GlStateManager.m_55305366();
+        GlStateManager.m_89802155();
         float f = 1.000001F;
-        GlStateManager.translatef(-8.0F, -8.0F, -8.0F);
-        GlStateManager.scalef(1.000001F, 1.000001F, 1.000001F);
-        GlStateManager.translatef(8.0F, 8.0F, 8.0F);
-        GlStateManager.getFloat(2982, this.matrix);
-        GlStateManager.popMatrix();
+        GlStateManager.m_36201038(-8.0F, -8.0F, -8.0F);
+        GlStateManager.m_77345436(1.000001F, 1.000001F, 1.000001F);
+        GlStateManager.m_36201038(8.0F, 8.0F, 8.0F);
+        GlStateManager.m_29750671(2982, this.matrix);
+        GlStateManager.m_23590488();
     }
 
     public void glMultMatrix() {
-        GlStateManager.multMatrix(this.matrix);
+        GlStateManager.m_95707439(this.matrix);
     }
 
     public CompiledChunk getCompiledChunk() {

@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.SpiderRenderer;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.resource.Identifier;
 
@@ -33,7 +33,7 @@ public class SpiderEyesLayer<T extends SpiderEntity> implements EntityRenderLaye
         int n = m % 65536;
         int o = m / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n, o);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         Minecraft.getInstance().gameRenderer.resetFogColor(true);
         this.parent.getModel().render(spiderEntity, f, g, i, j, k, l);
         Minecraft.getInstance().gameRenderer.resetFogColor(false);

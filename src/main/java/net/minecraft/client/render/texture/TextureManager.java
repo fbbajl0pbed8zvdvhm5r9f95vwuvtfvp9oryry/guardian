@@ -10,6 +10,7 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Tickable;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
@@ -105,7 +106,7 @@ public class TextureManager implements Tickable, ResourceReloadListener {
     public void close(Identifier identifier) {
         Texture texture = this.get(identifier);
         if (texture != null) {
-            TextureUtil.deleteTextures(texture.getGlId());
+            TextureUtil.m_63913887(texture.getGlId());
         }
     }
 

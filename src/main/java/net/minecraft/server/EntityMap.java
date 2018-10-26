@@ -59,7 +59,7 @@ public class EntityMap {
 
     public EntityMap(ServerWorld serverWorld) {
         this.world = serverWorld;
-        this.viewDistance = serverWorld.getServer().getPlayerManager().getViewDistance();
+        this.updateViewDistance(serverWorld.getServer().getPlayerManager().getChunkViewDistance());
     }
 
     public static long packCoordinate(double d) {

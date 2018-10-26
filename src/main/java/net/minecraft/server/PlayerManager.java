@@ -274,10 +274,6 @@ public abstract class PlayerManager {
         }
     }
 
-    public int getViewDistance() {
-        return this.getChunkViewDistance() * 16 - 16;
-    }
-
     @Nullable
     public NbtCompound load(ServerPlayerEntity serverPlayerEntity) {
         NbtCompound nbtCompound = this.server.getWorld(DimensionType.OVERWORLD).getData().getPlayerData();

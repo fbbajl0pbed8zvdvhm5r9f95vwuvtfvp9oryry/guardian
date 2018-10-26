@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.GhastModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.resource.Identifier;
 
@@ -24,8 +24,8 @@ public class GhastRenderer extends MobRenderer<GhastEntity> {
         float g = 1.0F;
         float h = 4.5F;
         float i = 4.5F;
-        GlStateManager.scalef(4.5F, 4.5F, 4.5F);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_77345436(4.5F, 4.5F, 4.5F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }
 

@@ -9,7 +9,7 @@ import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BedPart;
 import net.minecraft.client.render.model.block.entity.BedModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Direction;
@@ -25,11 +25,11 @@ public class BedRenderer extends BlockEntityRenderer<BedBlockEntity> {
     public void render(BedBlockEntity bedBlockEntity, double d, double e, double f, float g, int i) {
         if (i >= 0) {
             this.bindTexture(MINING_PROGRESS_LOCATIONS[i]);
-            GlStateManager.matrixMode(5890);
-            GlStateManager.pushMatrix();
-            GlStateManager.scalef(4.0F, 4.0F, 1.0F);
-            GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
-            GlStateManager.matrixMode(5888);
+            GlStateManager.m_76931806(5890);
+            GlStateManager.m_55305366();
+            GlStateManager.m_77345436(4.0F, 4.0F, 1.0F);
+            GlStateManager.m_36201038(0.0625F, 0.0625F, 0.0625F);
+            GlStateManager.m_76931806(5888);
         } else {
             Identifier identifier = BED_LOCATIONS[bedBlockEntity.getColor().getId()];
             if (identifier != null) {
@@ -46,24 +46,24 @@ public class BedRenderer extends BlockEntityRenderer<BedBlockEntity> {
         }
 
         if (i >= 0) {
-            GlStateManager.matrixMode(5890);
-            GlStateManager.popMatrix();
-            GlStateManager.matrixMode(5888);
+            GlStateManager.m_76931806(5890);
+            GlStateManager.m_23590488();
+            GlStateManager.m_76931806(5888);
         }
     }
 
     private void renderPart(boolean bl, double d, double e, double f, Direction direction) {
         this.model.setVisible(bl);
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)d, (float)e + 0.5625F, (float)f);
-        GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.translatef(0.5F, 0.5F, 0.5F);
-        GlStateManager.rotatef(180.0F + direction.getRotation(), 0.0F, 0.0F, 1.0F);
-        GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038((float)d, (float)e + 0.5625F, (float)f);
+        GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_36201038(0.5F, 0.5F, 0.5F);
+        GlStateManager.m_51248307(180.0F + direction.getRotation(), 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_36201038(-0.5F, -0.5F, -0.5F);
         GlStateManager.enableRescaleNormal();
         this.model.render();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.popMatrix();
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_23590488();
     }
 }
 

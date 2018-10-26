@@ -3,7 +3,6 @@ package net.minecraft.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-@Environment(EnvType.CLIENT)
 public class FrameTimeLogger {
     private final long[] frameTimes = new long[240];
     private int startTime;
@@ -25,15 +24,18 @@ public class FrameTimeLogger {
         }
     }
 
-    public int scaleFrameTime(long l, int i) {
-        double d = l / 1.6666666E7;
+    @Environment(EnvType.CLIENT)
+    public int scaleFrameTime(long l, int i, int j) {
+        double d = (double)l / (1000000000L / j);
         return (int)(d * i);
     }
 
+    @Environment(EnvType.CLIENT)
     public int getStartTime() {
         return this.startTime;
     }
 
+    @Environment(EnvType.CLIENT)
     public int getEndTime() {
         return this.endTime;
     }
@@ -42,6 +44,7 @@ public class FrameTimeLogger {
         return i % 240;
     }
 
+    @Environment(EnvType.CLIENT)
     public long[] getFrameTimes() {
         return this.frameTimes;
     }

@@ -13,7 +13,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.ChestType;
 import net.minecraft.client.render.model.block.entity.ChestModel;
 import net.minecraft.client.render.model.block.entity.LargeChestModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Direction;
 
@@ -48,35 +48,35 @@ public class ChestRenderer<T extends BlockEntity & Animated> extends BlockEntity
             boolean bl = chestType != ChestType.SINGLE;
             ChestModel chestModel = this.getModelAndBindTexture(blockEntity, i, bl);
             if (i >= 0) {
-                GlStateManager.matrixMode(5890);
-                GlStateManager.pushMatrix();
-                GlStateManager.scalef(bl ? 8.0F : 4.0F, 4.0F, 1.0F);
-                GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
-                GlStateManager.matrixMode(5888);
+                GlStateManager.m_76931806(5890);
+                GlStateManager.m_55305366();
+                GlStateManager.m_77345436(bl ? 8.0F : 4.0F, 4.0F, 1.0F);
+                GlStateManager.m_36201038(0.0625F, 0.0625F, 0.0625F);
+                GlStateManager.m_76931806(5888);
             } else {
-                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             }
 
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             GlStateManager.enableRescaleNormal();
-            GlStateManager.translatef((float)d, (float)e + 1.0F, (float)f + 1.0F);
-            GlStateManager.scalef(1.0F, -1.0F, -1.0F);
+            GlStateManager.m_36201038((float)d, (float)e + 1.0F, (float)f + 1.0F);
+            GlStateManager.m_77345436(1.0F, -1.0F, -1.0F);
             float h = blockState.get(ChestBlock.FACING).getRotation();
             if (Math.abs(h) > 1.0E-5) {
-                GlStateManager.translatef(0.5F, 0.5F, 0.5F);
-                GlStateManager.rotatef(h, 0.0F, 1.0F, 0.0F);
-                GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
+                GlStateManager.m_36201038(0.5F, 0.5F, 0.5F);
+                GlStateManager.m_51248307(h, 0.0F, 1.0F, 0.0F);
+                GlStateManager.m_36201038(-0.5F, -0.5F, -0.5F);
             }
 
             this.rotateLid(blockEntity, g, chestModel);
             chestModel.renderParts();
             GlStateManager.disableRescaleNormal();
-            GlStateManager.popMatrix();
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_23590488();
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             if (i >= 0) {
-                GlStateManager.matrixMode(5890);
-                GlStateManager.popMatrix();
-                GlStateManager.matrixMode(5888);
+                GlStateManager.m_76931806(5890);
+                GlStateManager.m_23590488();
+                GlStateManager.m_76931806(5888);
             }
         }
     }

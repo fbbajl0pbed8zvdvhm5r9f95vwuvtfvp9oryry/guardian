@@ -32,7 +32,6 @@ import net.minecraft.client.resource.model.BakedQuad;
 import net.minecraft.client.resource.model.BasicBakedModel;
 import net.minecraft.client.resource.model.BuiltInModel;
 import net.minecraft.client.resource.model.ModelBakery;
-import net.minecraft.client.resource.model.ModelRotation;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.Direction;
@@ -189,13 +188,11 @@ public class BlockModel implements Model {
     }
 
     @Override
-    public BakedModel bake(ModelBakery modelBakery, Function<Identifier, TextureAtlasSprite> function, ModelRotation modelRotation, boolean bl) {
-        return this.bake(modelBakery, this, function, modelRotation, bl);
+    public BakedModel bake(ModelBakery modelBakery, Function<Identifier, TextureAtlasSprite> function, ModelState modelState) {
+        return this.bake(modelBakery, this, function, modelState);
     }
 
-    public BakedModel bake(
-        ModelBakery modelBakery, BlockModel blockModel, Function<Identifier, TextureAtlasSprite> function, ModelRotation modelRotation, boolean bl
-    ) {
+    public BakedModel bake(ModelBakery modelBakery, BlockModel blockModel, Function<Identifier, TextureAtlasSprite> function, ModelState modelState) {
         if (this.getRoot() == ModelBakery.BLOCK_ENTITY_MARKER) {
             return new BuiltInModel(this.getTransformations(), this.getItemOverrides(modelBakery, blockModel));
         }
@@ -208,11 +205,11 @@ public class BlockModel implements Model {
                 BlockElementFace blockElementFace = blockElement.faces.get(direction);
                 TextureAtlasSprite textureAtlasSprite2 = function.apply(new Identifier(this.getTexture(blockElementFace.texture)));
                 if (blockElementFace.cullFace == null) {
-                    builder.unculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelRotation, bl));
+                    builder.unculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelState));
                 } else {
                     builder.culledFace(
-                        modelRotation.clockwise(blockElementFace.cullFace),
-                        bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelRotation, bl)
+                        modelState.getRotation().clockwise(blockElementFace.cullFace),
+                        bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelState)
                     );
                 }
             }
@@ -222,15 +219,10 @@ public class BlockModel implements Model {
     }
 
     private static BakedQuad bakeFace(
-        BlockElement blockElement,
-        BlockElementFace blockElementFace,
-        TextureAtlasSprite textureAtlasSprite,
-        Direction direction,
-        ModelRotation modelRotation,
-        boolean bl
+        BlockElement blockElement, BlockElementFace blockElementFace, TextureAtlasSprite textureAtlasSprite, Direction direction, ModelState modelState
     ) {
         return FACE_BAKERY.bakeQuad(
-            blockElement.from, blockElement.to, blockElementFace, textureAtlasSprite, direction, modelRotation, blockElement.rotation, bl, blockElement.shade
+            blockElement.from, blockElement.to, blockElementFace, textureAtlasSprite, direction, modelState, blockElement.rotation, blockElement.shade
         );
     }
 

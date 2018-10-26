@@ -3,10 +3,10 @@ package net.minecraft.client.render;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.DynamicTexture;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
@@ -51,18 +51,18 @@ public class LightMap implements AutoCloseable {
 
     public void enable() {
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
-        GlStateManager.matrixMode(5890);
-        GlStateManager.loadIdentity();
+        GlStateManager.m_76931806(5890);
+        GlStateManager.m_89802155();
         float f = 0.00390625F;
-        GlStateManager.scalef(0.00390625F, 0.00390625F, 0.00390625F);
-        GlStateManager.translatef(8.0F, 8.0F, 8.0F);
-        GlStateManager.matrixMode(5888);
+        GlStateManager.m_77345436(0.00390625F, 0.00390625F, 0.00390625F);
+        GlStateManager.m_36201038(8.0F, 8.0F, 8.0F);
+        GlStateManager.m_76931806(5888);
         this.minecraft.getTextureManager().bind(this.textureLocation);
         GlStateManager.texParameter(3553, 10241, 9729);
         GlStateManager.texParameter(3553, 10240, 9729);
         GlStateManager.texParameter(3553, 10242, 10496);
         GlStateManager.texParameter(3553, 10243, 10496);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
     }

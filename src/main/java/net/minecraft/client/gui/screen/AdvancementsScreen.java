@@ -9,8 +9,8 @@ import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.client.ClientAdvancements;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SeenAdvancementsC2SPacket;
 import net.minecraft.resource.Identifier;
@@ -112,18 +112,18 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             this.textRenderer.draw(string, k + 9 + 117 - m / 2, l + 18 + 56 - this.textRenderer.fontHeight / 2, -1);
             this.textRenderer.draw(":(", k + 9 + 117 - this.textRenderer.getWidth(":(") / 2, l + 18 + 113 - this.textRenderer.fontHeight, -1);
         } else {
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef(k + 9, l + 18, -400.0F);
+            GlStateManager.m_55305366();
+            GlStateManager.m_36201038(k + 9, l + 18, -400.0F);
             GlStateManager.enableDepthTest();
             advancementsTab.renderContents();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
             GlStateManager.depthFunc(515);
             GlStateManager.disableDepthTest();
         }
     }
 
     public void renderTabs(int i, int j) {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
         Lighting.turnOff();
         this.minecraft.getTextureManager().bind(WINDOW_TEXTURE);
@@ -155,14 +155,14 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     }
 
     private void renderTooltips(int i, int j, int k, int l) {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.currentTab != null) {
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             GlStateManager.enableDepthTest();
-            GlStateManager.translatef(k + 9, l + 18, 400.0F);
+            GlStateManager.m_36201038(k + 9, l + 18, 400.0F);
             this.currentTab.renderTooltips(i - k - 9, j - l - 18, k, l);
             GlStateManager.disableDepthTest();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
 
         if (this.tabs.size() > 1) {

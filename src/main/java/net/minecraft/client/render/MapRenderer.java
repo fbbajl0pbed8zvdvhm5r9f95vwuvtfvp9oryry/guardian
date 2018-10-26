@@ -8,12 +8,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GameGui;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.MapDecoration;
@@ -123,49 +123,49 @@ public class MapRenderer implements AutoCloseable {
             for (MapDecoration mapDecoration : this.mapData.decorations.values()) {
                 if (!bl || mapDecoration.isVisibleInItemFrame()) {
                     MapRenderer.this.textureManager.bind(MapRenderer.MAP_ICONS_LOCATION);
-                    GlStateManager.pushMatrix();
-                    GlStateManager.translatef(0.0F + mapDecoration.getX() / 2.0F + 64.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F, -0.02F);
-                    GlStateManager.rotatef(mapDecoration.getRotation() * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.scalef(4.0F, 4.0F, 3.0F);
-                    GlStateManager.translatef(-0.125F, 0.125F, 0.0F);
+                    GlStateManager.m_55305366();
+                    GlStateManager.m_36201038(0.0F + mapDecoration.getX() / 2.0F + 64.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F, -0.02F);
+                    GlStateManager.m_51248307(mapDecoration.getRotation() * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.m_77345436(4.0F, 4.0F, 3.0F);
+                    GlStateManager.m_36201038(-0.125F, 0.125F, 0.0F);
                     byte b = mapDecoration.getType();
                     float g = (b % 16 + 0) / 16.0F;
                     float h = (b / 16 + 0) / 16.0F;
                     float l = (b % 16 + 1) / 16.0F;
                     float m = (b / 16 + 1) / 16.0F;
                     bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
                     float n = -0.001F;
                     bufferBuilder.vertex(-1.0, 1.0, k * -0.001F).texture(g, h).nextVertex();
                     bufferBuilder.vertex(1.0, 1.0, k * -0.001F).texture(l, h).nextVertex();
                     bufferBuilder.vertex(1.0, -1.0, k * -0.001F).texture(l, m).nextVertex();
                     bufferBuilder.vertex(-1.0, -1.0, k * -0.001F).texture(g, m).nextVertex();
                     tesselator.end();
-                    GlStateManager.popMatrix();
+                    GlStateManager.m_23590488();
                     if (mapDecoration.getName() != null) {
                         TextRenderer textRenderer = Minecraft.getInstance().textRenderer;
                         String string = mapDecoration.getName().getFormattedString();
                         float o = textRenderer.getWidth(string);
                         float p = MathHelper.clamp(25.0F / o, 0.0F, 6.0F / textRenderer.fontHeight);
-                        GlStateManager.pushMatrix();
-                        GlStateManager.translatef(
+                        GlStateManager.m_55305366();
+                        GlStateManager.m_36201038(
                             0.0F + mapDecoration.getX() / 2.0F + 64.0F - o * p / 2.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F + 4.0F, -0.025F
                         );
-                        GlStateManager.scalef(p, p, 1.0F);
+                        GlStateManager.m_77345436(p, p, 1.0F);
                         GameGui.fill(-1, -1, (int)o, textRenderer.fontHeight - 1, Integer.MIN_VALUE);
-                        GlStateManager.translatef(0.0F, 0.0F, -0.1F);
+                        GlStateManager.m_36201038(0.0F, 0.0F, -0.1F);
                         textRenderer.draw(string, 0.0F, 0.0F, -1);
-                        GlStateManager.popMatrix();
+                        GlStateManager.m_23590488();
                     }
 
                     k++;
                 }
             }
 
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef(0.0F, 0.0F, -0.04F);
-            GlStateManager.scalef(1.0F, 1.0F, 1.0F);
-            GlStateManager.popMatrix();
+            GlStateManager.m_55305366();
+            GlStateManager.m_36201038(0.0F, 0.0F, -0.04F);
+            GlStateManager.m_77345436(1.0F, 1.0F, 1.0F);
+            GlStateManager.m_23590488();
         }
 
         @Override

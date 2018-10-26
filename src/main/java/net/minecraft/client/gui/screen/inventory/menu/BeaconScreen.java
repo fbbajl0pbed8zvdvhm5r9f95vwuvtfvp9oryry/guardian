@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffects;
@@ -125,7 +125,7 @@ public class BeaconScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderMenuBackground(float f, int i, int j) {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
@@ -163,7 +163,7 @@ public class BeaconScreen extends InventoryMenuScreen {
         public void render(int i, int j, float f) {
             if (this.visible) {
                 Minecraft.getInstance().getTextureManager().bind(BeaconScreen.MENU_LOCATION);
-                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
                 this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
                 int k = 219;
                 int l = 0;

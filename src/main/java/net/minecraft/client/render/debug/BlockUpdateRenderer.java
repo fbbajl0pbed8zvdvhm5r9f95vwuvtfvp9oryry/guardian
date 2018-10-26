@@ -10,8 +10,8 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -54,7 +54,7 @@ public class BlockUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        GlStateManager.lineWidth(2.0F);
+        GlStateManager.m_16290917(2.0F);
         GlStateManager.disableTexture();
         GlStateManager.depthMask(false);
         int i = 200;

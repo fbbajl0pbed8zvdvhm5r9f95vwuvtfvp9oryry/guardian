@@ -3,11 +3,11 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.ThrownTridentModel;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.resource.Identifier;
@@ -23,14 +23,14 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
 
     public void render(TridentEntity tridentEntity, double d, double e, double f, float g, float h) {
         this.bindTexture(tridentEntity);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.pushMatrix();
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_55305366();
         GlStateManager.disableLighting();
-        GlStateManager.translatef((float)d, (float)e, (float)f);
-        GlStateManager.rotatef(tridentEntity.lastYaw + (tridentEntity.yaw - tridentEntity.lastYaw) * h - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(tridentEntity.lastPitch + (tridentEntity.pitch - tridentEntity.lastPitch) * h + 90.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_36201038((float)d, (float)e, (float)f);
+        GlStateManager.m_51248307(tridentEntity.lastYaw + (tridentEntity.yaw - tridentEntity.lastYaw) * h - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(tridentEntity.lastPitch + (tridentEntity.pitch - tridentEntity.lastPitch) * h + 90.0F, 0.0F, 0.0F, 1.0F);
         this.model.renderPole();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         this.renderLeash(tridentEntity, d, e, f, g, h);
         super.render(tridentEntity, d, e, f, g, h);
         GlStateManager.enableLighting();

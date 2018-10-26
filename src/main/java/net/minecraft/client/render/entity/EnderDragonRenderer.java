@@ -5,11 +5,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.EnderDragonDeathLayer;
 import net.minecraft.client.render.entity.layer.EnderDragonEyesLayer;
 import net.minecraft.client.render.model.entity.EnderDragonModel;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -29,9 +29,9 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
     protected void applyRotation(EnderDragonEntity enderDragonEntity, float f, float g, float h) {
         float i = (float)enderDragonEntity.getSegmentProperties(7, h)[0];
         float j = (float)(enderDragonEntity.getSegmentProperties(5, h)[1] - enderDragonEntity.getSegmentProperties(10, h)[1]);
-        GlStateManager.rotatef(-i, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(j * 10.0F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.translatef(0.0F, 0.0F, 1.0F);
+        GlStateManager.m_51248307(-i, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(j * 10.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_36201038(0.0F, 0.0F, 1.0F);
         if (enderDragonEntity.deathTicks > 0) {
             float k = (enderDragonEntity.deathTicks + h - 1.0F) / 20.0F * 1.6F;
             k = MathHelper.sqrt(k);
@@ -39,7 +39,7 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
                 k = 1.0F;
             }
 
-            GlStateManager.rotatef(k * this.getDeathYaw(enderDragonEntity), 0.0F, 0.0F, 1.0F);
+            GlStateManager.m_51248307(k * this.getDeathYaw(enderDragonEntity), 0.0F, 0.0F, 1.0F);
         }
     }
 
@@ -62,7 +62,7 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
             GlStateManager.disableTexture();
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-            GlStateManager.color4f(1.0F, 0.0F, 0.0F, 0.5F);
+            GlStateManager.m_64365553(1.0F, 0.0F, 0.0F, 0.5F);
             this.model.render(enderDragonEntity, f, g, h, i, j, k);
             GlStateManager.enableTexture();
             GlStateManager.disableBlend();
@@ -98,10 +98,10 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
         float q = (float)(n - j);
         float r = MathHelper.sqrt(o * o + q * q);
         float s = MathHelper.sqrt(o * o + p * p + q * q);
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)d, (float)e + 2.0F, (float)f);
-        GlStateManager.rotatef((float)(-Math.atan2(q, o)) * (180.0F / (float)Math.PI) - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef((float)(-Math.atan2(r, p)) * (180.0F / (float)Math.PI) - 90.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038((float)d, (float)e + 2.0F, (float)f);
+        GlStateManager.m_51248307((float)(-Math.atan2(q, o)) * (180.0F / (float)Math.PI) - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307((float)(-Math.atan2(r, p)) * (180.0F / (float)Math.PI) - 90.0F, 1.0F, 0.0F, 0.0F);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         Lighting.turnOff();
@@ -124,7 +124,7 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
         GlStateManager.enableCull();
         GlStateManager.shadeModel(7424);
         Lighting.turnOn();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
     }
 
     protected Identifier getTextureLocation(EnderDragonEntity enderDragonEntity) {

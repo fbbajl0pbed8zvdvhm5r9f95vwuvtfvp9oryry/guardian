@@ -11,10 +11,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderUtils;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -290,7 +290,7 @@ public class BookEditScreen extends Screen {
         }
 
         if (Screen.isPaste(i)) {
-            this.handleClipboardPaste(Formatting.strip(this.minecraft.keyboardHandler.getClipboard().replaceAll("\\r", "")));
+            this.handleClipboardPaste(SharedConstants.stripInvalidChars(Formatting.strip(this.minecraft.keyboardHandler.getClipboard().replaceAll("\\r", ""))));
             this.f_53866336 = this.f_59344135;
             return true;
         }
@@ -523,7 +523,7 @@ public class BookEditScreen extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         int k = (this.width - 192) / 2;
         int l = 2;
@@ -675,7 +675,7 @@ public class BookEditScreen extends Screen {
         this.m_87972154(c_408165394);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
-        GlStateManager.color4f(0.0F, 0.0F, 255.0F, 255.0F);
+        GlStateManager.m_64365553(0.0F, 0.0F, 255.0F, 255.0F);
         GlStateManager.disableTexture();
         GlStateManager.enableColorLogicOp();
         GlStateManager.logicOp(GlStateManager.LogicOp.OR_REVERSE);
@@ -981,7 +981,7 @@ public class BookEditScreen extends Screen {
         public void render(int i, int j, float f) {
             if (this.visible) {
                 boolean bl = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
-                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
                 Minecraft.getInstance().getTextureManager().bind(BookEditScreen.BACKGROUND_LOCATION);
                 int k = 0;
                 int l = 192;

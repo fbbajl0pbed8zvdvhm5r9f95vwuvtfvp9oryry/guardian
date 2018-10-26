@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
@@ -113,9 +113,9 @@ public class HorseModel extends Model {
         }
 
         if (bl) {
-            GlStateManager.pushMatrix();
-            GlStateManager.scalef(l, 0.5F + l * 0.5F, l);
-            GlStateManager.translatef(0.0F, 0.95F * (1.0F - l), 0.0F);
+            GlStateManager.m_55305366();
+            GlStateManager.m_77345436(l, 0.5F + l * 0.5F, l);
+            GlStateManager.m_36201038(0.0F, 0.95F * (1.0F - l), 0.0F);
         }
 
         this.leftFrontLeg.render(k);
@@ -123,24 +123,24 @@ public class HorseModel extends Model {
         this.leftHindLeg.render(k);
         this.rightHindLeg.render(k);
         if (bl) {
-            GlStateManager.popMatrix();
-            GlStateManager.pushMatrix();
-            GlStateManager.scalef(l, l, l);
-            GlStateManager.translatef(0.0F, 2.3F * (1.0F - l), 0.0F);
+            GlStateManager.m_23590488();
+            GlStateManager.m_55305366();
+            GlStateManager.m_77345436(l, l, l);
+            GlStateManager.m_36201038(0.0F, 2.3F * (1.0F - l), 0.0F);
         }
 
         this.mainBody.render(k);
         if (bl) {
-            GlStateManager.popMatrix();
-            GlStateManager.pushMatrix();
+            GlStateManager.m_23590488();
+            GlStateManager.m_55305366();
             float m = l + 0.1F * l;
-            GlStateManager.scalef(m, m, m);
-            GlStateManager.translatef(0.0F, 2.25F * (1.0F - m), 0.1F * (1.4F - m));
+            GlStateManager.m_77345436(m, m, m);
+            GlStateManager.m_36201038(0.0F, 2.25F * (1.0F - m), 0.1F * (1.4F - m));
         }
 
         this.head.render(k);
         if (bl) {
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
     }
 

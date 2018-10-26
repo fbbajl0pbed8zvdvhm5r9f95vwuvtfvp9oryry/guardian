@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.OcelotModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.resource.Identifier;
 
@@ -35,7 +35,7 @@ public class OcelotRenderer extends MobRenderer<OcelotEntity> {
     protected void applyScale(OcelotEntity ocelotEntity, float f) {
         super.applyScale(ocelotEntity, f);
         if (ocelotEntity.isTamed()) {
-            GlStateManager.scalef(0.8F, 0.8F, 0.8F);
+            GlStateManager.m_77345436(0.8F, 0.8F, 0.8F);
         }
     }
 }

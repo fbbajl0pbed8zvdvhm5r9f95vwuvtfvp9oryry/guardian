@@ -3,7 +3,7 @@ package net.minecraft.client.gui.toast;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
@@ -28,7 +28,7 @@ public class SystemToast implements Toast {
         }
 
         toastGui.getMinecraft().getTextureManager().bind(TOASTS_LOCATION);
-        GlStateManager.color3f(1.0F, 1.0F, 1.0F);
+        GlStateManager.m_38257475(1.0F, 1.0F, 1.0F);
         toastGui.drawTexture(0, 0, 0, 64, 160, 32);
         if (this.description == null) {
             toastGui.getMinecraft().textRenderer.draw(this.title, 18.0F, 12.0F, -256);

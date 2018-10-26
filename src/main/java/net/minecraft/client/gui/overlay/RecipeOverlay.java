@@ -11,8 +11,8 @@ import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;
@@ -117,10 +117,10 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
             this.time += f;
             Lighting.turnOnGui();
             GlStateManager.enableBlend();
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             this.minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef(0.0F, 0.0F, 170.0F);
+            GlStateManager.m_55305366();
+            GlStateManager.m_36201038(0.0F, 0.0F, 170.0F);
             int k = this.buttons.size() <= 16 ? 4 : 5;
             int l = Math.min(this.buttons.size(), k);
             int m = MathHelper.ceil((float)this.buttons.size() / k);
@@ -136,7 +136,7 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
                 recipeButton.render(i, j, f);
             }
 
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
     }
 
@@ -238,17 +238,17 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
             this.drawTexture(this.x, this.y, k, l, this.width, this.height);
 
             for (RecipeOverlay.RecipeButton.C_70005236 c_70005236 : this.f_75362173) {
-                GlStateManager.pushMatrix();
+                GlStateManager.m_55305366();
                 float g = 0.42F;
                 int m = (int)((this.x + c_70005236.f_06799816) / 0.42F - 3.0F);
                 int n = (int)((this.y + c_70005236.f_65663180) / 0.42F - 3.0F);
-                GlStateManager.scalef(0.42F, 0.42F, 1.0F);
+                GlStateManager.m_77345436(0.42F, 0.42F, 1.0F);
                 GlStateManager.enableLighting();
                 RecipeOverlay.this.minecraft
                     .getItemRenderer()
                     .renderGuiItem(c_70005236.f_80392299[MathHelper.floor(RecipeOverlay.this.time / 30.0F) % c_70005236.f_80392299.length], m, n);
                 GlStateManager.disableLighting();
-                GlStateManager.popMatrix();
+                GlStateManager.m_23590488();
             }
 
             GlStateManager.disableAlphaTest();

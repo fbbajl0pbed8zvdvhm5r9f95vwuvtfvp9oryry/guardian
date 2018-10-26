@@ -16,12 +16,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.BufferUploader;
 import net.minecraft.client.render.vertex.VertexBuffer;
 import net.minecraft.client.render.vertex.VertexBufferUploader;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.Utils;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.MathHelper;
@@ -205,12 +205,12 @@ public class ChunkRenderDispatcher {
     }
 
     private void uploadGlList(BufferBuilder bufferBuilder, int i, RenderChunk renderChunk) {
-        GlStateManager.newList(i, 4864);
-        GlStateManager.pushMatrix();
+        GlStateManager.m_44138933(i, 4864);
+        GlStateManager.m_55305366();
         renderChunk.glMultMatrix();
         this.bufferUploader.end(bufferBuilder);
-        GlStateManager.popMatrix();
-        GlStateManager.endList();
+        GlStateManager.m_23590488();
+        GlStateManager.m_03806674();
     }
 
     private void uploadBuffer(BufferBuilder bufferBuilder, VertexBuffer vertexBuffer) {

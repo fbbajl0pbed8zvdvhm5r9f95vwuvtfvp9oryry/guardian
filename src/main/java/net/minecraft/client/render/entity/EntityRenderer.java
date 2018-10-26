@@ -10,12 +10,12 @@ import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.RenderType;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -99,19 +99,19 @@ public abstract class EntityRenderer<T extends Entity> {
         TextureAtlas textureAtlas = Minecraft.getInstance().getBlocksAtlas();
         TextureAtlasSprite textureAtlasSprite = textureAtlas.getSprite(ModelBakery.FIRE_0_LOCATION);
         TextureAtlasSprite textureAtlasSprite2 = textureAtlas.getSprite(ModelBakery.FIRE_1_LOCATION);
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)d, (float)e, (float)f);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038((float)d, (float)e, (float)f);
         float h = entity.width * 1.4F;
-        GlStateManager.scalef(h, h, h);
+        GlStateManager.m_77345436(h, h, h);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         float i = 0.5F;
         float j = 0.0F;
         float k = entity.height / h;
         float l = (float)(entity.y - entity.getShape().minY);
-        GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.translatef(0.0F, 0.0F, -0.3F + (int)k * 0.02F);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_51248307(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_36201038(0.0F, 0.0F, -0.3F + (int)k * 0.02F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         float m = 0.0F;
         int n = 0;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
@@ -141,7 +141,7 @@ public abstract class EntityRenderer<T extends Entity> {
         }
 
         tesselator.end();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         GlStateManager.enableLighting();
     }
 
@@ -184,7 +184,7 @@ public abstract class EntityRenderer<T extends Entity> {
         }
 
         tesselator.end();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableBlend();
         GlStateManager.depthMask(true);
     }
@@ -228,7 +228,7 @@ public abstract class EntityRenderer<T extends Entity> {
         GlStateManager.disableTexture();
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         bufferBuilder.offset(d, e, f);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_NORMAL);
         bufferBuilder.vertex(box.minX, box.maxY, box.minZ).normal(0.0F, 0.0F, -1.0F).nextVertex();

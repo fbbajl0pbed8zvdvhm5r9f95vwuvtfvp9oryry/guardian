@@ -3,12 +3,12 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -23,11 +23,11 @@ public class ProjectileRenderer extends EntityRenderer<ProjectileEntity> {
     }
 
     public void render(ProjectileEntity projectileEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         this.bindTexture(projectileEntity);
-        GlStateManager.translatef((float)d, (float)e, (float)f);
+        GlStateManager.m_36201038((float)d, (float)e, (float)f);
         GlStateManager.enableRescaleNormal();
-        GlStateManager.scalef(this.speed, this.speed, this.speed);
+        GlStateManager.m_77345436(this.speed, this.speed, this.speed);
         TextureAtlasSprite textureAtlasSprite = Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(Items.FIRE_CHARGE);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
@@ -38,8 +38,8 @@ public class ProjectileRenderer extends EntityRenderer<ProjectileEntity> {
         float m = 1.0F;
         float n = 0.5F;
         float o = 0.25F;
-        GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_51248307(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(projectileEntity));
@@ -57,7 +57,7 @@ public class ProjectileRenderer extends EntityRenderer<ProjectileEntity> {
         }
 
         GlStateManager.disableRescaleNormal();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         super.render(projectileEntity, d, e, f, g, h);
     }
 

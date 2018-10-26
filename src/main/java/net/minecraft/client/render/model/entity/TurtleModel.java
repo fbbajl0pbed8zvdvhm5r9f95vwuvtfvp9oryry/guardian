@@ -3,7 +3,7 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.util.math.MathHelper;
@@ -47,35 +47,35 @@ public class TurtleModel extends QuadrupedModel {
         TurtleEntity turtleEntity = (TurtleEntity)entity;
         if (this.isBaby) {
             float l = 6.0F;
-            GlStateManager.pushMatrix();
-            GlStateManager.scalef(0.16666667F, 0.16666667F, 0.16666667F);
-            GlStateManager.translatef(0.0F, 120.0F * k, 0.0F);
+            GlStateManager.m_55305366();
+            GlStateManager.m_77345436(0.16666667F, 0.16666667F, 0.16666667F);
+            GlStateManager.m_36201038(0.0F, 120.0F * k, 0.0F);
             this.head.render(k);
             this.body.render(k);
             this.backRightLeg.render(k);
             this.backLeftLeg.render(k);
             this.frontRightLeg.render(k);
             this.frontLeftLeg.render(k);
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         } else {
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             if (turtleEntity.hasEgg()) {
-                GlStateManager.translatef(0.0F, -0.08F, 0.0F);
+                GlStateManager.m_36201038(0.0F, -0.08F, 0.0F);
             }
 
             this.head.render(k);
             this.body.render(k);
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             this.backRightLeg.render(k);
             this.backLeftLeg.render(k);
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
             this.frontRightLeg.render(k);
             this.frontLeftLeg.render(k);
             if (turtleEntity.hasEgg()) {
                 this.egg.render(k);
             }
 
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
     }
 

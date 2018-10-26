@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.Vec3d;
@@ -27,12 +27,12 @@ public class ElytraModel extends Model {
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableCull();
         if (entity instanceof LivingEntity && ((LivingEntity)entity).isBaby()) {
-            GlStateManager.pushMatrix();
-            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-            GlStateManager.translatef(0.0F, 1.5F, -0.1F);
+            GlStateManager.m_55305366();
+            GlStateManager.m_77345436(0.5F, 0.5F, 0.5F);
+            GlStateManager.m_36201038(0.0F, 1.5F, -0.1F);
             this.rightWing.render(k);
             this.leftWing.render(k);
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         } else {
             this.rightWing.render(k);
             this.leftWing.render(k);

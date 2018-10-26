@@ -23,10 +23,10 @@ import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.entity.ShulkerModel;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -113,7 +113,7 @@ public class BlockEntityRenderDispatcher {
             int k = j % 65536;
             int l = j / 65536;
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, k, l);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             BlockPos blockPos = blockEntity.getPos();
             this.render(blockEntity, blockPos.getX() - offsetX, blockPos.getY() - offsetY, blockPos.getZ() - offsetZ, f, i, false);
         }

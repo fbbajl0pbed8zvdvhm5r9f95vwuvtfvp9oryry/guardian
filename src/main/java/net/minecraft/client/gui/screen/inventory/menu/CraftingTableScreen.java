@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;
@@ -92,7 +92,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
 
     @Override
     protected void renderMenuBackground(float f, int i, int j) {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = this.x;
         int l = (this.height - this.backgroundHeight) / 2;

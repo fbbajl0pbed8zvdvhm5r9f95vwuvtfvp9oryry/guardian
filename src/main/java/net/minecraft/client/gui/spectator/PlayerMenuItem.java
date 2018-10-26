@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
@@ -45,7 +45,7 @@ public class PlayerMenuItem implements SpectatorMenuItem {
     @Override
     public void render(float f, int i) {
         Minecraft.getInstance().getTextureManager().bind(this.texture);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, i / 255.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, i / 255.0F);
         GuiElement.drawTexture(2, 2, 8.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
         GuiElement.drawTexture(2, 2, 40.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
     }

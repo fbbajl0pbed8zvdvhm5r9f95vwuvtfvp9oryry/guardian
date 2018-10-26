@@ -56,12 +56,12 @@ import net.minecraft.client.entity.particle.WaterCurrentDownParticle;
 import net.minecraft.client.entity.particle.WaterSplashParticle;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.block.RenderType;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleType;
@@ -303,7 +303,7 @@ public class ParticleManager {
                             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
                     }
 
-                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
                     Tesselator tesselator = Tesselator.getInstance();
                     BufferBuilder bufferBuilder = tesselator.getBuffer();
                     bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);

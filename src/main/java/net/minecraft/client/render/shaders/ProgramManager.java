@@ -4,7 +4,7 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Effect;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.renderer.system.GLX;
 import net.minecraft.server.ChainedJsonException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

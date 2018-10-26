@@ -11,7 +11,7 @@ import net.minecraft.client.gui.ChatMessage;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.render.TextRenderUtils;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -46,9 +46,9 @@ public class ChatGui extends GuiElement {
 
                 double e = this.getChatScale();
                 int l = MathHelper.ceil(this.getWidth() / e);
-                GlStateManager.pushMatrix();
-                GlStateManager.translatef(2.0F, 8.0F, 0.0F);
-                GlStateManager.scaled(e, e, 1.0);
+                GlStateManager.m_55305366();
+                GlStateManager.m_36201038(2.0F, 8.0F, 0.0F);
+                GlStateManager.m_55521633(e, e, 1.0);
                 int m = 0;
 
                 for (int n = 0; n + this.scroll < this.trimmedMessages.size() && n < j; n++) {
@@ -84,7 +84,7 @@ public class ChatGui extends GuiElement {
 
                 if (bl) {
                     int s = this.minecraft.textRenderer.fontHeight;
-                    GlStateManager.translatef(-3.0F, 0.0F, 0.0F);
+                    GlStateManager.m_36201038(-3.0F, 0.0F, 0.0F);
                     int t = k * s + k;
                     int u = m * s + m;
                     int v = this.scroll * u / k;
@@ -97,7 +97,7 @@ public class ChatGui extends GuiElement {
                     }
                 }
 
-                GlStateManager.popMatrix();
+                GlStateManager.m_23590488();
             }
         }
     }

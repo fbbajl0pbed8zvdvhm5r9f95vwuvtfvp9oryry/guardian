@@ -10,10 +10,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
 import net.minecraft.client.world.color.BlockColors;
@@ -313,13 +313,13 @@ public class BlockModelRenderer {
     }
 
     public void render(BakedModel bakedModel, BlockState blockState, float f, boolean bl) {
-        GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(90.0F, 0.0F, 1.0F, 0.0F);
         int i = this.colors.get(blockState, null, null, 0);
         float g = (i >> 16 & 0xFF) / 255.0F;
         float h = (i >> 8 & 0xFF) / 255.0F;
         float j = (i & 0xFF) / 255.0F;
         if (!bl) {
-            GlStateManager.color4f(f, f, f, 1.0F);
+            GlStateManager.m_64365553(f, f, f, 1.0F);
         }
 
         this.render(blockState, bakedModel, f, g, h, j);

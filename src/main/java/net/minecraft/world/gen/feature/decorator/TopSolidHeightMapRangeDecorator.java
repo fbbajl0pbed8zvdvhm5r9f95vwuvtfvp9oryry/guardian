@@ -3,38 +3,33 @@ package net.minecraft.world.gen.feature.decorator;
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.function.Function;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
-import net.minecraft.world.gen.feature.Feature;
 
 public class TopSolidHeightMapRangeDecorator extends FeatureDecorator<RangeDecoratorConfiguration> {
     public TopSolidHeightMapRangeDecorator(Function<Dynamic<?>, ? extends RangeDecoratorConfiguration> function) {
         super(function);
     }
 
-    public <C extends Configuration> boolean place(
+    public Stream<BlockPos> place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
-        BlockPos blockPos,
         RangeDecoratorConfiguration rangeDecoratorConfiguration,
-        Feature<C> feature,
-        C configuration
+        BlockPos blockPos
     ) {
         int i = random.nextInt(rangeDecoratorConfiguration.max - rangeDecoratorConfiguration.min) + rangeDecoratorConfiguration.min;
-
-        for (int j = 0; j < i; j++) {
+        return IntStream.range(0, i).mapToObj(ix -> {
+            int j = random.nextInt(16);
             int k = random.nextInt(16);
-            int l = random.nextInt(16);
-            int m = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, blockPos.getX() + k, blockPos.getZ() + l);
-            feature.place(worldAccess, chunkGenerator, random, new BlockPos(blockPos.getX() + k, m, blockPos.getZ() + l), configuration);
-        }
-
-        return false;
+            int l = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, blockPos.getX() + j, blockPos.getZ() + k);
+            return new BlockPos(blockPos.getX() + j, l, blockPos.getZ() + k);
+        });
     }
 }
 

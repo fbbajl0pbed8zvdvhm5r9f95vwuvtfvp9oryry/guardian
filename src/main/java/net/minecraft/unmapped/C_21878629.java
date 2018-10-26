@@ -4,10 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.math.Matrix4f;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -23,15 +23,15 @@ public class C_21878629 {
     public void m_81295546(Minecraft minecraft, float f, float g) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
-        GlStateManager.matrixMode(5889);
-        GlStateManager.pushMatrix();
-        GlStateManager.loadIdentity();
-        GlStateManager.multMatrix(Matrix4f.m_73986996(85.0, (float)minecraft.window.getWidth() / minecraft.window.getHeight(), 0.05F, 10.0F));
-        GlStateManager.matrixMode(5888);
-        GlStateManager.pushMatrix();
-        GlStateManager.loadIdentity();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_76931806(5889);
+        GlStateManager.m_55305366();
+        GlStateManager.m_89802155();
+        GlStateManager.m_05864007(Matrix4f.m_73986996(85.0, (float)minecraft.window.getWidth() / minecraft.window.getHeight(), 0.05F, 10.0F));
+        GlStateManager.m_76931806(5888);
+        GlStateManager.m_55305366();
+        GlStateManager.m_89802155();
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_51248307(180.0F, 1.0F, 0.0F, 0.0F);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
         GlStateManager.disableCull();
@@ -45,13 +45,13 @@ public class C_21878629 {
         int i = 2;
 
         for (int j = 0; j < 4; j++) {
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             float h = (j % 2 / 2.0F - 0.5F) / 256.0F;
             float k = (j / 2 / 2.0F - 0.5F) / 256.0F;
             float l = 0.0F;
-            GlStateManager.translatef(h, k, 0.0F);
-            GlStateManager.rotatef(f, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(g, 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_36201038(h, k, 0.0F);
+            GlStateManager.m_51248307(f, 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_51248307(g, 0.0F, 1.0F, 0.0F);
 
             for (int m = 0; m < 6; m++) {
                 minecraft.getTextureManager().bind(this.f_41916823[m]);
@@ -102,16 +102,16 @@ public class C_21878629 {
                 tesselator.end();
             }
 
-            GlStateManager.popMatrix();
-            GlStateManager.colorMask(true, true, true, false);
+            GlStateManager.m_23590488();
+            GlStateManager.m_61633217(true, true, true, false);
         }
 
         bufferBuilder.offset(0.0, 0.0, 0.0);
-        GlStateManager.colorMask(true, true, true, true);
-        GlStateManager.matrixMode(5889);
-        GlStateManager.popMatrix();
-        GlStateManager.matrixMode(5888);
-        GlStateManager.popMatrix();
+        GlStateManager.m_61633217(true, true, true, true);
+        GlStateManager.m_76931806(5889);
+        GlStateManager.m_23590488();
+        GlStateManager.m_76931806(5888);
+        GlStateManager.m_23590488();
         GlStateManager.depthMask(true);
         GlStateManager.enableCull();
         GlStateManager.enableDepthTest();

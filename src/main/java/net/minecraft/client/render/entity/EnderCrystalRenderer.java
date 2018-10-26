@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.block.entity.EnderCrystalModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -24,8 +24,8 @@ public class EnderCrystalRenderer extends EntityRenderer<EnderCrystalEntity> {
 
     public void render(EnderCrystalEntity enderCrystalEntity, double d, double e, double f, float g, float h) {
         float i = enderCrystalEntity.renderTicks + h;
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)d, (float)e, (float)f);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038((float)d, (float)e, (float)f);
         this.bindTexture(ENDER_CRYSTAL_LOCATION);
         float j = MathHelper.sin(i * 0.2F) / 2.0F + 0.5F;
         j = j * j + j;
@@ -45,7 +45,7 @@ public class EnderCrystalRenderer extends EntityRenderer<EnderCrystalEntity> {
             GlStateManager.disableColorMaterial();
         }
 
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         BlockPos blockPos = enderCrystalEntity.getBeamTarget();
         if (blockPos != null) {
             this.bindTexture(EnderDragonRenderer.ENDER_CRYSTAL_BEAM_LOCATION);

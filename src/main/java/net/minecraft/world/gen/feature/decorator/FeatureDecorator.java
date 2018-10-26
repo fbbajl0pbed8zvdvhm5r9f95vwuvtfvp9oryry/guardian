@@ -2,7 +2,10 @@ package net.minecraft.world.gen.feature.decorator;
 
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
+import java.util.stream.Stream;
+import net.minecraft.unmapped.C_62232938;
 import net.minecraft.unmapped.C_80862044;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
@@ -11,7 +14,6 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EmeraldOreDecorator;
-import net.minecraft.world.gen.feature.Feature;
 
 public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
     public static final FeatureDecorator<CountDecoratorConfiguration> COUNT_HEIGHTMAP = m_28015774(
@@ -115,9 +117,6 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
     public static final FeatureDecorator<CountDecoratorConfiguration> LIGHT_GEM_CHANCE = m_28015774(
         "light_gem_chance", new LightGemChanceDecorator(CountDecoratorConfiguration::m_89037210)
     );
-    public static final FeatureDecorator<NoneDecoratorConfiguration> END_SPIKE = m_28015774(
-        "end_spike", new EndIslandDecorator(NoneDecoratorConfiguration::m_55733027)
-    );
     public static final FeatureDecorator<NoneDecoratorConfiguration> END_ISLAND = m_28015774(
         "end_island", new SmallEndIslandDecorator(NoneDecoratorConfiguration::m_55733027)
     );
@@ -141,14 +140,24 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
         return (DC)this.f_12344386.apply(dynamic);
     }
 
-    public abstract <C extends Configuration> boolean place(
+    protected <FC extends Configuration> boolean m_85131041(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         Random random,
         BlockPos blockPos,
         DC decoratorConfiguration,
-        Feature<C> feature,
-        C configuration
+        C_62232938<FC> c_62232938
+    ) {
+        AtomicBoolean atomicBoolean = new AtomicBoolean(false);
+        this.place(worldAccess, chunkGenerator, random, decoratorConfiguration, blockPos).forEach(blockPosx -> {
+            boolean bl = c_62232938.m_81244591(worldAccess, chunkGenerator, random, blockPosx);
+            atomicBoolean.set(atomicBoolean.get() || bl);
+        });
+        return atomicBoolean.get();
+    }
+
+    public abstract Stream<BlockPos> place(
+        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, DC decoratorConfiguration, BlockPos blockPos
     );
 
     @Override

@@ -4,11 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.entity.GuardianModel;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.resource.Identifier;
@@ -72,8 +72,8 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
             float k = (float)guardianEntity.world.getTime() + h;
             float l = k * 0.5F % 1.0F;
             float m = guardianEntity.getEyeHeight();
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef((float)d, (float)e + m, (float)f);
+            GlStateManager.m_55305366();
+            GlStateManager.m_36201038((float)d, (float)e + m, (float)f);
             Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.height * 0.5, h);
             Vec3d vec3d2 = this.getLerpedPos(guardianEntity, m, h);
             Vec3d vec3d3 = vec3d.subtract(vec3d2);
@@ -81,8 +81,8 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
             vec3d3 = vec3d3.normalize();
             float o = (float)Math.acos(vec3d3.y);
             float p = (float)Math.atan2(vec3d3.z, vec3d3.x);
-            GlStateManager.rotatef(((float) (Math.PI / 2) - p) * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(o * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_51248307(((float) (Math.PI / 2) - p) * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_51248307(o * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
             int q = 1;
             double r = k * 0.05 * -1.5;
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
@@ -131,7 +131,7 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
             bufferBuilder.vertex(eb, ob, fb).texture(1.0, tb).color(t, u, v, 255).nextVertex();
             bufferBuilder.vertex(cb, ob, db).texture(0.5, tb).color(t, u, v, 255).nextVertex();
             tesselator.end();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
     }
 

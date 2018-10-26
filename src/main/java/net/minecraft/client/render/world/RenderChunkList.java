@@ -5,7 +5,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
@@ -26,7 +26,7 @@ public abstract class RenderChunkList {
 
     public void glTranslatefOrigin(RenderChunk renderChunk) {
         BlockPos blockPos = renderChunk.getOrigin();
-        GlStateManager.translatef((float)(blockPos.getX() - this.x), (float)(blockPos.getY() - this.y), (float)(blockPos.getZ() - this.z));
+        GlStateManager.m_36201038((float)(blockPos.getX() - this.x), (float)(blockPos.getY() - this.y), (float)(blockPos.getZ() - this.z));
     }
 
     public void add(RenderChunk renderChunk, BlockLayer blockLayer) {

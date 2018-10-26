@@ -7,7 +7,7 @@ import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.entity.ShulkerRenderer;
 import net.minecraft.client.render.model.entity.ShulkerModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.item.DyeColor;
 import net.minecraft.util.math.Direction;
 
@@ -34,11 +34,11 @@ public class ShulkerBoxRenderer extends BlockEntityRenderer<ShulkerBoxBlockEntit
         GlStateManager.disableCull();
         if (i >= 0) {
             this.bindTexture(MINING_PROGRESS_LOCATIONS[i]);
-            GlStateManager.matrixMode(5890);
-            GlStateManager.pushMatrix();
-            GlStateManager.scalef(4.0F, 4.0F, 1.0F);
-            GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
-            GlStateManager.matrixMode(5888);
+            GlStateManager.m_76931806(5890);
+            GlStateManager.m_55305366();
+            GlStateManager.m_77345436(4.0F, 4.0F, 1.0F);
+            GlStateManager.m_36201038(0.0625F, 0.0625F, 0.0625F);
+            GlStateManager.m_76931806(5888);
         } else {
             DyeColor dyeColor = shulkerBoxBlockEntity.getColor();
             if (dyeColor == null) {
@@ -48,57 +48,57 @@ public class ShulkerBoxRenderer extends BlockEntityRenderer<ShulkerBoxBlockEntit
             }
         }
 
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         GlStateManager.enableRescaleNormal();
         if (i < 0) {
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
-        GlStateManager.translatef((float)d + 0.5F, (float)e + 1.5F, (float)f + 0.5F);
-        GlStateManager.scalef(1.0F, -1.0F, -1.0F);
-        GlStateManager.translatef(0.0F, 1.0F, 0.0F);
+        GlStateManager.m_36201038((float)d + 0.5F, (float)e + 1.5F, (float)f + 0.5F);
+        GlStateManager.m_77345436(1.0F, -1.0F, -1.0F);
+        GlStateManager.m_36201038(0.0F, 1.0F, 0.0F);
         float h = 0.9995F;
-        GlStateManager.scalef(0.9995F, 0.9995F, 0.9995F);
-        GlStateManager.translatef(0.0F, -1.0F, 0.0F);
+        GlStateManager.m_77345436(0.9995F, 0.9995F, 0.9995F);
+        GlStateManager.m_36201038(0.0F, -1.0F, 0.0F);
         switch (direction) {
             case DOWN:
-                GlStateManager.translatef(0.0F, 2.0F, 0.0F);
-                GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_36201038(0.0F, 2.0F, 0.0F);
+                GlStateManager.m_51248307(180.0F, 1.0F, 0.0F, 0.0F);
             case UP:
             default:
                 break;
             case NORTH:
-                GlStateManager.translatef(0.0F, 1.0F, 1.0F);
-                GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_36201038(0.0F, 1.0F, 1.0F);
+                GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
                 break;
             case SOUTH:
-                GlStateManager.translatef(0.0F, 1.0F, -1.0F);
-                GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_36201038(0.0F, 1.0F, -1.0F);
+                GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
                 break;
             case WEST:
-                GlStateManager.translatef(-1.0F, 1.0F, 0.0F);
-                GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(-90.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_36201038(-1.0F, 1.0F, 0.0F);
+                GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(-90.0F, 0.0F, 0.0F, 1.0F);
                 break;
             case EAST:
-                GlStateManager.translatef(1.0F, 1.0F, 0.0F);
-                GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_36201038(1.0F, 1.0F, 0.0F);
+                GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(90.0F, 0.0F, 0.0F, 1.0F);
         }
 
         this.model.getBase().render(0.0625F);
-        GlStateManager.translatef(0.0F, -shulkerBoxBlockEntity.getProgress(g) * 0.5F, 0.0F);
-        GlStateManager.rotatef(270.0F * shulkerBoxBlockEntity.getProgress(g), 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_36201038(0.0F, -shulkerBoxBlockEntity.getProgress(g) * 0.5F, 0.0F);
+        GlStateManager.m_51248307(270.0F * shulkerBoxBlockEntity.getProgress(g), 0.0F, 1.0F, 0.0F);
         this.model.getLid().render(0.0625F);
         GlStateManager.enableCull();
         GlStateManager.disableRescaleNormal();
-        GlStateManager.popMatrix();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_23590488();
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         if (i >= 0) {
-            GlStateManager.matrixMode(5890);
-            GlStateManager.popMatrix();
-            GlStateManager.matrixMode(5888);
+            GlStateManager.m_76931806(5890);
+            GlStateManager.m_23590488();
+            GlStateManager.m_76931806(5888);
         }
     }
 }

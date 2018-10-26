@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderUtils;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
@@ -96,10 +96,10 @@ public class DeathScreen extends Screen {
     public void render(int i, int j, float f) {
         boolean bl = this.minecraft.world.getData().isHardcore();
         this.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
-        GlStateManager.pushMatrix();
-        GlStateManager.scalef(2.0F, 2.0F, 2.0F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_77345436(2.0F, 2.0F, 2.0F);
         this.drawCenteredString(this.textRenderer, I18n.translate(bl ? "deathScreen.title.hardcore" : "deathScreen.title"), this.width / 2 / 2, 30, 16777215);
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         if (this.text != null) {
             this.drawCenteredString(this.textRenderer, this.text.getFormattedString(), this.width / 2, 85, 16777215);
         }

@@ -39,15 +39,16 @@ public class ChunkHolder {
     private final short[] dirtyBlocks = new short[64];
     private int blocksChanged;
     private int dirtySections;
+    private int f_47381544;
     private int f_01509105;
     private int f_29580497;
     private final C_04050123 f_52229468;
 
-    public ChunkHolder(ServerChunkCache serverChunkCache, ChunkPos chunkPos, int i, C_04050123 c_04050123, C_71214466 c_71214466) {
+    public ChunkHolder(ChunkPos chunkPos, int i, C_04050123 c_04050123, C_71214466 c_71214466) {
         this.pos = chunkPos;
         this.f_52229468 = c_04050123;
         this.f_45375066 = c_71214466;
-        this.m_98696975(serverChunkCache, ServerChunkCache.f_31875654 + 1, i);
+        this.m_80984410(i);
     }
 
     @Nullable
@@ -149,6 +150,7 @@ public class ChunkHolder {
                 }
             } else if (this.blocksChanged == 64) {
                 this.sendPacket(new WorldChunkS2CPacket(worldChunk, this.dirtySections), false, i);
+                this.f_47381544 = this.dirtySections << 1;
             } else if (this.blocksChanged != 0) {
                 this.sendPacket(new BlocksUpdateS2CPacket(this.blocksChanged, this.dirtyBlocks, worldChunk), false, i);
 
@@ -166,9 +168,18 @@ public class ChunkHolder {
             this.blocksChanged = 0;
             this.dirtySections = 0;
             if (this.f_29580497 != 0 || this.f_01509105 != 0) {
-                this.sendPacket(new C_08834914(worldChunk.getPos(), this.f_52229468, this.f_29580497, this.f_01509105), true, i);
+                this.sendPacket(
+                    new C_08834914(worldChunk.getPos(), this.f_52229468, this.f_29580497 & ~this.f_47381544, this.f_01509105 & ~this.f_47381544), true, i
+                );
+                int q = this.f_29580497 & this.f_47381544;
+                int r = this.f_01509105 & this.f_47381544;
+                if (q != 0 || r != 0) {
+                    this.sendPacket(new C_08834914(worldChunk.getPos(), this.f_52229468, q, r), false, i);
+                }
+
                 this.f_29580497 = 0;
                 this.f_01509105 = 0;
+                this.f_47381544 = this.f_47381544 & ~(this.f_29580497 & this.f_01509105);
             }
         }
     }
@@ -218,16 +229,18 @@ public class ChunkHolder {
         return this.f_60002653;
     }
 
-    public void m_98696975(ServerChunkCache serverChunkCache, int i, int j) {
-        this.f_60002653 = j;
-        if (j <= ServerChunkCache.f_31875654) {
-            this.m_76831749(m_18316989(j), serverChunkCache);
+    public void m_80984410(int i) {
+        this.f_60002653 = i;
+    }
+
+    protected void m_98696975(ServerChunkCache serverChunkCache) {
+        if (this.f_60002653 <= ServerChunkCache.f_31875654) {
+            this.m_76831749(m_18316989(this.f_60002653), serverChunkCache);
         }
 
-        ChunkHolder.C_75441385 c_75441385 = m_60429249(i);
-        ChunkHolder.C_75441385 c_754413852 = m_60429249(j);
-        boolean bl = c_75441385.m_68311977(ChunkHolder.C_75441385.TICKING);
-        boolean bl2 = c_754413852.m_68311977(ChunkHolder.C_75441385.TICKING);
+        ChunkHolder.C_75441385 c_75441385 = m_60429249(this.f_60002653);
+        boolean bl = this.f_51113260 != null;
+        boolean bl2 = c_75441385.m_68311977(ChunkHolder.C_75441385.TICKING);
         if (!bl && bl2) {
             CompletableFuture<ChunkAccess> completableFuture = this.m_76831749(ChunkStatus.FULL_CHUNK, serverChunkCache);
             this.f_51113260 = completableFuture.thenCompose(chunkAccess -> serverChunkCache.m_22019512((WorldChunk)chunkAccess));
@@ -237,8 +250,8 @@ public class ChunkHolder {
             this.f_51113260 = null;
         }
 
-        boolean bl3 = c_75441385.m_68311977(ChunkHolder.C_75441385.ENTITY_TICKING);
-        boolean bl4 = c_754413852.m_68311977(ChunkHolder.C_75441385.ENTITY_TICKING);
+        boolean bl3 = this.f_01061166 != null;
+        boolean bl4 = c_75441385.m_68311977(ChunkHolder.C_75441385.ENTITY_TICKING);
         if (!bl3 && bl4) {
             this.f_01061166 = serverChunkCache.m_97798409(this.pos);
         }

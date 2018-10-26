@@ -4,10 +4,10 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -51,8 +51,8 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
         );
-        GlStateManager.pushMatrix();
-        GlStateManager.translated(d + 0.5, e, f + 0.5);
+        GlStateManager.m_55305366();
+        GlStateManager.m_89474766(d + 0.5, e, f + 0.5);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         double o = Math.floorMod(l, 40L) + g;
@@ -61,8 +61,8 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         float r = fs[0];
         float s = fs[1];
         float t = fs[2];
-        GlStateManager.pushMatrix();
-        GlStateManager.rotated(o * 2.25 - 45.0, 0.0, 1.0, 0.0);
+        GlStateManager.m_55305366();
+        GlStateManager.m_44797292(o * 2.25 - 45.0, 0.0, 1.0, 0.0);
         double u = 0.0;
         double v = k;
         double w = k;
@@ -93,7 +93,7 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         bufferBuilder.vertex(0.0, i, v).texture(0.0, eb).color(r, s, t, 1.0F).nextVertex();
         bufferBuilder.vertex(0.0, n, v).texture(0.0, fb).color(r, s, t, 1.0F).nextVertex();
         tesselator.end();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -132,7 +132,7 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         bufferBuilder.vertex(u, i, v).texture(0.0, eb).color(r, s, t, 0.125F).nextVertex();
         bufferBuilder.vertex(u, n, v).texture(0.0, fb).color(r, s, t, 0.125F).nextVertex();
         tesselator.end();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         GlStateManager.enableLighting();
         GlStateManager.enableTexture();
         GlStateManager.depthMask(true);

@@ -1,4 +1,4 @@
-package net.minecraft.client.render.platform;
+package net.minecraft.client.renderer.system;
 
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
@@ -10,6 +10,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.math.Matrix4f;
+import net.minecraft.client.render.platform.DebugMemoryUntracker;
+import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.util.Utils;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
@@ -18,6 +20,8 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class GlStateManager {
+    private static final int f_27062792 = 8;
+    private static final int f_61108307 = 8;
     private static final FloatBuffer MATRIX_BUFFER = Utils.make(
         MemoryUtil.memAllocFloat(16), floatBuffer -> DebugMemoryUntracker.untrack(MemoryUtil.memAddress(floatBuffer))
     );
@@ -51,6 +55,10 @@ public class GlStateManager {
 
     public static void pushLightingAttributes() {
         GL11.glPushAttrib(8256);
+    }
+
+    public static void m_73215225() {
+        GL11.glPushAttrib(270336);
     }
 
     public static void popAttributes() {
@@ -264,12 +272,12 @@ public class GlStateManager {
     }
 
     public static void cullFace(GlStateManager.CullFace cullFace) {
-        cullFace(cullFace.mode);
+        cullFace(cullFace.value);
     }
 
     private static void cullFace(int i) {
-        if (i != CULL.mode) {
-            CULL.mode = i;
+        if (i != CULL.face) {
+            CULL.face = i;
             GL11.glCullFace(i);
         }
     }
@@ -279,10 +287,18 @@ public class GlStateManager {
     }
 
     public static void enablePolygonOffset() {
-        POLYGON_OFFSET.fill.enable();
+        POLYGON_OFFSET.state.enable();
     }
 
     public static void disablePolygonOffset() {
+        POLYGON_OFFSET.state.disable();
+    }
+
+    public static void enablePolygonOffsetFill() {
+        POLYGON_OFFSET.fill.enable();
+    }
+
+    public static void disablePolygonOffsetFill() {
         POLYGON_OFFSET.fill.disable();
     }
 
@@ -416,6 +432,10 @@ public class GlStateManager {
         GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, q);
     }
 
+    public static void copyTexSubImage(int i, int j, int k, int l, int m, int n, int o, int p) {
+        GL11.glCopyTexSubImage2D(i, j, k, l, m, n, o, p);
+    }
+
     public static void getTexImage(int i, int j, int k, int l, long m) {
         GL11.glGetTexImage(i, j, k, l, m);
     }
@@ -451,200 +471,261 @@ public class GlStateManager {
         GL11.glViewport(i, j, k, l);
     }
 
-    public static void colorMask(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
-        if (bl != COLOR_MASK.r || bl2 != COLOR_MASK.g || bl3 != COLOR_MASK.b || bl4 != COLOR_MASK.a) {
-            COLOR_MASK.r = bl;
-            COLOR_MASK.g = bl2;
-            COLOR_MASK.b = bl3;
-            COLOR_MASK.a = bl4;
+    public static void m_61633217(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+        if (bl != COLOR_MASK.f_26911978 || bl2 != COLOR_MASK.f_25899993 || bl3 != COLOR_MASK.f_13074009 || bl4 != COLOR_MASK.f_87542434) {
+            COLOR_MASK.f_26911978 = bl;
+            COLOR_MASK.f_25899993 = bl2;
+            COLOR_MASK.f_13074009 = bl3;
+            COLOR_MASK.f_87542434 = bl4;
             GL11.glColorMask(bl, bl2, bl3, bl4);
         }
     }
 
-    public static void clearDepth(double d) {
-        if (d != CLEAR.depth) {
-            CLEAR.depth = d;
+    public static void m_77293199(int i, int j, int k) {
+        if (i != STENCIL.f_39793188.f_33542524 || i != STENCIL.f_39793188.f_49316975 || i != STENCIL.f_39793188.f_90054541) {
+            STENCIL.f_39793188.f_33542524 = i;
+            STENCIL.f_39793188.f_49316975 = j;
+            STENCIL.f_39793188.f_90054541 = k;
+            GL11.glStencilFunc(i, j, k);
+        }
+    }
+
+    public static void m_70792911(int i) {
+        if (i != STENCIL.f_58154679) {
+            STENCIL.f_58154679 = i;
+            GL11.glStencilMask(i);
+        }
+    }
+
+    public static void m_28388120(int i, int j, int k) {
+        if (i != STENCIL.f_48634417 || j != STENCIL.f_99887592 || k != STENCIL.f_66970307) {
+            STENCIL.f_48634417 = i;
+            STENCIL.f_99887592 = j;
+            STENCIL.f_66970307 = k;
+            GL11.glStencilOp(i, j, k);
+        }
+    }
+
+    public static void m_36537441(double d) {
+        if (d != CLEAR.f_58816562) {
+            CLEAR.f_58816562 = d;
             GL11.glClearDepth(d);
         }
     }
 
-    public static void clearColor(float f, float g, float h, float i) {
-        if (f != CLEAR.color.r || g != CLEAR.color.g || h != CLEAR.color.b || i != CLEAR.color.a) {
-            CLEAR.color.r = f;
-            CLEAR.color.g = g;
-            CLEAR.color.b = h;
-            CLEAR.color.a = i;
+    public static void m_50954362(float f, float g, float h, float i) {
+        if (f != CLEAR.f_93911007.f_50730622 || g != CLEAR.f_93911007.f_19852135 || h != CLEAR.f_93911007.f_24032310 || i != CLEAR.f_93911007.f_38592913) {
+            CLEAR.f_93911007.f_50730622 = f;
+            CLEAR.f_93911007.f_19852135 = g;
+            CLEAR.f_93911007.f_24032310 = h;
+            CLEAR.f_93911007.f_38592913 = i;
             GL11.glClearColor(f, g, h, i);
         }
     }
 
-    public static void clear(int i) {
-        GL11.glClear(i);
-        if (Minecraft.IS_MAC) {
-            getError();
+    public static void m_76341432(int i) {
+        if (i != CLEAR.f_93130936) {
+            CLEAR.f_93130936 = i;
+            GL11.glClearStencil(i);
         }
     }
 
-    public static void matrixMode(int i) {
+    public static void m_10221654(int i) {
+        GL11.glClear(i);
+        if (Minecraft.IS_MAC) {
+            m_07769953();
+        }
+    }
+
+    public static void m_76931806(int i) {
         GL11.glMatrixMode(i);
     }
 
-    public static void loadIdentity() {
+    public static void m_89802155() {
         GL11.glLoadIdentity();
     }
 
-    public static void pushMatrix() {
+    public static void m_55305366() {
         GL11.glPushMatrix();
     }
 
-    public static void popMatrix() {
+    public static void m_23590488() {
         GL11.glPopMatrix();
     }
 
-    public static void getFloat(int i, FloatBuffer floatBuffer) {
+    public static void m_29750671(int i, FloatBuffer floatBuffer) {
         GL11.glGetFloatv(i, floatBuffer);
     }
 
-    public static void ortho(double d, double e, double f, double g, double h, double i) {
+    public static Matrix4f m_18469628(int i) {
+        GL11.glGetFloatv(i, MATRIX_BUFFER);
+        ((Buffer)MATRIX_BUFFER).rewind();
+        Matrix4f matrix4f = new Matrix4f();
+        matrix4f.load(MATRIX_BUFFER);
+        ((Buffer)MATRIX_BUFFER).rewind();
+        return matrix4f;
+    }
+
+    public static void m_80062613(double d, double e, double f, double g, double h, double i) {
         GL11.glOrtho(d, e, f, g, h, i);
     }
 
-    public static void rotatef(float f, float g, float h, float i) {
+    public static void m_51248307(float f, float g, float h, float i) {
         GL11.glRotatef(f, g, h, i);
     }
 
-    public static void rotated(double d, double e, double f, double g) {
+    public static void m_44797292(double d, double e, double f, double g) {
         GL11.glRotated(d, e, f, g);
     }
 
-    public static void scalef(float f, float g, float h) {
+    public static void m_77345436(float f, float g, float h) {
         GL11.glScalef(f, g, h);
     }
 
-    public static void scaled(double d, double e, double f) {
+    public static void m_55521633(double d, double e, double f) {
         GL11.glScaled(d, e, f);
     }
 
-    public static void translatef(float f, float g, float h) {
+    public static void m_36201038(float f, float g, float h) {
         GL11.glTranslatef(f, g, h);
     }
 
-    public static void translated(double d, double e, double f) {
+    public static void m_89474766(double d, double e, double f) {
         GL11.glTranslated(d, e, f);
     }
 
-    public static void multMatrix(FloatBuffer floatBuffer) {
+    public static void m_95707439(FloatBuffer floatBuffer) {
         GL11.glMultMatrixf(floatBuffer);
     }
 
-    public static void multMatrix(Matrix4f matrix4f) {
+    public static void m_05864007(Matrix4f matrix4f) {
         matrix4f.store(MATRIX_BUFFER);
         ((Buffer)MATRIX_BUFFER).rewind();
         GL11.glMultMatrixf(MATRIX_BUFFER);
     }
 
-    public static void color4f(float f, float g, float h, float i) {
-        if (f != COLOR.r || g != COLOR.g || h != COLOR.b || i != COLOR.a) {
-            COLOR.r = f;
-            COLOR.g = g;
-            COLOR.b = h;
-            COLOR.a = i;
+    public static void m_64365553(float f, float g, float h, float i) {
+        if (f != COLOR.f_50730622 || g != COLOR.f_19852135 || h != COLOR.f_24032310 || i != COLOR.f_38592913) {
+            COLOR.f_50730622 = f;
+            COLOR.f_19852135 = g;
+            COLOR.f_24032310 = h;
+            COLOR.f_38592913 = i;
             GL11.glColor4f(f, g, h, i);
         }
     }
 
-    public static void color3f(float f, float g, float h) {
-        color4f(f, g, h, 1.0F);
+    public static void m_38257475(float f, float g, float h) {
+        m_64365553(f, g, h, 1.0F);
     }
 
-    public static void clearColor() {
-        COLOR.r = -1.0F;
-        COLOR.g = -1.0F;
-        COLOR.b = -1.0F;
-        COLOR.a = -1.0F;
+    public static void m_18420150(float f, float g) {
+        GL11.glTexCoord2f(f, g);
     }
 
-    public static void normalPointer(int i, int j, int k) {
+    public static void m_46514576(float f, float g, float h) {
+        GL11.glVertex3f(f, g, h);
+    }
+
+    public static void m_46595713() {
+        COLOR.f_50730622 = -1.0F;
+        COLOR.f_19852135 = -1.0F;
+        COLOR.f_24032310 = -1.0F;
+        COLOR.f_38592913 = -1.0F;
+    }
+
+    public static void m_99838765(int i, int j, int k) {
         GL11.glNormalPointer(i, j, k);
     }
 
-    public static void normalPointer(int i, int j, ByteBuffer byteBuffer) {
+    public static void m_82580333(int i, int j, ByteBuffer byteBuffer) {
         GL11.glNormalPointer(i, j, byteBuffer);
     }
 
-    public static void texCoordPointer(int i, int j, int k, int l) {
+    public static void m_87602261(int i, int j, int k, int l) {
         GL11.glTexCoordPointer(i, j, k, l);
     }
 
-    public static void texCoordPointer(int i, int j, int k, ByteBuffer byteBuffer) {
+    public static void m_86968774(int i, int j, int k, ByteBuffer byteBuffer) {
         GL11.glTexCoordPointer(i, j, k, byteBuffer);
     }
 
-    public static void vertexPointer(int i, int j, int k, int l) {
+    public static void m_33029712(int i, int j, int k, int l) {
         GL11.glVertexPointer(i, j, k, l);
     }
 
-    public static void vertexPointer(int i, int j, int k, ByteBuffer byteBuffer) {
+    public static void m_81950321(int i, int j, int k, ByteBuffer byteBuffer) {
         GL11.glVertexPointer(i, j, k, byteBuffer);
     }
 
-    public static void colorPointer(int i, int j, int k, int l) {
+    public static void m_47617628(int i, int j, int k, int l) {
         GL11.glColorPointer(i, j, k, l);
     }
 
-    public static void colorPointer(int i, int j, int k, ByteBuffer byteBuffer) {
+    public static void m_05535638(int i, int j, int k, ByteBuffer byteBuffer) {
         GL11.glColorPointer(i, j, k, byteBuffer);
     }
 
-    public static void disableClientState(int i) {
+    public static void m_13375089(int i) {
         GL11.glDisableClientState(i);
     }
 
-    public static void enableClientState(int i) {
+    public static void m_04088043(int i) {
         GL11.glEnableClientState(i);
     }
 
-    public static void drawArrays(int i, int j, int k) {
+    public static void m_13549568(int i) {
+        GL11.glBegin(i);
+    }
+
+    public static void m_38057753() {
+        GL11.glEnd();
+    }
+
+    public static void m_24285567(int i, int j, int k) {
         GL11.glDrawArrays(i, j, k);
     }
 
-    public static void lineWidth(float f) {
+    public static void m_16290917(float f) {
         GL11.glLineWidth(f);
     }
 
-    public static void callList(int i) {
+    public static void m_52628043(int i) {
         GL11.glCallList(i);
     }
 
-    public static void deleteLists(int i, int j) {
+    public static void m_40556201(int i, int j) {
         GL11.glDeleteLists(i, j);
     }
 
-    public static void newList(int i, int j) {
+    public static void m_44138933(int i, int j) {
         GL11.glNewList(i, j);
     }
 
-    public static void endList() {
+    public static void m_03806674() {
         GL11.glEndList();
     }
 
-    public static int genLists(int i) {
+    public static int m_09538430(int i) {
         return GL11.glGenLists(i);
     }
 
-    public static void pixelStore(int i, int j) {
+    public static void m_80586847(int i, int j) {
         GL11.glPixelStorei(i, j);
     }
 
-    public static void pixelTransfer(int i, float f) {
+    public static void m_06718792(int i, float f) {
         GL11.glPixelTransferf(i, f);
     }
 
-    public static void readPixels(int i, int j, int k, int l, int m, int n, long o) {
+    public static void m_32184916(int i, int j, int k, int l, int m, int n, ByteBuffer byteBuffer) {
+        GL11.glReadPixels(i, j, k, l, m, n, byteBuffer);
+    }
+
+    public static void m_94836473(int i, int j, int k, int l, int m, int n, long o) {
         GL11.glReadPixels(i, j, k, l, m, n, o);
     }
 
-    public static int getError() {
+    public static int m_07769953() {
         return GL11.glGetError();
     }
 
@@ -652,12 +733,20 @@ public class GlStateManager {
         return GL11.glGetString(i);
     }
 
-    public static void setProfile(GlStateManager.Profile profile) {
-        profile.apply();
+    public static void m_56938258(int i, IntBuffer intBuffer) {
+        GL11.glGetIntegerv(i, intBuffer);
     }
 
-    public static void unsetProfile(GlStateManager.Profile profile) {
-        profile.clean();
+    public static int m_25647647(int i) {
+        return GL11.glGetInteger(i);
+    }
+
+    public static void m_85985826(GlStateManager.Profile profile) {
+        profile.m_62919520();
+    }
+
+    public static void m_40276143(GlStateManager.Profile profile) {
+        profile.m_52655882();
     }
 
     @Environment(EnvType.CLIENT)
@@ -684,8 +773,9 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class Clear {
-        public double depth = 1.0;
-        public GlStateManager.Color color = new GlStateManager.Color(0.0F, 0.0F, 0.0F, 0.0F);
+        public double f_58816562 = 1.0;
+        public GlStateManager.Color f_93911007 = new GlStateManager.Color(0.0F, 0.0F, 0.0F, 0.0F);
+        public int f_93130936;
 
         private Clear() {
         }
@@ -693,20 +783,20 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class Color {
-        public float r = 1.0F;
-        public float g = 1.0F;
-        public float b = 1.0F;
-        public float a = 1.0F;
+        public float f_50730622 = 1.0F;
+        public float f_19852135 = 1.0F;
+        public float f_24032310 = 1.0F;
+        public float f_38592913 = 1.0F;
 
         public Color() {
             this(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         public Color(float f, float g, float h, float i) {
-            this.r = f;
-            this.g = g;
-            this.b = h;
-            this.a = i;
+            this.f_50730622 = f;
+            this.f_19852135 = g;
+            this.f_24032310 = h;
+            this.f_38592913 = i;
         }
     }
 
@@ -721,10 +811,10 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class ColorMask {
-        public boolean r = true;
-        public boolean g = true;
-        public boolean b = true;
-        public boolean a = true;
+        public boolean f_26911978 = true;
+        public boolean f_25899993 = true;
+        public boolean f_13074009 = true;
+        public boolean f_87542434 = true;
 
         private ColorMask() {
         }
@@ -743,7 +833,7 @@ public class GlStateManager {
     @Environment(EnvType.CLIENT)
     static class Cull {
         public GlStateManager.GlState state = new GlStateManager.GlState(2884);
-        public int mode = 1029;
+        public int face = 1029;
 
         private Cull() {
         }
@@ -755,10 +845,10 @@ public class GlStateManager {
         BACK(1029),
         FRONT_AND_BACK(1032);
 
-        public final int mode;
+        public final int value;
 
         CullFace(int i) {
-            this.mode = i;
+            this.value = i;
         }
     }
 
@@ -878,8 +968,8 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class PolygonOffset {
-        public GlStateManager.GlState fill = new GlStateManager.GlState(32823);
-        public GlStateManager.GlState line = new GlStateManager.GlState(10754);
+        public GlStateManager.GlState state = new GlStateManager.GlState(32823);
+        public GlStateManager.GlState fill = new GlStateManager.GlState(10754);
         public float factor;
         public float units;
 
@@ -891,7 +981,7 @@ public class GlStateManager {
     public enum Profile {
         DEFAULT {
             @Override
-            public void apply() {
+            public void m_62919520() {
                 GlStateManager.disableAlphaTest();
                 GlStateManager.alphaFunc(519, 0.0F);
                 GlStateManager.disableLighting();
@@ -980,34 +1070,34 @@ public class GlStateManager {
                 GlStateManager.disableNormalize();
                 GlStateManager.shadeModel(7425);
                 GlStateManager.disableRescaleNormal();
-                GlStateManager.colorMask(true, true, true, true);
-                GlStateManager.clearDepth(1.0);
-                GlStateManager.lineWidth(1.0F);
+                GlStateManager.m_61633217(true, true, true, true);
+                GlStateManager.m_36537441(1.0);
+                GlStateManager.m_16290917(1.0F);
                 GlStateManager.normal3f(0.0F, 0.0F, 1.0F);
                 GlStateManager.polygonMode(1028, 6914);
                 GlStateManager.polygonMode(1029, 6914);
             }
 
             @Override
-            public void clean() {
+            public void m_52655882() {
             }
         },
         PLAYER_SKIN {
             @Override
-            public void apply() {
+            public void m_62919520() {
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             }
 
             @Override
-            public void clean() {
+            public void m_52655882() {
                 GlStateManager.disableBlend();
             }
         },
         TRANSPARENT_MODEL {
             @Override
-            public void apply() {
-                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.15F);
+            public void m_62919520() {
+                GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 0.15F);
                 GlStateManager.depthMask(false);
                 GlStateManager.enableBlend();
                 GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -1015,7 +1105,7 @@ public class GlStateManager {
             }
 
             @Override
-            public void clean() {
+            public void m_52655882() {
                 GlStateManager.disableBlend();
                 GlStateManager.alphaFunc(516, 0.1F);
                 GlStateManager.depthMask(true);
@@ -1025,9 +1115,9 @@ public class GlStateManager {
         Profile() {
         }
 
-        public abstract void apply();
+        public abstract void m_62919520();
 
-        public abstract void clean();
+        public abstract void m_52655882();
     }
 
     @Environment(EnvType.CLIENT)
@@ -1057,11 +1147,11 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class Stencil {
-        public GlStateManager.StencilFunc func = new GlStateManager.StencilFunc();
-        public int mask = -1;
-        public int fail = 7680;
-        public int zfail = 7680;
-        public int zpass = 7680;
+        public GlStateManager.StencilFunc f_39793188 = new GlStateManager.StencilFunc();
+        public int f_58154679 = -1;
+        public int f_48634417 = 7680;
+        public int f_99887592 = 7680;
+        public int f_66970307 = 7680;
 
         private Stencil() {
         }
@@ -1069,8 +1159,9 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class StencilFunc {
-        public int func = 519;
-        public int mask = -1;
+        public int f_33542524 = 519;
+        public int f_49316975;
+        public int f_90054541 = -1;
 
         private StencilFunc() {
         }

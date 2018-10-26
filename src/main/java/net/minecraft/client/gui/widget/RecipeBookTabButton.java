@@ -9,8 +9,8 @@ import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.crafting.RecipeBookGroup;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.render.entity.ItemRenderer;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.item.ItemStack;
@@ -46,10 +46,10 @@ public class RecipeBookTabButton extends ToggleButton {
         if (this.visible) {
             if (this.animationTime > 0.0F) {
                 float g = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-                GlStateManager.pushMatrix();
-                GlStateManager.translatef(this.x + 8, this.y + 12, 0.0F);
-                GlStateManager.scalef(1.0F, g, 1.0F);
-                GlStateManager.translatef(-(this.x + 8), -(this.y + 12), 0.0F);
+                GlStateManager.m_55305366();
+                GlStateManager.m_36201038(this.x + 8, this.y + 12, 0.0F);
+                GlStateManager.m_77345436(1.0F, g, 1.0F);
+                GlStateManager.m_36201038(-(this.x + 8), -(this.y + 12), 0.0F);
             }
 
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
@@ -71,7 +71,7 @@ public class RecipeBookTabButton extends ToggleButton {
                 m -= 2;
             }
 
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             this.drawTexture(m, this.y, k, l, this.width, this.height);
             GlStateManager.enableDepthTest();
             Lighting.turnOnGui();
@@ -80,7 +80,7 @@ public class RecipeBookTabButton extends ToggleButton {
             GlStateManager.enableLighting();
             Lighting.turnOff();
             if (this.animationTime > 0.0F) {
-                GlStateManager.popMatrix();
+                GlStateManager.m_23590488();
                 this.animationTime -= f;
             }
         }

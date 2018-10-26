@@ -10,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.dimension.TheEndDimension;
+import net.minecraft.world.gen.chunk.TheEndChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
@@ -48,6 +49,12 @@ public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
             } else {
                 this.setBlockState(worldAccess, mutable, Blocks.AIR.defaultState());
             }
+        }
+
+        BlockEntity blockEntity2 = worldAccess.getBlockEntity(blockPos);
+        if (blockEntity2 instanceof EndGatewayBlockEntity) {
+            EndGatewayBlockEntity endGatewayBlockEntity2 = (EndGatewayBlockEntity)blockEntity2;
+            endGatewayBlockEntity2.setExitPos(((TheEndChunkGenerator)chunkGenerator).getSpawnPoint());
         }
 
         return true;

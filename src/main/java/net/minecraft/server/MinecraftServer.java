@@ -40,6 +40,7 @@ import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
+import net.minecraft.client.FrameTimeLogger;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
@@ -171,6 +172,8 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
     private final LootTables lootTables = new LootTables();
     private final AdvancementManager advancements = new AdvancementManager();
     private final FunctionManager functions = new FunctionManager(this);
+    private final FrameTimeLogger f_18532875 = new FrameTimeLogger();
+    private long f_27232185 = Utils.getTimeNanos();
     private boolean enforceWhitelist;
     private boolean forceUpgrade;
     private float averageTickTime;
@@ -390,7 +393,7 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
 
         while (serverChunkCache.m_00985731()) {
             atomicLong.addAndGet(100L);
-            serverChunkCache.m_00355703(booleanSupplier);
+            serverChunkCache.m_00355703(booleanSupplier, this.profiler);
 
             while (booleanSupplier.getAsBoolean()) {
                 Thread.yield();
@@ -402,7 +405,7 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         }
 
         atomicLong.addAndGet(100L);
-        serverChunkCache.m_00355703(booleanSupplier);
+        serverChunkCache.m_00355703(booleanSupplier, this.profiler);
         this.logProgress(new TranslatableText("menu.preparingSpawn"), serverChunkCache.m_60783460());
 
         for (DimensionType dimensionType : DimensionType.getAll()) {
@@ -423,7 +426,7 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         }
 
         atomicLong.addAndGet(100L);
-        serverChunkCache.m_00355703(booleanSupplier);
+        serverChunkCache.m_00355703(booleanSupplier, this.profiler);
         LOGGER.info("Time elapsed: {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         this.clearProgress();
     }
@@ -535,7 +538,7 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w43b", 441));
+                this.status.setVersion(new ServerStatus.Version("18w43c", 442));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -547,8 +550,8 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
                         this.lastWarnTime = this.nextTickTime;
                     }
 
-                    this.tick(this::hasTimeLeft);
                     this.nextTickTime += 50L;
+                    this.tick(this::hasTimeLeft);
 
                     while (this.hasTimeLeft()) {
                         Thread.yield();
@@ -679,6 +682,8 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         this.profiler.push("tallying");
         long m = this.averageTickTimes[this.ticks % 100] = Utils.getTimeNanos() - l;
         this.averageTickTime = this.averageTickTime * 0.8F + (float)m / 1000000.0F * 0.19999999F;
+        long n = Utils.getTimeNanos();
+        this.f_18532875.log(n - l);
         this.profiler.pop();
         this.profiler.pop();
     }
@@ -882,7 +887,7 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
     }
 
     public String getGameVersion() {
-        return "18w43b";
+        return "18w43c";
     }
 
     public int getPlayerCount() {
@@ -1432,6 +1437,11 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
     @Environment(EnvType.CLIENT)
     public float getAverageTickTime() {
         return this.averageTickTime;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public FrameTimeLogger m_14131051() {
+        return this.f_18532875;
     }
 }
 

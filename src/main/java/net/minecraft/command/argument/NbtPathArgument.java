@@ -13,7 +13,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -22,6 +21,7 @@ import net.minecraft.nbt.NbtCollection;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
@@ -127,23 +127,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
     }
 
     private static Predicate<NbtElement> m_61868353(NbtCompound nbtCompound) {
-        return nbtElement -> {
-            if (nbtElement instanceof NbtCompound) {
-                NbtCompound nbtCompound2 = (NbtCompound)nbtElement;
-
-                for (String string : nbtCompound.getKeys()) {
-                    NbtElement nbtElement2 = nbtCompound.get(string);
-                    NbtElement nbtElement3 = nbtCompound2.get(string);
-                    if (!Objects.equals(nbtElement2, nbtElement3)) {
-                        return false;
-                    }
-                }
-
-                return true;
-            } else {
-                return false;
-            }
-        };
+        return nbtElement -> NbtUtils.matches(nbtCompound, nbtElement, true);
     }
 
     interface C_15993481 {

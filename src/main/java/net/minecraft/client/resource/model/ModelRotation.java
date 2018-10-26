@@ -8,11 +8,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.math.Quaternion;
 import net.minecraft.client.render.math.Vector3f;
+import net.minecraft.client.render.model.block.ModelState;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public enum ModelRotation {
+public enum ModelRotation implements ModelState {
     X0_Y0(0, 0),
     X0_Y90(0, 90),
     X0_Y180(0, 180),
@@ -49,6 +50,11 @@ public enum ModelRotation {
         this.rotation = quaternion;
         this.stepsX = MathHelper.abs(i / 90);
         this.stepsY = MathHelper.abs(j / 90);
+    }
+
+    @Override
+    public ModelRotation getRotation() {
+        return this;
     }
 
     public Quaternion getRotationVector() {

@@ -7,6 +7,7 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.WritableByteChannel;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -15,7 +16,8 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.renderer.system.GlStateManager;
+import net.minecraft.client.renderer.system.TextureUtil;
 import org.apache.commons.io.IOUtils;
 import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
@@ -77,7 +79,7 @@ public final class NativeImage implements AutoCloseable {
         ByteBuffer byteBuffer = null;
 
         try {
-            byteBuffer = TextureUtil.readResource(inputStream);
+            byteBuffer = TextureUtil.m_21306410(inputStream);
             ((Buffer)byteBuffer).rewind();
             return read(format, byteBuffer);
         } finally {
@@ -284,13 +286,13 @@ public final class NativeImage implements AutoCloseable {
         setFilter(bl, bl3);
         setClamp(bl2);
         if (n == this.getWidth()) {
-            GlStateManager.pixelStore(3314, 0);
+            GlStateManager.m_80586847(3314, 0);
         } else {
-            GlStateManager.pixelStore(3314, this.getWidth());
+            GlStateManager.m_80586847(3314, this.getWidth());
         }
 
-        GlStateManager.pixelStore(3316, l);
-        GlStateManager.pixelStore(3315, m);
+        GlStateManager.m_80586847(3316, l);
+        GlStateManager.m_80586847(3315, m);
         this.format.setUnpackPixelStorageState();
         GlStateManager.texSubImage2D(3553, i, j, k, n, o, this.format.glFormat(), 5121, this.pixels);
     }
@@ -312,13 +314,17 @@ public final class NativeImage implements AutoCloseable {
         this.checkAllocated();
         this.format.setPackPixelStorageState();
         if (bl) {
-            GlStateManager.pixelTransfer(3357, Float.MAX_VALUE);
+            GlStateManager.m_06718792(3357, Float.MAX_VALUE);
         }
 
-        GlStateManager.readPixels(0, 0, this.width, this.height, this.format.glFormat(), 5121, this.pixels);
+        GlStateManager.m_94836473(0, 0, this.width, this.height, this.format.glFormat(), 5121, this.pixels);
         if (bl) {
-            GlStateManager.pixelTransfer(3357, 0.0F);
+            GlStateManager.m_06718792(3357, 0.0F);
         }
+    }
+
+    public void write(String string) throws IOException {
+        this.write(FileSystems.getDefault().getPath(string));
     }
 
     public void write(File file) throws IOException {
@@ -480,11 +486,11 @@ public final class NativeImage implements AutoCloseable {
         }
 
         public void setPackPixelStorageState() {
-            GlStateManager.pixelStore(3333, this.components());
+            GlStateManager.m_80586847(3333, this.components());
         }
 
         public void setUnpackPixelStorageState() {
-            GlStateManager.pixelStore(3317, this.components());
+            GlStateManager.m_80586847(3317, this.components());
         }
 
         public int glFormat() {
@@ -540,7 +546,7 @@ public final class NativeImage implements AutoCloseable {
             this.glFormat = i;
         }
 
-        int glFormat() {
+        public int glFormat() {
             return this.glFormat;
         }
     }

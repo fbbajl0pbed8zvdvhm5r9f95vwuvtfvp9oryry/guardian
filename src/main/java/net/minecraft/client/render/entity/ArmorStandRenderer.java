@@ -8,7 +8,7 @@ import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.entity.ArmorStandArmorModel;
 import net.minecraft.client.render.model.entity.ArmorStandModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -41,10 +41,10 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStandEntity> {
     }
 
     protected void applyRotation(ArmorStandEntity armorStandEntity, float f, float g, float h) {
-        GlStateManager.rotatef(180.0F - g, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(180.0F - g, 0.0F, 1.0F, 0.0F);
         float i = (float)(armorStandEntity.world.getTime() - armorStandEntity.lastDamageTime) + h;
         if (i < 5.0F) {
-            GlStateManager.rotatef(MathHelper.sin(i / 1.5F * (float) Math.PI) * 3.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_51248307(MathHelper.sin(i / 1.5F * (float) Math.PI) * 3.0F, 0.0F, 1.0F, 0.0F);
         }
     }
 

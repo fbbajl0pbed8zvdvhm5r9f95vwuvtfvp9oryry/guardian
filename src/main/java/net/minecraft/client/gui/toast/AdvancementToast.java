@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementInfo;
 import net.minecraft.advancement.FrameType;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.sound.SoundEvents;
@@ -25,7 +25,7 @@ public class AdvancementToast implements Toast {
     @Override
     public Toast.Visibility render(ToastGui toastGui, long l) {
         toastGui.getMinecraft().getTextureManager().bind(TOASTS_LOCATION);
-        GlStateManager.color3f(1.0F, 1.0F, 1.0F);
+        GlStateManager.m_38257475(1.0F, 1.0F, 1.0F);
         AdvancementInfo advancementInfo = this.advancement.getInfo();
         toastGui.drawTexture(0, 0, 0, 0, 160, 32);
         if (advancementInfo != null) {

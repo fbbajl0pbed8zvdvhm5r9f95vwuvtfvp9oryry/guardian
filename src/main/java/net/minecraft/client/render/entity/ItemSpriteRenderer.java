@@ -3,8 +3,8 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -23,12 +23,12 @@ public class ItemSpriteRenderer<T extends Entity> extends EntityRenderer<T> {
 
     @Override
     public void render(T entity, double d, double e, double f, float g, float h) {
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)d, (float)e, (float)f);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038((float)d, (float)e, (float)f);
         GlStateManager.enableRescaleNormal();
-        GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307((this.dispatcher.options.perspective == 2 ? -1 : 1) * this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_51248307(180.0F, 0.0F, 1.0F, 0.0F);
         this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();
@@ -42,7 +42,7 @@ public class ItemSpriteRenderer<T extends Entity> extends EntityRenderer<T> {
         }
 
         GlStateManager.disableRescaleNormal();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         super.render(entity, d, e, f, g, h);
     }
 

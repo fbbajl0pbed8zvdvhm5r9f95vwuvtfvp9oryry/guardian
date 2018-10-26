@@ -5,11 +5,11 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
@@ -44,7 +44,7 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
         double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
         double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
         double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -79,7 +79,7 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
 
         tesselator.end();
         GlStateManager.enableTexture();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
     }
 }
 

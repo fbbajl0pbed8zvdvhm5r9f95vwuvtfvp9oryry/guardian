@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -14,10 +14,10 @@ public class EnchantingTableRenderer extends BlockEntityRenderer<EnchantingTable
     private final EnchantingTableBookModel bookModel = new EnchantingTableBookModel();
 
     public void render(EnchantingTableBlockEntity enchantingTableBlockEntity, double d, double e, double f, float g, int i) {
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)d + 0.5F, (float)e + 0.75F, (float)f + 0.5F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038((float)d + 0.5F, (float)e + 0.75F, (float)f + 0.5F);
         float h = enchantingTableBlockEntity.ticks + g;
-        GlStateManager.translatef(0.0F, 0.1F + MathHelper.sin(h * 0.1F) * 0.01F, 0.0F);
+        GlStateManager.m_36201038(0.0F, 0.1F + MathHelper.sin(h * 0.1F) * 0.01F, 0.0F);
         float j = enchantingTableBlockEntity.pageRotation - enchantingTableBlockEntity.lastPageRotation;
 
         while (j >= (float) Math.PI) {
@@ -29,8 +29,8 @@ public class EnchantingTableRenderer extends BlockEntityRenderer<EnchantingTable
         }
 
         float k = enchantingTableBlockEntity.lastPageRotation + j * g;
-        GlStateManager.rotatef(-k * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(80.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_51248307(-k * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(80.0F, 0.0F, 0.0F, 1.0F);
         this.bindTexture(BOOK_LOCATION);
         float l = enchantingTableBlockEntity.lastPageAngle + (enchantingTableBlockEntity.pageAngle - enchantingTableBlockEntity.lastPageAngle) * g + 0.25F;
         float m = enchantingTableBlockEntity.lastPageAngle + (enchantingTableBlockEntity.pageAngle - enchantingTableBlockEntity.lastPageAngle) * g + 0.75F;
@@ -56,7 +56,7 @@ public class EnchantingTableRenderer extends BlockEntityRenderer<EnchantingTable
             + (enchantingTableBlockEntity.pageTurningSpeed - enchantingTableBlockEntity.lastPageTurningSpeed) * g;
         GlStateManager.enableCull();
         this.bookModel.render(null, h, l, m, n, 0.0F, 0.0625F);
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
     }
 }
 

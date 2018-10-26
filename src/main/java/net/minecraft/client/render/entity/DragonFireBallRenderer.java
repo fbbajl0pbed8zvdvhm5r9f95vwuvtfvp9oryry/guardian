@@ -2,10 +2,10 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.resource.Identifier;
 
@@ -18,18 +18,18 @@ public class DragonFireBallRenderer extends EntityRenderer<DragonFireballEntity>
     }
 
     public void render(DragonFireballEntity dragonFireballEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         this.bindTexture(dragonFireballEntity);
-        GlStateManager.translatef((float)d, (float)e, (float)f);
+        GlStateManager.m_36201038((float)d, (float)e, (float)f);
         GlStateManager.enableRescaleNormal();
-        GlStateManager.scalef(2.0F, 2.0F, 2.0F);
+        GlStateManager.m_77345436(2.0F, 2.0F, 2.0F);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         float i = 1.0F;
         float j = 0.5F;
         float k = 0.25F;
-        GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_51248307(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(dragonFireballEntity));
@@ -47,7 +47,7 @@ public class DragonFireBallRenderer extends EntityRenderer<DragonFireballEntity>
         }
 
         GlStateManager.disableRescaleNormal();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         super.render(dragonFireballEntity, d, e, f, g, h);
     }
 

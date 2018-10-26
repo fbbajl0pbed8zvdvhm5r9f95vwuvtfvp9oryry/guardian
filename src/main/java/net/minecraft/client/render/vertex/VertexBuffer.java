@@ -3,8 +3,8 @@ package net.minecraft.client.render.vertex;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class VertexBuffer {
@@ -23,13 +23,13 @@ public class VertexBuffer {
 
     public void upload(ByteBuffer byteBuffer) {
         this.bind();
-        GLX.bufferData(GLX.GL_ARRAY_BUFFER, byteBuffer, 35044);
+        GLX.findBuffer(GLX.GL_ARRAY_BUFFER, byteBuffer, 35044);
         this.unbind();
         this.vertexCount = byteBuffer.limit() / this.format.getVertexSize();
     }
 
     public void draw(int i) {
-        GlStateManager.drawArrays(i, 0, this.vertexCount);
+        GlStateManager.m_24285567(i, 0, this.vertexCount);
     }
 
     public void unbind() {

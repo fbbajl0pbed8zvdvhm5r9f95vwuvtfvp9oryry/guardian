@@ -4,6 +4,7 @@ import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
@@ -51,11 +52,11 @@ public class Lighting {
     }
 
     public static void turnOnGui() {
-        GlStateManager.pushMatrix();
-        GlStateManager.rotatef(-30.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(165.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_51248307(-30.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(165.0F, 1.0F, 0.0F, 0.0F);
         turnOn();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
     }
 }
 

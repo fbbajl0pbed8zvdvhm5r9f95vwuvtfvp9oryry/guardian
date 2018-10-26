@@ -10,10 +10,10 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.text.Formatting;
@@ -159,10 +159,10 @@ public class CreditsScreen extends Screen {
         int m = this.height + 50;
         this.ticksOpen += f;
         float g = -this.ticksOpen * this.speed;
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef(0.0F, g, 0.0F);
+        GlStateManager.m_55305366();
+        GlStateManager.m_36201038(0.0F, g, 0.0F);
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
         this.drawTexture(l, m, 0, 0, 155, 44);
         this.drawTexture(l + 155, m, 0, 45, 155, 44);
@@ -175,7 +175,7 @@ public class CreditsScreen extends Screen {
             if (o == this.creditTextLines.size() - 1) {
                 float h = n + g - (this.height / 2 - 6);
                 if (h < 0.0F) {
-                    GlStateManager.translatef(0.0F, -h, 0.0F);
+                    GlStateManager.m_36201038(0.0F, -h, 0.0F);
                 }
             }
 
@@ -192,7 +192,7 @@ public class CreditsScreen extends Screen {
             n += 12;
         }
 
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         this.minecraft.getTextureManager().bind(VIGNETTE_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);

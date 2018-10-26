@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
@@ -55,8 +55,8 @@ public class DragonSkullModel extends Model {
         this.jaw.rotationX = (float)(Math.sin(f * (float) Math.PI * 0.2F) + 1.0) * 0.2F;
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.head.rotationX = j * (float) (Math.PI / 180.0);
-        GlStateManager.translatef(0.0F, -0.374375F, 0.0F);
-        GlStateManager.scalef(0.75F, 0.75F, 0.75F);
+        GlStateManager.m_36201038(0.0F, -0.374375F, 0.0F);
+        GlStateManager.m_77345436(0.75F, 0.75F, 0.75F);
         this.head.render(k);
     }
 }

@@ -41,8 +41,6 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.math.Vector3f;
 import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.shaders.ProgramManager;
@@ -55,6 +53,8 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.vertex.VertexBuffer;
 import net.minecraft.client.render.vertex.VertexFormat;
 import net.minecraft.client.render.vertex.VertexFormatElement;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
@@ -288,10 +288,10 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.darkSkyBuffer.upload(bufferBuilder.getBuffer());
         } else {
             this.darkSkyGlList = MemoryTracker.getLists(1);
-            GlStateManager.newList(this.darkSkyGlList, 4864);
+            GlStateManager.m_44138933(this.darkSkyGlList, 4864);
             this.renderSkyHemisphere(bufferBuilder, -16.0F, true);
             tesselator.end();
-            GlStateManager.endList();
+            GlStateManager.m_03806674();
         }
     }
 
@@ -315,10 +315,10 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.lightSkyBuffer.upload(bufferBuilder.getBuffer());
         } else {
             this.lightSkyGlList = MemoryTracker.getLists(1);
-            GlStateManager.newList(this.lightSkyGlList, 4864);
+            GlStateManager.m_44138933(this.lightSkyGlList, 4864);
             this.renderSkyHemisphere(bufferBuilder, 16.0F, false);
             tesselator.end();
-            GlStateManager.endList();
+            GlStateManager.m_03806674();
         }
     }
 
@@ -364,12 +364,12 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.starsBuffer.upload(bufferBuilder.getBuffer());
         } else {
             this.starsGlList = MemoryTracker.getLists(1);
-            GlStateManager.pushMatrix();
-            GlStateManager.newList(this.starsGlList, 4864);
+            GlStateManager.m_55305366();
+            GlStateManager.m_44138933(this.starsGlList, 4864);
             this.renderStars(bufferBuilder);
             tesselator.end();
-            GlStateManager.endList();
-            GlStateManager.popMatrix();
+            GlStateManager.m_03806674();
+            GlStateManager.m_23590488();
         }
     }
 
@@ -950,13 +950,13 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     private void renderLastChunks(BlockLayer blockLayer) {
         this.minecraft.gameRenderer.enableLightMap();
         if (GLX.useVbo()) {
-            GlStateManager.enableClientState(32884);
+            GlStateManager.m_04088043(32884);
             GLX.clientActiveTexture(GLX.GL_TEXTURE0);
-            GlStateManager.enableClientState(32888);
+            GlStateManager.m_04088043(32888);
             GLX.clientActiveTexture(GLX.GL_TEXTURE1);
-            GlStateManager.enableClientState(32888);
+            GlStateManager.m_04088043(32888);
             GLX.clientActiveTexture(GLX.GL_TEXTURE0);
-            GlStateManager.enableClientState(32886);
+            GlStateManager.m_04088043(32886);
         }
 
         this.chunkList.render(blockLayer);
@@ -966,16 +966,16 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 int i = vertexFormatElement.getIndex();
                 switch (usage) {
                     case POSITION:
-                        GlStateManager.disableClientState(32884);
+                        GlStateManager.m_13375089(32884);
                         break;
                     case UV:
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0 + i);
-                        GlStateManager.disableClientState(32888);
+                        GlStateManager.m_13375089(32888);
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0);
                         break;
                     case COLOR:
-                        GlStateManager.disableClientState(32886);
-                        GlStateManager.clearColor();
+                        GlStateManager.m_13375089(32886);
+                        GlStateManager.m_46595713();
                 }
             }
         }
@@ -1030,25 +1030,25 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         BufferBuilder bufferBuilder = tesselator.getBuffer();
 
         for (int i = 0; i < 6; i++) {
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             if (i == 1) {
-                GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
             }
 
             if (i == 2) {
-                GlStateManager.rotatef(-90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(-90.0F, 1.0F, 0.0F, 0.0F);
             }
 
             if (i == 3) {
-                GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(180.0F, 1.0F, 0.0F, 0.0F);
             }
 
             if (i == 4) {
-                GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_51248307(90.0F, 0.0F, 0.0F, 1.0F);
             }
 
             if (i == 5) {
-                GlStateManager.rotatef(-90.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_51248307(-90.0F, 0.0F, 0.0F, 1.0F);
             }
 
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
@@ -1057,7 +1057,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             bufferBuilder.vertex(100.0, -100.0, 100.0).texture(16.0, 16.0).color(40, 40, 40, 255).nextVertex();
             bufferBuilder.vertex(100.0, -100.0, -100.0).texture(16.0, 0.0).color(40, 40, 40, 255).nextVertex();
             tesselator.end();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
 
         GlStateManager.depthMask(true);
@@ -1074,21 +1074,21 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             float g = (float)vec3d.x;
             float h = (float)vec3d.y;
             float i = (float)vec3d.z;
-            GlStateManager.color3f(g, h, i);
+            GlStateManager.m_38257475(g, h, i);
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             GlStateManager.depthMask(false);
             GlStateManager.enableFog();
-            GlStateManager.color3f(g, h, i);
+            GlStateManager.m_38257475(g, h, i);
             if (this.useVbo) {
                 this.lightSkyBuffer.bind();
-                GlStateManager.enableClientState(32884);
-                GlStateManager.vertexPointer(3, 5126, 12, 0);
+                GlStateManager.m_04088043(32884);
+                GlStateManager.m_33029712(3, 5126, 12, 0);
                 this.lightSkyBuffer.draw(7);
                 this.lightSkyBuffer.unbind();
-                GlStateManager.disableClientState(32884);
+                GlStateManager.m_13375089(32884);
             } else {
-                GlStateManager.callList(this.lightSkyGlList);
+                GlStateManager.m_52628043(this.lightSkyGlList);
             }
 
             GlStateManager.disableFog();
@@ -1105,10 +1105,10 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             if (fs != null) {
                 GlStateManager.disableTexture();
                 GlStateManager.shadeModel(7425);
-                GlStateManager.pushMatrix();
-                GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(MathHelper.sin(this.world.getSunAngle(f)) < 0.0F ? 180.0F : 0.0F, 0.0F, 0.0F, 1.0F);
-                GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_55305366();
+                GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.m_51248307(MathHelper.sin(this.world.getSunAngle(f)) < 0.0F ? 180.0F : 0.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.m_51248307(90.0F, 0.0F, 0.0F, 1.0F);
                 float j = fs[0];
                 float k = fs[1];
                 float l = fs[2];
@@ -1124,7 +1124,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 }
 
                 tesselator.end();
-                GlStateManager.popMatrix();
+                GlStateManager.m_23590488();
                 GlStateManager.shadeModel(7424);
             }
 
@@ -1132,11 +1132,11 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             GlStateManager.blendFuncSeparate(
                 GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
             );
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             float r = 1.0F - this.world.getRain(f);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, r);
-            GlStateManager.rotatef(-90.0F, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(this.world.getTimeOfDay(f) * 360.0F, 1.0F, 0.0F, 0.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, r);
+            GlStateManager.m_51248307(-90.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.m_51248307(this.world.getTimeOfDay(f) * 360.0F, 1.0F, 0.0F, 0.0F);
             float s = 30.0F;
             this.textureManager.bind(SUN_LOCATION);
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
@@ -1163,54 +1163,54 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             GlStateManager.disableTexture();
             float ab = this.world.getStarBrightness(f) * r;
             if (ab > 0.0F) {
-                GlStateManager.color4f(ab, ab, ab, ab);
+                GlStateManager.m_64365553(ab, ab, ab, ab);
                 if (this.useVbo) {
                     this.starsBuffer.bind();
-                    GlStateManager.enableClientState(32884);
-                    GlStateManager.vertexPointer(3, 5126, 12, 0);
+                    GlStateManager.m_04088043(32884);
+                    GlStateManager.m_33029712(3, 5126, 12, 0);
                     this.starsBuffer.draw(7);
                     this.starsBuffer.unbind();
-                    GlStateManager.disableClientState(32884);
+                    GlStateManager.m_13375089(32884);
                 } else {
-                    GlStateManager.callList(this.starsGlList);
+                    GlStateManager.m_52628043(this.starsGlList);
                 }
             }
 
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableBlend();
             GlStateManager.enableAlphaTest();
             GlStateManager.enableFog();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
             GlStateManager.disableTexture();
-            GlStateManager.color3f(0.0F, 0.0F, 0.0F);
+            GlStateManager.m_38257475(0.0F, 0.0F, 0.0F);
             double d = this.minecraft.player.getEyePosition(f).y - this.world.getHorizonHeight();
             if (d < 0.0) {
-                GlStateManager.pushMatrix();
-                GlStateManager.translatef(0.0F, 12.0F, 0.0F);
+                GlStateManager.m_55305366();
+                GlStateManager.m_36201038(0.0F, 12.0F, 0.0F);
                 if (this.useVbo) {
                     this.darkSkyBuffer.bind();
-                    GlStateManager.enableClientState(32884);
-                    GlStateManager.vertexPointer(3, 5126, 12, 0);
+                    GlStateManager.m_04088043(32884);
+                    GlStateManager.m_33029712(3, 5126, 12, 0);
                     this.darkSkyBuffer.draw(7);
                     this.darkSkyBuffer.unbind();
-                    GlStateManager.disableClientState(32884);
+                    GlStateManager.m_13375089(32884);
                 } else {
-                    GlStateManager.callList(this.darkSkyGlList);
+                    GlStateManager.m_52628043(this.darkSkyGlList);
                 }
 
-                GlStateManager.popMatrix();
+                GlStateManager.m_23590488();
             }
 
             if (this.world.dimension.hasGround()) {
-                GlStateManager.color3f(g * 0.2F + 0.04F, h * 0.2F + 0.04F, i * 0.6F + 0.1F);
+                GlStateManager.m_38257475(g * 0.2F + 0.04F, h * 0.2F + 0.04F, i * 0.6F + 0.1F);
             } else {
-                GlStateManager.color3f(g, h, i);
+                GlStateManager.m_38257475(g, h, i);
             }
 
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef(0.0F, -((float)(d - 16.0)), 0.0F);
-            GlStateManager.callList(this.darkSkyGlList);
-            GlStateManager.popMatrix();
+            GlStateManager.m_55305366();
+            GlStateManager.m_36201038(0.0F, -((float)(d - 16.0)), 0.0F);
+            GlStateManager.m_52628043(this.darkSkyGlList);
+            GlStateManager.m_23590488();
             GlStateManager.enableTexture();
             GlStateManager.depthMask(true);
         }
@@ -1268,10 +1268,10 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     this.f_96971178.upload(bufferBuilder.getBuffer());
                 } else {
                     this.f_45646533 = MemoryTracker.getLists(1);
-                    GlStateManager.newList(this.f_45646533, 4864);
+                    GlStateManager.m_44138933(this.f_45646533, 4864);
                     this.renderFancyClouds(bufferBuilder, l, m, n, vec3d);
                     tesselator.end();
-                    GlStateManager.endList();
+                    GlStateManager.m_03806674();
                 }
             }
 
@@ -1284,55 +1284,55 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ZERO
             );
-            GlStateManager.pushMatrix();
-            GlStateManager.scalef(12.0F, 1.0F, 12.0F);
-            GlStateManager.translatef(-o, p, -q);
+            GlStateManager.m_55305366();
+            GlStateManager.m_77345436(12.0F, 1.0F, 12.0F);
+            GlStateManager.m_36201038(-o, p, -q);
             if (this.useVbo && this.f_96971178 != null) {
                 this.f_96971178.bind();
-                GlStateManager.enableClientState(32884);
-                GlStateManager.enableClientState(32888);
+                GlStateManager.m_04088043(32884);
+                GlStateManager.m_04088043(32888);
                 GLX.clientActiveTexture(GLX.GL_TEXTURE0);
-                GlStateManager.enableClientState(32886);
-                GlStateManager.enableClientState(32885);
-                GlStateManager.vertexPointer(3, 5126, 28, 0);
-                GlStateManager.texCoordPointer(2, 5126, 28, 12);
-                GlStateManager.colorPointer(4, 5121, 28, 20);
-                GlStateManager.normalPointer(5120, 28, 24);
+                GlStateManager.m_04088043(32886);
+                GlStateManager.m_04088043(32885);
+                GlStateManager.m_33029712(3, 5126, 28, 0);
+                GlStateManager.m_87602261(2, 5126, 28, 12);
+                GlStateManager.m_47617628(4, 5121, 28, 20);
+                GlStateManager.m_99838765(5120, 28, 24);
                 int u = this.f_73436308 == 2 ? 0 : 1;
 
                 for (int v = u; v < 2; v++) {
                     if (v == 0) {
-                        GlStateManager.colorMask(false, false, false, false);
+                        GlStateManager.m_61633217(false, false, false, false);
                     } else {
-                        GlStateManager.colorMask(true, true, true, true);
+                        GlStateManager.m_61633217(true, true, true, true);
                     }
 
                     this.f_96971178.draw(7);
                 }
 
                 this.f_96971178.unbind();
-                GlStateManager.disableClientState(32884);
-                GlStateManager.disableClientState(32888);
-                GlStateManager.disableClientState(32886);
-                GlStateManager.disableClientState(32885);
+                GlStateManager.m_13375089(32884);
+                GlStateManager.m_13375089(32888);
+                GlStateManager.m_13375089(32886);
+                GlStateManager.m_13375089(32885);
                 GLX.bindBuffer(GLX.GL_ARRAY_BUFFER, 0);
             } else if (this.f_45646533 >= 0) {
                 int w = this.f_73436308 == 2 ? 0 : 1;
 
                 for (int x = w; x < 2; x++) {
                     if (x == 0) {
-                        GlStateManager.colorMask(false, false, false, false);
+                        GlStateManager.m_61633217(false, false, false, false);
                     } else {
-                        GlStateManager.colorMask(true, true, true, true);
+                        GlStateManager.m_61633217(true, true, true, true);
                     }
 
-                    GlStateManager.callList(this.f_45646533);
+                    GlStateManager.m_52628043(this.f_45646533);
                 }
             }
 
-            GlStateManager.popMatrix();
-            GlStateManager.clearColor();
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_23590488();
+            GlStateManager.m_46595713();
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableBlend();
             GlStateManager.enableCull();
         }
@@ -1591,12 +1591,12 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             );
             this.textureManager.bind(WORLD_BORDER_LOCATION);
             GlStateManager.depthMask(false);
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             int j = worldBorder.getStatus().getColor();
             float k = (j >> 16 & 0xFF) / 255.0F;
             float l = (j >> 8 & 0xFF) / 255.0F;
             float m = (j & 0xFF) / 255.0F;
-            GlStateManager.color4f(k, l, m, (float)e);
+            GlStateManager.m_64365553(k, l, m, (float)e);
             GlStateManager.polygonOffset(-3.0F, -3.0F);
             GlStateManager.enablePolygonOffset();
             GlStateManager.alphaFunc(516, 0.1F);
@@ -1676,7 +1676,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             GlStateManager.disablePolygonOffset();
             GlStateManager.enableAlphaTest();
             GlStateManager.disableBlend();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
             GlStateManager.depthMask(true);
         }
     }
@@ -1686,12 +1686,12 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
         );
         GlStateManager.enableBlend();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.5F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 0.5F);
         GlStateManager.polygonOffset(-1.0F, -10.0F);
         GlStateManager.enablePolygonOffset();
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.enableAlphaTest();
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
     }
 
     private void restoreMiningProgressState() {
@@ -1700,7 +1700,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         GlStateManager.disablePolygonOffset();
         GlStateManager.enableAlphaTest();
         GlStateManager.depthMask(true);
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
     }
 
     public void renderMiningProgress(Tesselator tesselator, BufferBuilder bufferBuilder, Entity entity, float f) {
@@ -1755,18 +1755,18 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     GlStateManager.SourceFactor.ONE,
                     GlStateManager.DestFactor.ZERO
                 );
-                GlStateManager.lineWidth(Math.max(2.5F, this.minecraft.window.getWidth() / 1920.0F * 2.5F));
+                GlStateManager.m_16290917(Math.max(2.5F, this.minecraft.window.getWidth() / 1920.0F * 2.5F));
                 GlStateManager.disableTexture();
                 GlStateManager.depthMask(false);
-                GlStateManager.matrixMode(5889);
-                GlStateManager.pushMatrix();
-                GlStateManager.scalef(1.0F, 1.0F, 0.999F);
+                GlStateManager.m_76931806(5889);
+                GlStateManager.m_55305366();
+                GlStateManager.m_77345436(1.0F, 1.0F, 0.999F);
                 double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
                 double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
                 double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
                 m_27126209(blockState.getShape(this.world, blockPos), blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g, 0.0F, 0.0F, 0.0F, 0.4F);
-                GlStateManager.popMatrix();
-                GlStateManager.matrixMode(5888);
+                GlStateManager.m_23590488();
+                GlStateManager.m_76931806(5888);
                 GlStateManager.depthMask(true);
                 GlStateManager.enableTexture();
                 GlStateManager.disableBlend();

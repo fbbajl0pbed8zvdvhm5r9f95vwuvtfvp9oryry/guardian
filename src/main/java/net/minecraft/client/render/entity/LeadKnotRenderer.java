@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.LeashModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.resource.Identifier;
 
@@ -17,12 +17,12 @@ public class LeadKnotRenderer extends EntityRenderer<LeadKnotEntity> {
     }
 
     public void render(LeadKnotEntity leadKnotEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         GlStateManager.disableCull();
-        GlStateManager.translatef((float)d, (float)e, (float)f);
+        GlStateManager.m_36201038((float)d, (float)e, (float)f);
         float i = 0.0625F;
         GlStateManager.enableRescaleNormal();
-        GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
+        GlStateManager.m_77345436(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
         this.bindTexture(leadKnotEntity);
         if (this.solidRender) {
@@ -36,7 +36,7 @@ public class LeadKnotRenderer extends EntityRenderer<LeadKnotEntity> {
             GlStateManager.disableColorMaterial();
         }
 
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         super.render(leadKnotEntity, d, e, f, g, h);
     }
 

@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.renderer.system.GLX;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)

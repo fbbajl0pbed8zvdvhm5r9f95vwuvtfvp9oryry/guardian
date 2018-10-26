@@ -16,7 +16,8 @@ import net.minecraft.client.MouseHandler;
 import net.minecraft.client.main.RunArgs;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.renderer.system.GlStateManager;
+import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.pack.PackType;
 import net.minecraft.util.Utils;
@@ -84,7 +85,7 @@ public final class Window implements AutoCloseable {
         this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
         this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 18w43b", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 18w43c", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
         minecraft.m_18405103(true);
         this.findBestMonitor();
         GLFW.glfwMakeContextCurrent(this.window);
@@ -115,13 +116,13 @@ public final class Window implements AutoCloseable {
     }
 
     public void setupGuiState() {
-        GlStateManager.clear(256);
-        GlStateManager.matrixMode(5889);
-        GlStateManager.loadIdentity();
-        GlStateManager.ortho(0.0, this.getWidth() / this.getGuiScale(), this.getHeight() / this.getGuiScale(), 0.0, 1000.0, 3000.0);
-        GlStateManager.matrixMode(5888);
-        GlStateManager.loadIdentity();
-        GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
+        GlStateManager.m_10221654(256);
+        GlStateManager.m_76931806(5889);
+        GlStateManager.m_89802155();
+        GlStateManager.m_80062613(0.0, this.getWidth() / this.getGuiScale(), this.getHeight() / this.getGuiScale(), 0.0, 1000.0, 3000.0);
+        GlStateManager.m_76931806(5888);
+        GlStateManager.m_89802155();
+        GlStateManager.m_36201038(0.0F, 0.0F, -2000.0F);
     }
 
     private void setIcon() {
@@ -180,7 +181,7 @@ public final class Window implements AutoCloseable {
         ByteBuffer byteBuffer = null;
 
         try {
-            byteBuffer = TextureUtil.readResource(inputStream);
+            byteBuffer = TextureUtil.m_21306410(inputStream);
             ((java.nio.Buffer)byteBuffer).rewind();
             return STBImage.stbi_load_from_memory(byteBuffer, intBuffer, intBuffer2, intBuffer3, 0);
         } finally {

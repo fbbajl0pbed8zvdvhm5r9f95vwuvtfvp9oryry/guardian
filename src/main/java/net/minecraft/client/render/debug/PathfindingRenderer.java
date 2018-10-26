@@ -6,11 +6,11 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -47,7 +47,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
             this.x = this.player.prevX + (this.player.x - this.player.prevX) * f;
             this.y = this.player.prevY + (this.player.y - this.player.prevY) * f;
             this.z = this.player.prevZ + (this.player.z - this.player.prevZ) * f;
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(
                 GlStateManager.SourceFactor.SRC_ALPHA,
@@ -55,9 +55,9 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
                 GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ZERO
             );
-            GlStateManager.color4f(0.0F, 1.0F, 0.0F, 0.75F);
+            GlStateManager.m_64365553(0.0F, 1.0F, 0.0F, 0.75F);
             GlStateManager.disableTexture();
-            GlStateManager.lineWidth(6.0F);
+            GlStateManager.m_16290917(6.0F);
 
             for (Integer integer : this.paths.keySet()) {
                 Path path = this.paths.get(integer);
@@ -140,7 +140,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
 
             GlStateManager.enableTexture();
             GlStateManager.disableBlend();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
     }
 

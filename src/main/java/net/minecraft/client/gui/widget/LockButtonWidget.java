@@ -3,7 +3,7 @@ package net.minecraft.client.gui.widget;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public abstract class LockButtonWidget extends ButtonWidget {
@@ -25,7 +25,7 @@ public abstract class LockButtonWidget extends ButtonWidget {
     public void render(int i, int j, float f) {
         if (this.visible) {
             Minecraft.getInstance().getTextureManager().bind(ButtonWidget.WIDGETS_LOCATION);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             boolean bl = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             LockButtonWidget.Icon icon;
             if (this.locked) {

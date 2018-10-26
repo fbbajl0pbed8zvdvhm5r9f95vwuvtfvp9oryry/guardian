@@ -5,16 +5,18 @@ import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class MemoryTracker {
     public static synchronized int getLists(int i) {
-        int j = GlStateManager.genLists(i);
+        int j = GlStateManager.m_09538430(i);
         if (j == 0) {
-            int k = GlStateManager.getError();
+            int k = GlStateManager.m_07769953();
             String string = "No error code reported";
             if (k != 0) {
-                string = GLX.getError(k);
+                string = GLX.m_17255296(k);
             }
 
             throw new IllegalStateException("glGenLists returned an ID of 0 for a count of " + i + ", GL error (" + k + "): " + string);
@@ -24,7 +26,7 @@ public class MemoryTracker {
     }
 
     public static synchronized void releaseLists(int i, int j) {
-        GlStateManager.deleteLists(i, j);
+        GlStateManager.m_40556201(i, j);
     }
 
     public static synchronized void releaseList(int i) {

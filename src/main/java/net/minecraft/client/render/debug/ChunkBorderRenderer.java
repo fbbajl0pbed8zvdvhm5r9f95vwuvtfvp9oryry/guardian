@@ -3,10 +3,10 @@ package net.minecraft.client.render.debug;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 
 @Environment(EnvType.CLIENT)
@@ -31,7 +31,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
         GlStateManager.disableBlend();
         double j = (playerEntity.chunkX << 4) - d;
         double k = (playerEntity.chunkZ << 4) - g;
-        GlStateManager.lineWidth(1.0F);
+        GlStateManager.m_16290917(1.0F);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
 
         for (int m = -16; m <= 32; m += 16) {
@@ -77,7 +77,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         tesselator.end();
-        GlStateManager.lineWidth(2.0F);
+        GlStateManager.m_16290917(2.0F);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
 
         for (int s = 0; s <= 16; s += 16) {
@@ -101,7 +101,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         tesselator.end();
-        GlStateManager.lineWidth(1.0F);
+        GlStateManager.m_16290917(1.0F);
         GlStateManager.enableBlend();
         GlStateManager.enableTexture();
     }

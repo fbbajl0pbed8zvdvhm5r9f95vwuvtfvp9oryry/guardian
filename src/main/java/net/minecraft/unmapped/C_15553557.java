@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.PhantomRenderer;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.PhantomEntity;
 import net.minecraft.resource.Identifier;
 
@@ -31,7 +31,7 @@ public class C_15553557 implements EntityRenderLayer<PhantomEntity> {
         int o = 0;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, 61680.0F, 0.0F);
         GlStateManager.enableLighting();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         Minecraft.getInstance().gameRenderer.resetFogColor(true);
         this.f_99996981.getModel().render(phantomEntity, f, g, i, j, k, l);
         Minecraft.getInstance().gameRenderer.resetFogColor(false);

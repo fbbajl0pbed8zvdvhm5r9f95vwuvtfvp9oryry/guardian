@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.PolarBearModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 import net.minecraft.resource.Identifier;
 
@@ -24,7 +24,7 @@ public class PolarBearRenderer extends MobRenderer<PolarBearEntity> {
     }
 
     protected void applyScale(PolarBearEntity polarBearEntity, float f) {
-        GlStateManager.scalef(1.2F, 1.2F, 1.2F);
+        GlStateManager.m_77345436(1.2F, 1.2F, 1.2F);
         super.applyScale(polarBearEntity, f);
     }
 }

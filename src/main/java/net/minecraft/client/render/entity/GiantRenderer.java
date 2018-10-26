@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.entity.ZombieModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.GiantEntity;
 import net.minecraft.resource.Identifier;
 
@@ -28,7 +28,7 @@ public class GiantRenderer extends MobRenderer<GiantEntity> {
     }
 
     protected void applyScale(GiantEntity giantEntity, float f) {
-        GlStateManager.scalef(this.scale, this.scale, this.scale);
+        GlStateManager.m_77345436(this.scale, this.scale, this.scale);
     }
 
     protected Identifier getTextureLocation(GiantEntity giantEntity) {

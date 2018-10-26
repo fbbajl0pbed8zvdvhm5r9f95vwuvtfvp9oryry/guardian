@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.sound.SoundEventListener;
 import net.minecraft.client.sound.SoundPool;
 import net.minecraft.client.sound.instance.SoundInstance;
@@ -35,7 +35,7 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
         }
 
         if (this.listening && !this.subtitles.isEmpty()) {
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(
                 GlStateManager.SourceFactor.SRC_ALPHA,
@@ -83,11 +83,11 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
                 int o = this.minecraft.textRenderer.getWidth(string);
                 int p = MathHelper.floor(MathHelper.clampedLerp(255.0, 75.0, (float)(Utils.getTimeMillis() - subtitle2.getTime()) / 3000.0F));
                 int q = p << 16 | p << 8 | p;
-                GlStateManager.pushMatrix();
-                GlStateManager.translatef(
+                GlStateManager.m_55305366();
+                GlStateManager.m_36201038(
                     this.minecraft.window.getGuiScaledWidth() - l * 1.0F - 2.0F, this.minecraft.window.getGuiScaledHeight() - 30 - i * (m + 1) * 1.0F, 0.0F
                 );
-                GlStateManager.scalef(1.0F, 1.0F, 1.0F);
+                GlStateManager.m_77345436(1.0F, 1.0F, 1.0F);
                 fill(-l - 1, -n - 1, l + 1, n + 1, -872415232);
                 GlStateManager.enableBlend();
                 if (!bl) {
@@ -99,12 +99,12 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
                 }
 
                 this.minecraft.textRenderer.draw(string, -o / 2, -n, q + -16777216);
-                GlStateManager.popMatrix();
+                GlStateManager.m_23590488();
                 i++;
             }
 
             GlStateManager.disableBlend();
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
     }
 

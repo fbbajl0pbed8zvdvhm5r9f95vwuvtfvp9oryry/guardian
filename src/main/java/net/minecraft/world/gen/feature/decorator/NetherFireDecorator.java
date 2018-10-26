@@ -1,37 +1,30 @@
 package net.minecraft.world.gen.feature.decorator;
 
+import com.google.common.collect.Lists;
 import com.mojang.datafixers.Dynamic;
+import java.util.List;
 import java.util.Random;
 import java.util.function.Function;
+import java.util.stream.Stream;
+import net.minecraft.unmapped.C_46943063;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
-import net.minecraft.world.gen.feature.Feature;
 
-public class NetherFireDecorator extends FeatureDecorator<CountDecoratorConfiguration> {
+public class NetherFireDecorator extends C_46943063<CountDecoratorConfiguration> {
     public NetherFireDecorator(Function<Dynamic<?>, ? extends CountDecoratorConfiguration> function) {
         super(function);
     }
 
-    public <C extends Configuration> boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        CountDecoratorConfiguration countDecoratorConfiguration,
-        Feature<C> feature,
-        C configuration
-    ) {
+    public Stream<BlockPos> m_19812555(Random random, CountDecoratorConfiguration countDecoratorConfiguration, BlockPos blockPos) {
+        List<BlockPos> list = Lists.newArrayList();
+
         for (int i = 0; i < random.nextInt(random.nextInt(countDecoratorConfiguration.count) + 1) + 1; i++) {
             int j = random.nextInt(16);
             int k = random.nextInt(120) + 4;
             int l = random.nextInt(16);
-            feature.place(worldAccess, chunkGenerator, random, blockPos.add(j, k, l), configuration);
+            list.add(blockPos.add(j, k, l));
         }
 
-        return true;
+        return list.stream();
     }
 }
 

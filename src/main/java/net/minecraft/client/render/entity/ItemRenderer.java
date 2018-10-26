@@ -13,12 +13,12 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.item.ItemModelShaper;
 import net.minecraft.client.render.model.block.ModelTransformation;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
@@ -94,10 +94,10 @@ public class ItemRenderer implements ResourceReloadListener {
 
     public void renderItem(ItemStack itemStack, BakedModel bakedModel) {
         if (!itemStack.isEmpty()) {
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
+            GlStateManager.m_55305366();
+            GlStateManager.m_36201038(-0.5F, -0.5F, -0.5F);
             if (bakedModel.isCustomRenderer()) {
-                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.enableRescaleNormal();
                 BlockEntityItemRenderer.INSTANCE.render(itemStack);
             } else {
@@ -107,7 +107,7 @@ public class ItemRenderer implements ResourceReloadListener {
                 }
             }
 
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
         }
     }
 
@@ -117,22 +117,22 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.disableLighting();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
         textureManager.bind(ENCHANTMENT_GLINT_LOCATION);
-        GlStateManager.matrixMode(5890);
-        GlStateManager.pushMatrix();
-        GlStateManager.scalef(i, i, i);
+        GlStateManager.m_76931806(5890);
+        GlStateManager.m_55305366();
+        GlStateManager.m_77345436(i, i, i);
         float f = (float)(Utils.getTimeMillis() % 3000L) / 3000.0F / i;
-        GlStateManager.translatef(f, 0.0F, 0.0F);
-        GlStateManager.rotatef(-50.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_36201038(f, 0.0F, 0.0F);
+        GlStateManager.m_51248307(-50.0F, 0.0F, 0.0F, 1.0F);
         runnable.run();
-        GlStateManager.popMatrix();
-        GlStateManager.pushMatrix();
-        GlStateManager.scalef(i, i, i);
+        GlStateManager.m_23590488();
+        GlStateManager.m_55305366();
+        GlStateManager.m_77345436(i, i, i);
         float g = (float)(Utils.getTimeMillis() % 4873L) / 4873.0F / i;
-        GlStateManager.translatef(-g, 0.0F, 0.0F);
-        GlStateManager.rotatef(10.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.m_36201038(-g, 0.0F, 0.0F);
+        GlStateManager.m_51248307(10.0F, 0.0F, 0.0F, 1.0F);
         runnable.run();
-        GlStateManager.popMatrix();
-        GlStateManager.matrixMode(5888);
+        GlStateManager.m_23590488();
+        GlStateManager.m_76931806(5888);
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.enableLighting();
         GlStateManager.depthFunc(515);
@@ -217,7 +217,7 @@ public class ItemRenderer implements ResourceReloadListener {
         if (!itemStack.isEmpty()) {
             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
             this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableRescaleNormal();
             GlStateManager.alphaFunc(516, 0.1F);
             GlStateManager.enableBlend();
@@ -227,7 +227,7 @@ public class ItemRenderer implements ResourceReloadListener {
                 GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ZERO
             );
-            GlStateManager.pushMatrix();
+            GlStateManager.m_55305366();
             ModelTransformations modelTransformations = bakedModel.getTransformations();
             ModelTransformations.apply(modelTransformations.get(type), bl);
             if (this.shouldCullFrontFace(modelTransformations.get(type))) {
@@ -236,7 +236,7 @@ public class ItemRenderer implements ResourceReloadListener {
 
             this.renderItem(itemStack, bakedModel);
             GlStateManager.cullFace(GlStateManager.CullFace.BACK);
-            GlStateManager.popMatrix();
+            GlStateManager.m_23590488();
             GlStateManager.disableRescaleNormal();
             GlStateManager.disableBlend();
             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
@@ -253,7 +253,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     protected void renderGuiItemModel(ItemStack itemStack, int i, int j, BakedModel bakedModel) {
-        GlStateManager.pushMatrix();
+        GlStateManager.m_55305366();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
         GlStateManager.enableRescaleNormal();
@@ -261,23 +261,23 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         this.prepareGuiItemRender(i, j, bakedModel.isGui3d());
         bakedModel.getTransformations().apply(ModelTransformations.Type.GUI);
         this.renderItem(itemStack, bakedModel);
         GlStateManager.disableAlphaTest();
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableLighting();
-        GlStateManager.popMatrix();
+        GlStateManager.m_23590488();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).popFilter();
     }
 
     private void prepareGuiItemRender(int i, int j, boolean bl) {
-        GlStateManager.translatef(i, j, 100.0F + this.zOffset);
-        GlStateManager.translatef(8.0F, 8.0F, 0.0F);
-        GlStateManager.scalef(1.0F, -1.0F, 1.0F);
-        GlStateManager.scalef(16.0F, 16.0F, 16.0F);
+        GlStateManager.m_36201038(i, j, 100.0F + this.zOffset);
+        GlStateManager.m_36201038(8.0F, 8.0F, 0.0F);
+        GlStateManager.m_77345436(1.0F, -1.0F, 1.0F);
+        GlStateManager.m_77345436(16.0F, 16.0F, 16.0F);
         if (bl) {
             GlStateManager.enableLighting();
         } else {

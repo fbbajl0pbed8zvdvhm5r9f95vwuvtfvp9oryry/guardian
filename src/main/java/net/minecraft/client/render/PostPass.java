@@ -8,10 +8,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
@@ -44,7 +44,7 @@ public class PostPass implements AutoCloseable {
     }
 
     private void prepareState() {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableBlend();
         GlStateManager.disableDepthTest();
         GlStateManager.disableAlphaTest();
@@ -82,7 +82,7 @@ public class PostPass implements AutoCloseable {
         this.outTarget.clear();
         this.outTarget.bindWrite(false);
         GlStateManager.depthMask(false);
-        GlStateManager.colorMask(true, true, true, true);
+        GlStateManager.m_61633217(true, true, true, true);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
@@ -92,7 +92,7 @@ public class PostPass implements AutoCloseable {
         bufferBuilder.vertex(0.0, h, 500.0).color(255, 255, 255, 255).nextVertex();
         tesselator.end();
         GlStateManager.depthMask(true);
-        GlStateManager.colorMask(true, true, true, true);
+        GlStateManager.m_61633217(true, true, true, true);
         this.effect.clear();
         this.outTarget.unbindWrite();
         this.inTarget.unbindRead();

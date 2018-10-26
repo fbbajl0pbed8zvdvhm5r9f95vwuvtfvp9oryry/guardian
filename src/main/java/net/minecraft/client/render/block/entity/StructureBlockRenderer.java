@@ -7,11 +7,11 @@ import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 
@@ -101,7 +101,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                     }
 
                     this.glTexture(false);
-                    GlStateManager.lineWidth(1.0F);
+                    GlStateManager.m_16290917(1.0F);
                     GlStateManager.enableLighting();
                     GlStateManager.enableTexture();
                     GlStateManager.enableDepthTest();
@@ -122,7 +122,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
         BufferBuilder bufferBuilder,
         boolean bl
     ) {
-        GlStateManager.lineWidth(bl ? 3.0F : 1.0F);
+        GlStateManager.m_16290917(bl ? 3.0F : 1.0F);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
         BlockView blockView = structureBlockEntity.getWorld();
         BlockPos blockPos2 = structureBlockEntity.getPos();
@@ -156,7 +156,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
     private void renderBounds(
         Tesselator tesselator, BufferBuilder bufferBuilder, double d, double e, double f, double g, double h, double i, int j, int k, int l
     ) {
-        GlStateManager.lineWidth(2.0F);
+        GlStateManager.m_16290917(2.0F);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
         bufferBuilder.vertex(d, e, f).color(k, k, k, 0.0F).nextVertex();
         bufferBuilder.vertex(d, e, f).color(k, k, k, j).nextVertex();
@@ -177,7 +177,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
         bufferBuilder.vertex(g, e, f).color(k, k, k, j).nextVertex();
         bufferBuilder.vertex(g, e, f).color(k, k, k, 0.0F).nextVertex();
         tesselator.end();
-        GlStateManager.lineWidth(1.0F);
+        GlStateManager.m_16290917(1.0F);
     }
 
     public boolean shouldRenderOffScreen(StructureBlockEntity structureBlockEntity) {

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.WitherChargeLayer;
 import net.minecraft.client.render.model.entity.WitherModel;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.resource.Identifier;
 
@@ -30,7 +30,7 @@ public class WitherRenderer extends MobRenderer<WitherEntity> {
             g -= (i - f) / 220.0F * 0.5F;
         }
 
-        GlStateManager.scalef(g, g, g);
+        GlStateManager.m_77345436(g, g, g);
     }
 }
 

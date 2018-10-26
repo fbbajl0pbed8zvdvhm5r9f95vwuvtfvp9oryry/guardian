@@ -9,7 +9,7 @@ import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
@@ -41,7 +41,7 @@ public class C_53254330 implements EntityRenderLayer<LivingEntity> {
             if (!itemStack.isEmpty()) {
                 Item item = itemStack.getItem();
                 Block block = Block.byItem(item);
-                GlStateManager.pushMatrix();
+                GlStateManager.m_55305366();
                 boolean bl = this.f_48103794.isGui3d(itemStack) && block.getRenderLayer() == BlockLayer.TRANSLUCENT;
                 if (bl) {
                     GlStateManager.depthMask(false);
@@ -51,9 +51,9 @@ public class C_53254330 implements EntityRenderLayer<LivingEntity> {
                 float g = -1.0F;
                 float h = MathHelper.abs(livingEntity.pitch) / 60.0F;
                 if (livingEntity.pitch < 0.0F) {
-                    GlStateManager.translatef(0.0F, 1.0F - h * 0.5F, -1.0F + h * 0.5F);
+                    GlStateManager.m_36201038(0.0F, 1.0F - h * 0.5F, -1.0F + h * 0.5F);
                 } else {
-                    GlStateManager.translatef(0.0F, 1.0F + h * 0.8F, -1.0F + h * 0.2F);
+                    GlStateManager.m_36201038(0.0F, 1.0F + h * 0.8F, -1.0F + h * 0.2F);
                 }
 
                 this.f_48103794.renderItemInHand(itemStack, livingEntity, ModelTransformations.Type.GROUND, false);
@@ -61,7 +61,7 @@ public class C_53254330 implements EntityRenderLayer<LivingEntity> {
                     GlStateManager.depthMask(true);
                 }
 
-                GlStateManager.popMatrix();
+                GlStateManager.m_23590488();
             }
         }
     }

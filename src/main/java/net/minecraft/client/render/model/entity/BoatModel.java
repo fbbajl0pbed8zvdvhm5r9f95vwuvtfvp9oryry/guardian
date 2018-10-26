@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.util.math.MathHelper;
@@ -55,7 +55,7 @@ public class BoatModel extends Model implements WaterEffect {
 
     @Override
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_51248307(90.0F, 0.0F, 1.0F, 0.0F);
         BoatEntity boatEntity = (BoatEntity)entity;
         this.setupAnimation(f, g, h, i, j, k, entity);
 
@@ -69,10 +69,10 @@ public class BoatModel extends Model implements WaterEffect {
 
     @Override
     public void renderSecondPass(Entity entity, float f, float g, float h, float i, float j, float k) {
-        GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.colorMask(false, false, false, false);
+        GlStateManager.m_51248307(90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.m_61633217(false, false, false, false);
         this.water.render(k);
-        GlStateManager.colorMask(true, true, true, true);
+        GlStateManager.m_61633217(true, true, true, true);
     }
 
     protected ModelPart makePaddle(boolean bl) {

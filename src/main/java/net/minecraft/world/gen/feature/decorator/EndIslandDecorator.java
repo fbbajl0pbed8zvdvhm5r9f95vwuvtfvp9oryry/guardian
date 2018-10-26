@@ -3,70 +3,171 @@ package net.minecraft.world.gen.feature.decorator;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import com.google.common.collect.ContiguousSet;
-import com.google.common.collect.DiscreteDomain;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Range;
 import com.mojang.datafixers.Dynamic;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.IronBarsBlock;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EnderCrystalEntity;
+import net.minecraft.unmapped.C_24859560;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
-import net.minecraft.world.gen.feature.EndPillarFeature;
 import net.minecraft.world.gen.feature.Feature;
 
-public class EndIslandDecorator extends FeatureDecorator<NoneDecoratorConfiguration> {
-    private static final LoadingCache<Long, EndPillarFeature.Instance[]> PILLAR_CACHE = CacheBuilder.newBuilder()
+public class EndIslandDecorator extends Feature<C_24859560> {
+    private static final LoadingCache<Long, List<EndIslandDecorator.C_52940601>> PILLAR_CACHE = CacheBuilder.newBuilder()
         .expireAfterWrite(5L, TimeUnit.MINUTES)
         .build(new EndIslandDecorator.PillarCacheLoader());
 
-    public EndIslandDecorator(Function<Dynamic<?>, ? extends NoneDecoratorConfiguration> function) {
+    public EndIslandDecorator(Function<Dynamic<?>, ? extends C_24859560> function) {
         super(function);
     }
 
-    public <C extends Configuration> boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        NoneDecoratorConfiguration noneDecoratorConfiguration,
-        Feature<C> feature,
-        C configuration
-    ) {
-        EndPillarFeature.Instance[] instances = getPillars(worldAccess);
-        boolean bl = false;
-
-        for (EndPillarFeature.Instance instance : instances) {
-            if (instance.isCenterInsideChunk(blockPos)) {
-                ((EndPillarFeature)feature).prime(instance);
-                bl |= ((EndPillarFeature)feature)
-                    .place(worldAccess, chunkGenerator, random, new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()), Configuration.NONE);
-            }
-        }
-
-        return bl;
-    }
-
-    public static EndPillarFeature.Instance[] getPillars(WorldAccess worldAccess) {
+    public static List<EndIslandDecorator.C_52940601> getPillars(WorldAccess worldAccess) {
         Random random = new Random(worldAccess.getSeed());
         long l = random.nextLong() & 65535L;
         return PILLAR_CACHE.getUnchecked(l);
     }
 
-    static class PillarCacheLoader extends CacheLoader<Long, EndPillarFeature.Instance[]> {
+    public boolean place(
+        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, C_24859560 c_24859560
+    ) {
+        List<EndIslandDecorator.C_52940601> list = c_24859560.m_41737680();
+        if (list.isEmpty()) {
+            list = getPillars(worldAccess);
+        }
+
+        for (EndIslandDecorator.C_52940601 c_52940601 : list) {
+            if (c_52940601.m_32776394(blockPos)) {
+                this.m_43997525(worldAccess, random, blockPos, c_24859560, c_52940601);
+            }
+        }
+
+        return true;
+    }
+
+    private void m_43997525(WorldAccess worldAccess, Random random, BlockPos blockPos, C_24859560 c_24859560, EndIslandDecorator.C_52940601 c_52940601) {
+        int i = c_52940601.m_15707100();
+
+        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
+            new BlockPos(blockPos.getX() - i, 0, blockPos.getZ() - i), new BlockPos(blockPos.getX() + i, c_52940601.m_44688874() + 10, blockPos.getZ() + i)
+        )) {
+            if (mutable.squaredDistanceTo(blockPos.getX(), mutable.getY(), blockPos.getZ()) <= i * i + 1 && mutable.getY() < c_52940601.m_44688874()) {
+                this.setBlockState(worldAccess, mutable, Blocks.OBSIDIAN.defaultState());
+            } else if (mutable.getY() > 65) {
+                this.setBlockState(worldAccess, mutable, Blocks.AIR.defaultState());
+            }
+        }
+
+        if (c_52940601.m_42315784()) {
+            int j = -2;
+            int k = 2;
+            int l = 3;
+            BlockPos.Mutable mutable2 = new BlockPos.Mutable();
+
+            for (int m = -2; m <= 2; m++) {
+                for (int n = -2; n <= 2; n++) {
+                    for (int o = 0; o <= 3; o++) {
+                        boolean bl = MathHelper.abs(m) == 2;
+                        boolean bl2 = MathHelper.abs(n) == 2;
+                        boolean bl3 = o == 3;
+                        if (bl || bl2 || bl3) {
+                            boolean bl4 = m == -2 || m == 2 || bl3;
+                            boolean bl5 = n == -2 || n == 2 || bl3;
+                            BlockState blockState = Blocks.IRON_BARS
+                                .defaultState()
+                                .set(IronBarsBlock.NORTH, bl4 && n != -2)
+                                .set(IronBarsBlock.SOUTH, bl4 && n != 2)
+                                .set(IronBarsBlock.WEST, bl5 && m != -2)
+                                .set(IronBarsBlock.EAST, bl5 && m != 2);
+                            this.setBlockState(worldAccess, mutable2.set(blockPos.getX() + m, c_52940601.m_44688874() + o, blockPos.getZ() + n), blockState);
+                        }
+                    }
+                }
+            }
+        }
+
+        EnderCrystalEntity enderCrystalEntity = new EnderCrystalEntity(worldAccess.getWorld());
+        enderCrystalEntity.setBeamTarget(c_24859560.m_74509942());
+        enderCrystalEntity.setInvulnerable(c_24859560.m_51264554());
+        enderCrystalEntity.setPositionAndAngles(blockPos.getX() + 0.5F, c_52940601.m_44688874() + 1, blockPos.getZ() + 0.5F, random.nextFloat() * 360.0F, 0.0F);
+        worldAccess.addEntity(enderCrystalEntity);
+        this.setBlockState(worldAccess, new BlockPos(blockPos.getX(), c_52940601.m_44688874(), blockPos.getZ()), Blocks.BEDROCK.defaultState());
+    }
+
+    public static class C_52940601 {
+        private final int f_68635184;
+        private final int f_67550380;
+        private final int f_52959875;
+        private final int f_73037032;
+        private final boolean f_13470538;
+        private final Box f_54379092;
+
+        public C_52940601(int i, int j, int k, int l, boolean bl) {
+            this.f_68635184 = i;
+            this.f_67550380 = j;
+            this.f_52959875 = k;
+            this.f_73037032 = l;
+            this.f_13470538 = bl;
+            this.f_54379092 = new Box(i - k, 0.0, j - k, i + k, 256.0, j + k);
+        }
+
+        public boolean m_32776394(BlockPos blockPos) {
+            int i = this.f_68635184 - this.f_52959875;
+            int j = this.f_67550380 - this.f_52959875;
+            return blockPos.getX() == (i & -16) && blockPos.getZ() == (j & -16);
+        }
+
+        public int m_86529852() {
+            return this.f_68635184;
+        }
+
+        public int m_55769364() {
+            return this.f_67550380;
+        }
+
+        public int m_15707100() {
+            return this.f_52959875;
+        }
+
+        public int m_44688874() {
+            return this.f_73037032;
+        }
+
+        public boolean m_42315784() {
+            return this.f_13470538;
+        }
+
+        public Box m_22815084() {
+            return this.f_54379092;
+        }
+
+        public static <T> EndIslandDecorator.C_52940601 m_79311788(Dynamic<T> dynamic) {
+            return new EndIslandDecorator.C_52940601(
+                dynamic.getInt("centerX"), dynamic.getInt("centerZ"), dynamic.getInt("radius"), dynamic.getInt("height"), dynamic.getBoolean("guarded")
+            );
+        }
+    }
+
+    static class PillarCacheLoader extends CacheLoader<Long, List<EndIslandDecorator.C_52940601>> {
         private PillarCacheLoader() {
         }
 
-        public EndPillarFeature.Instance[] load(Long long_) throws Exception {
-            List<Integer> list = Lists.newArrayList(ContiguousSet.create(Range.closedOpen(0, 10), DiscreteDomain.integers()));
+        public List<EndIslandDecorator.C_52940601> load(Long long_) throws Exception {
+            List<Integer> list = IntStream.range(0, 10).boxed().collect(Collectors.toList());
             Collections.shuffle(list, new Random(long_));
-            EndPillarFeature.Instance[] instances = new EndPillarFeature.Instance[10];
+            List<EndIslandDecorator.C_52940601> list2 = Lists.newArrayList();
 
             for (int i = 0; i < 10; i++) {
                 int j = (int)(42.0 * Math.cos(2.0 * (-Math.PI + (Math.PI / 10) * i)));
@@ -75,10 +176,10 @@ public class EndIslandDecorator extends FeatureDecorator<NoneDecoratorConfigurat
                 int m = 2 + l / 3;
                 int n = 76 + l * 3;
                 boolean bl = l == 1 || l == 2;
-                instances[i] = new EndPillarFeature.Instance(j, k, m, n, bl);
+                list2.add(new EndIslandDecorator.C_52940601(j, k, m, n, bl));
             }
 
-            return instances;
+            return list2;
         }
     }
 }

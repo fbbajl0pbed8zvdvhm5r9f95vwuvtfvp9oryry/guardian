@@ -13,13 +13,13 @@ import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.renderer.system.GLX;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
@@ -355,7 +355,7 @@ public class EntityRenderDispatcher {
         int j = i % 65536;
         int k = i / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, k);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         this.render(entity, d - this.offsetX, e - this.offsetY, g - this.offsetZ, h, f, bl);
     }
 
@@ -420,7 +420,7 @@ public class EntityRenderDispatcher {
         int j = i % 65536;
         int k = i / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, k);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         EntityRenderer<Entity> entityRenderer = this.getRenderer(entity);
         if (entityRenderer != null && this.textureManager != null) {
             entityRenderer.renderSecondPass(entity, d - this.offsetX, e - this.offsetY, g - this.offsetZ, h, f);

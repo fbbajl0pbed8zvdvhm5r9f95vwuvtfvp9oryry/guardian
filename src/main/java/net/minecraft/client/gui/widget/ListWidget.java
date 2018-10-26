@@ -8,10 +8,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.AbstractContainerEventHandler;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -148,7 +148,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
             float g = 32.0F;
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
             bufferBuilder.vertex(this.minX, this.maxY, 0.0)
@@ -351,7 +351,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
             if (this.renderSelectionHighlight && this.isEntrySelected(n)) {
                 int q = this.minX + this.width / 2 - this.getRowWidth() / 2;
                 int r = this.minX + this.width / 2 + this.getRowWidth() / 2;
-                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.disableTexture();
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
                 bufferBuilder.vertex(q, o + p + 2, 0.0).texture(0.0, 1.0).color(128, 128, 128, 255).nextVertex();
@@ -378,7 +378,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         bufferBuilder.vertex(this.minX, j, 0.0).texture(0.0, j / 32.0F).color(64, 64, 64, l).nextVertex();
