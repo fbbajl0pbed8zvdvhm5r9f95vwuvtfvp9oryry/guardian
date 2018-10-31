@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -11,7 +12,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.client.world.color.BiomeColors;
 import net.minecraft.fluid.Fluid;

@@ -45,10 +45,10 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         "mountain", new MountainSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_5279126)
     );
     public static final SurfaceBuilder<BaseSurfaceBuilderConfiguration> f_6700325 = m_8200702(
-        "shattered_savana", new ShatteredSavannaSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_5279126)
+        "shattered_savanna", new ShatteredSavannaSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_5279126)
     );
     public static final SurfaceBuilder<BaseSurfaceBuilderConfiguration> f_8902424 = m_8200702(
-        "gravelly_montain", new GravellyMountainSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_5279126)
+        "gravelly_mountain", new GravellyMountainSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_5279126)
     );
     public static final SurfaceBuilder<BaseSurfaceBuilderConfiguration> f_6852827 = m_8200702(
         "giant_tree_taiga", new GiantTreeTaigaSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_5279126)

@@ -1,13 +1,13 @@
 package net.minecraft.client.render.model;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.MemoryTracker;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class ModelPart {
@@ -64,11 +64,15 @@ public class ModelPart {
         return this;
     }
 
-    public ModelPart addBox(String string, float f, float g, float h, int i, int j, int k) {
+    public ModelPart m_3364167(String string, float f, float g, float h, int i, int j, int k) {
+        return this.addBox(string, f, g, h, i, j, k, 0.0F);
+    }
+
+    public ModelPart addBox(String string, float f, float g, float h, int i, int j, int k, float l) {
         string = this.id + "." + string;
         TexturePos texturePos = this.model.getTexturePos(string);
         this.setTextureCoords(texturePos.u, texturePos.v);
-        this.boxes.add(new Box(this, this.u, this.v, f, g, h, i, j, k, 0.0F).setId(string));
+        this.boxes.add(new Box(this, this.u, this.v, f, g, h, i, j, k, l).setId(string));
         return this;
     }
 
@@ -208,7 +212,7 @@ public class ModelPart {
     private void compile(float f) {
         this.glList = MemoryTracker.getLists(1);
         GlStateManager.newList(this.glList, 4864);
-        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
+        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
 
         for (int i = 0; i < this.boxes.size(); i++) {
             this.boxes.get(i).compile(bufferBuilder, f);

@@ -25,7 +25,7 @@ public class MapBanner {
 
     public static MapBanner fromNbt(NbtCompound nbtCompound) {
         BlockPos blockPos = NbtUtils.readBlockPos(nbtCompound.getCompound("Pos"));
-        DyeColor dyeColor = DyeColor.byKey(nbtCompound.getString("Color"));
+        DyeColor dyeColor = DyeColor.byKey(nbtCompound.getString("Color"), DyeColor.WHITE);
         Text text = nbtCompound.contains("Name") ? Text.Serializer.fromJson(nbtCompound.getString("Name")) : null;
         return new MapBanner(blockPos, dyeColor, text);
     }

@@ -1,5 +1,9 @@
 package net.minecraft.client.render.block;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import java.util.BitSet;
 import java.util.List;
@@ -10,10 +14,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
 import net.minecraft.client.world.color.BlockColors;
@@ -326,8 +326,8 @@ public class BlockModelRenderer {
     }
 
     private void renderQuads(float f, float g, float h, float i, List<BakedQuad> list) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         int j = 0;
 
         for (int k = list.size(); j < k; j++) {
@@ -342,7 +342,7 @@ public class BlockModelRenderer {
 
             Vec3i vec3i = bakedQuad.getFace().getNormal();
             bufferBuilder.postNormal(vec3i.getX(), vec3i.getY(), vec3i.getZ());
-            tesselator.end();
+            tessellator.end();
         }
     }
 

@@ -1,10 +1,10 @@
 package net.minecraft.client.gui.toast;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 

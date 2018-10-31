@@ -1,9 +1,9 @@
 package net.minecraft.client.render.world;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.vertex.BufferBuilder;
 
 @Environment(EnvType.CLIENT)
 public class ChunkBufferBuilders {

@@ -1,13 +1,13 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.resource.Identifier;
 
@@ -18,8 +18,8 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBoltEntity> {
     }
 
     public void render(LightningBoltEntity lightningBoltEntity, double d, double e, double f, float g, float h) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         GlStateManager.disableTexture();
         GlStateManager.disableLighting();
         GlStateManager.enableBlend();
@@ -105,7 +105,7 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBoltEntity> {
                         bufferBuilder.vertex(bb + s, e + (r + 1) * 16, cb + t).color(0.45F, 0.45F, 0.5F, 0.3F).nextVertex();
                     }
 
-                    tesselator.end();
+                    tessellator.end();
                 }
             }
         }

@@ -1,9 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.BatModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;

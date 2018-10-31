@@ -86,9 +86,9 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
 
         this.bob = this.bob + (g - this.bob) * 0.4F;
         this.tilt = this.tilt + (h - this.tilt) * 0.8F;
-        this.world.profiler.push("push");
+        this.world.m_6826177().push("push");
         this.pushAwayCollidingEntities();
-        this.world.profiler.pop();
+        this.world.m_6826177().pop();
     }
 
     @Override

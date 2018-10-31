@@ -1,6 +1,10 @@
 package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -15,10 +19,6 @@ import net.minecraft.client.render.model.block.ModelTransformation;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
@@ -76,8 +76,8 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     private void render(BakedModel bakedModel, int i, ItemStack itemStack) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.BLOCK_NORMALS);
         Random random = new Random();
         long l = 42L;
@@ -89,7 +89,7 @@ public class ItemRenderer implements ResourceReloadListener {
 
         random.setSeed(42L);
         this.renderQuads(bufferBuilder, bakedModel.getQuads(null, null, random), i, itemStack);
-        tesselator.end();
+        tessellator.end();
     }
 
     public void renderItem(ItemStack itemStack, BakedModel bakedModel) {
@@ -226,11 +226,11 @@ public class ItemRenderer implements ResourceReloadListener {
             ModelTransformations modelTransformations = bakedModel.getTransformations();
             ModelTransformations.apply(modelTransformations.get(type), bl);
             if (this.shouldCullFrontFace(modelTransformations.get(type))) {
-                GlStateManager.cullFace(GlStateManager.i.f_9662669);
+                GlStateManager.cullFace(GlStateManager.i.FRONT);
             }
 
             this.renderItem(itemStack, bakedModel);
-            GlStateManager.cullFace(GlStateManager.i.f_2723445);
+            GlStateManager.cullFace(GlStateManager.i.BACK);
             GlStateManager.popMatrix();
             GlStateManager.disableRescaleNormal();
             GlStateManager.disableBlend();
@@ -327,8 +327,8 @@ public class ItemRenderer implements ResourceReloadListener {
                 GlStateManager.disableTexture();
                 GlStateManager.disableAlphaTest();
                 GlStateManager.disableBlend();
-                Tesselator tesselator = Tesselator.getInstance();
-                BufferBuilder bufferBuilder = tesselator.getBuffer();
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
                 float f = itemStack.getDamage();
                 float g = itemStack.getMaxDamage();
                 float h = Math.max(0.0F, (g - f) / g);
@@ -351,8 +351,8 @@ public class ItemRenderer implements ResourceReloadListener {
                 GlStateManager.disableLighting();
                 GlStateManager.disableDepthTest();
                 GlStateManager.disableTexture();
-                Tesselator tesselator2 = Tesselator.getInstance();
-                BufferBuilder bufferBuilder2 = tesselator2.getBuffer();
+                Tessellator tessellator2 = Tessellator.getInstance();
+                BufferBuilder bufferBuilder2 = tessellator2.getBuffer();
                 this.fill(bufferBuilder2, i, j + MathHelper.floor(16.0F * (1.0F - m)), 16, MathHelper.ceil(16.0F * m), 255, 255, 255, 127);
                 GlStateManager.enableTexture();
                 GlStateManager.enableLighting();
@@ -367,7 +367,7 @@ public class ItemRenderer implements ResourceReloadListener {
         bufferBuilder.vertex(i + 0, j + l, 0.0).color(m, n, o, p).nextVertex();
         bufferBuilder.vertex(i + k, j + l, 0.0).color(m, n, o, p).nextVertex();
         bufferBuilder.vertex(i + k, j + 0, 0.0).color(m, n, o, p).nextVertex();
-        Tesselator.getInstance().end();
+        Tessellator.getInstance().end();
     }
 
     @Override

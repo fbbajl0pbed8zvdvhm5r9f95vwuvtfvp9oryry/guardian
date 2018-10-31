@@ -1,6 +1,10 @@
 package net.minecraft.client.render;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -10,10 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.MapDecoration;
@@ -101,8 +101,8 @@ public class MapRenderer implements AutoCloseable {
         private void draw(boolean bl) {
             int i = 0;
             int j = 0;
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             float f = 0.0F;
             MapRenderer.this.textureManager.bind(this.currentTexture);
             GlStateManager.enableBlend();
@@ -113,7 +113,7 @@ public class MapRenderer implements AutoCloseable {
             bufferBuilder.vertex(128.0, 128.0, -0.01F).texture(1.0, 1.0).nextVertex();
             bufferBuilder.vertex(128.0, 0.0, -0.01F).texture(1.0, 0.0).nextVertex();
             bufferBuilder.vertex(0.0, 0.0, -0.01F).texture(0.0, 0.0).nextVertex();
-            tesselator.end();
+            tessellator.end();
             GlStateManager.enableAlphaTest();
             GlStateManager.disableBlend();
             int k = 0;
@@ -138,7 +138,7 @@ public class MapRenderer implements AutoCloseable {
                     bufferBuilder.vertex(1.0, 1.0, k * -0.001F).texture(l, h).nextVertex();
                     bufferBuilder.vertex(1.0, -1.0, k * -0.001F).texture(l, m).nextVertex();
                     bufferBuilder.vertex(-1.0, -1.0, k * -0.001F).texture(g, m).nextVertex();
-                    tesselator.end();
+                    tessellator.end();
                     GlStateManager.popMatrix();
                     if (mapDecoration.getName() != null) {
                         TextRenderer textRenderer = Minecraft.getInstance().textRenderer;

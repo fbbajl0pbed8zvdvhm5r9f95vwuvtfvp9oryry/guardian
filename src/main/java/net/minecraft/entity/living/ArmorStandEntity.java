@@ -26,6 +26,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -36,6 +37,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ArmorStandEntity extends LivingEntity {
     private static final Rotation DEFAULT_HEAD_ROTATION = new Rotation(0.0F, 0.0F, 0.0F);
@@ -398,14 +400,14 @@ public class ArmorStandEntity extends LivingEntity {
         }
 
         if (damageSource.isExplosive()) {
-            this.onBroken();
+            this.onBroken(damageSource);
             this.remove();
             return false;
         }
 
         if (DamageSource.FIRE.equals(damageSource)) {
             if (this.isOnFire()) {
-                this.takeFireDamage(0.15F);
+                this.takeFireDamage(damageSource, 0.15F);
             } else {
                 this.setOnFireFor(5);
             }
@@ -413,7 +415,7 @@ public class ArmorStandEntity extends LivingEntity {
             return false;
         } else {
             if (DamageSource.ON_FIRE.equals(damageSource) && this.getHealth() > 0.5F) {
-                this.takeFireDamage(4.0F);
+                this.takeFireDamage(damageSource, 4.0F);
                 return false;
             }
 
@@ -439,7 +441,7 @@ public class ArmorStandEntity extends LivingEntity {
                 this.world.doEntityEvent(this, (byte)32);
                 this.lastDamageTime = l;
             } else {
-                this.onBrokenByPlayer();
+                this.onBrokenByPlayer(damageSource);
                 this.addBreakingParticles();
                 this.remove();
             }
@@ -490,24 +492,25 @@ public class ArmorStandEntity extends LivingEntity {
         }
     }
 
-    private void takeFireDamage(float f) {
+    private void takeFireDamage(DamageSource damageSource, float f) {
         float g = this.getHealth();
         g -= f;
         if (g <= 0.5F) {
-            this.onBroken();
+            this.onBroken(damageSource);
             this.remove();
         } else {
             this.setHealth(g);
         }
     }
 
-    private void onBrokenByPlayer() {
+    private void onBrokenByPlayer(DamageSource damageSource) {
         Block.dropItem(this.world, new BlockPos(this), new ItemStack(Items.ARMOR_STAND));
-        this.onBroken();
+        this.onBroken(damageSource);
     }
 
-    private void onBroken() {
+    private void onBroken(DamageSource damageSource) {
         this.playBreakSound();
+        this.m_6911118(damageSource);
 
         for (int i = 0; i < this.itemsInHands.size(); i++) {
             ItemStack itemStack = this.itemsInHands.get(i);
@@ -796,6 +799,11 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public boolean canAttack() {
         return false;
+    }
+
+    @Override
+    public Identifier m_9102635() {
+        return BuiltInLootTables.f_7987565;
     }
 }
 

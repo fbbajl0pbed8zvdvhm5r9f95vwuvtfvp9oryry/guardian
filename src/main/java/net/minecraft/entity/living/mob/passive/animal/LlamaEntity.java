@@ -298,7 +298,6 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
         }
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.LLAMA;

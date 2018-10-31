@@ -52,10 +52,6 @@ public class PathNavigationListener implements WorldEventListener {
     }
 
     @Override
-    public void notifyRegionChanged(int i, int j, int k, int l, int m, int n) {
-    }
-
-    @Override
     public void playSound(
         @Nullable PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h
     ) {

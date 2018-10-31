@@ -95,6 +95,7 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.village.trade.Trader;
 
 public abstract class PlayerEntity extends LivingEntity {
@@ -573,9 +574,8 @@ public abstract class PlayerEntity extends LivingEntity {
             this.dropItem(new ItemStack(Items.APPLE), true, false);
         }
 
-        if (!this.world.getGameRules().getBoolean("keepInventory") && !this.isSpectator()) {
-            this.vanishCursedItems();
-            this.inventory.dropAll();
+        if (!this.isSpectator()) {
+            this.m_6911118(damageSource);
         }
 
         if (damageSource != null) {
@@ -591,6 +591,20 @@ public abstract class PlayerEntity extends LivingEntity {
         this.clearStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         this.extinguish();
         this.setFlag(0, false);
+    }
+
+    @Override
+    protected void m_6848449() {
+        super.m_6848449();
+        if (!this.world.getGameRules().getBoolean("keepInventory")) {
+            this.vanishCursedItems();
+            this.inventory.dropAll();
+        }
+    }
+
+    @Override
+    public Identifier m_9102635() {
+        return BuiltInLootTables.f_0751338;
     }
 
     protected void vanishCursedItems() {
@@ -774,7 +788,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1903);
+        nbtCompound.putInt("DataVersion", 1907);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1388,12 +1402,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.sleeping && this.sleepingTime >= 100;
     }
 
-    public void addMessage(Text text, boolean bl) {
-    }
-
-    @Environment(EnvType.CLIENT)
     public int getSleepingTime() {
         return this.sleepingTime;
+    }
+
+    public void addMessage(Text text, boolean bl) {
     }
 
     public BlockPos getSpawnPoint() {
@@ -1492,6 +1505,11 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Override
+    public float getSpeed() {
+        return (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
+    }
+
     @Environment(EnvType.CLIENT)
     protected boolean doesNotSuffocate(BlockPos blockPos) {
         return this.shouldSuffocate(blockPos) && !this.world.getBlockState(blockPos.up()).isSolid();
@@ -1500,11 +1518,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     protected boolean shouldSuffocate(BlockPos blockPos) {
         return !this.world.getBlockState(blockPos).isSolid();
-    }
-
-    @Override
-    public float getSpeed() {
-        return (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
     }
 
     public void tickNonRidingMovementRelatedStats(double d, double e, double f) {
@@ -1719,15 +1732,15 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
-    @Override
-    protected boolean makesSteps() {
-        return !this.abilities.flying;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return true;
+    }
+
+    @Override
+    protected boolean makesSteps() {
+        return !this.abilities.flying;
     }
 
     public void syncAbilities() {
@@ -1818,6 +1831,8 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    public abstract boolean isSpectator();
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
@@ -1832,8 +1847,6 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
-
-    public abstract boolean isSpectator();
 
     @Override
     public boolean isSwimming() {
@@ -1925,6 +1938,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? itemStack.getHoverName().getString().equals(inventoryLock.getKey()) : false;
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
+        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
+    }
+
     @Override
     public boolean replaceItem(int i, ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.items.size()) {
@@ -1979,9 +1997,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
-        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1992,11 +2010,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

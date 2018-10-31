@@ -107,9 +107,9 @@ public abstract class C_9800569<M extends C_3403949<M>, S extends C_3449060<M>> 
 
     @Nullable
     @Override
-    public byte[] m_6899586(int i, int j, int k) {
+    public ChunkNibbleStorage m_6899586(int i, int j, int k) {
         long l = BlockPos.toLong(i << 4, j << 4, k << 4);
-        return this.f_5839032.m_4090053(l);
+        return this.f_5839032.m_3117414(l, false);
     }
 
     @Override

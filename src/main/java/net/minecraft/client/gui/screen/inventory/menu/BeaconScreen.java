@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffects;

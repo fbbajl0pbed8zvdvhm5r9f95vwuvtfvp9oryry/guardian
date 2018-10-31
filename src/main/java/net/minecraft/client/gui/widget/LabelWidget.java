@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.widget;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class LabelWidget extends GuiElement implements GuiEventListener {

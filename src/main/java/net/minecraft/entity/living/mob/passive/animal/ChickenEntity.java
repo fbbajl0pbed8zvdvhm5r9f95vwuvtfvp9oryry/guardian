@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
@@ -119,7 +118,6 @@ public class ChickenEntity extends AnimalEntity {
         this.playSound(SoundEvents.ENTITY_CHICKEN_STEP, 0.15F, 1.0F);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.CHICKEN;

@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,7 +11,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.BannerTextures;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.block.entity.BannerModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;

@@ -1,9 +1,9 @@
 package net.minecraft.client.entity.particle;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ItemParticleOptions;
 import net.minecraft.entity.particle.SimpleParticleType;
@@ -25,7 +25,7 @@ public class ItemParticle extends Particle {
 
     protected ItemParticle(World world, double d, double e, double f, ItemStack itemStack) {
         super(world, d, e, f, 0.0, 0.0, 0.0);
-        this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(itemStack));
+        this.setTexture(Minecraft.getInstance().getItemRenderer().getInHandModel(itemStack, world, null).getParticleIcon());
         this.red = 1.0F;
         this.green = 1.0F;
         this.blue = 1.0F;

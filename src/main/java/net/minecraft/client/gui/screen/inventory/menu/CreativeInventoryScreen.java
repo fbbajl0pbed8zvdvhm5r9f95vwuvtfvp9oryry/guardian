@@ -2,6 +2,8 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -15,8 +17,6 @@ import net.minecraft.client.HotbarManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.search.SearchRegistry;
 import net.minecraft.client.search.SearchTree;
@@ -59,7 +59,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private CreativeInventoryListener listener;
     private boolean isMouseButtonDown;
     private boolean f_9857631;
-    private Map<Identifier, Tag<Item>> f_4681755 = Maps.newTreeMap();
+    private final Map<Identifier, Tag<Item>> f_4681755 = Maps.newTreeMap();
 
     public CreativeInventoryScreen(PlayerEntity playerEntity) {
         super(new CreativeInventoryScreen.CreativePlayerMenu(playerEntity));

@@ -111,7 +111,6 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         return false;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.DROWNED;

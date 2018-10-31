@@ -9,7 +9,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class CustomPayloadC2SPacket implements Packet<ServerPlayPacketHandler> {
-    public static final Identifier BRAND = new Identifier("minecraft:brand");
+    public static final Identifier BRAND = new Identifier("brand");
     private Identifier channel;
     private PacketByteBuf data;
 

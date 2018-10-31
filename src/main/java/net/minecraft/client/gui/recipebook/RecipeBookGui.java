@@ -1,6 +1,8 @@
 package net.minecraft.client.gui.recipebook;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import java.util.Iterator;
@@ -19,8 +21,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.RecipeBookTabButton;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.ToggleButton;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.Language;
 import net.minecraft.client.resource.language.LanguageManager;

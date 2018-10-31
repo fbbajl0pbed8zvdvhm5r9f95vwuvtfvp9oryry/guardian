@@ -1,12 +1,12 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;

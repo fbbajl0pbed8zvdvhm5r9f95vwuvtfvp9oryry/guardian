@@ -1,11 +1,11 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.block.entity.EnderCrystalModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;

@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.monster;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
@@ -51,7 +50,6 @@ public class HuskEntity extends ZombieEntity {
         return SoundEvents.ENTITY_HUSK_STEP;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.HUSK;

@@ -23,6 +23,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
+import net.minecraft.world.gen.structure.template.BlockRotProcessor;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
@@ -277,7 +278,7 @@ public class OceanRuinPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            this.settings.setIntegrity(this.integrity);
+            this.settings.m_0260519().m_7252936(new BlockRotProcessor(this.integrity));
             int i = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, this.pos.getX(), this.pos.getZ());
             this.pos = new BlockPos(this.pos.getX(), i, this.pos.getZ());
             BlockPos blockPos = StructureTemplate.transform(

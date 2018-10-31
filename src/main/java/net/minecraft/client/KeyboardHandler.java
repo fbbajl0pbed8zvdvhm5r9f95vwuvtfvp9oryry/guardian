@@ -1,7 +1,6 @@
 package net.minecraft.client;
 
-import java.nio.Buffer;
-import java.nio.ByteBuffer;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -15,7 +14,6 @@ import net.minecraft.client.gui.screen.options.ChatOptionsScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
-import net.minecraft.client.render.platform.InputConstants;
 import net.minecraft.command.argument.BlockStateParser;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
@@ -23,6 +21,8 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_2847524;
+import net.minecraft.unmapped.C_5721836;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -31,19 +31,16 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.dimension.DimensionType;
-import org.lwjgl.glfw.GLFW;
-import org.lwjgl.glfw.GLFWErrorCallback;
-import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class KeyboardHandler {
     private final Minecraft minecraft;
     private boolean sendRepeatsToGui;
+    private final C_5721836 f_4664410 = new C_5721836();
     private long debugCrashKeyTime = -1L;
     private long debugCrashKeyReportedTime = -1L;
     private long debugCrashKeyReportedCount = -1L;
     private boolean handledDebugKey;
-    private final ByteBuffer clipboardBuffer = ByteBuffer.allocateDirect(1024);
 
     public KeyboardHandler(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -238,9 +235,13 @@ public class KeyboardHandler {
             nbtCompound.remove("id");
         }
 
-        String string = BlockStateParser.serialize(blockState, nbtCompound);
-        String string2 = String.format(Locale.ROOT, "/setblock %d %d %d %s", blockPos.getX(), blockPos.getY(), blockPos.getZ(), string);
-        this.setClipboard(string2);
+        StringBuilder stringBuilder = new StringBuilder(BlockStateParser.serialize(blockState));
+        if (nbtCompound != null) {
+            stringBuilder.append(nbtCompound);
+        }
+
+        String string = String.format(Locale.ROOT, "/setblock %d %d %d %s", blockPos.getX(), blockPos.getY(), blockPos.getZ(), stringBuilder);
+        this.setClipboard(string);
     }
 
     private void copySummonEntityCommand(Identifier identifier, Vec3d vec3d, @Nullable NbtCompound nbtCompound) {
@@ -262,10 +263,12 @@ public class KeyboardHandler {
     public void keyPress(long l, int i, int j, int k, int m) {
         if (l == this.minecraft.window.getWindow()) {
             if (this.debugCrashKeyTime > 0L) {
-                if (!InputConstants.getKey(67) || !InputConstants.getKey(292)) {
+                if (!InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 67)
+                    || !InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 292)) {
                     this.debugCrashKeyTime = -1L;
                 }
-            } else if (InputConstants.getKey(67) && InputConstants.getKey(292)) {
+            } else if (InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 67)
+                && InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 292)) {
                 this.handledDebugKey = true;
                 this.debugCrashKeyTime = Utils.getTimeMillis();
                 this.debugCrashKeyReportedTime = Utils.getTimeMillis();
@@ -279,6 +282,7 @@ public class KeyboardHandler {
              {
                 if (this.minecraft.options.fullscreenKey.matches(i, j)) {
                     this.minecraft.window.toggleFullscreen();
+                    this.minecraft.options.fullscreen = this.minecraft.window.isFullscreen();
                     return;
                 }
 
@@ -344,7 +348,7 @@ public class KeyboardHandler {
                             this.minecraft.pauseGame();
                         }
 
-                        bl = InputConstants.getKey(292) && this.handleDebugKeys(i);
+                        bl = InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 292) && this.handleDebugKeys(i);
                         this.handledDebugKey |= bl;
                         if (i == 290) {
                             this.minecraft.options.hideGui = !this.minecraft.options.hideGui;
@@ -398,35 +402,19 @@ public class KeyboardHandler {
     }
 
     public void setup(long l) {
-        GLFW.glfwSetKeyCallback(l, this::keyPress);
-        GLFW.glfwSetCharModsCallback(l, this::charTyped);
+        InputConstants.m_6787256(l, this::keyPress, this::charTyped);
     }
 
     public String getClipboard() {
-        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback((i, l) -> {
+        return this.f_4664410.m_3274570(this.minecraft.window.getWindow(), (i, l) -> {
             if (i != 65545) {
                 this.minecraft.window.defaultErrorCallback(i, l);
             }
         });
-        String string = GLFW.glfwGetClipboardString(this.minecraft.window.getWindow());
-        GLFW.glfwSetErrorCallback(gLFWErrorCallback).free();
-        return string == null ? "" : string;
-    }
-
-    private void setClipboard(ByteBuffer byteBuffer, String string) {
-        MemoryUtil.memUTF8(string, true, byteBuffer);
-        GLFW.glfwSetClipboardString(this.minecraft.window.getWindow(), byteBuffer);
     }
 
     public void setClipboard(String string) {
-        int i = MemoryUtil.memLengthUTF8(string, true);
-        if (i < this.clipboardBuffer.capacity()) {
-            this.setClipboard(this.clipboardBuffer, string);
-            ((Buffer)this.clipboardBuffer).clear();
-        } else {
-            ByteBuffer byteBuffer = ByteBuffer.allocateDirect(i);
-            this.setClipboard(byteBuffer, string);
-        }
+        this.f_4664410.m_5115583(this.minecraft.window.getWindow(), string);
     }
 
     public void tick() {
@@ -436,7 +424,7 @@ public class KeyboardHandler {
             long n = l - this.debugCrashKeyReportedTime;
             if (m < 0L) {
                 if (Screen.isControlDown()) {
-                    MemoryUtil.memSet(0L, 0, 1L);
+                    C_2847524.m_1679265();
                 }
 
                 throw new CrashException(new CrashReport("Manually triggered debug crash", new Throwable()));

@@ -1,11 +1,15 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BambooLeaves;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.SwordItem;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
@@ -32,6 +36,11 @@ public class BambooSaplingBlock extends Block implements Fertilizable {
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         Vec3d vec3d = blockState.getOffset(blockView, blockPos);
         return SHAPE.move(vec3d.x, vec3d.y, vec3d.z);
+    }
+
+    @Override
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
     }
 
     @Override
@@ -64,6 +73,12 @@ public class BambooSaplingBlock extends Block implements Fertilizable {
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Items.BAMBOO);
     }
 
     @Override

@@ -1,11 +1,11 @@
 package net.minecraft.client.render.world;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.vertex.VertexBuffer;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class VboRenderChunkList extends RenderChunkList {

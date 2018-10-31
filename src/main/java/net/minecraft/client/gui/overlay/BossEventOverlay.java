@@ -1,13 +1,13 @@
 package net.minecraft.client.gui.overlay;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.world.ClientBossEvent;
 import net.minecraft.network.packet.s2c.play.BossEventS2CPacket;
 import net.minecraft.resource.Identifier;

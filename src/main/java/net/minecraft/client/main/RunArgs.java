@@ -1,9 +1,9 @@
 package net.minecraft.client.main;
 
 import com.mojang.authlib.properties.PropertyMap;
+import com.mojang.blaze3d.platform.WindowOptions;
 import java.io.File;
 import java.net.Proxy;
-import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,14 +14,14 @@ import net.minecraft.client.resource.DirectAssetIndex;
 @Environment(EnvType.CLIENT)
 public class RunArgs {
     public final RunArgs.User user;
-    public final RunArgs.Display display;
+    public final WindowOptions display;
     public final RunArgs.Directories location;
     public final RunArgs.Game game;
     public final RunArgs.Server server;
 
-    public RunArgs(RunArgs.User user, RunArgs.Display display, RunArgs.Directories directories, RunArgs.Game game, RunArgs.Server server) {
+    public RunArgs(RunArgs.User user, WindowOptions windowOptions, RunArgs.Directories directories, RunArgs.Game game, RunArgs.Server server) {
         this.user = user;
-        this.display = display;
+        this.display = windowOptions;
         this.location = directories;
         this.game = game;
         this.server = server;
@@ -43,23 +43,6 @@ public class RunArgs {
 
         public AssetIndex getAssetIndex() {
             return this.assetIndex == null ? new DirectAssetIndex(this.assetsDir) : new AssetIndex(this.assetsDir, this.assetIndex);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class Display {
-        public final int width;
-        public final int height;
-        public final Optional<Integer> fullscreenWidth;
-        public final Optional<Integer> fullscreenHeight;
-        public final boolean fullscreen;
-
-        public Display(int i, int j, Optional<Integer> optional, Optional<Integer> optional2, boolean bl) {
-            this.width = i;
-            this.height = j;
-            this.fullscreenWidth = optional;
-            this.fullscreenHeight = optional2;
-            this.fullscreen = bl;
         }
     }
 

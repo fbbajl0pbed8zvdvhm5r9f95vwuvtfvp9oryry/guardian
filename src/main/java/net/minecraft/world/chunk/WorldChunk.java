@@ -5,11 +5,14 @@ import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -120,7 +123,7 @@ public class WorldChunk implements ChunkAccess {
         this.upgradeData = upgradeData;
 
         for (HeightMap.Type type : HeightMap.Type.values()) {
-            if (type.getUsage() == HeightMap.Usage.LIVE_WORLD) {
+            if (type.m_3603213()) {
                 this.heightMaps.put(type, new HeightMap(this, type));
             }
         }
@@ -135,10 +138,10 @@ public class WorldChunk implements ChunkAccess {
         this.inhabitedTime = l;
         this.f_7235420 = consumer;
         if (worldChunkSections != null) {
-            if (this.sections.length != worldChunkSections.length) {
-                LOGGER.warn("Could not set level chunk sections, array length is {} instead of {}", worldChunkSections.length, this.sections.length);
-            } else {
+            if (this.sections.length == worldChunkSections.length) {
                 System.arraycopy(worldChunkSections, 0, this.sections, 0, this.sections.length);
+            } else {
+                LOGGER.warn("Could not set level chunk sections, array length is {} instead of {}", worldChunkSections.length, this.sections.length);
             }
         }
     }
@@ -177,9 +180,9 @@ public class WorldChunk implements ChunkAccess {
         this.setStructures(protoChunk.getStructureStarts());
         this.setStructureReferences(protoChunk.getStructureReferences());
 
-        for (HeightMap.Type type : protoChunk.getHeightMapTypes()) {
-            if (type.getUsage() == HeightMap.Usage.LIVE_WORLD) {
-                this.heightMaps.computeIfAbsent(type, typex -> new HeightMap(this, typex)).setRawData(protoChunk.getHeightMap(type).getRawData());
+        for (Entry<HeightMap.Type, HeightMap> entry : protoChunk.getHeightMapTypes()) {
+            if (entry.getKey().m_3603213()) {
+                this.heightMaps.computeIfAbsent(entry.getKey(), type -> new HeightMap(this, type)).setRawData(entry.getValue().getRawData());
             }
         }
 
@@ -566,7 +569,7 @@ public class WorldChunk implements ChunkAccess {
     }
 
     @Environment(EnvType.CLIENT)
-    public void update(PacketByteBuf packetByteBuf, int i, boolean bl) {
+    public void update(PacketByteBuf packetByteBuf, NbtCompound nbtCompound, int i, boolean bl) {
         if (bl) {
             this.blockEntities.clear();
         } else {
@@ -603,8 +606,11 @@ public class WorldChunk implements ChunkAccess {
             }
         }
 
-        for (HeightMap heightMap : this.heightMaps.values()) {
-            heightMap.populate();
+        for (HeightMap.Type type : HeightMap.Type.values()) {
+            String string = type.getId();
+            if (nbtCompound.contains(string, 12)) {
+                this.setHeightMap(type, nbtCompound.getLongArray(string));
+            }
         }
 
         for (BlockEntity blockEntity : this.blockEntities.values()) {
@@ -637,8 +643,8 @@ public class WorldChunk implements ChunkAccess {
     }
 
     @Override
-    public Set<HeightMap.Type> getHeightMapTypes() {
-        return this.heightMaps.keySet();
+    public Collection<Entry<HeightMap.Type, HeightMap>> getHeightMapTypes() {
+        return Collections.unmodifiableSet(this.heightMaps.entrySet());
     }
 
     @Override
@@ -758,7 +764,7 @@ public class WorldChunk implements ChunkAccess {
             if (this.postProcessing[i] != null) {
                 for (Short short_ : this.postProcessing[i]) {
                     BlockPos blockPos = ProtoChunk.unpackBlockPos(short_, i, chunkPos);
-                    BlockState blockState = this.world.getBlockState(blockPos);
+                    BlockState blockState = this.getBlockState(blockPos);
                     BlockState blockState2 = Block.updateFromNeighborShapes(blockState, this.world, blockPos);
                     this.world.setBlockState(blockPos, blockState2, 20);
                 }
@@ -768,11 +774,11 @@ public class WorldChunk implements ChunkAccess {
         }
 
         if (this.blockTicks instanceof ProtoTickList) {
-            ((ProtoTickList)this.blockTicks).copyInto(this.world.getBlockTicks(), blockPosx -> this.world.getBlockState(blockPosx).getBlock());
+            ((ProtoTickList)this.blockTicks).copyInto(this.world.getBlockTicks(), blockPosx -> this.getBlockState(blockPosx).getBlock());
         }
 
         if (this.fluidTicks instanceof ProtoTickList) {
-            ((ProtoTickList)this.fluidTicks).copyInto(this.world.getFluidTicks(), blockPosx -> this.world.getFluidState(blockPosx).getFluid());
+            ((ProtoTickList)this.fluidTicks).copyInto(this.world.getFluidTicks(), blockPosx -> this.getFluidState(blockPosx).getFluid());
         }
 
         for (BlockPos blockPos2 : new HashSet<>(this.pendingBlockEntities.keySet())) {

@@ -347,7 +347,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public void baseTick() {
-        this.world.profiler.push("entityBaseTick");
+        this.world.m_6826177().push("entityBaseTick");
         if (this.isRiding() && this.getMount().removed) {
             this.stopRiding();
         }
@@ -363,7 +363,7 @@ public abstract class Entity implements Nameable, CommandSource {
         this.lastPitch = this.pitch;
         this.lastYaw = this.yaw;
         if (!this.world.isClient && this.world instanceof ServerWorld) {
-            this.world.profiler.push("portal");
+            this.world.m_6826177().push("portal");
             if (this.inPortal) {
                 MinecraftServer minecraftServer = this.world.getServer();
                 if (minecraftServer.isNetherAllowed()) {
@@ -396,7 +396,7 @@ public abstract class Entity implements Nameable, CommandSource {
             }
 
             this.tickPortalCooldown();
-            this.world.profiler.pop();
+            this.world.m_6826177().pop();
         }
 
         this.tickSprintingEffect();
@@ -432,7 +432,7 @@ public abstract class Entity implements Nameable, CommandSource {
         }
 
         this.firstTick = false;
-        this.world.profiler.pop();
+        this.world.m_6826177().pop();
     }
 
     protected void tickPortalCooldown() {
@@ -522,7 +522,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 }
             }
 
-            this.world.profiler.push("move");
+            this.world.m_6826177().push("move");
             double n = this.x;
             double o = this.y;
             double p = this.z;
@@ -680,8 +680,8 @@ public abstract class Entity implements Nameable, CommandSource {
                 }
             }
 
-            this.world.profiler.pop();
-            this.world.profiler.push("rest");
+            this.world.m_6826177().pop();
+            this.world.m_6826177().push("rest");
             this.setPositionFromShape();
             this.collidingHorizontally = q != d || s != f;
             this.collidingVertically = r != e;
@@ -780,7 +780,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 this.onFireTimer = -this.getImmuneToFireTime();
             }
 
-            this.world.profiler.pop();
+            this.world.m_6826177().pop();
         }
     }
 
@@ -2069,7 +2069,7 @@ public abstract class Entity implements Nameable, CommandSource {
     @Nullable
     public Entity changeDimension(DimensionType dimensionType) {
         if (!this.world.isClient && !this.removed) {
-            this.world.profiler.push("changeDimension");
+            this.world.m_6826177().push("changeDimension");
             MinecraftServer minecraftServer = this.getServer();
             DimensionType dimensionType2 = this.dimension;
             ServerWorld serverWorld = minecraftServer.getWorld(dimensionType2);
@@ -2082,7 +2082,7 @@ public abstract class Entity implements Nameable, CommandSource {
 
             this.world.removeEntity(this);
             this.removed = false;
-            this.world.profiler.push("reposition");
+            this.world.m_6826177().push("reposition");
             BlockPos blockPos;
             if (dimensionType == DimensionType.THE_END) {
                 blockPos = serverWorld2.getForcedSpawnPoint();
@@ -2108,7 +2108,7 @@ public abstract class Entity implements Nameable, CommandSource {
             }
 
             serverWorld.tickEntity(this, false);
-            this.world.profiler.swap("reloading");
+            this.world.m_6826177().swap("reloading");
             Entity entity = this.getType().create(serverWorld2);
             if (entity != null) {
                 entity.copyNbtFrom(this);
@@ -2127,10 +2127,10 @@ public abstract class Entity implements Nameable, CommandSource {
             }
 
             this.removed = true;
-            this.world.profiler.pop();
+            this.world.m_6826177().pop();
             serverWorld.resetIdleTimeout();
             serverWorld2.resetIdleTimeout();
-            this.world.profiler.pop();
+            this.world.m_6826177().pop();
             return entity;
         } else {
             return null;

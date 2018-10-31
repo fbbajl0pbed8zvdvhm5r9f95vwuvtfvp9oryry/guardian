@@ -86,14 +86,14 @@ public enum DyeColor implements StringSerializable {
         return BY_ID[i];
     }
 
-    public static DyeColor byKey(String string) {
-        for (DyeColor dyeColor : values()) {
-            if (dyeColor.key.equals(string)) {
-                return dyeColor;
+    public static DyeColor byKey(String string, DyeColor dyeColor) {
+        for (DyeColor dyeColor2 : values()) {
+            if (dyeColor2.key.equals(string)) {
+                return dyeColor2;
             }
         }
 
-        return WHITE;
+        return dyeColor;
     }
 
     @Override

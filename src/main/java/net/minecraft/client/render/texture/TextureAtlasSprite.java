@@ -1,14 +1,14 @@
 package net.minecraft.client.render.texture;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.PngInfo;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.NativeImage;
-import net.minecraft.client.render.platform.PngInfo;
 import net.minecraft.client.resource.metadata.AnimationFrame;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 import net.minecraft.resource.Identifier;

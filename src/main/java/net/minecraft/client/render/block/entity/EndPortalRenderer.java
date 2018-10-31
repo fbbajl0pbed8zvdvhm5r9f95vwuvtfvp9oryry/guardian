@@ -1,5 +1,10 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.MemoryTracker;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.util.Random;
@@ -7,11 +12,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.Direction;
@@ -72,13 +72,13 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
             GlStateManager.translatef(0.5F, 0.5F, 0.0F);
             GlStateManager.scalef(0.5F, 0.5F, 1.0F);
             float n = l + 1;
-            GlStateManager.translatef(17.0F / n, (2.0F + n / 1.5F) * ((float)Utils.getTimeMillis() % 800000.0F / 800000.0F), 0.0F);
+            GlStateManager.translatef(17.0F / n, (2.0F + n / 1.5F) * ((float)(Utils.getTimeMillis() % 800000L) / 800000.0F), 0.0F);
             GlStateManager.rotatef((n * n * 4321.0F + n * 9.0F) * 2.0F, 0.0F, 0.0F, 1.0F);
             GlStateManager.scalef(4.5F - n / 4.0F, 4.5F - n / 4.0F, 1.0F);
             GlStateManager.multMatrix(PROJECTION);
             GlStateManager.multMatrix(MODELVIEW);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
             float o = (RANDOM.nextFloat() * 0.5F + 0.1F) * m;
             float p = (RANDOM.nextFloat() * 0.5F + 0.4F) * m;
@@ -125,7 +125,7 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
                 bufferBuilder.vertex(d, e + k, f).color(o, p, q, 1.0F).nextVertex();
             }
 
-            tesselator.end();
+            tessellator.end();
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5888);
             this.bindTexture(END_SKY_LOCATION);

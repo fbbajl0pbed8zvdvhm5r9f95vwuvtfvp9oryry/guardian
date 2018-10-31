@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.structure.template;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -25,7 +26,6 @@ public class StructurePlaceSettings {
     private StructureBox box;
     private boolean removeStructureBlocks = true;
     private boolean keepLiquids = true;
-    private float integrity = 1.0F;
     @Nullable
     private Random random;
     @Nullable
@@ -33,6 +33,7 @@ public class StructurePlaceSettings {
     @Nullable
     private Integer preferredPalette;
     private int palette;
+    private List<StructureProcessor> f_0115447 = Lists.newArrayList();
 
     public StructurePlaceSettings copy() {
         StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings();
@@ -45,11 +46,11 @@ public class StructurePlaceSettings {
         structurePlaceSettings.box = this.box;
         structurePlaceSettings.removeStructureBlocks = this.removeStructureBlocks;
         structurePlaceSettings.keepLiquids = this.keepLiquids;
-        structurePlaceSettings.integrity = this.integrity;
         structurePlaceSettings.random = this.random;
         structurePlaceSettings.seed = this.seed;
         structurePlaceSettings.preferredPalette = this.preferredPalette;
         structurePlaceSettings.palette = this.palette;
+        structurePlaceSettings.f_0115447 = this.f_0115447;
         return structurePlaceSettings;
     }
 
@@ -98,8 +99,13 @@ public class StructurePlaceSettings {
         return this;
     }
 
-    public StructurePlaceSettings setIntegrity(float f) {
-        this.integrity = f;
+    public StructurePlaceSettings m_0260519() {
+        this.f_0115447.clear();
+        return this;
+    }
+
+    public StructurePlaceSettings m_7252936(StructureProcessor structureProcessor) {
+        this.f_0115447.add(structureProcessor);
         return this;
     }
 
@@ -130,10 +136,6 @@ public class StructurePlaceSettings {
         }
     }
 
-    public float getIntegrity() {
-        return this.integrity;
-    }
-
     public boolean ignoreEntities() {
         return this.ignoreEntities;
     }
@@ -150,6 +152,10 @@ public class StructurePlaceSettings {
         }
 
         return this.box;
+    }
+
+    public List<StructureProcessor> m_8517077() {
+        return this.f_0115447;
     }
 
     public boolean removeStructureBlocks() {

@@ -1,14 +1,14 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -29,8 +29,8 @@ public class ProjectileRenderer extends EntityRenderer<ProjectileEntity> {
         GlStateManager.enableRescaleNormal();
         GlStateManager.scalef(this.speed, this.speed, this.speed);
         TextureAtlasSprite textureAtlasSprite = Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(Items.FIRE_CHARGE);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         float i = textureAtlasSprite.getUMin();
         float j = textureAtlasSprite.getUMax();
         float k = textureAtlasSprite.getVMin();
@@ -50,7 +50,7 @@ public class ProjectileRenderer extends EntityRenderer<ProjectileEntity> {
         bufferBuilder.vertex(0.5, -0.25, 0.0).texture(j, l).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(0.5, 0.75, 0.0).texture(j, k).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(-0.5, 0.75, 0.0).texture(i, k).normal(0.0F, 1.0F, 0.0F).nextVertex();
-        tesselator.end();
+        tessellator.end();
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
             GlStateManager.disableColorMaterial();

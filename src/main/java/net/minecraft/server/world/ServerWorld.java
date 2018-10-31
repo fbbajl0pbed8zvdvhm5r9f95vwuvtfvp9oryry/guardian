@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -45,13 +46,13 @@ import net.minecraft.server.world.tick.ServerTickList;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_5142493;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -61,7 +62,9 @@ import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.Configuration;
@@ -104,7 +107,7 @@ public class ServerWorld extends World {
         DimensionDataStorage dimensionDataStorage,
         WorldData worldData,
         DimensionType dimensionType,
-        Profiler profiler
+        C_5142493 c_5142493
     ) {
         super(
             worldStorage,
@@ -114,7 +117,7 @@ public class ServerWorld extends World {
             (world, dimension) -> new ServerChunkCache(
                 world, worldStorage.getChunkStorage(dimension), dimension.createChunkGenerator(), minecraftServer.getPlayerManager().getChunkViewDistance(), 1
             ),
-            profiler,
+            c_5142493,
             false
         );
         this.server = minecraftServer;
@@ -182,16 +185,16 @@ public class ServerWorld extends World {
         }
 
         this.tickTime();
-        this.profiler.push("chunkSource");
+        this.m_6826177().push("chunkSource");
         this.getChunkSource().tick(booleanSupplier);
-        this.profiler.swap("tickPending");
+        this.m_6826177().swap("tickPending");
         this.doScheduledTicks();
-        this.profiler.swap("village");
+        this.m_6826177().swap("village");
         this.villages.tick();
         this.villageSiege.tick();
-        this.profiler.swap("portalForcer");
+        this.m_6826177().swap("portalForcer");
         this.portalForcer.tick(this.getTime());
-        this.profiler.pop();
+        this.m_6826177().pop();
         this.doBlockEvents();
         this.ticking = false;
     }
@@ -301,7 +304,7 @@ public class ServerWorld extends World {
     @Override
     protected void tickPlayers() {
         super.tickPlayers();
-        this.profiler.swap("players");
+        this.m_6826177().swap("players");
 
         for (int i = 0; i < this.players.size(); i++) {
             Entity entity = this.players.get(i);
@@ -314,7 +317,7 @@ public class ServerWorld extends World {
                 entity.stopRiding();
             }
 
-            this.profiler.push("tick");
+            this.m_6826177().push("tick");
             if (!entity.removed) {
                 try {
                     this.tickEntity(entity);
@@ -326,8 +329,8 @@ public class ServerWorld extends World {
                 }
             }
 
-            this.profiler.pop();
-            this.profiler.push("remove");
+            this.m_6826177().pop();
+            this.m_6826177().push("remove");
             if (entity.removed) {
                 int j = entity.chunkX;
                 int k = entity.chunkZ;
@@ -339,7 +342,7 @@ public class ServerWorld extends World {
                 this.notifyEntityRemoved(entity);
             }
 
-            this.profiler.pop();
+            this.m_6826177().pop();
         }
     }
 
@@ -634,6 +637,13 @@ public class ServerWorld extends World {
 
     public ServerChunkCache getChunkSource() {
         return (ServerChunkCache)super.getChunkSource();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public CompletableFuture<WorldChunk> m_3179829(int i, int j, boolean bl) {
+        return this.getChunkSource()
+            .m_4133705(i, j, ChunkStatus.FULL_CHUNK, bl)
+            .thenApply(either -> either.map(chunkAccess -> (WorldChunk)chunkAccess, c_7867660 -> null));
     }
 
     @Override

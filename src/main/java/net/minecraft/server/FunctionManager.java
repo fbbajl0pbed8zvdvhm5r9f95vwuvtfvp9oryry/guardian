@@ -68,23 +68,23 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
 
     @Override
     public void tick() {
-        this.server.profiler.push(TICK_TAG_LOCATION::toString);
+        this.server.m_4376266().push(TICK_TAG_LOCATION::toString);
 
         for (CommandFunction commandFunction : this.functions) {
             this.run(commandFunction, this.getCommandHandler());
         }
 
-        this.server.profiler.pop();
+        this.server.m_4376266().pop();
         if (this.loaded) {
             this.loaded = false;
             Collection<CommandFunction> collection = this.getFunctionTags().getOrEmpty(LOAD_TAG_LOCATION).values();
-            this.server.profiler.push(LOAD_TAG_LOCATION::toString);
+            this.server.m_4376266().push(LOAD_TAG_LOCATION::toString);
 
             for (CommandFunction commandFunction2 : collection) {
                 this.run(commandFunction2, this.getCommandHandler());
             }
 
-            this.server.profiler.pop();
+            this.server.m_4376266().pop();
         }
     }
 
@@ -109,10 +109,10 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
                 while (!this.queuedCommands.isEmpty()) {
                     try {
                         FunctionManager.QueuedCommand queuedCommand = this.queuedCommands.removeFirst();
-                        this.server.profiler.push(queuedCommand::toString);
+                        this.server.m_4376266().push(queuedCommand::toString);
                         queuedCommand.run(this.queuedCommands, i);
                     } finally {
-                        this.server.profiler.pop();
+                        this.server.m_4376266().pop();
                     }
 
                     if (++j >= i) {

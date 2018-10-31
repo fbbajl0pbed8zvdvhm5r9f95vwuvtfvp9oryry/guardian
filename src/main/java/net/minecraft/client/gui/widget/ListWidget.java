@@ -1,5 +1,9 @@
 package net.minecraft.client.gui.widget;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -8,10 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.AbstractContainerEventHandler;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -98,7 +98,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
 
     protected abstract void renderEntry(int i, int j, int k, int l, int m, int n, float f);
 
-    protected void renderHeader(int i, int j, Tesselator tesselator) {
+    protected void renderHeader(int i, int j, Tessellator tessellator) {
     }
 
     protected void headerClicked(int i, int j) {
@@ -145,8 +145,8 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
             this.capScrolling();
             GlStateManager.disableLighting();
             GlStateManager.disableFog();
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             float g = 32.0F;
@@ -167,11 +167,11 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
                 .texture(this.minX / 32.0F, (this.minY + (int)this.scrollAmount) / 32.0F)
                 .color(32, 32, 32, 255)
                 .nextVertex();
-            tesselator.end();
+            tessellator.end();
             int m = this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
             int n = this.minY + 4 - (int)this.scrollAmount;
             if (this.renderHeader) {
-                this.renderHeader(m, n, tesselator);
+                this.renderHeader(m, n, tessellator);
             }
 
             this.renderList(m, n, i, j, f);
@@ -189,13 +189,13 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
             bufferBuilder.vertex(this.maxX, this.minY + 4, 0.0).texture(1.0, 1.0).color(0, 0, 0, 0).nextVertex();
             bufferBuilder.vertex(this.maxX, this.minY, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).nextVertex();
             bufferBuilder.vertex(this.minX, this.minY, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).nextVertex();
-            tesselator.end();
+            tessellator.end();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
             bufferBuilder.vertex(this.minX, this.maxY, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).nextVertex();
             bufferBuilder.vertex(this.maxX, this.maxY, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).nextVertex();
             bufferBuilder.vertex(this.maxX, this.maxY - 4, 0.0).texture(1.0, 0.0).color(0, 0, 0, 0).nextVertex();
             bufferBuilder.vertex(this.minX, this.maxY - 4, 0.0).texture(0.0, 0.0).color(0, 0, 0, 0).nextVertex();
-            tesselator.end();
+            tessellator.end();
             int p = this.getMaxScroll();
             if (p > 0) {
                 int q = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
@@ -210,19 +210,19 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
                 bufferBuilder.vertex(l, this.maxY, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).nextVertex();
                 bufferBuilder.vertex(l, this.minY, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).nextVertex();
                 bufferBuilder.vertex(k, this.minY, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).nextVertex();
-                tesselator.end();
+                tessellator.end();
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
                 bufferBuilder.vertex(k, r + q, 0.0).texture(0.0, 1.0).color(128, 128, 128, 255).nextVertex();
                 bufferBuilder.vertex(l, r + q, 0.0).texture(1.0, 1.0).color(128, 128, 128, 255).nextVertex();
                 bufferBuilder.vertex(l, r, 0.0).texture(1.0, 0.0).color(128, 128, 128, 255).nextVertex();
                 bufferBuilder.vertex(k, r, 0.0).texture(0.0, 0.0).color(128, 128, 128, 255).nextVertex();
-                tesselator.end();
+                tessellator.end();
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
                 bufferBuilder.vertex(k, r + q - 1, 0.0).texture(0.0, 1.0).color(192, 192, 192, 255).nextVertex();
                 bufferBuilder.vertex(l - 1, r + q - 1, 0.0).texture(1.0, 1.0).color(192, 192, 192, 255).nextVertex();
                 bufferBuilder.vertex(l - 1, r, 0.0).texture(1.0, 0.0).color(192, 192, 192, 255).nextVertex();
                 bufferBuilder.vertex(k, r, 0.0).texture(0.0, 0.0).color(192, 192, 192, 255).nextVertex();
-                tesselator.end();
+                tessellator.end();
             }
 
             this.renderDecorations(i, j);
@@ -333,8 +333,8 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
 
     protected void renderList(int i, int j, int k, int l, float f) {
         int m = this.size();
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
 
         for (int n = 0; n < m; n++) {
             int o = j + n * this.entryHeight + this.headerHeight;
@@ -357,7 +357,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
                 bufferBuilder.vertex(r - 1, o + p + 1, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).nextVertex();
                 bufferBuilder.vertex(r - 1, o - 1, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).nextVertex();
                 bufferBuilder.vertex(q + 1, o - 1, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).nextVertex();
-                tesselator.end();
+                tessellator.end();
                 GlStateManager.enableTexture();
             }
 
@@ -370,8 +370,8 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
     }
 
     protected void renderHoleBackground(int i, int j, int k, int l) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
@@ -380,7 +380,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
         bufferBuilder.vertex(this.minX + this.width, j, 0.0).texture(this.width / 32.0F, j / 32.0F).color(64, 64, 64, l).nextVertex();
         bufferBuilder.vertex(this.minX + this.width, i, 0.0).texture(this.width / 32.0F, i / 32.0F).color(64, 64, 64, k).nextVertex();
         bufferBuilder.vertex(this.minX, i, 0.0).texture(0.0, i / 32.0F).color(64, 64, 64, k).nextVertex();
-        tesselator.end();
+        tessellator.end();
     }
 
     public void setX(int i) {

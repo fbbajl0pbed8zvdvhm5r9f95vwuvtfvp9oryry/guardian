@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
@@ -37,7 +36,6 @@ public class ElderGuardianEntity extends GuardianEntity {
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(80.0);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ELDER_GUARDIAN;

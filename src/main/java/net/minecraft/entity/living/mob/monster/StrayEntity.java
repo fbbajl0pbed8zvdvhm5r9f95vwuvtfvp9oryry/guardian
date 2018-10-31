@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.monster;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -25,7 +24,6 @@ public class StrayEntity extends AbstractSkeletonEntity {
         return super.canSpawn(worldAccess, bl) && (bl || worldAccess.hasSkyAccess(new BlockPos(this)));
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.STRAY;

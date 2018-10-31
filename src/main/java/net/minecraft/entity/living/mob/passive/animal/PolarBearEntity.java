@@ -124,7 +124,6 @@ public class PolarBearEntity extends AnimalEntity {
         }
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.POLAR_BEAR;

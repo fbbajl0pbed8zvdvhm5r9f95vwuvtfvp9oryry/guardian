@@ -6,9 +6,7 @@ import java.util.BitSet;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
@@ -90,49 +88,8 @@ public class UnderwaterRavineWorldCarver extends RavineWorldCarver {
                         if (v * v + y * y < 1.0) {
                             for (int z = q; z > p; z--) {
                                 double ab = (z - 1 + 0.5 - e) / h;
-                                if ((v * v + y * y) * this.buffer[z - 1] + ab * ab / 6.0 < 1.0 && z < worldAccess.getSeaLevel()) {
-                                    int bb = t | w << 4 | z << 8;
-                                    if (!bitSet.get(bb)) {
-                                        bitSet.set(bb);
-                                        mutable.set(u, z, x);
-                                        BlockState blockState = worldAccess.getBlockState(mutable);
-                                        if (this.canReplace(blockState)) {
-                                            if (z == 10) {
-                                                float cb = random.nextFloat();
-                                                if (cb < 0.25) {
-                                                    worldAccess.setBlockState(mutable, Blocks.MAGMA.defaultState(), 2);
-                                                    worldAccess.getBlockTicks().scheduleTick(mutable, Blocks.MAGMA, 0);
-                                                    bl = true;
-                                                } else {
-                                                    worldAccess.setBlockState(mutable, Blocks.OBSIDIAN.defaultState(), 2);
-                                                    bl = true;
-                                                }
-                                            } else if (z < 10) {
-                                                worldAccess.setBlockState(mutable, Blocks.LAVA.defaultState(), 2);
-                                            } else {
-                                                boolean bl2 = false;
-
-                                                for (Direction direction : Direction.Plane.HORIZONTAL) {
-                                                    BlockState blockState2 = worldAccess.getBlockState(
-                                                        mutable.set(u + direction.getOffsetX(), z, x + direction.getOffsetZ())
-                                                    );
-                                                    if (blockState2.isAir()) {
-                                                        worldAccess.setBlockState(mutable, WATER.getLegacyBlockState(), 2);
-                                                        worldAccess.getFluidTicks().scheduleTick(mutable, WATER.getFluid(), 0);
-                                                        bl = true;
-                                                        bl2 = true;
-                                                        break;
-                                                    }
-                                                }
-
-                                                mutable.set(u, z, x);
-                                                if (!bl2) {
-                                                    worldAccess.setBlockState(mutable, WATER.getLegacyBlockState(), 2);
-                                                    bl = true;
-                                                }
-                                            }
-                                        }
-                                    }
+                                if ((v * v + y * y) * this.buffer[z - 1] + ab * ab / 6.0 < 1.0) {
+                                    bl = UnderwaterCaveWorldCarver.m_9506374(this, worldAccess, i, j, bitSet, random, mutable, t, u, w, x, z);
                                 }
                             }
                         }

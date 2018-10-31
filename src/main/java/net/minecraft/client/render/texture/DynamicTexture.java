@@ -1,11 +1,11 @@
 package net.minecraft.client.render.texture;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.IOException;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.NativeImage;
-import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)

@@ -85,27 +85,12 @@ public class RenderChunkStorage {
         return l - m / j * j;
     }
 
-    public void setDirty(int i, int j, int k, int l, int m, int n, boolean bl) {
-        int o = MathHelper.floorDiv(i, 16);
-        int p = MathHelper.floorDiv(j, 16);
-        int q = MathHelper.floorDiv(k, 16);
-        int r = MathHelper.floorDiv(l, 16);
-        int s = MathHelper.floorDiv(m, 16);
-        int t = MathHelper.floorDiv(n, 16);
-
-        for (int u = o; u <= r; u++) {
-            int v = MathHelper.floorMod(u, this.sizeX);
-
-            for (int w = p; w <= s; w++) {
-                int x = MathHelper.floorMod(w, this.sizeY);
-
-                for (int y = q; y <= t; y++) {
-                    int z = MathHelper.floorMod(y, this.sizeZ);
-                    RenderChunk renderChunk = this.chunks[this.index(v, x, z)];
-                    renderChunk.setDirty(bl);
-                }
-            }
-        }
+    public void m_2202554(int i, int j, int k, boolean bl) {
+        int l = Math.floorMod(i, this.sizeX);
+        int m = Math.floorMod(j, this.sizeY);
+        int n = Math.floorMod(k, this.sizeZ);
+        RenderChunk renderChunk = this.chunks[this.index(l, m, n)];
+        renderChunk.setDirty(bl);
     }
 
     @Nullable

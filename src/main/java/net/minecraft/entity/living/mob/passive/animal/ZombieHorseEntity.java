@@ -53,7 +53,6 @@ public class ZombieHorseEntity extends HorseBaseEntity {
         return SoundEvents.ENTITY_ZOMBIE_HORSE_HURT;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ZOMBIE_HORSE;

@@ -105,7 +105,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
                 Items.EMPTY_MAP,
                 new TranslatableText("advancements.adventure.root.title"),
                 new TranslatableText("advancements.adventure.root.description"),
-                new Identifier("minecraft:textures/gui/advancements/backgrounds/adventure.png"),
+                new Identifier("textures/gui/advancements/backgrounds/adventure.png"),
                 FrameType.TASK,
                 false,
                 false,

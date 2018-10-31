@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.InfestedBlock;
 import net.minecraft.block.state.BlockState;
@@ -102,7 +101,6 @@ public class SilverfishEntity extends MonsterEntity {
         return super.takeDamage(damageSource, f);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SILVERFISH;

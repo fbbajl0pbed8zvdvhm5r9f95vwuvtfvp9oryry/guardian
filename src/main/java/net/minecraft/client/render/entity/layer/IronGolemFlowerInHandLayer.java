@@ -1,5 +1,7 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -8,8 +10,6 @@ import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.IronGolemRenderer;
 import net.minecraft.client.render.model.entity.IronGolemModel;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 
 @Environment(EnvType.CLIENT)

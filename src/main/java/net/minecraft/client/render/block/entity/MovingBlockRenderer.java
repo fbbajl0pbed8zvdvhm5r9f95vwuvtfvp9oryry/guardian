@@ -1,5 +1,10 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,12 +16,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.PistonType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -28,8 +28,8 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
         BlockPos blockPos = movingBlockEntity.getPos().offset(movingBlockEntity.getMoveDirection().getOpposite());
         BlockState blockState = movingBlockEntity.getMovedState();
         if (!blockState.isAir() && !(movingBlockEntity.getProgress(g) >= 1.0F)) {
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             Lighting.turnOff();
             GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
@@ -68,7 +68,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
             }
 
             bufferBuilder.offset(0.0, 0.0, 0.0);
-            tesselator.end();
+            tessellator.end();
             Lighting.turnOn();
         }
     }

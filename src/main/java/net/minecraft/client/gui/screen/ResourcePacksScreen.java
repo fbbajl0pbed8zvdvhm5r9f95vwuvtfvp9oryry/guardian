@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.resourcepack.AppliedResourcePackListWidget;
@@ -18,9 +17,7 @@ import net.minecraft.util.Utils;
 @Environment(EnvType.CLIENT)
 public class ResourcePacksScreen extends Screen {
     private final Screen parent;
-    @Nullable
     private AvailableResourcePackListWidget f_2152867;
-    @Nullable
     private AppliedResourcePackListWidget appliedPacksWidget;
     private boolean changed;
 
@@ -98,6 +95,15 @@ public class ResourcePacksScreen extends Screen {
             for (UnopenedResourcePack unopenedResourcePack2 : Lists.reverse(Lists.newArrayList(packRepository.getSelected()))) {
                 this.appliedPacksWidget.m_6223216(new ResourcePackEntry(this, unopenedResourcePack2));
             }
+        }
+    }
+
+    @Override
+    public void mouseMoved(double d, double e) {
+        if (this.f_2152867.isMouseInList(d, e)) {
+            this.setFocused(this.f_2152867);
+        } else if (this.appliedPacksWidget.isMouseInList(d, e)) {
+            this.setFocused(this.appliedPacksWidget);
         }
     }
 

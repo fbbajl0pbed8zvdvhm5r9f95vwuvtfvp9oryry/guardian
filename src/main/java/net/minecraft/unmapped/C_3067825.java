@@ -176,11 +176,11 @@ public class C_3067825 extends AbstractRecipeMenu {
             if (!itemStack3.isEmpty() && itemStack3.getItem() instanceof BannerPatternItem) {
                 NbtCompound nbtCompound = itemStack.getOrCreateNbt("BlockEntityTag");
                 boolean bl = nbtCompound.contains("Patterns", 9) && !itemStack.isEmpty() && nbtCompound.getList("Patterns", 10).size() >= 6;
-                if (!bl) {
+                if (bl) {
+                    this.f_3792699 = 0;
+                } else {
                     this.f_3792699 = ((BannerPatternItem)itemStack3.getItem()).getPattern().ordinal();
                     this.m_8956193();
-                } else {
-                    this.f_3792699 = 0;
                 }
 
                 this.updateListeners();

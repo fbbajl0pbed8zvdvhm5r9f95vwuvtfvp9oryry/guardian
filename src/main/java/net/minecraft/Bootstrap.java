@@ -421,12 +421,17 @@ public class Bootstrap {
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
                 if (!world.isClient()) {
+                    this.success = false;
                     BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
 
                     for (SheepEntity sheepEntity : world.getEntities(SheepEntity.class, new Box(blockPos))) {
-                        if (!sheepEntity.isSheared() && !sheepEntity.isBaby()) {
+                        if (!sheepEntity.removed && sheepEntity.getHealth() > 0.0F && !sheepEntity.isSheared() && !sheepEntity.isBaby()) {
                             sheepEntity.m_0733586();
-                            itemStack.takeDamage(1, world.random, null);
+                            if (itemStack.takeDamage(1, world.random, null)) {
+                                itemStack.setSize(0);
+                            }
+
+                            this.success = true;
                             break;
                         }
                     }

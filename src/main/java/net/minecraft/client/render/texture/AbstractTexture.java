@@ -1,9 +1,9 @@
 package net.minecraft.client.render.texture;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.TextureUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.system.GlStateManager;
-import net.minecraft.client.renderer.system.TextureUtil;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements Texture {

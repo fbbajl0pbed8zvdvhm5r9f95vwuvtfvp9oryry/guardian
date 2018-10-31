@@ -4,27 +4,18 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.Utils;
+import net.minecraft.unmapped.C_8039257;
+import net.minecraft.unmapped.C_8440064;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.profiler.Profiler;
-import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class DebugCommand {
-    private static final Logger LOGGER = LogManager.getLogger();
     private static final SimpleCommandExceptionType NOT_RUNNING_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.debug.notRunning"));
     private static final SimpleCommandExceptionType ALREADY_RUNNING_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.debug.alreadyRunning")
@@ -41,8 +32,8 @@ public class DebugCommand {
 
     private static int start(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
-        Profiler profiler = minecraftServer.profiler;
-        if (profiler.isProfiling()) {
+        C_8039257 c_8039257 = minecraftServer.m_4376266();
+        if (c_8039257.m_0552333().m_8879437()) {
             throw ALREADY_RUNNING_EXCEPTION.create();
         }
 
@@ -53,105 +44,20 @@ public class DebugCommand {
 
     private static int stop(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
-        Profiler profiler = minecraftServer.profiler;
-        if (!profiler.isProfiling()) {
+        C_8039257 c_8039257 = minecraftServer.m_4376266();
+        if (!c_8039257.m_0552333().m_8879437()) {
             throw NOT_RUNNING_EXCEPTION.create();
         }
 
-        long l = Utils.getTimeNanos();
-        int i = minecraftServer.getTicks();
-        long m = l - profiler.getLastResetTimeNanos();
-        int j = i - profiler.getLastResetTicks();
+        C_8440064 c_8440064 = c_8039257.m_0552333().m_6977735();
         File file = new File(minecraftServer.getFile("debug"), "profile-results-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".txt");
-        file.getParentFile().mkdirs();
-        Writer writer = null;
-
-        try {
-            writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8);
-            writer.write(buildReport(m, j, profiler));
-        } catch (Throwable throwable) {
-            LOGGER.error("Could not save profiler results to {}", file, throwable);
-        } finally {
-            IOUtils.closeQuietly(writer);
-        }
-
-        profiler.stop();
-        float f = (float)m / 1.0E9F;
-        float g = j / f;
-        commandSourceStack.sendSuccess(new TranslatableText("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", f), j, String.format("%.2f", g)), true);
+        c_8440064.m_7482084(file);
+        float f = (float)c_8440064.m_8573415() / 1.0E9F;
+        float g = c_8440064.m_5516881() / f;
+        commandSourceStack.sendSuccess(
+            new TranslatableText("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", f), c_8440064.m_5516881(), String.format("%.2f", g)), true
+        );
         return MathHelper.floor(g);
-    }
-
-    private static String buildReport(long l, int i, Profiler profiler) {
-        StringBuilder stringBuilder = new StringBuilder();
-        stringBuilder.append("---- Minecraft Profiler Results ----\n");
-        stringBuilder.append("// ");
-        stringBuilder.append(getWittyComment());
-        stringBuilder.append("\n\n");
-        stringBuilder.append("Time span: ").append(l).append(" ms\n");
-        stringBuilder.append("Tick span: ").append(i).append(" ticks\n");
-        stringBuilder.append("// This is approximately ")
-            .append(String.format(Locale.ROOT, "%.2f", i / ((float)l / 1.0E9F)))
-            .append(" ticks per second. It should be ")
-            .append(20)
-            .append(" ticks per second\n\n");
-        stringBuilder.append("--- BEGIN PROFILE DUMP ---\n\n");
-        addResults(0, "root", stringBuilder, profiler);
-        stringBuilder.append("--- END PROFILE DUMP ---\n\n");
-        return stringBuilder.toString();
-    }
-
-    private static void addResults(int i, String string, StringBuilder stringBuilder, Profiler profiler) {
-        List<Profiler.Result> list = profiler.getResults(string);
-        if (list != null && list.size() >= 3) {
-            for (int j = 1; j < list.size(); j++) {
-                Profiler.Result result = list.get(j);
-                stringBuilder.append(String.format("[%02d] ", i));
-
-                for (int k = 0; k < i; k++) {
-                    stringBuilder.append("|   ");
-                }
-
-                stringBuilder.append(result.location)
-                    .append(" - ")
-                    .append(String.format(Locale.ROOT, "%.2f", result.percentageOfParent))
-                    .append("%/")
-                    .append(String.format(Locale.ROOT, "%.2f", result.percentageOfTotal))
-                    .append("%\n");
-                if (!"unspecified".equals(result.location)) {
-                    try {
-                        addResults(i + 1, string + "." + result.location, stringBuilder, profiler);
-                    } catch (Exception exception) {
-                        stringBuilder.append("[[ EXCEPTION ").append(exception).append(" ]]");
-                    }
-                }
-            }
-        }
-    }
-
-    private static String getWittyComment() {
-        String[] strings = new String[]{
-            "Shiny numbers!",
-            "Am I not running fast enough? :(",
-            "I'm working as hard as I can!",
-            "Will I ever be good enough for you? :(",
-            "Speedy. Zoooooom!",
-            "Hello world",
-            "40% better than a crash report.",
-            "Now with extra numbers",
-            "Now with less numbers",
-            "Now with the same numbers",
-            "You should add flames to things, it makes them go faster!",
-            "Do you feel the need for... optimization?",
-            "*cracks redstone whip*",
-            "Maybe if you treated it better then it'll have more motivation to work faster! Poor server."
-        };
-
-        try {
-            return strings[(int)(Utils.getTimeNanos() % strings.length)];
-        } catch (Throwable throwable) {
-            return "Witty comment unavailable :(";
-        }
     }
 }
 

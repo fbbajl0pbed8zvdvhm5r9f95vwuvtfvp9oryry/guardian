@@ -280,8 +280,7 @@ public class C_9630404 extends Biome {
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.CHICKEN, 10, 4, 4));
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.COW, 8, 4, 4));
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.PARROT, 40, 1, 2));
-        this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.f_2876185, 40, 1, 2));
-        this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.f_2876185, 40, 1, 2));
+        this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.f_2876185, 80, 1, 2));
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.CHICKEN, 10, 4, 4));
         this.addSpawnEntry(MobCategory.AMBIENT, new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SPIDER, 100, 4, 4));

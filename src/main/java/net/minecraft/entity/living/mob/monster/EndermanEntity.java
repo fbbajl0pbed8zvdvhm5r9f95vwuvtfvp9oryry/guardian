@@ -232,7 +232,7 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     private boolean teleportTo(double d, double e, double f) {
-        boolean bl = this.tryTeleport(d, e, f);
+        boolean bl = this.tryTeleport(d, e, f, true);
         if (bl) {
             this.world.playSound(null, this.lastX, this.lastY, this.lastZ, SoundEvents.ENTITY_ENDERMEN_TELEPORT, this.getSoundCategory(), 1.0F, 1.0F);
             this.playSound(SoundEvents.ENTITY_ENDERMEN_TELEPORT, 1.0F, 1.0F);
@@ -257,15 +257,14 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     @Override
-    protected void dropEquipment(boolean bl, int i) {
-        super.dropEquipment(bl, i);
+    protected void dropEquipment(DamageSource damageSource, int i, boolean bl) {
+        super.dropEquipment(damageSource, i, bl);
         BlockState blockState = this.getCarriedBlock();
         if (blockState != null) {
             this.dropItem(blockState.getBlock());
         }
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ENDERMAN;

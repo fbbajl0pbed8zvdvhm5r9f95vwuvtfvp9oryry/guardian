@@ -1,6 +1,11 @@
 package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -14,12 +19,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
@@ -114,7 +114,9 @@ import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.item.Items;
 import net.minecraft.unmapped.C_1534221;
+import net.minecraft.unmapped.C_3981729;
 import net.minecraft.unmapped.C_4173463;
+import net.minecraft.unmapped.C_4242195;
 import net.minecraft.unmapped.C_5466985;
 import net.minecraft.unmapped.C_5999260;
 import net.minecraft.unmapped.C_6487807;
@@ -161,7 +163,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(MooshroomEntity.class, new MooshroomRenderer(this));
         this.renderers.put(WolfEntity.class, new WolfRenderer(this));
         this.renderers.put(ChickenEntity.class, new ChickenRenderer(this));
-        this.renderers.put(OcelotEntity.class, new OcelotRenderer(this));
+        this.renderers.put(C_3981729.class, new C_4242195(this));
         this.renderers.put(RabbitEntity.class, new RabbitRenderer(this));
         this.renderers.put(ParrotEntity.class, new ParrotRenderer(this));
         this.renderers.put(TurtleEntity.class, new TurtleRenderer(this));
@@ -205,6 +207,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(TropicalFishEntity.class, new TropicalFishRenderer(this));
         this.renderers.put(DolphinEntity.class, new DolphinRenderer(this));
         this.renderers.put(C_5999260.class, new C_1534221(this));
+        this.renderers.put(OcelotEntity.class, new OcelotRenderer(this));
         this.renderers.put(EnderDragonEntity.class, new EnderDragonRenderer(this));
         this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer(this));
         this.renderers.put(WitherEntity.class, new WitherRenderer(this));
@@ -476,13 +479,13 @@ public class EntityRenderDispatcher {
             );
         }
 
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         Vec3d vec3d = entity.getRotationVec(h);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
         bufferBuilder.vertex(d, e + entity.getEyeHeight(), f).color(0, 0, 255, 255).nextVertex();
         bufferBuilder.vertex(d + vec3d.x * 2.0, e + entity.getEyeHeight() + vec3d.y * 2.0, f + vec3d.z * 2.0).color(0, 0, 255, 255).nextVertex();
-        tesselator.end();
+        tessellator.end();
         GlStateManager.enableTexture();
         GlStateManager.enableLighting();
         GlStateManager.enableCull();

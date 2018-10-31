@@ -1,6 +1,8 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -14,8 +16,6 @@ import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.AdvancementStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 

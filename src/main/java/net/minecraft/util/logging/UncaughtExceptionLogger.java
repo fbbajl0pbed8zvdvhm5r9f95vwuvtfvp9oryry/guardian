@@ -12,8 +12,7 @@ public class UncaughtExceptionLogger implements UncaughtExceptionHandler {
 
     @Override
     public void uncaughtException(Thread thread, Throwable throwable) {
-        this.logger.error("Caught previously unhandled exception :");
-        this.logger.error(throwable);
+        this.logger.error("Caught previously unhandled exception :", throwable);
     }
 }
 

@@ -4,6 +4,12 @@ import com.google.common.collect.Lists;
 import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
+import com.mojang.blaze3d.font.GlyphInfo;
+import com.mojang.blaze3d.font.GlyphProvider;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -11,13 +17,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.font.BakedGlyph;
 import net.minecraft.client.render.font.FontSet;
-import net.minecraft.client.render.font.GlyphInfo;
-import net.minecraft.client.render.font.GlyphProvider;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -97,8 +97,8 @@ public class TextRenderer implements AutoCloseable {
         float n = k;
         float o = l;
         float p = (i >> 24 & 0xFF) / 255.0F;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         Identifier identifier = null;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         boolean bl2 = false;
@@ -149,7 +149,7 @@ public class TextRenderer implements AutoCloseable {
                 Identifier identifier2 = bakedGlyph.getTextureLocation();
                 if (identifier2 != null) {
                     if (identifier != identifier2) {
-                        tesselator.end();
+                        tessellator.end();
                         this.textureManager.bind(identifier2);
                         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
                         identifier = identifier2;
@@ -176,7 +176,7 @@ public class TextRenderer implements AutoCloseable {
             }
         }
 
-        tesselator.end();
+        tessellator.end();
         if (!list.isEmpty()) {
             GlStateManager.disableTexture();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
@@ -185,7 +185,7 @@ public class TextRenderer implements AutoCloseable {
                 effect.render(bufferBuilder);
             }
 
-            tesselator.end();
+            tessellator.end();
             GlStateManager.enableTexture();
         }
 

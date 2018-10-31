@@ -1,6 +1,7 @@
 package net.minecraft.client.render.entity.layer;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BannerBlock;
@@ -9,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;

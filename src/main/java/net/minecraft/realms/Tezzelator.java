@@ -1,12 +1,12 @@
 package net.minecraft.realms;
 
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.Tesselator;
 
 @Environment(EnvType.CLIENT)
 public class Tezzelator {
-    public static Tesselator tesselator = Tesselator.getInstance();
+    public static Tessellator tesselator = Tessellator.getInstance();
     public static final Tezzelator instance = new Tezzelator();
 
     public void end() {

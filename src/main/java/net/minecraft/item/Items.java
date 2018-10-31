@@ -1016,6 +1016,9 @@ public class Items {
     public static final Item BLAZE_SPAWN_EGG = m_9876836(
         "blaze_spawn_egg", new SpawnEggItem(EntityType.BLAZE, 16167425, 16775294, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
+    public static final Item CAT_SPAWN_EGG = m_9876836(
+        "cat_spawn_egg", new SpawnEggItem(EntityType.f_1035284, 15714446, 9794134, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
+    );
     public static final Item CAVE_SPIDER_SPAWN_EGG = m_9876836(
         "cave_spider_spawn_egg", new SpawnEggItem(EntityType.CAVE_SPIDER, 803406, 11013646, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
@@ -1474,6 +1477,16 @@ public class Items {
         "mojang_banner_pattern",
         new BannerPatternItem(BannerPattern.MOJANG, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.EPIC))
     );
+    public static final Item BARREL = m_9633598(Blocks.BARREL, CreativeModeTab.DECORATIONS);
+    public static final Item SMOKER = m_9633598(Blocks.SMOKER, CreativeModeTab.DECORATIONS);
+    public static final Item BLAST_FURNACE = m_9633598(Blocks.BLAST_FURNACE, CreativeModeTab.DECORATIONS);
+    public static final Item CARTOGRAPHY_TABLE = m_9633598(Blocks.CARTOGRAPHY_TABLE, CreativeModeTab.DECORATIONS);
+    public static final Item FLETCHING_TABLE = m_9633598(Blocks.FLETCHING_TABLE, CreativeModeTab.DECORATIONS);
+    public static final Item GRINDSTONE = m_9633598(Blocks.GRINDSTONE, CreativeModeTab.DECORATIONS);
+    public static final Item LECTERN = m_9633598(Blocks.LECTERN, CreativeModeTab.REDSTONE);
+    public static final Item SMITHING_TABLE = m_9633598(Blocks.SMITHING_TABLE, CreativeModeTab.DECORATIONS);
+    public static final Item STONECUTTER = m_9633598(Blocks.STONECUTTER, CreativeModeTab.DECORATIONS);
+    public static final Item BELL = m_9633598(Blocks.BELL, CreativeModeTab.DECORATIONS);
 
     private static Item m_5792329(Block block) {
         return m_3648643(new BlockItem(block, new Item.Properties()));

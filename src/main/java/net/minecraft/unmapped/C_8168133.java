@@ -10,12 +10,15 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.LightType;
+import net.minecraft.world.chunk.ChunkNibbleStorage;
 
 public class C_8168133 implements Packet<ClientPlayPacketHandler> {
     private int f_2110555;
     private int f_9228649;
     private int f_1973074;
     private int f_5697846;
+    private int f_8495807;
+    private int f_8260800;
     private List<byte[]> f_9783940;
     private List<byte[]> f_1675369;
 
@@ -29,16 +32,24 @@ public class C_8168133 implements Packet<ClientPlayPacketHandler> {
         this.f_1675369 = Lists.newArrayList();
 
         for (int i = 0; i < 18; i++) {
-            byte[] bs = c_5079592.m_5433833(LightType.SKY).m_6899586(this.f_2110555, -1 + i, this.f_9228649);
-            byte[] cs = c_5079592.m_5433833(LightType.BLOCK).m_6899586(this.f_2110555, -1 + i, this.f_9228649);
-            if (bs != null) {
-                this.f_1973074 |= 1 << i;
-                this.f_9783940.add((byte[])bs.clone());
+            ChunkNibbleStorage chunkNibbleStorage = c_5079592.m_5433833(LightType.SKY).m_6899586(this.f_2110555, -1 + i, this.f_9228649);
+            ChunkNibbleStorage chunkNibbleStorage2 = c_5079592.m_5433833(LightType.BLOCK).m_6899586(this.f_2110555, -1 + i, this.f_9228649);
+            if (chunkNibbleStorage != null) {
+                if (chunkNibbleStorage.m_4701194()) {
+                    this.f_8495807 |= 1 << i;
+                } else {
+                    this.f_1973074 |= 1 << i;
+                    this.f_9783940.add((byte[])chunkNibbleStorage.getData().clone());
+                }
             }
 
-            if (cs != null) {
-                this.f_5697846 |= 1 << i;
-                this.f_1675369.add((byte[])cs.clone());
+            if (chunkNibbleStorage2 != null) {
+                if (chunkNibbleStorage2.m_4701194()) {
+                    this.f_8495807 |= 1 << i;
+                } else {
+                    this.f_5697846 |= 1 << i;
+                    this.f_1675369.add((byte[])chunkNibbleStorage2.getData().clone());
+                }
             }
         }
     }
@@ -53,20 +64,26 @@ public class C_8168133 implements Packet<ClientPlayPacketHandler> {
 
         for (int k = 0; k < 18; k++) {
             if ((this.f_1973074 & 1 << k) != 0) {
-                byte[] bs = c_5079592.m_5433833(LightType.SKY).m_6899586(this.f_2110555, -1 + k, this.f_9228649);
-                if (bs != null) {
-                    this.f_9783940.add((byte[])bs.clone());
+                ChunkNibbleStorage chunkNibbleStorage = c_5079592.m_5433833(LightType.SKY).m_6899586(this.f_2110555, -1 + k, this.f_9228649);
+                if (chunkNibbleStorage != null && !chunkNibbleStorage.m_4701194()) {
+                    this.f_9783940.add((byte[])chunkNibbleStorage.getData().clone());
                 } else {
                     this.f_1973074 &= ~(1 << k);
+                    if (chunkNibbleStorage != null) {
+                        this.f_8495807 |= 1 << k;
+                    }
                 }
             }
 
             if ((this.f_5697846 & 1 << k) != 0) {
-                byte[] cs = c_5079592.m_5433833(LightType.BLOCK).m_6899586(this.f_2110555, -1 + k, this.f_9228649);
-                if (cs != null) {
-                    this.f_1675369.add((byte[])cs.clone());
+                ChunkNibbleStorage chunkNibbleStorage2 = c_5079592.m_5433833(LightType.BLOCK).m_6899586(this.f_2110555, -1 + k, this.f_9228649);
+                if (chunkNibbleStorage2 != null && !chunkNibbleStorage2.m_4701194()) {
+                    this.f_1675369.add((byte[])chunkNibbleStorage2.getData().clone());
                 } else {
                     this.f_5697846 &= ~(1 << k);
+                    if (chunkNibbleStorage2 != null) {
+                        this.f_8260800 |= 1 << k;
+                    }
                 }
             }
         }
@@ -78,6 +95,8 @@ public class C_8168133 implements Packet<ClientPlayPacketHandler> {
         this.f_9228649 = packetByteBuf.readVarInt();
         this.f_1973074 = packetByteBuf.readVarInt();
         this.f_5697846 = packetByteBuf.readVarInt();
+        this.f_8495807 = packetByteBuf.readVarInt();
+        this.f_8260800 = packetByteBuf.readVarInt();
         this.f_9783940 = Lists.newArrayList();
 
         for (int i = 0; i < 18; i++) {
@@ -101,6 +120,8 @@ public class C_8168133 implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeVarInt(this.f_9228649);
         packetByteBuf.writeVarInt(this.f_1973074);
         packetByteBuf.writeVarInt(this.f_5697846);
+        packetByteBuf.writeVarInt(this.f_8495807);
+        packetByteBuf.writeVarInt(this.f_8260800);
 
         for (byte[] bs : this.f_9783940) {
             packetByteBuf.writeByteArray(bs);
@@ -131,6 +152,11 @@ public class C_8168133 implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
+    public int m_5921906() {
+        return this.f_8495807;
+    }
+
+    @Environment(EnvType.CLIENT)
     public List<byte[]> m_6062481() {
         return this.f_9783940;
     }
@@ -138,6 +164,11 @@ public class C_8168133 implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public int m_0031488() {
         return this.f_5697846;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_8449330() {
+        return this.f_8260800;
     }
 
     @Environment(EnvType.CLIENT)

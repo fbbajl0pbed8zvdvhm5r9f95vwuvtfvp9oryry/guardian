@@ -1,8 +1,8 @@
 package net.minecraft.client.render.model;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.BufferBuilder;
 
 @Environment(EnvType.CLIENT)
 public class Box {

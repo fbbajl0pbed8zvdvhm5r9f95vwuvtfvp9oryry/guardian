@@ -1,11 +1,8 @@
 package net.minecraft.world.gen.structure.template;
 
-import java.util.Map;
 import java.util.Random;
-import java.util.Map.Entry;
-import net.minecraft.block.BlockMirror;
-import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -32,7 +29,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
         this.setFacing(Direction.NORTH);
         this.pos = blockPos;
         this.settings = structurePlaceSettings;
-        this.setup();
+        this.bounds = structureTemplate.m_8139708(structurePlaceSettings, blockPos);
     }
 
     @Override
@@ -51,11 +48,13 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
         this.settings.setBox(structureBox);
         if (this.template.place(worldAccess, this.pos, this.settings, 2)) {
-            Map<BlockPos, String> map = this.template.filterBlocks(this.pos, this.settings);
-
-            for (Entry<BlockPos, String> entry : map.entrySet()) {
-                String string = entry.getValue();
-                this.handleDataMarker(string, entry.getKey(), worldAccess, random, structureBox);
+            for (StructureTemplate.StructureBlock structureBlock : this.template.filterBlocks(this.pos, this.settings, Blocks.STRUCTURE_BLOCK)) {
+                if (structureBlock.nbt != null) {
+                    StructureBlockMode structureBlockMode = StructureBlockMode.valueOf(structureBlock.nbt.getString("mode"));
+                    if (structureBlockMode == StructureBlockMode.DATA) {
+                        this.handleDataMarker(structureBlock.nbt.getString("metadata"), structureBlock.pos, worldAccess, random, structureBox);
+                    }
+                }
             }
         }
 
@@ -63,62 +62,6 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     }
 
     protected abstract void handleDataMarker(String string, BlockPos blockPos, WorldAccess worldAccess, Random random, StructureBox structureBox);
-
-    private void setup() {
-        BlockRotation blockRotation = this.settings.getRotation();
-        BlockPos blockPos = this.settings.getPivot();
-        BlockPos blockPos2 = this.template.getSize(blockRotation);
-        BlockMirror blockMirror = this.settings.getMirror();
-        int i = blockPos.getX();
-        int j = blockPos.getZ();
-        int k = blockPos2.getX() - 1;
-        int l = blockPos2.getY() - 1;
-        int m = blockPos2.getZ() - 1;
-        switch (blockRotation) {
-            case NONE:
-                this.bounds = new StructureBox(0, 0, 0, k, l, m);
-                break;
-            case CLOCKWISE_180:
-                this.bounds = new StructureBox(i + i - k, 0, j + j - m, i + i, l, j + j);
-                break;
-            case COUNTERCLOCKWISE_90:
-                this.bounds = new StructureBox(i - j, 0, i + j - m, i - j + k, l, i + j);
-                break;
-            case CLOCKWISE_90:
-                this.bounds = new StructureBox(i + j - k, 0, j - i, i + j, l, j - i + m);
-        }
-
-        switch (blockMirror) {
-            case NONE:
-            default:
-                break;
-            case FRONT_BACK:
-                BlockPos blockPos3 = BlockPos.ORIGIN;
-                if (blockRotation == BlockRotation.CLOCKWISE_90 || blockRotation == BlockRotation.COUNTERCLOCKWISE_90) {
-                    blockPos3 = blockPos3.offset(blockRotation.apply(Direction.WEST), m);
-                } else if (blockRotation == BlockRotation.CLOCKWISE_180) {
-                    blockPos3 = blockPos3.offset(Direction.EAST, k);
-                } else {
-                    blockPos3 = blockPos3.offset(Direction.WEST, k);
-                }
-
-                this.bounds.move(blockPos3.getX(), 0, blockPos3.getZ());
-                break;
-            case LEFT_RIGHT:
-                BlockPos blockPos4 = BlockPos.ORIGIN;
-                if (blockRotation == BlockRotation.CLOCKWISE_90 || blockRotation == BlockRotation.COUNTERCLOCKWISE_90) {
-                    blockPos4 = blockPos4.offset(blockRotation.apply(Direction.NORTH), k);
-                } else if (blockRotation == BlockRotation.CLOCKWISE_180) {
-                    blockPos4 = blockPos4.offset(Direction.SOUTH, m);
-                } else {
-                    blockPos4 = blockPos4.offset(Direction.NORTH, m);
-                }
-
-                this.bounds.move(blockPos4.getX(), 0, blockPos4.getZ());
-        }
-
-        this.bounds.move(this.pos.getX(), this.pos.getY(), this.pos.getZ());
-    }
 
     @Override
     public void move(int i, int j, int k) {

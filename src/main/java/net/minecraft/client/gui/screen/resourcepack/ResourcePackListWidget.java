@@ -1,10 +1,10 @@
 package net.minecraft.client.gui.screen.resourcepack;
 
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.EntryListWidget;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.text.Formatting;
 
 @Environment(EnvType.CLIENT)
@@ -19,7 +19,7 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
     }
 
     @Override
-    protected void renderHeader(int i, int j, Tesselator tesselator) {
+    protected void renderHeader(int i, int j, Tessellator tessellator) {
         String string = Formatting.UNDERLINE + "" + Formatting.BOLD + this.getTitle();
         this.minecraft.textRenderer.draw(string, i + this.width / 2 - this.minecraft.textRenderer.getWidth(string) / 2, Math.min(this.minY + 3, j), 16777215);
     }

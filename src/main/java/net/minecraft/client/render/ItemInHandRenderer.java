@@ -1,6 +1,12 @@
 package net.minecraft.client.render;
 
 import com.google.common.base.MoreObjects;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,14 +22,8 @@ import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.entity.PlayerRenderer;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
@@ -191,8 +191,8 @@ public class ItemInHandRenderer {
         GlStateManager.scalef(0.38F, 0.38F, 0.38F);
         GlStateManager.disableLighting();
         this.minecraft.getTextureManager().bind(MAP_BACKGROUND_LOCATION);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         GlStateManager.translatef(-0.5F, -0.5F, 0.0F);
         GlStateManager.scalef(0.0078125F, 0.0078125F, 0.0078125F);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
@@ -200,7 +200,7 @@ public class ItemInHandRenderer {
         bufferBuilder.vertex(135.0, 135.0, 0.0).texture(1.0, 1.0).nextVertex();
         bufferBuilder.vertex(135.0, -7.0, 0.0).texture(1.0, 0.0).nextVertex();
         bufferBuilder.vertex(-7.0, -7.0, 0.0).texture(0.0, 0.0).nextVertex();
-        tesselator.end();
+        tessellator.end();
         SavedMapData savedMapData = FilledMapItem.getSavedMapData(itemStack, this.minecraft.world);
         if (savedMapData != null) {
             this.minecraft.gameRenderer.getMapRenderer().draw(savedMapData, false);
@@ -505,8 +505,8 @@ public class ItemInHandRenderer {
 
     private void renderInWallEffect(TextureAtlasSprite textureAtlasSprite) {
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         float f = 0.1F;
         GlStateManager.color4f(0.1F, 0.1F, 0.1F, 0.5F);
         GlStateManager.pushMatrix();
@@ -524,15 +524,15 @@ public class ItemInHandRenderer {
         bufferBuilder.vertex(1.0, -1.0, -0.5).texture(l, o).nextVertex();
         bufferBuilder.vertex(1.0, 1.0, -0.5).texture(l, n).nextVertex();
         bufferBuilder.vertex(-1.0, 1.0, -0.5).texture(m, n).nextVertex();
-        tesselator.end();
+        tessellator.end();
         GlStateManager.popMatrix();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private void renderInWaterEffect(float f) {
         this.minecraft.getTextureManager().bind(UNDERWATER_LOCATION);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         float g = this.minecraft.player.getBrightness();
         GlStateManager.color4f(g, g, g, 0.1F);
         GlStateManager.enableBlend();
@@ -551,15 +551,15 @@ public class ItemInHandRenderer {
         bufferBuilder.vertex(1.0, -1.0, -0.5).texture(0.0F + n, 4.0F + o).nextVertex();
         bufferBuilder.vertex(1.0, 1.0, -0.5).texture(0.0F + n, 0.0F + o).nextVertex();
         bufferBuilder.vertex(-1.0, 1.0, -0.5).texture(4.0F + n, 0.0F + o).nextVertex();
-        tesselator.end();
+        tessellator.end();
         GlStateManager.popMatrix();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableBlend();
     }
 
     private void renderOnFireEffect() {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.9F);
         GlStateManager.depthFunc(519);
         GlStateManager.depthMask(false);
@@ -587,7 +587,7 @@ public class ItemInHandRenderer {
             bufferBuilder.vertex(0.5, -0.5, -0.5).texture(g, k).nextVertex();
             bufferBuilder.vertex(0.5, 0.5, -0.5).texture(g, j).nextVertex();
             bufferBuilder.vertex(-0.5, 0.5, -0.5).texture(h, j).nextVertex();
-            tesselator.end();
+            tessellator.end();
             GlStateManager.popMatrix();
         }
 

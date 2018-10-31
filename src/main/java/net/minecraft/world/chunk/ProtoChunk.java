@@ -7,10 +7,12 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.BitSet;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Map.Entry;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -248,8 +250,8 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Override
-    public Set<HeightMap.Type> getHeightMapTypes() {
-        return this.heightMaps.keySet();
+    public Collection<Entry<HeightMap.Type, HeightMap>> getHeightMapTypes() {
+        return Collections.unmodifiableSet(this.heightMaps.entrySet());
     }
 
     @Nullable

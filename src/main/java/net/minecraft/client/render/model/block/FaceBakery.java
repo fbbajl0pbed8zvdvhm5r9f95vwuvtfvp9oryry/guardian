@@ -1,11 +1,11 @@
 package net.minecraft.client.render.model.block;
 
+import com.mojang.math.Quaternion;
+import com.mojang.math.Vector3f;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockFace;
-import net.minecraft.client.render.math.Quaternion;
-import net.minecraft.client.render.math.Vector3f;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.model.BakedQuad;
 import net.minecraft.client.resource.model.ModelRotation;

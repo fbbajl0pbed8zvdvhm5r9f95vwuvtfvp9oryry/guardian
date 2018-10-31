@@ -2,10 +2,11 @@ package net.minecraft.unmapped;
 
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.chunk.ChunkNibbleStorage;
 
 public interface C_9768178 extends C_1531917 {
     @Nullable
-    byte[] m_6899586(int i, int j, int k);
+    ChunkNibbleStorage m_6899586(int i, int j, int k);
 
     int m_7382250(BlockPos blockPos);
 
@@ -14,7 +15,7 @@ public interface C_9768178 extends C_1531917 {
 
         @Nullable
         @Override
-        public byte[] m_6899586(int i, int j, int k) {
+        public ChunkNibbleStorage m_6899586(int i, int j, int k) {
             return null;
         }
 

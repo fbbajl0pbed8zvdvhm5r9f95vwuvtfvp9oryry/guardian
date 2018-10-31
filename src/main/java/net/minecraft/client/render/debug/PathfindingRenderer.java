@@ -1,16 +1,16 @@
 package net.minecraft.client.render.debug;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -140,8 +140,8 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     public void renderPath(float f, Path path) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
 
         for (int i = 0; i < path.length(); i++) {
@@ -156,7 +156,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        tesselator.end();
+        tessellator.end();
     }
 
     private float distanceToCamera(PathNode pathNode) {

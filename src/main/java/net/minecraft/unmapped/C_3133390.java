@@ -1,26 +1,16 @@
 package net.minecraft.unmapped;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
+import com.mojang.blaze3d.font.GlyphProvider;
+import com.mojang.blaze3d.font.RawGlyph;
+import com.mojang.blaze3d.platform.NativeImage;
 import it.unimi.dsi.fastutil.chars.CharArraySet;
 import it.unimi.dsi.fastutil.chars.CharSet;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.font.GlyphProvider;
-import net.minecraft.client.render.font.RawGlyph;
-import net.minecraft.client.render.platform.NativeImage;
-import net.minecraft.client.renderer.system.TextureUtil;
-import net.minecraft.resource.Identifier;
-import net.minecraft.resource.Resource;
-import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.util.JsonUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.stb.STBTTFontinfo;
@@ -38,7 +28,7 @@ public class C_3133390 implements GlyphProvider {
     private final float f_2529025;
     private final float f_0696110;
 
-    protected C_3133390(STBTTFontinfo sTBTTFontinfo, float f, float g, float h, float i, String string) {
+    public C_3133390(STBTTFontinfo sTBTTFontinfo, float f, float g, float h, float i, String string) {
         this.f_3048562 = sTBTTFontinfo;
         this.f_4824026 = g;
         string.chars().forEach(ix -> this.f_4592524.add((char)(ix & 65535)));
@@ -92,6 +82,15 @@ public class C_3133390 implements GlyphProvider {
                     return null;
                 }
             }
+        }
+    }
+
+    public static STBTTFontinfo m_3879790(ByteBuffer byteBuffer) throws IOException {
+        STBTTFontinfo sTBTTFontinfo = STBTTFontinfo.create();
+        if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
+            throw new IOException("Invalid ttf");
+        } else {
+            return sTBTTFontinfo;
         }
     }
 
@@ -165,82 +164,6 @@ public class C_3133390 implements GlyphProvider {
         @Override
         public boolean isColored() {
             return false;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class C_6697334 implements C_5410101 {
-        private final Identifier f_5921096;
-        private final float f_0775465;
-        private final float f_7437892;
-        private final float f_2326864;
-        private final float f_3247897;
-        private final String f_2927990;
-
-        public C_6697334(Identifier identifier, float f, float g, float h, float i, String string) {
-            this.f_5921096 = identifier;
-            this.f_0775465 = f;
-            this.f_7437892 = g;
-            this.f_2326864 = h;
-            this.f_3247897 = i;
-            this.f_2927990 = string;
-        }
-
-        public static C_5410101 m_7869889(JsonObject jsonObject) {
-            float f = 0.0F;
-            float g = 0.0F;
-            if (jsonObject.has("shift")) {
-                JsonArray jsonArray = jsonObject.getAsJsonArray("shift");
-                if (jsonArray.size() != 2) {
-                    throw new JsonParseException("Expected 2 elements in 'shift', found " + jsonArray.size());
-                }
-
-                f = JsonUtils.asFloat(jsonArray.get(0), "shift[0]");
-                g = JsonUtils.asFloat(jsonArray.get(1), "shift[1]");
-            }
-
-            StringBuilder stringBuilder = new StringBuilder();
-            if (jsonObject.has("skip")) {
-                JsonElement jsonElement = jsonObject.get("skip");
-                if (jsonElement.isJsonArray()) {
-                    JsonArray jsonArray2 = JsonUtils.asJsonArray(jsonElement, "skip");
-
-                    for (int i = 0; i < jsonArray2.size(); i++) {
-                        stringBuilder.append(JsonUtils.asString(jsonArray2.get(i), "skip[" + i + "]"));
-                    }
-                } else {
-                    stringBuilder.append(JsonUtils.asString(jsonElement, "skip"));
-                }
-            }
-
-            return new C_3133390.C_6697334(
-                new Identifier(JsonUtils.getString(jsonObject, "file")),
-                JsonUtils.getFloatOrDefault(jsonObject, "size", 11.0F),
-                JsonUtils.getFloatOrDefault(jsonObject, "oversample", 1.0F),
-                f,
-                g,
-                stringBuilder.toString()
-            );
-        }
-
-        @Nullable
-        @Override
-        public GlyphProvider m_9673130(ResourceManager resourceManager) {
-            try (Resource resource = resourceManager.getResource(new Identifier(this.f_5921096.getNamespace(), "font/" + this.f_5921096.getPath()))) {
-                C_3133390.f_9590872.info("Loading font");
-                ByteBuffer byteBuffer = TextureUtil.readResource(resource.asStream());
-                ((Buffer)byteBuffer).flip();
-                STBTTFontinfo sTBTTFontinfo = STBTTFontinfo.create();
-                C_3133390.f_9590872.info("Reading font");
-                if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
-                    throw new IOException("Invalid ttf");
-                } else {
-                    return new C_3133390(sTBTTFontinfo, this.f_0775465, this.f_7437892, this.f_2326864, this.f_3247897, this.f_2927990);
-                }
-            } catch (IOException iOException) {
-                C_3133390.f_9590872.error("Couldn't load truetype font {}", this.f_5921096, iOException);
-                return null;
-            }
         }
     }
 }

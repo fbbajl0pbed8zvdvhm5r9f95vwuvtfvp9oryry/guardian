@@ -37,13 +37,13 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_5142493;
 import net.minecraft.unmapped.C_5766722;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.LightType;
@@ -68,7 +68,7 @@ public class ClientWorld extends World {
     private Scoreboard scoreboard = new Scoreboard();
 
     public ClientWorld(
-        ClientPlayNetworkHandler clientPlayNetworkHandler, WorldSettings worldSettings, DimensionType dimensionType, Difficulty difficulty, Profiler profiler
+        ClientPlayNetworkHandler clientPlayNetworkHandler, WorldSettings worldSettings, DimensionType dimensionType, Difficulty difficulty, C_5142493 c_5142493
     ) {
         super(
             new EmptyWorldStorage(),
@@ -76,7 +76,7 @@ public class ClientWorld extends World {
             new WorldData(worldSettings, "MpServer"),
             dimensionType,
             (world, dimension) -> new ClientChunkCache(world),
-            profiler,
+            c_5142493,
             true
         );
         this.networkHandler = clientPlayNetworkHandler;
@@ -90,7 +90,7 @@ public class ClientWorld extends World {
     public void tick(BooleanSupplier booleanSupplier) {
         super.tick(booleanSupplier);
         this.tickTime();
-        this.profiler.push("reEntryProcessing");
+        this.m_6826177().push("reEntryProcessing");
 
         for (int i = 0; i < 10 && !this.pendingEntities.isEmpty(); i++) {
             Entity entity = this.pendingEntities.iterator().next();
@@ -100,10 +100,10 @@ public class ClientWorld extends World {
             }
         }
 
-        this.profiler.swap("blocks");
+        this.m_6826177().swap("blocks");
         this.chunkSource.tick(booleanSupplier);
         this.m_9823496();
-        this.profiler.pop();
+        this.m_6826177().pop();
     }
 
     @Override

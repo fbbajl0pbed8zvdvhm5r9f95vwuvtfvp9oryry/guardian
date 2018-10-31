@@ -29,7 +29,7 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
         "count_heightmap_double", new CountHeightMapDoubleDecorator(CountDecoratorConfiguration::m_2916695)
     );
     public static final FeatureDecorator<CountDecoratorConfiguration> f_2043174 = m_2586098(
-        "count_heigh_64", new CountHeight64Decorator(CountDecoratorConfiguration::m_2916695)
+        "count_height_64", new CountHeight64Decorator(CountDecoratorConfiguration::m_2916695)
     );
     public static final FeatureDecorator<NoiseDecoratorConfiguration> f_0087368 = m_2586098(
         "noise_heightmap_32", new NoiseHeightMap32Decorator(NoiseDecoratorConfiguration::m_1998728)
@@ -109,7 +109,7 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
         "dungeons", new DungeonsDecorator(DungeonsDecoratorConfiguration::m_6981886)
     );
     public static final FeatureDecorator<NoneDecoratorConfiguration> f_3976701 = m_2586098(
-        "roofed_tree", new DarkOakTreeDecorator(NoneDecoratorConfiguration::m_1343128)
+        "dark_oak_tree", new DarkOakTreeDecorator(NoneDecoratorConfiguration::m_1343128)
     );
     public static final FeatureDecorator<ChanceDecoratorConfiguration> f_8790824 = m_2586098(
         "iceberg", new IcebergDecorator(ChanceDecoratorConfiguration::m_7322830)

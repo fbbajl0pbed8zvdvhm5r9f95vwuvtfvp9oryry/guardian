@@ -1,17 +1,17 @@
 package net.minecraft.client.render;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
+import com.mojang.math.Matrix4f;
 import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.math.Matrix4f;
-import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
@@ -79,18 +79,18 @@ public class PostPass implements AutoCloseable {
         Minecraft minecraft = Minecraft.getInstance();
         this.effect.safeGetUniform("ScreenSize").m_9890336(minecraft.window.getWidth(), minecraft.window.getHeight());
         this.effect.apply();
-        this.outTarget.clear();
+        this.outTarget.clear(Minecraft.IS_MAC);
         this.outTarget.bindWrite(false);
         GlStateManager.depthMask(false);
         GlStateManager.colorMask(true, true, true, true);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
         bufferBuilder.vertex(0.0, 0.0, 500.0).color(255, 255, 255, 255).nextVertex();
         bufferBuilder.vertex(g, 0.0, 500.0).color(255, 255, 255, 255).nextVertex();
         bufferBuilder.vertex(g, h, 500.0).color(255, 255, 255, 255).nextVertex();
         bufferBuilder.vertex(0.0, h, 500.0).color(255, 255, 255, 255).nextVertex();
-        tesselator.end();
+        tessellator.end();
         GlStateManager.depthMask(true);
         GlStateManager.colorMask(true, true, true, true);
         this.effect.clear();

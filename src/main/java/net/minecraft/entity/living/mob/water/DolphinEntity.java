@@ -367,7 +367,6 @@ public class DolphinEntity extends WaterMobEntity {
         return SoundEvents.ENTITY_DOLPHIN_SWIM;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.DOLPHIN;

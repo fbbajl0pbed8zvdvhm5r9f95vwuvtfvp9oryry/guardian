@@ -66,7 +66,7 @@ public class LanguageOptionsScreen extends Screen {
     }
 
     private void m_2881622() {
-        this.minecraft.window.resizeDisplay();
+        this.minecraft.onFramebufferResize();
     }
 
     @Override

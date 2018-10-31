@@ -1,5 +1,7 @@
 package net.minecraft.unmapped;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -10,8 +12,6 @@ import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;

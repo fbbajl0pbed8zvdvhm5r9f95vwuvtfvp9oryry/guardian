@@ -107,10 +107,10 @@ public class LootContext {
         }
 
         public LootContext.Builder setOptionalRandomSeed(long l, Random random) {
-            if (l != 0L) {
-                this.random = new Random(l);
-            } else {
+            if (l == 0L) {
                 this.random = random;
+            } else {
+                this.random = new Random(l);
             }
 
             return this;

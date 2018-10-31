@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
@@ -116,7 +115,6 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         return SoundEvents.ENTITY_GHAST_DEATH;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.GHAST;

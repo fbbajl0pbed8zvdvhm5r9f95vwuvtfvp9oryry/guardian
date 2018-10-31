@@ -1,6 +1,10 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -10,10 +14,6 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.text.Formatting;
@@ -121,8 +121,8 @@ public class CreditsScreen extends Screen {
     }
 
     private void renderBackground(int i, int j, float f) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         int k = this.width;
@@ -146,14 +146,14 @@ public class CreditsScreen extends Screen {
         bufferBuilder.vertex(k, this.height, this.drawOffset).texture(k * 0.015625F, g * 0.015625F).color(m, m, m, 1.0F).nextVertex();
         bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(k * 0.015625F, h * 0.015625F).color(m, m, m, 1.0F).nextVertex();
         bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.0, h * 0.015625F).color(m, m, m, 1.0F).nextVertex();
-        tesselator.end();
+        tessellator.end();
     }
 
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground(i, j, f);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         int k = 274;
         int l = this.width / 2 - 137;
         int m = this.height + 50;
@@ -203,7 +203,7 @@ public class CreditsScreen extends Screen {
         bufferBuilder.vertex(p, q, this.drawOffset).texture(1.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
         bufferBuilder.vertex(p, 0.0, this.drawOffset).texture(1.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
         bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
-        tesselator.end();
+        tessellator.end();
         GlStateManager.disableBlend();
         super.render(i, j, f);
     }

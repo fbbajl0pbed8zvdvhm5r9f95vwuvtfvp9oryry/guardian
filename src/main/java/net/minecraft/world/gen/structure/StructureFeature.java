@@ -43,23 +43,19 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
             return false;
         }
 
-        int i = this.getLookupRange();
-        int j = blockPos.getX() >> 4;
-        int k = blockPos.getZ() >> 4;
+        int i = blockPos.getX() >> 4;
+        int j = blockPos.getZ() >> 4;
+        int k = i << 4;
         int l = j << 4;
-        int m = k << 4;
         boolean bl = false;
 
-        for (int n = j - i; n <= j + i; n++) {
-            for (int o = k - i; o <= k + i; o++) {
-                long p = ChunkPos.toLong(n, o);
-                StructureStart structureStart = this.getStructureFromReference(worldAccess, chunkGenerator, (WorldGenRandom)random, p);
-                if (structureStart != INVALID && structureStart.getBounds().intersects(l, m, l + 15, m + 15)) {
-                    worldAccess.getChunkAt(j, k).addStructureReference(this.getName(), p);
-                    structureStart.postProcess(worldAccess, random, new StructureBox(l, m, l + 15, m + 15), new ChunkPos(j, k));
-                    structureStart.postPlacement(new ChunkPos(j, k));
-                    bl = true;
-                }
+        for (Long long_ : worldAccess.getChunkAt(i, j).getStructureReferences(this.getName())) {
+            ChunkPos chunkPos = new ChunkPos(long_);
+            StructureStart structureStart = worldAccess.getChunkAt(chunkPos.x, chunkPos.z).getStructureStart(this.getName());
+            if (structureStart != null && structureStart != INVALID) {
+                structureStart.postProcess(worldAccess, random, new StructureBox(k, l, k + 15, l + 15), new ChunkPos(i, j));
+                structureStart.postPlacement(new ChunkPos(i, j));
+                bl = true;
             }
         }
 
@@ -111,7 +107,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
                     boolean bl3 = n == -l || n == l;
                     if (bl2 || bl3) {
                         ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, worldGenRandom, j, k, m, n);
-                        StructureStart structureStart = this.getStructureFromReference(world, chunkGenerator, worldGenRandom, chunkPos.toLong());
+                        StructureStart structureStart = world.getChunkAt(chunkPos.x, chunkPos.z, ChunkStatus.f_0220240).getStructureStart(this.getName());
                         if (structureStart != INVALID) {
                             if (bl && structureStart.canBeReferenced()) {
                                 structureStart.addReference();
@@ -157,41 +153,17 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         return list;
     }
 
-    private StructureStart getStructureFromReference(
-        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, WorldGenRandom worldGenRandom, long l
-    ) {
-        if (!chunkGenerator.getBiomeSource().canGenerateStructure(this)) {
-            return INVALID;
-        }
-
-        ChunkPos chunkPos = new ChunkPos(l);
-        C_0983367 c_0983367 = worldAccess.getChunkAt(chunkPos.x, chunkPos.z, ChunkStatus.EMPTY);
-        StructureStart structureStart = c_0983367.getStructureStart(this.getName());
-        if (structureStart == null) {
-            if (this.isFeatureChunk(chunkGenerator, worldGenRandom, chunkPos.x, chunkPos.z)) {
-                StructureStart structureStart2 = this.createStructure(worldAccess, chunkGenerator, worldGenRandom, chunkPos.x, chunkPos.z);
-                structureStart = structureStart2.isValid() ? structureStart2 : INVALID;
-            } else {
-                structureStart = INVALID;
-            }
-
-            c_0983367.setStructureStart(this.getName(), structureStart);
-        }
-
-        return structureStart;
-    }
-
     protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
         return new ChunkPos(i + k, j + l);
     }
 
-    protected abstract boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j);
+    public abstract boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j);
 
-    protected abstract boolean canGenerateStructures(WorldAccess worldAccess);
+    public abstract boolean canGenerateStructures(WorldAccess worldAccess);
 
-    protected abstract StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j);
+    public abstract StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j);
 
-    protected abstract String getName();
+    public abstract String getName();
 
     public abstract int getLookupRange();
 }

@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
@@ -11,7 +12,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.debug.DebugRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.server.integrated.IntegratedServer;

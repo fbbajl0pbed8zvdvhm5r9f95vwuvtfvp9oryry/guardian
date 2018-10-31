@@ -1,21 +1,21 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 
 @Environment(EnvType.CLIENT)
 public class EnderDragonDeathLayer implements EntityRenderLayer<EnderDragonEntity> {
     public void render(EnderDragonEntity enderDragonEntity, float f, float g, float h, float i, float j, float k, float l) {
         if (enderDragonEntity.ticksSinceDeath > 0) {
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             Lighting.turnOff();
             float m = (enderDragonEntity.ticksSinceDeath + h) / 200.0F;
             float n = 0.0F;
@@ -49,7 +49,7 @@ public class EnderDragonDeathLayer implements EntityRenderLayer<EnderDragonEntit
                 bufferBuilder.vertex(0.866 * q, p, -0.5F * q).color(255, 0, 255, 0).nextVertex();
                 bufferBuilder.vertex(0.0, p, 1.0F * q).color(255, 0, 255, 0).nextVertex();
                 bufferBuilder.vertex(-0.866 * q, p, -0.5F * q).color(255, 0, 255, 0).nextVertex();
-                tesselator.end();
+                tessellator.end();
             }
 
             GlStateManager.popMatrix();

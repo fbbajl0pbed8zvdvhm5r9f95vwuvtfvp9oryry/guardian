@@ -1,12 +1,12 @@
 package net.minecraft.client.render.world;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)

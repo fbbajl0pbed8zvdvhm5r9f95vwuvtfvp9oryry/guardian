@@ -1,6 +1,7 @@
 package net.minecraft.client.render.entity;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Arrays;
 import java.util.Comparator;
 import net.fabricmc.api.EnvType;
@@ -24,7 +25,6 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.entity.ThrownTridentModel;
 import net.minecraft.client.render.model.entity.TridentModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.DyeColor;

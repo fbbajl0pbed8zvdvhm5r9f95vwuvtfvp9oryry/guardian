@@ -88,49 +88,8 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
                     if (!(v * v + y * y >= 1.0)) {
                         for (int z = q; z > p; z--) {
                             double ab = (z - 0.5 - e) / h;
-                            if (!(ab <= -0.7) && !(v * v + ab * ab + y * y >= 1.0) && z < worldAccess.getSeaLevel()) {
-                                int bb = t | w << 4 | z << 8;
-                                if (!bitSet.get(bb)) {
-                                    bitSet.set(bb);
-                                    mutable.set(u, z, x);
-                                    BlockState blockState = worldAccess.getBlockState(mutable);
-                                    if (this.canReplace(blockState)) {
-                                        if (z == 10) {
-                                            float cb = random.nextFloat();
-                                            if (cb < 0.25) {
-                                                worldAccess.setBlockState(mutable, Blocks.MAGMA.defaultState(), 2);
-                                                worldAccess.getBlockTicks().scheduleTick(mutable, Blocks.MAGMA, 0);
-                                                bl = true;
-                                            } else {
-                                                worldAccess.setBlockState(mutable, Blocks.OBSIDIAN.defaultState(), 2);
-                                                bl = true;
-                                            }
-                                        } else if (z < 10) {
-                                            worldAccess.setBlockState(mutable, Blocks.LAVA.defaultState(), 2);
-                                        } else {
-                                            boolean bl2 = false;
-
-                                            for (Direction direction : Direction.Plane.HORIZONTAL) {
-                                                BlockState blockState2 = worldAccess.getBlockState(
-                                                    mutable.set(u + direction.getOffsetX(), z, x + direction.getOffsetZ())
-                                                );
-                                                if (blockState2.isAir()) {
-                                                    worldAccess.setBlockState(mutable, WATER.getLegacyBlockState(), 2);
-                                                    worldAccess.getFluidTicks().scheduleTick(mutable, WATER.getFluid(), 0);
-                                                    bl = true;
-                                                    bl2 = true;
-                                                    break;
-                                                }
-                                            }
-
-                                            mutable.set(u, z, x);
-                                            if (!bl2) {
-                                                worldAccess.setBlockState(mutable, WATER.getLegacyBlockState(), 2);
-                                                bl = true;
-                                            }
-                                        }
-                                    }
-                                }
+                            if (!(ab <= -0.7) && !(v * v + ab * ab + y * y >= 1.0)) {
+                                bl |= m_9506374(this, worldAccess, i, j, bitSet, random, mutable, t, u, w, x, z);
                             }
                         }
                     }
@@ -140,6 +99,75 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
             return bl;
         } else {
             return false;
+        }
+    }
+
+    protected static boolean m_9506374(
+        AbstractWorldCarver<?> abstractWorldCarver,
+        WorldAccess worldAccess,
+        int i,
+        int j,
+        BitSet bitSet,
+        Random random,
+        BlockPos.Mutable mutable,
+        int k,
+        int l,
+        int m,
+        int n,
+        int o
+    ) {
+        if (o >= worldAccess.getSeaLevel()) {
+            return false;
+        }
+
+        int p = k | m << 4 | o << 8;
+        if (bitSet.get(p)) {
+            return false;
+        }
+
+        bitSet.set(p);
+        mutable.set(l, o, n);
+        BlockState blockState = worldAccess.getBlockState(mutable);
+        if (!abstractWorldCarver.canReplace(blockState)) {
+            return false;
+        }
+
+        if (o == 10) {
+            float f = random.nextFloat();
+            if (f < 0.25) {
+                worldAccess.setBlockState(mutable, Blocks.MAGMA.defaultState(), 2);
+                worldAccess.getBlockTicks().scheduleTick(mutable, Blocks.MAGMA, 0);
+            } else {
+                worldAccess.setBlockState(mutable, Blocks.OBSIDIAN.defaultState(), 2);
+            }
+
+            return true;
+        } else {
+            if (o < 10) {
+                worldAccess.setBlockState(mutable, Blocks.LAVA.defaultState(), 2);
+                return false;
+            }
+
+            boolean bl = false;
+
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                int q = l + direction.getOffsetX();
+                int r = n + direction.getOffsetZ();
+                if (q >> 4 != i || r >> 4 != j || worldAccess.getBlockState(mutable.set(q, o, r)).isAir()) {
+                    worldAccess.setBlockState(mutable, WATER.getLegacyBlockState(), 2);
+                    worldAccess.getFluidTicks().scheduleTick(mutable, WATER.getFluid(), 0);
+                    bl = true;
+                    break;
+                }
+            }
+
+            mutable.set(l, o, n);
+            if (!bl) {
+                worldAccess.setBlockState(mutable, WATER.getLegacyBlockState(), 2);
+                return true;
+            } else {
+                return true;
+            }
         }
     }
 }

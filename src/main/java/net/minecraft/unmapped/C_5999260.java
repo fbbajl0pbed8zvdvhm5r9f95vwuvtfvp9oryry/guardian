@@ -7,7 +7,6 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.recipe.Ingredient;
@@ -52,7 +51,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -305,16 +303,6 @@ public class C_5999260 extends AnimalEntity {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
-        int i = MathHelper.floor(this.x);
-        int j = MathHelper.floor(this.getShape().minY);
-        int k = MathHelper.floor(this.z);
-        BlockPos blockPos = new BlockPos(i, j, k);
-        Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-        return (block.is(BlockTags.LEAVES) || block == Blocks.GRASS) && worldAccess.getLight(blockPos, 0) > 8;
-    }
-
-    @Override
     public boolean isTameable(PlayerEntity playerEntity) {
         return false;
     }
@@ -400,7 +388,7 @@ public class C_5999260 extends AnimalEntity {
         if (this.m_9037079()) {
             this.m_3861025();
             if (!this.world.isClient && this.m_1334786() > 80 && this.random.nextInt(20) == 1) {
-                if (this.m_1334786() > 100 && this.isBreedingItem(this.getEquipment(EquipmentSlot.MAIN_HAND))) {
+                if (this.m_1334786() > 100 && this.m_9421427(this.getEquipment(EquipmentSlot.MAIN_HAND))) {
                     if (!this.world.isClient) {
                         this.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.EMPTY);
                     }
@@ -695,7 +683,6 @@ public class C_5999260 extends AnimalEntity {
         this.playSound(SoundEvents.f_2636450, 0.15F, 1.0F);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.f_9638979;
@@ -704,6 +691,10 @@ public class C_5999260 extends AnimalEntity {
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
         return itemStack.getItem() == Blocks.BAMBOO.asItem();
+    }
+
+    private boolean m_9421427(ItemStack itemStack) {
+        return this.isBreedingItem(itemStack) || itemStack.getItem() == Blocks.CAKE.asItem();
     }
 
     @Nullable
@@ -954,7 +945,19 @@ public class C_5999260 extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            return this.entity.isOnFire();
+            if (!this.f_6961076.isOnFire()) {
+                return false;
+            } else {
+                BlockPos blockPos = this.locateNearestWater(this.entity.world, this.entity, 5, 4);
+                if (blockPos != null) {
+                    this.targetX = blockPos.getX();
+                    this.targetY = blockPos.getY();
+                    this.targetZ = blockPos.getZ();
+                    return true;
+                } else {
+                    return this.findTarget();
+                }
+            }
         }
 
         @Override
@@ -1062,6 +1065,13 @@ public class C_5999260 extends AnimalEntity {
             return !C_5999260.this.isInWater() && (C_5999260.this.m_0603551() || C_5999260.this.random.nextInt(600) != 1)
                 ? C_5999260.this.random.nextInt(2000) != 1
                 : false;
+        }
+
+        @Override
+        public void tick() {
+            if (!C_5999260.this.m_3569526() && !C_5999260.this.getEquipment(EquipmentSlot.MAIN_HAND).isEmpty()) {
+                C_5999260.this.m_1233366(true);
+            }
         }
 
         @Override

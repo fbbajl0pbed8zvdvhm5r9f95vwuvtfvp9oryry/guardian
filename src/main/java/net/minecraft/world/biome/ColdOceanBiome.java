@@ -59,7 +59,7 @@ public class ColdOceanBiome extends Biome {
         this.addStructure(Feature.SHIPWRECK, new ShipwreckConfiguration(false));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(AbstractWorldCarver.f_6096565, new ProbabilityFeatureConfiguration(0.14285715F)));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(AbstractWorldCarver.f_1474452, new ProbabilityFeatureConfiguration(0.02F)));
-        this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(AbstractWorldCarver.f_7529188, new ProbabilityFeatureConfiguration(0.02F)));
+        this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(AbstractWorldCarver.f_5525661, new ProbabilityFeatureConfiguration(0.02F)));
         this.addDefaultFeatures();
         this.addFeature(
             GenerationStep.Decoration.LOCAL_MODIFICATIONS,

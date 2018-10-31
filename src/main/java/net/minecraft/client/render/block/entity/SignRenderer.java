@@ -1,5 +1,7 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,8 +14,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.block.entity.SignModel;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.text.Text;
@@ -66,18 +66,19 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         GlStateManager.normal3f(0.0F, 0.0F, -0.010416667F);
         GlStateManager.depthMask(false);
         Lighting.turnOff();
+        int k = signBlockEntity.m_1949716().getFireworkColor();
         if (i < 0) {
-            for (int k = 0; k < 4; k++) {
-                String string = signBlockEntity.getLineForRendering(k, text -> {
+            for (int l = 0; l < 4; l++) {
+                String string = signBlockEntity.getLineForRendering(l, text -> {
                     List<Text> list = TextRenderUtils.wrapText(text, 90, textRenderer, false, true);
                     return list.isEmpty() ? "" : list.get(0).getFormattedString();
                 });
                 if (string != null) {
-                    if (k == signBlockEntity.currentRow) {
+                    if (l == signBlockEntity.currentRow) {
                         string = "> " + string + " <";
                     }
 
-                    textRenderer.draw(string, -textRenderer.getWidth(string) / 2, k * 10 - signBlockEntity.lines.length * 5, 16777215);
+                    textRenderer.draw(string, -textRenderer.getWidth(string) / 2, l * 10 - signBlockEntity.lines.length * 5, k);
                 }
             }
         }

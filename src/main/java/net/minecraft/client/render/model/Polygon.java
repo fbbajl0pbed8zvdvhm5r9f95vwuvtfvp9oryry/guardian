@@ -1,10 +1,10 @@
 package net.minecraft.client.render.model;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
@@ -58,7 +58,7 @@ public class Polygon {
             bufferBuilder.vertex(vertex.pos.x * f, vertex.pos.y * f, vertex.pos.z * f).texture(vertex.u, vertex.v).normal(g, h, i).nextVertex();
         }
 
-        Tesselator.getInstance().end();
+        Tessellator.getInstance().end();
     }
 }
 

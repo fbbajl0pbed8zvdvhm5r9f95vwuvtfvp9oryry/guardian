@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Locale;
 import java.util.Random;
+import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
@@ -23,8 +24,12 @@ import net.minecraft.world.gen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.StructureFeature;
+import net.minecraft.world.gen.structure.StructureStart;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> implements ChunkGenerator<C> {
+    private static final Logger f_2210574 = LogManager.getLogger();
     protected final WorldAccess world;
     protected final long seed;
     protected final BiomeSource biomeSource;
@@ -252,6 +257,49 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
     @Override
     public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
         return this.world.getBiome(blockPos).getSpawnEntries(mobCategory);
+    }
+
+    @Override
+    public void m_6100832(WorldAccess worldAccess, ChunkAccess chunkAccess, ChunkGenerator<?> chunkGenerator) {
+        for (StructureFeature<?> structureFeature : Feature.DEFAULT_SPAWN_ENTRIES.values()) {
+            if (structureFeature.canGenerateStructures(worldAccess) && chunkGenerator.getBiomeSource().canGenerateStructure(structureFeature)) {
+                WorldGenRandom worldGenRandom = new WorldGenRandom();
+                ChunkPos chunkPos = chunkAccess.getPos();
+                StructureStart structureStart = StructureFeature.INVALID;
+                if (structureFeature.isFeatureChunk(chunkGenerator, worldGenRandom, chunkPos.x, chunkPos.z)) {
+                    StructureStart structureStart2 = structureFeature.createStructure(worldAccess, chunkGenerator, worldGenRandom, chunkPos.x, chunkPos.z);
+                    structureStart = structureStart2.isValid() ? structureStart2 : StructureFeature.INVALID;
+                }
+
+                chunkAccess.setStructureStart(structureFeature.getName(), structureStart);
+            }
+        }
+    }
+
+    @Override
+    public void m_1893809(WorldAccess worldAccess, ChunkAccess chunkAccess, ChunkGenerator<?> chunkGenerator) {
+        int i = 8;
+        int j = chunkAccess.getPos().x;
+        int k = chunkAccess.getPos().z;
+        int l = j << 4;
+        int m = k << 4;
+
+        for (int n = j - 8; n <= j + 8; n++) {
+            for (int o = k - 8; o <= k + 8; o++) {
+                long p = ChunkPos.toLong(n, o);
+
+                for (Entry<String, StructureStart> entry : worldAccess.getChunkAt(n, o).getStructureStarts().entrySet()) {
+                    StructureStart structureStart = entry.getValue();
+                    if (structureStart != StructureFeature.INVALID && structureStart.getBounds().intersects(l, m, l + 15, m + 15)) {
+                        chunkAccess.addStructureReference(entry.getKey(), p);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void m_4310609(WorldAccess worldAccess, ChunkAccess chunkAccess, ChunkGenerator<?> chunkGenerator) {
     }
 }
 

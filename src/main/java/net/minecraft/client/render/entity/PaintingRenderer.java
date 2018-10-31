@@ -1,12 +1,12 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.decoration.Motive;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.resource.Identifier;
@@ -79,8 +79,8 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
                 float fb = (k + i - (y + 1) * 16) / 256.0F;
                 float gb = (l + j - z * 16) / 256.0F;
                 float hb = (l + j - (z + 1) * 16) / 256.0F;
-                Tesselator tesselator = Tesselator.getInstance();
-                BufferBuilder bufferBuilder = tesselator.getBuffer();
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
                 bufferBuilder.vertex(ab, db, -0.5).texture(fb, gb).normal(0.0F, 0.0F, -1.0F).nextVertex();
                 bufferBuilder.vertex(bb, db, -0.5).texture(eb, gb).normal(0.0F, 0.0F, -1.0F).nextVertex();
@@ -106,7 +106,7 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
                 bufferBuilder.vertex(bb, db, -0.5).texture(0.7519531F, 0.0625).normal(1.0F, 0.0F, 0.0F).nextVertex();
                 bufferBuilder.vertex(bb, db, 0.5).texture(0.7519531F, 0.0625).normal(1.0F, 0.0F, 0.0F).nextVertex();
                 bufferBuilder.vertex(bb, cb, 0.5).texture(0.7519531F, 0.0).normal(1.0F, 0.0F, 0.0F).nextVertex();
-                tesselator.end();
+                tessellator.end();
             }
         }
     }

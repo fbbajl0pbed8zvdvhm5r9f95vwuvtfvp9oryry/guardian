@@ -1,9 +1,9 @@
 package net.minecraft.client.render.world;
 
+import com.mojang.blaze3d.platform.MemoryTracker;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)

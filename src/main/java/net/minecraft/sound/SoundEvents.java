@@ -78,8 +78,11 @@ public class SoundEvents {
     public static final SoundEvent ITEM_BUCKET_FILL_FISH = m_5166394("item.bucket.fill_fish");
     public static final SoundEvent ITEM_BUCKET_FILL_LAVA = m_5166394("item.bucket.fill_lava");
     public static final SoundEvent ENTITY_CAT_AMBIENT = m_5166394("entity.cat.ambient");
+    public static final SoundEvent f_2363783 = m_5166394("entity.cat.stray_ambient");
     public static final SoundEvent ENTITY_CAT_DEATH = m_5166394("entity.cat.death");
+    public static final SoundEvent f_3184162 = m_5166394("entity.cat.eat");
     public static final SoundEvent ENTITY_CAT_HISS = m_5166394("entity.cat.hiss");
+    public static final SoundEvent f_1598738 = m_5166394("entity.cat.beg_for_food");
     public static final SoundEvent ENTITY_CAT_HURT = m_5166394("entity.cat.hurt");
     public static final SoundEvent ENTITY_CAT_PURR = m_5166394("entity.cat.purr");
     public static final SoundEvent ENTITY_CAT_PURREOW = m_5166394("entity.cat.purreow");
@@ -378,6 +381,9 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_NOTE_PLING = m_5166394("block.note_block.pling");
     public static final SoundEvent BLOCK_NOTE_SNARE = m_5166394("block.note_block.snare");
     public static final SoundEvent BLOCK_NOTE_XYLOPHONE = m_5166394("block.note_block.xylophone");
+    public static final SoundEvent f_7196974 = m_5166394("entity.ocelot.hurt");
+    public static final SoundEvent f_9348792 = m_5166394("entity.ocelot.ambient");
+    public static final SoundEvent f_7135389 = m_5166394("entity.ocelot.death");
     public static final SoundEvent ENTITY_PAINTING_BREAK = m_5166394("entity.painting.break");
     public static final SoundEvent ENTITY_PAINTING_PLACE = m_5166394("entity.painting.place");
     public static final SoundEvent f_8106625 = m_5166394("entity.panda.pre_sneeze");

@@ -1,5 +1,7 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -7,8 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.EndermanRenderer;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 
 @Environment(EnvType.CLIENT)

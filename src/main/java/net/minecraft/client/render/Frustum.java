@@ -1,11 +1,11 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.MemoryTracker;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)

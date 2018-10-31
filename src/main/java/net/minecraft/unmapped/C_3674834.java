@@ -5,11 +5,12 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.NbtPredicate;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.command.argument.BlockPosArgument;
+import net.minecraft.command.argument.Coordinates;
 import net.minecraft.command.argument.EntitySelector;
 import net.minecraft.command.argument.EntitySelectorParser;
 import net.minecraft.command.argument.NbtPathArgument;
@@ -70,80 +71,73 @@ public abstract class C_3674834 extends BaseText implements C_4273591 {
     @Override
     public Text m_9861597(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity) throws CommandSyntaxException {
         if (commandSourceStack != null && this.f_3414719 != null) {
-            Stream<NbtCompound> stream = this.m_9605504(commandSourceStack);
-            List<NbtElement> list = stream.<NbtElement>flatMap(nbtCompound -> {
+            Stream<String> stream = this.m_9605504(commandSourceStack).flatMap(nbtCompound -> {
                 try {
                     return this.f_3414719.m_3916673(nbtCompound).stream();
                 } catch (CommandSyntaxException commandSyntaxException) {
                     return Stream.empty();
                 }
-            }).collect(Collectors.toList());
-            if (list.size() == 1) {
-                String string = list.get(0).asString();
-                if (this.f_4272984) {
-                    try {
-                        Text text = Text.Serializer.fromJson(string);
-                        return TextUtils.m_2905418(commandSourceStack, text, entity);
-                    } catch (Exception exception) {
-                        f_4685650.warn("Failed to parse component: " + string, exception);
-                        return new LiteralText(string);
-                    }
-                } else {
-                    return new LiteralText(string);
+            }).map(NbtElement::asString);
+            return this.f_4272984 ? stream.flatMap(string -> {
+                try {
+                    Text text = Text.Serializer.fromJson(string);
+                    return Stream.of(TextUtils.m_2905418(commandSourceStack, text, entity));
+                } catch (Exception exception) {
+                    f_4685650.warn("Failed to parse component: " + string, exception);
+                    return Stream.of();
                 }
-            } else {
-                Stream<String> stream2 = list.stream().map(NbtElement::asString);
-                if (this.f_4272984) {
-                    Text text2 = new LiteralText("[");
-                    stream2.flatMap(string -> {
-                        try {
-                            Text text = Text.Serializer.fromJson(string);
-                            return Stream.of(TextUtils.m_2905418(commandSourceStack, text, entity));
-                        } catch (Exception exception) {
-                            f_4685650.warn("Failed to parse component: " + string, exception);
-                            return Stream.of();
-                        }
-                    }).reduce((text, text2x) -> text.append(", ").append(text2x)).ifPresent(text2x -> text2x.forEach(text2::append));
-                    text2.append("]");
-                    return text2;
-                } else {
-                    return new LiteralText("[" + Joiner.on(", ").join(stream2.iterator()) + "]");
-                }
-            }
+            }).reduce((text, text2) -> text.append(", ").append(text2)).orElse(new LiteralText("")) : new LiteralText(Joiner.on(", ").join(stream.iterator()));
         } else {
             return new LiteralText("");
         }
     }
 
     public static class C_5489478 extends C_3674834 {
-        private final BlockPos f_2095871;
+        private final String f_2095871;
+        @Nullable
+        private final Coordinates f_9130328;
 
-        public C_5489478(String string, boolean bl, BlockPos blockPos) {
+        public C_5489478(String string, boolean bl, String string2) {
             super(string, bl);
-            this.f_2095871 = blockPos;
+            this.f_2095871 = string2;
+            this.f_9130328 = this.m_9853128(this.f_2095871);
         }
 
-        private C_5489478(String string, @Nullable NbtPathArgument.NbtPath nbtPath, boolean bl, BlockPos blockPos) {
+        @Nullable
+        private Coordinates m_9853128(String string) {
+            try {
+                return BlockPosArgument.blockPos().parse(new StringReader(string));
+            } catch (CommandSyntaxException commandSyntaxException) {
+                return null;
+            }
+        }
+
+        private C_5489478(String string, @Nullable NbtPathArgument.NbtPath nbtPath, boolean bl, String string2, @Nullable Coordinates coordinates) {
             super(string, nbtPath, bl);
-            this.f_2095871 = blockPos;
+            this.f_2095871 = string2;
+            this.f_9130328 = coordinates;
         }
 
-        public BlockPos m_0265484() {
+        @Nullable
+        public String m_0265484() {
             return this.f_2095871;
         }
 
         @Override
         public Text copy() {
-            return new C_3674834.C_5489478(this.f_1508312, this.f_3414719, this.f_4272984, this.f_2095871);
+            return new C_3674834.C_5489478(this.f_1508312, this.f_3414719, this.f_4272984, this.f_2095871, this.f_9130328);
         }
 
         @Override
         protected Stream<NbtCompound> m_9605504(CommandSourceStack commandSourceStack) {
-            ServerWorld serverWorld = commandSourceStack.getWorld();
-            if (serverWorld.isLoaded(this.f_2095871)) {
-                BlockEntity blockEntity = serverWorld.getBlockEntity(this.f_2095871);
-                if (blockEntity != null) {
-                    return Stream.of(blockEntity.writeNbt(new NbtCompound()));
+            if (this.f_9130328 != null) {
+                ServerWorld serverWorld = commandSourceStack.getWorld();
+                BlockPos blockPos = this.f_9130328.getBlockPos(commandSourceStack);
+                if (serverWorld.isLoaded(blockPos)) {
+                    BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
+                    if (blockEntity != null) {
+                        return Stream.of(blockEntity.writeNbt(new NbtCompound()));
+                    }
                 }
             }
 
@@ -166,7 +160,7 @@ public abstract class C_3674834 extends BaseText implements C_4273591 {
 
         @Override
         public String toString() {
-            return "BlockPosArgument{blockPos='"
+            return "BlockPosArgument{pos='"
                 + this.f_2095871
                 + '\''
                 + "path='"

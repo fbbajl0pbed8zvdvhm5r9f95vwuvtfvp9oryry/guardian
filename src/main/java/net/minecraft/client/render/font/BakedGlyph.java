@@ -1,10 +1,10 @@
 package net.minecraft.client.render.font;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)

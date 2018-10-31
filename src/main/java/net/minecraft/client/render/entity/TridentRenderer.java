@@ -1,13 +1,13 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.ThrownTridentModel;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.resource.Identifier;
@@ -47,8 +47,8 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
     protected void renderLeash(TridentEntity tridentEntity, double d, double e, double f, float g, float h) {
         Entity entity = tridentEntity.getEntity();
         if (entity != null && tridentEntity.isNoClip()) {
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             double i = this.lerp(entity.lastYaw, entity.yaw, h * 0.5F) * (float) (Math.PI / 180.0);
             double j = Math.cos(i);
             double k = Math.sin(i);
@@ -94,7 +94,7 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
                 }
             }
 
-            tesselator.end();
+            tessellator.end();
             bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
             for (int nb = 0; nb <= 37; nb++) {
@@ -115,7 +115,7 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
                 }
             }
 
-            tesselator.end();
+            tessellator.end();
             GlStateManager.enableLighting();
             GlStateManager.enableTexture();
             GlStateManager.enableCull();

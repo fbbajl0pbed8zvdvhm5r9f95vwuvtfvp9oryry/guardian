@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.monster;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
@@ -83,7 +82,6 @@ public class EndermiteEntity extends MonsterEntity {
         this.playSound(SoundEvents.ENTITY_ENDERMITE_STEP, 0.15F, 1.0F);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ENDERMITE;

@@ -1,5 +1,6 @@
 package net.minecraft.client.options;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -13,8 +14,8 @@ public class ServerListEntry {
     public String status;
     public String motd;
     public long ping;
-    public int protocol = 442;
-    public String version = "18w43c";
+    public int protocol = 443;
+    public String version = "18w44a";
     public boolean loaded;
     public String onlinePlayers;
     private ServerListEntry.ResourcePackStatus resourcePackStatus = ServerListEntry.ResourcePackStatus.PROMPT;
@@ -71,11 +72,12 @@ public class ServerListEntry {
         return serverListEntry;
     }
 
+    @Nullable
     public String getIcon() {
         return this.icon;
     }
 
-    public void setIcon(String string) {
+    public void setIcon(@Nullable String string) {
         this.icon = string;
     }
 

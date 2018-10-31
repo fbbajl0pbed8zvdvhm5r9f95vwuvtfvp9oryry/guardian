@@ -1,19 +1,15 @@
 package net.minecraft.unmapped;
 
+import com.mojang.math.Matrix4f;
+import com.mojang.math.Quaternion;
+import com.mojang.math.Vector3f;
 import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.math.Matrix4f;
-import net.minecraft.client.render.math.Quaternion;
-import net.minecraft.client.render.math.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class C_2900924 {
     private final float[] f_7400070;
-
-    public C_2900924(C_2900924 c_2900924) {
-        this.f_7400070 = Arrays.copyOf(c_2900924.f_7400070, 4);
-    }
 
     public C_2900924() {
         this.f_7400070 = new float[4];

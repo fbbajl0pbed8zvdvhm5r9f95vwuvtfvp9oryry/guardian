@@ -1,13 +1,13 @@
 package net.minecraft.unmapped;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.realms.RealmsSimpleScrolledSelectionList;
 import net.minecraft.util.math.MathHelper;
 
@@ -68,12 +68,12 @@ public class C_7806741 extends ListWidget {
             this.capScrolling();
             GlStateManager.disableLighting();
             GlStateManager.disableFog();
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             int m = this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
             int n = this.minY + 4 - (int)this.scrollAmount;
             if (this.renderHeader) {
-                this.renderHeader(m, n, tesselator);
+                this.renderHeader(m, n, tessellator);
             }
 
             this.renderList(m, n, i, j, f);
@@ -99,19 +99,19 @@ public class C_7806741 extends ListWidget {
                 bufferBuilder.vertex(l, this.maxY, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).nextVertex();
                 bufferBuilder.vertex(l, this.minY, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).nextVertex();
                 bufferBuilder.vertex(k, this.minY, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).nextVertex();
-                tesselator.end();
+                tessellator.end();
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
                 bufferBuilder.vertex(k, q + p, 0.0).texture(0.0, 1.0).color(128, 128, 128, 255).nextVertex();
                 bufferBuilder.vertex(l, q + p, 0.0).texture(1.0, 1.0).color(128, 128, 128, 255).nextVertex();
                 bufferBuilder.vertex(l, q, 0.0).texture(1.0, 0.0).color(128, 128, 128, 255).nextVertex();
                 bufferBuilder.vertex(k, q, 0.0).texture(0.0, 0.0).color(128, 128, 128, 255).nextVertex();
-                tesselator.end();
+                tessellator.end();
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
                 bufferBuilder.vertex(k, q + p - 1, 0.0).texture(0.0, 1.0).color(192, 192, 192, 255).nextVertex();
                 bufferBuilder.vertex(l - 1, q + p - 1, 0.0).texture(1.0, 1.0).color(192, 192, 192, 255).nextVertex();
                 bufferBuilder.vertex(l - 1, q, 0.0).texture(1.0, 0.0).color(192, 192, 192, 255).nextVertex();
                 bufferBuilder.vertex(k, q, 0.0).texture(0.0, 0.0).color(192, 192, 192, 255).nextVertex();
-                tesselator.end();
+                tessellator.end();
             }
 
             this.renderDecorations(i, j);

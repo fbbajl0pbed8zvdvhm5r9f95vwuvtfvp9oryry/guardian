@@ -1,11 +1,11 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.WitherRenderer;
 import net.minecraft.client.render.model.entity.WitherModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;

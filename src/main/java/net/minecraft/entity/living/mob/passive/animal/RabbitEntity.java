@@ -296,7 +296,6 @@ public class RabbitEntity extends AnimalEntity {
         return this.isInvulnerable(damageSource) ? false : super.takeDamage(damageSource, f);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.RABBIT;

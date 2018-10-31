@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.command.source.CommandSource;
@@ -26,6 +27,7 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
     private boolean editable = true;
     private PlayerEntity player;
     private final String[] linesForRendering = new String[4];
+    private DyeColor f_3289986 = DyeColor.BLACK;
 
     public SignBlockEntity() {
         super(BlockEntityType.SIGN);
@@ -40,6 +42,7 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
             nbtCompound.putString("Text" + (i + 1), string);
         }
 
+        nbtCompound.putString("Color", this.f_3289986.getKey());
         return nbtCompound;
     }
 
@@ -47,6 +50,7 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
     public void readNbt(NbtCompound nbtCompound) {
         this.editable = false;
         super.readNbt(nbtCompound);
+        this.f_3289986 = DyeColor.byKey(nbtCompound.getString("Color"), DyeColor.BLACK);
 
         for (int i = 0; i < 4; i++) {
             String string = nbtCompound.getString("Text" + (i + 1));
@@ -168,6 +172,21 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
     @Override
     public boolean sendCommandSuccessToOps() {
         return false;
+    }
+
+    public DyeColor m_1949716() {
+        return this.f_3289986;
+    }
+
+    public boolean m_4172783(DyeColor dyeColor) {
+        if (dyeColor != this.m_1949716()) {
+            this.f_3289986 = dyeColor;
+            this.markDirty();
+            this.world.notifyBlockChanged(this.getPos(), this.getBlockState(), this.getBlockState(), 3);
+            return true;
+        } else {
+            return false;
+        }
     }
 }
 

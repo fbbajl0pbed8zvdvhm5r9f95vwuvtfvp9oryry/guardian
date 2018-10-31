@@ -1,8 +1,8 @@
 package net.minecraft.client.render.texture;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.NativeImage;
 
 @Environment(EnvType.CLIENT)
 public class SkinImageProcessor implements HttpImageProcessor {

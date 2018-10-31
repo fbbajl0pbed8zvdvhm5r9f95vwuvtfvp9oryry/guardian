@@ -102,6 +102,11 @@ public class BuiltInLootTables {
     public static final Identifier DROWNED = register("entities/drowned");
     public static final Identifier DOLPHIN = register("entities/dolphin");
     public static final Identifier f_8351190 = register("entities/illager_beast");
+    public static final Identifier f_8110686 = register("entities/cat");
+    public static final Identifier f_3326637 = register("entities/cat_morning_gift");
+    public static final Identifier f_3653667 = register("entities/wither");
+    public static final Identifier f_7987565 = register("entities/armor_stand");
+    public static final Identifier f_0751338 = register("entities/player");
     public static final Identifier FISHING_GAMEPLAY = register("gameplay/fishing");
     public static final Identifier FISHING_JUNK_GAMEPLAY = register("gameplay/fishing/junk");
     public static final Identifier FISHING_TREASURE_GAMEPLAY = register("gameplay/fishing/treasure");
@@ -704,6 +709,16 @@ public class BuiltInLootTables {
     public static final Identifier f_0359536 = register("blocks/end_stone_brick_wall");
     public static final Identifier f_4958151 = register("blocks/diorite_wall");
     public static final Identifier f_5946925 = register("blocks/loom");
+    public static final Identifier f_5046769 = register("blocks/barrel");
+    public static final Identifier f_3581896 = register("blocks/smoker");
+    public static final Identifier f_4899582 = register("blocks/blast_furnace");
+    public static final Identifier f_6135967 = register("blocks/cartography_table");
+    public static final Identifier f_9490559 = register("blocks/fletching_table");
+    public static final Identifier f_3963491 = register("blocks/grindstone");
+    public static final Identifier f_4629240 = register("blocks/lectern");
+    public static final Identifier f_6859787 = register("blocks/smithing_table");
+    public static final Identifier f_8320416 = register("blocks/stonecutter");
+    public static final Identifier f_7709281 = register("blocks/bell");
 
     private static Identifier register(String string) {
         return register(new Identifier(string));

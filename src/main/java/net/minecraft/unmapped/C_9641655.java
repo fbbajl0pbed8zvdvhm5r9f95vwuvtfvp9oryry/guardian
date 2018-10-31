@@ -11,7 +11,7 @@ import net.minecraft.util.Utils;
 @Environment(EnvType.CLIENT)
 public enum C_9641655 {
     f_1619999("bitmap", C_6283012.C_3681099::m_8547453),
-    f_8913894("ttf", C_3133390.C_6697334::m_7869889),
+    f_8913894("ttf", C_6542265::m_7869889),
     f_4406676("legacy_unicode", C_3716885.C_1486859::m_7582560);
 
     private static final Map<String, C_9641655> f_6795245 = Utils.make(Maps.newHashMap(), hashMap -> {

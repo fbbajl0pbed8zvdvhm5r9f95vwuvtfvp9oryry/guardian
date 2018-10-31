@@ -56,7 +56,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.tag.Tag;
-import net.minecraft.unmapped.C_8477337;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -67,8 +66,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.LootContext;
-import net.minecraft.world.gen.loot.LootContextParameters;
-import net.minecraft.world.gen.loot.LootTable;
 
 public abstract class MobEntity extends LivingEntity {
     private static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(MobEntity.class, DataSerializers.BYTE);
@@ -98,8 +95,8 @@ public abstract class MobEntity extends LivingEntity {
 
     protected MobEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
-        this.goalSelector = new GoalSelector(world != null && world.profiler != null ? world.profiler : null);
-        this.targetSelector = new GoalSelector(world != null && world.profiler != null ? world.profiler : null);
+        this.goalSelector = new GoalSelector(world != null && world.m_6826177() != null ? world.m_6826177() : null);
+        this.targetSelector = new GoalSelector(world != null && world.m_6826177() != null ? world.m_6826177() : null);
         this.lookControl = new LookControl(this);
         this.movementControl = new MovementControl(this);
         this.jumpControl = new JumpControl(this);
@@ -206,13 +203,13 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     public void baseTick() {
         super.baseTick();
-        this.world.profiler.push("mobBaseTick");
+        this.world.m_6826177().push("mobBaseTick");
         if (this.isAlive() && this.random.nextInt(1000) < this.ambientSoundDelay++) {
             this.resetAmbientSoundDelay();
             this.playAmbientSound();
         }
 
-        this.world.profiler.pop();
+        this.world.m_6826177().pop();
     }
 
     @Override
@@ -305,26 +302,6 @@ public abstract class MobEntity extends LivingEntity {
     @Nullable
     protected SoundEvent getAmbientSound() {
         return null;
-    }
-
-    @Nullable
-    protected Item getDropItem() {
-        return null;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        Item item = this.getDropItem();
-        if (item != null) {
-            int j = this.random.nextInt(3);
-            if (i > 0) {
-                j += this.random.nextInt(i + 1);
-            }
-
-            for (int k = 0; k < j; k++) {
-                this.dropItem(item);
-            }
-        }
     }
 
     @Override
@@ -453,38 +430,22 @@ public abstract class MobEntity extends LivingEntity {
         this.setNoAi(nbtCompound.getBoolean("NoAI"));
     }
 
-    @Nullable
-    protected Identifier getDefaultLootTable() {
-        return null;
-    }
+    protected abstract Identifier getDefaultLootTable();
 
-    @Nullable
-    public Identifier m_9102635() {
-        return this.lootTable != null ? this.lootTable : this.getDefaultLootTable();
+    @Override
+    protected void m_8535568(DamageSource damageSource, boolean bl) {
+        super.m_8535568(damageSource, bl);
+        this.lootTable = null;
     }
 
     @Override
-    protected void dropItemsFromLootTable(boolean bl, int i, DamageSource damageSource) {
-        Identifier identifier = this.m_9102635();
-        if (identifier != null) {
-            LootTable lootTable = this.world.getServer().getLootTables().get(identifier);
-            this.lootTable = null;
-            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world)
-                .setOptionalRandomSeed(this.lootTableSeed, this.random)
-                .setParameter(LootContextParameters.THIS_ENTITY, this)
-                .setParameter(LootContextParameters.POSITION, new BlockPos(this))
-                .setParameter(LootContextParameters.DAMAGE_SOURCE, damageSource)
-                .setOptionalParameter(LootContextParameters.KILLER_ENTITY, damageSource.getAttacker())
-                .setOptionalParameter(LootContextParameters.DIRECT_KILLER_ENTITY, damageSource.getSource());
-            if (bl && this.attackingPlayer != null) {
-                builder = builder.setParameter(LootContextParameters.LAST_DAMAGE_PLAYER, this.attackingPlayer).setLuck(this.attackingPlayer.getLuck());
-            }
+    protected LootContext.Builder m_6728527(boolean bl, DamageSource damageSource) {
+        return super.m_6728527(bl, damageSource).setOptionalRandomSeed(this.lootTableSeed, this.random);
+    }
 
-            lootTable.m_2847134(builder.build(C_8477337.f_0647671), this::dropItem);
-            this.dropEquipment(bl, i);
-        } else {
-            super.dropItemsFromLootTable(bl, i, damageSource);
-        }
+    @Override
+    public Identifier m_9102635() {
+        return this.lootTable != null ? this.lootTable : this.getDefaultLootTable();
     }
 
     public void setForwardsSpeed(float f) {
@@ -508,7 +469,7 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     public void mobTick() {
         super.mobTick();
-        this.world.profiler.push("looting");
+        this.world.m_6826177().push("looting");
         if (!this.world.isClient && this.canPickupLoot() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
             for (ItemEntity itemEntity : this.world.getEntities(ItemEntity.class, this.getShape().grown(1.0, 0.0, 1.0))) {
                 if (!itemEntity.removed && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay()) {
@@ -517,7 +478,7 @@ public abstract class MobEntity extends LivingEntity {
             }
         }
 
-        this.world.profiler.pop();
+        this.world.m_6826177().pop();
     }
 
     protected void updateInventory(ItemEntity itemEntity) {
@@ -619,33 +580,33 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     protected final void serverTickAi() {
         this.farFromPlayerTicks++;
-        this.world.profiler.push("checkDespawn");
+        this.world.m_6826177().push("checkDespawn");
         this.checkDespawn();
-        this.world.profiler.pop();
-        this.world.profiler.push("sensing");
+        this.world.m_6826177().pop();
+        this.world.m_6826177().push("sensing");
         this.mobVisibilityCache.clear();
-        this.world.profiler.pop();
-        this.world.profiler.push("targetSelector");
+        this.world.m_6826177().pop();
+        this.world.m_6826177().push("targetSelector");
         this.targetSelector.tick();
-        this.world.profiler.pop();
-        this.world.profiler.push("goalSelector");
+        this.world.m_6826177().pop();
+        this.world.m_6826177().push("goalSelector");
         this.goalSelector.tick();
-        this.world.profiler.pop();
-        this.world.profiler.push("navigation");
+        this.world.m_6826177().pop();
+        this.world.m_6826177().push("navigation");
         this.entityNavigation.tick();
-        this.world.profiler.pop();
-        this.world.profiler.push("mob tick");
+        this.world.m_6826177().pop();
+        this.world.m_6826177().push("mob tick");
         this.mobAiTick();
-        this.world.profiler.pop();
-        this.world.profiler.push("controls");
-        this.world.profiler.push("move");
+        this.world.m_6826177().pop();
+        this.world.m_6826177().push("controls");
+        this.world.m_6826177().push("move");
         this.movementControl.tick();
-        this.world.profiler.swap("look");
+        this.world.m_6826177().swap("look");
         this.lookControl.tick();
-        this.world.profiler.swap("jump");
+        this.world.m_6826177().swap("jump");
         this.jumpControl.tick();
-        this.world.profiler.pop();
-        this.world.profiler.pop();
+        this.world.m_6826177().pop();
+        this.world.m_6826177().pop();
     }
 
     protected void mobAiTick() {
@@ -703,13 +664,13 @@ public abstract class MobEntity extends LivingEntity {
         return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && worldView.isUnobstructed(this, this.getShape());
     }
 
-    public int getLimitPerChunk() {
-        return 4;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
+    }
+
+    public int getLimitPerChunk() {
+        return 4;
     }
 
     public boolean m_9030885(int i) {
@@ -765,7 +726,9 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Override
-    protected void dropEquipment(boolean bl, int i) {
+    protected void dropEquipment(DamageSource damageSource, int i, boolean bl) {
+        super.dropEquipment(damageSource, i, bl);
+
         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
             ItemStack itemStack = this.getEquipment(equipmentSlot);
             float f = this.m_9627415(equipmentSlot);

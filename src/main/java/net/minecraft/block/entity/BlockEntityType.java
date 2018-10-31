@@ -51,6 +51,13 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<ShulkerBoxBlockEntity> SHULKER_BOX = register("shulker_box", BlockEntityType.Builder.of(ShulkerBoxBlockEntity::new));
     public static final BlockEntityType<BedBlockEntity> BED = register("bed", BlockEntityType.Builder.of(BedBlockEntity::new));
     public static final BlockEntityType<ConduitBlockEntity> CONDUIT = register("conduit", BlockEntityType.Builder.of(ConduitBlockEntity::new));
+    public static final BlockEntityType<BarrelBlockEntity> BARREL = register("barrel", BlockEntityType.Builder.of(BarrelBlockEntity::new));
+    public static final BlockEntityType<SmokerBlockEntity> SMOKER = register("smoker", BlockEntityType.Builder.of(SmokerBlockEntity::new));
+    public static final BlockEntityType<BlastFurnaceBlockEntity> BLAST_FURNACE = register(
+        "blast_furnace", BlockEntityType.Builder.of(BlastFurnaceBlockEntity::new)
+    );
+    public static final BlockEntityType<LecternBlockEntity> LECTERN = register("lectern", BlockEntityType.Builder.of(LecternBlockEntity::new));
+    public static final BlockEntityType<BellBlockEntity> BELL = register("bell", BlockEntityType.Builder.of(BellBlockEntity::new));
     private final Supplier<? extends T> factory;
     private final Type<?> type;
 
@@ -63,7 +70,7 @@ public class BlockEntityType<T extends BlockEntity> {
         Type<?> type = null;
 
         try {
-            type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1903)).getChoiceType(TypeReferences.BLOCK_ENTITY, string);
+            type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1907)).getChoiceType(TypeReferences.BLOCK_ENTITY, string);
         } catch (IllegalStateException illegalStateException) {
             if (SharedConstants.isDevelopment) {
                 throw illegalStateException;

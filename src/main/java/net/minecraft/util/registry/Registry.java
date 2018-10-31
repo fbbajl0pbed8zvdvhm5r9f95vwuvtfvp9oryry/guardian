@@ -77,7 +77,7 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     public static final Registry<DimensionType> DIMENSION_TYPE = m_5840002("dimension_type", new IdRegistry<>(), () -> DimensionType.OVERWORLD);
     public static final DefaultedIdRegistry<Motive> MOTIVE = m_5840002("motive", new DefaultedIdRegistry<>("kebab"), () -> Motive.KEBAB);
     public static final Registry<Identifier> CUSTOM_STAT = m_5840002("custom_stat", new IdRegistry<>(), () -> Stats.JUMPS);
-    public static final Registry<StatType<?>> STAT = register("stats", new IdRegistry<>());
+    public static final Registry<StatType<?>> STAT = register("stat_type", new IdRegistry<>());
 
     private static <T> void m_8888841(String string, Supplier<T> supplier) {
         f_7190678.put(new Identifier(string), supplier);

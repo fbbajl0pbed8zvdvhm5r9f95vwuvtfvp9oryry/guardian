@@ -1,5 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,10 +16,6 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -103,8 +103,8 @@ public abstract class EntityRenderer<T extends Entity> {
         GlStateManager.translatef((float)d, (float)e, (float)f);
         float h = entity.width * 1.4F;
         GlStateManager.scalef(h, h, h);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         float i = 0.5F;
         float j = 0.0F;
         float k = entity.height / h;
@@ -140,7 +140,7 @@ public abstract class EntityRenderer<T extends Entity> {
             n++;
         }
 
-        tesselator.end();
+        tessellator.end();
         GlStateManager.popMatrix();
         GlStateManager.enableLighting();
     }
@@ -172,8 +172,8 @@ public abstract class EntityRenderer<T extends Entity> {
         double s = d - j;
         double t = e - k;
         double u = f - l;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         for (BlockPos blockPos : BlockPos.iterateRegionMutable(new BlockPos(m, o, q), new BlockPos(n, p, r))) {
@@ -183,7 +183,7 @@ public abstract class EntityRenderer<T extends Entity> {
             }
         }
 
-        tesselator.end();
+        tessellator.end();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableBlend();
         GlStateManager.depthMask(true);
@@ -197,8 +197,8 @@ public abstract class EntityRenderer<T extends Entity> {
         if (blockState.isCube()) {
             VoxelShape voxelShape = blockState.getShape(this.getWorld(), blockPos.down());
             if (!voxelShape.isEmpty()) {
-                Tesselator tesselator = Tesselator.getInstance();
-                BufferBuilder bufferBuilder = tesselator.getBuffer();
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
                 double l = (g - (e - (blockPos.getY() + j)) / 2.0) * 0.5 * this.getWorld().getBrightness(blockPos);
                 if (!(l < 0.0)) {
                     if (l > 1.0) {
@@ -226,8 +226,8 @@ public abstract class EntityRenderer<T extends Entity> {
 
     public static void renderShape(Box box, double d, double e, double f) {
         GlStateManager.disableTexture();
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         bufferBuilder.offset(d, e, f);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_NORMAL);
@@ -255,7 +255,7 @@ public abstract class EntityRenderer<T extends Entity> {
         bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).normal(1.0F, 0.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).normal(1.0F, 0.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).normal(1.0F, 0.0F, 0.0F).nextVertex();
-        tesselator.end();
+        tessellator.end();
         bufferBuilder.offset(0.0, 0.0, 0.0);
         GlStateManager.enableTexture();
     }

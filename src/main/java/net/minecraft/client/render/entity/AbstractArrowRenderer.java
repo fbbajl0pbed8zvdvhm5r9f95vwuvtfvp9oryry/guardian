@@ -1,11 +1,11 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.util.math.MathHelper;
 
@@ -23,8 +23,8 @@ public abstract class AbstractArrowRenderer<T extends AbstractArrowEntity> exten
         GlStateManager.translatef((float)d, (float)e, (float)f);
         GlStateManager.rotatef(abstractArrowEntity.lastYaw + (abstractArrowEntity.yaw - abstractArrowEntity.lastYaw) * h - 90.0F, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef(abstractArrowEntity.lastPitch + (abstractArrowEntity.pitch - abstractArrowEntity.lastPitch) * h, 0.0F, 0.0F, 1.0F);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         int i = 0;
         float j = 0.0F;
         float k = 0.5F;
@@ -56,14 +56,14 @@ public abstract class AbstractArrowRenderer<T extends AbstractArrowEntity> exten
         bufferBuilder.vertex(-7.0, -2.0, 2.0).texture(0.15625, 0.15625).nextVertex();
         bufferBuilder.vertex(-7.0, 2.0, 2.0).texture(0.15625, 0.3125).nextVertex();
         bufferBuilder.vertex(-7.0, 2.0, -2.0).texture(0.0, 0.3125).nextVertex();
-        tesselator.end();
+        tessellator.end();
         GlStateManager.normal3f(-0.05625F, 0.0F, 0.0F);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(-7.0, 2.0, -2.0).texture(0.0, 0.15625).nextVertex();
         bufferBuilder.vertex(-7.0, 2.0, 2.0).texture(0.15625, 0.15625).nextVertex();
         bufferBuilder.vertex(-7.0, -2.0, 2.0).texture(0.15625, 0.3125).nextVertex();
         bufferBuilder.vertex(-7.0, -2.0, -2.0).texture(0.0, 0.3125).nextVertex();
-        tesselator.end();
+        tessellator.end();
 
         for (int u = 0; u < 4; u++) {
             GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
@@ -73,7 +73,7 @@ public abstract class AbstractArrowRenderer<T extends AbstractArrowEntity> exten
             bufferBuilder.vertex(8.0, -2.0, 0.0).texture(0.5, 0.0).nextVertex();
             bufferBuilder.vertex(8.0, 2.0, 0.0).texture(0.5, 0.15625).nextVertex();
             bufferBuilder.vertex(-8.0, 2.0, 0.0).texture(0.0, 0.15625).nextVertex();
-            tesselator.end();
+            tessellator.end();
         }
 
         if (this.solidRender) {

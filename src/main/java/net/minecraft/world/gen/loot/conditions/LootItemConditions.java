@@ -17,7 +17,6 @@ import net.minecraft.unmapped.C_0427905;
 import net.minecraft.unmapped.C_0515710;
 import net.minecraft.unmapped.C_1019343;
 import net.minecraft.unmapped.C_3861833;
-import net.minecraft.unmapped.C_5626112;
 import net.minecraft.unmapped.C_6865611;
 import net.minecraft.unmapped.C_8700495;
 import net.minecraft.unmapped.C_9605183;
@@ -114,7 +113,6 @@ public class LootItemConditions {
         registerSerializer(new KilledByPlayerCondition.Serializer());
         registerSerializer(new EntityScoresCondition.Serializer());
         registerSerializer(new C_6865611.C_6509522());
-        registerSerializer(new C_5626112.C_9825281());
         registerSerializer(new C_9871839.C_0534864());
         registerSerializer(new C_9989529.C_1918787());
         registerSerializer(new C_0515710.C_6811138());

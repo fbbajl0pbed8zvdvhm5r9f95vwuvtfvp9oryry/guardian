@@ -1,13 +1,13 @@
 package net.minecraft.client.gui;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -54,8 +54,8 @@ public abstract class GuiElement {
         float g = (m >> 16 & 0xFF) / 255.0F;
         float h = (m >> 8 & 0xFF) / 255.0F;
         float p = (m & 0xFF) / 255.0F;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         GlStateManager.enableBlend();
         GlStateManager.disableTexture();
         GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
@@ -65,7 +65,7 @@ public abstract class GuiElement {
         bufferBuilder.vertex(k, l, 0.0).nextVertex();
         bufferBuilder.vertex(k, j, 0.0).nextVertex();
         bufferBuilder.vertex(i, j, 0.0).nextVertex();
-        tesselator.end();
+        tessellator.end();
         GlStateManager.enableTexture();
         GlStateManager.disableBlend();
     }
@@ -84,14 +84,14 @@ public abstract class GuiElement {
         GlStateManager.disableAlphaTest();
         GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
         GlStateManager.shadeModel(7425);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
         bufferBuilder.vertex(k, j, this.drawOffset).color(g, h, o, f).nextVertex();
         bufferBuilder.vertex(i, j, this.drawOffset).color(g, h, o, f).nextVertex();
         bufferBuilder.vertex(i, l, this.drawOffset).color(q, r, s, p).nextVertex();
         bufferBuilder.vertex(k, l, this.drawOffset).color(q, r, s, p).nextVertex();
-        tesselator.end();
+        tessellator.end();
         GlStateManager.shadeModel(7424);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
@@ -109,64 +109,64 @@ public abstract class GuiElement {
     public void drawTexture(int i, int j, int k, int l, int m, int n) {
         float f = 0.00390625F;
         float g = 0.00390625F;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(i + 0, j + n, this.drawOffset).texture((k + 0) * 0.00390625F, (l + n) * 0.00390625F).nextVertex();
         bufferBuilder.vertex(i + m, j + n, this.drawOffset).texture((k + m) * 0.00390625F, (l + n) * 0.00390625F).nextVertex();
         bufferBuilder.vertex(i + m, j + 0, this.drawOffset).texture((k + m) * 0.00390625F, (l + 0) * 0.00390625F).nextVertex();
         bufferBuilder.vertex(i + 0, j + 0, this.drawOffset).texture((k + 0) * 0.00390625F, (l + 0) * 0.00390625F).nextVertex();
-        tesselator.end();
+        tessellator.end();
     }
 
     public void drawTexture(float f, float g, int i, int j, int k, int l) {
         float h = 0.00390625F;
         float m = 0.00390625F;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(f + 0.0F, g + l, this.drawOffset).texture((i + 0) * 0.00390625F, (j + l) * 0.00390625F).nextVertex();
         bufferBuilder.vertex(f + k, g + l, this.drawOffset).texture((i + k) * 0.00390625F, (j + l) * 0.00390625F).nextVertex();
         bufferBuilder.vertex(f + k, g + 0.0F, this.drawOffset).texture((i + k) * 0.00390625F, (j + 0) * 0.00390625F).nextVertex();
         bufferBuilder.vertex(f + 0.0F, g + 0.0F, this.drawOffset).texture((i + 0) * 0.00390625F, (j + 0) * 0.00390625F).nextVertex();
-        tesselator.end();
+        tessellator.end();
     }
 
     public void drawSprite(int i, int j, TextureAtlasSprite textureAtlasSprite, int k, int l) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(i + 0, j + l, this.drawOffset).texture(textureAtlasSprite.getUMin(), textureAtlasSprite.getVMax()).nextVertex();
         bufferBuilder.vertex(i + k, j + l, this.drawOffset).texture(textureAtlasSprite.getUMax(), textureAtlasSprite.getVMax()).nextVertex();
         bufferBuilder.vertex(i + k, j + 0, this.drawOffset).texture(textureAtlasSprite.getUMax(), textureAtlasSprite.getVMin()).nextVertex();
         bufferBuilder.vertex(i + 0, j + 0, this.drawOffset).texture(textureAtlasSprite.getUMin(), textureAtlasSprite.getVMin()).nextVertex();
-        tesselator.end();
+        tessellator.end();
     }
 
     public static void drawTexture(int i, int j, float f, float g, int k, int l, float h, float m) {
         float n = 1.0F / h;
         float o = 1.0F / m;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(i, j + l, 0.0).texture(f * n, (g + l) * o).nextVertex();
         bufferBuilder.vertex(i + k, j + l, 0.0).texture((f + k) * n, (g + l) * o).nextVertex();
         bufferBuilder.vertex(i + k, j, 0.0).texture((f + k) * n, g * o).nextVertex();
         bufferBuilder.vertex(i, j, 0.0).texture(f * n, g * o).nextVertex();
-        tesselator.end();
+        tessellator.end();
     }
 
     public static void drawTexture(int i, int j, float f, float g, int k, int l, int m, int n, float h, float o) {
         float p = 1.0F / h;
         float q = 1.0F / o;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(i, j + n, 0.0).texture(f * p, (g + l) * q).nextVertex();
         bufferBuilder.vertex(i + m, j + n, 0.0).texture((f + k) * p, (g + l) * q).nextVertex();
         bufferBuilder.vertex(i + m, j, 0.0).texture((f + k) * p, g * q).nextVertex();
         bufferBuilder.vertex(i, j, 0.0).texture(f * p, g * q).nextVertex();
-        tesselator.end();
+        tessellator.end();
     }
 }
 

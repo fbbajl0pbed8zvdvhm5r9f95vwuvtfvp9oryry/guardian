@@ -41,6 +41,7 @@ import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootPool;
 import net.minecraft.world.gen.loot.LootTable;
 import net.minecraft.world.gen.loot.RandomNumberBounds;
+import net.minecraft.world.gen.loot.conditions.EntityPropertiesCondition;
 import net.minecraft.world.gen.loot.conditions.RandomChanceCondition;
 import net.minecraft.world.gen.loot.entries.ItemLootEntry;
 import net.minecraft.world.gen.loot.entries.LootPoolEntry;
@@ -219,7 +220,9 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
     }
 
     private static LootTable.C_7790605 m_2398488(Block block, Item item) {
-        return m_2730453(block, (LootPoolEntry.C_6897528<?>)m_3229080(item, ItemLootEntry.m_5494999(item).m_3536775(C_9352069.m_6371805(Enchantments.FORTUNE))));
+        return m_2730453(
+            block, (LootPoolEntry.C_6897528<?>)m_3229080(block, ItemLootEntry.m_5494999(item).m_3536775(C_9352069.m_6371805(Enchantments.FORTUNE)))
+        );
     }
 
     private static LootTable.C_7790605 m_0376860(Block block, ItemLike itemLike) {
@@ -235,19 +238,15 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
     }
 
     private static LootTable.C_7790605 m_7509095(Block block) {
-        return LootTable.m_5881852()
-            .m_0503544(
-                LootPool.m_1751991()
-                    .m_1978498(C_8416772.m_4862033(1))
-                    .m_1067004(
-                        (LootPoolEntry.C_6897528<?>)m_3229080(
-                            block,
-                            ItemLootEntry.m_5494999(Items.WHEAT_SEEDS)
-                                .m_3259801(RandomChanceCondition.m_7878467(0.125F))
-                                .m_3536775(C_9352069.m_3965349(Enchantments.FORTUNE, 2))
-                        )
-                    )
-            );
+        return m_2097928(
+            block,
+            (LootPoolEntry.C_6897528<?>)m_3229080(
+                block,
+                ItemLootEntry.m_5494999(Items.WHEAT_SEEDS)
+                    .m_3259801(RandomChanceCondition.m_7878467(0.125F))
+                    .m_3536775(C_9352069.m_3965349(Enchantments.FORTUNE, 2))
+            )
+        );
     }
 
     private static LootTable.C_7790605 m_2664724(Block block, Item item) {
@@ -847,6 +846,16 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
         biConsumer.accept(BuiltInLootTables.f_9271560, m_0195010(Blocks.FURNACE));
         biConsumer.accept(BuiltInLootTables.f_5463193, m_0195010(Blocks.HOPPER));
         biConsumer.accept(BuiltInLootTables.f_4892779, m_0195010(Blocks.TRAPPED_CHEST));
+        biConsumer.accept(BuiltInLootTables.f_3581896, m_0195010(Blocks.SMOKER));
+        biConsumer.accept(BuiltInLootTables.f_4899582, m_0195010(Blocks.BLAST_FURNACE));
+        biConsumer.accept(BuiltInLootTables.f_5046769, m_0195010(Blocks.BARREL));
+        biConsumer.accept(BuiltInLootTables.f_6135967, m_9364358(Blocks.CARTOGRAPHY_TABLE));
+        biConsumer.accept(BuiltInLootTables.f_9490559, m_9364358(Blocks.FLETCHING_TABLE));
+        biConsumer.accept(BuiltInLootTables.f_3963491, m_9364358(Blocks.GRINDSTONE));
+        biConsumer.accept(BuiltInLootTables.f_4629240, m_9364358(Blocks.LECTERN));
+        biConsumer.accept(BuiltInLootTables.f_6859787, m_9364358(Blocks.SMITHING_TABLE));
+        biConsumer.accept(BuiltInLootTables.f_8320416, m_9364358(Blocks.STONECUTTER));
+        biConsumer.accept(BuiltInLootTables.f_7709281, m_9364358(Blocks.BELL));
         biConsumer.accept(BuiltInLootTables.f_7211631, m_2621657(Blocks.SHULKER_BOX));
         biConsumer.accept(BuiltInLootTables.f_3712817, m_2621657(Blocks.BLACK_SHULKER_BOX));
         biConsumer.accept(BuiltInLootTables.f_6836789, m_2621657(Blocks.BLUE_SHULKER_BOX));
@@ -957,11 +966,11 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
         biConsumer.accept(BuiltInLootTables.f_6067860, m_0796255(Blocks.SEA_GRASS));
         biConsumer.accept(BuiltInLootTables.f_3516585, m_0796255(Blocks.VINE));
         biConsumer.accept(BuiltInLootTables.f_3596685, m_0796255(Blocks.TALL_SEAGRASS));
-        biConsumer.accept(BuiltInLootTables.f_4590375, m_0796255(Blocks.LARGE_FERN));
+        biConsumer.accept(BuiltInLootTables.f_4590375, m_0796255(Blocks.FERN));
         biConsumer.accept(
             BuiltInLootTables.f_7478476,
             m_2097928(
-                Blocks.TALL_GRASS,
+                Blocks.GRASS,
                 ((C_9043935.C_2530295)((C_9043935.C_2530295)m_2437258(Blocks.TALL_GRASS, ItemLootEntry.m_5494999(Items.WHEAT_SEEDS)))
                         .m_3259801(C_6865611.m_5085280(Blocks.TALL_GRASS).m_8940967(BushBlock.HALF, Half.LOWER)))
                     .m_3259801(RandomChanceCondition.m_7878467(0.125F))
@@ -977,7 +986,7 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
                         .m_1978498(C_8416772.m_4862033(1))
                         .m_1067004(
                             ((C_9043935.C_2530295)m_2437258(Blocks.CHORUS_FLOWER, ItemLootEntry.m_5494999(Blocks.CHORUS_FLOWER)))
-                                .m_3259801(C_5626112.m_1134523(LootContext.EntityTarget.THIS))
+                                .m_3259801(EntityPropertiesCondition.m_4219400(LootContext.EntityTarget.THIS))
                         )
                 )
         );
@@ -1061,7 +1070,7 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
             LootTable.m_5881852()
                 .m_0503544(
                     LootPool.m_1751991()
-                        .m_3259801(C_5626112.m_1134523(LootContext.EntityTarget.THIS))
+                        .m_3259801(EntityPropertiesCondition.m_4219400(LootContext.EntityTarget.THIS))
                         .m_1067004(
                             C_1565121.m_9583768(
                                 C_1565121.m_9583768(

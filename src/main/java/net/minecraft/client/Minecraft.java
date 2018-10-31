@@ -6,8 +6,19 @@ import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.platform.WindowCallbacks;
+import com.mojang.blaze3d.platform.WindowOptions;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import com.mojang.datafixers.DataFixer;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.Proxy;
 import java.net.SocketAddress;
 import java.nio.ByteOrder;
@@ -20,6 +31,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -68,18 +80,10 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.ItemRenderer;
-import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.platform.ScreenManager;
-import net.minecraft.client.render.platform.Window;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.resource.model.ModelManager;
@@ -144,8 +148,13 @@ import net.minecraft.text.KeyBindingText;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_0391467;
+import net.minecraft.unmapped.C_0774272;
 import net.minecraft.unmapped.C_4933903;
+import net.minecraft.unmapped.C_5142493;
 import net.minecraft.unmapped.C_5385410;
+import net.minecraft.unmapped.C_8039257;
+import net.minecraft.unmapped.C_8440064;
 import net.minecraft.unmapped.C_9202718;
 import net.minecraft.unmapped.C_9693979;
 import net.minecraft.util.BlockableEventLoop;
@@ -159,7 +168,6 @@ import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.HitResult;
@@ -178,7 +186,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft extends BlockableEventLoop implements SnooperPopulator, ContainerEventHandler {
+public class Minecraft extends BlockableEventLoop implements SnooperPopulator, WindowCallbacks, ContainerEventHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static final Identifier DEFAULT_FONT_LOCATION = new Identifier("default");
@@ -187,13 +195,13 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
     private static int f_2113756 = -1;
     private final File resourcePacksDir;
     private final PropertyMap profileProperties;
-    private final RunArgs.Display display;
+    private final WindowOptions display;
     private ServerListEntry currentServerEntry;
     private TextureManager textureManager;
     private static Minecraft INSTANCE;
     private final DataFixer dfu;
     public ClientPlayerInteractionManager interactionManager;
-    private ScreenManager screenManager;
+    private C_0391467 screenManager;
     public Window window;
     private boolean crashed;
     private CrashReport crashReport;
@@ -248,7 +256,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
     @Nullable
     private Connection connection;
     private boolean isIntegratedServerRunning;
-    public final Profiler profiler = new Profiler();
+    private final C_8039257 profiler = new C_8039257(() -> this.timer.ticksThisFrame);
     private ReloadableResourceManager resourceManager;
     private final ResourcePacks resourcePacks;
     private final PackRepository<UnopenedResourcePack> packRepository;
@@ -368,19 +376,42 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         this.hotbarManager = new HotbarManager(this.gameDir, this.dfu);
         this.initTimerHackThread();
         LOGGER.info("LWJGL Version: {}", GLX.getLWJGLVersion());
-        RunArgs.Display display = this.display;
+        WindowOptions windowOptions = this.display;
         if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
-            display = new RunArgs.Display(
-                this.options.overrideWidth, this.options.overrideHeight, display.fullscreenWidth, display.fullscreenHeight, display.fullscreen
+            windowOptions = new WindowOptions(
+                this.options.overrideWidth,
+                this.options.overrideHeight,
+                windowOptions.preferredVideoModeWidth,
+                windowOptions.preferredVideoModeHeight,
+                windowOptions.fullscreen
             );
         }
 
-        GLX.initGlfw();
-        this.screenManager = new ScreenManager(this);
-        this.window = this.screenManager.newWindow(display, this.options.fullscreenResolution);
+        LongSupplier longSupplier = GLX.initGlfw();
+        if (longSupplier != null) {
+            Utils.time = longSupplier;
+        }
+
+        this.screenManager = new C_0391467(this);
+        this.window = this.screenManager.m_4807316(windowOptions, this.options.fullscreenResolution, "Minecraft 18w44a");
+        this.onFocusChange(true);
+
+        try {
+            InputStream inputStream = this.getResourcePacks().getDefaultPack().getResource(PackType.CLIENT_RESOURCES, new Identifier("icons/icon_16x16.png"));
+            InputStream inputStream2 = this.getResourcePacks().getDefaultPack().getResource(PackType.CLIENT_RESOURCES, new Identifier("icons/icon_32x32.png"));
+            this.window.setIcon(inputStream, inputStream2);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't set icon", iOException);
+        }
+
+        this.window.setMaxFps(this.options.fpsLimit);
+        this.mouseHandler = new MouseHandler(this);
+        this.mouseHandler.setup(this.window.getWindow());
+        this.keyboardHandler = new KeyboardHandler(this);
+        this.keyboardHandler.setup(this.window.getWindow());
         GLX.init();
-        C_5385410.m_1343223(this.options.glDebugVerbosity);
-        this.renderTarget = new RenderTarget(this.window.getWidth(), this.window.getHeight(), true);
+        C_5385410.m_1343223(this.options.glDebugVerbosity, false);
+        this.renderTarget = new RenderTarget(this.window.getWidth(), this.window.getHeight(), true, IS_MAC);
         this.renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.resourceManager = new SimpleReloadableResourceManager(PackType.CLIENT_RESOURCES);
         this.languageManager = new LanguageManager(this.options.language);
@@ -389,7 +420,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         this.reloadResources();
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.addListener(this.textureManager);
-        this.window.resizeDisplay();
+        this.onFramebufferResize();
         this.openScreen(new C_9693979());
         this.m_4393690();
         this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
@@ -414,7 +445,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         GlStateManager.depthFunc(515);
         GlStateManager.enableAlphaTest();
         GlStateManager.alphaFunc(516, 0.1F);
-        GlStateManager.cullFace(GlStateManager.i.f_2723445);
+        GlStateManager.cullFace(GlStateManager.i.BACK);
         GlStateManager.matrixMode(5889);
         GlStateManager.loadIdentity();
         GlStateManager.matrixMode(5888);
@@ -453,9 +484,10 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         GLX.setGlfwErrorCallback(this::m_6415751);
         if (this.options.fullscreen && !this.window.isFullscreen()) {
             this.window.toggleFullscreen();
+            this.options.fullscreen = this.window.isFullscreen();
         }
 
-        this.window.toggleVsync();
+        this.window.setVsync(this.options.vsync);
         this.window.setDefaultGlErrorCallback();
         this.worldRenderer.loadEntityOutline();
     }
@@ -592,13 +624,13 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
     }
 
     private void m_4393690() {
-        this.window.setupGuiState();
+        this.window.setupGuiState(IS_MAC);
         this.screen.render(0, 0, 0.0F);
-        this.window.updateDisplay(false);
+        this.onFullscreenChange(false);
     }
 
     public void draw(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r) {
-        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
+        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         float f = 0.00390625F;
         float g = 0.00390625F;
@@ -606,7 +638,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         bufferBuilder.vertex(i + m, j + n, 0.0).texture((k + m) * 0.00390625F, (l + n) * 0.00390625F).color(o, p, q, r).nextVertex();
         bufferBuilder.vertex(i + m, j, 0.0).texture((k + m) * 0.00390625F, l * 0.00390625F).color(o, p, q, r).nextVertex();
         bufferBuilder.vertex(i, j, 0.0).texture(k * 0.00390625F, l * 0.00390625F).color(o, p, q, r).nextVertex();
-        Tesselator.getInstance().end();
+        Tessellator.getInstance().end();
     }
 
     public WorldStorageSource getWorldStorageSource() {
@@ -652,6 +684,10 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
             LOGGER.info("Stopping!");
 
             try {
+                if (this.world != null) {
+                    this.world.disconnect();
+                }
+
                 this.setWorld(null);
             } catch (Throwable var5) {
             }
@@ -668,6 +704,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         } finally {
             this.screenManager.close();
             this.window.close();
+            Utils.time = System::nanoTime;
             if (!this.crashed) {
                 System.exit(0);
             }
@@ -679,7 +716,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
     private void m_0520165(boolean bl) {
         this.window.setGlErrorSection("Pre render");
         long l = Utils.getTimeNanos();
-        this.profiler.push("root");
+        this.profiler.start();
         if (GLX.shouldClose(this.window)) {
             this.stop();
         }
@@ -692,9 +729,8 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         }
 
         long m = Utils.getTimeNanos();
+        this.profiler.push("tick");
         if (bl) {
-            this.profiler.push("tick");
-
             for (int i = 0; i < Math.min(10, this.timer.ticksThisFrame); i++) {
                 this.tick();
             }
@@ -709,7 +745,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         this.profiler.pop();
         this.profiler.push("render");
         GlStateManager.pushMatrix();
-        GlStateManager.clear(16640);
+        GlStateManager.clear(16640, IS_MAC);
         this.renderTarget.bindWrite(true);
         this.profiler.push("display");
         GlStateManager.enableTexture();
@@ -722,12 +758,12 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
             this.profiler.pop();
         }
 
-        this.profiler.pop();
+        this.profiler.stop();
         if (this.options.debugEnabled && this.options.debugProfilerEnabled && !this.options.hideGui) {
-            this.profiler.reset(this.timer.ticksThisFrame);
+            this.profiler.m_0552333().m_4337041();
             this.renderProfilerChart();
         } else {
-            this.profiler.stop();
+            this.profiler.m_0552333().m_6977735();
         }
 
         this.renderTarget.unbindWrite();
@@ -738,8 +774,8 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         GlStateManager.pushMatrix();
         this.gameRenderer.renderStreamOverlay(this.timer.partialTick);
         GlStateManager.popMatrix();
-        this.profiler.push("root");
-        this.window.updateDisplay(true);
+        this.profiler.start();
+        this.onFullscreenChange(true);
         Thread.yield();
         this.window.setGlErrorSection("Post render");
         this.fpsCounter++;
@@ -780,7 +816,49 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
             }
         }
 
+        this.profiler.stop();
+    }
+
+    @Override
+    public void onFullscreenChange(boolean bl) {
+        this.profiler.push("display_update");
+        this.window.updateDisplay(this.options.fullscreen);
         this.profiler.pop();
+        if (bl && this.isMaxFpsUnderFramerateLimitOption()) {
+            this.profiler.push("fpslimit_wait");
+            this.window.waitFpsLimit();
+            this.profiler.pop();
+        }
+    }
+
+    @Override
+    public void onFramebufferResize() {
+        int i = this.window.calculateScale(this.options.guiScale, this.isUnicode());
+        this.window.m_7182315(i);
+        if (this.screen != null) {
+            this.screen.resize(this, this.window.getGuiScaledWidth(), this.window.getGuiScaledHeight());
+        }
+
+        RenderTarget renderTarget = this.getRenderTarget();
+        if (renderTarget != null) {
+            renderTarget.resize(this.window.getWidth(), this.window.getHeight(), IS_MAC);
+        }
+
+        if (this.gameRenderer != null) {
+            this.gameRenderer.onResolutionChanged(this.window.getWidth(), this.window.getHeight());
+        }
+
+        if (this.mouseHandler != null) {
+            this.mouseHandler.setIgnoreFirstMove();
+        }
+    }
+
+    private int getMaxFps() {
+        return this.world == null && this.screen != null ? 60 : this.window.getMaxFps();
+    }
+
+    private boolean isMaxFpsUnderFramerateLimitOption() {
+        return this.getMaxFps() < GameOptions.Option.FRAMERATE_LIMIT.getMax();
     }
 
     public void cleanHeap() {
@@ -800,31 +878,33 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
     }
 
     void selectProfilerChartSection(int i) {
-        List<Profiler.Result> list = this.profiler.getResults(this.openProfilerSection);
+        C_8440064 c_8440064 = this.profiler.m_0552333().m_9075156();
+        List<C_0774272> list = c_8440064.m_1690627(this.openProfilerSection);
         if (!list.isEmpty()) {
-            Profiler.Result result = list.remove(0);
+            C_0774272 c_0774272 = list.remove(0);
             if (i == 0) {
-                if (!result.location.isEmpty()) {
+                if (!c_0774272.f_5852321.isEmpty()) {
                     int j = this.openProfilerSection.lastIndexOf(46);
                     if (j >= 0) {
                         this.openProfilerSection = this.openProfilerSection.substring(0, j);
                     }
                 }
-            } else if (--i < list.size() && !"unspecified".equals(list.get(i).location)) {
+            } else if (--i < list.size() && !"unspecified".equals(list.get(i).f_5852321)) {
                 if (!this.openProfilerSection.isEmpty()) {
                     this.openProfilerSection = this.openProfilerSection + ".";
                 }
 
-                this.openProfilerSection = this.openProfilerSection + list.get(i).location;
+                this.openProfilerSection = this.openProfilerSection + list.get(i).f_5852321;
             }
         }
     }
 
     private void renderProfilerChart() {
-        if (this.profiler.isProfiling()) {
-            List<Profiler.Result> list = this.profiler.getResults(this.openProfilerSection);
-            Profiler.Result result = list.remove(0);
-            GlStateManager.clear(256);
+        if (this.profiler.m_0552333().m_8879437()) {
+            C_8440064 c_8440064 = this.profiler.m_0552333().m_9075156();
+            List<C_0774272> list = c_8440064.m_1690627(this.openProfilerSection);
+            C_0774272 c_0774272 = list.remove(0);
+            GlStateManager.clear(256, IS_MAC);
             GlStateManager.matrixMode(5889);
             GlStateManager.enableColorMaterial();
             GlStateManager.loadIdentity();
@@ -834,8 +914,8 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
             GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
             GlStateManager.lineWidth(1.0F);
             GlStateManager.disableTexture();
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             int i = 160;
             int j = this.window.getWidth() - 160 - 10;
             int k = this.window.getHeight() - 320;
@@ -845,76 +925,76 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
             bufferBuilder.vertex(j - 176.0F, k + 320, 0.0).color(200, 0, 0, 0).nextVertex();
             bufferBuilder.vertex(j + 176.0F, k + 320, 0.0).color(200, 0, 0, 0).nextVertex();
             bufferBuilder.vertex(j + 176.0F, k - 96.0F - 16.0F, 0.0).color(200, 0, 0, 0).nextVertex();
-            tesselator.end();
+            tessellator.end();
             GlStateManager.disableBlend();
             double d = 0.0;
 
             for (int l = 0; l < list.size(); l++) {
-                Profiler.Result result2 = list.get(l);
-                int m = MathHelper.floor(result2.percentageOfParent / 4.0) + 1;
+                C_0774272 c_07742722 = list.get(l);
+                int m = MathHelper.floor(c_07742722.f_6759627 / 4.0) + 1;
                 bufferBuilder.begin(6, DefaultVertexFormat.POSITION_COLOR);
-                int n = result2.getColor();
+                int n = c_07742722.m_5089971();
                 int o = n >> 16 & 0xFF;
                 int p = n >> 8 & 0xFF;
                 int q = n & 0xFF;
                 bufferBuilder.vertex(j, k, 0.0).color(o, p, q, 255).nextVertex();
 
                 for (int r = m; r >= 0; r--) {
-                    float f = (float)((d + result2.percentageOfParent * r / m) * (float) (Math.PI * 2) / 100.0);
+                    float f = (float)((d + c_07742722.f_6759627 * r / m) * (float) (Math.PI * 2) / 100.0);
                     float g = MathHelper.sin(f) * 160.0F;
                     float h = MathHelper.cos(f) * 160.0F * 0.5F;
                     bufferBuilder.vertex(j + g, k - h, 0.0).color(o, p, q, 255).nextVertex();
                 }
 
-                tesselator.end();
+                tessellator.end();
                 bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
                 for (int s = m; s >= 0; s--) {
-                    float t = (float)((d + result2.percentageOfParent * s / m) * (float) (Math.PI * 2) / 100.0);
+                    float t = (float)((d + c_07742722.f_6759627 * s / m) * (float) (Math.PI * 2) / 100.0);
                     float u = MathHelper.sin(t) * 160.0F;
                     float v = MathHelper.cos(t) * 160.0F * 0.5F;
                     bufferBuilder.vertex(j + u, k - v, 0.0).color(o >> 1, p >> 1, q >> 1, 255).nextVertex();
                     bufferBuilder.vertex(j + u, k - v + 10.0F, 0.0).color(o >> 1, p >> 1, q >> 1, 255).nextVertex();
                 }
 
-                tesselator.end();
-                d += result2.percentageOfParent;
+                tessellator.end();
+                d += c_07742722.f_6759627;
             }
 
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
             GlStateManager.enableTexture();
             String string = "";
-            if (!"unspecified".equals(result.location)) {
+            if (!"unspecified".equals(c_0774272.f_5852321)) {
                 string = string + "[0] ";
             }
 
-            if (result.location.isEmpty()) {
+            if (c_0774272.f_5852321.isEmpty()) {
                 string = string + "ROOT ";
             } else {
-                string = string + result.location + ' ';
+                string = string + c_0774272.f_5852321 + ' ';
             }
 
             int w = 16777215;
             this.textRenderer.drawWithShadow(string, j - 160, k - 80 - 16, 16777215);
-            string = decimalFormat.format(result.percentageOfTotal) + "%";
+            string = decimalFormat.format(c_0774272.f_2705015) + "%";
             this.textRenderer.drawWithShadow(string, j + 160 - this.textRenderer.getWidth(string), k - 80 - 16, 16777215);
 
             for (int x = 0; x < list.size(); x++) {
-                Profiler.Result result3 = list.get(x);
+                C_0774272 c_07742723 = list.get(x);
                 StringBuilder stringBuilder = new StringBuilder();
-                if ("unspecified".equals(result3.location)) {
+                if ("unspecified".equals(c_07742723.f_5852321)) {
                     stringBuilder.append("[?] ");
                 } else {
                     stringBuilder.append("[").append(x + 1).append("] ");
                 }
 
-                String string2 = stringBuilder.append(result3.location).toString();
-                this.textRenderer.drawWithShadow(string2, j - 160, k + 80 + x * 8 + 20, result3.getColor());
-                string2 = decimalFormat.format(result3.percentageOfParent) + "%";
-                this.textRenderer.drawWithShadow(string2, j + 160 - 50 - this.textRenderer.getWidth(string2), k + 80 + x * 8 + 20, result3.getColor());
-                string2 = decimalFormat.format(result3.percentageOfTotal) + "%";
-                this.textRenderer.drawWithShadow(string2, j + 160 - this.textRenderer.getWidth(string2), k + 80 + x * 8 + 20, result3.getColor());
+                String string2 = stringBuilder.append(c_07742723.f_5852321).toString();
+                this.textRenderer.drawWithShadow(string2, j - 160, k + 80 + x * 8 + 20, c_07742723.m_5089971());
+                string2 = decimalFormat.format(c_07742723.f_6759627) + "%";
+                this.textRenderer.drawWithShadow(string2, j + 160 - 50 - this.textRenderer.getWidth(string2), k + 80 + x * 8 + 20, c_07742723.m_5089971());
+                string2 = decimalFormat.format(c_07742723.f_2705015) + "%";
+                this.textRenderer.drawWithShadow(string2, j + 160 - this.textRenderer.getWidth(string2), k + 80 + x * 8 + 20, c_07742723.m_5089971());
             }
         }
     }
@@ -1356,6 +1436,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
     }
 
     public void setWorld(@Nullable ClientWorld clientWorld, Screen screen) {
+        IntegratedServer integratedServer = this.server;
         if (clientWorld == null) {
             ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
             if (clientPlayNetworkHandler != null) {
@@ -1376,6 +1457,12 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         this.openScreen(screen);
         this.m_0520165(false);
         if (clientWorld == null && this.world != null) {
+            if (integratedServer != null) {
+                while (!integratedServer.m_4786329()) {
+                    this.m_0520165(false);
+                }
+            }
+
             this.resourcePacks.removeServerPack();
             this.gui.resetPlayerTabOverlay();
             this.setCurrentServerEntry(null);
@@ -1612,7 +1699,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         crashReportCategory.add("LWJGL", GLX::getLWJGLVersion);
         crashReportCategory.add("OpenGL", GLX::getOpenGLVersionString);
         crashReportCategory.add("GL Caps", GLX::getCapsString);
-        crashReportCategory.add("Using VBOs", () -> this.options.useVbo ? "Yes" : "No");
+        crashReportCategory.add("Using VBOs", () -> "Yes");
         crashReportCategory.add(
             "Is Modded",
             () -> {
@@ -1644,7 +1731,6 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
             return stringBuilder.toString();
         });
         crashReportCategory.add("Current Language", () -> this.languageManager.getLanguage().toString());
-        crashReportCategory.add("Profiler Position", () -> this.profiler.isProfiling() ? this.profiler.getCurrentLocation() : "N/A (disabled)");
         crashReportCategory.add("CPU", GLX::getCpuInfo);
         if (this.world != null) {
             this.world.populateCrashReport(crashReport);
@@ -1937,8 +2023,13 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, C
         return this.fontManager;
     }
 
-    public void m_1689315(boolean bl) {
+    @Override
+    public void onFocusChange(boolean bl) {
         this.focussed = bl;
+    }
+
+    public C_5142493 m_2080361() {
+        return this.profiler;
     }
 }
 

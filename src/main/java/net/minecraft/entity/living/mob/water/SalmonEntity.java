@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.water;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
@@ -22,7 +21,6 @@ public class SalmonEntity extends SchoolingFishEntity {
         return 5;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SALMON;

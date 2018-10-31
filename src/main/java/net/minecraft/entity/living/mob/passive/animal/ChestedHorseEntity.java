@@ -2,7 +2,6 @@ package net.minecraft.entity.living.mob.passive.animal;
 
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -65,8 +64,8 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
     }
 
     @Override
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
+    protected void m_6848449() {
+        super.m_6848449();
         if (this.hasChest()) {
             if (!this.world.isClient) {
                 this.dropItem(Blocks.CHEST);

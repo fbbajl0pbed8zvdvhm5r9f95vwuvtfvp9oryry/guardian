@@ -1,15 +1,15 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.EnderDragonDeathLayer;
 import net.minecraft.client.render.entity.layer.EnderDragonEyesLayer;
 import net.minecraft.client.render.model.entity.EnderDragonModel;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -102,8 +102,8 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
         GlStateManager.translatef((float)d, (float)e + 2.0F, (float)f);
         GlStateManager.rotatef((float)(-Math.atan2(q, o)) * (180.0F / (float)Math.PI) - 90.0F, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef((float)(-Math.atan2(r, p)) * (180.0F / (float)Math.PI) - 90.0F, 1.0F, 0.0F, 0.0F);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         Lighting.turnOff();
         GlStateManager.disableCull();
         GlStateManager.shadeModel(7425);
@@ -120,7 +120,7 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
             bufferBuilder.vertex(x, y, s).texture(z, u).color(255, 255, 255, 255).nextVertex();
         }
 
-        tesselator.end();
+        tessellator.end();
         GlStateManager.enableCull();
         GlStateManager.shadeModel(7424);
         Lighting.turnOn();

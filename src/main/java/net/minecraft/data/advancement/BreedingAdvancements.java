@@ -17,6 +17,7 @@ import net.minecraft.advancement.criterion.PlacedBlockTrigger;
 import net.minecraft.advancement.criterion.TameAnimalTrigger;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -35,7 +36,9 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
         EntityType.OCELOT,
         EntityType.RABBIT,
         EntityType.LLAMA,
-        EntityType.TURTLE
+        EntityType.TURTLE,
+        EntityType.f_1035284,
+        EntityType.f_2876185
     };
     private static final Item[] FISH = new Item[]{Items.COD, Items.TROPICAL_FISH, Items.PUFFERFISH, Items.SALMON};
     private static final Item[] FISH_BUCKETS = new Item[]{Items.COD_BUCKET, Items.TROPICAL_FISH_BUCKET, Items.PUFFERFISH_BUCKET, Items.SALMON_BUCKET};
@@ -84,7 +87,7 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
                 Blocks.HAY,
                 new TranslatableText("advancements.husbandry.root.title"),
                 new TranslatableText("advancements.husbandry.root.description"),
-                new Identifier("minecraft:textures/gui/advancements/backgrounds/husbandry.png"),
+                new Identifier("textures/gui/advancements/backgrounds/husbandry.png"),
                 FrameType.TASK,
                 false,
                 false,
@@ -214,6 +217,20 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
                 false
             )
             .build(consumer, "husbandry/tactical_fishing");
+        Advancement advancement10 = this.m_8476489(Advancement.Builder.create())
+            .parent(advancement6)
+            .info(
+                Items.COD,
+                new TranslatableText("advancements.husbandry.complete_catalogue.title"),
+                new TranslatableText("advancements.husbandry.complete_catalogue.description"),
+                null,
+                FrameType.CHALLENGE,
+                true,
+                true,
+                false
+            )
+            .rewards(AdvancementRewards.Builder.xp(50))
+            .build(consumer, "husbandry/complete_catalogue");
     }
 
     private Advancement.Builder addFood(Advancement.Builder builder) {
@@ -250,6 +267,16 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
             );
         }
 
+        return builder;
+    }
+
+    private Advancement.Builder m_8476489(Advancement.Builder builder) {
+        OcelotEntity.f_4879062
+            .forEach(
+                (integer, identifier) -> builder.criterion(
+                    identifier.getPath(), TameAnimalTrigger.Instance.m_4747355(EntityPredicate.Builder.create().m_3083428(identifier).build())
+                )
+            );
         return builder;
     }
 }

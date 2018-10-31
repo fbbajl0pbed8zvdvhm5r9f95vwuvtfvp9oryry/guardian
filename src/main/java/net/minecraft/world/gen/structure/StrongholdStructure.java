@@ -30,7 +30,7 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
+    public boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         if (this.currentSeed != chunkGenerator.getSeed()) {
             this.reset();
         }
@@ -56,12 +56,12 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    protected boolean canGenerateStructures(WorldAccess worldAccess) {
+    public boolean canGenerateStructures(WorldAccess worldAccess) {
         return worldAccess.getData().allowStructures();
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         int k = 0;
         StrongholdStructure.Start start = new StrongholdStructure.Start(worldAccess, worldGenRandom, i, j, biome, k++);
@@ -75,7 +75,7 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    protected String getName() {
+    public String getName() {
         return "Stronghold";
     }
 

@@ -430,7 +430,6 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         this.setVariant(nbtCompound.getInt("Variant"));
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.PARROT;

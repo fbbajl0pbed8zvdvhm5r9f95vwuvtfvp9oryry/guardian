@@ -1,12 +1,12 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.TropicalFishRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.TropicalFishModelA;
 import net.minecraft.client.render.model.entity.TropicalFishModelB;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.water.TropicalFishEntity;
 
 @Environment(EnvType.CLIENT)

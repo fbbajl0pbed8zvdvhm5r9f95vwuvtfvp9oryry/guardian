@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -9,7 +10,6 @@ import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.ParrotRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.ParrotModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;

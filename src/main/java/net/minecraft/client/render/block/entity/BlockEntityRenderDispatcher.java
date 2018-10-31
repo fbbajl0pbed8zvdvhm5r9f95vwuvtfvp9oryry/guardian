@@ -1,6 +1,9 @@
 package net.minecraft.client.render.block.entity;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -23,10 +26,7 @@ import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.entity.ShulkerModel;
-import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;

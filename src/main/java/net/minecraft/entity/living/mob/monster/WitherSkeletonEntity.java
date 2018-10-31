@@ -29,7 +29,6 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
         this.immuneToFire = true;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.WITHER_SKELETON;
@@ -56,11 +55,12 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     }
 
     @Override
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
-        if (damageSource.getAttacker() instanceof CreeperEntity) {
-            CreeperEntity creeperEntity = (CreeperEntity)damageSource.getAttacker();
-            if (creeperEntity.isCharged() && creeperEntity.shouldDropMobHead()) {
+    protected void dropEquipment(DamageSource damageSource, int i, boolean bl) {
+        super.dropEquipment(damageSource, i, bl);
+        Entity entity = damageSource.getAttacker();
+        if (entity instanceof CreeperEntity) {
+            CreeperEntity creeperEntity = (CreeperEntity)entity;
+            if (creeperEntity.shouldDropMobHead()) {
                 creeperEntity.addMobHeadDrop();
                 this.dropItem(Items.WITHER_SKELETON_SKULL);
             }

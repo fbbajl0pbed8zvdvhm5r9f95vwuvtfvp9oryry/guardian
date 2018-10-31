@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Arrays;
 import java.util.Comparator;
 import net.fabricmc.api.EnvType;
@@ -9,7 +10,6 @@ import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BedPart;
 import net.minecraft.client.render.model.block.entity.BedModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Direction;

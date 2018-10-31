@@ -27,9 +27,9 @@ public class MobVisibilityCache {
             return false;
         }
 
-        this.mob.world.profiler.push("canSee");
+        this.mob.world.m_6826177().push("canSee");
         boolean bl = this.mob.canSee(entity);
-        this.mob.world.profiler.pop();
+        this.mob.world.m_6826177().pop();
         if (bl) {
             this.visibleEntities.add(entity);
         } else {

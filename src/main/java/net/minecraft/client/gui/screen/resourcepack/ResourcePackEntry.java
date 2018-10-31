@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.resourcepack;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,7 +9,6 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.pack.UnopenedResourcePack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.pack.PackCompatibility;

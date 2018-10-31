@@ -1,12 +1,12 @@
 package net.minecraft.client.render.debug;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 
 @Environment(EnvType.CLIENT)
@@ -20,8 +20,8 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
     public void render(float f, long l) {
         PlayerEntity playerEntity = this.minecraft.player;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
         double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
         double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
@@ -76,7 +76,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
             bufferBuilder.vertex(j, r, k).color(1.0F, 1.0F, 0.0F, 0.0F).nextVertex();
         }
 
-        tesselator.end();
+        tessellator.end();
         GlStateManager.lineWidth(2.0F);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
 
@@ -100,7 +100,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
             bufferBuilder.vertex(j, v, k).color(0.25F, 0.25F, 1.0F, 0.0F).nextVertex();
         }
 
-        tesselator.end();
+        tessellator.end();
         GlStateManager.lineWidth(1.0F);
         GlStateManager.enableBlend();
         GlStateManager.enableTexture();

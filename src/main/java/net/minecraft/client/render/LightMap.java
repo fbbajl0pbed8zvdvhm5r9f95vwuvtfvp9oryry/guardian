@@ -1,12 +1,12 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.DynamicTexture;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
@@ -69,7 +69,7 @@ public class LightMap implements AutoCloseable {
 
     public void update(float f) {
         if (this.dirty) {
-            this.minecraft.profiler.push("lightTex");
+            this.minecraft.m_2080361().push("lightTex");
             World world = this.minecraft.world;
             if (world != null) {
                 float g = world.calculateAmbientLight(1.0F);
@@ -191,7 +191,7 @@ public class LightMap implements AutoCloseable {
 
                 this.texture.upload();
                 this.dirty = false;
-                this.minecraft.profiler.pop();
+                this.minecraft.m_2080361().pop();
             }
         }
     }

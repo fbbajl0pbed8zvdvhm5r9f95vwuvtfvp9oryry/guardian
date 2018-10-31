@@ -103,10 +103,15 @@ public abstract class C_1166271 extends C_2806874 {
         return this.m_4949222();
     }
 
-    public void m_4302175(ServerChunkCache serverChunkCache) {
-        this.m_1026112(Integer.MAX_VALUE);
-        this.f_9480356.forEach(chunkHolder -> chunkHolder.m_1911196(serverChunkCache));
-        this.f_9480356.clear();
+    public boolean m_4302175(ServerChunkCache serverChunkCache) {
+        boolean bl = this.m_1026112(Integer.MAX_VALUE) != Integer.MAX_VALUE;
+        if (!this.f_9480356.isEmpty()) {
+            this.f_9480356.forEach(chunkHolder -> chunkHolder.m_1911196(serverChunkCache));
+            this.f_9480356.clear();
+            return true;
+        } else {
+            return bl;
+        }
     }
 
     private void m_2878012(long l, C_1583565<?> c_1583565) {
@@ -149,7 +154,7 @@ public abstract class C_1166271 extends C_2806874 {
     }
 
     public void m_9883721(long l, int i, ServerPlayerEntity serverPlayerEntity) {
-        this.m_2878012(l, serverPlayerEntity.m_5282139(i, this.f_2661612));
+        this.m_2878012(l, serverPlayerEntity.m_5282139(l, i, this.f_2661612));
         this.f_1511932.m_6041496(l, 0, true);
     }
 

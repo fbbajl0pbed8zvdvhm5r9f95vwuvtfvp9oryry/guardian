@@ -1,5 +1,9 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -7,11 +11,7 @@ import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 
@@ -78,8 +78,8 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                     int jb = 255;
                     int kb = 223;
                     int lb = 127;
-                    Tesselator tesselator = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder = tesselator.getBuffer();
+                    Tessellator tessellator = Tessellator.getInstance();
+                    BufferBuilder bufferBuilder = tessellator.getBuffer();
                     GlStateManager.disableFog();
                     GlStateManager.disableLighting();
                     GlStateManager.disableTexture();
@@ -89,12 +89,12 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                     );
                     this.glTexture(true);
                     if (structureBlockEntity.getMode() == StructureBlockMode.SAVE || structureBlockEntity.showBoundingBox()) {
-                        this.renderBounds(tesselator, bufferBuilder, fb, l, gb, hb, m, ib, 255, 223, 127);
+                        this.renderBounds(tessellator, bufferBuilder, fb, l, gb, hb, m, ib, 255, 223, 127);
                     }
 
                     if (structureBlockEntity.getMode() == StructureBlockMode.SAVE && structureBlockEntity.showAir()) {
-                        this.renderInvisibleBlocks(structureBlockEntity, d, e, f, blockPos, tesselator, bufferBuilder, true);
-                        this.renderInvisibleBlocks(structureBlockEntity, d, e, f, blockPos, tesselator, bufferBuilder, false);
+                        this.renderInvisibleBlocks(structureBlockEntity, d, e, f, blockPos, tessellator, bufferBuilder, true);
+                        this.renderInvisibleBlocks(structureBlockEntity, d, e, f, blockPos, tessellator, bufferBuilder, false);
                     }
 
                     this.glTexture(false);
@@ -115,7 +115,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
         double e,
         double f,
         BlockPos blockPos,
-        Tesselator tesselator,
+        Tessellator tessellator,
         BufferBuilder bufferBuilder,
         boolean bl
     ) {
@@ -147,11 +147,11 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
             }
         }
 
-        tesselator.end();
+        tessellator.end();
     }
 
     private void renderBounds(
-        Tesselator tesselator, BufferBuilder bufferBuilder, double d, double e, double f, double g, double h, double i, int j, int k, int l
+        Tessellator tessellator, BufferBuilder bufferBuilder, double d, double e, double f, double g, double h, double i, int j, int k, int l
     ) {
         GlStateManager.lineWidth(2.0F);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
@@ -173,7 +173,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
         bufferBuilder.vertex(g, h, f).color(k, k, k, j).nextVertex();
         bufferBuilder.vertex(g, e, f).color(k, k, k, j).nextVertex();
         bufferBuilder.vertex(g, e, f).color(k, k, k, 0.0F).nextVertex();
-        tesselator.end();
+        tessellator.end();
         GlStateManager.lineWidth(1.0F);
     }
 

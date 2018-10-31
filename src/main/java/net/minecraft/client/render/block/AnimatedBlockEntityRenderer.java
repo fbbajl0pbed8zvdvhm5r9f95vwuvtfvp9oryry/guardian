@@ -1,10 +1,10 @@
 package net.minecraft.client.render.block;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.entity.BlockEntityItemRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)

@@ -25,6 +25,7 @@ import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.structure.StructureBox;
+import net.minecraft.world.gen.structure.template.BlockRotProcessor;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
@@ -441,7 +442,7 @@ public class StructureBlockEntity extends BlockEntity {
                 .setIgnoredBlock(null)
                 .setKeepLiquids(false);
             if (this.integrity < 1.0F) {
-                structurePlaceSettings.setIntegrity(MathHelper.clamp(this.integrity, 0.0F, 1.0F)).setSeed(this.seed);
+                structurePlaceSettings.m_0260519().m_7252936(new BlockRotProcessor(MathHelper.clamp(this.integrity, 0.0F, 1.0F))).setSeed(this.seed);
             }
 
             structureTemplate.placeInChunk(this.world, blockPos2, structurePlaceSettings);

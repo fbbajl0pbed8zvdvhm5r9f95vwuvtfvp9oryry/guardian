@@ -110,7 +110,6 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
         }
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SNOWMAN;

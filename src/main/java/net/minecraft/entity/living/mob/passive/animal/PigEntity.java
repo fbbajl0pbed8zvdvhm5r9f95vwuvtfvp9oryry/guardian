@@ -162,16 +162,13 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
-        if (!this.world.isClient) {
-            if (this.isSaddled()) {
-                this.dropItem(Items.SADDLE);
-            }
+    protected void m_6848449() {
+        super.m_6848449();
+        if (this.isSaddled()) {
+            this.dropItem(Items.SADDLE);
         }
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.PIG;

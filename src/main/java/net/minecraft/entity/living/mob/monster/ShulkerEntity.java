@@ -515,7 +515,6 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         return 0.0F;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SHULKER;

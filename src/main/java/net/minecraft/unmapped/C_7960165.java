@@ -19,7 +19,7 @@ public class C_7960165 {
     public void m_3725073(float f) {
         this.f_3654479 += f;
         this.f_8803404.m_7478374(this.f_8975165, MathHelper.sin(this.f_3654479 * 0.001F) * 5.0F + 25.0F, -this.f_3654479 * 0.1F);
-        this.f_8975165.window.setupGuiState();
+        this.f_8975165.window.setupGuiState(Minecraft.IS_MAC);
     }
 }
 

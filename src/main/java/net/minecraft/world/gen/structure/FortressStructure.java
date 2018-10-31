@@ -29,7 +29,7 @@ public class FortressStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
+    public boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         int k = i >> 4;
         int l = j >> 4;
         random.setSeed(k ^ l << 4 ^ chunkGenerator.getSeed());
@@ -51,18 +51,18 @@ public class FortressStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    protected boolean canGenerateStructures(WorldAccess worldAccess) {
+    public boolean canGenerateStructures(WorldAccess worldAccess) {
         return worldAccess.getData().allowStructures();
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         return new FortressStructure.Start(worldAccess, worldGenRandom, i, j, biome);
     }
 
     @Override
-    protected String getName() {
+    public String getName() {
         return "Fortress";
     }
 

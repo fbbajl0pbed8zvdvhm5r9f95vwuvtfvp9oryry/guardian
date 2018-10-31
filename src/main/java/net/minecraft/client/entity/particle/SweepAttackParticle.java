@@ -1,15 +1,15 @@
 package net.minecraft.client.entity.particle;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.render.vertex.VertexFormat;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.resource.Identifier;
@@ -82,7 +82,7 @@ public class SweepAttackParticle extends Particle {
                 .texture(0, 240)
                 .normal(0.0F, 1.0F, 0.0F)
                 .nextVertex();
-            Tesselator.getInstance().end();
+            Tessellator.getInstance().end();
             GlStateManager.enableLighting();
         }
     }

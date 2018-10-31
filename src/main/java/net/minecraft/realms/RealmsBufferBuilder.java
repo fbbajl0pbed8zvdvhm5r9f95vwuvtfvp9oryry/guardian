@@ -1,10 +1,10 @@
 package net.minecraft.realms;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.VertexFormat;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBufferBuilder {

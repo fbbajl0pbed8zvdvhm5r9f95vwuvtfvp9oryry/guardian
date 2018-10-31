@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.ShulkerBoxBlock;
@@ -7,7 +8,6 @@ import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.entity.ShulkerRenderer;
 import net.minecraft.client.render.model.entity.ShulkerModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.item.DyeColor;
 import net.minecraft.util.math.Direction;
 

@@ -13,6 +13,7 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.structure.StructureBox;
+import net.minecraft.world.gen.structure.template.BlockRotProcessor;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
@@ -75,9 +76,9 @@ public class FossilFeature extends Feature<FlowerConfiguration> {
 
         int o = Math.max(l - 15 - random2.nextInt(10), 10);
         BlockPos blockPos3 = structureTemplate.getZeroPositionWithTransform(blockPos.add(j, o, k), BlockMirror.NONE, blockRotation);
-        structurePlaceSettings.setIntegrity(0.9F);
+        structurePlaceSettings.m_0260519().m_7252936(new BlockRotProcessor(0.9F));
         structureTemplate.place(worldAccess, blockPos3, structurePlaceSettings, 4);
-        structurePlaceSettings.setIntegrity(0.1F);
+        structurePlaceSettings.m_0260519().m_7252936(new BlockRotProcessor(0.1F));
         structureTemplate2.place(worldAccess, blockPos3, structurePlaceSettings, 4);
         return true;
     }

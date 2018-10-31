@@ -2,12 +2,14 @@ package net.minecraft.client.options;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.InputConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.Utils;
 
@@ -48,8 +50,8 @@ public class KeyBinding implements Comparable<KeyBinding> {
 
     public static void setAll() {
         for (KeyBinding keyBinding : ALL.values()) {
-            if (keyBinding.key.getType() == InputConstants.Type.KEYSYM && keyBinding.key.getValue() != -1) {
-                keyBinding.pressed = InputConstants.getKey(keyBinding.key.getValue());
+            if (keyBinding.key.getType() == InputConstants.Type.KEYSYM && keyBinding.key.getValue() != InputConstants.UNKNOWN.getValue()) {
+                keyBinding.pressed = InputConstants.getKey(Minecraft.getInstance().window.getWindow(), keyBinding.key.getValue());
             }
         }
     }
@@ -136,7 +138,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     }
 
     public boolean matches(int i, int j) {
-        return i == -1
+        return i == InputConstants.UNKNOWN.getValue()
             ? this.key.getType() == InputConstants.Type.SCANCODE && this.key.getValue() == j
             : this.key.getType() == InputConstants.Type.KEYSYM && this.key.getValue() == i;
     }
@@ -146,7 +148,22 @@ public class KeyBinding implements Comparable<KeyBinding> {
     }
 
     public String getDisplayName() {
-        return this.key.getDisplayName();
+        String string = this.key.getName();
+        int i = this.key.getValue();
+        String string2 = null;
+        switch (this.key.getType()) {
+            case KEYSYM:
+                string2 = InputConstants.m_9860835(i);
+                break;
+            case SCANCODE:
+                string2 = InputConstants.m_8224936(i);
+                break;
+            case MOUSE:
+                String string3 = I18n.translate(string);
+                string2 = Objects.equals(string3, string) ? I18n.translate(InputConstants.Type.MOUSE.m_0726303(), i + 1) : string3;
+        }
+
+        return string2 == null ? I18n.translate(string) : string2;
     }
 
     public boolean isDefault() {

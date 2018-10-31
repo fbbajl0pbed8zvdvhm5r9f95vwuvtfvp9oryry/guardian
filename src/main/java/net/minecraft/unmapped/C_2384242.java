@@ -1,12 +1,12 @@
 package net.minecraft.unmapped;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.PhantomRenderer;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.PhantomEntity;
 import net.minecraft.resource.Identifier;
 

@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -8,7 +9,6 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.MinecartModel;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;

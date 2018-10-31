@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.widget;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,8 +11,6 @@ import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.crafting.RecipeBookGroup;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.render.entity.ItemRenderer;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.item.ItemStack;

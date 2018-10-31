@@ -1,59 +1,58 @@
 package net.minecraft.client.render.model.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class OcelotModel extends Model {
-    private final ModelPart backLeftLeg;
-    private final ModelPart backRightLeg;
-    private final ModelPart frontLeftLeg;
-    private final ModelPart frontrightLeg;
-    private final ModelPart upperTail;
-    private final ModelPart lowerTail;
-    private final ModelPart head;
-    private final ModelPart body;
-    private int state = 1;
+    protected final ModelPart backLeftLeg;
+    protected final ModelPart backRightLeg;
+    protected final ModelPart frontLeftLeg;
+    protected final ModelPart frontrightLeg;
+    protected final ModelPart upperTail;
+    protected final ModelPart lowerTail;
+    protected final ModelPart head;
+    protected final ModelPart body;
+    protected int state = 1;
 
-    public OcelotModel() {
+    public OcelotModel(float f) {
         this.setTexturePos("head.main", 0, 0);
         this.setTexturePos("head.nose", 0, 24);
         this.setTexturePos("head.ear1", 0, 10);
         this.setTexturePos("head.ear2", 6, 10);
         this.head = new ModelPart(this, "head");
-        this.head.addBox("main", -2.5F, -2.0F, -3.0F, 5, 4, 5);
-        this.head.addBox("nose", -1.5F, 0.0F, -4.0F, 3, 2, 2);
-        this.head.addBox("ear1", -2.0F, -3.0F, 0.0F, 1, 1, 2);
-        this.head.addBox("ear2", 1.0F, -3.0F, 0.0F, 1, 1, 2);
+        this.head.addBox("main", -2.5F, -2.0F, -3.0F, 5, 4, 5, f);
+        this.head.addBox("nose", -1.5F, 0.0F, -4.0F, 3, 2, 2, f);
+        this.head.addBox("ear1", -2.0F, -3.0F, 0.0F, 1, 1, 2, f);
+        this.head.addBox("ear2", 1.0F, -3.0F, 0.0F, 1, 1, 2, f);
         this.head.setPos(0.0F, 15.0F, -9.0F);
         this.body = new ModelPart(this, 20, 0);
-        this.body.addBox(-2.0F, 3.0F, -8.0F, 4, 16, 6, 0.0F);
+        this.body.addBox(-2.0F, 3.0F, -8.0F, 4, 16, 6, f);
         this.body.setPos(0.0F, 12.0F, -10.0F);
         this.upperTail = new ModelPart(this, 0, 15);
-        this.upperTail.addBox(-0.5F, 0.0F, 0.0F, 1, 8, 1);
+        this.upperTail.addBox(-0.5F, 0.0F, 0.0F, 1, 8, 1, f);
         this.upperTail.rotationX = 0.9F;
         this.upperTail.setPos(0.0F, 15.0F, 8.0F);
         this.lowerTail = new ModelPart(this, 4, 15);
-        this.lowerTail.addBox(-0.5F, 0.0F, 0.0F, 1, 8, 1);
+        this.lowerTail.addBox(-0.5F, 0.0F, 0.0F, 1, 8, 1, f);
         this.lowerTail.setPos(0.0F, 20.0F, 14.0F);
         this.backLeftLeg = new ModelPart(this, 8, 13);
-        this.backLeftLeg.addBox(-1.0F, 0.0F, 1.0F, 2, 6, 2);
+        this.backLeftLeg.addBox(-1.0F, 0.0F, 1.0F, 2, 6, 2, f);
         this.backLeftLeg.setPos(1.1F, 18.0F, 5.0F);
         this.backRightLeg = new ModelPart(this, 8, 13);
-        this.backRightLeg.addBox(-1.0F, 0.0F, 1.0F, 2, 6, 2);
+        this.backRightLeg.addBox(-1.0F, 0.0F, 1.0F, 2, 6, 2, f);
         this.backRightLeg.setPos(-1.1F, 18.0F, 5.0F);
         this.frontLeftLeg = new ModelPart(this, 40, 0);
-        this.frontLeftLeg.addBox(-1.0F, 0.0F, 0.0F, 2, 10, 2);
+        this.frontLeftLeg.addBox(-1.0F, 0.0F, 0.0F, 2, 10, 2, f);
         this.frontLeftLeg.setPos(1.2F, 13.8F, -5.0F);
         this.frontrightLeg = new ModelPart(this, 40, 0);
-        this.frontrightLeg.addBox(-1.0F, 0.0F, 0.0F, 2, 10, 2);
+        this.frontrightLeg.addBox(-1.0F, 0.0F, 0.0F, 2, 10, 2, f);
         this.frontrightLeg.setPos(-1.2F, 13.8F, -5.0F);
     }
 
@@ -118,7 +117,6 @@ public class OcelotModel extends Model {
 
     @Override
     public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        OcelotEntity ocelotEntity = (OcelotEntity)livingEntity;
         this.body.y = 12.0F;
         this.body.z = -10.0F;
         this.head.y = 15.0F;
@@ -136,7 +134,7 @@ public class OcelotModel extends Model {
         this.backRightLeg.y = 18.0F;
         this.backRightLeg.z = 5.0F;
         this.upperTail.rotationX = 0.9F;
-        if (ocelotEntity.isSneaking()) {
+        if (livingEntity.isSneaking()) {
             this.body.y++;
             this.head.y += 2.0F;
             this.upperTail.y++;
@@ -145,37 +143,12 @@ public class OcelotModel extends Model {
             this.upperTail.rotationX = (float) (Math.PI / 2);
             this.lowerTail.rotationX = (float) (Math.PI / 2);
             this.state = 0;
-        } else if (ocelotEntity.isSprinting()) {
+        } else if (livingEntity.isSprinting()) {
             this.lowerTail.y = this.upperTail.y;
             this.lowerTail.z += 2.0F;
             this.upperTail.rotationX = (float) (Math.PI / 2);
             this.lowerTail.rotationX = (float) (Math.PI / 2);
             this.state = 2;
-        } else if (ocelotEntity.isSitting()) {
-            this.body.rotationX = (float) (Math.PI / 4);
-            this.body.y += -4.0F;
-            this.body.z += 5.0F;
-            this.head.y += -3.3F;
-            this.head.z++;
-            this.upperTail.y += 8.0F;
-            this.upperTail.z += -2.0F;
-            this.lowerTail.y += 2.0F;
-            this.lowerTail.z += -0.8F;
-            this.upperTail.rotationX = 1.7278761F;
-            this.lowerTail.rotationX = 2.670354F;
-            this.frontLeftLeg.rotationX = (float) (-Math.PI / 20);
-            this.frontLeftLeg.y = 15.8F;
-            this.frontLeftLeg.z = -7.0F;
-            this.frontrightLeg.rotationX = (float) (-Math.PI / 20);
-            this.frontrightLeg.y = 15.8F;
-            this.frontrightLeg.z = -7.0F;
-            this.backLeftLeg.rotationX = (float) (-Math.PI / 2);
-            this.backLeftLeg.y = 21.0F;
-            this.backLeftLeg.z = 1.0F;
-            this.backRightLeg.rotationX = (float) (-Math.PI / 2);
-            this.backRightLeg.y = 21.0F;
-            this.backRightLeg.z = 1.0F;
-            this.state = 3;
         } else {
             this.state = 1;
         }

@@ -103,8 +103,8 @@ public class AnvilChunkStorage implements ChunkStorage {
         }
 
         nbtCompound2 = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound2, Math.max(1493, k));
-        if (k < 1903) {
-            nbtCompound2.putInt("DataVersion", 1903);
+        if (k < 1907) {
+            nbtCompound2.putInt("DataVersion", 1907);
             this.queueChunkSave(new ChunkPos(i, j), nbtCompound2);
         }
 
@@ -216,7 +216,7 @@ public class AnvilChunkStorage implements ChunkStorage {
             NbtCompound nbtCompound3 = nbtCompound2.getCompound("Heightmaps");
             if (chunkType == ChunkStatus.ChunkType.WORLD_CHUNK) {
                 for (HeightMap.Type type : HeightMap.Type.values()) {
-                    if (type.getUsage() == HeightMap.Usage.LIVE_WORLD) {
+                    if (type.m_3603213()) {
                         String string = type.getId();
                         if (nbtCompound3.contains(string, 12)) {
                             chunkAccess.setHeightMap(type, nbtCompound3.getLongArray(string));
@@ -304,7 +304,7 @@ public class AnvilChunkStorage implements ChunkStorage {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1903);
+            nbtCompound.putInt("DataVersion", 1907);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess.getStatus().getChunkType() != ChunkStatus.ChunkType.WORLD_CHUNK) {
@@ -434,9 +434,9 @@ public class AnvilChunkStorage implements ChunkStorage {
             nbtCompound2.put("PostProcessing", writeShortListToNbt(chunkAccess.getPostProcessing()));
             NbtCompound nbtCompound9 = new NbtCompound();
 
-            for (HeightMap.Type type : chunkAccess.getHeightMapTypes()) {
-                if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.PROTO_CHUNK || type.getUsage() == HeightMap.Usage.LIVE_WORLD) {
-                    nbtCompound9.put(type.getId(), new NbtLongArray(chunkAccess.getHeightMap(type).getRawData()));
+            for (Entry<HeightMap.Type, HeightMap> entry : chunkAccess.getHeightMapTypes()) {
+                if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.PROTO_CHUNK || entry.getKey().m_3603213()) {
+                    nbtCompound9.put(entry.getKey().getId(), new NbtLongArray(entry.getValue().getRawData()));
                 }
             }
 
@@ -544,7 +544,6 @@ public class AnvilChunkStorage implements ChunkStorage {
 
     private NbtList writeSectionsToNbt(World world, int i, int j, WorldChunkSection[] worldChunkSections) {
         NbtList nbtList = new NbtList();
-        boolean bl = world.getDimension().hasSkyLight();
         C_5079592 c_5079592 = world.getChunkSource().m_4366730();
 
         for (int k = -1; k < 17; k++) {
@@ -553,21 +552,21 @@ public class AnvilChunkStorage implements ChunkStorage {
                 .filter(worldChunkSectionx -> worldChunkSectionx != null && worldChunkSectionx.getOffsetY() >> 4 == l)
                 .findFirst()
                 .orElse(WorldChunk.EMPTY);
-            byte[] bs = c_5079592.m_5433833(LightType.BLOCK).m_6899586(i, l, j);
-            byte[] cs = bl ? c_5079592.m_5433833(LightType.SKY).m_6899586(i, l, j) : null;
-            if (worldChunkSection != WorldChunk.EMPTY || bs != null || cs != null) {
+            ChunkNibbleStorage chunkNibbleStorage = c_5079592.m_5433833(LightType.BLOCK).m_6899586(i, l, j);
+            ChunkNibbleStorage chunkNibbleStorage2 = c_5079592.m_5433833(LightType.SKY).m_6899586(i, l, j);
+            if (worldChunkSection != WorldChunk.EMPTY || chunkNibbleStorage != null || chunkNibbleStorage2 != null) {
                 NbtCompound nbtCompound = new NbtCompound();
                 nbtCompound.putByte("Y", (byte)(l & 0xFF));
                 if (worldChunkSection != WorldChunk.EMPTY) {
                     worldChunkSection.getBlockStateStorage().write(nbtCompound, "Palette", "BlockStates");
                 }
 
-                if (bs != null) {
-                    nbtCompound.putByteArray("BlockLight", bs);
+                if (chunkNibbleStorage != null && !chunkNibbleStorage.m_4701194()) {
+                    nbtCompound.putByteArray("BlockLight", chunkNibbleStorage.getData());
                 }
 
-                if (cs != null) {
-                    nbtCompound.putByteArray("SkyLight", cs);
+                if (chunkNibbleStorage2 != null && !chunkNibbleStorage2.m_4701194()) {
+                    nbtCompound.putByteArray("SkyLight", chunkNibbleStorage2.getData());
                 }
 
                 nbtList.add(nbtCompound);

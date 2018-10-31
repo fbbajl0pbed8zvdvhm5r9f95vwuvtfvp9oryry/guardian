@@ -328,7 +328,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             new WorldSettings(0L, loginS2CPacket.getGameMode(), false, loginS2CPacket.getHardcore(), loginS2CPacket.getGeneratorType()),
             loginS2CPacket.getDimension(),
             loginS2CPacket.getDifficulty(),
-            this.minecraft.profiler
+            this.minecraft.m_2080361()
         );
         this.minecraft.options.difficulty = loginS2CPacket.getDifficulty();
         this.minecraft.setWorld(this.world);
@@ -748,8 +748,19 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         int j = worldChunkS2CPacket.getChunkX();
         this.world
             .getChunkSource()
-            .replaceChunk(this.world, i, j, worldChunkS2CPacket.getReadBuffer(), worldChunkS2CPacket.getSections(), worldChunkS2CPacket.isFull());
-        this.world.notifyRegionChanged(i << 4, 0, j << 4, (i << 4) + 15, 256, (j << 4) + 15);
+            .m_0605006(
+                this.world,
+                i,
+                j,
+                worldChunkS2CPacket.getReadBuffer(),
+                worldChunkS2CPacket.m_0982961(),
+                worldChunkS2CPacket.getSections(),
+                worldChunkS2CPacket.isFull()
+            );
+
+        for (int k = 0; k < 16; k++) {
+            this.world.m_8567692(i, k, j);
+        }
 
         for (NbtCompound nbtCompound : worldChunkS2CPacket.getBlockEntities()) {
             BlockPos blockPos = new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z"));
@@ -766,7 +777,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         int i = forgetWorldChunkS2CPacket.getChunkX();
         int j = forgetWorldChunkS2CPacket.getChunkZ();
         this.world.getChunkSource().unloadChunk(i, j);
-        this.world.notifyRegionChanged(i << 4, 0, j << 4, (i << 4) + 15, 256, (j << 4) + 15);
+
+        for (int k = 0; k < 16; k++) {
+            this.world.m_8567692(i, k, j);
+        }
     }
 
     @Override
@@ -1016,7 +1030,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 ),
                 playerRespawnS2CPacket.getDimension(),
                 playerRespawnS2CPacket.getDifficulty(),
-                this.minecraft.profiler
+                this.minecraft.m_2080361()
             );
             this.world.setScoreboard(scoreboard);
             this.minecraft.setWorld(this.world);
@@ -2094,19 +2108,23 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         int j = c_8168133.m_3248312();
         C_5079592 c_5079592 = this.world.getChunkSource().m_4366730();
         int k = c_8168133.m_8665169();
+        int l = c_8168133.m_5921906();
         Iterator<byte[]> iterator = c_8168133.m_6062481().iterator();
-        this.m_9751382(i, j, c_5079592, LightType.SKY, k, iterator);
-        int l = c_8168133.m_0031488();
+        this.m_9751382(i, j, c_5079592, LightType.SKY, k, l, iterator);
+        int m = c_8168133.m_0031488();
+        int n = c_8168133.m_8449330();
         Iterator<byte[]> iterator2 = c_8168133.m_0779556().iterator();
-        this.m_9751382(i, j, c_5079592, LightType.BLOCK, l, iterator2);
+        this.m_9751382(i, j, c_5079592, LightType.BLOCK, m, n, iterator2);
     }
 
-    private void m_9751382(int i, int j, C_5079592 c_5079592, LightType lightType, int k, Iterator<byte[]> iterator) {
-        for (int l = 0; l < 18; l++) {
-            if ((k & 1 << l) != 0) {
-                int m = -1 + l;
-                c_5079592.m_2414596(lightType, i, m, j, new ChunkNibbleStorage((byte[])iterator.next().clone()));
-                this.world.notifyRegionChanged(i << 4, m << 4, j << 4, (i << 4) + 15, (m << 4) + 15, (j << 4) + 15);
+    private void m_9751382(int i, int j, C_5079592 c_5079592, LightType lightType, int k, int l, Iterator<byte[]> iterator) {
+        for (int m = 0; m < 18; m++) {
+            int n = -1 + m;
+            boolean bl = (k & 1 << m) != 0;
+            boolean bl2 = (l & 1 << m) != 0;
+            if (bl || bl2) {
+                c_5079592.m_2414596(lightType, i, n, j, bl ? new ChunkNibbleStorage((byte[])iterator.next().clone()) : new ChunkNibbleStorage());
+                this.world.m_8567692(i, n, j);
             }
         }
     }

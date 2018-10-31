@@ -1,7 +1,7 @@
 package net.minecraft.server.world;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.profiler.Profiler;
+import net.minecraft.unmapped.C_5142493;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
 import net.minecraft.world.dimension.DimensionType;
@@ -10,9 +10,9 @@ import net.minecraft.world.village.SavedVillageData;
 
 public class ReadOnlyServerWorld extends ServerWorld {
     public ReadOnlyServerWorld(
-        MinecraftServer minecraftServer, WorldStorage worldStorage, DimensionType dimensionType, ServerWorld serverWorld, Profiler profiler
+        MinecraftServer minecraftServer, WorldStorage worldStorage, DimensionType dimensionType, ServerWorld serverWorld, C_5142493 c_5142493
     ) {
-        super(minecraftServer, worldStorage, serverWorld.getDimensionDataStorage(), new ReadOnlyWorldData(serverWorld.getData()), dimensionType, profiler);
+        super(minecraftServer, worldStorage, serverWorld.getDimensionDataStorage(), new ReadOnlyWorldData(serverWorld.getData()), dimensionType, c_5142493);
         serverWorld.getWorldBorder().addListener(new WorldBorderListener() {
             @Override
             public void onSizeChanged(WorldBorder worldBorder, double d) {

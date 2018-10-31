@@ -1,14 +1,14 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.entity.GuardianModel;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.resource.Identifier;
@@ -55,8 +55,8 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
         LivingEntity livingEntity = guardianEntity.getLaserTarget();
         if (livingEntity != null) {
             float i = guardianEntity.getBeamProgress(h);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             this.bindTexture(GUARDIAN_BEAM_LOCATION);
             GlStateManager.texParameter(3553, 10242, 10497);
             GlStateManager.texParameter(3553, 10243, 10497);
@@ -128,7 +128,7 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
             bufferBuilder.vertex(ab, ob, bb).texture(1.0, tb + 0.5).color(t, u, v, 255).nextVertex();
             bufferBuilder.vertex(eb, ob, fb).texture(1.0, tb).color(t, u, v, 255).nextVertex();
             bufferBuilder.vertex(cb, ob, db).texture(0.5, tb).color(t, u, v, 255).nextVertex();
-            tesselator.end();
+            tessellator.end();
             GlStateManager.popMatrix();
         }
     }

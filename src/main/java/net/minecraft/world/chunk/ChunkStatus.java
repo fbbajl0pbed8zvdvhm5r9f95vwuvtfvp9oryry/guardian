@@ -18,6 +18,13 @@ import net.minecraft.world.gen.WorldGenRegion;
 
 public enum ChunkStatus {
     EMPTY("empty", -1, false, ChunkStatus.ChunkType.PROTO_CHUNK),
+    f_0220240("structure_starts", 0, false, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+        if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+            chunkGenerator.m_6100832(new WorldGenRegion(world, list), chunkAccess, chunkGenerator);
+        }
+
+        return CompletableFuture.completedFuture(chunkAccess);
+    }),
     f_2737686("biomes", 0, false, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
         if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
             chunkGenerator.m_9109516(chunkAccess);
@@ -32,6 +39,24 @@ public enum ChunkStatus {
 
         return CompletableFuture.completedFuture(chunkAccess);
     }),
+    f_1486285(
+        "structure_references", 8, false, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+            if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+                chunkGenerator.m_1893809(new WorldGenRegion(world, list), chunkAccess, chunkGenerator);
+            }
+
+            return CompletableFuture.completedFuture(chunkAccess);
+        }
+    ),
+    f_6607247(
+        "structure_projection", 8, false, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+            if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+                chunkGenerator.m_4310609(new WorldGenRegion(world, list), chunkAccess, chunkGenerator);
+            }
+
+            return CompletableFuture.completedFuture(chunkAccess);
+        }
+    ),
     BASE(
         "base",
         0,
@@ -46,7 +71,7 @@ public enum ChunkStatus {
 
         return CompletableFuture.completedFuture(chunkAccess);
     }),
-    LIQUID_CARVED("liquid_carved", 1, true, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
+    LIQUID_CARVED("liquid_carved", 0, true, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
         if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
             chunkGenerator.carve(new WorldGenRegion(world, list), GenerationStep.Carving.LIQUID);
             chunkAccess.addHeightMaps(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
@@ -140,7 +165,9 @@ public enum ChunkStatus {
             hashMap.put(chunkStatus.getKey(), chunkStatus);
         }
     });
-    private static final List<ChunkStatus> f_6445757 = ImmutableList.of(FULL_CHUNK, DECORATED, LIQUID_CARVED, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY);
+    private static final List<ChunkStatus> f_6445757 = ImmutableList.of(
+        FULL_CHUNK, DECORATED, LIQUID_CARVED, f_9665686, f_0220240, f_0220240, f_0220240, f_0220240, f_0220240, f_0220240, f_0220240
+    );
     private static final IntList f_9802016 = Utils.make(new IntArrayList(values().length), intArrayList -> {
         int i = 0;
 

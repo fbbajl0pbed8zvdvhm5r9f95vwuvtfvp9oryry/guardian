@@ -6,6 +6,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.shaders.Uniform;
+import com.mojang.math.Matrix4f;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -14,12 +18,9 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.math.Matrix4f;
-import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.shaders.Uniform;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.Texture;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
@@ -246,7 +247,7 @@ public class PostChain implements AutoCloseable {
     }
 
     public void addTempTarget(String string, int i, int j) {
-        RenderTarget renderTarget = new RenderTarget(i, j, true);
+        RenderTarget renderTarget = new RenderTarget(i, j, true, Minecraft.IS_MAC);
         renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.customRenderTargets.put(string, renderTarget);
         if (i == this.screenWidth && j == this.screenHeight) {
@@ -287,7 +288,7 @@ public class PostChain implements AutoCloseable {
         }
 
         for (RenderTarget renderTarget : this.fullSizedTargets) {
-            renderTarget.resize(i, j);
+            renderTarget.resize(i, j, Minecraft.IS_MAC);
         }
     }
 

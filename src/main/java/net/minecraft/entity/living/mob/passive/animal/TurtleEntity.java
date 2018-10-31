@@ -328,7 +328,6 @@ public class TurtleEntity extends AnimalEntity {
         return false;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.TURTLE;

@@ -5,6 +5,19 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.platform.MemoryTracker;
+import com.mojang.blaze3d.shaders.ProgramManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+import com.mojang.math.Vector3f;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Iterator;
@@ -39,22 +52,9 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.client.render.math.Vector3f;
-import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.render.shaders.ProgramManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.render.vertex.VertexBuffer;
-import net.minecraft.client.render.vertex.VertexFormat;
-import net.minecraft.client.render.vertex.VertexFormatElement;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
@@ -168,7 +168,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     private double lastCameraZ;
     private boolean viewChanged = true;
     private boolean hasEntityOutlines;
-    private final Set<BlockPos> lightChanges = Sets.newHashSet();
 
     public WorldRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -264,8 +263,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     private void renderDarkSky() {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         if (this.darkSkyBuffer != null) {
             this.darkSkyBuffer.delete();
         }
@@ -285,14 +284,14 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.darkSkyGlList = MemoryTracker.getLists(1);
             GlStateManager.newList(this.darkSkyGlList, 4864);
             this.renderSkyHemisphere(bufferBuilder, -16.0F, true);
-            tesselator.end();
+            tessellator.end();
             GlStateManager.endList();
         }
     }
 
     private void renderLightSky() {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         if (this.lightSkyBuffer != null) {
             this.lightSkyBuffer.delete();
         }
@@ -312,7 +311,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.lightSkyGlList = MemoryTracker.getLists(1);
             GlStateManager.newList(this.lightSkyGlList, 4864);
             this.renderSkyHemisphere(bufferBuilder, 16.0F, false);
-            tesselator.end();
+            tessellator.end();
             GlStateManager.endList();
         }
     }
@@ -340,8 +339,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     private void renderStars() {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         if (this.starsBuffer != null) {
             this.starsBuffer.delete();
         }
@@ -362,7 +361,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             GlStateManager.pushMatrix();
             GlStateManager.newList(this.starsGlList, 4864);
             this.renderStars(bufferBuilder);
-            tesselator.end();
+            tessellator.end();
             GlStateManager.endList();
             GlStateManager.popMatrix();
         }
@@ -515,7 +514,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             double d = entity.lastX + (entity.x - entity.lastX) * f;
             double e = entity.lastY + (entity.y - entity.lastY) * f;
             double g = entity.lastZ + (entity.z - entity.lastZ) * f;
-            this.world.profiler.push("prepare");
+            this.world.m_6826177().push("prepare");
             BlockEntityRenderDispatcher.INSTANCE
                 .prepare(
                     this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, this.minecraft.getCamera(), this.minecraft.crosshairTarget, f
@@ -534,7 +533,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             BlockEntityRenderDispatcher.offsetZ = j;
             this.entityRenderDispatcher.setCameraPos(h, i, j);
             this.minecraft.gameRenderer.enableLightMap();
-            this.world.profiler.swap("global");
+            this.world.m_6826177().swap("global");
             this.entityCount = this.world.getEntityCount();
 
             for (int k = 0; k < this.world.globalEntities.size(); k++) {
@@ -545,7 +544,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 }
             }
 
-            this.world.profiler.swap("entities");
+            this.world.m_6826177().swap("entities");
             List<Entity> list = Lists.newArrayList();
             List<Entity> list2 = Lists.newArrayList();
 
@@ -583,8 +582,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             }
 
             if (this.shouldRenderEntityOutlines() && (!list.isEmpty() || this.hasEntityOutlines)) {
-                this.world.profiler.swap("entityOutlines");
-                this.entityOutlineRenderTarget.clear();
+                this.world.m_6826177().swap("entityOutlines");
+                this.entityOutlineRenderTarget.clear(Minecraft.IS_MAC);
                 this.hasEntityOutlines = !list.isEmpty();
                 if (!list.isEmpty()) {
                     GlStateManager.depthFunc(519);
@@ -614,7 +613,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 this.minecraft.getRenderTarget().bindWrite(false);
             }
 
-            this.world.profiler.swap("blockentities");
+            this.world.m_6826177().swap("blockentities");
             Lighting.turnOn();
 
             for (WorldRenderer.RenderChunkInfo renderChunkInfo2 : this.compiledChunks) {
@@ -652,7 +651,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
 
             this.restoreMiningProgressState();
             this.minecraft.gameRenderer.disableLightMap();
-            this.minecraft.profiler.pop();
+            this.minecraft.m_2080361().pop();
         }
     }
 
@@ -673,12 +672,11 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         int i = this.chunkStorage.chunks.length;
         int j = this.countRenderedChunks();
         return String.format(
-            "C: %d/%d %sD: %d, L: %d, %s",
+            "C: %d/%d %sD: %d, %s",
             j,
             i,
             this.minecraft.smartCull ? "(s) " : "",
             this.lastViewDistance,
-            this.lightChanges.size(),
             this.chunkRenderDispatcher == null ? "null" : this.chunkRenderDispatcher.getChunkDebugInfo()
         );
     }
@@ -705,7 +703,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.reload();
         }
 
-        this.world.profiler.push("camera");
+        this.world.m_6826177().push("camera");
         double d = entity.x - this.prevCameraX;
         double e = entity.y - this.prevCameraY;
         double g = entity.z - this.prevCameraZ;
@@ -722,19 +720,19 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.chunkStorage.updateCameraPos(entity.x, entity.z);
         }
 
-        this.world.profiler.swap("renderlistcamera");
+        this.world.m_6826177().swap("renderlistcamera");
         double h = entity.prevX + (entity.x - entity.prevX) * f;
         double j = entity.prevY + (entity.y - entity.prevY) * f;
         double k = entity.prevZ + (entity.z - entity.prevZ) * f;
         this.chunkList.setCameraPos(h, j, k);
-        this.world.profiler.swap("cull");
+        this.world.m_6826177().swap("cull");
         if (this.capturedFrustum != null) {
             FrustumCuller frustumCuller = new FrustumCuller(this.capturedFrustum);
             frustumCuller.prepare(this.frustumPos.x, this.frustumPos.y, this.frustumPos.z);
             culler = frustumCuller;
         }
 
-        this.minecraft.profiler.swap("culling");
+        this.minecraft.m_2080361().swap("culling");
         BlockPos blockPos = new BlockPos(h, j + entity.getEyeHeight(), k);
         RenderChunk renderChunk = this.chunkStorage.getChunk(blockPos);
         BlockPos blockPos2 = new BlockPos(MathHelper.floor(h / 16.0) * 16, MathHelper.floor(j / 16.0) * 16, MathHelper.floor(k / 16.0) * 16);
@@ -753,7 +751,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         this.cameraY = l;
         this.cameraZ = m;
         boolean bl2 = this.capturedFrustum != null;
-        this.minecraft.profiler.swap("update");
+        this.minecraft.m_2080361().swap("update");
         if (!bl2 && this.viewChanged) {
             this.viewChanged = false;
             this.compiledChunks = Lists.newArrayList();
@@ -798,7 +796,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 }
             }
 
-            this.minecraft.profiler.push("iteration");
+            this.minecraft.m_2080361().push("iteration");
 
             while (!queue.isEmpty()) {
                 WorldRenderer.RenderChunkInfo renderChunkInfo2 = queue.poll();
@@ -821,16 +819,16 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 }
             }
 
-            this.minecraft.profiler.pop();
+            this.minecraft.m_2080361().pop();
         }
 
-        this.minecraft.profiler.swap("captureFrustum");
+        this.minecraft.m_2080361().swap("captureFrustum");
         if (this.captureFrustum) {
             this.captureFrustum(h, j, k);
             this.captureFrustum = false;
         }
 
-        this.minecraft.profiler.swap("rebuildNear");
+        this.minecraft.m_2080361().swap("rebuildNear");
         Set<RenderChunk> set2 = this.dirtyChunks;
         this.dirtyChunks = Sets.newLinkedHashSet();
 
@@ -843,16 +841,16 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 if (!renderChunk5.isDirtyFromPlayer() && !bl5) {
                     this.dirtyChunks.add(renderChunk5);
                 } else {
-                    this.minecraft.profiler.push("build near");
+                    this.minecraft.m_2080361().push("build near");
                     this.chunkRenderDispatcher.rebuildSync(renderChunk5);
                     renderChunk5.setNotDirty();
-                    this.minecraft.profiler.pop();
+                    this.minecraft.m_2080361().pop();
                 }
             }
         }
 
         this.dirtyChunks.addAll(set2);
-        this.minecraft.profiler.pop();
+        this.minecraft.m_2080361().pop();
     }
 
     private Set<Direction> getOpenChunkFaces(BlockPos blockPos) {
@@ -901,7 +899,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     public int render(BlockLayer blockLayer, double d, Entity entity) {
         Lighting.turnOff();
         if (blockLayer == BlockLayer.TRANSLUCENT) {
-            this.minecraft.profiler.push("translucent_sort");
+            this.minecraft.m_2080361().push("translucent_sort");
             double e = entity.x - this.lastCameraX;
             double f = entity.y - this.lastCameraY;
             double g = entity.z - this.lastCameraZ;
@@ -918,10 +916,10 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 }
             }
 
-            this.minecraft.profiler.pop();
+            this.minecraft.m_2080361().pop();
         }
 
-        this.minecraft.profiler.push("filterempty");
+        this.minecraft.m_2080361().push("filterempty");
         int j = 0;
         boolean bl = blockLayer == BlockLayer.TRANSLUCENT;
         int k = bl ? this.compiledChunks.size() - 1 : 0;
@@ -936,9 +934,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             }
         }
 
-        this.minecraft.profiler.swap(() -> "render_" + blockLayer);
+        this.minecraft.m_2080361().swap(() -> "render_" + blockLayer);
         this.renderLastChunks(blockLayer);
-        this.minecraft.profiler.pop();
+        this.minecraft.m_2080361().pop();
         return j;
     }
 
@@ -993,19 +991,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         if (this.ticks % 20 == 0) {
             this.updateMiningProgress(this.miningProgress.values().iterator());
         }
-
-        if (!this.lightChanges.isEmpty() && !this.chunkRenderDispatcher.areThereNoAvailableBuffers() && this.dirtyChunks.isEmpty()) {
-            Iterator<BlockPos> iterator = this.lightChanges.iterator();
-
-            while (iterator.hasNext()) {
-                BlockPos blockPos = iterator.next();
-                iterator.remove();
-                int i = blockPos.getX();
-                int j = blockPos.getY();
-                int k = blockPos.getZ();
-                this.setDirty(i - 1, j - 1, k - 1, i + 1, j + 1, k + 1, false);
-            }
-        }
     }
 
     private void renderEndSky() {
@@ -1016,8 +1001,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         Lighting.turnOff();
         GlStateManager.depthMask(false);
         this.textureManager.bind(END_SKY_LOCATION);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
 
         for (int i = 0; i < 6; i++) {
             GlStateManager.pushMatrix();
@@ -1046,7 +1031,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             bufferBuilder.vertex(-100.0, -100.0, 100.0).texture(0.0, 16.0).color(40, 40, 40, 255).nextVertex();
             bufferBuilder.vertex(100.0, -100.0, 100.0).texture(16.0, 16.0).color(40, 40, 40, 255).nextVertex();
             bufferBuilder.vertex(100.0, -100.0, -100.0).texture(16.0, 0.0).color(40, 40, 40, 255).nextVertex();
-            tesselator.end();
+            tessellator.end();
             GlStateManager.popMatrix();
         }
 
@@ -1065,8 +1050,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             float h = (float)vec3d.y;
             float i = (float)vec3d.z;
             GlStateManager.color3f(g, h, i);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             GlStateManager.depthMask(false);
             GlStateManager.enableFog();
             GlStateManager.color3f(g, h, i);
@@ -1108,7 +1093,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     bufferBuilder.vertex(p * 120.0F, q * 120.0F, -q * 40.0F * fs[3]).color(fs[0], fs[1], fs[2], 0.0F).nextVertex();
                 }
 
-                tesselator.end();
+                tessellator.end();
                 GlStateManager.popMatrix();
                 GlStateManager.shadeModel(7424);
             }
@@ -1127,7 +1112,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             bufferBuilder.vertex(s, 100.0, -s).texture(1.0, 0.0).nextVertex();
             bufferBuilder.vertex(s, 100.0, s).texture(1.0, 1.0).nextVertex();
             bufferBuilder.vertex(-s, 100.0, s).texture(0.0, 1.0).nextVertex();
-            tesselator.end();
+            tessellator.end();
             s = 20.0F;
             this.textureManager.bind(MOON_PHASES_LOCATION);
             int t = this.world.getMoonPhase();
@@ -1142,7 +1127,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             bufferBuilder.vertex(s, -100.0, s).texture(w, z).nextVertex();
             bufferBuilder.vertex(s, -100.0, -s).texture(w, x).nextVertex();
             bufferBuilder.vertex(-s, -100.0, -s).texture(y, x).nextVertex();
-            tesselator.end();
+            tessellator.end();
             GlStateManager.disableTexture();
             float ab = this.world.getStarBrightness(f) * r;
             if (ab > 0.0F) {
@@ -1232,8 +1217,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
 
             if (this.f_6960853) {
                 this.f_6960853 = false;
-                Tesselator tesselator = Tesselator.getInstance();
-                BufferBuilder bufferBuilder = tesselator.getBuffer();
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
                 if (this.f_1583025 != null) {
                     this.f_1583025.delete();
                 }
@@ -1253,7 +1238,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     this.f_3469360 = MemoryTracker.getLists(1);
                     GlStateManager.newList(this.f_3469360, 4864);
                     this.renderFancyClouds(bufferBuilder, l, m, n, vec3d);
-                    tesselator.end();
+                    tessellator.end();
                     GlStateManager.endList();
                 }
             }
@@ -1550,8 +1535,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     public void renderWorldBorder(Entity entity, float f) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         WorldBorder worldBorder = this.world.getWorldBorder();
         double d = this.minecraft.options.viewDistance * 16;
         if (!(entity.x < worldBorder.getMaxX() - d)
@@ -1644,7 +1629,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 }
             }
 
-            tesselator.end();
+            tessellator.end();
             bufferBuilder.offset(0.0, 0.0, 0.0);
             GlStateManager.enableCull();
             GlStateManager.disableAlphaTest();
@@ -1677,7 +1662,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         GlStateManager.popMatrix();
     }
 
-    public void renderMiningProgress(Tesselator tesselator, BufferBuilder bufferBuilder, Entity entity, float f) {
+    public void renderMiningProgress(Tessellator tessellator, BufferBuilder bufferBuilder, Entity entity, float f) {
         double d = entity.prevX + (entity.x - entity.prevX) * f;
         double e = entity.prevY + (entity.y - entity.prevY) * f;
         double g = entity.prevZ + (entity.z - entity.prevZ) * f;
@@ -1711,7 +1696,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 }
             }
 
-            tesselator.end();
+            tessellator.end();
             bufferBuilder.offset(0.0, 0.0, 0.0);
             this.restoreMiningProgressState();
         }
@@ -1759,14 +1744,14 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     public static void m_7721051(VoxelShape voxelShape, double d, double e, double f, float g, float h, float i, float j) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(1, DefaultVertexFormat.POSITION_COLOR);
         voxelShape.forEachEdge((k, l, m, n, o, p) -> {
             bufferBuilder.vertex(k + d, l + e, m + f).color(g, h, i, j).nextVertex();
             bufferBuilder.vertex(n + d, o + e, p + f).color(g, h, i, j).nextVertex();
         });
-        tesselator.end();
+        tessellator.end();
     }
 
     public static void renderOutlineShape(Box box, float f, float g, float h, float i) {
@@ -1774,11 +1759,11 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     public static void renderOutlineShape(double d, double e, double f, double g, double h, double i, float j, float k, float l, float m) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
         addVerticesForOutlineShape(bufferBuilder, d, e, f, g, h, i, j, k, l, m);
-        tesselator.end();
+        tessellator.end();
     }
 
     public static void addVerticesForOutlineShape(
@@ -1809,11 +1794,11 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     public static void renderShape(double d, double e, double f, double g, double h, double i, float j, float k, float l, float m) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
         addVerticesForShape(bufferBuilder, d, e, f, g, h, i, j, k, l, m);
-        tesselator.end();
+        tessellator.end();
     }
 
     public static void addVerticesForShape(
@@ -1851,21 +1836,28 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         bufferBuilder.vertex(g, h, i).color(j, k, l, m).nextVertex();
     }
 
-    private void setDirty(int i, int j, int k, int l, int m, int n, boolean bl) {
-        this.chunkStorage.setDirty(i, j, k, l, m, n, bl);
-    }
-
     @Override
     public void notifyBlockChanged(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
-        int j = blockPos.getX();
-        int k = blockPos.getY();
-        int l = blockPos.getZ();
-        this.setDirty(j - 1, k - 1, l - 1, j + 1, k + 1, l + 1, (i & 8) != 0);
+        this.m_2192209(blockPos, (i & 8) != 0);
+    }
+
+    private void m_2192209(BlockPos blockPos, boolean bl) {
+        for (int i = blockPos.getZ() - 1; i <= blockPos.getZ() + 1; i++) {
+            for (int j = blockPos.getX() - 1; j <= blockPos.getX() + 1; j++) {
+                for (int k = blockPos.getY() - 1; k <= blockPos.getY() + 1; k++) {
+                    this.setDirty(j >> 4, k >> 4, i >> 4, bl);
+                }
+            }
+        }
     }
 
     @Override
-    public void notifyRegionChanged(int i, int j, int k, int l, int m, int n) {
-        this.setDirty(i - 1, j - 1, k - 1, l + 1, m + 1, n + 1, false);
+    public void notifyRegionChanged(int i, int j, int k) {
+        this.setDirty(i, j, k, false);
+    }
+
+    private void setDirty(int i, int j, int k, boolean bl) {
+        this.chunkStorage.m_2202554(i, j, k, bl);
     }
 
     @Override

@@ -364,7 +364,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     public void tickPlayer() {
         try {
-            super.tick();
+            if (!this.isSpectator() || this.world.isChunkLoaded(new BlockPos(this))) {
+                super.tick();
+            }
 
             for (int i = 0; i < this.inventory.getSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
@@ -468,9 +470,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.dropShoulderEntities();
-        if (!this.world.getGameRules().getBoolean("keepInventory") && !this.isSpectator()) {
-            this.vanishCursedItems();
-            this.inventory.dropAll();
+        if (!this.isSpectator()) {
+            this.m_6911118(damageSource);
         }
 
         this.getScoreboard().forEachObjective(ScoreboardCriterion.DEATH_COUNT, this.getScoreboardName(), ScoreboardScore::increment);
@@ -694,18 +695,20 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         int j = MathHelper.floor(this.y - 0.2F);
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
-        BlockState blockState = this.world.getBlockState(blockPos);
-        if (blockState.isAir()) {
-            BlockPos blockPos2 = blockPos.down();
-            BlockState blockState2 = this.world.getBlockState(blockPos2);
-            Block block = blockState2.getBlock();
-            if (block instanceof FenceBlock || block instanceof WallBlock || block instanceof FenceGateBlock) {
-                blockPos = blockPos2;
-                blockState = blockState2;
+        if (this.world.isChunkLoaded(blockPos)) {
+            BlockState blockState = this.world.getBlockState(blockPos);
+            if (blockState.isAir()) {
+                BlockPos blockPos2 = blockPos.down();
+                BlockState blockState2 = this.world.getBlockState(blockPos2);
+                Block block = blockState2.getBlock();
+                if (block instanceof FenceBlock || block instanceof WallBlock || block instanceof FenceGateBlock) {
+                    blockPos = blockPos2;
+                    blockState = blockState2;
+                }
             }
-        }
 
-        super.checkFallDamage(d, bl, blockState, blockPos);
+            super.checkFallDamage(d, bl, blockState, blockPos);
+        }
     }
 
     @Override
@@ -1295,9 +1298,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         return this.f_2387261;
     }
 
-    public C_1583565<PlayerEntity> m_5282139(int i, long l) {
-        this.f_2387261 = new C_1583565<>(C_0971125.f_3058799, i, this, l);
-        this.f_5709556 = new ChunkPos(MathHelper.floor(this.x) >> 4, MathHelper.floor(this.z) >> 4);
+    public C_1583565<PlayerEntity> m_5282139(long l, int i, long m) {
+        this.f_2387261 = new C_1583565<>(C_0971125.f_3058799, i, this, m);
+        this.f_5709556 = new ChunkPos(l);
         return this.f_2387261;
     }
 }

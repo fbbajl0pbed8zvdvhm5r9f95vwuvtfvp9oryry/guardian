@@ -514,7 +514,6 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         return SoundEvents.ENTITY_VILLAGER_DEATH;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.VILLAGER_ENTITIE;

@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -7,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.MooshroomRenderer;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 
 @Environment(EnvType.CLIENT)
@@ -23,7 +23,7 @@ public class MushroomLayer implements EntityRenderLayer<MooshroomEntity> {
             BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
             this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             GlStateManager.enableCull();
-            GlStateManager.cullFace(GlStateManager.i.f_9662669);
+            GlStateManager.cullFace(GlStateManager.i.FRONT);
             GlStateManager.pushMatrix();
             GlStateManager.scalef(1.0F, -1.0F, 1.0F);
             GlStateManager.translatef(0.2F, 0.35F, 0.5F);
@@ -47,7 +47,7 @@ public class MushroomLayer implements EntityRenderLayer<MooshroomEntity> {
             GlStateManager.translatef(-0.5F, -0.5F, 0.5F);
             blockRenderDispatcher.renderAsItem(Blocks.RED_MUSHROOM.defaultState(), 1.0F);
             GlStateManager.popMatrix();
-            GlStateManager.cullFace(GlStateManager.i.f_2723445);
+            GlStateManager.cullFace(GlStateManager.i.BACK);
             GlStateManager.disableCull();
         }
     }

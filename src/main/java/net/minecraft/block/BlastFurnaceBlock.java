@@ -1,0 +1,66 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlastFurnaceBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.World;
+
+public class BlastFurnaceBlock extends FurnaceBlock {
+    protected BlastFurnaceBlock(Block.Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public BlockEntity createBlockEntity(BlockView blockView) {
+        return new BlastFurnaceBlockEntity();
+    }
+
+    @Override
+    public boolean use(
+        BlockState blockState,
+        World world,
+        BlockPos blockPos,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        if (blockState.get(LIT)) {
+            double d = blockPos.getX() + 0.5;
+            double e = blockPos.getY();
+            double f = blockPos.getZ() + 0.5;
+            if (random.nextDouble() < 0.1) {
+                world.playSound(d, e, f, SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+            }
+
+            Direction direction = blockState.get(FACING);
+            Direction.Axis axis = direction.getAxis();
+            double g = 0.52;
+            double h = random.nextDouble() * 0.6 - 0.3;
+            double i = axis == Direction.Axis.X ? direction.getOffsetX() * 0.52 : h;
+            double j = random.nextDouble() * 9.0 / 16.0;
+            double k = axis == Direction.Axis.Z ? direction.getOffsetZ() * 0.52 : h;
+            world.addParticle(ParticleTypes.SMOKE, d + i, e + j, f + k, 0.0, 0.0, 0.0);
+        }
+    }
+}
+

@@ -339,6 +339,25 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.DARK_OAK_WALL_SIGN
             );
         this.getBuilder(BlockTags.f_4433530).add(BlockTags.f_0468199).add(BlockTags.f_5253603);
+        this.getBuilder(BlockTags.f_9902330)
+            .add(
+                Blocks.RED_BED,
+                Blocks.BLACK_BED,
+                Blocks.BLUE_BED,
+                Blocks.BROWN_BED,
+                Blocks.CYAN_BED,
+                Blocks.GRAY_BED,
+                Blocks.GREEN_BED,
+                Blocks.LIGHT_BLUE_BED,
+                Blocks.LIGHT_GRAY_BED,
+                Blocks.LIME_BED,
+                Blocks.MAGENTA_BED,
+                Blocks.ORANGE_BED,
+                Blocks.PINK_BED,
+                Blocks.PURPLE_BED,
+                Blocks.WHITE_BED,
+                Blocks.YELLOW_BED
+            );
     }
 
     @Override

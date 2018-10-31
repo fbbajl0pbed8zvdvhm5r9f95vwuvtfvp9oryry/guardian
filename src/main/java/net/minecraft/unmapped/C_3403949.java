@@ -7,11 +7,13 @@ import net.minecraft.world.chunk.ChunkNibbleStorage;
 public abstract class C_3403949<M extends C_3403949<M>> {
     private final long[] f_5981670 = new long[2];
     private final ChunkNibbleStorage[] f_0943601 = new ChunkNibbleStorage[2];
+    private boolean f_3842228;
     protected final Long2ObjectOpenHashMap<ChunkNibbleStorage> f_8623067;
 
     protected C_3403949(Long2ObjectOpenHashMap<ChunkNibbleStorage> long2ObjectOpenHashMap) {
         this.f_8623067 = long2ObjectOpenHashMap;
         this.m_2618739();
+        this.f_3842228 = true;
     }
 
     public abstract M m_1385441();
@@ -27,9 +29,11 @@ public abstract class C_3403949<M extends C_3403949<M>> {
 
     @Nullable
     public ChunkNibbleStorage m_5851222(long l) {
-        for (int i = 0; i < 2; i++) {
-            if (l == this.f_5981670[i]) {
-                return this.f_0943601[i];
+        if (this.f_3842228) {
+            for (int i = 0; i < 2; i++) {
+                if (l == this.f_5981670[i]) {
+                    return this.f_0943601[i];
+                }
             }
         }
 
@@ -38,13 +42,16 @@ public abstract class C_3403949<M extends C_3403949<M>> {
             return null;
         }
 
-        for (int j = 1; j > 0; j--) {
-            this.f_5981670[j] = this.f_5981670[j - 1];
-            this.f_0943601[j] = this.f_0943601[j - 1];
+        if (this.f_3842228) {
+            for (int j = 1; j > 0; j--) {
+                this.f_5981670[j] = this.f_5981670[j - 1];
+                this.f_0943601[j] = this.f_0943601[j - 1];
+            }
+
+            this.f_5981670[0] = l;
+            this.f_0943601[0] = chunkNibbleStorage;
         }
 
-        this.f_5981670[0] = l;
-        this.f_0943601[0] = chunkNibbleStorage;
         return chunkNibbleStorage;
     }
 
@@ -61,6 +68,10 @@ public abstract class C_3403949<M extends C_3403949<M>> {
             this.f_5981670[i] = Long.MAX_VALUE;
             this.f_0943601[i] = null;
         }
+    }
+
+    public void m_6936621() {
+        this.f_3842228 = false;
     }
 }
 

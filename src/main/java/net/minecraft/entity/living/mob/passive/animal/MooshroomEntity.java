@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -66,7 +65,6 @@ public class MooshroomEntity extends CowEntity {
         return new MooshroomEntity(this.world);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.MUSHROOM_COW;

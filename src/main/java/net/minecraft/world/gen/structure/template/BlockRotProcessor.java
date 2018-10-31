@@ -3,21 +3,22 @@ package net.minecraft.world.gen.structure.template;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldView;
 
 public class BlockRotProcessor implements StructureProcessor {
-    private final float integrity;
-    private final Random random;
+    final float integrity;
 
-    public BlockRotProcessor(BlockPos blockPos, StructurePlaceSettings structurePlaceSettings) {
-        this.integrity = structurePlaceSettings.getIntegrity();
-        this.random = structurePlaceSettings.getRandom(blockPos);
+    public BlockRotProcessor(float f) {
+        this.integrity = f;
     }
 
     @Nullable
     @Override
-    public StructureTemplate.StructureBlock process(BlockView blockView, BlockPos blockPos, StructureTemplate.StructureBlock structureBlock) {
-        return !(this.integrity >= 1.0F) && !(this.random.nextFloat() <= this.integrity) ? null : structureBlock;
+    public StructureTemplate.StructureBlock process(
+        WorldView worldView, BlockPos blockPos, StructureTemplate.StructureBlock structureBlock, StructurePlaceSettings structurePlaceSettings
+    ) {
+        Random random = structurePlaceSettings.getRandom(blockPos);
+        return !(this.integrity >= 1.0F) && !(random.nextFloat() <= this.integrity) ? null : structureBlock;
     }
 }
 

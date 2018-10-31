@@ -82,7 +82,7 @@ public abstract class Feature<FC extends Configuration> {
         new JungleTreeFeature(FlowerConfiguration::m_4910389, false, 4, Blocks.JUNGLE_LOG.defaultState(), Blocks.JUNGLE_LEAVES.defaultState(), true)
     );
     public static final Feature<FlowerConfiguration> PINE_TREE = m_3423227("pine_tree", new PineTreeFeature(FlowerConfiguration::m_4910389));
-    public static final Feature<FlowerConfiguration> DARK_OAK_TREE = m_3423227("roof_tree", new DarkOakTreeFeature(FlowerConfiguration::m_4910389, false));
+    public static final Feature<FlowerConfiguration> DARK_OAK_TREE = m_3423227("dark_oak_tree", new DarkOakTreeFeature(FlowerConfiguration::m_4910389, false));
     public static final Feature<FlowerConfiguration> ACACIA_TREE = m_3423227("savanna_tree", new AcaciaTreeFeature(FlowerConfiguration::m_4910389, false));
     public static final Feature<FlowerConfiguration> SPRUCE_TREE = m_3423227("spruce_tree", new SpruceTreeFeature(FlowerConfiguration::m_4910389, false));
     public static final Feature<FlowerConfiguration> SWAMP_TREE = m_3423227("swamp_tree", new SwampTreeFeature(FlowerConfiguration::m_4910389));
@@ -104,7 +104,7 @@ public abstract class Feature<FC extends Configuration> {
     public static final FlowerFeature f_1359788 = m_3423227("general_forest_flower", new C_4064999(FlowerConfiguration::m_4910389));
     public static final Feature<FlowerConfiguration> JUNGLE_GRASS = m_3423227("jungle_grass", new JungleGrassFeature(FlowerConfiguration::m_4910389));
     public static final Feature<FlowerConfiguration> TAIGA_GRASS = m_3423227("taiga_grass", new TaigaGrassFeature(FlowerConfiguration::m_4910389));
-    public static final Feature<GrassConfiguration> GRASS = m_3423227("tall_grass", new GrassFeature(GrassConfiguration::m_4857094));
+    public static final Feature<GrassConfiguration> GRASS = m_3423227("grass", new GrassFeature(GrassConfiguration::m_4857094));
     public static final Feature<FlowerConfiguration> VOID_START_PLATFORM = m_3423227(
         "void_start_platform", new VoidStartPlatformFeature(FlowerConfiguration::m_4910389)
     );
@@ -170,8 +170,8 @@ public abstract class Feature<FC extends Configuration> {
     public static final Feature<SeaPicleConfiguration> SEA_PICKLE = m_3423227("sea_pickle", new SeaPicleFeature(SeaPicleConfiguration::m_0107453));
     public static final Feature<SimpleBlockConfiguration> SIMPLE_BLOCK = m_3423227("simple_block", new SimpleBlockFeature(SimpleBlockConfiguration::m_7727635));
     public static final Feature<ProbabilityFeatureConfiguration> f_9566553 = m_3423227("bamboo", new C_5558078(ProbabilityFeatureConfiguration::m_6741568));
-    public static final Feature<ConfiguredFeature> f_7116811 = m_3423227("decorated_feature", new C_5683519(ConfiguredFeature::m_5345039));
-    public static final Feature<ConfiguredFeature> STRUCTURES = m_3423227("decorated_flower_feature", new C_2961955(ConfiguredFeature::m_5345039));
+    public static final Feature<ConfiguredFeature> f_7116811 = m_3423227("decorated", new C_5683519(ConfiguredFeature::m_5345039));
+    public static final Feature<ConfiguredFeature> STRUCTURES = m_3423227("decorated_flower", new C_2961955(ConfiguredFeature::m_5345039));
     public static final BonusChestFeature f_9129678 = m_3423227("bonus_chest", new BonusChestFeature(FlowerConfiguration::m_4910389));
     public static final BiMap<String, StructureFeature<?>> DEFAULT_SPAWN_ENTRIES = Utils.make(HashBiMap.create(), hashBiMap -> {
         hashBiMap.put("Village".toLowerCase(Locale.ROOT), VILLAGE);
@@ -210,10 +210,6 @@ public abstract class Feature<FC extends Configuration> {
         return (FC)this.f_7183920.apply(dynamic);
     }
 
-    public List<Biome.SpawnEntry> getSpawnEntries() {
-        return Collections.emptyList();
-    }
-
     protected void setBlockState(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
         if (this.notifyNeighbors) {
             worldAccess.setBlockState(blockPos, blockState, 3);
@@ -225,5 +221,13 @@ public abstract class Feature<FC extends Configuration> {
     public abstract boolean place(
         WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, FC configuration
     );
+
+    public List<Biome.SpawnEntry> getSpawnEntries() {
+        return Collections.emptyList();
+    }
+
+    public List<Biome.SpawnEntry> m_9055656() {
+        return Collections.emptyList();
+    }
 }
 

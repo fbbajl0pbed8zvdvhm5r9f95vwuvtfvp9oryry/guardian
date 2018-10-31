@@ -1,0 +1,27 @@
+package net.minecraft.unmapped;
+
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.util.Pair;
+import java.util.Objects;
+
+public class C_1571583 extends C_5079365 {
+    public C_1571583(Schema schema, boolean bl) {
+        super("EntityCatSplitFix", schema, bl);
+    }
+
+    @Override
+    protected Pair<String, Dynamic<?>> m_1505701(String string, Dynamic<?> dynamic) {
+        if (Objects.equals("minecraft:ocelot", string)) {
+            int i = dynamic.getInt("CatType");
+            if (i > 0 && i < 4) {
+                dynamic = dynamic.set("CatType", dynamic.createInt(i));
+                dynamic = dynamic.set("OwnerUUID", dynamic.createString(dynamic.getString("OwnerUUID")));
+                return Pair.of("minecraft:cat", dynamic);
+            }
+        }
+
+        return Pair.of(string, dynamic);
+    }
+}
+

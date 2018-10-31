@@ -3,10 +3,10 @@ package net.minecraft.client.world.color;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.unmapped.C_1222501;
 
 @Environment(EnvType.CLIENT)
 public class FoliageColorReloader implements ResourceReloadListener {
@@ -15,7 +15,7 @@ public class FoliageColorReloader implements ResourceReloadListener {
     @Override
     public void reload(ResourceManager resourceManager) {
         try {
-            FoliageColors.set(TextureUtil.getPixels(resourceManager, FOLIAGE_LOCATION));
+            FoliageColors.set(C_1222501.m_2934975(resourceManager, FOLIAGE_LOCATION));
         } catch (IOException var3) {
         }
     }

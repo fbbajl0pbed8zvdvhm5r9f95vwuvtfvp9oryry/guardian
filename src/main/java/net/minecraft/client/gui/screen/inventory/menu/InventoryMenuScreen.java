@@ -1,16 +1,17 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.render.platform.InputConstants;
-import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -309,7 +310,11 @@ public abstract class InventoryMenuScreen extends Screen {
                         if (this.minecraft.options.pickItemKey.matchesMouse(i)) {
                             this.clickSlot(inventorySlot, m, i, ActionType.CLONE);
                         } else {
-                            boolean bl3 = m != -999 && (InputConstants.getKey(340) || InputConstants.getKey(344));
+                            boolean bl3 = m != -999
+                                && (
+                                    InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 340)
+                                        || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 344)
+                                );
                             ActionType actionType = ActionType.PICKUP;
                             if (bl3) {
                                 this.shiftClickedItem = inventorySlot != null && inventorySlot.hasItem() ? inventorySlot.getItem().copy() : ItemStack.EMPTY;
@@ -480,7 +485,11 @@ public abstract class InventoryMenuScreen extends Screen {
                 if (this.minecraft.options.pickItemKey.matchesMouse(i)) {
                     this.clickSlot(inventorySlot, l, i, ActionType.CLONE);
                 } else {
-                    boolean bl3 = l != -999 && (InputConstants.getKey(340) || InputConstants.getKey(344));
+                    boolean bl3 = l != -999
+                        && (
+                            InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 340)
+                                || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 344)
+                        );
                     if (bl3) {
                         this.shiftClickedItem = inventorySlot != null && inventorySlot.hasItem() ? inventorySlot.getItem().copy() : ItemStack.EMPTY;
                     }

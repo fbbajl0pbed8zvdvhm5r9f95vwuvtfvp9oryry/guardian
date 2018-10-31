@@ -48,11 +48,13 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         List<NbtPathArgument.C_2948571> list = Lists.newArrayList();
         int i = stringReader.getCursor();
         Object2IntMap<NbtPathArgument.C_2948571> object2IntMap = new Object2IntOpenHashMap<>();
+        boolean bl = true;
 
         while (stringReader.canRead() && stringReader.peek() != ' ') {
-            NbtPathArgument.C_2948571 c_2948571 = m_8024281(stringReader);
+            NbtPathArgument.C_2948571 c_2948571 = m_8024281(stringReader, bl);
             list.add(c_2948571);
             object2IntMap.put(c_2948571, stringReader.getCursor() - i);
+            bl = false;
             if (stringReader.canRead()) {
                 char c = stringReader.peek();
                 if (c != ' ' && c != '[' && c != '{') {
@@ -66,7 +68,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         );
     }
 
-    private static NbtPathArgument.C_2948571 m_8024281(StringReader stringReader) throws CommandSyntaxException {
+    private static NbtPathArgument.C_2948571 m_8024281(StringReader stringReader, boolean bl) throws CommandSyntaxException {
         switch (stringReader.peek()) {
             case '"':
                 String string = stringReader.readString();
@@ -75,9 +77,9 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
                 stringReader.skip();
                 int i = stringReader.peek();
                 if (i == 123) {
-                    NbtCompound nbtCompound = new SnbtParser(stringReader).readCompound();
+                    NbtCompound nbtCompound2 = new SnbtParser(stringReader).readCompound();
                     stringReader.expect(']');
-                    return new NbtPathArgument.C_6102579(nbtCompound);
+                    return new NbtPathArgument.C_6102579(nbtCompound2);
                 } else {
                     if (i == 93) {
                         stringReader.skip();
@@ -88,6 +90,13 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
                     stringReader.expect(']');
                     return new NbtPathArgument.IndexedElementNode(j);
                 }
+            case '{':
+                if (!bl) {
+                    throw INVALID_NODE_EXCEPTION.createWithContext(stringReader);
+                }
+
+                NbtCompound nbtCompound = new SnbtParser(stringReader).readCompound();
+                return new NbtPathArgument.C_4927897(nbtCompound);
             default:
                 String string2 = parseUnquotedString(stringReader);
                 return m_3595742(stringReader, string2);
@@ -227,6 +236,41 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
             }
 
             return list2;
+        }
+    }
+
+    static class C_4927897 implements NbtPathArgument.C_2948571 {
+        private final Predicate<NbtElement> f_5838436;
+
+        public C_4927897(NbtCompound nbtCompound) {
+            this.f_5838436 = NbtPathArgument.m_4674333(nbtCompound);
+        }
+
+        @Override
+        public void m_8584729(NbtElement nbtElement, List<NbtElement> list) {
+            if (nbtElement instanceof NbtCompound && this.f_5838436.test(nbtElement)) {
+                list.add(nbtElement);
+            }
+        }
+
+        @Override
+        public void m_8281458(NbtElement nbtElement, Supplier<NbtElement> supplier, List<NbtElement> list) {
+            this.m_8584729(nbtElement, list);
+        }
+
+        @Override
+        public NbtElement m_6374202() {
+            return new NbtCompound();
+        }
+
+        @Override
+        public int m_3462676(NbtElement nbtElement, NbtElement nbtElement2) {
+            return 0;
+        }
+
+        @Override
+        public int m_4136423(NbtElement nbtElement) {
+            return 0;
         }
     }
 
