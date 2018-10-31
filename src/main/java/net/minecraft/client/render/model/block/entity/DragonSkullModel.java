@@ -1,10 +1,10 @@
 package net.minecraft.client.render.model.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
@@ -36,17 +36,17 @@ public class DragonSkullModel extends Model {
         this.setTexturePos("head.nostril", 112, 0);
         float g = -16.0F;
         this.head = new ModelPart(this, "head");
-        this.head.addBox("upperlip", -6.0F, -1.0F, -24.0F, 12, 5, 16);
-        this.head.addBox("upperhead", -8.0F, -8.0F, -10.0F, 16, 16, 16);
+        this.head.m_04063686("upperlip", -6.0F, -1.0F, -24.0F, 12, 5, 16);
+        this.head.m_04063686("upperhead", -8.0F, -8.0F, -10.0F, 16, 16, 16);
         this.head.flipped = true;
-        this.head.addBox("scale", -5.0F, -12.0F, -4.0F, 2, 4, 6);
-        this.head.addBox("nostril", -5.0F, -3.0F, -22.0F, 2, 2, 4);
+        this.head.m_04063686("scale", -5.0F, -12.0F, -4.0F, 2, 4, 6);
+        this.head.m_04063686("nostril", -5.0F, -3.0F, -22.0F, 2, 2, 4);
         this.head.flipped = false;
-        this.head.addBox("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6);
-        this.head.addBox("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4);
+        this.head.m_04063686("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6);
+        this.head.m_04063686("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4);
         this.jaw = new ModelPart(this, "jaw");
         this.jaw.setPos(0.0F, 4.0F, -8.0F);
-        this.jaw.addBox("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16);
+        this.jaw.m_04063686("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16);
         this.head.addChild(this.jaw);
     }
 
@@ -55,8 +55,8 @@ public class DragonSkullModel extends Model {
         this.jaw.rotationX = (float)(Math.sin(f * (float) Math.PI * 0.2F) + 1.0) * 0.2F;
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.head.rotationX = j * (float) (Math.PI / 180.0);
-        GlStateManager.m_36201038(0.0F, -0.374375F, 0.0F);
-        GlStateManager.m_77345436(0.75F, 0.75F, 0.75F);
+        GlStateManager.translate(0.0F, -0.374375F, 0.0F);
+        GlStateManager.scale(0.75F, 0.75F, 0.75F);
         this.head.render(k);
     }
 }

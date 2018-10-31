@@ -1,10 +1,10 @@
 package net.minecraft.client.gui.toast;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 
@@ -29,7 +29,7 @@ public class TutorialToast implements Toast {
     @Override
     public Toast.Visibility render(ToastGui toastGui, long l) {
         toastGui.getMinecraft().getTextureManager().bind(TOASTS_LOCATION);
-        GlStateManager.m_38257475(1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F);
         toastGui.drawTexture(0, 0, 0, 96, 160, 32);
         this.icon.draw(toastGui, 6, 6);
         if (this.description == null) {

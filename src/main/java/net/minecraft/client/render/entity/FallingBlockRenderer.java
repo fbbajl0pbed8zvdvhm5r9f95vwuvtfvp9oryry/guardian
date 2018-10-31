@@ -1,5 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,10 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -30,10 +30,10 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
             World world = fallingBlockEntity.getWorld();
             if (blockState != world.getBlockState(new BlockPos(fallingBlockEntity)) && blockState.getRenderType() != RenderType.INVISIBLE) {
                 this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-                GlStateManager.m_55305366();
+                GlStateManager.pushMatrix();
                 GlStateManager.disableLighting();
-                Tesselator tesselator = Tesselator.getInstance();
-                BufferBuilder bufferBuilder = tesselator.getBuffer();
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
                 if (this.solidRender) {
                     GlStateManager.enableColorMaterial();
                     GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(fallingBlockEntity));
@@ -41,7 +41,7 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
 
                 bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
                 BlockPos blockPos = new BlockPos(fallingBlockEntity.x, fallingBlockEntity.getShape().maxY, fallingBlockEntity.z);
-                GlStateManager.m_36201038((float)(d - blockPos.getX() - 0.5), (float)(e - blockPos.getY()), (float)(f - blockPos.getZ() - 0.5));
+                GlStateManager.translate((float)(d - blockPos.getX() - 0.5), (float)(e - blockPos.getY()), (float)(f - blockPos.getZ() - 0.5));
                 BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
                 blockRenderDispatcher.getModelRenderer()
                     .render(
@@ -54,14 +54,14 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
                         new Random(),
                         blockState.getSeed(fallingBlockEntity.getStartPos())
                     );
-                tesselator.end();
+                tessellator.end();
                 if (this.solidRender) {
                     GlStateManager.tearDownSolidRenderingTextureCombine();
-                    GlStateManager.disableColorMaterial();
+                    GlStateManager.diableColorMaterial();
                 }
 
                 GlStateManager.enableLighting();
-                GlStateManager.m_23590488();
+                GlStateManager.popMatrix();
                 super.render(fallingBlockEntity, d, e, f, g, h);
             }
         }

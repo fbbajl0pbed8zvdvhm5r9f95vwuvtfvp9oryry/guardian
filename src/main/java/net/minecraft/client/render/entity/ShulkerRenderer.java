@@ -1,12 +1,12 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.entity.ShulkerModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
@@ -90,33 +90,33 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
             default:
                 break;
             case EAST:
-                GlStateManager.m_36201038(0.5F, 0.5F, 0.0F);
-                GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.m_51248307(90.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.translate(0.5F, 0.5F, 0.0F);
+                GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
                 break;
             case WEST:
-                GlStateManager.m_36201038(-0.5F, 0.5F, 0.0F);
-                GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.m_51248307(-90.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.translate(-0.5F, 0.5F, 0.0F);
+                GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotate(-90.0F, 0.0F, 0.0F, 1.0F);
                 break;
             case NORTH:
-                GlStateManager.m_36201038(0.0F, 0.5F, -0.5F);
-                GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.translate(0.0F, 0.5F, -0.5F);
+                GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
                 break;
             case SOUTH:
-                GlStateManager.m_36201038(0.0F, 0.5F, 0.5F);
-                GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.translate(0.0F, 0.5F, 0.5F);
+                GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
                 break;
             case UP:
-                GlStateManager.m_36201038(0.0F, 1.0F, 0.0F);
-                GlStateManager.m_51248307(180.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.translate(0.0F, 1.0F, 0.0F);
+                GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
         }
     }
 
     protected void applyScale(ShulkerEntity shulkerEntity, float f) {
         float g = 0.999F;
-        GlStateManager.m_77345436(0.999F, 0.999F, 0.999F);
+        GlStateManager.scale(0.999F, 0.999F, 0.999F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -125,35 +125,35 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
         }
 
         public void render(ShulkerEntity shulkerEntity, float f, float g, float h, float i, float j, float k, float l) {
-            GlStateManager.m_55305366();
+            GlStateManager.pushMatrix();
             switch (shulkerEntity.getAttachedFace()) {
                 case DOWN:
                 default:
                     break;
                 case EAST:
-                    GlStateManager.m_51248307(90.0F, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.m_36201038(1.0F, -1.0F, 0.0F);
-                    GlStateManager.m_51248307(180.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.translate(1.0F, -1.0F, 0.0F);
+                    GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
                     break;
                 case WEST:
-                    GlStateManager.m_51248307(-90.0F, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.m_36201038(-1.0F, -1.0F, 0.0F);
-                    GlStateManager.m_51248307(180.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotate(-90.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.translate(-1.0F, -1.0F, 0.0F);
+                    GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
                     break;
                 case NORTH:
-                    GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.m_36201038(0.0F, -1.0F, -1.0F);
+                    GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.translate(0.0F, -1.0F, -1.0F);
                     break;
                 case SOUTH:
-                    GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.m_36201038(0.0F, -1.0F, 1.0F);
+                    GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.translate(0.0F, -1.0F, 1.0F);
                     break;
                 case UP:
-                    GlStateManager.m_51248307(180.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.m_36201038(0.0F, -2.0F, 0.0F);
+                    GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.translate(0.0F, -2.0F, 0.0F);
             }
 
             ModelPart modelPart = ShulkerRenderer.this.getModel().getHead();
@@ -167,7 +167,7 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
             }
 
             modelPart.render(l);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         }
 
         @Override

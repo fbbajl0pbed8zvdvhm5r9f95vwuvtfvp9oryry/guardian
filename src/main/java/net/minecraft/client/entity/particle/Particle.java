@@ -1,12 +1,12 @@
 package net.minecraft.client.entity.particle;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.unmapped.C_70593968;
 import net.minecraft.util.math.BlockPos;

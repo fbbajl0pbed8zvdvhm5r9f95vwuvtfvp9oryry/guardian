@@ -36,6 +36,10 @@ public class EntityPropertiesCondition implements LootEntityProperty {
         return blockPos != null && this.predicates.m_68359231(lootContext.getWorld(), new Vec3d(blockPos), entity);
     }
 
+    public static LootEntityProperty.C_99902508 m_18502299(LootContext.EntityTarget entityTarget) {
+        return m_14054718(entityTarget, EntityPredicate.Builder.create());
+    }
+
     public static LootEntityProperty.C_99902508 m_14054718(LootContext.EntityTarget entityTarget, EntityPredicate.Builder builder) {
         return () -> new EntityPropertiesCondition(builder.build(), entityTarget);
     }

@@ -1,10 +1,10 @@
 package net.minecraft.unmapped;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.entity.QuadrupedModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
@@ -141,24 +141,24 @@ public class C_14883622 extends QuadrupedModel {
         this.setupAnimation(f, g, h, i, j, k, entity);
         if (this.isBaby) {
             float l = 3.0F;
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038(0.0F, this.babyHeadHeightOffset * k, this.babyHeadOffset * k);
-            GlStateManager.m_23590488();
-            GlStateManager.m_55305366();
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(0.0F, this.babyHeadHeightOffset * k, this.babyHeadOffset * k);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
             float m = 0.6F;
-            GlStateManager.m_77345436(0.5555555F, 0.5555555F, 0.5555555F);
-            GlStateManager.m_36201038(0.0F, 23.0F * k, 0.3F);
+            GlStateManager.scale(0.5555555F, 0.5555555F, 0.5555555F);
+            GlStateManager.translate(0.0F, 23.0F * k, 0.3F);
             this.head.render(k);
-            GlStateManager.m_23590488();
-            GlStateManager.m_55305366();
-            GlStateManager.m_77345436(0.33333334F, 0.33333334F, 0.33333334F);
-            GlStateManager.m_36201038(0.0F, 49.0F * k, 0.0F);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(0.33333334F, 0.33333334F, 0.33333334F);
+            GlStateManager.translate(0.0F, 49.0F * k, 0.0F);
             this.body.render(k);
             this.backRightLeg.render(k);
             this.backLeftLeg.render(k);
             this.frontRightLeg.render(k);
             this.frontLeftLeg.render(k);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         } else {
             this.head.render(k);
             this.body.render(k);

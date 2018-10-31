@@ -6,6 +6,7 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.StairShape;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -15,6 +16,7 @@ import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class SwapHutPiece extends TemplePiece {
     private boolean hasWitch;
+    private boolean f_32867825;
 
     public static void register() {
         StructureRegistry.registerPiece(SwapHutPiece.class, "TeSH");
@@ -31,12 +33,14 @@ public class SwapHutPiece extends TemplePiece {
     protected void writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putBoolean("Witch", this.hasWitch);
+        nbtCompound.putBoolean("Cat", this.f_32867825);
     }
 
     @Override
     protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
         super.readNbt(nbtCompound, structureManager);
         this.hasWitch = nbtCompound.getBoolean("Witch");
+        this.f_32867825 = nbtCompound.getBoolean("Cat");
     }
 
     @Override
@@ -99,7 +103,24 @@ public class SwapHutPiece extends TemplePiece {
             }
         }
 
+        this.m_41714188(worldAccess, structureBox);
         return true;
+    }
+
+    private void m_41714188(WorldAccess worldAccess, StructureBox structureBox) {
+        if (!this.f_32867825) {
+            int i = this.transformX(2, 5);
+            int j = this.transformY(2);
+            int k = this.transformZ(2, 5);
+            if (structureBox.contains(new BlockPos(i, j, k))) {
+                this.f_32867825 = true;
+                OcelotEntity ocelotEntity = new OcelotEntity(worldAccess.getWorld());
+                ocelotEntity.setPersistent();
+                ocelotEntity.setPositionAndAngles(i + 0.5, j, k + 0.5, 0.0F, 0.0F);
+                ocelotEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(i, j, k)), null, null);
+                worldAccess.addEntity(ocelotEntity);
+            }
+        }
     }
 }
 

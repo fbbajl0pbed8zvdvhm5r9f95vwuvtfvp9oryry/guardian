@@ -6,6 +6,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.Gson;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.datafixers.DataFixTypes;
 import java.io.File;
 import java.io.FileInputStream;
@@ -26,7 +27,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.render.model.PlayerModelPart;
-import net.minecraft.client.render.platform.InputConstants;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.pack.UnopenedResourcePack;
@@ -78,7 +78,6 @@ public class GameOptions {
     public boolean invertMouseY;
     public int viewDistance = -1;
     public boolean viewBobbing = true;
-    public boolean fboEnable = true;
     public int fpsLimit = 120;
     public int cloudRenderMode = 2;
     public boolean fancyGraphics = true;
@@ -95,7 +94,6 @@ public class GameOptions {
     @Nullable
     public String fullscreenResolution;
     public boolean vsync = true;
-    public boolean useVbo = true;
     public boolean reducedDebugInfo;
     public boolean hideServerAddress;
     public boolean advancedItemTooltips;
@@ -142,9 +140,9 @@ public class GameOptions {
     public KeyBinding commandKey = new KeyBinding("key.command", 47, "key.categories.multiplayer");
     public KeyBinding screenshotKey = new KeyBinding("key.screenshot", 291, "key.categories.misc");
     public KeyBinding togglePerspectiveKey = new KeyBinding("key.togglePerspective", 294, "key.categories.misc");
-    public KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", -1, "key.categories.misc");
+    public KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
     public KeyBinding fullscreenKey = new KeyBinding("key.fullscreen", 300, "key.categories.misc");
-    public KeyBinding spectatorOutlinesKey = new KeyBinding("key.spectatorOutlines", -1, "key.categories.misc");
+    public KeyBinding spectatorOutlinesKey = new KeyBinding("key.spectatorOutlines", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
     public KeyBinding advancementsKey = new KeyBinding("key.advancements", 76, "key.categories.misc");
     public KeyBinding[] hotbarKeyBindings = new KeyBinding[]{
         new KeyBinding("key.hotbar.1", 49, "key.categories.inventory"),
@@ -244,6 +242,7 @@ public class GameOptions {
 
         if (option == GameOptions.Option.FRAMERATE_LIMIT) {
             this.fpsLimit = (int)d;
+            this.minecraft.window.setMaxFps(this.fpsLimit);
         }
 
         if (option == GameOptions.Option.CHAT_OPACITY) {
@@ -315,7 +314,7 @@ public class GameOptions {
         }
 
         if (option == GameOptions.Option.GUI_SCALE) {
-            this.guiScale = Integer.remainderUnsigned(this.guiScale + i, this.minecraft.window.calculateScale(0) + 1);
+            this.guiScale = Integer.remainderUnsigned(this.guiScale + i, this.minecraft.window.calculateScale(0, this.minecraft.isUnicode()) + 1);
         }
 
         if (option == GameOptions.Option.PARTICLES) {
@@ -333,10 +332,6 @@ public class GameOptions {
         if (option == GameOptions.Option.FORCE_UNICODE_FONT) {
             this.forceUnicodeFont = !this.forceUnicodeFont;
             this.minecraft.getFontManager().setForceUnicode(this.forceUnicodeFont);
-        }
-
-        if (option == GameOptions.Option.FBO_ENABLE) {
-            this.fboEnable = !this.fboEnable;
         }
 
         if (option == GameOptions.Option.GRAPHICS) {
@@ -377,17 +372,13 @@ public class GameOptions {
             this.fullscreen = !this.fullscreen;
             if (this.minecraft.window.isFullscreen() != this.fullscreen) {
                 this.minecraft.window.toggleFullscreen();
+                this.fullscreen = this.minecraft.window.isFullscreen();
             }
         }
 
         if (option == GameOptions.Option.ENABLE_VSYNC) {
             this.vsync = !this.vsync;
-            this.minecraft.window.toggleVsync();
-        }
-
-        if (option == GameOptions.Option.USE_VBO) {
-            this.useVbo = !this.useVbo;
-            this.minecraft.worldRenderer.reload();
+            this.minecraft.window.setVsync(this.vsync);
         }
 
         if (option == GameOptions.Option.REDUCED_DEBUG_INFO) {
@@ -471,8 +462,6 @@ public class GameOptions {
                 return this.invertMouseY;
             case VIEW_BOBBING:
                 return this.viewBobbing;
-            case FBO_ENABLE:
-                return this.fboEnable;
             case CHAT_COLOR:
                 return this.chatColors;
             case CHAT_LINKS:
@@ -488,8 +477,6 @@ public class GameOptions {
                 return this.fullscreen;
             case ENABLE_VSYNC:
                 return this.vsync;
-            case USE_VBO:
-                return this.useVbo;
             case TOUCHSCREEN:
                 return this.touchscreen;
             case FORCE_UNICODE_FONT:
@@ -694,10 +681,7 @@ public class GameOptions {
 
                     if ("maxFps".equals(string2)) {
                         this.fpsLimit = Integer.parseInt(string3);
-                    }
-
-                    if ("fboEnable".equals(string2)) {
-                        this.fboEnable = "true".equals(string3);
+                        this.minecraft.window.setMaxFps(this.fpsLimit);
                     }
 
                     if ("difficulty".equals(string2)) {
@@ -798,10 +782,6 @@ public class GameOptions {
 
                     if ("enableVsync".equals(string2)) {
                         this.vsync = "true".equals(string3);
-                    }
-
-                    if ("useVbo".equals(string2)) {
-                        this.useVbo = "true".equals(string3);
                     }
 
                     if ("hideServerAddress".equals(string2)) {
@@ -960,7 +940,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1903");
+            printWriter.println("version:1907");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0) / 40.0);
@@ -971,7 +951,6 @@ public class GameOptions {
             printWriter.println("particles:" + this.particles);
             printWriter.println("bobView:" + this.viewBobbing);
             printWriter.println("maxFps:" + this.fpsLimit);
-            printWriter.println("fboEnable:" + this.fboEnable);
             printWriter.println("difficulty:" + this.difficulty.getId());
             printWriter.println("fancyGraphics:" + this.fancyGraphics);
             printWriter.println("ao:" + this.ambientOcclusion);
@@ -1003,7 +982,6 @@ public class GameOptions {
             }
 
             printWriter.println("enableVsync:" + this.vsync);
-            printWriter.println("useVbo:" + this.useVbo);
             printWriter.println("hideServerAddress:" + this.hideServerAddress);
             printWriter.println("advancedItemTooltips:" + this.advancedItemTooltips);
             printWriter.println("pauseOnLostFocus:" + this.pauseOnUnfocus);
@@ -1147,7 +1125,6 @@ public class GameOptions {
         RENDER_DISTANCE("options.renderDistance", true, false, 2.0, 16.0, 1.0F),
         VIEW_BOBBING("options.viewBobbing", false, true),
         FRAMERATE_LIMIT("options.framerateLimit", true, false, 10.0, 260.0, 10.0F),
-        FBO_ENABLE("options.fboEnable", false, true),
         RENDER_CLOUDS("options.renderClouds", false, false),
         GRAPHICS("options.graphics", false, false),
         AMBIENT_OCCLUSION("options.ao", false, false),
@@ -1162,7 +1139,6 @@ public class GameOptions {
         FULLSCREEN_RESOLUTION("options.fullscreen.resolution", true, false, 0.0, 0.0, 1.0F),
         USE_FULLSCREEN("options.fullscreen", false, true),
         ENABLE_VSYNC("options.vsync", false, true),
-        USE_VBO("options.vbo", false, true),
         TOUCHSCREEN("options.touchscreen", false, true),
         CHAT_SCALE("options.chat.scale", true, false),
         CHAT_WIDTH("options.chat.width", true, false),

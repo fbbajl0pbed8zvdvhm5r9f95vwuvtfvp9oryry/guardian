@@ -1,12 +1,12 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.decoration.Motive;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.resource.Identifier;
@@ -23,14 +23,14 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
     }
 
     public void render(PaintingEntity paintingEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.m_55305366();
-        GlStateManager.m_89474766(d, e, f);
-        GlStateManager.m_51248307(180.0F - g, 0.0F, 1.0F, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(d, e, f);
+        GlStateManager.rotate(180.0F - g, 0.0F, 1.0F, 0.0F);
         GlStateManager.enableRescaleNormal();
         this.bindTexture(paintingEntity);
         Motive motive = paintingEntity.motive;
         float i = 0.0625F;
-        GlStateManager.m_77345436(0.0625F, 0.0625F, 0.0625F);
+        GlStateManager.scale(0.0625F, 0.0625F, 0.0625F);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(paintingEntity));
@@ -39,11 +39,11 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
         this.renderPainting(paintingEntity, motive.getWidth(), motive.getHeight(), motive.getWidthOffset(), motive.getHeightOffset());
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
-            GlStateManager.disableColorMaterial();
+            GlStateManager.diableColorMaterial();
         }
 
         GlStateManager.disableRescaleNormal();
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         super.render(paintingEntity, d, e, f, g, h);
     }
 
@@ -79,8 +79,8 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
                 float fb = (k + i - (y + 1) * 16) / 256.0F;
                 float gb = (l + j - z * 16) / 256.0F;
                 float hb = (l + j - (z + 1) * 16) / 256.0F;
-                Tesselator tesselator = Tesselator.getInstance();
-                BufferBuilder bufferBuilder = tesselator.getBuffer();
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
                 bufferBuilder.vertex(ab, db, -0.5).texture(fb, gb).normal(0.0F, 0.0F, -1.0F).nextVertex();
                 bufferBuilder.vertex(bb, db, -0.5).texture(eb, gb).normal(0.0F, 0.0F, -1.0F).nextVertex();
@@ -106,7 +106,7 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
                 bufferBuilder.vertex(bb, db, -0.5).texture(0.7519531F, 0.0625).normal(1.0F, 0.0F, 0.0F).nextVertex();
                 bufferBuilder.vertex(bb, db, 0.5).texture(0.7519531F, 0.0625).normal(1.0F, 0.0F, 0.0F).nextVertex();
                 bufferBuilder.vertex(bb, cb, 0.5).texture(0.7519531F, 0.0).normal(1.0F, 0.0F, 0.0F).nextVertex();
-                tesselator.end();
+                tessellator.end();
             }
         }
     }
@@ -135,8 +135,8 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
         int l = this.dispatcher.world.getLightColor(new BlockPos(i, j, k), 0);
         int m = l % 65536;
         int n = l / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, m, n);
-        GlStateManager.m_38257475(1.0F, 1.0F, 1.0F);
+        GLX.multiTexCoord(GLX.GL_TEXTURE1, m, n);
+        GlStateManager.color(1.0F, 1.0F, 1.0F);
     }
 }
 

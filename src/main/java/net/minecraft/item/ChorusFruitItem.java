@@ -28,7 +28,7 @@ public class ChorusFruitItem extends FoodItem {
                     livingEntity.stopRiding();
                 }
 
-                if (livingEntity.tryTeleport(g, h, j)) {
+                if (livingEntity.tryTeleport(g, h, j, true)) {
                     world.playSound(null, d, e, f, SoundEvents.ITEM_CHORUS_FRUIT_TELEPORT, SoundCategory.PLAYERS, 1.0F, 1.0F);
                     livingEntity.playSound(SoundEvents.ITEM_CHORUS_FRUIT_TELEPORT, 1.0F, 1.0F);
                     break;

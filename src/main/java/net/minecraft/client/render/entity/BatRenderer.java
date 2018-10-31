@@ -1,9 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.BatModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -21,14 +21,14 @@ public class BatRenderer extends MobRenderer<BatEntity> {
     }
 
     protected void applyScale(BatEntity batEntity, float f) {
-        GlStateManager.m_77345436(0.35F, 0.35F, 0.35F);
+        GlStateManager.scale(0.35F, 0.35F, 0.35F);
     }
 
     protected void applyRotation(BatEntity batEntity, float f, float g, float h) {
         if (batEntity.isRoosting()) {
-            GlStateManager.m_36201038(0.0F, -0.1F, 0.0F);
+            GlStateManager.translate(0.0F, -0.1F, 0.0F);
         } else {
-            GlStateManager.m_36201038(0.0F, MathHelper.cos(f * 0.3F) * 0.1F, 0.0F);
+            GlStateManager.translate(0.0F, MathHelper.cos(f * 0.3F) * 0.1F, 0.0F);
         }
 
         super.applyRotation(batEntity, f, g, h);

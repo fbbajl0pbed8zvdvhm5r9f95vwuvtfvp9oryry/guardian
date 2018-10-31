@@ -1,13 +1,13 @@
 package net.minecraft.client.resource.model;
 
+import com.mojang.math.Quaternion;
+import com.mojang.math.Vector3f;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.math.Quaternion;
-import net.minecraft.client.render.math.Vector3f;
 import net.minecraft.client.render.model.block.ModelState;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;

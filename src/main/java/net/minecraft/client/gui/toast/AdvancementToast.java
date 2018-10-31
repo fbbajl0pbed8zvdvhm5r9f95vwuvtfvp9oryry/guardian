@@ -1,13 +1,13 @@
 package net.minecraft.client.gui.toast;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementInfo;
 import net.minecraft.advancement.FrameType;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.sound.SoundEvents;
@@ -25,7 +25,7 @@ public class AdvancementToast implements Toast {
     @Override
     public Toast.Visibility render(ToastGui toastGui, long l) {
         toastGui.getMinecraft().getTextureManager().bind(TOASTS_LOCATION);
-        GlStateManager.m_38257475(1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F);
         AdvancementInfo advancementInfo = this.advancement.getInfo();
         toastGui.drawTexture(0, 0, 0, 0, 160, 32);
         if (advancementInfo != null) {

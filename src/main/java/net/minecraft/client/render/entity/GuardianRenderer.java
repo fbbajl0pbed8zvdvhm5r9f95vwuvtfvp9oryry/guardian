@@ -1,14 +1,14 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.entity.GuardianModel;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.resource.Identifier;
@@ -55,25 +55,25 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
         LivingEntity livingEntity = guardianEntity.getLaserTarget();
         if (livingEntity != null) {
             float i = guardianEntity.getBeamProgress(h);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             this.bindTexture(GUARDIAN_BEAM_LOCATION);
-            GlStateManager.texParameter(3553, 10242, 10497);
-            GlStateManager.texParameter(3553, 10243, 10497);
+            GlStateManager.texParam(3553, 10242, 10497);
+            GlStateManager.texParam(3553, 10243, 10497);
             GlStateManager.disableLighting();
             GlStateManager.disableCull();
             GlStateManager.disableBlend();
             GlStateManager.depthMask(true);
             float j = 240.0F;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
-            GlStateManager.blendFuncSeparate(
+            GLX.multiTexCoord(GLX.GL_TEXTURE1, 240.0F, 240.0F);
+            GlStateManager.blendFunc(
                 GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
             );
             float k = (float)guardianEntity.world.getTime() + h;
             float l = k * 0.5F % 1.0F;
             float m = guardianEntity.getEyeHeight();
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038((float)d, (float)e + m, (float)f);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate((float)d, (float)e + m, (float)f);
             Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.height * 0.5, h);
             Vec3d vec3d2 = this.getLerpedPos(guardianEntity, m, h);
             Vec3d vec3d3 = vec3d.subtract(vec3d2);
@@ -81,8 +81,8 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
             vec3d3 = vec3d3.normalize();
             float o = (float)Math.acos(vec3d3.y);
             float p = (float)Math.atan2(vec3d3.z, vec3d3.x);
-            GlStateManager.m_51248307(((float) (Math.PI / 2) - p) * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
-            GlStateManager.m_51248307(o * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(((float) (Math.PI / 2) - p) * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(o * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
             int q = 1;
             double r = k * 0.05 * -1.5;
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
@@ -130,8 +130,8 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
             bufferBuilder.vertex(ab, ob, bb).texture(1.0, tb + 0.5).color(t, u, v, 255).nextVertex();
             bufferBuilder.vertex(eb, ob, fb).texture(1.0, tb).color(t, u, v, 255).nextVertex();
             bufferBuilder.vertex(cb, ob, db).texture(0.5, tb).color(t, u, v, 255).nextVertex();
-            tesselator.end();
-            GlStateManager.m_23590488();
+            tessellator.end();
+            GlStateManager.popMatrix();
         }
     }
 

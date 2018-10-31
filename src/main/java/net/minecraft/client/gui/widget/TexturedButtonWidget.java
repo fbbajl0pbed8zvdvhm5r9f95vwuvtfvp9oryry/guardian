@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.widget;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -32,14 +32,14 @@ public abstract class TexturedButtonWidget extends ButtonWidget {
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.getTextureManager().bind(this.texture);
-            GlStateManager.disableDepthTest();
+            GlStateManager.disableDepth();
             int k = this.v;
             if (this.hovered) {
                 k += this.hoveredOffsetV;
             }
 
             this.drawTexture(this.x, this.y, this.u, k, this.width, this.height);
-            GlStateManager.enableDepthTest();
+            GlStateManager.enableDepth();
         }
     }
 }

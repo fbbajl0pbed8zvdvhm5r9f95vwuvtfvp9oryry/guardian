@@ -1,13 +1,13 @@
 package net.minecraft.client.render.model;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.MemoryTracker;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class ModelPart {
@@ -64,11 +64,15 @@ public class ModelPart {
         return this;
     }
 
-    public ModelPart addBox(String string, float f, float g, float h, int i, int j, int k) {
+    public ModelPart m_04063686(String string, float f, float g, float h, int i, int j, int k) {
+        return this.addBox(string, f, g, h, i, j, k, 0.0F);
+    }
+
+    public ModelPart addBox(String string, float f, float g, float h, int i, int j, int k, float l) {
         string = this.id + "." + string;
         TexturePos texturePos = this.model.getTexturePos(string);
         this.setTextureCoords(texturePos.u, texturePos.v);
-        this.boxes.add(new Box(this, this.u, this.v, f, g, h, i, j, k, 0.0F).setId(string));
+        this.boxes.add(new Box(this, this.u, this.v, f, g, h, i, j, k, l).setId(string));
         return this;
     }
 
@@ -103,50 +107,50 @@ public class ModelPart {
                     this.compile(f);
                 }
 
-                GlStateManager.m_36201038(this.translateX, this.translateY, this.translateZ);
+                GlStateManager.translate(this.translateX, this.translateY, this.translateZ);
                 if (this.rotationX != 0.0F || this.rotationY != 0.0F || this.rotationZ != 0.0F) {
-                    GlStateManager.m_55305366();
-                    GlStateManager.m_36201038(this.x * f, this.y * f, this.z * f);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translate(this.x * f, this.y * f, this.z * f);
                     if (this.rotationZ != 0.0F) {
-                        GlStateManager.m_51248307(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                        GlStateManager.rotate(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
                     }
 
                     if (this.rotationY != 0.0F) {
-                        GlStateManager.m_51248307(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                        GlStateManager.rotate(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
                     }
 
                     if (this.rotationX != 0.0F) {
-                        GlStateManager.m_51248307(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotate(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
                     }
 
-                    GlStateManager.m_52628043(this.glList);
+                    GlStateManager.callList(this.glList);
                     if (this.children != null) {
                         for (int i = 0; i < this.children.size(); i++) {
                             this.children.get(i).render(f);
                         }
                     }
 
-                    GlStateManager.m_23590488();
+                    GlStateManager.popMatrix();
                 } else if (this.x == 0.0F && this.y == 0.0F && this.z == 0.0F) {
-                    GlStateManager.m_52628043(this.glList);
+                    GlStateManager.callList(this.glList);
                     if (this.children != null) {
                         for (int k = 0; k < this.children.size(); k++) {
                             this.children.get(k).render(f);
                         }
                     }
                 } else {
-                    GlStateManager.m_36201038(this.x * f, this.y * f, this.z * f);
-                    GlStateManager.m_52628043(this.glList);
+                    GlStateManager.translate(this.x * f, this.y * f, this.z * f);
+                    GlStateManager.callList(this.glList);
                     if (this.children != null) {
                         for (int j = 0; j < this.children.size(); j++) {
                             this.children.get(j).render(f);
                         }
                     }
 
-                    GlStateManager.m_36201038(-this.x * f, -this.y * f, -this.z * f);
+                    GlStateManager.translate(-this.x * f, -this.y * f, -this.z * f);
                 }
 
-                GlStateManager.m_36201038(-this.translateX, -this.translateY, -this.translateZ);
+                GlStateManager.translate(-this.translateX, -this.translateY, -this.translateZ);
             }
         }
     }
@@ -158,22 +162,22 @@ public class ModelPart {
                     this.compile(f);
                 }
 
-                GlStateManager.m_55305366();
-                GlStateManager.m_36201038(this.x * f, this.y * f, this.z * f);
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(this.x * f, this.y * f, this.z * f);
                 if (this.rotationY != 0.0F) {
-                    GlStateManager.m_51248307(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotate(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
                 }
 
                 if (this.rotationX != 0.0F) {
-                    GlStateManager.m_51248307(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotate(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
                 }
 
                 if (this.rotationZ != 0.0F) {
-                    GlStateManager.m_51248307(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                    GlStateManager.rotate(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
                 }
 
-                GlStateManager.m_52628043(this.glList);
-                GlStateManager.m_23590488();
+                GlStateManager.callList(this.glList);
+                GlStateManager.popMatrix();
             }
         }
     }
@@ -186,20 +190,20 @@ public class ModelPart {
                 }
 
                 if (this.rotationX != 0.0F || this.rotationY != 0.0F || this.rotationZ != 0.0F) {
-                    GlStateManager.m_36201038(this.x * f, this.y * f, this.z * f);
+                    GlStateManager.translate(this.x * f, this.y * f, this.z * f);
                     if (this.rotationZ != 0.0F) {
-                        GlStateManager.m_51248307(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                        GlStateManager.rotate(this.rotationZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
                     }
 
                     if (this.rotationY != 0.0F) {
-                        GlStateManager.m_51248307(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                        GlStateManager.rotate(this.rotationY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
                     }
 
                     if (this.rotationX != 0.0F) {
-                        GlStateManager.m_51248307(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotate(this.rotationX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
                     }
                 } else if (this.x != 0.0F || this.y != 0.0F || this.z != 0.0F) {
-                    GlStateManager.m_36201038(this.x * f, this.y * f, this.z * f);
+                    GlStateManager.translate(this.x * f, this.y * f, this.z * f);
                 }
             }
         }
@@ -207,14 +211,14 @@ public class ModelPart {
 
     private void compile(float f) {
         this.glList = MemoryTracker.getLists(1);
-        GlStateManager.m_44138933(this.glList, 4864);
-        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
+        GlStateManager.newList(this.glList, 4864);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
 
         for (int i = 0; i < this.boxes.size(); i++) {
             this.boxes.get(i).compile(bufferBuilder, f);
         }
 
-        GlStateManager.m_03806674();
+        GlStateManager.endList();
         this.compiled = true;
     }
 

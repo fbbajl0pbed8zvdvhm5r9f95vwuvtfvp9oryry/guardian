@@ -27,7 +27,7 @@ public class StoryAdvancements implements Consumer<Consumer<Advancement>> {
                 Blocks.GRASS_BLOCK,
                 new TranslatableText("advancements.story.root.title"),
                 new TranslatableText("advancements.story.root.description"),
-                new Identifier("minecraft:textures/gui/advancements/backgrounds/stone.png"),
+                new Identifier("textures/gui/advancements/backgrounds/stone.png"),
                 FrameType.TASK,
                 false,
                 false,

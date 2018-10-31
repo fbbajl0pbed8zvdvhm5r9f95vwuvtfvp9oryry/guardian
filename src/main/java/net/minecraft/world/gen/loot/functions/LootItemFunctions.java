@@ -17,12 +17,14 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_18321779;
 import net.minecraft.unmapped.C_21188872;
 import net.minecraft.unmapped.C_36034722;
+import net.minecraft.unmapped.C_37094534;
 import net.minecraft.unmapped.C_48880818;
 import net.minecraft.unmapped.C_55466442;
+import net.minecraft.unmapped.C_56494039;
 import net.minecraft.unmapped.C_74391760;
+import net.minecraft.unmapped.C_84681933;
 import net.minecraft.unmapped.C_89068746;
 import net.minecraft.unmapped.C_89673415;
-import net.minecraft.unmapped.C_99364016;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
@@ -95,7 +97,7 @@ public class LootItemFunctions {
         registerSerializer(new LootingEnchantFunction.Serializer());
         registerSerializer(new SetDamageFunction.Serializer());
         registerSerializer(new SetAttributesFunction.Serializer());
-        registerSerializer(new C_99364016.C_69617555());
+        registerSerializer(new C_56494039.C_69617555());
         registerSerializer(new C_21188872.C_43001445());
         registerSerializer(new C_36034722.C_15718268());
         registerSerializer(new C_55466442.C_22439234());
@@ -104,6 +106,8 @@ public class LootItemFunctions {
         registerSerializer(new C_89068746.C_83285506());
         registerSerializer(new C_89673415.C_95225258());
         registerSerializer(new C_74391760.C_05062147());
+        registerSerializer(new C_37094534.C_95186482());
+        registerSerializer(new C_84681933.C_58755975());
     }
 
     public static class Serializer implements JsonDeserializer<LootItemCondition>, JsonSerializer<LootItemCondition> {

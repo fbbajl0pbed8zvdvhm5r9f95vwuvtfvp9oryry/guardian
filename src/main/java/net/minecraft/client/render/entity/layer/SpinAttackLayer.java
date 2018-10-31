@@ -1,11 +1,11 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.entity.PlayerRenderer;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
 
@@ -22,17 +22,17 @@ public class SpinAttackLayer implements EntityRenderLayer<ClientPlayerEntity> {
 
     public void render(ClientPlayerEntity clientPlayerEntity, float f, float g, float h, float i, float j, float k, float l) {
         if (clientPlayerEntity.isDoingSpinAttack()) {
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             this.renderer.bindTexture(RIPTIDE_TEXTURE);
 
             for (int m = 0; m < 3; m++) {
-                GlStateManager.m_55305366();
-                GlStateManager.m_51248307(i * -(45 + m * 5), 0.0F, 1.0F, 0.0F);
+                GlStateManager.pushMatrix();
+                GlStateManager.rotate(i * -(45 + m * 5), 0.0F, 1.0F, 0.0F);
                 float n = 0.75F * m;
-                GlStateManager.m_77345436(n, n, n);
-                GlStateManager.m_36201038(0.0F, -0.2F + 0.6F * m, 0.0F);
+                GlStateManager.scale(n, n, n);
+                GlStateManager.translate(0.0F, -0.2F + 0.6F * m, 0.0F);
                 this.model.render(clientPlayerEntity, f, g, i, j, k, l);
-                GlStateManager.m_23590488();
+                GlStateManager.popMatrix();
             }
         }
     }

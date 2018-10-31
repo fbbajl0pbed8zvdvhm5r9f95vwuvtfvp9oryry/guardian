@@ -1,10 +1,10 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.IronGolemFlowerInHandLayer;
 import net.minecraft.client.render.model.entity.IronGolemModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.resource.Identifier;
 
@@ -27,7 +27,7 @@ public class IronGolemRenderer extends MobRenderer<IronGolemEntity> {
             float i = 13.0F;
             float j = ironGolemEntity.walkAnimationProgress - ironGolemEntity.walkAnimationSpeed * (1.0F - h) + 6.0F;
             float k = (Math.abs(j % 13.0F - 6.5F) - 3.25F) / 3.25F;
-            GlStateManager.m_51248307(6.5F * k, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotate(6.5F * k, 0.0F, 0.0F, 1.0F);
         }
     }
 }

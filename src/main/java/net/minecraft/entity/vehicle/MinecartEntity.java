@@ -210,7 +210,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         }
 
         if (!this.world.isClient && this.world instanceof ServerWorld) {
-            this.world.profiler.push("portal");
+            this.world.m_29372137().push("portal");
             MinecraftServer minecraftServer = this.world.getServer();
             int i = this.getMaxNetherPortalTime();
             if (this.inPortal) {
@@ -244,7 +244,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                 this.portalCooldown--;
             }
 
-            this.world.profiler.pop();
+            this.world.m_29372137().pop();
         }
 
         if (this.world.isClient) {

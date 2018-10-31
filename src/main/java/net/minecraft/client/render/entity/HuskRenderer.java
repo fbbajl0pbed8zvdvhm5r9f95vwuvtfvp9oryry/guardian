@@ -1,8 +1,8 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.resource.Identifier;
 
@@ -16,7 +16,7 @@ public class HuskRenderer extends ZombieRenderer {
 
     protected void applyScale(ZombieEntity zombieEntity, float f) {
         float g = 1.0625F;
-        GlStateManager.m_77345436(1.0625F, 1.0625F, 1.0625F);
+        GlStateManager.scale(1.0625F, 1.0625F, 1.0625F);
         super.applyScale(zombieEntity, f);
     }
 

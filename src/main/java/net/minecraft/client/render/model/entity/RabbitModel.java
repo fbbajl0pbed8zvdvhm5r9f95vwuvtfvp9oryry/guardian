@@ -1,10 +1,10 @@
 package net.minecraft.client.render.model.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
@@ -104,17 +104,17 @@ public class RabbitModel extends Model {
         this.setupAnimation(f, g, h, i, j, k, entity);
         if (this.isBaby) {
             float l = 1.5F;
-            GlStateManager.m_55305366();
-            GlStateManager.m_77345436(0.56666666F, 0.56666666F, 0.56666666F);
-            GlStateManager.m_36201038(0.0F, 22.0F * k, 2.0F * k);
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(0.56666666F, 0.56666666F, 0.56666666F);
+            GlStateManager.translate(0.0F, 22.0F * k, 2.0F * k);
             this.head.render(k);
             this.leftEar.render(k);
             this.rightEar.render(k);
             this.nose.render(k);
-            GlStateManager.m_23590488();
-            GlStateManager.m_55305366();
-            GlStateManager.m_77345436(0.4F, 0.4F, 0.4F);
-            GlStateManager.m_36201038(0.0F, 36.0F * k, 0.0F);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(0.4F, 0.4F, 0.4F);
+            GlStateManager.translate(0.0F, 36.0F * k, 0.0F);
             this.backLeftLeg.render(k);
             this.backRightLeg.render(k);
             this.leftHaunch.render(k);
@@ -123,11 +123,11 @@ public class RabbitModel extends Model {
             this.frontLeftLeg.render(k);
             this.frontRightLeg.render(k);
             this.tail.render(k);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         } else {
-            GlStateManager.m_55305366();
-            GlStateManager.m_77345436(0.6F, 0.6F, 0.6F);
-            GlStateManager.m_36201038(0.0F, 16.0F * k, 0.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(0.6F, 0.6F, 0.6F);
+            GlStateManager.translate(0.0F, 16.0F * k, 0.0F);
             this.backLeftLeg.render(k);
             this.backRightLeg.render(k);
             this.leftHaunch.render(k);
@@ -140,7 +140,7 @@ public class RabbitModel extends Model {
             this.leftEar.render(k);
             this.tail.render(k);
             this.nose.render(k);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         }
     }
 

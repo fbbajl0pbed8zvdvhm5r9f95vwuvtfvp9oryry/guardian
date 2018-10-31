@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -11,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -85,7 +85,7 @@ public class AdvancementsTab extends GuiElement {
             this.minecraft.getTextureManager().bind(TextureManager.EMPTY_LOCATION);
         }
 
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         int i = MathHelper.floor(this.scrollX);
         int j = MathHelper.floor(this.scrollY);
         int k = i % 16;
@@ -103,8 +103,8 @@ public class AdvancementsTab extends GuiElement {
     }
 
     public void renderTooltips(int i, int j, int k, int l) {
-        GlStateManager.m_55305366();
-        GlStateManager.m_36201038(0.0F, 0.0F, 200.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(0.0F, 0.0F, 200.0F);
         fill(0, 0, 234, 113, MathHelper.floor(this.fade * 255.0F) << 24);
         boolean bl = false;
         int m = MathHelper.floor(this.scrollX);
@@ -119,7 +119,7 @@ public class AdvancementsTab extends GuiElement {
             }
         }
 
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         if (bl) {
             this.fade = MathHelper.clamp(this.fade + 0.02F, 0.0F, 0.3F);
         } else {

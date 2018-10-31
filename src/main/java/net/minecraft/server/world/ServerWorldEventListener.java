@@ -84,10 +84,6 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
-    public void notifyRegionChanged(int i, int j, int k, int l, int m, int n) {
-    }
-
-    @Override
     public void notifyBlockChanged(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         this.world.getChunkSource().m_17007416(blockPos);
     }

@@ -1,11 +1,11 @@
 package net.minecraft.client.render.debug;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.unmapped.C_94774494;
 
@@ -129,22 +129,22 @@ public class DebugRenderer {
             double j = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * g;
             double k = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * g;
             double l = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * g;
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038((float)(d - j), (float)(e - k) + 0.07F, (float)(f - l));
-            GlStateManager.normal3f(0.0F, 1.0F, 0.0F);
-            GlStateManager.m_77345436(h, -h, h);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate((float)(d - j), (float)(e - k) + 0.07F, (float)(f - l));
+            GlStateManager.normal(0.0F, 1.0F, 0.0F);
+            GlStateManager.scale(h, -h, h);
             EntityRenderDispatcher entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
-            GlStateManager.m_51248307(-entityRenderDispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-            GlStateManager.m_51248307((entityRenderDispatcher.options.perspective == 2 ? 1 : -1) * entityRenderDispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(-entityRenderDispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate((entityRenderDispatcher.options.perspective == 2 ? 1 : -1) * entityRenderDispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
             GlStateManager.disableLighting();
-            GlStateManager.enableTexture();
-            GlStateManager.enableDepthTest();
+            GlStateManager.enableBoundTexture();
+            GlStateManager.enableDepth();
             GlStateManager.depthMask(true);
-            GlStateManager.m_77345436(-1.0F, 1.0F, 1.0F);
+            GlStateManager.scale(-1.0F, 1.0F, 1.0F);
             textRenderer.draw(string, -textRenderer.getWidth(string) / 2, 0.0F, i);
             GlStateManager.enableLighting();
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
-            GlStateManager.m_23590488();
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.popMatrix();
         }
     }
 

@@ -39,6 +39,7 @@ import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerBossEvent;
 import net.minecraft.sound.SoundEvent;
@@ -49,6 +50,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     private static final DataAttribute<Integer> TRACKED_ENTITY_ID_1 = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
@@ -492,7 +494,13 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    protected void dropItems(boolean bl, int i) {
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.WITHER_ENTITIE;
+    }
+
+    @Override
+    protected void dropEquipment(DamageSource damageSource, int i, boolean bl) {
+        super.dropEquipment(damageSource, i, bl);
         ItemEntity itemEntity = this.dropItem(Items.NETHER_STAR);
         if (itemEntity != null) {
             itemEntity.setNeverDespawn();

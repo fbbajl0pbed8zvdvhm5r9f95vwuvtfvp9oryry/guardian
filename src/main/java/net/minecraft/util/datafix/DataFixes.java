@@ -50,6 +50,7 @@ import net.minecraft.unmapped.C_31866512;
 import net.minecraft.unmapped.C_33433138;
 import net.minecraft.unmapped.C_35606293;
 import net.minecraft.unmapped.C_36170522;
+import net.minecraft.unmapped.C_36455595;
 import net.minecraft.unmapped.C_37350404;
 import net.minecraft.unmapped.C_37872322;
 import net.minecraft.unmapped.C_37931705;
@@ -58,6 +59,7 @@ import net.minecraft.unmapped.C_39700046;
 import net.minecraft.unmapped.C_40663342;
 import net.minecraft.unmapped.C_41215634;
 import net.minecraft.unmapped.C_44893374;
+import net.minecraft.unmapped.C_50546723;
 import net.minecraft.unmapped.C_51231156;
 import net.minecraft.unmapped.C_53162658;
 import net.minecraft.unmapped.C_53202358;
@@ -81,6 +83,7 @@ import net.minecraft.unmapped.C_74171665;
 import net.minecraft.unmapped.C_76710664;
 import net.minecraft.unmapped.C_81127337;
 import net.minecraft.unmapped.C_81767953;
+import net.minecraft.unmapped.C_82657436;
 import net.minecraft.unmapped.C_82851500;
 import net.minecraft.unmapped.C_84930392;
 import net.minecraft.unmapped.C_87149428;
@@ -135,7 +138,7 @@ public class DataFixes {
     private static final DataFixer DATA_FIXER = buildDataFixer();
 
     private static DataFixer buildDataFixer() {
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1903);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1907);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(ForkJoinPool.commonPool());
     }
@@ -456,8 +459,13 @@ public class DataFixes {
         );
         Schema schema77 = dataFixerBuilder.addSchema(1803, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_53202358(schema77, false));
-        Schema schema78 = dataFixerBuilder.addSchema(1900, NAMESPACED_SCHEMA_FACTORY);
-        dataFixerBuilder.addFixer(new C_16644759(schema78, false));
+        Schema schema78 = dataFixerBuilder.addSchema(1904, C_50546723::new);
+        dataFixerBuilder.addFixer(new C_08277653(schema78, "Added Cats", TypeReferences.ENTITY));
+        dataFixerBuilder.addFixer(new C_82657436(schema78, false));
+        Schema schema79 = dataFixerBuilder.addSchema(1905, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_16644759(schema79, false));
+        Schema schema80 = dataFixerBuilder.addSchema(1906, C_36455595::new);
+        dataFixerBuilder.addFixer(new C_08277653(schema80, "Add POI Blocks", TypeReferences.BLOCK_ENTITY));
     }
 }
 

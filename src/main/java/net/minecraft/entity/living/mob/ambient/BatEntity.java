@@ -229,7 +229,6 @@ public class BatEntity extends AmbientMobEntity {
         return this.height / 2.0F;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.BAT;

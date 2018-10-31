@@ -376,7 +376,6 @@ public class ZombieEntity extends MonsterEntity {
         return MobType.UNDEAD;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ZOMBIE;
@@ -562,11 +561,12 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     @Override
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
-        if (damageSource.getAttacker() instanceof CreeperEntity) {
-            CreeperEntity creeperEntity = (CreeperEntity)damageSource.getAttacker();
-            if (creeperEntity.isCharged() && creeperEntity.shouldDropMobHead()) {
+    protected void dropEquipment(DamageSource damageSource, int i, boolean bl) {
+        super.dropEquipment(damageSource, i, bl);
+        Entity entity = damageSource.getAttacker();
+        if (entity instanceof CreeperEntity) {
+            CreeperEntity creeperEntity = (CreeperEntity)entity;
+            if (creeperEntity.shouldDropMobHead()) {
                 creeperEntity.addMobHeadDrop();
                 ItemStack itemStack = this.getSkull();
                 if (!itemStack.isEmpty()) {

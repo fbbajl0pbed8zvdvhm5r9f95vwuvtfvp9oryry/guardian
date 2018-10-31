@@ -4,8 +4,6 @@ import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.concurrent.Immutable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.entity.Entity;
 import org.apache.logging.log4j.LogManager;
@@ -347,7 +345,6 @@ public class BlockPos extends Vec3i {
             return this;
         }
 
-        @Environment(EnvType.CLIENT)
         public BlockPos.Mutable set(Entity entity) {
             return this.set(entity.x, entity.y, entity.z);
         }
@@ -421,7 +418,6 @@ public class BlockPos extends Vec3i {
             return (BlockPos.PooledMutable)super.set(i, j, k);
         }
 
-        @Environment(EnvType.CLIENT)
         public BlockPos.PooledMutable set(Entity entity) {
             return (BlockPos.PooledMutable)super.set(entity);
         }

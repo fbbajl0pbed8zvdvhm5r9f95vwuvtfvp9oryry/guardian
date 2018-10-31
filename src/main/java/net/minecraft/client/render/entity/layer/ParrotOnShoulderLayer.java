@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -9,7 +10,6 @@ import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.ParrotRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.ParrotModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -37,7 +37,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
     public void render(PlayerEntity playerEntity, float f, float g, float h, float i, float j, float k, float l) {
         if (playerEntity.getLeftShoulderData() != null || playerEntity.getRightShoulderData() != null) {
             GlStateManager.enableRescaleNormal();
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             NbtCompound nbtCompound = playerEntity.getLeftShoulderData();
             if (!nbtCompound.isEmpty()) {
                 ParrotOnShoulderLayer.ShoulderEntity shoulderEntity = this.render(
@@ -122,10 +122,10 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
         }
 
         livingEntityRenderer.bindTexture(identifier);
-        GlStateManager.m_55305366();
+        GlStateManager.pushMatrix();
         float m = playerEntity.isSneaking() ? -1.3F : -1.5F;
         float n = bl ? 0.4F : -0.4F;
-        GlStateManager.m_36201038(n, m, 0.0F);
+        GlStateManager.translate(n, m, 0.0F);
         if (entityType == EntityType.PARROT) {
             i = 0.0F;
         }
@@ -133,7 +133,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
         model.prepare(playerEntity, f, g, h);
         model.setupAnimation(f, g, i, j, k, l, playerEntity);
         model.render(playerEntity, f, g, i, j, k, l);
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         return new ParrotOnShoulderLayer.ShoulderEntity(uUID, livingEntityRenderer, model, identifier, entityType);
     }
 

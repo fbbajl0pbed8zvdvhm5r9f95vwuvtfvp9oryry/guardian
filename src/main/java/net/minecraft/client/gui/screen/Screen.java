@@ -3,6 +3,12 @@ package net.minecraft.client.gui.screen;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.File;
 import java.net.URI;
@@ -20,12 +26,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LabelWidget;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
-import net.minecraft.client.render.platform.InputConstants;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.TooltipFlag;
 import net.minecraft.nbt.NbtCompound;
@@ -117,7 +117,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
             GlStateManager.disableRescaleNormal();
             Lighting.turnOff();
             GlStateManager.disableLighting();
-            GlStateManager.disableDepthTest();
+            GlStateManager.disableDepth();
             int k = 0;
 
             for (String string : list) {
@@ -171,7 +171,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
             this.drawOffset = 0.0F;
             this.itemRenderer.zOffset = 0.0F;
             GlStateManager.enableLighting();
-            GlStateManager.enableDepthTest();
+            GlStateManager.enableDepth();
             Lighting.turnOn();
             GlStateManager.enableRescaleNormal();
         }
@@ -334,17 +334,17 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
     public void drawBackgroundTexture(int i) {
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         bufferBuilder.vertex(0.0, this.height, 0.0).texture(0.0, this.height / 32.0F + i).color(64, 64, 64, 255).nextVertex();
         bufferBuilder.vertex(this.width, this.height, 0.0).texture(this.width / 32.0F, this.height / 32.0F + i).color(64, 64, 64, 255).nextVertex();
         bufferBuilder.vertex(this.width, 0.0, 0.0).texture(this.width / 32.0F, i).color(64, 64, 64, 255).nextVertex();
         bufferBuilder.vertex(0.0, 0.0, 0.0).texture(0.0, i).color(64, 64, 64, 255).nextVertex();
-        tesselator.end();
+        tessellator.end();
     }
 
     public boolean shouldPauseGame() {
@@ -368,15 +368,17 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
     }
 
     public static boolean isControlDown() {
-        return Minecraft.IS_MAC ? InputConstants.getKey(343) || InputConstants.getKey(347) : InputConstants.getKey(341) || InputConstants.getKey(345);
+        return Minecraft.IS_MAC
+            ? InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 343) || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 347)
+            : InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 341) || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 345);
     }
 
     public static boolean isShiftDown() {
-        return InputConstants.getKey(340) || InputConstants.getKey(344);
+        return InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 340) || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 344);
     }
 
     public static boolean isAltDown() {
-        return InputConstants.getKey(342) || InputConstants.getKey(346);
+        return InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 342) || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 346);
     }
 
     public static boolean isCut(int i) {
@@ -407,6 +409,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
             CrashReportCategory crashReportCategory = crashReport.addCategory("Affected screen");
             crashReportCategory.add("Screen name", () -> string2);
             throw new CrashException(crashReport);
+        }
+    }
+
+    protected boolean m_16037674(String string, char c, int i) {
+        int j = string.indexOf(58);
+        int k = string.indexOf(47);
+        if (c == ':') {
+            return (k == -1 || i <= k) && j == -1;
+        } else {
+            return c == '/' ? i > j : c == '_' || c == '-' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.';
         }
     }
 }

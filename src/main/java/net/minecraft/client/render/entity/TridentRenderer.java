@@ -1,13 +1,13 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.ThrownTridentModel;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.resource.Identifier;
@@ -23,14 +23,14 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
 
     public void render(TridentEntity tridentEntity, double d, double e, double f, float g, float h) {
         this.bindTexture(tridentEntity);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.m_55305366();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
         GlStateManager.disableLighting();
-        GlStateManager.m_36201038((float)d, (float)e, (float)f);
-        GlStateManager.m_51248307(tridentEntity.lastYaw + (tridentEntity.yaw - tridentEntity.lastYaw) * h - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.m_51248307(tridentEntity.lastPitch + (tridentEntity.pitch - tridentEntity.lastPitch) * h + 90.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.translate((float)d, (float)e, (float)f);
+        GlStateManager.rotate(tridentEntity.lastYaw + (tridentEntity.yaw - tridentEntity.lastYaw) * h - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(tridentEntity.lastPitch + (tridentEntity.pitch - tridentEntity.lastPitch) * h + 90.0F, 0.0F, 0.0F, 1.0F);
         this.model.renderPole();
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         this.renderLeash(tridentEntity, d, e, f, g, h);
         super.render(tridentEntity, d, e, f, g, h);
         GlStateManager.enableLighting();
@@ -47,8 +47,8 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
     protected void renderLeash(TridentEntity tridentEntity, double d, double e, double f, float g, float h) {
         Entity entity = tridentEntity.getEntity();
         if (entity != null && tridentEntity.isNoClip()) {
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             double i = this.lerp(entity.lastYaw, entity.yaw, h * 0.5F) * (float) (Math.PI / 180.0);
             double j = Math.cos(i);
             double k = Math.sin(i);
@@ -67,10 +67,10 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
             int x = tridentEntity.getNetworkId() + tridentEntity.ticks;
             double y = (x + h) * -0.1;
             double z = Math.min(0.5, w / 30.0);
-            GlStateManager.disableTexture();
+            GlStateManager.disableBoundTexture();
             GlStateManager.disableLighting();
             GlStateManager.disableCull();
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, 255.0F, 255.0F);
+            GLX.multiTexCoord(GLX.GL_TEXTURE1, 255.0F, 255.0F);
             bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
             int ab = 37;
             int bb = 7 - x % 7;
@@ -94,7 +94,7 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
                 }
             }
 
-            tesselator.end();
+            tessellator.end();
             bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
             for (int nb = 0; nb <= 37; nb++) {
@@ -115,9 +115,9 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
                 }
             }
 
-            tesselator.end();
+            tessellator.end();
             GlStateManager.enableLighting();
-            GlStateManager.enableTexture();
+            GlStateManager.enableBoundTexture();
             GlStateManager.enableCull();
         }
     }

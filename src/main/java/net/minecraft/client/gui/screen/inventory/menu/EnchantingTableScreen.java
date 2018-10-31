@@ -1,16 +1,16 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.math.Matrix4f;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -78,34 +78,34 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderMenuBackground(float f, int i, int j) {
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        GlStateManager.m_55305366();
-        GlStateManager.m_76931806(5889);
-        GlStateManager.m_55305366();
-        GlStateManager.m_89802155();
+        GlStateManager.pushMatrix();
+        GlStateManager.matrixMode(5889);
+        GlStateManager.pushMatrix();
+        GlStateManager.loadIdentity();
         int m = (int)this.minecraft.window.getGuiScale();
         GlStateManager.viewport((this.width - 320) / 2 * m, (this.height - 240) / 2 * m, 320 * m, 240 * m);
-        GlStateManager.m_36201038(-0.34F, 0.23F, 0.0F);
-        GlStateManager.m_05864007(Matrix4f.m_73986996(90.0, 1.3333334F, 9.0F, 80.0F));
+        GlStateManager.translate(-0.34F, 0.23F, 0.0F);
+        GlStateManager.multMatrix(Matrix4f.m_73986996(90.0, 1.3333334F, 9.0F, 80.0F));
         float g = 1.0F;
-        GlStateManager.m_76931806(5888);
-        GlStateManager.m_89802155();
+        GlStateManager.matrixMode(5888);
+        GlStateManager.loadIdentity();
         Lighting.turnOn();
-        GlStateManager.m_36201038(0.0F, 3.3F, -16.0F);
-        GlStateManager.m_77345436(1.0F, 1.0F, 1.0F);
+        GlStateManager.translate(0.0F, 3.3F, -16.0F);
+        GlStateManager.scale(1.0F, 1.0F, 1.0F);
         float h = 5.0F;
-        GlStateManager.m_77345436(5.0F, 5.0F, 5.0F);
-        GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.scale(5.0F, 5.0F, 5.0F);
+        GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BOOK_LOCATION);
-        GlStateManager.m_51248307(20.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate(20.0F, 1.0F, 0.0F, 0.0F);
         float n = this.turningSpeed + (this.nextTurningSpeed - this.turningSpeed) * f;
-        GlStateManager.m_36201038((1.0F - n) * 0.2F, (1.0F - n) * 0.1F, (1.0F - n) * 0.25F);
-        GlStateManager.m_51248307(-(1.0F - n) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.m_51248307(180.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.translate((1.0F - n) * 0.2F, (1.0F - n) * 0.1F, (1.0F - n) * 0.25F);
+        GlStateManager.rotate(-(1.0F - n) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
         float o = this.pageAngle + (this.nextPageAngle - this.pageAngle) * f + 0.25F;
         float p = this.pageAngle + (this.nextPageAngle - this.pageAngle) * f + 0.75F;
         o = (o - MathHelper.fastFloor(o)) * 1.6F - 0.3F;
@@ -130,13 +130,13 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         BOOK_MODEL.render(null, 0.0F, o, p, n, 0.0F, 0.0625F);
         GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
-        GlStateManager.m_76931806(5889);
+        GlStateManager.matrixMode(5889);
         GlStateManager.viewport(0, 0, this.minecraft.window.getWidth(), this.minecraft.window.getHeight());
-        GlStateManager.m_23590488();
-        GlStateManager.m_76931806(5888);
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
+        GlStateManager.matrixMode(5888);
+        GlStateManager.popMatrix();
         Lighting.turnOff();
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         EnchantingPhrases.getInstance().setSeed(this.menu.seed);
         int q = this.menu.getLapisCount();
 
@@ -146,7 +146,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
             this.drawOffset = 0.0F;
             this.minecraft.getTextureManager().bind(MENU_LOCATION);
             int u = this.menu.enchantingCosts[r];
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             if (u == 0) {
                 this.drawTexture(s, l + 14 + 19 * r, 0, 185, 108, 19);
             } else {

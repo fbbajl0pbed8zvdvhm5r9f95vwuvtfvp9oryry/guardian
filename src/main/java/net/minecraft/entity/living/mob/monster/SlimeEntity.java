@@ -20,8 +20,6 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
@@ -257,12 +255,6 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    protected Item getDropItem() {
-        return this.getSize() == 1 ? Items.SLIME_BALL : null;
-    }
-
-    @Nullable
-    @Override
     protected Identifier getDefaultLootTable() {
         return this.getSize() == 1 ? BuiltInLootTables.SLIME : BuiltInLootTables.EMPTY;
     }
@@ -386,7 +378,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         @Override
         public boolean canStart() {
-            return true;
+            return !this.slime.isRiding();
         }
 
         @Override

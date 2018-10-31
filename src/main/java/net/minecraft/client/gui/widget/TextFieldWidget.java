@@ -1,6 +1,10 @@
 package net.minecraft.client.gui.widget;
 
 import com.google.common.base.Predicates;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
@@ -13,10 +17,6 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -462,20 +462,20 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
             i = this.x + this.width;
         }
 
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
-        GlStateManager.m_64365553(0.0F, 0.0F, 255.0F, 255.0F);
-        GlStateManager.disableTexture();
-        GlStateManager.enableColorLogicOp();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        GlStateManager.color(0.0F, 0.0F, 255.0F, 255.0F);
+        GlStateManager.disableBoundTexture();
+        GlStateManager.enableColorLogOp();
         GlStateManager.logicOp(GlStateManager.LogicOp.OR_REVERSE);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
         bufferBuilder.vertex(i, l, 0.0).nextVertex();
         bufferBuilder.vertex(k, l, 0.0).nextVertex();
         bufferBuilder.vertex(k, j, 0.0).nextVertex();
         bufferBuilder.vertex(i, j, 0.0).nextVertex();
-        tesselator.end();
-        GlStateManager.disableColorLogicOp();
-        GlStateManager.enableTexture();
+        tessellator.end();
+        GlStateManager.disableColorLogOp();
+        GlStateManager.enableBoundTexture();
     }
 
     public void setMaxLength(int i) {

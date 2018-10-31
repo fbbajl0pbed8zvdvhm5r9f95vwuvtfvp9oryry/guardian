@@ -1,10 +1,10 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.google.common.collect.Ordering;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -49,7 +49,7 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
         int k = 166;
         Collection<StatusEffectInstance> collection = this.minecraft.player.getStatusEffects();
         if (!collection.isEmpty()) {
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableLighting();
             int l = 33;
             if (collection.size() > 5) {
@@ -58,7 +58,7 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
 
             for (StatusEffectInstance statusEffectInstance : Ordering.natural().sortedCopy(collection)) {
                 StatusEffect statusEffect = statusEffectInstance.getEffect();
-                GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 this.minecraft.getTextureManager().bind(MENU_LOCATION);
                 this.drawTexture(i, j, 0, 166, 140, 32);
                 if (statusEffect.hasIcon()) {

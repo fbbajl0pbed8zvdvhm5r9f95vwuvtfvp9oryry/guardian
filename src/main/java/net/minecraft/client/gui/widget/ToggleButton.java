@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.widget;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -47,7 +47,7 @@ public class ToggleButton extends ButtonWidget {
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.getTextureManager().bind(this.textureLocation);
-            GlStateManager.disableDepthTest();
+            GlStateManager.disableDepth();
             int k = this.x;
             int l = this.y;
             if (this.on) {
@@ -59,7 +59,7 @@ public class ToggleButton extends ButtonWidget {
             }
 
             this.drawTexture(this.x, this.y, k, l, this.width, this.height);
-            GlStateManager.enableDepthTest();
+            GlStateManager.enableDepth();
         }
     }
 }

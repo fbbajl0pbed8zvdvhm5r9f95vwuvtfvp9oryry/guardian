@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -125,7 +125,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
 
     @Override
     protected void renderMenuBackground(float f, int i, int j) {
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;

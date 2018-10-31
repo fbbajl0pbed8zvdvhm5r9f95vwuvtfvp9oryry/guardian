@@ -1,9 +1,9 @@
 package net.minecraft.unmapped;
 
+import com.mojang.blaze3d.font.GlyphProvider;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.font.GlyphProvider;
 import net.minecraft.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)

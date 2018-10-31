@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.resource.Identifier;
@@ -14,7 +13,6 @@ public class MuleEntity extends ChestedHorseEntity {
         super(EntityType.MULE, world);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.MULE;

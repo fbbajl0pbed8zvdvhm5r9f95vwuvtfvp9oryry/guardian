@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -7,7 +8,6 @@ import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
@@ -32,10 +32,10 @@ public class C_35403816 implements EntityRenderLayer<C_93955679> {
                 n -= 0.09F * MathHelper.sin(i * 0.6F);
             }
 
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038(0.1F, n, m);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(0.1F, n, m);
             this.f_04535229.renderItemInHand(itemStack, c_93955679, ModelTransformations.Type.GROUND, false);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         }
     }
 

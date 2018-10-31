@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.recipebook;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -10,7 +11,6 @@ import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.gui.overlay.RecipeOverlay;
 import net.minecraft.client.gui.widget.RecipeButton;
 import net.minecraft.client.gui.widget.ToggleButton;
-import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
 

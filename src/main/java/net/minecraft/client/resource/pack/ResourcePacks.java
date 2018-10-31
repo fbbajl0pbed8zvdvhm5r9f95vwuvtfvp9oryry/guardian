@@ -2,6 +2,7 @@ package net.minecraft.client.resource.pack;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.NativeImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -17,7 +18,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.ProgressScreen;
-import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.resource.AssetIndex;
 import net.minecraft.resource.pack.BuiltInPack;
 import net.minecraft.resource.pack.PackCompatibility;
@@ -41,6 +41,7 @@ public class ResourcePacks implements RepositorySource {
     private final BuiltInPack defaultPack;
     private final File serverPackDir;
     private final ReentrantLock lock = new ReentrantLock();
+    private final AssetIndex f_83040479;
     @Nullable
     private CompletableFuture<?> serverPackFuture;
     @Nullable
@@ -48,6 +49,7 @@ public class ResourcePacks implements RepositorySource {
 
     public ResourcePacks(File file, AssetIndex assetIndex) {
         this.serverPackDir = file;
+        this.f_83040479 = assetIndex;
         this.defaultPack = new BuiltInResourcePack(assetIndex);
     }
 
@@ -61,6 +63,19 @@ public class ResourcePacks implements RepositorySource {
         if (this.serverPack != null) {
             map.put("server", (T)this.serverPack);
         }
+
+        File file = this.f_83040479.getFile("resourcepacks/programmer_art.zip");
+        if (file != null && file.isFile()) {
+            T unopenedPack2 = UnopenedPack.create("programer_art", false, () -> new ZippedPack(file) {
+                @Override
+                public String getName() {
+                    return "Programmer Art";
+                }
+            }, factory, UnopenedPack.Position.TOP);
+            if (unopenedPack2 != null) {
+                map.put("programer_art", unopenedPack2);
+            }
+        }
     }
 
     public BuiltInPack getDefaultPack() {
@@ -71,9 +86,9 @@ public class ResourcePacks implements RepositorySource {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "18w43c");
+        map.put("X-Minecraft-Version", "18w44a");
         map.put("X-Minecraft-Pack-Format", String.valueOf(4));
-        map.put("User-Agent", "Minecraft Java/18w43c");
+        map.put("User-Agent", "Minecraft Java/18w44a");
         return map;
     }
 

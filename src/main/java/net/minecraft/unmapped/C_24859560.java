@@ -33,10 +33,10 @@ public class C_24859560 implements Configuration {
             .orElseGet(Stream::empty)
             .collect(Collectors.toList());
         BlockPos blockPos;
-        if (list2.size() != 3) {
-            blockPos = null;
-        } else {
+        if (list2.size() == 3) {
             blockPos = new BlockPos(list2.get(0).intValue(), list2.get(1).intValue(), list2.get(2).intValue());
+        } else {
+            blockPos = null;
         }
 
         return new C_24859560(dynamic.getBoolean("crystalInvulnerable"), list, blockPos);

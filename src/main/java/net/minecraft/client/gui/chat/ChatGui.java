@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.chat;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -11,7 +12,6 @@ import net.minecraft.client.gui.ChatMessage;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.render.TextRenderUtils;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -46,9 +46,9 @@ public class ChatGui extends GuiElement {
 
                 double e = this.getChatScale();
                 int l = MathHelper.ceil(this.getWidth() / e);
-                GlStateManager.m_55305366();
-                GlStateManager.m_36201038(2.0F, 8.0F, 0.0F);
-                GlStateManager.m_55521633(e, e, 1.0);
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(2.0F, 8.0F, 0.0F);
+                GlStateManager.scale(e, e, 1.0);
                 int m = 0;
 
                 for (int n = 0; n + this.scroll < this.trimmedMessages.size() && n < j; n++) {
@@ -75,7 +75,7 @@ public class ChatGui extends GuiElement {
                                 String string = chatMessage.getText().getFormattedString();
                                 GlStateManager.enableBlend();
                                 this.minecraft.textRenderer.drawWithShadow(string, 0.0F, r - 8, 16777215 + (p << 24));
-                                GlStateManager.disableAlphaTest();
+                                GlStateManager.disableAlphaFunc();
                                 GlStateManager.disableBlend();
                             }
                         }
@@ -84,7 +84,7 @@ public class ChatGui extends GuiElement {
 
                 if (bl) {
                     int s = this.minecraft.textRenderer.fontHeight;
-                    GlStateManager.m_36201038(-3.0F, 0.0F, 0.0F);
+                    GlStateManager.translate(-3.0F, 0.0F, 0.0F);
                     int t = k * s + k;
                     int u = m * s + m;
                     int v = this.scroll * u / k;
@@ -97,7 +97,7 @@ public class ChatGui extends GuiElement {
                     }
                 }
 
-                GlStateManager.m_23590488();
+                GlStateManager.popMatrix();
             }
         }
     }

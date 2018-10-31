@@ -1,6 +1,8 @@
 package net.minecraft.client.gui.toast;
 
 import com.google.common.collect.Queues;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.Arrays;
 import java.util.Deque;
 import javax.annotation.Nullable;
@@ -8,8 +10,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 
@@ -102,10 +102,10 @@ public class ToastGui extends GuiElement {
                 this.visibleTime = l;
             }
 
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038(i - 160.0F * this.getVisibility(l), j * 32, 500 + j);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(i - 160.0F * this.getVisibility(l), j * 32, 500 + j);
             Toast.Visibility visibility = this.toast.render(ToastGui.this, l - this.visibleTime);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
             if (visibility != this.visibility) {
                 this.time = l - (int)((1.0F - this.getVisibility(l)) * 600.0F);
                 this.visibility = visibility;

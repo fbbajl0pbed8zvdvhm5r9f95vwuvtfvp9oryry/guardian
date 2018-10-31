@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.control.BodyControl;
@@ -20,6 +21,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.FlyingMobEntity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
@@ -211,7 +213,6 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
         return SoundEvents.ENTITY_PHANTOM_DEATH;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.PHANTOM;
@@ -481,12 +482,32 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
             LivingEntity livingEntity = PhantomEntity.this.getAttackTarget();
             if (livingEntity == null) {
                 return false;
-            } else if (!livingEntity.isAlive()) {
+            }
+
+            if (!livingEntity.isAlive()) {
                 return false;
+            }
+
+            if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator() && !((PlayerEntity)livingEntity).isCreative()) {
+                if (!this.canStart()) {
+                    return false;
+                }
+
+                if (PhantomEntity.this.ticks % 20 == 0) {
+                    List<OcelotEntity> list = PhantomEntity.this.world
+                        .getEntities(OcelotEntity.class, PhantomEntity.this.getShape().expand(16.0), EntityFilter.ALIVE);
+                    if (!list.isEmpty()) {
+                        for (OcelotEntity ocelotEntity : list) {
+                            ocelotEntity.m_10574102();
+                        }
+
+                        return false;
+                    }
+                }
+
+                return true;
             } else {
-                return !(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator() && !((PlayerEntity)livingEntity).isCreative()
-                    ? this.canStart()
-                    : false;
+                return false;
             }
         }
 

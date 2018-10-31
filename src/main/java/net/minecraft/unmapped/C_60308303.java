@@ -32,7 +32,8 @@ public class C_60308303 implements DataProvider {
         Pair.of(new C_49770954(), C_70034155.f_13568358),
         Pair.of(new C_21311657(), C_70034155.f_44304498),
         Pair.of(new C_89378069(), C_70034155.f_42410675),
-        Pair.of(new C_63583284(), C_70034155.f_02220120)
+        Pair.of(new C_63583284(), C_70034155.f_02220120),
+        Pair.of(new C_84442852(), C_70034155.f_33940570)
     );
 
     public C_60308303(DataGenerator dataGenerator) {

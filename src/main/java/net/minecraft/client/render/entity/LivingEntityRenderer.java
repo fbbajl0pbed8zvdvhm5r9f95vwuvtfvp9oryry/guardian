@@ -1,6 +1,9 @@
 package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.MemoryTracker;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.util.List;
@@ -11,10 +14,7 @@ import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.PlayerModelPart;
-import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.DynamicTexture;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
@@ -72,7 +72,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     }
 
     public void render(T livingEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.m_55305366();
+        GlStateManager.pushMatrix();
         GlStateManager.disableCull();
         this.model.attackAnimationProgress = this.getAttackAnimationProgress(livingEntity, h);
         this.model.riding = livingEntity.isRiding();
@@ -122,7 +122,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
                 }
             }
 
-            GlStateManager.enableAlphaTest();
+            GlStateManager.enableAlphaFunc();
             this.model.prepare(livingEntity, q, p, h);
             this.model.setupAnimation(q, p, n, k, m, o, livingEntity);
             if (this.solidRender) {
@@ -138,7 +138,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
                 }
 
                 GlStateManager.tearDownSolidRenderingTextureCombine();
-                GlStateManager.disableColorMaterial();
+                GlStateManager.diableColorMaterial();
                 if (bl) {
                     this.tearDownSolidState();
                 }
@@ -161,26 +161,26 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         }
 
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
-        GlStateManager.enableTexture();
+        GlStateManager.enableBoundTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         GlStateManager.enableCull();
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         super.render(livingEntity, d, e, f, g, h);
     }
 
     public float scale(T livingEntity, float f) {
         GlStateManager.enableRescaleNormal();
-        GlStateManager.m_77345436(-1.0F, -1.0F, 1.0F);
+        GlStateManager.scale(-1.0F, -1.0F, 1.0F);
         this.applyScale(livingEntity, f);
         float g = 0.0625F;
-        GlStateManager.m_36201038(0.0F, -1.501F, 0.0F);
+        GlStateManager.translate(0.0F, -1.501F, 0.0F);
         return 0.0625F;
     }
 
     protected boolean setupSolidState(T livingEntity) {
         GlStateManager.disableLighting();
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
-        GlStateManager.disableTexture();
+        GlStateManager.disableBoundTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         return true;
     }
@@ -188,7 +188,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     protected void tearDownSolidState() {
         GlStateManager.enableLighting();
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
-        GlStateManager.enableTexture();
+        GlStateManager.enableBoundTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
     }
 
@@ -201,12 +201,12 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             }
 
             if (bl2) {
-                GlStateManager.m_85985826(GlStateManager.Profile.TRANSPARENT_MODEL);
+                GlStateManager.setProfile(GlStateManager.Profile.TRANSPARENT_MODEL);
             }
 
             this.model.render(livingEntity, f, g, h, i, j, k);
             if (bl2) {
-                GlStateManager.m_40276143(GlStateManager.Profile.TRANSPARENT_MODEL);
+                GlStateManager.unsetProfile(GlStateManager.Profile.TRANSPARENT_MODEL);
             }
         }
     }
@@ -233,29 +233,29 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         }
 
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
-        GlStateManager.enableTexture();
-        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, 8448);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, GLX.GL_TEXTURE0);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PRIMARY_COLOR);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 7681);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_TEXTURE0);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GlStateManager.enableBoundTexture();
+        GlStateManager.texEnv(8960, 8704, GLX.f_35825039);
+        GlStateManager.texEnv(8960, GLX.f_75576345, 8448);
+        GlStateManager.texEnv(8960, GLX.f_00025418, GLX.GL_TEXTURE0);
+        GlStateManager.texEnv(8960, GLX.f_12273186, GLX.f_41698755);
+        GlStateManager.texEnv(8960, GLX.f_46896304, 768);
+        GlStateManager.texEnv(8960, GLX.f_04149705, 768);
+        GlStateManager.texEnv(8960, GLX.f_79691753, 7681);
+        GlStateManager.texEnv(8960, GLX.f_83994298, GLX.GL_TEXTURE0);
+        GlStateManager.texEnv(8960, GLX.f_41745420, 770);
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
-        GlStateManager.enableTexture();
-        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, GLX.GL_INTERPOLATE);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, GLX.GL_CONSTANT);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE2_RGB, GLX.GL_CONSTANT);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND2_RGB, 770);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 7681);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_PREVIOUS);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GlStateManager.enableBoundTexture();
+        GlStateManager.texEnv(8960, 8704, GLX.f_35825039);
+        GlStateManager.texEnv(8960, GLX.f_75576345, GLX.f_39956884);
+        GlStateManager.texEnv(8960, GLX.f_00025418, GLX.f_69878237);
+        GlStateManager.texEnv(8960, GLX.f_12273186, GLX.f_43770440);
+        GlStateManager.texEnv(8960, GLX.f_74966178, GLX.f_69878237);
+        GlStateManager.texEnv(8960, GLX.f_46896304, 768);
+        GlStateManager.texEnv(8960, GLX.f_04149705, 768);
+        GlStateManager.texEnv(8960, GLX.f_12473910, 770);
+        GlStateManager.texEnv(8960, GLX.f_79691753, 7681);
+        GlStateManager.texEnv(8960, GLX.f_83994298, GLX.f_43770440);
+        GlStateManager.texEnv(8960, GLX.f_41745420, 770);
         ((Buffer)this.tintBuffer).position(0);
         if (bl3) {
             this.tintBuffer.put(1.0F);
@@ -275,68 +275,68 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
 
         ((Buffer)this.tintBuffer).flip();
         GlStateManager.texEnv(8960, 8705, this.tintBuffer);
-        GlStateManager.activeTexture(GLX.GL_TEXTURE2);
-        GlStateManager.enableTexture();
+        GlStateManager.activeTexture(GLX.f_13326673);
+        GlStateManager.enableBoundTexture();
         GlStateManager.bindTexture(WHITE_TEXTURE.getGlId());
-        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, 8448);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, GLX.GL_PREVIOUS);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_TEXTURE1);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 7681);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_PREVIOUS);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GlStateManager.texEnv(8960, 8704, GLX.f_35825039);
+        GlStateManager.texEnv(8960, GLX.f_75576345, 8448);
+        GlStateManager.texEnv(8960, GLX.f_00025418, GLX.f_43770440);
+        GlStateManager.texEnv(8960, GLX.f_12273186, GLX.GL_TEXTURE1);
+        GlStateManager.texEnv(8960, GLX.f_46896304, 768);
+        GlStateManager.texEnv(8960, GLX.f_04149705, 768);
+        GlStateManager.texEnv(8960, GLX.f_79691753, 7681);
+        GlStateManager.texEnv(8960, GLX.f_83994298, GLX.f_43770440);
+        GlStateManager.texEnv(8960, GLX.f_41745420, 770);
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         return true;
     }
 
     protected void tearDownOverlayColor() {
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
-        GlStateManager.enableTexture();
-        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, 8448);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, GLX.GL_TEXTURE0);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PRIMARY_COLOR);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 8448);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_TEXTURE0);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_ALPHA, GLX.GL_PRIMARY_COLOR);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_ALPHA, 770);
+        GlStateManager.enableBoundTexture();
+        GlStateManager.texEnv(8960, 8704, GLX.f_35825039);
+        GlStateManager.texEnv(8960, GLX.f_75576345, 8448);
+        GlStateManager.texEnv(8960, GLX.f_00025418, GLX.GL_TEXTURE0);
+        GlStateManager.texEnv(8960, GLX.f_12273186, GLX.f_41698755);
+        GlStateManager.texEnv(8960, GLX.f_46896304, 768);
+        GlStateManager.texEnv(8960, GLX.f_04149705, 768);
+        GlStateManager.texEnv(8960, GLX.f_79691753, 8448);
+        GlStateManager.texEnv(8960, GLX.f_83994298, GLX.GL_TEXTURE0);
+        GlStateManager.texEnv(8960, GLX.f_16628742, GLX.f_41698755);
+        GlStateManager.texEnv(8960, GLX.f_41745420, 770);
+        GlStateManager.texEnv(8960, GLX.f_01509021, 770);
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
-        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, 8448);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, 5890);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 8448);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, 5890);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.activeTexture(GLX.GL_TEXTURE2);
-        GlStateManager.disableTexture();
+        GlStateManager.texEnv(8960, 8704, GLX.f_35825039);
+        GlStateManager.texEnv(8960, GLX.f_75576345, 8448);
+        GlStateManager.texEnv(8960, GLX.f_46896304, 768);
+        GlStateManager.texEnv(8960, GLX.f_04149705, 768);
+        GlStateManager.texEnv(8960, GLX.f_00025418, 5890);
+        GlStateManager.texEnv(8960, GLX.f_12273186, GLX.f_43770440);
+        GlStateManager.texEnv(8960, GLX.f_79691753, 8448);
+        GlStateManager.texEnv(8960, GLX.f_41745420, 770);
+        GlStateManager.texEnv(8960, GLX.f_83994298, 5890);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.activeTexture(GLX.f_13326673);
+        GlStateManager.disableBoundTexture();
         GlStateManager.bindTexture(0);
-        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, 8448);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, 5890);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
-        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 8448);
-        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
-        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, 5890);
+        GlStateManager.texEnv(8960, 8704, GLX.f_35825039);
+        GlStateManager.texEnv(8960, GLX.f_75576345, 8448);
+        GlStateManager.texEnv(8960, GLX.f_46896304, 768);
+        GlStateManager.texEnv(8960, GLX.f_04149705, 768);
+        GlStateManager.texEnv(8960, GLX.f_00025418, 5890);
+        GlStateManager.texEnv(8960, GLX.f_12273186, GLX.f_43770440);
+        GlStateManager.texEnv(8960, GLX.f_79691753, 8448);
+        GlStateManager.texEnv(8960, GLX.f_41745420, 770);
+        GlStateManager.texEnv(8960, GLX.f_83994298, 5890);
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
     }
 
     protected void applyTranslation(T livingEntity, double d, double e, double f) {
-        GlStateManager.m_36201038((float)d, (float)e, (float)f);
+        GlStateManager.translate((float)d, (float)e, (float)f);
     }
 
     protected void applyRotation(T livingEntity, float f, float g, float h) {
-        GlStateManager.m_51248307(180.0F - g, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(180.0F - g, 0.0F, 1.0F, 0.0F);
         if (livingEntity.deathTicks > 0) {
             float i = (livingEntity.deathTicks + h - 1.0F) / 20.0F * 1.6F;
             i = MathHelper.sqrt(i);
@@ -344,17 +344,17 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
                 i = 1.0F;
             }
 
-            GlStateManager.m_51248307(i * this.getDeathYaw(livingEntity), 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotate(i * this.getDeathYaw(livingEntity), 0.0F, 0.0F, 1.0F);
         } else if (livingEntity.isDoingSpinAttack()) {
-            GlStateManager.m_51248307(-90.0F - livingEntity.pitch, 1.0F, 0.0F, 0.0F);
-            GlStateManager.m_51248307((livingEntity.ticks + h) * -75.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(-90.0F - livingEntity.pitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate((livingEntity.ticks + h) * -75.0F, 0.0F, 1.0F, 0.0F);
         } else if (livingEntity.hasCustomName() || livingEntity instanceof PlayerEntity) {
             String string = Formatting.strip(livingEntity.getName().getString());
             if (string != null
                 && ("Dinnerbone".equals(string) || "Grumm".equals(string))
                 && (!(livingEntity instanceof PlayerEntity) || ((PlayerEntity)livingEntity).isModelPartVisible(PlayerModelPart.CAPE))) {
-                GlStateManager.m_36201038(0.0F, livingEntity.height + 0.1F, 0.0F);
-                GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.translate(0.0F, livingEntity.height + 0.1F, 0.0F);
+                GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
             }
         }
     }

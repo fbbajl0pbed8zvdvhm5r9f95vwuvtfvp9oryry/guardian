@@ -1,10 +1,10 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.WitchItemInHandLayer;
 import net.minecraft.client.render.model.entity.WitchModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.resource.Identifier;
 
@@ -32,7 +32,7 @@ public class WitchRenderer extends MobRenderer<WitchEntity> {
 
     protected void applyScale(WitchEntity witchEntity, float f) {
         float g = 0.9375F;
-        GlStateManager.m_77345436(0.9375F, 0.9375F, 0.9375F);
+        GlStateManager.scale(0.9375F, 0.9375F, 0.9375F);
     }
 }
 

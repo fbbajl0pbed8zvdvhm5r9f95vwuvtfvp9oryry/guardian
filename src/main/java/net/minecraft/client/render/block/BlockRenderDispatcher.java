@@ -1,12 +1,12 @@
 package net.minecraft.client.render.block;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BasicBakedModel;
 import net.minecraft.client.world.color.BlockColors;
@@ -42,7 +42,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
             BakedModel bakedModel = this.modelShaper.getModel(blockState);
             long l = blockState.getSeed(blockPos);
             BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, this.random, l).build();
-            this.modelRenderer.render(blockBiomeView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true, this.random, l);
+            this.modelRenderer.render(blockBiomeView, bakedModel2, blockState, blockPos, Tessellator.getInstance().getBuffer(), true, this.random, l);
         }
     }
 

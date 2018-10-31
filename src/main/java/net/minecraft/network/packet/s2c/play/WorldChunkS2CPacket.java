@@ -11,11 +11,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtLongArray;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 
@@ -23,6 +25,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int chunkX;
     private int chunkZ;
     private int sections;
+    private NbtCompound f_40641193;
     private byte[] data;
     private List<NbtCompound> blockEntities;
     private boolean full;
@@ -34,13 +37,21 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.chunkX = worldChunk.chunkX;
         this.chunkZ = worldChunk.chunkZ;
         this.full = i == 65535;
+        this.f_40641193 = new NbtCompound();
+
+        for (Entry<HeightMap.Type, HeightMap> entry : worldChunk.getHeightMapTypes()) {
+            if (entry.getKey().m_06313047()) {
+                this.f_40641193.put(entry.getKey().getId(), new NbtLongArray(entry.getValue().getRawData()));
+            }
+        }
+
         this.data = new byte[this.findBufferSize(worldChunk, i)];
         this.sections = this.writeChunkData(new PacketByteBuf(this.getWriteBuffer()), worldChunk, i);
         this.blockEntities = Lists.newArrayList();
 
-        for (Entry<BlockPos, BlockEntity> entry : worldChunk.getBlockEntities().entrySet()) {
-            BlockPos blockPos = entry.getKey();
-            BlockEntity blockEntity = entry.getValue();
+        for (Entry<BlockPos, BlockEntity> entry2 : worldChunk.getBlockEntities().entrySet()) {
+            BlockPos blockPos = entry2.getKey();
+            BlockEntity blockEntity = entry2.getValue();
             int j = blockPos.getY() >> 4;
             if (this.isFull() || (i & 1 << j) != 0) {
                 NbtCompound nbtCompound = blockEntity.toNbt();
@@ -55,6 +66,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.chunkZ = packetByteBuf.readInt();
         this.full = packetByteBuf.readBoolean();
         this.sections = packetByteBuf.readVarInt();
+        this.f_40641193 = packetByteBuf.readNbtCompound();
         int i = packetByteBuf.readVarInt();
         if (i > 2097152) {
             throw new RuntimeException("Chunk Packet trying to allocate too much memory on read.");
@@ -76,6 +88,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeInt(this.chunkZ);
         packetByteBuf.writeBoolean(this.full);
         packetByteBuf.writeVarInt(this.sections);
+        packetByteBuf.writeNbtCompound(this.f_40641193);
         packetByteBuf.writeVarInt(this.data.length);
         packetByteBuf.writeBytes(this.data);
         packetByteBuf.writeVarInt(this.blockEntities.size());
@@ -160,6 +173,11 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public int getSections() {
         return this.sections;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public NbtCompound m_21247459() {
+        return this.f_40641193;
     }
 
     @Environment(EnvType.CLIENT)

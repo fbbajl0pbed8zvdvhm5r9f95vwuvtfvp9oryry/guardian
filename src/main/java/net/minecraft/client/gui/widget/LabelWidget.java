@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.widget;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class LabelWidget extends GuiElement implements GuiEventListener {
@@ -28,7 +28,7 @@ public class LabelWidget extends GuiElement implements GuiEventListener {
     public void render(int i, int j, float f) {
         if (this.visible) {
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(
+            GlStateManager.blendFunc(
                 GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                 GlStateManager.SourceFactor.ONE,

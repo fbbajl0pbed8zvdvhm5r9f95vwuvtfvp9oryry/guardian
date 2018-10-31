@@ -1,6 +1,8 @@
 package net.minecraft.client.gui.recipebook;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import java.util.Iterator;
@@ -19,8 +21,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.RecipeBookTabButton;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.ToggleButton;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.Language;
 import net.minecraft.client.resource.language.LanguageManager;
@@ -221,10 +221,10 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         if (this.isGuiOpen()) {
             Lighting.turnOnGui();
             GlStateManager.disableLighting();
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038(0.0F, 0.0F, 100.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(0.0F, 0.0F, 100.0F);
             this.minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             int k = (this.width - 147) / 2 - this.offset;
             int l = (this.height - 166) / 2;
             this.drawTexture(k, l, 1, 1, 147, 166);
@@ -237,7 +237,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
 
             this.filterButton.render(i, j, f);
             this.page.render(k, l, i, j, f);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         }
     }
 

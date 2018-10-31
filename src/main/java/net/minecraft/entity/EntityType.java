@@ -107,6 +107,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_22685453;
+import net.minecraft.unmapped.C_45492595;
 import net.minecraft.unmapped.C_91679108;
 import net.minecraft.unmapped.C_93955679;
 import net.minecraft.util.Utils;
@@ -131,6 +132,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<BatEntity> BAT = register("bat", EntityType.Builder.of(BatEntity.class, BatEntity::new));
     public static final EntityType<BlazeEntity> BLAZE = register("blaze", EntityType.Builder.of(BlazeEntity.class, BlazeEntity::new));
     public static final EntityType<BoatEntity> BOAT = register("boat", EntityType.Builder.of(BoatEntity.class, BoatEntity::new));
+    public static final EntityType<OcelotEntity> CAT = register("cat", EntityType.Builder.of(OcelotEntity.class, OcelotEntity::new));
     public static final EntityType<CaveSpiderEntity> CAVE_SPIDER = register("cave_spider", EntityType.Builder.of(CaveSpiderEntity.class, CaveSpiderEntity::new));
     public static final EntityType<ChickenEntity> CHICKEN = register("chicken", EntityType.Builder.of(ChickenEntity.class, ChickenEntity::new));
     public static final EntityType<CodEntity> COD = register("cod", EntityType.Builder.of(CodEntity.class, CodEntity::new));
@@ -209,7 +211,7 @@ public class EntityType<T extends Entity> {
     );
     public static final EntityType<MuleEntity> MULE = register("mule", EntityType.Builder.of(MuleEntity.class, MuleEntity::new));
     public static final EntityType<MooshroomEntity> MOOSHROOM = register("mooshroom", EntityType.Builder.of(MooshroomEntity.class, MooshroomEntity::new));
-    public static final EntityType<OcelotEntity> OCELOT = register("ocelot", EntityType.Builder.of(OcelotEntity.class, OcelotEntity::new));
+    public static final EntityType<C_45492595> OCELOT = register("ocelot", EntityType.Builder.of(C_45492595.class, C_45492595::new));
     public static final EntityType<PaintingEntity> PAINTING = register("painting", EntityType.Builder.of(PaintingEntity.class, PaintingEntity::new));
     public static final EntityType<C_93955679> PANDA = register("panda", EntityType.Builder.of(C_93955679.class, C_93955679::new));
     public static final EntityType<ParrotEntity> PARROT = register("parrot", EntityType.Builder.of(ParrotEntity.class, ParrotEntity::new));
@@ -500,7 +502,7 @@ public class EntityType<T extends Entity> {
             Type<?> type = null;
             if (this.serializable) {
                 try {
-                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1903)).getChoiceType(TypeReferences.ENTITY_TREE, string);
+                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1907)).getChoiceType(TypeReferences.ENTITY_TREE, string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

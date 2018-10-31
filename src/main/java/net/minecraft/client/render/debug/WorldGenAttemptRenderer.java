@@ -1,15 +1,15 @@
 package net.minecraft.client.render.debug;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
@@ -44,18 +44,18 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
         double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
         double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
         double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
-        GlStateManager.m_55305366();
+        GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
+        GlStateManager.blendFunc(
             GlStateManager.SourceFactor.SRC_ALPHA,
             GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        GlStateManager.disableTexture();
+        GlStateManager.disableBoundTexture();
         new BlockPos(playerEntity.x, 0.0, playerEntity.z);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
         for (int i = 0; i < this.positions.size(); i++) {
@@ -77,9 +77,9 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
             );
         }
 
-        tesselator.end();
-        GlStateManager.enableTexture();
-        GlStateManager.m_23590488();
+        tessellator.end();
+        GlStateManager.enableBoundTexture();
+        GlStateManager.popMatrix();
     }
 }
 

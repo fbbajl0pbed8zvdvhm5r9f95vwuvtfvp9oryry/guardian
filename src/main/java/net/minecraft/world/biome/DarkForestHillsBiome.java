@@ -82,7 +82,7 @@ public final class DarkForestHillsBiome extends Biome {
                     Feature.OAK_TREE,
                     Configuration.NONE
                 ),
-                FeatureDecorator.ROOFED_TREE,
+                FeatureDecorator.DARK_OAK_TREE,
                 DecoratorConfiguration.NONE
             )
         );

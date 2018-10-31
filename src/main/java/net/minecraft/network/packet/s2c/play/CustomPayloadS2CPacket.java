@@ -9,14 +9,14 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.resource.Identifier;
 
 public class CustomPayloadS2CPacket implements Packet<ClientPlayPacketHandler> {
-    public static final Identifier TRADER_LIST = new Identifier("minecraft:trader_list");
-    public static final Identifier BRAND = new Identifier("minecraft:brand");
-    public static final Identifier BOOK_OPEN = new Identifier("minecraft:book_open");
-    public static final Identifier DEBUG_PATH = new Identifier("minecraft:debug/path");
-    public static final Identifier DEBUG_NEIGHBORS_UPDATE = new Identifier("minecraft:debug/neighbors_update");
-    public static final Identifier DEBUG_CAVES = new Identifier("minecraft:debug/caves");
-    public static final Identifier DEBUG_STRUCTURES = new Identifier("minecraft:debug/structures");
-    public static final Identifier DEBUG_WORLDGEN_ATTEMPT = new Identifier("minecraft:debug/worldgen_attempt");
+    public static final Identifier TRADER_LIST = new Identifier("trader_list");
+    public static final Identifier BRAND = new Identifier("brand");
+    public static final Identifier BOOK_OPEN = new Identifier("book_open");
+    public static final Identifier DEBUG_PATH = new Identifier("debug/path");
+    public static final Identifier DEBUG_NEIGHBORS_UPDATE = new Identifier("debug/neighbors_update");
+    public static final Identifier DEBUG_CAVES = new Identifier("debug/caves");
+    public static final Identifier DEBUG_STRUCTURES = new Identifier("debug/structures");
+    public static final Identifier DEBUG_WORLDGEN_ATTEMPT = new Identifier("debug/worldgen_attempt");
     private Identifier channel;
     private PacketByteBuf data;
 

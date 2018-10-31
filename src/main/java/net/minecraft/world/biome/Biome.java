@@ -101,7 +101,7 @@ public abstract class Biome {
     public static <F extends Configuration, D extends DecoratorConfiguration> C_62232938<?> configureFeature(
         Feature<F> feature, F configuration, FeatureDecorator<D> featureDecorator, D decoratorConfiguration
     ) {
-        Feature<ConfiguredFeature> feature2 = feature instanceof FlowerFeature ? Feature.STRUCTURES : Feature.DECORATED_FEATURE;
+        Feature<ConfiguredFeature> feature2 = feature instanceof FlowerFeature ? Feature.STRUCTURES : Feature.DECORATED;
         return new C_62232938<>(feature2, new ConfiguredFeature(feature, configuration, featureDecorator, decoratorConfiguration));
     }
 

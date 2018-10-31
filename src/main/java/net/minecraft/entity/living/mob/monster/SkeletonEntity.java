@@ -1,6 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
-import javax.annotation.Nullable;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.damage.DamageSource;
@@ -20,7 +20,6 @@ public class SkeletonEntity extends AbstractSkeletonEntity {
         super(EntityType.SKELETON, world);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SKELETON;
@@ -47,11 +46,12 @@ public class SkeletonEntity extends AbstractSkeletonEntity {
     }
 
     @Override
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
-        if (damageSource.getAttacker() instanceof CreeperEntity) {
-            CreeperEntity creeperEntity = (CreeperEntity)damageSource.getAttacker();
-            if (creeperEntity.isCharged() && creeperEntity.shouldDropMobHead()) {
+    protected void dropEquipment(DamageSource damageSource, int i, boolean bl) {
+        super.dropEquipment(damageSource, i, bl);
+        Entity entity = damageSource.getAttacker();
+        if (entity instanceof CreeperEntity) {
+            CreeperEntity creeperEntity = (CreeperEntity)entity;
+            if (creeperEntity.shouldDropMobHead()) {
                 creeperEntity.addMobHeadDrop();
                 this.dropItem(Items.SKELETON_SKULL);
             }

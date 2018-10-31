@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.spectator;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
@@ -56,13 +56,13 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
     protected void renderMenu(float f, int i, float g, SpectatorMenuPage spectatorMenuPage) {
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
+        GlStateManager.blendFunc(
             GlStateManager.SourceFactor.SRC_ALPHA,
             GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, f);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, f);
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         this.drawTexture(i - 91, g, 0, 0, 182, 22);
         if (spectatorMenuPage.getSelectedSlot() >= 0) {
@@ -84,12 +84,12 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         this.minecraft.getTextureManager().bind(SPECTATOR_WIDGETS_LOCATION);
         if (spectatorMenuItem != SpectatorMenu.EMPTY_SLOT) {
             int k = (int)(g * 255.0F);
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038(j, f, 0.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(j, f, 0.0F);
             float h = spectatorMenuItem.isEnabled() ? 1.0F : 0.25F;
-            GlStateManager.m_64365553(h, h, h, g);
+            GlStateManager.color(h, h, h, g);
             spectatorMenuItem.render(h, k);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
             String string = String.valueOf(this.minecraft.options.hotbarKeyBindings[i].getDisplayName());
             if (k > 3 && spectatorMenuItem.isEnabled()) {
                 this.minecraft
@@ -109,9 +109,9 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
             if (string != null) {
                 int j = (this.minecraft.window.getGuiScaledWidth() - this.minecraft.textRenderer.getWidth(string)) / 2;
                 int k = this.minecraft.window.getGuiScaledHeight() - 35;
-                GlStateManager.m_55305366();
+                GlStateManager.pushMatrix();
                 GlStateManager.enableBlend();
-                GlStateManager.blendFuncSeparate(
+                GlStateManager.blendFunc(
                     GlStateManager.SourceFactor.SRC_ALPHA,
                     GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                     GlStateManager.SourceFactor.ONE,
@@ -119,7 +119,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
                 );
                 this.minecraft.textRenderer.drawWithShadow(string, j, k, 16777215 + (i << 24));
                 GlStateManager.disableBlend();
-                GlStateManager.m_23590488();
+                GlStateManager.popMatrix();
             }
         }
     }

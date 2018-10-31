@@ -119,8 +119,12 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         return map;
     }
 
+    protected FurnaceBlockEntity(BlockEntityType<?> blockEntityType) {
+        super(blockEntityType);
+    }
+
     public FurnaceBlockEntity() {
-        super(BlockEntityType.FURNACE);
+        this(BlockEntityType.FURNACE);
     }
 
     @Override

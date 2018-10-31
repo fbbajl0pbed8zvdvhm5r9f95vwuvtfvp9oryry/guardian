@@ -2,6 +2,10 @@ package net.minecraft.client;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayDeque;
@@ -58,10 +62,6 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleType;
@@ -223,15 +223,15 @@ public class ParticleManager {
     }
 
     private void tickParticles(int i) {
-        this.world.profiler.push(String.valueOf(i));
+        this.world.m_29372137().push(String.valueOf(i));
 
         for (int j = 0; j < 2; j++) {
-            this.world.profiler.push(String.valueOf(j));
+            this.world.m_29372137().push(String.valueOf(j));
             this.tickParticles(this.particles[i][j]);
-            this.world.profiler.pop();
+            this.world.m_29372137().pop();
         }
 
-        this.world.profiler.pop();
+        this.world.m_29372137().pop();
     }
 
     private void tickParticles(Queue<Particle> queue) {
@@ -280,7 +280,7 @@ public class ParticleManager {
         Particle.lerpCameraZ = entity.prevZ + (entity.z - entity.prevZ) * f;
         Particle.cameraPos = entity.getRotationVec(f);
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        GlStateManager.blendFactor(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.alphaFunc(516, 0.003921569F);
 
         for (int l = 0; l < 3; l++) {
@@ -303,9 +303,9 @@ public class ParticleManager {
                             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
                     }
 
-                    GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
-                    Tesselator tesselator = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder = tesselator.getBuffer();
+                    GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+                    Tessellator tessellator = Tessellator.getInstance();
+                    BufferBuilder bufferBuilder = tessellator.getBuffer();
                     bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);
 
                     for (Particle particle : this.particles[l][m]) {
@@ -329,7 +329,7 @@ public class ParticleManager {
                         }
                     }
 
-                    tesselator.end();
+                    tessellator.end();
                 }
             }
         }
@@ -353,8 +353,8 @@ public class ParticleManager {
         for (int l = 0; l < 2; l++) {
             Queue<Particle> queue = this.particles[3][l];
             if (!queue.isEmpty()) {
-                Tesselator tesselator = Tesselator.getInstance();
-                BufferBuilder bufferBuilder = tesselator.getBuffer();
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
 
                 for (Particle particle : queue) {
                     particle.render(bufferBuilder, entity, f, g, k, h, i, j);

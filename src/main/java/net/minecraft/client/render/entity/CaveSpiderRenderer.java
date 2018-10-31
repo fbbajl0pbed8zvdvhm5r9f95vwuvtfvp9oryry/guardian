@@ -1,8 +1,8 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
 import net.minecraft.resource.Identifier;
 
@@ -16,7 +16,7 @@ public class CaveSpiderRenderer extends SpiderRenderer<CaveSpiderEntity> {
     }
 
     protected void applyScale(CaveSpiderEntity caveSpiderEntity, float f) {
-        GlStateManager.m_77345436(0.7F, 0.7F, 0.7F);
+        GlStateManager.scale(0.7F, 0.7F, 0.7F);
     }
 
     protected Identifier getTextureLocation(CaveSpiderEntity caveSpiderEntity) {

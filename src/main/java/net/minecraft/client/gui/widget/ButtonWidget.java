@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.widget;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
@@ -55,17 +55,17 @@ public abstract class ButtonWidget extends GuiElement implements GuiEventListene
             Minecraft minecraft = Minecraft.getInstance();
             TextRenderer textRenderer = minecraft.textRenderer;
             minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             int k = this.getYImage(this.hovered);
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(
+            GlStateManager.blendFunc(
                 GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                 GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ZERO
             );
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+            GlStateManager.blendFactor(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             this.drawTexture(this.x, this.y, 0, 46 + k * 20, this.width / 2, this.height);
             this.drawTexture(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + k * 20, this.width / 2, this.height);
             this.renderBackground(minecraft, i, j);

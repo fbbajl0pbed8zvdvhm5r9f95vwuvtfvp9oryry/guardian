@@ -6,6 +6,7 @@ import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.Configuration;
@@ -58,5 +59,11 @@ public interface ChunkGenerator<C extends ChunkGeneratorSettings> {
         protoChunk.setStatus(ChunkStatus.NOISE);
         return protoChunk.addHeightMap(type);
     }
+
+    void m_49110382(WorldAccess worldAccess, ChunkAccess chunkAccess, ChunkGenerator<?> chunkGenerator);
+
+    void m_99640899(WorldAccess worldAccess, ChunkAccess chunkAccess, ChunkGenerator<?> chunkGenerator);
+
+    void m_56763669(WorldAccess worldAccess, ChunkAccess chunkAccess, ChunkGenerator<?> chunkGenerator);
 }
 

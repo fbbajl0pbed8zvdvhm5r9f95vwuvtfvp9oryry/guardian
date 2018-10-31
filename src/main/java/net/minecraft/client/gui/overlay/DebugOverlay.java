@@ -2,6 +2,8 @@ package net.minecraft.client.gui.overlay;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.datafixers.DataFixUtils;
 import java.util.List;
 import java.util.Locale;
@@ -18,13 +20,12 @@ import net.minecraft.client.FrameTimeLogger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.network.Connection;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.Formatting;
 import net.minecraft.unmapped.C_04050123;
@@ -67,14 +68,14 @@ public class DebugOverlay extends GuiElement {
     }
 
     public void render() {
-        this.minecraft.profiler.push("debug");
-        GlStateManager.m_55305366();
+        this.minecraft.m_04248554().push("debug");
+        GlStateManager.pushMatrix();
         Entity entity = this.minecraft.getCamera();
         this.f_85392259 = entity.rayTrace(20.0, 0.0F, RayTraceFluidContext.NEVER);
         this.f_78594099 = entity.rayTrace(20.0, 0.0F, RayTraceFluidContext.ALWAYS);
         this.drawGameInfo();
         this.drawSystemInfo();
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         if (this.minecraft.options.debugTpsEnabled) {
             int i = this.minecraft.window.getGuiScaledWidth();
             this.m_68151160(this.minecraft.getFrameTimeLogger(), 0, i / 2, true);
@@ -84,7 +85,7 @@ public class DebugOverlay extends GuiElement {
             }
         }
 
-        this.minecraft.profiler.pop();
+        this.minecraft.m_04248554().pop();
     }
 
     protected void drawGameInfo() {
@@ -142,7 +143,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w43c (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w44a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
@@ -181,7 +182,7 @@ public class DebugOverlay extends GuiElement {
         World world = this.m_26087298();
         SavedForcedChunkData savedForcedChunkData = world.loadSavedData(dimensionType, SavedForcedChunkData::new, "chunks");
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w43c ("
+            "Minecraft 18w44a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -293,12 +294,18 @@ public class DebugOverlay extends GuiElement {
         );
     }
 
+    @Nullable
     private WorldChunk m_66518685() {
         if (this.f_07270911 == null) {
             IntegratedServer integratedServer = this.minecraft.getServer();
-            if (integratedServer != null && integratedServer.getWorld(this.minecraft.world.dimension.getType()) != null) {
-                this.f_07270911 = integratedServer.submit(() -> this.m_26087298().getChunkAt(this.f_99616116.x, this.f_99616116.z));
-            } else {
+            if (integratedServer != null) {
+                ServerWorld serverWorld = integratedServer.getWorld(this.minecraft.world.dimension.getType());
+                if (serverWorld != null) {
+                    this.f_07270911 = serverWorld.m_93951337(this.f_99616116.x, this.f_99616116.z, false);
+                }
+            }
+
+            if (this.f_07270911 == null) {
                 this.f_07270911 = CompletableFuture.completedFuture(this.m_30569687());
             }
         }
@@ -324,7 +331,7 @@ public class DebugOverlay extends GuiElement {
             String.format("Mem: % 2d%% %03d/%03dMB", o * 100L / l, convertBytesToMegaBytes(o), convertBytesToMegaBytes(l)),
             String.format("Allocated: % 2d%% %03dMB", m * 100L / l, convertBytesToMegaBytes(m)),
             "",
-            String.format("CPU: %s", GLX.getCpuInfo()),
+            String.format("CPU: %s", GLX.m_24812603()),
             "",
             String.format("Display: %dx%d (%s)", Minecraft.getInstance().window.getWidth(), Minecraft.getInstance().window.getHeight(), GLX.m_54460475()),
             GLX.m_79901666(),
@@ -390,7 +397,7 @@ public class DebugOverlay extends GuiElement {
     }
 
     private void m_68151160(FrameTimeLogger frameTimeLogger, int i, int j, boolean bl) {
-        GlStateManager.disableDepthTest();
+        GlStateManager.disableDepth();
         int k = frameTimeLogger.getStartTime();
         int l = frameTimeLogger.getEndTime();
         long[] ls = frameTimeLogger.getFrameTimes();
@@ -447,7 +454,7 @@ public class DebugOverlay extends GuiElement {
             this.drawHorizontalLine(i, i + p - 1, v - 60 + this.minecraft.options.fpsLimit / 2, -16711681);
         }
 
-        GlStateManager.enableDepthTest();
+        GlStateManager.enableDepth();
     }
 
     private int getFrameColor(int i, int j, int k, int l) {

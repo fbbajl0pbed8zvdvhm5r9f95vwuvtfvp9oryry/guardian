@@ -2,6 +2,11 @@ package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
@@ -16,11 +21,6 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.EntityType;
@@ -162,20 +162,20 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     private void renderSlot(int i, int j, int k, int l) {
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(STATS_ICONS_LOCATION);
         float f = 0.0078125F;
         float g = 0.0078125F;
         int m = 18;
         int n = 18;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(i + 0, j + 18, this.drawOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
         bufferBuilder.vertex(i + 18, j + 18, this.drawOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
         bufferBuilder.vertex(i + 18, j + 0, this.drawOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
         bufferBuilder.vertex(i + 0, j + 0, this.drawOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-        tesselator.end();
+        tessellator.end();
     }
 
     @Environment(EnvType.CLIENT)
@@ -342,7 +342,7 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Override
-        protected void renderHeader(int i, int j, Tesselator tesselator) {
+        protected void renderHeader(int i, int j, Tessellator tessellator) {
             if (!this.minecraft.mouseHandler.isLeftPressed()) {
                 this.f_48536713 = -1;
             }
@@ -358,7 +358,7 @@ public class StatsScreen extends Screen implements StatsListener {
             }
 
             for (int n = 0; n < this.f_70423008.length; n++) {
-                int o = this.f_48536713 != n ? 0 : 1;
+                int o = this.f_48536713 == n ? 1 : 0;
                 StatsScreen.this.renderSlot(i + StatsScreen.this.m_90756019(n) - 18 + o, j + 1 + o, 18 * this.f_70423008[n], 18);
             }
         }

@@ -1,41 +1,48 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.entity.OcelotModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_27243214;
+import net.minecraft.unmapped.C_92856905;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 
 @Environment(EnvType.CLIENT)
 public class OcelotRenderer extends MobRenderer<OcelotEntity> {
-    private static final Identifier BLACK_CAT_LOCATION = new Identifier("textures/entity/cat/black.png");
-    private static final Identifier OCELOT_LOCATION = new Identifier("textures/entity/cat/ocelot.png");
-    private static final Identifier RED_CAT_LOCATION = new Identifier("textures/entity/cat/red.png");
-    private static final Identifier SIAMESE_CAT_LOCATION = new Identifier("textures/entity/cat/siamese.png");
-
     public OcelotRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new OcelotModel(), 0.4F);
+        super(entityRenderDispatcher, new C_92856905(0.0F), 0.4F);
+        this.addLayer(new C_27243214(this));
     }
 
+    @Nullable
     protected Identifier getTextureLocation(OcelotEntity ocelotEntity) {
-        switch (ocelotEntity.getVariant()) {
-            case 0:
-            default:
-                return OCELOT_LOCATION;
-            case 1:
-                return BLACK_CAT_LOCATION;
-            case 2:
-                return RED_CAT_LOCATION;
-            case 3:
-                return SIAMESE_CAT_LOCATION;
-        }
+        return ocelotEntity.m_24382210();
     }
 
     protected void applyScale(OcelotEntity ocelotEntity, float f) {
         super.applyScale(ocelotEntity, f);
-        if (ocelotEntity.isTamed()) {
-            GlStateManager.m_77345436(0.8F, 0.8F, 0.8F);
+        GlStateManager.scale(0.8F, 0.8F, 0.8F);
+    }
+
+    protected void applyRotation(OcelotEntity ocelotEntity, float f, float g, float h) {
+        super.applyRotation(ocelotEntity, f, g, h);
+        float i = ocelotEntity.m_06523084(h);
+        if (i > 0.0F) {
+            GlStateManager.translate(0.4F * i, 0.15F * i, 0.1F * i);
+            GlStateManager.rotate(this.getRotatedAngle(0.0F, 90.0F, i), 0.0F, 0.0F, 1.0F);
+            BlockPos blockPos = new BlockPos(ocelotEntity);
+
+            for (PlayerEntity playerEntity : ocelotEntity.world.getEntities(PlayerEntity.class, new Box(blockPos).grown(2.0, 2.0, 2.0))) {
+                if (playerEntity.isSleeping()) {
+                    GlStateManager.translate(0.15F * i, 0.0F, 0.0F);
+                    break;
+                }
+            }
         }
     }
 }

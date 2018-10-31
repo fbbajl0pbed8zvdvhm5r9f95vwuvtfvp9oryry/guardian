@@ -529,7 +529,7 @@ public abstract class PlayerManager {
         double e = entity.z;
         double f = 8.0;
         float g = entity.yaw;
-        serverWorld.profiler.push("moving");
+        serverWorld.m_29372137().push("moving");
         if (entity.dimension == DimensionType.NETHER) {
             d = MathHelper.clamp(d / 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
             e = MathHelper.clamp(e / 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
@@ -561,9 +561,9 @@ public abstract class PlayerManager {
             }
         }
 
-        serverWorld.profiler.pop();
+        serverWorld.m_29372137().pop();
         if (dimensionType != DimensionType.THE_END) {
-            serverWorld.profiler.push("placing");
+            serverWorld.m_29372137().push("placing");
             d = MathHelper.clamp((int)d, -29999872, 29999872);
             e = MathHelper.clamp((int)e, -29999872, 29999872);
             if (entity.isAlive()) {
@@ -573,7 +573,7 @@ public abstract class PlayerManager {
                 serverWorld2.tickEntity(entity, false);
             }
 
-            serverWorld.profiler.pop();
+            serverWorld.m_29372137().pop();
         }
 
         entity.setWorld(serverWorld2);

@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.EntityType;
@@ -80,7 +79,6 @@ public class CowEntity extends AnimalEntity {
         return 0.4F;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.COW;

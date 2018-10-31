@@ -1,11 +1,11 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.WitherRenderer;
 import net.minecraft.client.render.model.entity.WitherModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -24,26 +24,26 @@ public class WitherChargeLayer implements EntityRenderLayer<WitherEntity> {
         if (witherEntity.isAtHalfHealth()) {
             GlStateManager.depthMask(!witherEntity.isInvisible());
             this.parent.bindTexture(WITHER_CHARGE_LOCATION);
-            GlStateManager.m_76931806(5890);
-            GlStateManager.m_89802155();
+            GlStateManager.matrixMode(5890);
+            GlStateManager.loadIdentity();
             float m = witherEntity.ticks + h;
             float n = MathHelper.cos(m * 0.02F) * 3.0F;
             float o = m * 0.01F;
-            GlStateManager.m_36201038(n, o, 0.0F);
-            GlStateManager.m_76931806(5888);
+            GlStateManager.translate(n, o, 0.0F);
+            GlStateManager.matrixMode(5888);
             GlStateManager.enableBlend();
             float p = 0.5F;
-            GlStateManager.m_64365553(0.5F, 0.5F, 0.5F, 1.0F);
+            GlStateManager.color(0.5F, 0.5F, 0.5F, 1.0F);
             GlStateManager.disableLighting();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+            GlStateManager.blendFactor(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
             this.model.prepare(witherEntity, f, g, h);
             this.model.copyPropertiesFrom(this.parent.getModel());
             Minecraft.getInstance().gameRenderer.resetFogColor(true);
             this.model.render(witherEntity, f, g, i, j, k, l);
             Minecraft.getInstance().gameRenderer.resetFogColor(false);
-            GlStateManager.m_76931806(5890);
-            GlStateManager.m_89802155();
-            GlStateManager.m_76931806(5888);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.loadIdentity();
+            GlStateManager.matrixMode(5888);
             GlStateManager.enableLighting();
             GlStateManager.disableBlend();
             GlStateManager.depthMask(true);

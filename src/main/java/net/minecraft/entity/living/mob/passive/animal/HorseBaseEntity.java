@@ -527,9 +527,9 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     }
 
     @Override
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
-        if (!this.world.isClient && this.inventory != null) {
+    protected void m_36977034() {
+        super.m_36977034();
+        if (this.inventory != null) {
             for (int i = 0; i < this.inventory.getSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
                 if (!itemStack.isEmpty()) {

@@ -113,7 +113,7 @@ public class WorldBorder {
     }
 
     public void setSize(double d, double e, long l) {
-        this.extent = d != e ? new WorldBorder.DynamicExtent(d, e, l) : new WorldBorder.StaticExtent(e);
+        this.extent = d == e ? new WorldBorder.StaticExtent(e) : new WorldBorder.DynamicExtent(d, e, l);
 
         for (WorldBorderListener worldBorderListener : this.getListeners()) {
             worldBorderListener.onSizeChanged(this, d, e, l);

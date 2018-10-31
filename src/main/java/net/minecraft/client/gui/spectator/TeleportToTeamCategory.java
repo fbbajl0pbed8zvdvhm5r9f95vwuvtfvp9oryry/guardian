@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.spectator;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -9,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.network.PlayerInfo;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
@@ -113,7 +113,7 @@ public class TeleportToTeamCategory implements SpectatorMenuCategory, SpectatorM
             }
 
             Minecraft.getInstance().getTextureManager().bind(this.textures);
-            GlStateManager.m_64365553(f, f, f, i / 255.0F);
+            GlStateManager.color(f, f, f, i / 255.0F);
             GuiElement.drawTexture(2, 2, 8.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
             GuiElement.drawTexture(2, 2, 40.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
         }

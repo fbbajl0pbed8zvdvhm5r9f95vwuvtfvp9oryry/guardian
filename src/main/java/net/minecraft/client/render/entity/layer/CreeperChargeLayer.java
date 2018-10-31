@@ -1,11 +1,11 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.CreeperRenderer;
 import net.minecraft.client.render.model.entity.CreeperModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.resource.Identifier;
 
@@ -24,23 +24,23 @@ public class CreeperChargeLayer implements EntityRenderLayer<CreeperEntity> {
             boolean bl = creeperEntity.isInvisible();
             GlStateManager.depthMask(!bl);
             this.parent.bindTexture(CREEPER_CHARGE_LOCATION);
-            GlStateManager.m_76931806(5890);
-            GlStateManager.m_89802155();
+            GlStateManager.matrixMode(5890);
+            GlStateManager.loadIdentity();
             float m = creeperEntity.ticks + h;
-            GlStateManager.m_36201038(m * 0.01F, m * 0.01F, 0.0F);
-            GlStateManager.m_76931806(5888);
+            GlStateManager.translate(m * 0.01F, m * 0.01F, 0.0F);
+            GlStateManager.matrixMode(5888);
             GlStateManager.enableBlend();
             float n = 0.5F;
-            GlStateManager.m_64365553(0.5F, 0.5F, 0.5F, 1.0F);
+            GlStateManager.color(0.5F, 0.5F, 0.5F, 1.0F);
             GlStateManager.disableLighting();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+            GlStateManager.blendFactor(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
             this.model.copyPropertiesFrom(this.parent.getModel());
             Minecraft.getInstance().gameRenderer.resetFogColor(true);
             this.model.render(creeperEntity, f, g, i, j, k, l);
             Minecraft.getInstance().gameRenderer.resetFogColor(false);
-            GlStateManager.m_76931806(5890);
-            GlStateManager.m_89802155();
-            GlStateManager.m_76931806(5888);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.loadIdentity();
+            GlStateManager.matrixMode(5888);
             GlStateManager.enableLighting();
             GlStateManager.disableBlend();
             GlStateManager.depthMask(true);

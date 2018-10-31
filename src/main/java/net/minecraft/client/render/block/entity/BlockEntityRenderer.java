@@ -1,13 +1,13 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
@@ -43,9 +43,9 @@ public abstract class BlockEntityRenderer<T extends BlockEntity> {
     protected void glTexture(boolean bl) {
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
         if (bl) {
-            GlStateManager.disableTexture();
+            GlStateManager.disableBoundTexture();
         } else {
-            GlStateManager.enableTexture();
+            GlStateManager.enableBoundTexture();
         }
 
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);

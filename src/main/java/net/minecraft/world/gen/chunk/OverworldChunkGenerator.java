@@ -232,13 +232,19 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
 
     @Override
     public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
-        if (mobCategory == MobCategory.MONSTER && Feature.WITCH_HUT.isWitchHut(this.world, blockPos)) {
-            return Feature.WITCH_HUT.getSpawnEntries();
-        } else {
-            return mobCategory == MobCategory.MONSTER && Feature.OCEAN_MONUMENT.isInsideBounds(this.world, blockPos)
-                ? Feature.OCEAN_MONUMENT.getSpawnEntries()
-                : super.getSpawnEntries(mobCategory, blockPos);
+        if (Feature.WITCH_HUT.isWitchHut(this.world, blockPos)) {
+            if (mobCategory == MobCategory.MONSTER) {
+                return Feature.WITCH_HUT.getSpawnEntries();
+            }
+
+            if (mobCategory == MobCategory.CREATURE) {
+                return Feature.WITCH_HUT.m_87927497();
+            }
+        } else if (mobCategory == MobCategory.MONSTER && Feature.OCEAN_MONUMENT.isInsideBounds(this.world, blockPos)) {
+            return Feature.OCEAN_MONUMENT.getSpawnEntries();
         }
+
+        return super.getSpawnEntries(mobCategory, blockPos);
     }
 
     @Override

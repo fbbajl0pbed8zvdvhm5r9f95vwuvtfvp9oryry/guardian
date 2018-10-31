@@ -2,12 +2,12 @@ package net.minecraft.client.render.model.block;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.math.Vector3f;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.math.Vector3f;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Direction;

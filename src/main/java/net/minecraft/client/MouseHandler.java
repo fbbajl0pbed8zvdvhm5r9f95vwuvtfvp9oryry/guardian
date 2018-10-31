@@ -1,14 +1,14 @@
 package net.minecraft.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.options.KeyBinding;
-import net.minecraft.client.render.platform.InputConstants;
 import net.minecraft.client.util.SmoothUtil;
+import net.minecraft.unmapped.C_46399375;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class MouseHandler {
@@ -57,7 +57,7 @@ public class MouseHandler {
                 }
 
                 this.activeButton = m;
-                this.mousePressedTime = GLFW.glfwGetTime();
+                this.mousePressedTime = C_46399375.m_92937822();
             } else if (this.activeButton != -1) {
                 if (this.minecraft.options.touchscreen && --this.clickDepth > 0) {
                     return;
@@ -142,9 +142,7 @@ public class MouseHandler {
     }
 
     public void setup(long l) {
-        GLFW.glfwSetCursorPosCallback(l, this::onMove);
-        GLFW.glfwSetMouseButtonCallback(l, this::onPress);
-        GLFW.glfwSetScrollCallback(l, this::onScroll);
+        InputConstants.m_78949407(l, this::onMove, this::onPress, this::onScroll);
     }
 
     private void onMove(long l, double d, double e) {
@@ -156,19 +154,22 @@ public class MouseHandler {
             }
 
             GuiEventListener guiEventListener = this.minecraft.screen;
-            if (this.activeButton != -1 && this.mousePressedTime > 0.0 && guiEventListener != null) {
+            if (guiEventListener != null) {
                 double f = d * this.minecraft.window.getGuiScaledWidth() / this.minecraft.window.getScreenWidth();
                 double g = e * this.minecraft.window.getGuiScaledHeight() / this.minecraft.window.getScreenHeight();
-                double h = (d - this.xpos) * this.minecraft.window.getGuiScaledWidth() / this.minecraft.window.getScreenWidth();
-                double i = (e - this.ypos) * this.minecraft.window.getGuiScaledHeight() / this.minecraft.window.getScreenHeight();
-                Screen.wrapScreenError(
-                    () -> guiEventListener.mouseDragged(f, g, this.activeButton, h, i),
-                    "mouseDragged event handler",
-                    guiEventListener.getClass().getCanonicalName()
-                );
+                Screen.wrapScreenError(() -> guiEventListener.mouseMoved(f, g), "mouseMoved event handler", guiEventListener.getClass().getCanonicalName());
+                if (this.activeButton != -1 && this.mousePressedTime > 0.0) {
+                    double h = (d - this.xpos) * this.minecraft.window.getGuiScaledWidth() / this.minecraft.window.getScreenWidth();
+                    double i = (e - this.ypos) * this.minecraft.window.getGuiScaledHeight() / this.minecraft.window.getScreenHeight();
+                    Screen.wrapScreenError(
+                        () -> guiEventListener.mouseDragged(f, g, this.activeButton, h, i),
+                        "mouseDragged event handler",
+                        guiEventListener.getClass().getCanonicalName()
+                    );
+                }
             }
 
-            this.minecraft.profiler.push("mouse");
+            this.minecraft.m_04248554().push("mouse");
             if (this.isMouseGrabbed() && this.minecraft.isFullscreen()) {
                 this.accumulatedDX = this.accumulatedDX + (d - this.xpos);
                 this.accumulatedDY = this.accumulatedDY + (e - this.ypos);
@@ -177,12 +178,12 @@ public class MouseHandler {
             this.turnPlayer();
             this.xpos = d;
             this.ypos = e;
-            this.minecraft.profiler.pop();
+            this.minecraft.m_04248554().pop();
         }
     }
 
     public void turnPlayer() {
-        double d = GLFW.glfwGetTime();
+        double d = C_46399375.m_92937822();
         double e = d - this.lastMouseEventTime;
         this.lastMouseEventTime = d;
         if (this.isMouseGrabbed() && this.minecraft.isFullscreen()) {
@@ -253,8 +254,7 @@ public class MouseHandler {
                 this.mouseGrabbed = true;
                 this.xpos = this.minecraft.window.getScreenWidth() / 2;
                 this.ypos = this.minecraft.window.getScreenHeight() / 2;
-                GLFW.glfwSetCursorPos(this.minecraft.window.getWindow(), this.xpos, this.ypos);
-                GLFW.glfwSetInputMode(this.minecraft.window.getWindow(), 208897, 212995);
+                InputConstants.m_97434089(this.minecraft.window.getWindow(), 212995, this.xpos, this.ypos);
                 this.minecraft.openScreen(null);
                 this.minecraft.attackCooldown = 10000;
             }
@@ -264,10 +264,9 @@ public class MouseHandler {
     public void releaseMouse() {
         if (this.mouseGrabbed) {
             this.mouseGrabbed = false;
-            GLFW.glfwSetInputMode(this.minecraft.window.getWindow(), 208897, 212993);
             this.xpos = this.minecraft.window.getScreenWidth() / 2;
             this.ypos = this.minecraft.window.getScreenHeight() / 2;
-            GLFW.glfwSetCursorPos(this.minecraft.window.getWindow(), this.xpos, this.ypos);
+            InputConstants.m_97434089(this.minecraft.window.getWindow(), 212993, this.xpos, this.ypos);
         }
     }
 }

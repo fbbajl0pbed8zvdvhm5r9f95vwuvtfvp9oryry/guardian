@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
@@ -23,7 +24,6 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -58,14 +58,6 @@ public class C_95746321 {
             m_40272326(
                 CommandManager.literal("drop").requires(commandSourceStack -> commandSourceStack.hasPermissions(2)),
                 (argumentBuilder, c_88495456) -> argumentBuilder.then(
-                        CommandManager.literal("award")
-                            .then(
-                                CommandManager.argument("loot_table", IdentifierArgument.identifier())
-                                    .suggests(f_98496691)
-                                    .executes(commandContext -> m_84255760(commandContext, IdentifierArgument.getId(commandContext, "loot_table"), c_88495456))
-                            )
-                    )
-                    .then(
                         CommandManager.literal("fish")
                             .then(
                                 CommandManager.argument("loot_table", IdentifierArgument.identifier())
@@ -323,17 +315,17 @@ public class C_95746321 {
 
     private static int m_03279326(CommandSourceStack commandSourceStack, BlockPos blockPos, List<ItemStack> list, C_95746321.C_91626683 c_91626683) throws CommandSyntaxException {
         Inventory inventory = m_19544239(commandSourceStack, blockPos);
-        int i = 0;
+        List<ItemStack> list2 = Lists.newArrayListWithCapacity(list.size());
 
         for (ItemStack itemStack : list) {
             if (m_90113946(inventory, itemStack.copy())) {
                 inventory.markDirty();
-                i++;
+                list2.add(itemStack);
             }
         }
 
-        c_91626683.m_68944285(i);
-        return i;
+        c_91626683.m_68944285(list2);
+        return list2.size();
     }
 
     private static boolean m_90113946(Inventory inventory, ItemStack itemStack) {
@@ -364,10 +356,9 @@ public class C_95746321 {
     private static int m_90697824(
         CommandSourceStack commandSourceStack, BlockPos blockPos, int i, int j, boolean bl, List<ItemStack> list, C_95746321.C_91626683 c_91626683
     ) throws CommandSyntaxException {
-        int k = 0;
         Inventory inventory = m_19544239(commandSourceStack, blockPos);
-        int l = inventory.getSize();
-        if (i >= 0 && i < l) {
+        int k = inventory.getSize();
+        if (i >= 0 && i < k) {
             if (j == -1) {
                 j = inventory.getSize() - i;
             }
@@ -376,25 +367,27 @@ public class C_95746321 {
                 j = Math.min(list.size(), j);
             }
 
-            for (int m = 0; m < j; m++) {
-                int n = i + m;
-                ItemStack itemStack = m < list.size() ? list.get(m) : ItemStack.EMPTY;
-                if (inventory.isItemAllowed(n, itemStack)) {
-                    ItemStack itemStack2 = inventory.getItem(n);
+            List<ItemStack> list2 = Lists.newArrayListWithCapacity(list.size());
+
+            for (int l = 0; l < j; l++) {
+                int m = i + l;
+                ItemStack itemStack = l < list.size() ? list.get(l) : ItemStack.EMPTY;
+                if (inventory.isItemAllowed(m, itemStack)) {
+                    ItemStack itemStack2 = inventory.getItem(m);
                     if (bl || itemStack2.isEmpty()) {
-                        inventory.setItem(n, itemStack);
-                        k++;
+                        inventory.setItem(m, itemStack);
+                        list2.add(itemStack);
                     } else if (m_00223927(itemStack2, itemStack)) {
-                        int o = itemStack2.getMaxSize() - itemStack2.getSize();
-                        int p = Math.min(itemStack.getSize(), o);
-                        itemStack2.increase(p);
-                        k++;
+                        int n = itemStack2.getMaxSize() - itemStack2.getSize();
+                        int o = Math.min(itemStack.getSize(), n);
+                        itemStack2.increase(o);
+                        list2.add(itemStack);
                     }
                 }
             }
 
-            c_91626683.m_68944285(k);
-            return k;
+            c_91626683.m_68944285(list2);
+            return list2.size();
         } else {
             throw ReplaceItemCommand.SLOT_IS_NOT_APPLICABLE_EXCEPTION.create(i);
         }
@@ -408,22 +401,31 @@ public class C_95746321 {
     }
 
     private static int m_06182004(Collection<ServerPlayerEntity> collection, List<ItemStack> list, C_95746321.C_91626683 c_91626683) throws CommandSyntaxException {
-        int i = 0;
+        List<ItemStack> list2 = Lists.newArrayListWithCapacity(list.size());
 
         for (ItemStack itemStack : list) {
             for (ServerPlayerEntity serverPlayerEntity : collection) {
                 if (serverPlayerEntity.inventory.addItem(itemStack.copy())) {
-                    i++;
+                    list2.add(itemStack);
                 }
             }
         }
 
-        c_91626683.m_68944285(i);
-        return i;
+        c_91626683.m_68944285(list2);
+        return list2.size();
+    }
+
+    private static void m_55588993(Entity entity, List<ItemStack> list, int i, int j, List<ItemStack> list2) {
+        for (int k = 0; k < j; k++) {
+            ItemStack itemStack = k < list.size() ? list.get(k) : ItemStack.EMPTY;
+            if (entity.replaceItem(i + k, itemStack.copy())) {
+                list2.add(itemStack);
+            }
+        }
     }
 
     private static int m_65000172(Collection<? extends Entity> collection, int i, int j, List<ItemStack> list, C_95746321.C_91626683 c_91626683) throws CommandSyntaxException {
-        int k = 0;
+        List<ItemStack> list2 = Lists.newArrayListWithCapacity(list.size());
         if (j == -1) {
             j = list.size();
         }
@@ -432,27 +434,15 @@ public class C_95746321 {
             if (entity instanceof ServerPlayerEntity) {
                 ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
                 serverPlayerEntity.playerMenu.updateListeners();
-
-                for (int l = 0; l < j; l++) {
-                    ItemStack itemStack = l < list.size() ? list.get(l).copy() : ItemStack.EMPTY;
-                    if (entity.replaceItem(i + l, itemStack)) {
-                        k++;
-                    }
-                }
-
+                m_55588993(entity, list, i, j, list2);
                 serverPlayerEntity.playerMenu.updateListeners();
             } else {
-                for (int m = 0; m < j; m++) {
-                    ItemStack itemStack2 = m < list.size() ? list.get(m).copy() : ItemStack.EMPTY;
-                    if (entity.replaceItem(i + m, itemStack2)) {
-                        k++;
-                    }
-                }
+                m_55588993(entity, list, i, j, list2);
             }
         }
 
-        c_91626683.m_68944285(k);
-        return k;
+        c_91626683.m_68944285(list2);
+        return list2.size();
     }
 
     private static int m_59864698(CommandSourceStack commandSourceStack, Vec3d vec3d, List<ItemStack> list, C_95746321.C_91626683 c_91626683) throws CommandSyntaxException {
@@ -462,28 +452,27 @@ public class C_95746321 {
             itemEntity.setDefaultPickUpDelay();
             serverWorld.addEntity(itemEntity);
         });
-        int i = list.size();
-        c_91626683.m_68944285(i);
-        return i;
+        c_91626683.m_68944285(list);
+        return list.size();
     }
 
-    private static void m_50660497(CommandSourceStack commandSourceStack, List<ItemStack> list, int i) {
-        if (i == 1) {
+    private static void m_50660497(CommandSourceStack commandSourceStack, List<ItemStack> list) {
+        if (list.size() == 1) {
             ItemStack itemStack = list.get(0);
             commandSourceStack.sendSuccess(new TranslatableText("commands.drop.success.single", itemStack.getSize(), itemStack.getDisplayName()), false);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableText("commands.drop.success.multiple", i), false);
+            commandSourceStack.sendSuccess(new TranslatableText("commands.drop.success.multiple", list.size()), false);
         }
     }
 
-    private static void m_73295430(CommandSourceStack commandSourceStack, List<ItemStack> list, int i, Identifier identifier) {
-        if (i == 1) {
-            ItemStack itemStack = list.isEmpty() ? ItemStack.EMPTY : list.get(0);
+    private static void m_73295430(CommandSourceStack commandSourceStack, List<ItemStack> list, Identifier identifier) {
+        if (list.size() == 1) {
+            ItemStack itemStack = list.get(0);
             commandSourceStack.sendSuccess(
                 new TranslatableText("commands.drop.success.single_with_table", itemStack.getSize(), itemStack.getDisplayName(), identifier), false
             );
         } else {
-            commandSourceStack.sendSuccess(new TranslatableText("commands.drop.success.multiple_with_table", i, identifier), false);
+            commandSourceStack.sendSuccess(new TranslatableText("commands.drop.success.multiple_with_table", list.size(), identifier), false);
         }
     }
 
@@ -508,19 +497,15 @@ public class C_95746321 {
             .setOptionalParameter(LootContextParameters.THIS_ENTITY, commandSourceStack.getEntity())
             .setParameter(LootContextParameters.TOOL, itemStack);
         List<ItemStack> list = blockState.getDropItems(builder);
-        return c_88495456.m_66782540(commandContext, list, i -> m_73295430(commandSourceStack, list, i, blockState.getBlock().getLootTable()));
+        return c_88495456.m_66782540(commandContext, list, listx -> m_73295430(commandSourceStack, listx, blockState.getBlock().getLootTable()));
     }
 
     private static int m_36810567(CommandContext<CommandSourceStack> commandContext, Entity entity, C_95746321.C_88495456 c_88495456) throws CommandSyntaxException {
-        if (!(entity instanceof MobEntity)) {
+        if (!(entity instanceof LivingEntity)) {
             throw f_81229016.create(entity.getDisplayName());
         }
 
-        Identifier identifier = ((MobEntity)entity).m_74652536();
-        if (identifier == null) {
-            throw f_81229016.create(entity.getDisplayName());
-        }
-
+        Identifier identifier = ((LivingEntity)entity).m_74652536();
         CommandSourceStack commandSourceStack = commandContext.getSource();
         LootContext.Builder builder = new LootContext.Builder(commandSourceStack.getWorld());
         Entity entity2 = commandSourceStack.getEntity();
@@ -535,22 +520,14 @@ public class C_95746321 {
         builder.setParameter(LootContextParameters.POSITION, new BlockPos(commandSourceStack.getPos()));
         LootTable lootTable = commandSourceStack.getServer().getLootTables().get(identifier);
         List<ItemStack> list = lootTable.m_91464349(builder.build(C_70034155.f_42410675));
-        return c_88495456.m_66782540(commandContext, list, i -> m_73295430(commandSourceStack, list, i, identifier));
-    }
-
-    private static int m_84255760(CommandContext<CommandSourceStack> commandContext, Identifier identifier, C_95746321.C_88495456 c_88495456) throws CommandSyntaxException {
-        CommandSourceStack commandSourceStack = commandContext.getSource();
-        LootContext.Builder builder = new LootContext.Builder(commandSourceStack.getWorld());
-        Entity entity = commandSourceStack.getEntityOrThrow();
-        builder.setParameter(LootContextParameters.THIS_ENTITY, entity);
-        builder.setParameter(LootContextParameters.POSITION, new BlockPos(commandSourceStack.getPos()));
-        return m_29068391(commandContext, identifier, builder.build(C_70034155.f_14411575), c_88495456);
+        return c_88495456.m_66782540(commandContext, list, listx -> m_73295430(commandSourceStack, listx, identifier));
     }
 
     private static int m_24509220(CommandContext<CommandSourceStack> commandContext, Identifier identifier, C_95746321.C_88495456 c_88495456) throws CommandSyntaxException {
         CommandSourceStack commandSourceStack = commandContext.getSource();
-        LootContext.Builder builder = new LootContext.Builder(commandSourceStack.getWorld());
-        builder.setParameter(LootContextParameters.POSITION, new BlockPos(commandSourceStack.getPos()));
+        LootContext.Builder builder = new LootContext.Builder(commandSourceStack.getWorld())
+            .setOptionalParameter(LootContextParameters.THIS_ENTITY, commandSourceStack.getEntity())
+            .setParameter(LootContextParameters.POSITION, new BlockPos(commandSourceStack.getPos()));
         return m_29068391(commandContext, identifier, builder.build(C_70034155.f_44304498), c_88495456);
     }
 
@@ -571,7 +548,7 @@ public class C_95746321 {
         CommandSourceStack commandSourceStack = commandContext.getSource();
         LootTable lootTable = commandSourceStack.getServer().getLootTables().get(identifier);
         List<ItemStack> list = lootTable.m_91464349(lootContext);
-        return c_88495456.m_66782540(commandContext, list, i -> m_50660497(commandSourceStack, list, i));
+        return c_88495456.m_66782540(commandContext, list, listx -> m_50660497(commandSourceStack, listx));
     }
 
     @FunctionalInterface
@@ -586,7 +563,7 @@ public class C_95746321 {
 
     @FunctionalInterface
     interface C_91626683 {
-        void m_68944285(int i) throws CommandSyntaxException;
+        void m_68944285(List<ItemStack> list) throws CommandSyntaxException;
     }
 }
 

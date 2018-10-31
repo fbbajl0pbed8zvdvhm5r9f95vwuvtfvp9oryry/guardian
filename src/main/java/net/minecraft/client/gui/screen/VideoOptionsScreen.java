@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.renderer.system.GLX;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
@@ -30,7 +29,6 @@ public class VideoOptionsScreen extends Screen {
         GameOptions.Option.USE_FULLSCREEN,
         GameOptions.Option.PARTICLES,
         GameOptions.Option.MAPMAP_LEVELS,
-        GameOptions.Option.USE_VBO,
         GameOptions.Option.ENTITY_SHADOWS,
         GameOptions.Option.BIOME_BLEND_RADIUS
     };
@@ -57,24 +55,7 @@ public class VideoOptionsScreen extends Screen {
                 VideoOptionsScreen.this.minecraft.openScreen(VideoOptionsScreen.this.parent);
             }
         });
-        if (GLX.useVbos) {
-            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
-        } else {
-            GameOptions.Option[] options = new GameOptions.Option[VIDEO_OPTIONS.length - 1];
-            int i = 0;
-
-            for (GameOptions.Option option : VIDEO_OPTIONS) {
-                if (option == GameOptions.Option.USE_VBO) {
-                    break;
-                }
-
-                options[i] = option;
-                i++;
-            }
-
-            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, options);
-        }
-
+        this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
         this.children.add(this.listWidget);
     }
 
@@ -89,7 +70,7 @@ public class VideoOptionsScreen extends Screen {
         int j = this.options.guiScale;
         if (super.mouseClicked(d, e, i)) {
             if (this.options.guiScale != j) {
-                this.minecraft.window.resizeDisplay();
+                this.minecraft.onFramebufferResize();
             }
 
             return true;
@@ -107,7 +88,7 @@ public class VideoOptionsScreen extends Screen {
 
         if (this.listWidget.mouseReleased(d, e, i)) {
             if (this.options.guiScale != j) {
-                this.minecraft.window.resizeDisplay();
+                this.minecraft.onFramebufferResize();
             }
 
             return true;

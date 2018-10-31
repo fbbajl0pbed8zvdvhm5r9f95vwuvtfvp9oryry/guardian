@@ -2,6 +2,7 @@ package net.minecraft.client.render.texture;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
@@ -10,7 +11,6 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Tickable;
-import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
@@ -106,7 +106,7 @@ public class TextureManager implements Tickable, ResourceReloadListener {
     public void close(Identifier identifier) {
         Texture texture = this.get(identifier);
         if (texture != null) {
-            TextureUtil.m_63913887(texture.getGlId());
+            TextureUtil.deleteTextures(texture.getGlId());
         }
     }
 

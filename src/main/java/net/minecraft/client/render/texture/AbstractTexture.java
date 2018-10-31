@@ -1,9 +1,9 @@
 package net.minecraft.client.render.texture;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.TextureUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.system.GlStateManager;
-import net.minecraft.client.renderer.system.TextureUtil;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements Texture {
@@ -26,8 +26,8 @@ public abstract class AbstractTexture implements Texture {
             j = 9728;
         }
 
-        GlStateManager.texParameter(3553, 10241, i);
-        GlStateManager.texParameter(3553, 10240, j);
+        GlStateManager.texParam(3553, 10241, i);
+        GlStateManager.texParam(3553, 10240, j);
     }
 
     @Override
@@ -45,7 +45,7 @@ public abstract class AbstractTexture implements Texture {
     @Override
     public int getGlId() {
         if (this.glId == -1) {
-            this.glId = TextureUtil.m_92095050();
+            this.glId = TextureUtil.genTextures();
         }
 
         return this.glId;
@@ -53,7 +53,7 @@ public abstract class AbstractTexture implements Texture {
 
     public void clearGlId() {
         if (this.glId != -1) {
-            TextureUtil.m_63913887(this.glId);
+            TextureUtil.deleteTextures(this.glId);
             this.glId = -1;
         }
     }

@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.screen;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.system.SoundManager;
@@ -123,7 +123,7 @@ public class SoundsScreen extends Screen {
                     this.message = this.widgetName + ": " + SoundsScreen.this.getVolume(this.soundCatergory);
                 }
 
-                GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 this.drawTexture(this.x + (int)(this.sliderButtonPos * (this.width - 8)), this.y, 0, 66, 4, 20);
                 this.drawTexture(this.x + (int)(this.sliderButtonPos * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);
             }

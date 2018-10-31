@@ -1,10 +1,10 @@
 package net.minecraft.client.render.model.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
@@ -49,57 +49,57 @@ public class EnderDragonModel extends Model {
         this.setTexturePos("head.nostril", 112, 0);
         float g = -16.0F;
         this.head = new ModelPart(this, "head");
-        this.head.addBox("upperlip", -6.0F, -1.0F, -24.0F, 12, 5, 16);
-        this.head.addBox("upperhead", -8.0F, -8.0F, -10.0F, 16, 16, 16);
+        this.head.m_04063686("upperlip", -6.0F, -1.0F, -24.0F, 12, 5, 16);
+        this.head.m_04063686("upperhead", -8.0F, -8.0F, -10.0F, 16, 16, 16);
         this.head.flipped = true;
-        this.head.addBox("scale", -5.0F, -12.0F, -4.0F, 2, 4, 6);
-        this.head.addBox("nostril", -5.0F, -3.0F, -22.0F, 2, 2, 4);
+        this.head.m_04063686("scale", -5.0F, -12.0F, -4.0F, 2, 4, 6);
+        this.head.m_04063686("nostril", -5.0F, -3.0F, -22.0F, 2, 2, 4);
         this.head.flipped = false;
-        this.head.addBox("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6);
-        this.head.addBox("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4);
+        this.head.m_04063686("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6);
+        this.head.m_04063686("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4);
         this.jaw = new ModelPart(this, "jaw");
         this.jaw.setPos(0.0F, 4.0F, -8.0F);
-        this.jaw.addBox("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16);
+        this.jaw.m_04063686("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16);
         this.head.addChild(this.jaw);
         this.neck = new ModelPart(this, "neck");
-        this.neck.addBox("box", -5.0F, -5.0F, -5.0F, 10, 10, 10);
-        this.neck.addBox("scale", -1.0F, -9.0F, -3.0F, 2, 4, 6);
+        this.neck.m_04063686("box", -5.0F, -5.0F, -5.0F, 10, 10, 10);
+        this.neck.m_04063686("scale", -1.0F, -9.0F, -3.0F, 2, 4, 6);
         this.body = new ModelPart(this, "body");
         this.body.setPos(0.0F, 4.0F, 8.0F);
-        this.body.addBox("body", -12.0F, 0.0F, -16.0F, 24, 24, 64);
-        this.body.addBox("scale", -1.0F, -6.0F, -10.0F, 2, 6, 12);
-        this.body.addBox("scale", -1.0F, -6.0F, 10.0F, 2, 6, 12);
-        this.body.addBox("scale", -1.0F, -6.0F, 30.0F, 2, 6, 12);
+        this.body.m_04063686("body", -12.0F, 0.0F, -16.0F, 24, 24, 64);
+        this.body.m_04063686("scale", -1.0F, -6.0F, -10.0F, 2, 6, 12);
+        this.body.m_04063686("scale", -1.0F, -6.0F, 10.0F, 2, 6, 12);
+        this.body.m_04063686("scale", -1.0F, -6.0F, 30.0F, 2, 6, 12);
         this.wing = new ModelPart(this, "wing");
         this.wing.setPos(-12.0F, 5.0F, 2.0F);
-        this.wing.addBox("bone", -56.0F, -4.0F, -4.0F, 56, 8, 8);
-        this.wing.addBox("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56);
+        this.wing.m_04063686("bone", -56.0F, -4.0F, -4.0F, 56, 8, 8);
+        this.wing.m_04063686("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56);
         this.wingTip = new ModelPart(this, "wingtip");
         this.wingTip.setPos(-56.0F, 0.0F, 0.0F);
-        this.wingTip.addBox("bone", -56.0F, -2.0F, -2.0F, 56, 4, 4);
-        this.wingTip.addBox("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56);
+        this.wingTip.m_04063686("bone", -56.0F, -2.0F, -2.0F, 56, 4, 4);
+        this.wingTip.m_04063686("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56);
         this.wing.addChild(this.wingTip);
         this.frontLeg = new ModelPart(this, "frontleg");
         this.frontLeg.setPos(-12.0F, 20.0F, 2.0F);
-        this.frontLeg.addBox("main", -4.0F, -4.0F, -4.0F, 8, 24, 8);
+        this.frontLeg.m_04063686("main", -4.0F, -4.0F, -4.0F, 8, 24, 8);
         this.frontLegTip = new ModelPart(this, "frontlegtip");
         this.frontLegTip.setPos(0.0F, 20.0F, -1.0F);
-        this.frontLegTip.addBox("main", -3.0F, -1.0F, -3.0F, 6, 24, 6);
+        this.frontLegTip.m_04063686("main", -3.0F, -1.0F, -3.0F, 6, 24, 6);
         this.frontLeg.addChild(this.frontLegTip);
         this.frontFoot = new ModelPart(this, "frontfoot");
         this.frontFoot.setPos(0.0F, 23.0F, 0.0F);
-        this.frontFoot.addBox("main", -4.0F, 0.0F, -12.0F, 8, 4, 16);
+        this.frontFoot.m_04063686("main", -4.0F, 0.0F, -12.0F, 8, 4, 16);
         this.frontLegTip.addChild(this.frontFoot);
         this.rearLeg = new ModelPart(this, "rearleg");
         this.rearLeg.setPos(-16.0F, 16.0F, 42.0F);
-        this.rearLeg.addBox("main", -8.0F, -4.0F, -8.0F, 16, 32, 16);
+        this.rearLeg.m_04063686("main", -8.0F, -4.0F, -8.0F, 16, 32, 16);
         this.rearLegTip = new ModelPart(this, "rearlegtip");
         this.rearLegTip.setPos(0.0F, 32.0F, -4.0F);
-        this.rearLegTip.addBox("main", -6.0F, -2.0F, 0.0F, 12, 32, 12);
+        this.rearLegTip.m_04063686("main", -6.0F, -2.0F, 0.0F, 12, 32, 12);
         this.rearLeg.addChild(this.rearLegTip);
         this.rearFoot = new ModelPart(this, "rearfoot");
         this.rearFoot.setPos(0.0F, 31.0F, 4.0F);
-        this.rearFoot.addBox("main", -9.0F, 0.0F, -20.0F, 18, 6, 24);
+        this.rearFoot.m_04063686("main", -9.0F, 0.0F, -20.0F, 18, 6, 24);
         this.rearLegTip.addChild(this.rearFoot);
     }
 
@@ -110,14 +110,14 @@ public class EnderDragonModel extends Model {
 
     @Override
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        GlStateManager.m_55305366();
+        GlStateManager.pushMatrix();
         EnderDragonEntity enderDragonEntity = (EnderDragonEntity)entity;
         float l = enderDragonEntity.lastWingPosition + (enderDragonEntity.wingPosition - enderDragonEntity.lastWingPosition) * this.tickDelta;
         this.jaw.rotationX = (float)(Math.sin(l * (float) (Math.PI * 2)) + 1.0) * 0.2F;
         float m = (float)(Math.sin(l * (float) (Math.PI * 2) - 1.0F) + 1.0);
         m = (m * m + m * 2.0F) * 0.05F;
-        GlStateManager.m_36201038(0.0F, m - 2.0F, -3.0F);
-        GlStateManager.m_51248307(m * 2.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.translate(0.0F, m - 2.0F, -3.0F);
+        GlStateManager.rotate(m * 2.0F, 1.0F, 0.0F, 0.0F);
         float n = 0.0F;
         float o = 20.0F;
         float p = -12.0F;
@@ -152,10 +152,10 @@ public class EnderDragonModel extends Model {
         this.head.rotationX = this.tickRotation(enderDragonEntity.getChangeInNeckPitch(6, ds, fs)) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
         this.head.rotationZ = -this.tickRotation(fs[0] - s) * (float) (Math.PI / 180.0);
         this.head.render(k);
-        GlStateManager.m_55305366();
-        GlStateManager.m_36201038(0.0F, 1.0F, 0.0F);
-        GlStateManager.m_51248307(-r * 1.5F, 0.0F, 0.0F, 1.0F);
-        GlStateManager.m_36201038(0.0F, -1.0F, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(-r * 1.5F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.translate(0.0F, -1.0F, 0.0F);
         this.body.rotationZ = 0.0F;
         this.body.render(k);
 
@@ -175,14 +175,14 @@ public class EnderDragonModel extends Model {
             this.wing.render(k);
             this.frontLeg.render(k);
             this.rearLeg.render(k);
-            GlStateManager.m_77345436(-1.0F, 1.0F, 1.0F);
+            GlStateManager.scale(-1.0F, 1.0F, 1.0F);
             if (w == 0) {
-                GlStateManager.cullFace(GlStateManager.CullFace.FRONT);
+                GlStateManager.setCullFace(GlStateManager.CullFace.FRONT);
             }
         }
 
-        GlStateManager.m_23590488();
-        GlStateManager.cullFace(GlStateManager.CullFace.BACK);
+        GlStateManager.popMatrix();
+        GlStateManager.setCullFace(GlStateManager.CullFace.BACK);
         GlStateManager.disableCull();
         float y = -((float)Math.sin(l * (float) (Math.PI * 2))) * 0.0F;
         t = l * (float) (Math.PI * 2);
@@ -206,7 +206,7 @@ public class EnderDragonModel extends Model {
             this.neck.render(k);
         }
 
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
     }
 
     private float tickRotation(double d) {

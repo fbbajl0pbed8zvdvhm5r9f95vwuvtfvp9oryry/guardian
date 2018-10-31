@@ -1,9 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.DolphinModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.water.DolphinEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_53254330;
@@ -23,7 +23,7 @@ public class DolphinRenderer extends MobRenderer<DolphinEntity> {
 
     protected void applyScale(DolphinEntity dolphinEntity, float f) {
         float g = 1.0F;
-        GlStateManager.m_77345436(1.0F, 1.0F, 1.0F);
+        GlStateManager.scale(1.0F, 1.0F, 1.0F);
     }
 
     protected void applyRotation(DolphinEntity dolphinEntity, float f, float g, float h) {

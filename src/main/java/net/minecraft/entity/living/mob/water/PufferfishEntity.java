@@ -2,7 +2,6 @@ package net.minecraft.entity.living.mob.water;
 
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.Goal;
@@ -105,7 +104,6 @@ public class PufferfishEntity extends FishEntity {
         this.setPuffState(nbtCompound.getInt("PuffState"));
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.PUFFERFISH;

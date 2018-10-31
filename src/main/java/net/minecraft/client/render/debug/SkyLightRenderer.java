@@ -1,11 +1,11 @@
 package net.minecraft.client.render.debug;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -27,15 +27,15 @@ public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
         double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
         double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
         double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
-        GlStateManager.m_55305366();
+        GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
+        GlStateManager.blendFunc(
             GlStateManager.SourceFactor.SRC_ALPHA,
             GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        GlStateManager.disableTexture();
+        GlStateManager.disableBoundTexture();
         BlockPos blockPos = new BlockPos(playerEntity.x, playerEntity.y, playerEntity.z);
         Iterable<BlockPos> iterable = BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10));
         LongSet longSet = new LongOpenHashSet();
@@ -62,8 +62,8 @@ public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        GlStateManager.enableTexture();
-        GlStateManager.m_23590488();
+        GlStateManager.enableBoundTexture();
+        GlStateManager.popMatrix();
     }
 }
 

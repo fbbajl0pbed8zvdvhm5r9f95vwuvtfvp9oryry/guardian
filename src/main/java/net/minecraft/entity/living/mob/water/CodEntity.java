@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.water;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
@@ -22,7 +21,6 @@ public class CodEntity extends SchoolingFishEntity {
         return new ItemStack(Items.COD_BUCKET);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.COD;

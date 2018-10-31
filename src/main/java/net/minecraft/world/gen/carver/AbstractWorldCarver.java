@@ -31,11 +31,11 @@ public abstract class AbstractWorldCarver<C extends C_94348168> {
     public static final AbstractWorldCarver<ProbabilityFeatureConfiguration> CANYON = m_32815244(
         "canyon", new RavineWorldCarver(ProbabilityFeatureConfiguration::m_03790762)
     );
-    public static final AbstractWorldCarver<ProbabilityFeatureConfiguration> UNDERWATER_CAVE = m_32815244(
-        "underwater_cave", new UnderwaterRavineWorldCarver(ProbabilityFeatureConfiguration::m_03790762)
-    );
     public static final AbstractWorldCarver<ProbabilityFeatureConfiguration> UNDERWATER_CANYON = m_32815244(
-        "underwater_canyon", new UnderwaterCaveWorldCarver(ProbabilityFeatureConfiguration::m_03790762)
+        "underwater_canyon", new UnderwaterRavineWorldCarver(ProbabilityFeatureConfiguration::m_03790762)
+    );
+    public static final AbstractWorldCarver<ProbabilityFeatureConfiguration> UNDERWATER_CAVE = m_32815244(
+        "underwater_cave", new UnderwaterCaveWorldCarver(ProbabilityFeatureConfiguration::m_03790762)
     );
     protected static final BlockState AIR = Blocks.AIR.defaultState();
     protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultState();

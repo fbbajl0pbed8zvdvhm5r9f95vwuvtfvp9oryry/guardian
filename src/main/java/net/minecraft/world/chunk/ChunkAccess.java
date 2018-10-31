@@ -3,8 +3,10 @@ package net.minecraft.world.chunk;
 import it.unimi.dsi.fastutil.shorts.ShortArrayList;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.BitSet;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
+import java.util.Map.Entry;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -68,7 +70,7 @@ public interface ChunkAccess extends C_28364041 {
         return Math.max(k, j);
     }
 
-    Set<HeightMap.Type> getHeightMapTypes();
+    Collection<Entry<HeightMap.Type, HeightMap>> getHeightMapTypes();
 
     @Nullable
     HeightMap getHeightMap(HeightMap.Type type);

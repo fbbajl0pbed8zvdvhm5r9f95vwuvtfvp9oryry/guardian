@@ -1,11 +1,11 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.resource.Identifier;
 
@@ -18,18 +18,18 @@ public class DragonFireBallRenderer extends EntityRenderer<DragonFireballEntity>
     }
 
     public void render(DragonFireballEntity dragonFireballEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.m_55305366();
+        GlStateManager.pushMatrix();
         this.bindTexture(dragonFireballEntity);
-        GlStateManager.m_36201038((float)d, (float)e, (float)f);
+        GlStateManager.translate((float)d, (float)e, (float)f);
         GlStateManager.enableRescaleNormal();
-        GlStateManager.m_77345436(2.0F, 2.0F, 2.0F);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        GlStateManager.scale(2.0F, 2.0F, 2.0F);
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         float i = 1.0F;
         float j = 0.5F;
         float k = 0.25F;
-        GlStateManager.m_51248307(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.m_51248307((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(dragonFireballEntity));
@@ -40,14 +40,14 @@ public class DragonFireBallRenderer extends EntityRenderer<DragonFireballEntity>
         bufferBuilder.vertex(0.5, -0.25, 0.0).texture(1.0, 1.0).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(0.5, 0.75, 0.0).texture(1.0, 0.0).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(-0.5, 0.75, 0.0).texture(0.0, 0.0).normal(0.0F, 1.0F, 0.0F).nextVertex();
-        tesselator.end();
+        tessellator.end();
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
-            GlStateManager.disableColorMaterial();
+            GlStateManager.diableColorMaterial();
         }
 
         GlStateManager.disableRescaleNormal();
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         super.render(dragonFireballEntity, d, e, f, g, h);
     }
 

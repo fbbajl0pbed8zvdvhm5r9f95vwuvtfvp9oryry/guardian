@@ -44,14 +44,27 @@ public abstract class BlockableEventLoop implements Executor {
     }
 
     public void runAllTasks() {
-        Runnable runnable;
-        while ((runnable = this.tasks.poll()) != null) {
-            try {
-                runnable.run();
-            } catch (Exception exception) {
-                LOGGER.fatal("Error executing task", exception);
-            }
+        while (this.runNextTask()) {
         }
+    }
+
+    public int m_32408507() {
+        return this.tasks.size();
+    }
+
+    public boolean runNextTask() {
+        Runnable runnable = this.tasks.poll();
+        if (runnable == null) {
+            return false;
+        }
+
+        try {
+            runnable.run();
+        } catch (Exception exception) {
+            LOGGER.fatal("Error executing task", exception);
+        }
+
+        return true;
     }
 
     public boolean shouldScheduleTasks() {

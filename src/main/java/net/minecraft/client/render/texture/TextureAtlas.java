@@ -3,6 +3,8 @@ package net.minecraft.client.render.texture;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.platform.PngInfo;
+import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -10,8 +12,6 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.platform.PngInfo;
-import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
@@ -62,7 +62,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
 
                 TextureAtlasSprite textureAtlasSprite;
                 try (Resource resource = resourceManager.getResource(identifier2)) {
-                    PngInfo pngInfo = new PngInfo(resource);
+                    PngInfo pngInfo = new PngInfo(resource.toString(), resource.asStream());
                     AnimationMetadata animationMetadata = resource.getMetadata(AnimationMetadata.SERIALIZER);
                     textureAtlasSprite = new TextureAtlasSprite(identifier, pngInfo, animationMetadata);
                 } catch (RuntimeException runtimeException) {

@@ -1,12 +1,13 @@
 package net.minecraft.client.render.font;
 
+import com.mojang.blaze3d.font.RawGlyph;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.Closeable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.AbstractTexture;
-import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
 

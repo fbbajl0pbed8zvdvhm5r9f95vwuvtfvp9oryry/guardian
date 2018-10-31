@@ -7,6 +7,12 @@ import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexBufferUploader;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.BlockingQueue;
@@ -16,12 +22,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.BufferUploader;
-import net.minecraft.client.render.vertex.VertexBuffer;
-import net.minecraft.client.render.vertex.VertexBufferUploader;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.Utils;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.MathHelper;
@@ -185,7 +185,7 @@ public class ChunkRenderDispatcher {
 
     public ListenableFuture<Object> upload(BlockLayer blockLayer, BufferBuilder bufferBuilder, RenderChunk renderChunk, CompiledChunk compiledChunk, double d) {
         if (Minecraft.getInstance().isOnSameThread()) {
-            if (GLX.useVbo()) {
+            if (GLX.m_14995630()) {
                 this.uploadBuffer(bufferBuilder, renderChunk.getBuffer(blockLayer.ordinal()));
             } else {
                 this.uploadGlList(bufferBuilder, ((GlListRenderChunk)renderChunk).getGlList(blockLayer, compiledChunk), renderChunk);
@@ -205,12 +205,12 @@ public class ChunkRenderDispatcher {
     }
 
     private void uploadGlList(BufferBuilder bufferBuilder, int i, RenderChunk renderChunk) {
-        GlStateManager.m_44138933(i, 4864);
-        GlStateManager.m_55305366();
+        GlStateManager.newList(i, 4864);
+        GlStateManager.pushMatrix();
         renderChunk.glMultMatrix();
         this.bufferUploader.end(bufferBuilder);
-        GlStateManager.m_23590488();
-        GlStateManager.m_03806674();
+        GlStateManager.popMatrix();
+        GlStateManager.endList();
     }
 
     private void uploadBuffer(BufferBuilder bufferBuilder, VertexBuffer vertexBuffer) {
@@ -248,10 +248,6 @@ public class ChunkRenderDispatcher {
         }
 
         this.availableBuffers.clear();
-    }
-
-    public boolean areThereNoAvailableBuffers() {
-        return this.availableBuffers.isEmpty();
     }
 
     @Environment(EnvType.CLIENT)

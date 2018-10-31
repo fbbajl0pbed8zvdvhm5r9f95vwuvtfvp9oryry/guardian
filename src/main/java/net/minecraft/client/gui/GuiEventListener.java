@@ -5,6 +5,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface GuiEventListener {
+    default void mouseMoved(double d, double e) {
+    }
+
     default boolean mouseClicked(double d, double e, int i) {
         return false;
     }

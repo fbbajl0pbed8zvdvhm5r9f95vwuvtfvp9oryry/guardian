@@ -1,10 +1,10 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.SalmonModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.water.SalmonEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -32,11 +32,11 @@ public class SalmonRenderer extends MobRenderer<SalmonEntity> {
         }
 
         float k = i * 4.3F * MathHelper.sin(j * 0.6F * f);
-        GlStateManager.m_51248307(k, 0.0F, 1.0F, 0.0F);
-        GlStateManager.m_36201038(0.0F, 0.0F, -0.4F);
+        GlStateManager.rotate(k, 0.0F, 1.0F, 0.0F);
+        GlStateManager.translate(0.0F, 0.0F, -0.4F);
         if (!salmonEntity.isInWater()) {
-            GlStateManager.m_36201038(0.2F, 0.1F, 0.0F);
-            GlStateManager.m_51248307(90.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.translate(0.2F, 0.1F, 0.0F);
+            GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
         }
     }
 }

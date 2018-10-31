@@ -1,8 +1,8 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.AbstractSkeletonEntity;
 import net.minecraft.resource.Identifier;
 
@@ -20,7 +20,7 @@ public class WitherSkeletonRenderer extends SkeletonRenderer {
     }
 
     protected void applyScale(AbstractSkeletonEntity abstractSkeletonEntity, float f) {
-        GlStateManager.m_77345436(1.2F, 1.2F, 1.2F);
+        GlStateManager.scale(1.2F, 1.2F, 1.2F);
     }
 }
 

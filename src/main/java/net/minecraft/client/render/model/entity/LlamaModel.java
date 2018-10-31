@@ -1,9 +1,9 @@
 package net.minecraft.client.render.model.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
 
@@ -65,29 +65,29 @@ public class LlamaModel extends QuadrupedModel {
         this.setupAnimation(f, g, h, i, j, k, entity);
         if (this.isBaby) {
             float l = 2.0F;
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038(0.0F, this.babyHeadHeightOffset * k, this.babyHeadOffset * k);
-            GlStateManager.m_23590488();
-            GlStateManager.m_55305366();
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(0.0F, this.babyHeadHeightOffset * k, this.babyHeadOffset * k);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
             float m = 0.7F;
-            GlStateManager.m_77345436(0.71428573F, 0.64935064F, 0.7936508F);
-            GlStateManager.m_36201038(0.0F, 21.0F * k, 0.22F);
+            GlStateManager.scale(0.71428573F, 0.64935064F, 0.7936508F);
+            GlStateManager.translate(0.0F, 21.0F * k, 0.22F);
             this.head.render(k);
-            GlStateManager.m_23590488();
-            GlStateManager.m_55305366();
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
             float n = 1.1F;
-            GlStateManager.m_77345436(0.625F, 0.45454544F, 0.45454544F);
-            GlStateManager.m_36201038(0.0F, 33.0F * k, 0.0F);
+            GlStateManager.scale(0.625F, 0.45454544F, 0.45454544F);
+            GlStateManager.translate(0.0F, 33.0F * k, 0.0F);
             this.body.render(k);
-            GlStateManager.m_23590488();
-            GlStateManager.m_55305366();
-            GlStateManager.m_77345436(0.45454544F, 0.41322312F, 0.45454544F);
-            GlStateManager.m_36201038(0.0F, 33.0F * k, 0.0F);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(0.45454544F, 0.41322312F, 0.45454544F);
+            GlStateManager.translate(0.0F, 33.0F * k, 0.0F);
             this.backRightLeg.render(k);
             this.backLeftLeg.render(k);
             this.frontRightLeg.render(k);
             this.frontLeftLeg.render(k);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         } else {
             this.head.render(k);
             this.body.render(k);

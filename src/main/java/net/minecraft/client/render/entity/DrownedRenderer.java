@@ -1,12 +1,12 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.DrownedOuterLayer;
 import net.minecraft.client.render.model.entity.DrownedModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.resource.Identifier;
 
@@ -41,7 +41,7 @@ public class DrownedRenderer extends ZombieRenderer {
         float i = zombieEntity.getSwimAmount(h);
         super.applyRotation(zombieEntity, f, g, h);
         if (i > 0.0F) {
-            GlStateManager.m_51248307(this.lerp(zombieEntity.pitch, -10.0F - zombieEntity.pitch, i), 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(this.lerp(zombieEntity.pitch, -10.0F - zombieEntity.pitch, i), 1.0F, 0.0F, 0.0F);
         }
     }
 

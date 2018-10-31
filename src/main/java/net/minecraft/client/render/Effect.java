@@ -5,6 +5,14 @@ import com.google.common.collect.Maps;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.shaders.BlendMode;
+import com.mojang.blaze3d.shaders.DummyUniform;
+import com.mojang.blaze3d.shaders.Program;
+import com.mojang.blaze3d.shaders.ProgramManager;
+import com.mojang.blaze3d.shaders.Uniform;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -13,26 +21,19 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.pipeline.RenderTarget;
-import net.minecraft.client.render.shaders.BlendMode;
-import net.minecraft.client.render.shaders.DummyUniform;
-import net.minecraft.client.render.shaders.Program;
-import net.minecraft.client.render.shaders.ProgramManager;
-import net.minecraft.client.render.shaders.Uniform;
 import net.minecraft.client.render.texture.Texture;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.server.ChainedJsonException;
+import net.minecraft.unmapped.C_88999172;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class Effect implements AutoCloseable {
+public class Effect implements C_88999172, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DummyUniform DUMMY_UNIFORM = new DummyUniform();
     private static Effect lastAppliedEffect;
@@ -119,10 +120,10 @@ public class Effect implements AutoCloseable {
                 }
             }
 
-            this.blend = BlendMode.fromJson(JsonUtils.getJsonObjectOrDefault(jsonObject, "blend", null));
+            this.blend = m_42481348(JsonUtils.getJsonObjectOrDefault(jsonObject, "blend", null));
             this.cull = JsonUtils.getBooleanOrDefault(jsonObject, "cull", true);
-            this.vertexProgram = Program.compileShader(resourceManager, Program.Type.VERTEX, string2);
-            this.fragmentProgram = Program.compileShader(resourceManager, Program.Type.FRAGMENT, string3);
+            this.vertexProgram = m_43972846(resourceManager, Program.Type.VERTEX, string2);
+            this.fragmentProgram = m_43972846(resourceManager, Program.Type.FRAGMENT, string3);
             this.programId = ProgramManager.getInstance().createProgram();
             ProgramManager.getInstance().linkProgram(this);
             this.updateLocations();
@@ -141,6 +142,80 @@ public class Effect implements AutoCloseable {
         }
 
         this.markDirty();
+    }
+
+    public static Program m_43972846(ResourceManager resourceManager, Program.Type type, String string) throws IOException {
+        Program program = type.getPrograms().get(string);
+        if (program == null) {
+            Identifier identifier = new Identifier("shaders/program/" + string + type.getExtension());
+            Resource resource = resourceManager.getResource(identifier);
+
+            try {
+                program = Program.compileShader(type, string, resource.asStream());
+            } finally {
+                IOUtils.closeQuietly(resource);
+            }
+        }
+
+        return program;
+    }
+
+    public static BlendMode m_42481348(JsonObject jsonObject) {
+        if (jsonObject == null) {
+            return new BlendMode();
+        }
+
+        int i = 32774;
+        int j = 1;
+        int k = 0;
+        int l = 1;
+        int m = 0;
+        boolean bl = true;
+        boolean bl2 = false;
+        if (JsonUtils.hasString(jsonObject, "func")) {
+            i = BlendMode.stringToBlendFunc(jsonObject.get("func").getAsString());
+            if (i != 32774) {
+                bl = false;
+            }
+        }
+
+        if (JsonUtils.hasString(jsonObject, "srcrgb")) {
+            j = BlendMode.stringToBlendFactor(jsonObject.get("srcrgb").getAsString());
+            if (j != 1) {
+                bl = false;
+            }
+        }
+
+        if (JsonUtils.hasString(jsonObject, "dstrgb")) {
+            k = BlendMode.stringToBlendFactor(jsonObject.get("dstrgb").getAsString());
+            if (k != 0) {
+                bl = false;
+            }
+        }
+
+        if (JsonUtils.hasString(jsonObject, "srcalpha")) {
+            l = BlendMode.stringToBlendFactor(jsonObject.get("srcalpha").getAsString());
+            if (l != 1) {
+                bl = false;
+            }
+
+            bl2 = true;
+        }
+
+        if (JsonUtils.hasString(jsonObject, "dstalpha")) {
+            m = BlendMode.stringToBlendFactor(jsonObject.get("dstalpha").getAsString());
+            if (m != 0) {
+                bl = false;
+            }
+
+            bl2 = true;
+        }
+
+        if (bl) {
+            return new BlendMode();
+        } else {
+            return bl2 ? new BlendMode(j, k, l, m, i) : new BlendMode(j, k, i);
+        }
     }
 
     @Override
@@ -183,7 +258,7 @@ public class Effect implements AutoCloseable {
         for (int i = 0; i < this.samplerLocations.size(); i++) {
             if (this.samplerMap.get(this.samplerNames.get(i)) != null) {
                 GlStateManager.activeTexture(GLX.GL_TEXTURE0 + i);
-                GlStateManager.enableTexture();
+                GlStateManager.enableBoundTexture();
                 Object object = this.samplerMap.get(this.samplerNames.get(i));
                 int j = -1;
                 if (object instanceof RenderTarget) {
@@ -196,7 +271,7 @@ public class Effect implements AutoCloseable {
 
                 if (j != -1) {
                     GlStateManager.bindTexture(j);
-                    GLX.uniform1i(GLX.getUniformLocation(this.programId, this.samplerNames.get(i)), i);
+                    GLX.uniform1(GLX.getUniformLocation(this.programId, this.samplerNames.get(i)), i);
                 }
             }
         }
@@ -206,6 +281,7 @@ public class Effect implements AutoCloseable {
         }
     }
 
+    @Override
     public void markDirty() {
         this.dirty = true;
     }
@@ -316,14 +392,17 @@ public class Effect implements AutoCloseable {
         this.uniforms.add(uniform);
     }
 
+    @Override
     public Program getVertexProgram() {
         return this.vertexProgram;
     }
 
+    @Override
     public Program getFragmentProgram() {
         return this.fragmentProgram;
     }
 
+    @Override
     public int getId() {
         return this.programId;
     }

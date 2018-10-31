@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.properties.PropertyMap.Serializer;
+import com.mojang.blaze3d.platform.WindowOptions;
 import java.io.File;
 import java.net.Authenticator;
 import java.net.InetSocketAddress;
@@ -107,7 +108,7 @@ public class Main {
         Session session = new Session(optionSpec10.value(optionSet), string6, optionSpec12.value(optionSet), optionSpec21.value(optionSet));
         RunArgs runArgs = new RunArgs(
             new RunArgs.User(session, propertyMap, propertyMap2, proxy),
-            new RunArgs.Display(i, j, optional, optional2, bl),
+            new WindowOptions(i, j, optional, optional2, bl),
             new RunArgs.Directories(file, file3, file2, string7),
             new RunArgs.Game(bl2, string4, string5),
             new RunArgs.Server(string8, integer)

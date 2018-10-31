@@ -102,6 +102,11 @@ public class BuiltInLootTables {
     public static final Identifier DROWNED = register("entities/drowned");
     public static final Identifier DOLPHIN = register("entities/dolphin");
     public static final Identifier ILLAGER_BEAST_ENTITIE = register("entities/illager_beast");
+    public static final Identifier CAT_ENTITIE = register("entities/cat");
+    public static final Identifier CAT_MORNING_GIFT_ENTITIE = register("entities/cat_morning_gift");
+    public static final Identifier WITHER_ENTITIE = register("entities/wither");
+    public static final Identifier ARMOR_STAND_ENTITIE = register("entities/armor_stand");
+    public static final Identifier PLAYER_ENTITIE = register("entities/player");
     public static final Identifier FISHING_GAMEPLAY = register("gameplay/fishing");
     public static final Identifier FISHING_JUNK_GAMEPLAY = register("gameplay/fishing/junk");
     public static final Identifier FISHING_TREASURE_GAMEPLAY = register("gameplay/fishing/treasure");
@@ -704,6 +709,16 @@ public class BuiltInLootTables {
     public static final Identifier END_STONE_BRICK_WALL_BLOCK = register("blocks/end_stone_brick_wall");
     public static final Identifier DIORITE_WALL_BLOCK = register("blocks/diorite_wall");
     public static final Identifier LOOM_BLOCK = register("blocks/loom");
+    public static final Identifier BARREL_BLOCK = register("blocks/barrel");
+    public static final Identifier SMOKER_BLOCK = register("blocks/smoker");
+    public static final Identifier BLAST_FURNACE_BLOCK = register("blocks/blast_furnace");
+    public static final Identifier CARTOGRAPHY_TABLE_BLOCK = register("blocks/cartography_table");
+    public static final Identifier FLETCHING_TABLE_BLOCK = register("blocks/fletching_table");
+    public static final Identifier GRINDSTONE_BLOCK = register("blocks/grindstone");
+    public static final Identifier LECTERN_BLOCK = register("blocks/lectern");
+    public static final Identifier SMITHING_TABLE_BLOCK = register("blocks/smithing_table");
+    public static final Identifier STONECUTTER_BLOCK = register("blocks/stonecutter");
+    public static final Identifier BELL_BLOCK = register("blocks/bell");
 
     private static Identifier register(String string) {
         return register(new Identifier(string));

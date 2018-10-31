@@ -3,6 +3,7 @@ package net.minecraft.client.render.debug;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -11,7 +12,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -48,14 +48,14 @@ public class BlockUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
         double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
         double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
+        GlStateManager.blendFunc(
             GlStateManager.SourceFactor.SRC_ALPHA,
             GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        GlStateManager.m_16290917(2.0F);
-        GlStateManager.disableTexture();
+        GlStateManager.lineWidth(2.0F);
+        GlStateManager.disableBoundTexture();
         GlStateManager.depthMask(false);
         int i = 200;
         double h = 0.0025;
@@ -99,7 +99,7 @@ public class BlockUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         GlStateManager.depthMask(true);
-        GlStateManager.enableTexture();
+        GlStateManager.enableBoundTexture();
         GlStateManager.disableBlend();
     }
 }

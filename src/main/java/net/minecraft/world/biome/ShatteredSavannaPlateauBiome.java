@@ -34,7 +34,7 @@ public final class ShatteredSavannaPlateauBiome extends Biome {
     public ShatteredSavannaPlateauBiome() {
         super(
             new Biome.Builder()
-                .m_93942393(SurfaceBuilder.SHATTERED_SAVANA, SurfaceBuilder.f_77141475)
+                .m_93942393(SurfaceBuilder.SHATTERED_SAVANNA, SurfaceBuilder.f_77141475)
                 .setPrecipitation(Biome.Precipitation.NONE)
                 .setBiomeCategory(Biome.BiomeCategory.SAVANNA)
                 .setDepth(1.05F)

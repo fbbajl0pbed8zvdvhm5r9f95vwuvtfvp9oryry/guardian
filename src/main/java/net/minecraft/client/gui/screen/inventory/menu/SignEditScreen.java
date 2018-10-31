@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -11,7 +12,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.tag.BlockTags;
@@ -108,12 +108,12 @@ public class SignEditScreen extends Screen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("sign.edit"), this.width / 2, 40, 16777215);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.m_55305366();
-        GlStateManager.m_36201038(this.width / 2, 0.0F, 50.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(this.width / 2, 0.0F, 50.0F);
         float g = 93.75F;
-        GlStateManager.m_77345436(-93.75F, -93.75F, -93.75F);
-        GlStateManager.m_51248307(180.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.scale(-93.75F, -93.75F, -93.75F);
+        GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
         BlockState blockState = this.sign.getBlockState();
         float h;
         if (blockState.getBlock().is(BlockTags.STANDING_SIGNS)) {
@@ -122,15 +122,15 @@ public class SignEditScreen extends Screen {
             h = blockState.get(WallSignBlock.FACING).getRotation();
         }
 
-        GlStateManager.m_51248307(h, 0.0F, 1.0F, 0.0F);
-        GlStateManager.m_36201038(0.0F, -1.0625F, 0.0F);
+        GlStateManager.rotate(h, 0.0F, 1.0F, 0.0F);
+        GlStateManager.translate(0.0F, -1.0625F, 0.0F);
         if (this.ticks / 6 % 2 == 0) {
             this.sign.currentRow = this.row;
         }
 
         BlockEntityRenderDispatcher.INSTANCE.render(this.sign, -0.5, -0.75, -0.5, 0.0F);
         this.sign.currentRow = -1;
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         super.render(i, j, f);
     }
 }

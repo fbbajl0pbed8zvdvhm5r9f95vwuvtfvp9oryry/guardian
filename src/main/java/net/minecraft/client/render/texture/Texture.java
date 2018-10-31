@@ -1,9 +1,9 @@
 package net.minecraft.client.render.texture;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)

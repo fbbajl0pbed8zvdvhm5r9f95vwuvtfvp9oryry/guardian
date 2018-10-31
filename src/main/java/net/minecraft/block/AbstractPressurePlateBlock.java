@@ -85,7 +85,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
             blockState = this.setOutputSignal(blockState, j);
             world.setBlockState(blockPos, blockState, 2);
             this.updateNeighbors(world, blockPos);
-            world.notifyRegionChanged(blockPos, blockPos);
+            world.m_22276279(blockPos);
         }
 
         if (!bl2 && bl) {

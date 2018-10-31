@@ -180,7 +180,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
         return SoundEvents.ENTITY_ZOMBIE_PIG_DEATH;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ZOMBIE_PIGMAN;

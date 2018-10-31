@@ -1,10 +1,10 @@
 package net.minecraft.client.render.model.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
@@ -52,21 +52,21 @@ public class ChickenModel extends Model {
         this.setupAnimation(f, g, h, i, j, k, entity);
         if (this.isBaby) {
             float l = 2.0F;
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038(0.0F, 5.0F * k, 2.0F * k);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(0.0F, 5.0F * k, 2.0F * k);
             this.head.render(k);
             this.beak.render(k);
             this.waddle.render(k);
-            GlStateManager.m_23590488();
-            GlStateManager.m_55305366();
-            GlStateManager.m_77345436(0.5F, 0.5F, 0.5F);
-            GlStateManager.m_36201038(0.0F, 24.0F * k, 0.0F);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(0.5F, 0.5F, 0.5F);
+            GlStateManager.translate(0.0F, 24.0F * k, 0.0F);
             this.body.render(k);
             this.rightLeg.render(k);
             this.leftLeg.render(k);
             this.rightWing.render(k);
             this.leftWing.render(k);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         } else {
             this.head.render(k);
             this.beak.render(k);

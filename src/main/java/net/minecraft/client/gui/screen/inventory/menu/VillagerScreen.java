@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.TraderMenu;
@@ -94,7 +94,7 @@ public class VillagerScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderMenuBackground(float f, int i, int j) {
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
@@ -109,7 +109,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             TradeOffer tradeOffer = tradeOffers.get(m);
             if (tradeOffer.isDisabled()) {
                 this.minecraft.getTextureManager().bind(MENU_LOCATION);
-                GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.disableLighting();
                 this.drawTexture(this.x + 83, this.y + 21, 212, 0, 28, 21);
                 this.drawTexture(this.x + 83, this.y + 51, 212, 0, 28, 21);
@@ -130,7 +130,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             ItemStack itemStack = tradeOffer.getPrimaryPayment();
             ItemStack itemStack2 = tradeOffer.getSecondaryPayment();
             ItemStack itemStack3 = tradeOffer.getResult();
-            GlStateManager.m_55305366();
+            GlStateManager.pushMatrix();
             Lighting.turnOnGui();
             GlStateManager.disableLighting();
             GlStateManager.enableRescaleNormal();
@@ -158,9 +158,9 @@ public class VillagerScreen extends InventoryMenuScreen {
                 this.renderTooltip(I18n.translate("merchant.deprecated"), i, j);
             }
 
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
             GlStateManager.enableLighting();
-            GlStateManager.enableDepthTest();
+            GlStateManager.enableDepth();
             Lighting.turnOn();
         }
 
@@ -184,7 +184,7 @@ public class VillagerScreen extends InventoryMenuScreen {
         public void render(int i, int j, float f) {
             if (this.visible) {
                 Minecraft.getInstance().getTextureManager().bind(VillagerScreen.MENU_LOCATION);
-                GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 boolean bl = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
                 int k = 0;
                 int l = 176;

@@ -185,7 +185,6 @@ public class VexEntity extends MonsterEntity {
         return SoundEvents.ENTITY_VEX_HURT;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.VEX;

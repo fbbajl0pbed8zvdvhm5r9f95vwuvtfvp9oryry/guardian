@@ -10,6 +10,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.item.DyeItem;
+import net.minecraft.item.ItemStack;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -80,7 +82,18 @@ public abstract class SignBlock extends BlockWithBlockEntity implements Bucketab
         }
 
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        return blockEntity instanceof SignBlockEntity && ((SignBlockEntity)blockEntity).onUse(playerEntity);
+        if (blockEntity instanceof SignBlockEntity) {
+            SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
+            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+            if (itemStack.getItem() instanceof DyeItem) {
+                signBlockEntity.m_69729406(((DyeItem)itemStack.getItem()).getColor());
+                itemStack.decrease(1);
+            }
+
+            return signBlockEntity.onUse(playerEntity);
+        } else {
+            return false;
+        }
     }
 
     @Override

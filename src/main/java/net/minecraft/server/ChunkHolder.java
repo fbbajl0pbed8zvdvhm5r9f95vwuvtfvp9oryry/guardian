@@ -1,8 +1,9 @@
 package net.minecraft.server;
 
-import com.google.common.collect.Maps;
-import java.util.Map;
+import com.mojang.datafixers.util.Either;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -26,13 +27,21 @@ import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 
 public class ChunkHolder {
+    public static final Either<ChunkAccess, ChunkHolder.C_79647026> f_84074002 = Either.right(ChunkHolder.C_79647026.f_11849484);
+    public static final CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> f_32075045 = CompletableFuture.completedFuture(f_84074002);
+    public static final Either<WorldChunk, ChunkHolder.C_79647026> f_18643398 = Either.right(ChunkHolder.C_79647026.f_11849484);
+    private static final CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> f_66359703 = CompletableFuture.completedFuture(f_18643398);
     private static final ChunkStatus[] f_53490783 = ChunkStatus.values();
     private static final ChunkHolder.C_75441385[] f_33747362 = ChunkHolder.C_75441385.values();
-    private final Map<ChunkStatus, CompletableFuture<ChunkAccess>> f_26594164 = Maps.newEnumMap(ChunkStatus.class);
+    private final AtomicReferenceArray<CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>>> f_15330780 = new AtomicReferenceArray<>(
+        f_53490783.length
+    );
     @Nullable
-    private CompletableFuture<WorldChunk> f_51113260;
+    private volatile CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> f_51113260;
     @Nullable
-    private CompletableFuture<WorldChunk> f_01061166;
+    private volatile CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> f_01061166;
+    private CompletableFuture<ChunkAccess> f_97175645 = CompletableFuture.completedFuture(null);
+    private int f_55513535;
     private int f_60002653;
     private final C_71214466 f_45375066;
     private final ChunkPos pos;
@@ -48,33 +57,34 @@ public class ChunkHolder {
         this.pos = chunkPos;
         this.f_52229468 = c_04050123;
         this.f_45375066 = c_71214466;
+        this.f_55513535 = ServerChunkCache.f_31875654 + 1;
         this.m_80984410(i);
     }
 
-    @Nullable
-    public CompletableFuture<ChunkAccess> m_10026509(ChunkStatus chunkStatus) {
-        return this.f_26594164.get(chunkStatus);
+    public CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> m_41494639(ChunkStatus chunkStatus) {
+        CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> completableFuture = this.f_15330780.get(chunkStatus.ordinal());
+        return completableFuture == null ? f_32075045 : completableFuture;
     }
 
-    @Nullable
-    public CompletableFuture<ChunkAccess> m_96207847(ChunkStatus chunkStatus) {
-        return m_18316989(this.f_60002653).isAtLeast(chunkStatus) ? this.f_26594164.get(chunkStatus) : null;
+    public CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> m_96207847(ChunkStatus chunkStatus) {
+        return m_18316989(this.f_60002653).isAtLeast(chunkStatus) ? this.m_41494639(chunkStatus) : f_32075045;
     }
 
-    @Nullable
-    public CompletableFuture<WorldChunk> m_49953931() {
-        return this.f_51113260;
+    public CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> m_37476313() {
+        CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> completableFuture = this.f_51113260;
+        return completableFuture == null ? f_66359703 : completableFuture;
     }
 
-    @Nullable
-    public CompletableFuture<WorldChunk> m_55678831() {
-        return this.f_01061166;
+    public CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> m_55678831() {
+        CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> completableFuture = this.f_01061166;
+        return completableFuture == null ? f_66359703 : completableFuture;
     }
 
     @Nullable
     public WorldChunk m_80853977() {
-        CompletableFuture<WorldChunk> completableFuture = this.f_51113260;
-        return completableFuture == null ? null : completableFuture.getNow(null);
+        CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> completableFuture = this.m_37476313();
+        Either<WorldChunk, ChunkHolder.C_79647026> either = completableFuture.getNow(null);
+        return either == null ? null : either.left().orElse(null);
     }
 
     @Nullable
@@ -82,8 +92,8 @@ public class ChunkHolder {
     public ChunkStatus m_43429543() {
         for (int i = f_53490783.length - 1; i >= 0; i--) {
             ChunkStatus chunkStatus = f_53490783[i];
-            CompletableFuture<ChunkAccess> completableFuture = this.f_26594164.get(chunkStatus);
-            if (completableFuture != null) {
+            CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> completableFuture = this.m_41494639(chunkStatus);
+            if (completableFuture.getNow(f_84074002).left().isPresent()) {
                 return chunkStatus;
             }
         }
@@ -95,16 +105,20 @@ public class ChunkHolder {
     public ChunkAccess m_07544169() {
         for (int i = f_53490783.length - 1; i >= 0; i--) {
             ChunkStatus chunkStatus = f_53490783[i];
-            CompletableFuture<ChunkAccess> completableFuture = this.f_26594164.get(chunkStatus);
-            if (completableFuture != null) {
-                ChunkAccess chunkAccess = completableFuture.getNow(null);
-                if (chunkAccess != null) {
-                    return chunkAccess;
+            CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> completableFuture = this.m_41494639(chunkStatus);
+            if (!completableFuture.isCompletedExceptionally()) {
+                Optional<ChunkAccess> optional = completableFuture.getNow(f_84074002).left();
+                if (optional.isPresent()) {
+                    return optional.get();
                 }
             }
         }
 
         return null;
+    }
+
+    public CompletableFuture<ChunkAccess> m_49953931() {
+        return this.f_97175645;
     }
 
     public void onBlockChanged(int i, int j, int k) {
@@ -205,21 +219,32 @@ public class ChunkHolder {
         });
     }
 
-    public CompletableFuture<ChunkAccess> m_76831749(ChunkStatus chunkStatus, ServerChunkCache serverChunkCache) {
-        CompletableFuture<ChunkAccess> completableFuture = this.f_26594164.get(chunkStatus);
+    public CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> m_76831749(ChunkStatus chunkStatus, ServerChunkCache serverChunkCache) {
+        int i = chunkStatus.ordinal();
+        CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> completableFuture = this.f_15330780.get(i);
         if (completableFuture != null) {
             return completableFuture;
+        } else if (m_18316989(this.f_60002653).isAtLeast(chunkStatus)) {
+            CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> completableFuture2 = serverChunkCache.m_20520904(
+                this.pos, this.f_60002653, chunkStatus
+            );
+            this.m_96011250(completableFuture2);
+            this.f_15330780.set(i, completableFuture2);
+            return completableFuture2;
+        } else {
+            return f_32075045;
         }
+    }
 
-        CompletableFuture<ChunkAccess> completableFuture2 = serverChunkCache.m_52741985(this.pos, this.f_60002653, chunkStatus);
-        return this.f_26594164.computeIfAbsent(chunkStatus, chunkStatusx -> completableFuture2);
+    private void m_96011250(CompletableFuture<? extends Either<? extends ChunkAccess, ChunkHolder.C_79647026>> completableFuture) {
+        this.f_97175645 = this.f_97175645
+            .thenCombine(completableFuture, (chunkAccess, either) -> either.map(chunkAccessx -> chunkAccessx, c_79647026 -> (ChunkAccess)chunkAccess));
     }
 
     public ChunkPos getPos() {
         return this.pos;
     }
 
-    @Nullable
     @Environment(EnvType.CLIENT)
     public ChunkHolder.C_75441385 m_05387600() {
         return m_60429249(this.f_60002653);
@@ -234,31 +259,39 @@ public class ChunkHolder {
     }
 
     protected void m_98696975(ServerChunkCache serverChunkCache) {
+        ChunkStatus chunkStatus = m_18316989(this.f_55513535);
+        ChunkStatus chunkStatus2 = m_18316989(this.f_60002653);
         if (this.f_60002653 <= ServerChunkCache.f_31875654) {
-            this.m_76831749(m_18316989(this.f_60002653), serverChunkCache);
+            for (int i = chunkStatus.ordinal() + 1; i <= chunkStatus2.ordinal(); i++) {
+                this.m_76831749(chunkStatus2, serverChunkCache);
+            }
         }
 
-        ChunkHolder.C_75441385 c_75441385 = m_60429249(this.f_60002653);
-        boolean bl = this.f_51113260 != null;
-        boolean bl2 = c_75441385.m_68311977(ChunkHolder.C_75441385.TICKING);
+        ChunkHolder.C_75441385 c_75441385 = m_60429249(this.f_55513535);
+        ChunkHolder.C_75441385 c_754413852 = m_60429249(this.f_60002653);
+        boolean bl = c_75441385.m_68311977(ChunkHolder.C_75441385.TICKING);
+        boolean bl2 = c_754413852.m_68311977(ChunkHolder.C_75441385.TICKING);
         if (!bl && bl2) {
-            CompletableFuture<ChunkAccess> completableFuture = this.m_76831749(ChunkStatus.FULL_CHUNK, serverChunkCache);
-            this.f_51113260 = completableFuture.thenCompose(chunkAccess -> serverChunkCache.m_22019512((WorldChunk)chunkAccess));
+            this.f_51113260 = serverChunkCache.m_19244780(this.pos);
+            this.m_96011250(this.f_51113260);
         }
 
         if (bl && !bl2) {
-            this.f_51113260 = null;
+            this.f_51113260 = f_66359703;
         }
 
-        boolean bl3 = this.f_01061166 != null;
-        boolean bl4 = c_75441385.m_68311977(ChunkHolder.C_75441385.ENTITY_TICKING);
+        boolean bl3 = c_75441385.m_68311977(ChunkHolder.C_75441385.ENTITY_TICKING);
+        boolean bl4 = c_754413852.m_68311977(ChunkHolder.C_75441385.ENTITY_TICKING);
         if (!bl3 && bl4) {
             this.f_01061166 = serverChunkCache.m_97798409(this.pos);
+            this.m_96011250(this.f_01061166);
         }
 
         if (bl3 && !bl4) {
-            this.f_01061166 = null;
+            this.f_01061166 = f_66359703;
         }
+
+        this.f_55513535 = this.f_60002653;
     }
 
     public static ChunkStatus m_18316989(int i) {
@@ -277,6 +310,15 @@ public class ChunkHolder {
         public boolean m_68311977(ChunkHolder.C_75441385 c_75441385) {
             return this.ordinal() >= c_75441385.ordinal();
         }
+    }
+
+    interface C_79647026 {
+        ChunkHolder.C_79647026 f_11849484 = new ChunkHolder.C_79647026() {
+            @Override
+            public String toString() {
+                return "UNLOADED";
+            }
+        };
     }
 }
 

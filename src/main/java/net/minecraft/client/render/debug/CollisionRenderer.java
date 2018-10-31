@@ -1,5 +1,6 @@
 package net.minecraft.client.render.debug;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -8,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.Utils;
 
@@ -35,14 +35,14 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
         double g = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
         double h = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
+        GlStateManager.blendFunc(
             GlStateManager.SourceFactor.SRC_ALPHA,
             GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        GlStateManager.m_16290917(2.0F);
-        GlStateManager.disableTexture();
+        GlStateManager.lineWidth(2.0F);
+        GlStateManager.disableBoundTexture();
         GlStateManager.depthMask(false);
 
         for (VoxelShape voxelShape : this.collisions) {
@@ -50,7 +50,7 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         GlStateManager.depthMask(true);
-        GlStateManager.enableTexture();
+        GlStateManager.enableBoundTexture();
         GlStateManager.disableBlend();
     }
 }

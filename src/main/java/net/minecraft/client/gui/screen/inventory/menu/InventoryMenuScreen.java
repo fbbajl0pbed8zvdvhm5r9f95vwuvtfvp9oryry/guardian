@@ -1,16 +1,17 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.render.platform.InputConstants;
-import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -73,18 +74,18 @@ public abstract class InventoryMenuScreen extends Screen {
         GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
         GlStateManager.disableLighting();
-        GlStateManager.disableDepthTest();
+        GlStateManager.disableDepth();
         super.render(i, j, f);
         Lighting.turnOnGui();
-        GlStateManager.m_55305366();
-        GlStateManager.m_36201038(k, l, 0.0F);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(k, l, 0.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableRescaleNormal();
         this.hoveredSlot = null;
         int m = 240;
         int n = 240;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GLX.multiTexCoord(GLX.GL_TEXTURE1, 240.0F, 240.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int o = 0; o < this.menu.slots.size(); o++) {
             InventorySlot inventorySlot = this.menu.slots.get(o);
@@ -95,14 +96,14 @@ public abstract class InventoryMenuScreen extends Screen {
             if (this.isMouseOverSlot(inventorySlot, i, j) && inventorySlot.isActive()) {
                 this.hoveredSlot = inventorySlot;
                 GlStateManager.disableLighting();
-                GlStateManager.disableDepthTest();
+                GlStateManager.disableDepth();
                 int p = inventorySlot.x;
                 int q = inventorySlot.y;
-                GlStateManager.m_61633217(true, true, true, false);
+                GlStateManager.colorMask(true, true, true, false);
                 this.fillGradient(p, q, p + 16, q + 16, -2130706433, -2130706433);
-                GlStateManager.m_61633217(true, true, true, true);
+                GlStateManager.colorMask(true, true, true, true);
                 GlStateManager.enableLighting();
-                GlStateManager.enableDepthTest();
+                GlStateManager.enableDepth();
             }
         }
 
@@ -143,9 +144,9 @@ public abstract class InventoryMenuScreen extends Screen {
             this.drawItem(this.touchDropReturningItem, v, w, null);
         }
 
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         GlStateManager.enableLighting();
-        GlStateManager.enableDepthTest();
+        GlStateManager.enableDepth();
         Lighting.turnOn();
     }
 
@@ -156,7 +157,7 @@ public abstract class InventoryMenuScreen extends Screen {
     }
 
     private void drawItem(ItemStack itemStack, int i, int j, String string) {
-        GlStateManager.m_36201038(0.0F, 0.0F, 32.0F);
+        GlStateManager.translate(0.0F, 0.0F, 32.0F);
         this.drawOffset = 200.0F;
         this.itemRenderer.zOffset = 200.0F;
         this.itemRenderer.renderGuiItem(itemStack, i, j);
@@ -222,7 +223,7 @@ public abstract class InventoryMenuScreen extends Screen {
                 fill(i, j, i + 16, j + 16, -2130706433);
             }
 
-            GlStateManager.enableDepthTest();
+            GlStateManager.enableDepth();
             this.itemRenderer.renderGuiItem(this.minecraft.player, itemStack, i, j);
             this.itemRenderer.renderGuiItemDecorations(this.textRenderer, itemStack, i, j, string);
         }
@@ -309,7 +310,11 @@ public abstract class InventoryMenuScreen extends Screen {
                         if (this.minecraft.options.pickItemKey.matchesMouse(i)) {
                             this.clickSlot(inventorySlot, m, i, ActionType.CLONE);
                         } else {
-                            boolean bl3 = m != -999 && (InputConstants.getKey(340) || InputConstants.getKey(344));
+                            boolean bl3 = m != -999
+                                && (
+                                    InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 340)
+                                        || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 344)
+                                );
                             ActionType actionType = ActionType.PICKUP;
                             if (bl3) {
                                 this.shiftClickedItem = inventorySlot != null && inventorySlot.hasItem() ? inventorySlot.getItem().copy() : ItemStack.EMPTY;
@@ -480,7 +485,11 @@ public abstract class InventoryMenuScreen extends Screen {
                 if (this.minecraft.options.pickItemKey.matchesMouse(i)) {
                     this.clickSlot(inventorySlot, l, i, ActionType.CLONE);
                 } else {
-                    boolean bl3 = l != -999 && (InputConstants.getKey(340) || InputConstants.getKey(344));
+                    boolean bl3 = l != -999
+                        && (
+                            InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 340)
+                                || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 344)
+                        );
                     if (bl3) {
                         this.shiftClickedItem = inventorySlot != null && inventorySlot.hasItem() ? inventorySlot.getItem().copy() : ItemStack.EMPTY;
                     }

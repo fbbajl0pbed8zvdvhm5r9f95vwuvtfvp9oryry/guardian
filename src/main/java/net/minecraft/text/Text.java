@@ -27,7 +27,6 @@ import net.minecraft.unmapped.C_77723852;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 import net.minecraft.util.Utils;
-import net.minecraft.util.math.BlockPos;
 
 public interface Text extends Message, Iterable<Text> {
     Text setStyle(Style style);
@@ -268,11 +267,7 @@ public interface Text extends Message, Iterable<Text> {
                     String string2 = JsonUtils.getString(jsonObject, "nbt");
                     boolean bl = JsonUtils.getBooleanOrDefault(jsonObject, "interpret", false);
                     if (jsonObject.has("block")) {
-                        JsonObject jsonObject3 = JsonUtils.getJsonObject(jsonObject, "block");
-                        int j = JsonUtils.getInteger(jsonObject3, "x");
-                        int k = JsonUtils.getInteger(jsonObject3, "y");
-                        int l = JsonUtils.getInteger(jsonObject3, "z");
-                        text = new C_77723852.C_19214540(string2, bl, new BlockPos(j, k, l));
+                        text = new C_77723852.C_19214540(string2, bl, JsonUtils.getString(jsonObject, "block"));
                     } else {
                         if (!jsonObject.has("entity")) {
                             throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
@@ -288,8 +283,8 @@ public interface Text extends Message, Iterable<Text> {
                         throw new JsonParseException("Unexpected empty array of components");
                     }
 
-                    for (int m = 0; m < jsonArray2.size(); m++) {
-                        text.append(this.deserialize(jsonArray2.get(m), type, jsonDeserializationContext));
+                    for (int j = 0; j < jsonArray2.size(); j++) {
+                        text.append(this.deserialize(jsonArray2.get(j), type, jsonDeserializationContext));
                     }
                 }
 
@@ -366,12 +361,7 @@ public interface Text extends Message, Iterable<Text> {
                 jsonObject.addProperty("interpret", c_77723852.m_65782461());
                 if (text instanceof C_77723852.C_19214540) {
                     C_77723852.C_19214540 c_19214540 = (C_77723852.C_19214540)text;
-                    BlockPos blockPos = c_19214540.m_05535296();
-                    jsonObject.add("block", Utils.make(new JsonObject(), jsonObjectx -> {
-                        jsonObjectx.addProperty("x", blockPos.getX());
-                        jsonObjectx.addProperty("y", blockPos.getY());
-                        jsonObjectx.addProperty("z", blockPos.getZ());
-                    }));
+                    jsonObject.addProperty("block", c_19214540.m_05535296());
                 } else {
                     if (!(text instanceof C_77723852.C_21689447)) {
                         throw new IllegalArgumentException("Don't know how to serialize " + text + " as a Component");

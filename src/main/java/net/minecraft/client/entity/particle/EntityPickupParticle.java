@@ -1,12 +1,12 @@
 package net.minecraft.client.entity.particle;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 
@@ -43,8 +43,8 @@ public class EntityPickupParticle extends Particle {
         int t = this.getLightColor(f);
         int u = t % 65536;
         int v = t / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, u, v);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GLX.multiTexCoord(GLX.GL_TEXTURE1, u, v);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         q -= lerpCameraX;
         r -= lerpCameraY;
         s -= lerpCameraZ;

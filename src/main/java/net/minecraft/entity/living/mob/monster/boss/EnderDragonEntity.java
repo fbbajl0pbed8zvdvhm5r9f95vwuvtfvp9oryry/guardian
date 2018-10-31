@@ -822,7 +822,6 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         return 5.0F;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ENDER_DRAGON;

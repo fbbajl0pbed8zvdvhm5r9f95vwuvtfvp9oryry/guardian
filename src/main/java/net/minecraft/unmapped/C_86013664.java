@@ -1,12 +1,12 @@
 package net.minecraft.unmapped;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.MobRenderer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.resource.Identifier;
@@ -31,7 +31,7 @@ public class C_86013664 extends MobRenderer<MonsterEntity> {
 
     protected void applyScale(MonsterEntity monsterEntity, float f) {
         float g = 0.9375F;
-        GlStateManager.m_77345436(0.9375F, 0.9375F, 0.9375F);
+        GlStateManager.scale(0.9375F, 0.9375F, 0.9375F);
     }
 }
 

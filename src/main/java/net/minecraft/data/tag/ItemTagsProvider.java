@@ -54,6 +54,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.WOODEN_TRAPDOORS, ItemTags.WOODEN_TRAPDOORS);
         this.copy(BlockTags.TRAPDOORS, ItemTags.TRAPDOORS);
         this.copy(BlockTags.SMALL_FLOWERS, ItemTags.SMALL_FLOWERS);
+        this.copy(BlockTags.BEDS, ItemTags.BEDS);
         this.getBuilder(ItemTags.BANNERS)
             .add(
                 Items.WHITE_BANNER,

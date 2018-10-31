@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
@@ -15,7 +16,6 @@ import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.PlayerModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -60,9 +60,9 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             }
 
             this.setModelStatus(clientPlayerEntity);
-            GlStateManager.m_85985826(GlStateManager.Profile.PLAYER_SKIN);
+            GlStateManager.setProfile(GlStateManager.Profile.PLAYER_SKIN);
             super.render(clientPlayerEntity, d, i, f, g, h);
-            GlStateManager.m_40276143(GlStateManager.Profile.PLAYER_SKIN);
+            GlStateManager.unsetProfile(GlStateManager.Profile.PLAYER_SKIN);
         }
     }
 
@@ -125,7 +125,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
 
     protected void applyScale(ClientPlayerEntity clientPlayerEntity, float f) {
         float g = 0.9375F;
-        GlStateManager.m_77345436(0.9375F, 0.9375F, 0.9375F);
+        GlStateManager.scale(0.9375F, 0.9375F, 0.9375F);
     }
 
     protected void renderNameTag(ClientPlayerEntity clientPlayerEntity, double d, double e, double f, String string, double g) {
@@ -144,7 +144,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
 
     public void renderRightHand(ClientPlayerEntity clientPlayerEntity) {
         float f = 1.0F;
-        GlStateManager.m_38257475(1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F);
         float g = 0.0625F;
         PlayerModel playerModel = this.getModel();
         this.setModelStatus(clientPlayerEntity);
@@ -162,7 +162,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
 
     public void renderPlayerLeftHandModel(ClientPlayerEntity clientPlayerEntity) {
         float f = 1.0F;
-        GlStateManager.m_38257475(1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F);
         float g = 0.0625F;
         PlayerModel playerModel = this.getModel();
         this.setModelStatus(clientPlayerEntity);
@@ -194,15 +194,15 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
     protected void applyRotation(ClientPlayerEntity clientPlayerEntity, float f, float g, float h) {
         float i = clientPlayerEntity.getSwimAmount(h);
         if (clientPlayerEntity.isAlive() && clientPlayerEntity.isSleeping()) {
-            GlStateManager.m_51248307(clientPlayerEntity.getSleepingCameraAngle(), 0.0F, 1.0F, 0.0F);
-            GlStateManager.m_51248307(this.getDeathYaw(clientPlayerEntity), 0.0F, 0.0F, 1.0F);
-            GlStateManager.m_51248307(270.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(clientPlayerEntity.getSleepingCameraAngle(), 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(this.getDeathYaw(clientPlayerEntity), 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotate(270.0F, 0.0F, 1.0F, 0.0F);
         } else if (clientPlayerEntity.isFallFlying()) {
             super.applyRotation(clientPlayerEntity, f, g, h);
             float j = clientPlayerEntity.getFlyingTicks() + h;
             float k = MathHelper.clamp(j * j / 100.0F, 0.0F, 1.0F);
             if (!clientPlayerEntity.isDoingSpinAttack()) {
-                GlStateManager.m_51248307(k * (-90.0F - clientPlayerEntity.pitch), 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotate(k * (-90.0F - clientPlayerEntity.pitch), 1.0F, 0.0F, 0.0F);
             }
 
             Vec3d vec3d = clientPlayerEntity.getRotationVec(h);
@@ -211,13 +211,13 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             if (d > 0.0 && e > 0.0) {
                 double l = (clientPlayerEntity.velocityX * vec3d.x + clientPlayerEntity.velocityZ * vec3d.z) / (Math.sqrt(d) * Math.sqrt(e));
                 double m = clientPlayerEntity.velocityX * vec3d.z - clientPlayerEntity.velocityZ * vec3d.x;
-                GlStateManager.m_51248307((float)(Math.signum(m) * Math.acos(l)) * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotate((float)(Math.signum(m) * Math.acos(l)) * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
             }
         } else if (i > 0.0F) {
             super.applyRotation(clientPlayerEntity, f, g, h);
-            GlStateManager.m_51248307(this.lerpAngle(clientPlayerEntity.pitch, -90.0F - clientPlayerEntity.pitch, i), 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(this.lerpAngle(clientPlayerEntity.pitch, -90.0F - clientPlayerEntity.pitch, i), 1.0F, 0.0F, 0.0F);
             if (clientPlayerEntity.isSwimming()) {
-                GlStateManager.m_36201038(0.0F, -1.0F, 0.3F);
+                GlStateManager.translate(0.0F, -1.0F, 0.3F);
             }
         } else {
             super.applyRotation(clientPlayerEntity, f, g, h);

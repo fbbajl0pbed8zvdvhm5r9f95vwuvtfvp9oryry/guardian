@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
@@ -15,7 +14,6 @@ public class DonkeyEntity extends ChestedHorseEntity {
         super(EntityType.DONKEY, world);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.DONKEY;

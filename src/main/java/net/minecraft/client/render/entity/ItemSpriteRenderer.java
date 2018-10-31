@@ -1,10 +1,10 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -23,12 +23,12 @@ public class ItemSpriteRenderer<T extends Entity> extends EntityRenderer<T> {
 
     @Override
     public void render(T entity, double d, double e, double f, float g, float h) {
-        GlStateManager.m_55305366();
-        GlStateManager.m_36201038((float)d, (float)e, (float)f);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate((float)d, (float)e, (float)f);
         GlStateManager.enableRescaleNormal();
-        GlStateManager.m_51248307(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.m_51248307((this.dispatcher.options.perspective == 2 ? -1 : 1) * this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-        GlStateManager.m_51248307(180.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate((this.dispatcher.options.perspective == 2 ? -1 : 1) * this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
         this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();
@@ -38,11 +38,11 @@ public class ItemSpriteRenderer<T extends Entity> extends EntityRenderer<T> {
         this.itemRenderer.renderItemInHand(this.asItem(entity), ModelTransformations.Type.GROUND);
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
-            GlStateManager.disableColorMaterial();
+            GlStateManager.diableColorMaterial();
         }
 
         GlStateManager.disableRescaleNormal();
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         super.render(entity, d, e, f, g, h);
     }
 

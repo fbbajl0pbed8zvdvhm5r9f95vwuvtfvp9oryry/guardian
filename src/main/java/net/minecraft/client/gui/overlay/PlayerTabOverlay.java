@@ -3,6 +3,7 @@ package net.minecraft.client.gui.overlay;
 import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Ordering;
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Comparator;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -14,7 +15,6 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.model.PlayerModelPart;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
@@ -134,10 +134,10 @@ public class PlayerTabOverlay extends GuiElement {
             int ab = t + y * s + y * 5;
             int bb = u + z * 9;
             fill(ab, bb, ab + s, bb + 8, 553648127);
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
-            GlStateManager.enableAlphaTest();
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.enableAlphaFunc();
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(
+            GlStateManager.blendFunc(
                 GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                 GlStateManager.SourceFactor.ONE,
@@ -196,7 +196,7 @@ public class PlayerTabOverlay extends GuiElement {
     }
 
     protected void renderPing(int i, int j, int k, PlayerInfo playerInfo) {
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(ICONS_LOCATION);
         int l = 0;
         int m;

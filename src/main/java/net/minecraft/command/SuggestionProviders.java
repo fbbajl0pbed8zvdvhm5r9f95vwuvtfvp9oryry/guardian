@@ -16,20 +16,20 @@ import net.minecraft.util.registry.Registry;
 
 public class SuggestionProviders {
     private static final Map<Identifier, com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider>> BY_NAME = Maps.newHashMap();
-    private static final Identifier DEFAULT_NAME = new Identifier("minecraft:ask_server");
+    private static final Identifier DEFAULT_NAME = new Identifier("ask_server");
     public static final com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider> ASK_SERVER = register(
         DEFAULT_NAME, (commandContext, suggestionsBuilder) -> commandContext.getSource().suggest(commandContext, suggestionsBuilder)
     );
     public static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> ALL_RECIPES = register(
-        new Identifier("minecraft:all_recipes"),
+        new Identifier("all_recipes"),
         (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(commandContext.getSource().getAvailableRecipes(), suggestionsBuilder)
     );
     public static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> AVAILABLE_SOUNDS = register(
-        new Identifier("minecraft:available_sounds"),
+        new Identifier("available_sounds"),
         (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(commandContext.getSource().getAvailableSounds(), suggestionsBuilder)
     );
     public static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES = register(
-        new Identifier("minecraft:summonable_entities"),
+        new Identifier("summonable_entities"),
         (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(
             Registry.ENTITY_TYPE.stream().filter(EntityType::isSummonable),
             suggestionsBuilder,

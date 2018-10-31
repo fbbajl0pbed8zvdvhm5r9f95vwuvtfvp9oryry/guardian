@@ -239,7 +239,6 @@ public class IronGolemEntity extends GolemEntity {
         this.playSound(SoundEvents.ENTITY_IRONGOLEM_STEP, 1.0F, 1.0F);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.IRON_GOLEM;

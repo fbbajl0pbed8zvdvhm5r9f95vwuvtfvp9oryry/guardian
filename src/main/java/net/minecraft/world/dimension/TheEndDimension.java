@@ -20,7 +20,7 @@ import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
 
 public class TheEndDimension extends Dimension {
     public static final BlockPos SPAWN_POINT = new BlockPos(100, 50, 0);
-    private DragonFight dragonFight;
+    private final DragonFight dragonFight;
 
     public TheEndDimension(World world, DimensionType dimensionType) {
         super(world, dimensionType);

@@ -312,7 +312,6 @@ public class GuardianEntity extends MonsterEntity {
         return (this.beamTicks + f) / this.getAttackChargeTime();
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.GUARDIAN;

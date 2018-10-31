@@ -61,7 +61,6 @@ public class CaveSpiderEntity extends SpiderEntity {
         return 0.45F;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.CAVE_SPIDER;

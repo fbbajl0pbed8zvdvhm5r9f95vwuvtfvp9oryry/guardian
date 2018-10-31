@@ -106,7 +106,6 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
         return super.getMountHeight() - 0.1875;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SKELETON_HORSE;

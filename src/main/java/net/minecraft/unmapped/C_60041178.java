@@ -22,8 +22,9 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
     protected final LongSet f_61347802 = new LongOpenHashSet();
     protected final LongSet f_83883966 = new LongOpenHashSet();
     protected volatile M f_52368892;
-    protected M f_28246201;
+    protected final M f_28246201;
     protected LongSet f_29105889 = new LongOpenHashSet();
+    protected LongSet f_48905370 = new LongOpenHashSet();
     protected final Long2ObjectMap<ChunkNibbleStorage> f_69358116 = new Long2ObjectOpenHashMap<>();
     private final LongSet f_66525857 = new LongOpenHashSet();
     protected volatile boolean f_97194195;
@@ -34,16 +35,11 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
         this.f_79884423 = c_23010493;
         this.f_28246201 = c_76216631;
         this.f_52368892 = c_76216631.m_91687485();
+        this.f_52368892.m_69523126();
     }
 
     protected boolean m_01360377(long l) {
         return this.m_46496608(l, true) != null;
-    }
-
-    @Nullable
-    protected byte[] m_39907025(long l) {
-        ChunkNibbleStorage chunkNibbleStorage = this.m_46496608(l, false);
-        return chunkNibbleStorage != null && !chunkNibbleStorage.m_89775998() ? chunkNibbleStorage.getData() : null;
     }
 
     @Nullable
@@ -72,6 +68,14 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
 
         ChunkNibbleStorage chunkNibbleStorage = this.m_46496608(m, true);
         chunkNibbleStorage.set(BlockPos.parseX(l) & 15, BlockPos.parseY(l) & 15, BlockPos.parseZ(l) & 15, i);
+
+        for (int j = -1; j <= 1; j++) {
+            for (int k = -1; k <= 1; k++) {
+                for (int n = -1; n <= 1; n++) {
+                    this.f_48905370.add(BlockPos.blockToSectionPos(BlockPos.offset(l, k, n, j)));
+                }
+            }
+        }
     }
 
     @Override
@@ -166,6 +170,14 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
                 this.f_28246201.m_75817580(l, this.m_14684386(l));
                 this.f_29105889.add(l);
                 this.m_85436281(l);
+
+                for (int k = -1; k <= 1; k++) {
+                    for (int m = -1; m <= 1; m++) {
+                        for (int n = -1; n <= 1; n++) {
+                            this.f_48905370.add(BlockPos.blockToSectionPos(BlockPos.offset(l, m * 16, n * 16, k * 16)));
+                        }
+                    }
+                }
             }
         }
 
@@ -326,10 +338,14 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
 
     protected void m_77810308() {
         if (!this.f_29105889.isEmpty()) {
-            M c_76216631 = this.f_28246201;
-            this.f_28246201 = this.f_28246201.m_91687485();
+            M c_76216631 = this.f_28246201.m_91687485();
+            c_76216631.m_69523126();
             this.f_52368892 = c_76216631;
-            LongIterator longIterator = this.f_29105889.iterator();
+            this.f_29105889.clear();
+        }
+
+        if (!this.f_48905370.isEmpty()) {
+            LongIterator longIterator = this.f_48905370.iterator();
 
             while (longIterator.hasNext()) {
                 long l = longIterator.nextLong();
@@ -339,7 +355,7 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
                 this.f_79884423.m_52243058(this.f_20142994, i >> 4, j >> 4, k >> 4);
             }
 
-            this.f_29105889.clear();
+            this.f_48905370.clear();
         }
     }
 }

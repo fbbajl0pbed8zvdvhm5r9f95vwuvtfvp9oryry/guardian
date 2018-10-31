@@ -1,14 +1,14 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -33,20 +33,20 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
     }
 
     public void render(ItemFrameEntity itemFrameEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.m_55305366();
+        GlStateManager.pushMatrix();
         BlockPos blockPos = itemFrameEntity.getBlockPos();
         double i = blockPos.getX() - itemFrameEntity.x + d;
         double j = blockPos.getY() - itemFrameEntity.y + e;
         double k = blockPos.getZ() - itemFrameEntity.z + f;
-        GlStateManager.m_89474766(i + 0.5, j + 0.5, k + 0.5);
-        GlStateManager.m_51248307(itemFrameEntity.pitch, 1.0F, 0.0F, 0.0F);
-        GlStateManager.m_51248307(180.0F - itemFrameEntity.yaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.translate(i + 0.5, j + 0.5, k + 0.5);
+        GlStateManager.rotate(itemFrameEntity.pitch, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate(180.0F - itemFrameEntity.yaw, 0.0F, 1.0F, 0.0F);
         this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         BlockRenderDispatcher blockRenderDispatcher = this.minecraft.getBlockRenderDispatcher();
         ModelManager modelManager = blockRenderDispatcher.getModelShaper().getManager();
         ModelIdentifier modelIdentifier = itemFrameEntity.getDisplayItem().getItem() == Items.FILLED_MAP ? MAP_ITEM_FRAME_LOCATION : NORMAL_ITEM_FRAME_LOCATION;
-        GlStateManager.m_55305366();
-        GlStateManager.m_36201038(-0.5F, -0.5F, -0.5F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(-0.5F, -0.5F, -0.5F);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(itemFrameEntity));
@@ -55,25 +55,25 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
         blockRenderDispatcher.getModelRenderer().render(modelManager.getModel(modelIdentifier), 1.0F, 1.0F, 1.0F, 1.0F);
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
-            GlStateManager.disableColorMaterial();
+            GlStateManager.diableColorMaterial();
         }
 
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         GlStateManager.enableLighting();
         if (itemFrameEntity.getDisplayItem().getItem() == Items.FILLED_MAP) {
             GlStateManager.pushLightingAttributes();
             Lighting.turnOn();
         }
 
-        GlStateManager.m_36201038(0.0F, 0.0F, 0.4375F);
+        GlStateManager.translate(0.0F, 0.0F, 0.4375F);
         this.renderDisplayItem(itemFrameEntity);
         if (itemFrameEntity.getDisplayItem().getItem() == Items.FILLED_MAP) {
             Lighting.turnOff();
-            GlStateManager.popAttributes();
+            GlStateManager.pushAttrib();
         }
 
         GlStateManager.enableLighting();
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         this.renderNameTag(itemFrameEntity, d + itemFrameEntity.dir.getOffsetX() * 0.3F, e - 0.25, f + itemFrameEntity.dir.getOffsetZ() * 0.3F);
     }
 
@@ -85,28 +85,28 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
     private void renderDisplayItem(ItemFrameEntity itemFrameEntity) {
         ItemStack itemStack = itemFrameEntity.getDisplayItem();
         if (!itemStack.isEmpty()) {
-            GlStateManager.m_55305366();
+            GlStateManager.pushMatrix();
             boolean bl = itemStack.getItem() == Items.FILLED_MAP;
             int i = bl ? itemFrameEntity.rotation() % 4 * 2 : itemFrameEntity.rotation();
-            GlStateManager.m_51248307(i * 360.0F / 8.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotate(i * 360.0F / 8.0F, 0.0F, 0.0F, 1.0F);
             if (bl) {
                 GlStateManager.disableLighting();
                 this.dispatcher.textureManager.bind(MAP_BACKGROUND_LOCATION);
-                GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
                 float f = 0.0078125F;
-                GlStateManager.m_77345436(0.0078125F, 0.0078125F, 0.0078125F);
-                GlStateManager.m_36201038(-64.0F, -64.0F, 0.0F);
+                GlStateManager.scale(0.0078125F, 0.0078125F, 0.0078125F);
+                GlStateManager.translate(-64.0F, -64.0F, 0.0F);
                 SavedMapData savedMapData = FilledMapItem.getSavedMapData(itemStack, itemFrameEntity.world);
-                GlStateManager.m_36201038(0.0F, 0.0F, -1.0F);
+                GlStateManager.translate(0.0F, 0.0F, -1.0F);
                 if (savedMapData != null) {
                     this.minecraft.gameRenderer.getMapRenderer().draw(savedMapData, true);
                 }
             } else {
-                GlStateManager.m_77345436(0.5F, 0.5F, 0.5F);
+                GlStateManager.scale(0.5F, 0.5F, 0.5F);
                 this.itemRenderer.renderItemInHand(itemStack, ModelTransformations.Type.FIXED);
             }
 
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         }
     }
 

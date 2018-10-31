@@ -1020,6 +1020,9 @@ public class Items {
     public static final Item BLAZE_SPAWN_EGG = m_15523418(
         "blaze_spawn_egg", new SpawnEggItem(EntityType.BLAZE, 16167425, 16775294, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
+    public static final Item CAT_SPAWN_EGG = m_15523418(
+        "cat_spawn_egg", new SpawnEggItem(EntityType.CAT, 15714446, 9794134, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
+    );
     public static final Item CAVE_SPIDER_SPAWN_EGG = m_15523418(
         "cave_spider_spawn_egg", new SpawnEggItem(EntityType.CAVE_SPIDER, 803406, 11013646, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
@@ -1482,6 +1485,16 @@ public class Items {
         "mojang_banner_pattern",
         new BannerPatternItem(BannerPattern.MOJANG, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.EPIC))
     );
+    public static final Item BARREL = m_36770979(Blocks.BARREL, CreativeModeTab.DECORATIONS);
+    public static final Item SMOKER = m_36770979(Blocks.SMOKER, CreativeModeTab.DECORATIONS);
+    public static final Item BLAST_FURNACE = m_36770979(Blocks.BLAST_FURNACE, CreativeModeTab.DECORATIONS);
+    public static final Item CARTOGRAPHY_TABLE = m_36770979(Blocks.CARTOGRAPHY_TABLE, CreativeModeTab.DECORATIONS);
+    public static final Item FLETCHING_TABLE = m_36770979(Blocks.FLETCHING_TABLE, CreativeModeTab.DECORATIONS);
+    public static final Item GRINDSTONE = m_36770979(Blocks.GRINDSTONE, CreativeModeTab.DECORATIONS);
+    public static final Item LECTERN = m_36770979(Blocks.LECTERN, CreativeModeTab.REDSTONE);
+    public static final Item SMITHING_TABLE = m_36770979(Blocks.SMITHING_TABLE, CreativeModeTab.DECORATIONS);
+    public static final Item STONECUTTER = m_36770979(Blocks.STONECUTTER, CreativeModeTab.DECORATIONS);
+    public static final Item BELL = m_36770979(Blocks.BELL, CreativeModeTab.DECORATIONS);
 
     private static Item m_61994509(Block block) {
         return m_62370236(new BlockItem(block, new Item.Properties()));

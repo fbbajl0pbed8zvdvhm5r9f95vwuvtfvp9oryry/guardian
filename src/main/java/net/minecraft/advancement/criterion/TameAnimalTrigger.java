@@ -74,6 +74,10 @@ public class TameAnimalTrigger implements CriterionTrigger<TameAnimalTrigger.Ins
             return new TameAnimalTrigger.Instance(EntityPredicate.ANY);
         }
 
+        public static TameAnimalTrigger.Instance m_94731470(EntityPredicate entityPredicate) {
+            return new TameAnimalTrigger.Instance(entityPredicate);
+        }
+
         public boolean run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity) {
             return this.animal.matches(serverPlayerEntity, animalEntity);
         }

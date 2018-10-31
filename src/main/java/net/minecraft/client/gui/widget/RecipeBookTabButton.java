@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.widget;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,8 +11,6 @@ import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.crafting.RecipeBookGroup;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.render.entity.ItemRenderer;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.item.ItemStack;
@@ -46,16 +46,16 @@ public class RecipeBookTabButton extends ToggleButton {
         if (this.visible) {
             if (this.animationTime > 0.0F) {
                 float g = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-                GlStateManager.m_55305366();
-                GlStateManager.m_36201038(this.x + 8, this.y + 12, 0.0F);
-                GlStateManager.m_77345436(1.0F, g, 1.0F);
-                GlStateManager.m_36201038(-(this.x + 8), -(this.y + 12), 0.0F);
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(this.x + 8, this.y + 12, 0.0F);
+                GlStateManager.scale(1.0F, g, 1.0F);
+                GlStateManager.translate(-(this.x + 8), -(this.y + 12), 0.0F);
             }
 
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.getTextureManager().bind(this.textureLocation);
-            GlStateManager.disableDepthTest();
+            GlStateManager.disableDepth();
             int k = this.x;
             int l = this.y;
             if (this.on) {
@@ -71,16 +71,16 @@ public class RecipeBookTabButton extends ToggleButton {
                 m -= 2;
             }
 
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             this.drawTexture(m, this.y, k, l, this.width, this.height);
-            GlStateManager.enableDepthTest();
+            GlStateManager.enableDepth();
             Lighting.turnOnGui();
             GlStateManager.disableLighting();
             this.renderIcon(minecraft.getItemRenderer());
             GlStateManager.enableLighting();
             Lighting.turnOff();
             if (this.animationTime > 0.0F) {
-                GlStateManager.m_23590488();
+                GlStateManager.popMatrix();
                 this.animationTime -= f;
             }
         }

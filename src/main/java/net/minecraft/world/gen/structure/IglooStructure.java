@@ -19,7 +19,7 @@ public class IglooStructure extends TempleFeature<FlowerConfiguration> {
     }
 
     @Override
-    protected String getName() {
+    public String getName() {
         return "Igloo";
     }
 
@@ -29,7 +29,7 @@ public class IglooStructure extends TempleFeature<FlowerConfiguration> {
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.PLAINS);
         return new IglooStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
     }

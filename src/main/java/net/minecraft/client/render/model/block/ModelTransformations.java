@@ -5,11 +5,11 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.math.Matrix4f;
+import com.mojang.math.Quaternion;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.math.Matrix4f;
-import net.minecraft.client.render.math.Quaternion;
-import net.minecraft.client.renderer.system.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class ModelTransformations {
@@ -83,7 +83,7 @@ public class ModelTransformations {
     public static void apply(ModelTransformation modelTransformation, boolean bl) {
         if (modelTransformation != ModelTransformation.NONE) {
             int i = bl ? -1 : 1;
-            GlStateManager.m_36201038(
+            GlStateManager.translate(
                 i * (translateX + modelTransformation.translation.x()),
                 translateY + modelTransformation.translation.y(),
                 translateZ + modelTransformation.translation.z()
@@ -96,8 +96,8 @@ public class ModelTransformations {
                 h = -h;
             }
 
-            GlStateManager.m_05864007(new Matrix4f(new Quaternion(f, g, h, true)));
-            GlStateManager.m_77345436(scaleX + modelTransformation.scale.x(), scaleY + modelTransformation.scale.y(), scaleZ + modelTransformation.scale.z());
+            GlStateManager.multMatrix(new Matrix4f(new Quaternion(f, g, h, true)));
+            GlStateManager.scale(scaleX + modelTransformation.scale.x(), scaleY + modelTransformation.scale.y(), scaleZ + modelTransformation.scale.z());
         }
     }
 

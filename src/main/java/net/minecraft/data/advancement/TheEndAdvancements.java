@@ -30,7 +30,7 @@ public class TheEndAdvancements implements Consumer<Consumer<Advancement>> {
                 Blocks.END_STONE,
                 new TranslatableText("advancements.end.root.title"),
                 new TranslatableText("advancements.end.root.description"),
-                new Identifier("minecraft:textures/gui/advancements/backgrounds/end.png"),
+                new Identifier("textures/gui/advancements/backgrounds/end.png"),
                 FrameType.TASK,
                 false,
                 false,

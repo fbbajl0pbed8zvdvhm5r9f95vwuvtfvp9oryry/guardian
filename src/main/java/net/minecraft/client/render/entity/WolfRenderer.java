@@ -1,10 +1,10 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.WolfCollarLayer;
 import net.minecraft.client.render.model.entity.WolfModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.resource.Identifier;
 
@@ -26,7 +26,7 @@ public class WolfRenderer extends MobRenderer<WolfEntity> {
     public void render(WolfEntity wolfEntity, double d, double e, double f, float g, float h) {
         if (wolfEntity.isWet()) {
             float i = wolfEntity.getBrightness() * wolfEntity.getShakeProgress(h);
-            GlStateManager.m_38257475(i, i, i);
+            GlStateManager.color(i, i, i);
         }
 
         super.render(wolfEntity, d, e, f, g, h);

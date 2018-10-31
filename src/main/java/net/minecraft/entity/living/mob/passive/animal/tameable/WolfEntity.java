@@ -186,7 +186,6 @@ public class WolfEntity extends TameableEntity {
         return 0.4F;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.WOLF;

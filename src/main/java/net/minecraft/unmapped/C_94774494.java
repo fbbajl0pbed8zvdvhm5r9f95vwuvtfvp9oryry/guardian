@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
@@ -11,7 +12,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.debug.DebugRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.server.integrated.IntegratedServer;
@@ -50,14 +50,14 @@ public class C_94774494 implements DebugRenderer.SimpleDebugRenderer {
         if (this.f_85154498 != null) {
             GlStateManager.disableFog();
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(
+            GlStateManager.blendFunc(
                 GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                 GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ZERO
             );
-            GlStateManager.m_16290917(2.0F);
-            GlStateManager.disableTexture();
+            GlStateManager.lineWidth(2.0F);
+            GlStateManager.disableBoundTexture();
             GlStateManager.depthMask(false);
             Map<ChunkPos, String> map = this.f_85154498.f_88815346.getNow(null);
             double e = this.f_46823788.player.y * 0.85;
@@ -79,7 +79,7 @@ public class C_94774494 implements DebugRenderer.SimpleDebugRenderer {
             }
 
             GlStateManager.depthMask(true);
-            GlStateManager.enableTexture();
+            GlStateManager.enableBoundTexture();
             GlStateManager.disableBlend();
             GlStateManager.enableFog();
         }

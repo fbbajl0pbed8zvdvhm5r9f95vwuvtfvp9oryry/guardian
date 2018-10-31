@@ -39,6 +39,7 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
     }
 
     public void accept(BiConsumer<Identifier, LootTable.C_96647086> biConsumer) {
+        biConsumer.accept(BuiltInLootTables.ARMOR_STAND_ENTITIE, LootTable.m_10529673());
         biConsumer.accept(BuiltInLootTables.BAT, LootTable.m_10529673());
         biConsumer.accept(
             BuiltInLootTables.BLAZE,
@@ -52,6 +53,15 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                                 .m_09421508(LootingEnchantFunction.m_06127909(RandomNumberBounds.between(0.0F, 1.0F)))
                         )
                         .m_23307571(KilledByPlayerCondition.m_86173303())
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.CAT_ENTITIE,
+            LootTable.m_10529673()
+                .m_97892346(
+                    LootPool.m_03575317()
+                        .m_57867773(C_47931295.m_03945948(1))
+                        .m_37024736(ItemLootEntry.m_01509896(Items.STRING).m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(0.0F, 2.0F))))
                 )
         );
         biConsumer.accept(
@@ -535,6 +545,7 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
+        biConsumer.accept(BuiltInLootTables.PLAYER_ENTITIE, LootTable.m_10529673());
         biConsumer.accept(
             BuiltInLootTables.POLAR_BEAR,
             LootTable.m_10529673()
@@ -892,6 +903,7 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
+        biConsumer.accept(BuiltInLootTables.WITHER_ENTITIE, LootTable.m_10529673());
         biConsumer.accept(
             BuiltInLootTables.WITHER_SKELETON,
             LootTable.m_10529673()

@@ -214,7 +214,7 @@ public class StructureBlockScreen extends Screen {
         this.nameField = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 152, 40, 300, 20) {
             @Override
             public boolean charTyped(char c, int i) {
-                return !StructureBlockScreen.m_06207165(this.getText(), c, this.getCursor()) ? false : super.charTyped(c, i);
+                return !StructureBlockScreen.this.m_16037674(this.getText(), c, this.getCursor()) ? false : super.charTyped(c, i);
             }
         };
         this.nameField.setMaxLength(64);
@@ -554,16 +554,6 @@ public class StructureBlockScreen extends Screen {
             }
 
             return true;
-        }
-    }
-
-    private static boolean m_06207165(String string, char c, int i) {
-        int j = string.indexOf(58);
-        int k = string.indexOf(47);
-        if (c == ':') {
-            return (k == -1 || i <= k) && j == -1;
-        } else {
-            return c == '/' ? i > j : c == '_' || c == '-' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.';
         }
     }
 

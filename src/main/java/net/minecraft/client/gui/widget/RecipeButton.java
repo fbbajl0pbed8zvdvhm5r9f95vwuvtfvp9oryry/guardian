@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.widget;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,8 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.gui.recipebook.RecipeBookPage;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
@@ -80,10 +80,10 @@ public class RecipeButton extends ButtonWidget {
             boolean bl = this.animationTime > 0.0F;
             if (bl) {
                 float g = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-                GlStateManager.m_55305366();
-                GlStateManager.m_36201038(this.x + 8, this.y + 12, 0.0F);
-                GlStateManager.m_77345436(g, g, 1.0F);
-                GlStateManager.m_36201038(-(this.x + 8), -(this.y + 12), 0.0F);
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(this.x + 8, this.y + 12, 0.0F);
+                GlStateManager.scale(g, g, 1.0F);
+                GlStateManager.translate(-(this.x + 8), -(this.y + 12), 0.0F);
                 this.animationTime -= f;
             }
 
@@ -99,7 +99,7 @@ public class RecipeButton extends ButtonWidget {
 
             minecraft.getItemRenderer().renderGuiItem(itemStack, this.x + m, this.y + m);
             if (bl) {
-                GlStateManager.m_23590488();
+                GlStateManager.popMatrix();
             }
 
             GlStateManager.enableLighting();

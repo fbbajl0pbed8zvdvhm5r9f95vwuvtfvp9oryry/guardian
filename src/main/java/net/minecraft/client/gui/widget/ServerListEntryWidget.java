@@ -2,10 +2,9 @@ package net.minecraft.client.gui.widget;
 
 import com.google.common.hash.Hashing;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.NativeImage;
 import java.net.UnknownHostException;
-import java.nio.Buffer;
-import java.nio.ByteBuffer;
-import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -17,9 +16,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerServerListWidget;
 import net.minecraft.client.options.ServerListEntry;
-import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.DynamicTexture;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
@@ -28,7 +25,6 @@ import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public class ServerListEntryWidget extends MultiplayerServerListWidget.C_41899503 {
@@ -77,8 +73,8 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_4189950
             });
         }
 
-        boolean bl2 = this.entry.protocol > 442;
-        boolean bl3 = this.entry.protocol < 442;
+        boolean bl2 = this.entry.protocol > 443;
+        boolean bl3 = this.entry.protocol < 443;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, n + 32 + 3, m + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, i - 32 - 2);
@@ -129,7 +125,7 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_4189950
             string3 = I18n.translate("multiplayer.status.pinging");
         }
 
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(GuiElement.ICONS_LOCATION);
         GuiElement.drawTexture(n + i - 15, m, q * 10, 176 + r * 8, 10, 8, 256.0F, 256.0F);
         if (this.entry.getIcon() != null && !this.entry.getIcon().equals(this.icon)) {
@@ -155,7 +151,7 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_4189950
         if (this.minecraft.options.touchscreen || bl) {
             this.minecraft.getTextureManager().bind(SERVER_SELECTION_LOCATION);
             GuiElement.fill(n, m, n + 32, m + 32, -1601138544);
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             int bb = k - n;
             int cb = l - m;
             if (this.m_83024103()) {
@@ -196,18 +192,17 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_4189950
     }
 
     private void loadServerIcon() {
-        if (this.entry.getIcon() == null) {
+        String string = this.entry.getIcon();
+        if (string == null) {
             this.minecraft.getTextureManager().close(this.iconIdentifier);
-            this.iconTexture.getPixels().close();
+            if (this.iconTexture != null && this.iconTexture.getPixels() != null) {
+                this.iconTexture.getPixels().close();
+            }
+
             this.iconTexture = null;
         } else {
-            try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-                ByteBuffer byteBuffer = memoryStack.UTF8(this.entry.getIcon(), false);
-                ByteBuffer byteBuffer2 = Base64.getDecoder().decode(byteBuffer);
-                ByteBuffer byteBuffer3 = memoryStack.malloc(byteBuffer2.remaining());
-                byteBuffer3.put(byteBuffer2);
-                ((Buffer)byteBuffer3).rewind();
-                NativeImage nativeImage = NativeImage.read(byteBuffer3);
+            try {
+                NativeImage nativeImage = NativeImage.decode(string);
                 Validate.validState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
                 Validate.validState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
                 if (this.iconTexture == null) {

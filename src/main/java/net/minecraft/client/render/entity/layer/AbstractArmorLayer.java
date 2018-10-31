@@ -1,6 +1,7 @@
 package net.minecraft.client.render.entity.layer;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -8,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.Model;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
@@ -63,12 +63,12 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
                     float n = (m >> 16 & 0xFF) / 255.0F;
                     float o = (m >> 8 & 0xFF) / 255.0F;
                     float p = (m & 0xFF) / 255.0F;
-                    GlStateManager.m_64365553(this.red * n, this.green * o, this.blue * p, this.alpha);
+                    GlStateManager.color(this.red * n, this.green * o, this.blue * p, this.alpha);
                     model.render(livingEntity, f, g, i, j, k, l);
                     this.parent.bindTexture(this.getArmorTexture(armorItem, bl, "overlay"));
                 }
 
-                GlStateManager.m_64365553(this.red, this.green, this.blue, this.alpha);
+                GlStateManager.color(this.red, this.green, this.blue, this.alpha);
                 model.render(livingEntity, f, g, i, j, k, l);
                 if (!this.hasColor && itemStack.hasEnchantments()) {
                     renderEnchantmentGlint(this.parent, livingEntity, model, f, g, h, i, j, k, l);
@@ -95,27 +95,27 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
         GlStateManager.depthFunc(514);
         GlStateManager.depthMask(false);
         float n = 0.5F;
-        GlStateManager.m_64365553(0.5F, 0.5F, 0.5F, 1.0F);
+        GlStateManager.color(0.5F, 0.5F, 0.5F, 1.0F);
 
         for (int o = 0; o < 2; o++) {
             GlStateManager.disableLighting();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
+            GlStateManager.blendFactor(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
             float p = 0.76F;
-            GlStateManager.m_64365553(0.38F, 0.19F, 0.608F, 1.0F);
-            GlStateManager.m_76931806(5890);
-            GlStateManager.m_89802155();
+            GlStateManager.color(0.38F, 0.19F, 0.608F, 1.0F);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.loadIdentity();
             float q = 0.33333334F;
-            GlStateManager.m_77345436(0.33333334F, 0.33333334F, 0.33333334F);
-            GlStateManager.m_51248307(30.0F - o * 60.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.m_36201038(0.0F, m * (0.001F + o * 0.003F) * 20.0F, 0.0F);
-            GlStateManager.m_76931806(5888);
+            GlStateManager.scale(0.33333334F, 0.33333334F, 0.33333334F);
+            GlStateManager.rotate(30.0F - o * 60.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.translate(0.0F, m * (0.001F + o * 0.003F) * 20.0F, 0.0F);
+            GlStateManager.matrixMode(5888);
             model.render(livingEntity, f, g, i, j, k, l);
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+            GlStateManager.blendFactor(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         }
 
-        GlStateManager.m_76931806(5890);
-        GlStateManager.m_89802155();
-        GlStateManager.m_76931806(5888);
+        GlStateManager.matrixMode(5890);
+        GlStateManager.loadIdentity();
+        GlStateManager.matrixMode(5888);
         GlStateManager.enableLighting();
         GlStateManager.depthMask(true);
         GlStateManager.depthFunc(515);

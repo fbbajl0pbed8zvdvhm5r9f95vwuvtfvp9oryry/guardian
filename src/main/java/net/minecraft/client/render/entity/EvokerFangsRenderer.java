@@ -1,9 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.EvokerFangsModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.illager.EvokerFangsEntity;
 import net.minecraft.resource.Identifier;
 
@@ -24,17 +24,17 @@ public class EvokerFangsRenderer extends EntityRenderer<EvokerFangsEntity> {
                 j = (float)(j * ((1.0 - i) / 0.1F));
             }
 
-            GlStateManager.m_55305366();
+            GlStateManager.pushMatrix();
             GlStateManager.disableCull();
-            GlStateManager.enableAlphaTest();
+            GlStateManager.enableAlphaFunc();
             this.bindTexture(evokerFangsEntity);
-            GlStateManager.m_36201038((float)d, (float)e, (float)f);
-            GlStateManager.m_51248307(90.0F - evokerFangsEntity.yaw, 0.0F, 1.0F, 0.0F);
-            GlStateManager.m_77345436(-j, -j, j);
+            GlStateManager.translate((float)d, (float)e, (float)f);
+            GlStateManager.rotate(90.0F - evokerFangsEntity.yaw, 0.0F, 1.0F, 0.0F);
+            GlStateManager.scale(-j, -j, j);
             float k = 0.03125F;
-            GlStateManager.m_36201038(0.0F, -0.626F, 0.0F);
+            GlStateManager.translate(0.0F, -0.626F, 0.0F);
             this.model.render(evokerFangsEntity, i, 0.0F, 0.0F, evokerFangsEntity.yaw, evokerFangsEntity.pitch, 0.03125F);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
             GlStateManager.enableCull();
             super.render(evokerFangsEntity, d, e, f, g, h);
         }

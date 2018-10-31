@@ -1,9 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.MagmaCubeModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
 import net.minecraft.resource.Identifier;
 
@@ -23,7 +23,7 @@ public class MagmaCubeRenderer extends MobRenderer<MagmaCubeEntity> {
         int i = magmaCubeEntity.getSize();
         float g = (magmaCubeEntity.lastStretch + (magmaCubeEntity.stretch - magmaCubeEntity.lastStretch) * f) / (i * 0.5F + 1.0F);
         float h = 1.0F / (g + 1.0F);
-        GlStateManager.m_77345436(h * i, 1.0F / h * i, h * i);
+        GlStateManager.scale(h * i, 1.0F / h * i, h * i);
     }
 }
 

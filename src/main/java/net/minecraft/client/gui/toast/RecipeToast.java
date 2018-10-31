@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.toast;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.SmeltingRecipe;
@@ -34,7 +34,7 @@ public class RecipeToast implements Toast {
         }
 
         toastGui.getMinecraft().getTextureManager().bind(TOASTS_LOCATION);
-        GlStateManager.m_38257475(1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F);
         toastGui.drawTexture(0, 0, 0, 32, 160, 32);
         toastGui.getMinecraft().textRenderer.draw(I18n.translate("recipe.toast.title"), 30.0F, 7.0F, -11534256);
         toastGui.getMinecraft().textRenderer.draw(I18n.translate("recipe.toast.description"), 30.0F, 18.0F, -16777216);
@@ -47,10 +47,10 @@ public class RecipeToast implements Toast {
             itemStack = new ItemStack(Blocks.CRAFTING_TABLE);
         }
 
-        GlStateManager.m_55305366();
-        GlStateManager.m_77345436(0.6F, 0.6F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.scale(0.6F, 0.6F, 1.0F);
         toastGui.getMinecraft().getItemRenderer().renderGuiItem(null, itemStack, 3, 3);
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         toastGui.getMinecraft().getItemRenderer().renderGuiItem(null, recipe.getResult(), 8, 8);
         return l - this.animationTime >= 5000L ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
     }

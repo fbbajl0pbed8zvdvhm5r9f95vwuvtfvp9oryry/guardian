@@ -1,10 +1,10 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.entity.IllagerModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
@@ -38,7 +38,7 @@ public class EvokerRenderer extends MobRenderer<MonsterEntity> {
 
     protected void applyScale(MonsterEntity monsterEntity, float f) {
         float g = 0.9375F;
-        GlStateManager.m_77345436(0.9375F, 0.9375F, 0.9375F);
+        GlStateManager.scale(0.9375F, 0.9375F, 0.9375F);
     }
 }
 

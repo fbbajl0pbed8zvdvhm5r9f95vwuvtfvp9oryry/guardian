@@ -44,11 +44,11 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     public static final SurfaceBuilder<BaseSurfaceBuilderConfiguration> MOUNTAIN = m_63684660(
         "mountain", new MountainSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_22098899)
     );
-    public static final SurfaceBuilder<BaseSurfaceBuilderConfiguration> SHATTERED_SAVANA = m_63684660(
-        "shattered_savana", new ShatteredSavannaSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_22098899)
+    public static final SurfaceBuilder<BaseSurfaceBuilderConfiguration> SHATTERED_SAVANNA = m_63684660(
+        "shattered_savanna", new ShatteredSavannaSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_22098899)
     );
-    public static final SurfaceBuilder<BaseSurfaceBuilderConfiguration> GRAVELLY_MONTAIN = m_63684660(
-        "gravelly_montain", new GravellyMountainSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_22098899)
+    public static final SurfaceBuilder<BaseSurfaceBuilderConfiguration> GRAVELLY_MOUNTAIN = m_63684660(
+        "gravelly_mountain", new GravellyMountainSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_22098899)
     );
     public static final SurfaceBuilder<BaseSurfaceBuilderConfiguration> GIANT_TREE_TAIGA = m_63684660(
         "giant_tree_taiga", new GiantTreeTaigaSurfaceBuilder(BaseSurfaceBuilderConfiguration::m_22098899)

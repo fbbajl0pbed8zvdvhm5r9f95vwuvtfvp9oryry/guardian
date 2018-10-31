@@ -1,14 +1,8 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -23,19 +17,6 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPE;
-    }
-
-    @Override
-    public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
-    ) {
-        if (!world.isClient && itemStack.getItem() == Items.SHEARS) {
-            playerEntity.incrementStat(Stats.MINED.get(this));
-            playerEntity.addFatigue(0.005F);
-            dropItem(world, blockPos, new ItemStack(this));
-        } else {
-            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
-        }
     }
 
     @Override

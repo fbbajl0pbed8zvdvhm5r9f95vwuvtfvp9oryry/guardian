@@ -1,6 +1,7 @@
 package net.minecraft.client.render.entity;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Arrays;
 import java.util.Comparator;
 import net.fabricmc.api.EnvType;
@@ -24,7 +25,6 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.entity.ThrownTridentModel;
 import net.minecraft.client.render.model.entity.TridentModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.DyeColor;
@@ -72,14 +72,14 @@ public class BlockEntityItemRenderer {
                 Minecraft.getInstance().getTextureManager().bind(BannerTextures.NO_PATTERN_SHIELD);
             }
 
-            GlStateManager.m_55305366();
-            GlStateManager.m_77345436(1.0F, -1.0F, -1.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(1.0F, -1.0F, -1.0F);
             this.tridentModel.render();
             if (itemStack.hasEnchantmentGlint()) {
                 this.renderEnchantmentGlint(this.tridentModel::render);
             }
 
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         } else if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof BannerBlock) {
             GameProfile gameProfile = null;
             if (itemStack.hasNbt()) {
@@ -95,22 +95,22 @@ public class BlockEntityItemRenderer {
             }
 
             if (SkullRenderer.INSTANCE != null) {
-                GlStateManager.m_55305366();
+                GlStateManager.pushMatrix();
                 GlStateManager.disableCull();
                 SkullRenderer.INSTANCE.render(0.0F, 0.0F, 0.0F, null, 180.0F, ((BannerBlock)((BlockItem)item).getBlock()).m_40805337(), gameProfile, -1, 0.0F);
                 GlStateManager.enableCull();
-                GlStateManager.m_23590488();
+                GlStateManager.popMatrix();
             }
         } else if (item == Items.TRIDENT) {
             Minecraft.getInstance().getTextureManager().bind(ThrownTridentModel.TEXTURE_LOCATION);
-            GlStateManager.m_55305366();
-            GlStateManager.m_77345436(1.0F, -1.0F, -1.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(1.0F, -1.0F, -1.0F);
             this.thrownTridentModel.renderPole();
             if (itemStack.hasEnchantmentGlint()) {
                 this.renderEnchantmentGlint(this.thrownTridentModel::renderPole);
             }
 
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         } else if (item instanceof BlockItem && ((BlockItem)item).getBlock() == Blocks.CONDUIT) {
             BlockEntityRenderDispatcher.INSTANCE.render(this.conduit);
         } else if (item == Blocks.ENDER_CHEST.asItem()) {
@@ -130,7 +130,7 @@ public class BlockEntityItemRenderer {
     }
 
     private void renderEnchantmentGlint(Runnable runnable) {
-        GlStateManager.m_38257475(0.5019608F, 0.2509804F, 0.8F);
+        GlStateManager.color(0.5019608F, 0.2509804F, 0.8F);
         Minecraft.getInstance().getTextureManager().bind(ItemRenderer.ENCHANTMENT_GLINT_LOCATION);
         ItemRenderer.renderEnchantmentGlint(Minecraft.getInstance().getTextureManager(), runnable, 1);
     }

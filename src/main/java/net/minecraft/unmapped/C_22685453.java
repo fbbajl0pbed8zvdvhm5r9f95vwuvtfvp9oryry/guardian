@@ -11,7 +11,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
@@ -30,7 +29,6 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
-import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
@@ -65,7 +63,6 @@ public class C_22685453 extends MonsterEntity {
     protected void initGoals() {
         super.initGoals();
         this.goalSelector.addGoal(0, new SwimGoal(this));
-        this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, RabbitEntity.class, 6.0F, 1.0, 1.2));
         this.goalSelector.addGoal(4, new C_22685453.C_23997068());
         this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 0.4));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -129,7 +126,6 @@ public class C_22685453 extends MonsterEntity {
         return this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ILLAGER_BEAST_ENTITIE;
@@ -146,7 +142,7 @@ public class C_22685453 extends MonsterEntity {
             this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(e + (d - e) * 0.1);
         }
 
-        if (this.collidingHorizontally) {
+        if (this.collidingHorizontally && this.world.getGameRules().getBoolean("mobGriefing")) {
             boolean bl = false;
             Box box = this.getShape().expand(0.2);
 

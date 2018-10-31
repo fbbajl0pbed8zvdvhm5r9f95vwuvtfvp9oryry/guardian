@@ -1,10 +1,10 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.entity.VillagerModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.resource.Identifier;
 
@@ -53,7 +53,7 @@ public class VillagerRenderer extends MobRenderer<VillagerEntity> {
             this.shadowSize = 0.5F;
         }
 
-        GlStateManager.m_77345436(g, g, g);
+        GlStateManager.scale(g, g, g);
     }
 }
 

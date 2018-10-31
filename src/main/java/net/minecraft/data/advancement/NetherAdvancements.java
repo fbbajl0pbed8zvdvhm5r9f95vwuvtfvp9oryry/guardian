@@ -35,7 +35,7 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
                 Blocks.RED_NETHER_BRICK,
                 new TranslatableText("advancements.nether.root.title"),
                 new TranslatableText("advancements.nether.root.description"),
-                new Identifier("minecraft:textures/gui/advancements/backgrounds/nether.png"),
+                new Identifier("textures/gui/advancements/backgrounds/nether.png"),
                 FrameType.TASK,
                 false,
                 false,

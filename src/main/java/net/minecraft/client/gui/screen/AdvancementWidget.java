@@ -1,6 +1,8 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -14,8 +16,6 @@ import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.AdvancementStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -135,7 +135,7 @@ public class AdvancementWidget extends GuiElement {
             }
 
             this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableBlend();
             this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus.getId() * 26, 26, 26);
             Lighting.turnOnGui();
@@ -188,7 +188,7 @@ public class AdvancementWidget extends GuiElement {
 
         int o = this.width - n;
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
         int p = j + this.y;
         int q;

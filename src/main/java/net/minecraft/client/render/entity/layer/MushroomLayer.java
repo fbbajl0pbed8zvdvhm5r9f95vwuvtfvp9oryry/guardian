@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -7,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.MooshroomRenderer;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 
 @Environment(EnvType.CLIENT)
@@ -23,31 +23,31 @@ public class MushroomLayer implements EntityRenderLayer<MooshroomEntity> {
             BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
             this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             GlStateManager.enableCull();
-            GlStateManager.cullFace(GlStateManager.CullFace.FRONT);
-            GlStateManager.m_55305366();
-            GlStateManager.m_77345436(1.0F, -1.0F, 1.0F);
-            GlStateManager.m_36201038(0.2F, 0.35F, 0.5F);
-            GlStateManager.m_51248307(42.0F, 0.0F, 1.0F, 0.0F);
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038(-0.5F, -0.5F, 0.5F);
+            GlStateManager.setCullFace(GlStateManager.CullFace.FRONT);
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(1.0F, -1.0F, 1.0F);
+            GlStateManager.translate(0.2F, 0.35F, 0.5F);
+            GlStateManager.rotate(42.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(-0.5F, -0.5F, 0.5F);
             blockRenderDispatcher.renderAsItem(Blocks.RED_MUSHROOM.defaultState(), 1.0F);
-            GlStateManager.m_23590488();
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038(0.1F, 0.0F, -0.6F);
-            GlStateManager.m_51248307(42.0F, 0.0F, 1.0F, 0.0F);
-            GlStateManager.m_36201038(-0.5F, -0.5F, 0.5F);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(0.1F, 0.0F, -0.6F);
+            GlStateManager.rotate(42.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.translate(-0.5F, -0.5F, 0.5F);
             blockRenderDispatcher.renderAsItem(Blocks.RED_MUSHROOM.defaultState(), 1.0F);
-            GlStateManager.m_23590488();
-            GlStateManager.m_23590488();
-            GlStateManager.m_55305366();
+            GlStateManager.popMatrix();
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
             this.parent.getModel().getHead().transform(0.0625F);
-            GlStateManager.m_77345436(1.0F, -1.0F, 1.0F);
-            GlStateManager.m_36201038(0.0F, 0.7F, -0.2F);
-            GlStateManager.m_51248307(12.0F, 0.0F, 1.0F, 0.0F);
-            GlStateManager.m_36201038(-0.5F, -0.5F, 0.5F);
+            GlStateManager.scale(1.0F, -1.0F, 1.0F);
+            GlStateManager.translate(0.0F, 0.7F, -0.2F);
+            GlStateManager.rotate(12.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.translate(-0.5F, -0.5F, 0.5F);
             blockRenderDispatcher.renderAsItem(Blocks.RED_MUSHROOM.defaultState(), 1.0F);
-            GlStateManager.m_23590488();
-            GlStateManager.cullFace(GlStateManager.CullFace.BACK);
+            GlStateManager.popMatrix();
+            GlStateManager.setCullFace(GlStateManager.CullFace.BACK);
             GlStateManager.disableCull();
         }
     }

@@ -39,7 +39,7 @@ public class EndCityStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
+    public boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, random, i, j, 0, 0);
         if (i == chunkPos.x && j == chunkPos.z) {
             Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
@@ -55,18 +55,18 @@ public class EndCityStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    protected boolean canGenerateStructures(WorldAccess worldAccess) {
+    public boolean canGenerateStructures(WorldAccess worldAccess) {
         return worldAccess.getData().allowStructures();
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         return new EndCityStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
     }
 
     @Override
-    protected String getName() {
+    public String getName() {
         return "EndCity";
     }
 

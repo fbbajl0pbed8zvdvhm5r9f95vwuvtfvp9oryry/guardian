@@ -57,7 +57,7 @@ public class ServerTickList<T> implements TickList<T> {
             i = 65536;
         }
 
-        this.world.profiler.push("cleaning");
+        this.world.m_29372137().push("cleaning");
 
         for (int j = 0; j < i; j++) {
             ScheduledTick<T> scheduledTick = this.ticksInOrder.first();
@@ -70,8 +70,8 @@ public class ServerTickList<T> implements TickList<T> {
             this.ticksThisTick.add(scheduledTick);
         }
 
-        this.world.profiler.pop();
-        this.world.profiler.push("ticking");
+        this.world.m_29372137().pop();
+        this.world.m_29372137().push("ticking");
         Iterator<ScheduledTick<T>> iterator = this.ticksThisTick.iterator();
 
         while (iterator.hasNext()) {
@@ -92,7 +92,7 @@ public class ServerTickList<T> implements TickList<T> {
             }
         }
 
-        this.world.profiler.pop();
+        this.world.m_29372137().pop();
         this.ticksThisTick.clear();
     }
 

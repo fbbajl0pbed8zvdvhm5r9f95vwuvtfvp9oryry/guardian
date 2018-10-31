@@ -143,7 +143,6 @@ public class TropicalFishEntity extends SchoolingFishEntity {
         return new ItemStack(Items.TROPICAL_FISH_BUCKET);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.TROPICAL_FISH;

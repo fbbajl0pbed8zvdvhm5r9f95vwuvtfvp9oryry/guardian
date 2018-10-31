@@ -1,5 +1,8 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.MemoryTracker;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
@@ -7,9 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffects;
@@ -126,7 +126,7 @@ public class FogRenderer {
             this.fogBlue = this.fogBlue * (1.0F - k) + this.fogBlue * l * k;
         }
 
-        GlStateManager.m_50954362(this.fogRed, this.fogGreen, this.fogBlue, 0.0F);
+        GlStateManager.clearColor(this.fogRed, this.fogGreen, this.fogBlue, 0.0F);
     }
 
     private void updateColorForLand(Entity entity, World world, float f) {
@@ -212,8 +212,8 @@ public class FogRenderer {
     public void setupFog(int i, float f) {
         Entity entity = this.minecraft.getCamera();
         this.resetColor(false);
-        GlStateManager.normal3f(0.0F, -1.0F, 0.0F);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.normal(0.0F, -1.0F, 0.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         FluidState fluidState = Camera.getFluidInside(this.minecraft.world, entity, f);
         if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
             float g = 5.0F;
@@ -222,18 +222,18 @@ public class FogRenderer {
                 g = 5.0F + (this.gameRenderer.getRenderDistance() - 5.0F) * (1.0F - j / 20.0F);
             }
 
-            GlStateManager.fogMode(GlStateManager.FogMode.LINEAR);
+            GlStateManager.setFogMode(GlStateManager.FogMode.LINEAR);
             if (i == -1) {
-                GlStateManager.fogStart(0.0F);
-                GlStateManager.fogEnd(g * 0.8F);
+                GlStateManager.setFogStart(0.0F);
+                GlStateManager.setFogEnd(g * 0.8F);
             } else {
-                GlStateManager.fogStart(g * 0.25F);
-                GlStateManager.fogEnd(g);
+                GlStateManager.setFogStart(g * 0.25F);
+                GlStateManager.setFogEnd(g);
             }
 
             GLX.m_07228859();
         } else if (fluidState.is(FluidTags.WATER)) {
-            GlStateManager.fogMode(GlStateManager.FogMode.EXP2);
+            GlStateManager.setFogMode(GlStateManager.FogMode.EXP2);
             if (entity instanceof LivingEntity) {
                 if (entity instanceof LocalClientPlayerEntity) {
                     LocalClientPlayerEntity localClientPlayerEntity = (LocalClientPlayerEntity)entity;
@@ -243,31 +243,31 @@ public class FogRenderer {
                         h += 0.005F;
                     }
 
-                    GlStateManager.fogDensity(h);
+                    GlStateManager.setFogDensity(h);
                 } else {
-                    GlStateManager.fogDensity(0.05F);
+                    GlStateManager.setFogDensity(0.05F);
                 }
             } else {
-                GlStateManager.fogDensity(0.1F);
+                GlStateManager.setFogDensity(0.1F);
             }
         } else if (fluidState.is(FluidTags.LAVA)) {
-            GlStateManager.fogMode(GlStateManager.FogMode.EXP);
-            GlStateManager.fogDensity(2.0F);
+            GlStateManager.setFogMode(GlStateManager.FogMode.EXP);
+            GlStateManager.setFogDensity(2.0F);
         } else {
             float k = this.gameRenderer.getRenderDistance();
-            GlStateManager.fogMode(GlStateManager.FogMode.LINEAR);
+            GlStateManager.setFogMode(GlStateManager.FogMode.LINEAR);
             if (i == -1) {
-                GlStateManager.fogStart(0.0F);
-                GlStateManager.fogEnd(k);
+                GlStateManager.setFogStart(0.0F);
+                GlStateManager.setFogEnd(k);
             } else {
-                GlStateManager.fogStart(k * 0.75F);
-                GlStateManager.fogEnd(k);
+                GlStateManager.setFogStart(k * 0.75F);
+                GlStateManager.setFogEnd(k);
             }
 
             GLX.m_07228859();
             if (this.minecraft.world.dimension.isFogThick((int)entity.x, (int)entity.z) || this.minecraft.gui.getBossEventOverlay().hasFog()) {
-                GlStateManager.fogStart(k * 0.05F);
-                GlStateManager.fogEnd(Math.min(k, 192.0F) * 0.5F);
+                GlStateManager.setFogStart(k * 0.05F);
+                GlStateManager.setFogEnd(Math.min(k, 192.0F) * 0.5F);
             }
         }
 

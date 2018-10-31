@@ -271,7 +271,7 @@ public final class JungleHillsBiome extends Biome {
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.VINES, Configuration.NONE, FeatureDecorator.COUNT_HEIGH_64, new CountDecoratorConfiguration(50))
+            configureFeature(Feature.VINES, Configuration.NONE, FeatureDecorator.COUNT_HEIGHT_64, new CountDecoratorConfiguration(50))
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,

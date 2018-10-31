@@ -1,9 +1,9 @@
 package net.minecraft.client.render.model.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.ArmorStandEntity;
@@ -85,18 +85,18 @@ public class ArmorStandModel extends ArmorStandArmorModel {
     @Override
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         super.render(entity, f, g, h, i, j, k);
-        GlStateManager.m_55305366();
+        GlStateManager.pushMatrix();
         if (this.isBaby) {
             float l = 2.0F;
-            GlStateManager.m_77345436(0.5F, 0.5F, 0.5F);
-            GlStateManager.m_36201038(0.0F, 24.0F * k, 0.0F);
+            GlStateManager.scale(0.5F, 0.5F, 0.5F);
+            GlStateManager.translate(0.0F, 24.0F * k, 0.0F);
             this.rightBodyStick.render(k);
             this.leftBodyStick.render(k);
             this.shoulderStick.render(k);
             this.basePlate.render(k);
         } else {
             if (entity.isSneaking()) {
-                GlStateManager.m_36201038(0.0F, 0.2F, 0.0F);
+                GlStateManager.translate(0.0F, 0.2F, 0.0F);
             }
 
             this.rightBodyStick.render(k);
@@ -105,7 +105,7 @@ public class ArmorStandModel extends ArmorStandArmorModel {
             this.basePlate.render(k);
         }
 
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
     }
 
     @Override

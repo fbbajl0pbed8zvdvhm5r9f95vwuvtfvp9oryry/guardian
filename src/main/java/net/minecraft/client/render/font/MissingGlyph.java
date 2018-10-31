@@ -1,8 +1,9 @@
 package net.minecraft.client.render.font;
 
+import com.mojang.blaze3d.font.RawGlyph;
+import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)

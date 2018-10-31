@@ -1,11 +1,11 @@
 package net.minecraft.client.entity.particle;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.item.DyeColor;

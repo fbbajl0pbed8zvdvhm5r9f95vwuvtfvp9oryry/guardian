@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.Collection;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.AreaEffectCloudEntity;
@@ -31,6 +30,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_45492595;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -54,6 +54,7 @@ public class CreeperEntity extends MonsterEntity {
     protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new CreeperIgniteGoal(this));
+        this.goalSelector.addGoal(3, new FleeEntityGoal<>(this, C_45492595.class, 6.0F, 1.0, 1.2));
         this.goalSelector.addGoal(3, new FleeEntityGoal<>(this, OcelotEntity.class, 6.0F, 1.0, 1.2));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 0.8));
@@ -158,15 +159,15 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
-        if (this.world.getGameRules().getBoolean("doMobLoot")
-            && damageSource.getAttacker() instanceof CreeperEntity
-            && damageSource.getAttacker() != this
-            && ((CreeperEntity)damageSource.getAttacker()).isCharged()
-            && ((CreeperEntity)damageSource.getAttacker()).shouldDropMobHead()) {
-            ((CreeperEntity)damageSource.getAttacker()).addMobHeadDrop();
-            this.dropItem(Items.CREEPER_HEAD);
+    protected void dropEquipment(DamageSource damageSource, int i, boolean bl) {
+        super.dropEquipment(damageSource, i, bl);
+        Entity entity = damageSource.getAttacker();
+        if (entity != this && entity instanceof CreeperEntity) {
+            CreeperEntity creeperEntity = (CreeperEntity)entity;
+            if (creeperEntity.shouldDropMobHead()) {
+                creeperEntity.addMobHeadDrop();
+                this.dropItem(Items.CREEPER_HEAD);
+            }
         }
     }
 
@@ -184,7 +185,6 @@ public class CreeperEntity extends MonsterEntity {
         return (this.lastFuse + (this.fuse - this.lastFuse) * f) / (this.fuseTime - 2);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.CREEPER;
@@ -268,7 +268,7 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     public boolean shouldDropMobHead() {
-        return this.mobHeadDropCount < 1 && this.world.getGameRules().getBoolean("doMobLoot");
+        return this.isCharged() && this.mobHeadDropCount < 1;
     }
 
     public void addMobHeadDrop() {

@@ -1,12 +1,12 @@
 package net.minecraft.client.render.texture;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.NativeImage;
-import net.minecraft.client.renderer.system.GlStateManager;
-import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
@@ -63,9 +63,9 @@ public class LayeredColorMaskTexture extends AbstractTexture {
             }
 
             TextureUtil.m_31360690(this.getGlId(), nativeImage2.getWidth(), nativeImage2.getHeight());
-            GlStateManager.m_06718792(3357, Float.MAX_VALUE);
+            GlStateManager.pixelTransfer(3357, Float.MAX_VALUE);
             nativeImage2.upload(0, 0, 0, false);
-            GlStateManager.m_06718792(3357, 0.0F);
+            GlStateManager.pixelTransfer(3357, 0.0F);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't load layered color mask image", iOException);
         }

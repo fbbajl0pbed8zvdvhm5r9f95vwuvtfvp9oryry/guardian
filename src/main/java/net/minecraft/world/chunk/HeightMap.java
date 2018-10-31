@@ -109,7 +109,7 @@ public class HeightMap {
         WORLD_SURFACE_WORLDGEN("WORLD_SURFACE_WG", HeightMap.Usage.WORLDGEN, BlockPredicate.of(Blocks.AIR)),
         OCEAN_FLOOR_WORLDGEN("OCEAN_FLOOR_WG", HeightMap.Usage.WORLDGEN, BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance()),
         LIGHT_BLOCKING("LIGHT_BLOCKING", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotOpaquePredicate.getInstance()),
-        MOTION_BLOCKING("MOTION_BLOCKING", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotMotionBlockingNotLiquidPredicate.getInstance()),
+        MOTION_BLOCKING("MOTION_BLOCKING", HeightMap.Usage.CLIENT, BlockPredicate.of(Blocks.AIR), NotMotionBlockingNotLiquidPredicate.getInstance()),
         MOTION_BLOCKING_NO_LEAVES(
             "MOTION_BLOCKING_NO_LEAVES",
             HeightMap.Usage.LIVE_WORLD,
@@ -143,8 +143,12 @@ public class HeightMap {
             return this.id;
         }
 
-        public HeightMap.Usage getUsage() {
-            return this.usage;
+        public boolean m_00067108() {
+            return this.usage != HeightMap.Usage.WORLDGEN;
+        }
+
+        public boolean m_06313047() {
+            return this.usage == HeightMap.Usage.CLIENT;
         }
 
         public static HeightMap.Type byId(String string) {
@@ -154,7 +158,8 @@ public class HeightMap {
 
     public enum Usage {
         WORLDGEN,
-        LIVE_WORLD;
+        LIVE_WORLD,
+        CLIENT;
     }
 }
 

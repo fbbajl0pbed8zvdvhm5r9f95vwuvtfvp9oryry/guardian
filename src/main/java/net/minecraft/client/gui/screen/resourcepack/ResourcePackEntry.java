@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.resourcepack;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,7 +9,6 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.pack.UnopenedResourcePack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.pack.PackCompatibility;
@@ -60,19 +60,19 @@ public class ResourcePackEntry extends EntryListWidget.Entry<ResourcePackEntry> 
         int n = this.getX();
         PackCompatibility packCompatibility = this.m_54928400();
         if (!packCompatibility.isCompatible()) {
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GuiElement.fill(n - 1, m - 1, n + i - 9, m + j + 1, -8978432);
         }
 
         this.bindIcon();
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GuiElement.drawTexture(n, m, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
         String string = this.getName();
         String string2 = this.getDescription();
         if (this.m_94246781() && (this.minecraft.options.touchscreen || bl)) {
             this.minecraft.getTextureManager().bind(RESOURCE_PACKS_LOCATION);
             GuiElement.fill(n, m, n + 32, m + 32, -1601138544);
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             int o = k - n;
             int p = l - m;
             if (!packCompatibility.isCompatible()) {

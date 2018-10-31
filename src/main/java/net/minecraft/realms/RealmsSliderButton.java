@@ -1,9 +1,9 @@
 package net.minecraft.realms;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -69,7 +69,7 @@ public abstract class RealmsSliderButton extends RealmsButton {
             }
 
             Minecraft.getInstance().getTextureManager().bind(TEXTURE_LOCATION);
-            GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             this.m_68370729(this.getProxy().x + (int)(this.f_29778622 * (this.getProxy().getWidth() - 8)), this.getProxy().y, 0, 66, 4, 20);
             this.m_68370729(this.getProxy().x + (int)(this.f_29778622 * (this.getProxy().getWidth() - 8)) + 4, this.getProxy().y, 196, 66, 4, 20);
         }

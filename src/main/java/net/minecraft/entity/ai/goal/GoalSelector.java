@@ -4,7 +4,7 @@ import com.google.common.collect.Sets;
 import java.util.Iterator;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.minecraft.util.profiler.Profiler;
+import net.minecraft.unmapped.C_74621486;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -12,13 +12,13 @@ public class GoalSelector {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Set<GoalSelector.Entry> goals = Sets.newLinkedHashSet();
     private final Set<GoalSelector.Entry> activeGoals = Sets.newLinkedHashSet();
-    private final Profiler profiler;
+    private final C_74621486 profiler;
     private int ticks;
     private int constantThree = 3;
     private int disabledControlFlags;
 
-    public GoalSelector(Profiler profiler) {
-        this.profiler = profiler;
+    public GoalSelector(C_74621486 c_74621486) {
+        this.profiler = c_74621486;
     }
 
     public void addGoal(int i, Goal goal) {

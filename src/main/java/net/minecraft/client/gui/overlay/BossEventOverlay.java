@@ -1,13 +1,13 @@
 package net.minecraft.client.gui.overlay;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.world.ClientBossEvent;
 import net.minecraft.network.packet.s2c.play.BossEventS2CPacket;
 import net.minecraft.resource.Identifier;
@@ -31,7 +31,7 @@ public class BossEventOverlay extends GuiElement {
             for (ClientBossEvent clientBossEvent : this.bossEvents.values()) {
                 int k = i / 2 - 91;
                 int l = j;
-                GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 this.minecraft.getTextureManager().bind(BARS_LOCATION);
                 this.drawBossBar(k, l, clientBossEvent);
                 String string = clientBossEvent.getName().getFormattedString();

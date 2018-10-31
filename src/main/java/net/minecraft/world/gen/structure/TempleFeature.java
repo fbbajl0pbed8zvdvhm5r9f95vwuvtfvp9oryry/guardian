@@ -35,7 +35,7 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
     }
 
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
+    public boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, random, i, j, 0, 0);
         if (i == chunkPos.x && j == chunkPos.z) {
             Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos(i * 16 + 9, 0, j * 16 + 9), null);
@@ -56,12 +56,9 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
     }
 
     @Override
-    protected boolean canGenerateStructures(WorldAccess worldAccess) {
+    public boolean canGenerateStructures(WorldAccess worldAccess) {
         return worldAccess.getData().allowStructures();
     }
-
-    @Override
-    protected abstract StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j);
 
     protected abstract int getRandomSalt();
 }

@@ -57,7 +57,7 @@ public abstract class NumberPredicate<T extends Number> {
         }
 
         if (this.max != null) {
-            jsonObject.addProperty("max", this.min);
+            jsonObject.addProperty("max", this.max);
         }
 
         return jsonObject;

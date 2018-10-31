@@ -1,6 +1,11 @@
 package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -14,12 +19,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
@@ -113,9 +113,11 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.item.Items;
+import net.minecraft.unmapped.C_09852625;
 import net.minecraft.unmapped.C_15958910;
 import net.minecraft.unmapped.C_22685453;
 import net.minecraft.unmapped.C_42161198;
+import net.minecraft.unmapped.C_45492595;
 import net.minecraft.unmapped.C_86013664;
 import net.minecraft.unmapped.C_90948266;
 import net.minecraft.unmapped.C_91679108;
@@ -161,7 +163,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(MooshroomEntity.class, new MooshroomRenderer(this));
         this.renderers.put(WolfEntity.class, new WolfRenderer(this));
         this.renderers.put(ChickenEntity.class, new ChickenRenderer(this));
-        this.renderers.put(OcelotEntity.class, new OcelotRenderer(this));
+        this.renderers.put(C_45492595.class, new C_09852625(this));
         this.renderers.put(RabbitEntity.class, new RabbitRenderer(this));
         this.renderers.put(ParrotEntity.class, new ParrotRenderer(this));
         this.renderers.put(TurtleEntity.class, new TurtleRenderer(this));
@@ -205,6 +207,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(TropicalFishEntity.class, new TropicalFishRenderer(this));
         this.renderers.put(DolphinEntity.class, new DolphinRenderer(this));
         this.renderers.put(C_93955679.class, new C_42161198(this));
+        this.renderers.put(OcelotEntity.class, new OcelotRenderer(this));
         this.renderers.put(EnderDragonEntity.class, new EnderDragonRenderer(this));
         this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer(this));
         this.renderers.put(WitherEntity.class, new WitherRenderer(this));
@@ -354,8 +357,8 @@ public class EntityRenderDispatcher {
 
         int j = i % 65536;
         int k = i / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, k);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GLX.multiTexCoord(GLX.GL_TEXTURE1, j, k);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.render(entity, d - this.offsetX, e - this.offsetY, g - this.offsetZ, h, f, bl);
     }
 
@@ -419,8 +422,8 @@ public class EntityRenderDispatcher {
 
         int j = i % 65536;
         int k = i / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, k);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GLX.multiTexCoord(GLX.GL_TEXTURE1, j, k);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         EntityRenderer<Entity> entityRenderer = this.getRenderer(entity);
         if (entityRenderer != null && this.textureManager != null) {
             entityRenderer.renderSecondPass(entity, d - this.offsetX, e - this.offsetY, g - this.offsetZ, h, f);
@@ -429,7 +432,7 @@ public class EntityRenderDispatcher {
 
     private void renderHitbox(Entity entity, double d, double e, double f, float g, float h) {
         GlStateManager.depthMask(false);
-        GlStateManager.disableTexture();
+        GlStateManager.disableBoundTexture();
         GlStateManager.disableLighting();
         GlStateManager.disableCull();
         GlStateManager.disableBlend();
@@ -476,14 +479,14 @@ public class EntityRenderDispatcher {
             );
         }
 
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         Vec3d vec3d = entity.getRotationVec(h);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
         bufferBuilder.vertex(d, e + entity.getEyeHeight(), f).color(0, 0, 255, 255).nextVertex();
         bufferBuilder.vertex(d + vec3d.x * 2.0, e + entity.getEyeHeight() + vec3d.y * 2.0, f + vec3d.z * 2.0).color(0, 0, 255, 255).nextVertex();
-        tesselator.end();
-        GlStateManager.enableTexture();
+        tessellator.end();
+        GlStateManager.enableBoundTexture();
         GlStateManager.enableLighting();
         GlStateManager.enableCull();
         GlStateManager.disableBlend();

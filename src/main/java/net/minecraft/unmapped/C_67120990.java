@@ -3,6 +3,9 @@ package net.minecraft.unmapped;
 import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.DebugMemoryUntracker;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.MemoryTracker;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
@@ -10,9 +13,6 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.platform.DebugMemoryUntracker;
-import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.ARBDebugOutput;
@@ -110,26 +110,33 @@ public class C_67120990 {
         f_55091974.merge(i, string, (stringx, string2) -> stringx + "/" + string2);
     }
 
-    public static void m_46012449(int i) {
+    public static void m_46012449(int i, boolean bl) {
         if (i > 0) {
             GLCapabilities gLCapabilities = GL.getCapabilities();
             if (gLCapabilities.GL_KHR_debug) {
                 GL11.glEnable(37600);
-
-                for (int j = 0; j < f_57575951.size(); j++) {
-                    boolean bl = j < i;
-                    KHRDebug.glDebugMessageControl(4352, 4352, f_57575951.get(j), (int[])null, bl);
+                if (bl) {
+                    GL11.glEnable(33346);
                 }
 
-                KHRDebug.glDebugMessageCallback(Utils.make(GLDebugMessageCallback.create(C_67120990::m_64697379), DebugMemoryUntracker::untrack), 0L);
+                for (int j = 0; j < f_57575951.size(); j++) {
+                    boolean bl2 = j < i;
+                    KHRDebug.glDebugMessageControl(4352, 4352, f_57575951.get(j), (int[])null, bl2);
+                }
+
+                KHRDebug.glDebugMessageCallback(GLX.configure(GLDebugMessageCallback.create(C_67120990::m_64697379), DebugMemoryUntracker::untrack), 0L);
             } else if (gLCapabilities.GL_ARB_debug_output) {
+                if (bl) {
+                    GL11.glEnable(33346);
+                }
+
                 for (int k = 0; k < f_53391077.size(); k++) {
-                    boolean bl2 = k < i;
-                    ARBDebugOutput.glDebugMessageControlARB(4352, 4352, f_53391077.get(k), (int[])null, bl2);
+                    boolean bl3 = k < i;
+                    ARBDebugOutput.glDebugMessageControlARB(4352, 4352, f_53391077.get(k), (int[])null, bl3);
                 }
 
                 ARBDebugOutput.glDebugMessageCallbackARB(
-                    Utils.make(GLDebugMessageARBCallback.create(C_67120990::m_64697379), DebugMemoryUntracker::untrack), 0L
+                    GLX.configure(GLDebugMessageARBCallback.create(C_67120990::m_64697379), DebugMemoryUntracker::untrack), 0L
                 );
             }
         }

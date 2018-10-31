@@ -1,12 +1,12 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
@@ -38,13 +38,13 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         float h = 0.25F;
         float j = MathHelper.sin((itemEntity.getAge() + g) / 10.0F + itemEntity.bobOffset) * 0.1F + 0.1F;
         float k = bakedModel.getTransformations().get(ModelTransformations.Type.GROUND).scale.y();
-        GlStateManager.m_36201038((float)d, (float)e + j + 0.25F * k, (float)f);
+        GlStateManager.translate((float)d, (float)e + j + 0.25F * k, (float)f);
         if (bl || this.dispatcher.options != null) {
             float l = ((itemEntity.getAge() + g) / 20.0F + itemEntity.bobOffset) * (180.0F / (float)Math.PI);
-            GlStateManager.m_51248307(l, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(l, 0.0F, 1.0F, 0.0F);
         }
 
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         return i;
     }
 
@@ -77,13 +77,13 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.enableBlend();
         Lighting.turnOn();
-        GlStateManager.blendFuncSeparate(
+        GlStateManager.blendFunc(
             GlStateManager.SourceFactor.SRC_ALPHA,
             GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        GlStateManager.m_55305366();
+        GlStateManager.pushMatrix();
         BakedModel bakedModel = this.itemRenderer.getModel(itemStack, itemEntity.world, null);
         int j = this.applyItemBobbing(itemEntity, d, e, f, h, bakedModel);
         float k = bakedModel.getTransformations().ground.scale.x();
@@ -94,7 +94,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
             float n = -0.0F * (j - 1) * 0.5F * k;
             float o = -0.0F * (j - 1) * 0.5F * l;
             float p = -0.09375F * (j - 1) * 0.5F * m;
-            GlStateManager.m_36201038(n, o, p);
+            GlStateManager.translate(n, o, p);
         }
 
         if (this.solidRender) {
@@ -104,38 +104,38 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
 
         for (int q = 0; q < j; q++) {
             if (bl2) {
-                GlStateManager.m_55305366();
+                GlStateManager.pushMatrix();
                 if (q > 0) {
                     float r = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float s = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float t = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    GlStateManager.m_36201038(r, s, t);
+                    GlStateManager.translate(r, s, t);
                 }
 
                 bakedModel.getTransformations().apply(ModelTransformations.Type.GROUND);
                 this.itemRenderer.renderItem(itemStack, bakedModel);
-                GlStateManager.m_23590488();
+                GlStateManager.popMatrix();
             } else {
-                GlStateManager.m_55305366();
+                GlStateManager.pushMatrix();
                 if (q > 0) {
                     float u = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     float v = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    GlStateManager.m_36201038(u, v, 0.0F);
+                    GlStateManager.translate(u, v, 0.0F);
                 }
 
                 bakedModel.getTransformations().apply(ModelTransformations.Type.GROUND);
                 this.itemRenderer.renderItem(itemStack, bakedModel);
-                GlStateManager.m_23590488();
-                GlStateManager.m_36201038(0.0F * k, 0.0F * l, 0.09375F * m);
+                GlStateManager.popMatrix();
+                GlStateManager.translate(0.0F * k, 0.0F * l, 0.09375F * m);
             }
         }
 
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
-            GlStateManager.disableColorMaterial();
+            GlStateManager.diableColorMaterial();
         }
 
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableBlend();
         this.bindTexture(itemEntity);

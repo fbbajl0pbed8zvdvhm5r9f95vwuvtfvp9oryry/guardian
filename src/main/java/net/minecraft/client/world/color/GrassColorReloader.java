@@ -3,10 +3,10 @@ package net.minecraft.client.world.color;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.system.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.unmapped.C_73237870;
 
 @Environment(EnvType.CLIENT)
 public class GrassColorReloader implements ResourceReloadListener {
@@ -15,7 +15,7 @@ public class GrassColorReloader implements ResourceReloadListener {
     @Override
     public void reload(ResourceManager resourceManager) {
         try {
-            GrassColors.set(TextureUtil.m_20280302(resourceManager, GRASS_LOCATION));
+            GrassColors.set(C_73237870.m_91547354(resourceManager, GRASS_LOCATION));
         } catch (IOException var3) {
         }
     }

@@ -1,12 +1,12 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -30,22 +30,22 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
         if (!conduitBlockEntity.isActive()) {
             float j = conduitBlockEntity.getRotation(0.0F);
             this.bindTexture(BASE_LOCATION);
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
-            GlStateManager.m_51248307(j, 0.0F, 1.0F, 0.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
+            GlStateManager.rotate(j, 0.0F, 1.0F, 0.0F);
             this.baseModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         } else if (conduitBlockEntity.isActive()) {
             float k = conduitBlockEntity.getRotation(g) * (180.0F / (float)Math.PI);
             float l = MathHelper.sin(h * 0.1F) / 2.0F + 0.5F;
             l = l * l + l;
             this.bindTexture(CAGE_LOCATION);
             GlStateManager.disableCull();
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038((float)d + 0.5F, (float)e + 0.3F + l * 0.2F, (float)f + 0.5F);
-            GlStateManager.m_51248307(k, 0.5F, 1.0F, 0.5F);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate((float)d + 0.5F, (float)e + 0.3F + l * 0.2F, (float)f + 0.5F);
+            GlStateManager.rotate(k, 0.5F, 1.0F, 0.5F);
             this.cageModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
             int m = 3;
             int n = conduitBlockEntity.age / 3 % ConduitRenderer.WindModel.partCount;
             this.windModel.setCurrentPart(n);
@@ -53,47 +53,47 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
             switch (o) {
                 case 0:
                     this.bindTexture(WIND_LOCATION);
-                    GlStateManager.m_55305366();
-                    GlStateManager.m_36201038((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
                     this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
-                    GlStateManager.m_23590488();
-                    GlStateManager.m_55305366();
-                    GlStateManager.m_36201038((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
-                    GlStateManager.m_77345436(0.875F, 0.875F, 0.875F);
-                    GlStateManager.m_51248307(180.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.popMatrix();
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
+                    GlStateManager.scale(0.875F, 0.875F, 0.875F);
+                    GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
                     this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
-                    GlStateManager.m_23590488();
+                    GlStateManager.popMatrix();
                     break;
                 case 1:
                     this.bindTexture(WIND_VERTICAL_LOCATION);
-                    GlStateManager.m_55305366();
-                    GlStateManager.m_36201038((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
-                    GlStateManager.m_51248307(90.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
+                    GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
                     this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
-                    GlStateManager.m_23590488();
-                    GlStateManager.m_55305366();
-                    GlStateManager.m_36201038((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
-                    GlStateManager.m_77345436(0.875F, 0.875F, 0.875F);
-                    GlStateManager.m_51248307(180.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.popMatrix();
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
+                    GlStateManager.scale(0.875F, 0.875F, 0.875F);
+                    GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
                     this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
-                    GlStateManager.m_23590488();
+                    GlStateManager.popMatrix();
                     break;
                 case 2:
                     this.bindTexture(WIND_LOCATION);
-                    GlStateManager.m_55305366();
-                    GlStateManager.m_36201038((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
-                    GlStateManager.m_51248307(90.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
+                    GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
                     this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
-                    GlStateManager.m_23590488();
-                    GlStateManager.m_55305366();
-                    GlStateManager.m_36201038((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
-                    GlStateManager.m_77345436(0.875F, 0.875F, 0.875F);
-                    GlStateManager.m_51248307(180.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.popMatrix();
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
+                    GlStateManager.scale(0.875F, 0.875F, 0.875F);
+                    GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
                     this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
-                    GlStateManager.m_23590488();
+                    GlStateManager.popMatrix();
             }
 
             Entity entity = Minecraft.getInstance().getCamera();
@@ -108,14 +108,14 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
                 this.bindTexture(CLOSED_EYE_LOCATION);
             }
 
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038((float)d + 0.5F, (float)e + 0.3F + l * 0.2F, (float)f + 0.5F);
-            GlStateManager.m_77345436(0.5F, 0.5F, 0.5F);
-            GlStateManager.m_51248307(-vec2f.y, 0.0F, 1.0F, 0.0F);
-            GlStateManager.m_51248307(vec2f.x, 1.0F, 0.0F, 0.0F);
-            GlStateManager.m_51248307(180.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate((float)d + 0.5F, (float)e + 0.3F + l * 0.2F, (float)f + 0.5F);
+            GlStateManager.scale(0.5F, 0.5F, 0.5F);
+            GlStateManager.rotate(-vec2f.y, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(vec2f.x, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
             this.eyeModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.083333336F);
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
         }
 
         super.render(conduitBlockEntity, d, e, f, g, i);

@@ -240,7 +240,6 @@ public class ZombieVillagerEntity extends ZombieEntity {
         return SoundEvents.ENTITY_ZOMBIE_VILLAGER_STEP;
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.VILLAGER;

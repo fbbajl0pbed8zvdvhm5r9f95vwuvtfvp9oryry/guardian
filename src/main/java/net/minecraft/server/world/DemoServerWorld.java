@@ -1,7 +1,7 @@
 package net.minecraft.server.world;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.profiler.Profiler;
+import net.minecraft.unmapped.C_74621486;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
@@ -20,9 +20,9 @@ public class DemoServerWorld extends ServerWorld {
         DimensionDataStorage dimensionDataStorage,
         WorldData worldData,
         DimensionType dimensionType,
-        Profiler profiler
+        C_74621486 c_74621486
     ) {
-        super(minecraftServer, worldStorage, dimensionDataStorage, worldData, dimensionType, profiler);
+        super(minecraftServer, worldStorage, dimensionDataStorage, worldData, dimensionType, c_74621486);
         this.data.setSettings(SETTINGS);
     }
 }

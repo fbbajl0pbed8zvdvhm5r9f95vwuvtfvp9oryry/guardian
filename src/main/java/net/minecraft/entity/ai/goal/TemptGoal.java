@@ -7,14 +7,14 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 
 public class TemptGoal extends Goal {
-    private final PathFinderMobEntity mob;
+    protected final PathFinderMobEntity mob;
     private final double speed;
     private double targetX;
     private double targetY;
     private double targetZ;
     private double targetPitch;
     private double targetYaw;
-    private PlayerEntity player;
+    protected PlayerEntity player;
     private int delay;
     private boolean active;
     private final Ingredient temptingItems;
@@ -52,7 +52,7 @@ public class TemptGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        if (this.scaredByMovement) {
+        if (this.m_21349728()) {
             if (this.mob.squaredDistanceTo(this.player) < 36.0) {
                 if (this.player.squaredDistanceTo(this.targetX, this.targetY, this.targetZ) > 0.010000000000000002) {
                     return false;
@@ -72,6 +72,10 @@ public class TemptGoal extends Goal {
         }
 
         return this.canStart();
+    }
+
+    protected boolean m_21349728() {
+        return this.scaredByMovement;
     }
 
     @Override

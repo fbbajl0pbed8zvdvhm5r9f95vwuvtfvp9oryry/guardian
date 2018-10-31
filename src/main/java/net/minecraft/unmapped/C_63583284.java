@@ -41,6 +41,7 @@ import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootPool;
 import net.minecraft.world.gen.loot.LootTable;
 import net.minecraft.world.gen.loot.RandomNumberBounds;
+import net.minecraft.world.gen.loot.conditions.EntityPropertiesCondition;
 import net.minecraft.world.gen.loot.conditions.RandomChanceCondition;
 import net.minecraft.world.gen.loot.entries.ItemLootEntry;
 import net.minecraft.world.gen.loot.entries.LootPoolEntry;
@@ -226,7 +227,7 @@ public class C_63583284 implements Consumer<BiConsumer<Identifier, LootTable.C_9
 
     private static LootTable.C_96647086 m_20008481(Block block, Item item) {
         return m_89803343(
-            block, (LootPoolEntry.C_09689338<?>)m_93288758(item, ItemLootEntry.m_01509896(item).m_09421508(C_89068746.m_34985938(Enchantments.FORTUNE)))
+            block, (LootPoolEntry.C_09689338<?>)m_93288758(block, ItemLootEntry.m_01509896(item).m_09421508(C_89068746.m_34985938(Enchantments.FORTUNE)))
         );
     }
 
@@ -243,19 +244,15 @@ public class C_63583284 implements Consumer<BiConsumer<Identifier, LootTable.C_9
     }
 
     private static LootTable.C_96647086 m_58658556(Block block) {
-        return LootTable.m_10529673()
-            .m_97892346(
-                LootPool.m_03575317()
-                    .m_57867773(C_47931295.m_03945948(1))
-                    .m_37024736(
-                        (LootPoolEntry.C_09689338<?>)m_93288758(
-                            block,
-                            ItemLootEntry.m_01509896(Items.WHEAT_SEEDS)
-                                .m_38904160(RandomChanceCondition.m_73861721(0.125F))
-                                .m_09421508(C_89068746.m_88071939(Enchantments.FORTUNE, 2))
-                        )
-                    )
-            );
+        return m_44196159(
+            block,
+            (LootPoolEntry.C_09689338<?>)m_93288758(
+                block,
+                ItemLootEntry.m_01509896(Items.WHEAT_SEEDS)
+                    .m_38904160(RandomChanceCondition.m_73861721(0.125F))
+                    .m_09421508(C_89068746.m_88071939(Enchantments.FORTUNE, 2))
+            )
+        );
     }
 
     private static LootTable.C_96647086 m_03890930(Block block, Item item) {
@@ -857,6 +854,16 @@ public class C_63583284 implements Consumer<BiConsumer<Identifier, LootTable.C_9
         biConsumer.accept(BuiltInLootTables.FURNACE_BLOCK, m_72231448(Blocks.FURNACE));
         biConsumer.accept(BuiltInLootTables.HOPPER_BLOCK, m_72231448(Blocks.HOPPER));
         biConsumer.accept(BuiltInLootTables.TRAPPED_CHEST_BLOCK, m_72231448(Blocks.TRAPPED_CHEST));
+        biConsumer.accept(BuiltInLootTables.SMOKER_BLOCK, m_72231448(Blocks.SMOKER));
+        biConsumer.accept(BuiltInLootTables.BLAST_FURNACE_BLOCK, m_72231448(Blocks.BLAST_FURNACE));
+        biConsumer.accept(BuiltInLootTables.BARREL_BLOCK, m_72231448(Blocks.BARREL));
+        biConsumer.accept(BuiltInLootTables.CARTOGRAPHY_TABLE_BLOCK, m_89014379(Blocks.CARTOGRAPHY_TABLE));
+        biConsumer.accept(BuiltInLootTables.FLETCHING_TABLE_BLOCK, m_89014379(Blocks.FLETCHING_TABLE));
+        biConsumer.accept(BuiltInLootTables.GRINDSTONE_BLOCK, m_89014379(Blocks.GRINDSTONE));
+        biConsumer.accept(BuiltInLootTables.LECTERN_BLOCK, m_89014379(Blocks.LECTERN));
+        biConsumer.accept(BuiltInLootTables.SMITHING_TABLE_BLOCK, m_89014379(Blocks.SMITHING_TABLE));
+        biConsumer.accept(BuiltInLootTables.STONECUTTER_BLOCK, m_89014379(Blocks.STONECUTTER));
+        biConsumer.accept(BuiltInLootTables.BELL_BLOCK, m_89014379(Blocks.BELL));
         biConsumer.accept(BuiltInLootTables.SHULKER_BOX_BLOCK, m_57540912(Blocks.SHULKER_BOX));
         biConsumer.accept(BuiltInLootTables.BLACK_SHULKER_BOX_BLOCK, m_57540912(Blocks.BLACK_SHULKER_BOX));
         biConsumer.accept(BuiltInLootTables.BLUE_SHULKER_BOX_BLOCK, m_57540912(Blocks.BLUE_SHULKER_BOX));
@@ -967,11 +974,11 @@ public class C_63583284 implements Consumer<BiConsumer<Identifier, LootTable.C_9
         biConsumer.accept(BuiltInLootTables.SEAGRASS_BLOCK, m_53307033(Blocks.SEA_GRASS));
         biConsumer.accept(BuiltInLootTables.VINE_BLOCK, m_53307033(Blocks.VINE));
         biConsumer.accept(BuiltInLootTables.TALL_SEAGRASS_BLOCK, m_53307033(Blocks.TALL_SEAGRASS));
-        biConsumer.accept(BuiltInLootTables.LARGE_FERN_BLOCK, m_53307033(Blocks.LARGE_FERN));
+        biConsumer.accept(BuiltInLootTables.LARGE_FERN_BLOCK, m_53307033(Blocks.FERN));
         biConsumer.accept(
             BuiltInLootTables.TALL_GRASS_BLOCK,
             m_44196159(
-                Blocks.TALL_GRASS,
+                Blocks.GRASS,
                 ((C_45632107.C_52270626)((C_45632107.C_52270626)m_73059353(Blocks.TALL_GRASS, ItemLootEntry.m_01509896(Items.WHEAT_SEEDS)))
                         .m_38904160(C_15427523.m_71307589(Blocks.TALL_GRASS).m_40194519(BushBlock.HALF, Half.LOWER)))
                     .m_38904160(RandomChanceCondition.m_73861721(0.125F))
@@ -987,7 +994,7 @@ public class C_63583284 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_57867773(C_47931295.m_03945948(1))
                         .m_37024736(
                             ((C_45632107.C_52270626)m_73059353(Blocks.CHORUS_FLOWER, ItemLootEntry.m_01509896(Blocks.CHORUS_FLOWER)))
-                                .m_38904160(C_42477952.m_57116086(LootContext.EntityTarget.THIS))
+                                .m_38904160(EntityPropertiesCondition.m_18502299(LootContext.EntityTarget.THIS))
                         )
                 )
         );
@@ -1071,7 +1078,7 @@ public class C_63583284 implements Consumer<BiConsumer<Identifier, LootTable.C_9
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
-                        .m_23307571(C_42477952.m_57116086(LootContext.EntityTarget.THIS))
+                        .m_23307571(EntityPropertiesCondition.m_18502299(LootContext.EntityTarget.THIS))
                         .m_37024736(
                             C_36232424.m_93312085(
                                 C_36232424.m_93312085(

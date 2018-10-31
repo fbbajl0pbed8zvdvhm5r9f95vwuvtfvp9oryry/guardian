@@ -202,7 +202,7 @@ public class CommandManager {
             stringReader.skip();
         }
 
-        commandSourceStack.getServer().profiler.push(string);
+        commandSourceStack.getServer().m_87981447().push(string);
 
         try {
             return this.dispatcher.execute(stringReader, commandSourceStack);
@@ -251,7 +251,7 @@ public class CommandManager {
             );
             return 0;
         } finally {
-            commandSourceStack.getServer().profiler.pop();
+            commandSourceStack.getServer().m_87981447().pop();
         }
     }
 

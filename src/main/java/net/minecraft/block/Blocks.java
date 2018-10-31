@@ -3826,11 +3826,50 @@ public class Blocks {
     public static final Block DIORITE_WALL = register(
         "diorite_wall", new WallBlock(Block.Properties.copy(DIORITE).m_63105157(BuiltInLootTables.DIORITE_WALL_BLOCK))
     );
-    public static final Block STRUCTURE_BLOCK = register(
-        "structure_block", new StructureBlock(Block.Properties.of(Material.IRON, MapColor.LIGHT_GRAY).strength(-1.0F, 3600000.0F))
-    );
     public static final Block LOOM = register(
         "loom", new LoomBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD).m_63105157(BuiltInLootTables.LOOM_BLOCK))
+    );
+    public static final Block BARREL = register(
+        "barrel", new BarrelBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD).m_63105157(BuiltInLootTables.BARREL_BLOCK))
+    );
+    public static final Block SMOKER = register(
+        "smoker", new SmokerBlock(Block.Properties.of(Material.STONE).strength(3.5F).lightLevel(13).m_63105157(BuiltInLootTables.SMOKER_BLOCK))
+    );
+    public static final Block BLAST_FURNACE = register(
+        "blast_furnace",
+        new BlastFurnaceBlock(Block.Properties.of(Material.STONE).strength(3.5F).lightLevel(13).m_63105157(BuiltInLootTables.BLAST_FURNACE_BLOCK))
+    );
+    public static final Block CARTOGRAPHY_TABLE = register(
+        "cartography_table",
+        new CartographyTableBlock(
+            Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD).m_63105157(BuiltInLootTables.CARTOGRAPHY_TABLE_BLOCK)
+        )
+    );
+    public static final Block FLETCHING_TABLE = register(
+        "fletching_table",
+        new FletchingTableBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD).m_63105157(BuiltInLootTables.FLETCHING_TABLE_BLOCK))
+    );
+    public static final Block GRINDSTONE = register(
+        "grindstone",
+        new GrindstoneBlock(
+            Block.Properties.of(Material.ANVIL, MapColor.IRON).strength(5.0F, 1200.0F).sounds(BlockSounds.STONE).m_63105157(BuiltInLootTables.GRINDSTONE_BLOCK)
+        )
+    );
+    public static final Block LECTERN = register(
+        "lectern", new LecternBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD).m_63105157(BuiltInLootTables.LECTERN_BLOCK))
+    );
+    public static final Block SMITHING_TABLE = register(
+        "smithing_table",
+        new SmithingTableBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD).m_63105157(BuiltInLootTables.SMITHING_TABLE_BLOCK))
+    );
+    public static final Block STONECUTTER = register(
+        "stonecutter", new StonecutterBlock(Block.Properties.of(Material.STONE).strength(3.5F).m_63105157(BuiltInLootTables.STONECUTTER_BLOCK))
+    );
+    public static final Block BELL = register(
+        "bell", new BellBlock(Block.Properties.of(Material.IRON).strength(5.0F).sounds(BlockSounds.ANVIL).m_63105157(BuiltInLootTables.BELL_BLOCK))
+    );
+    public static final Block STRUCTURE_BLOCK = register(
+        "structure_block", new StructureBlock(Block.Properties.of(Material.IRON, MapColor.LIGHT_GRAY).strength(-1.0F, 3600000.0F))
     );
 
     private static Block register(String string, Block block) {

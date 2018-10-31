@@ -1,11 +1,11 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.block.entity.EnderCrystalModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -24,8 +24,8 @@ public class EnderCrystalRenderer extends EntityRenderer<EnderCrystalEntity> {
 
     public void render(EnderCrystalEntity enderCrystalEntity, double d, double e, double f, float g, float h) {
         float i = enderCrystalEntity.renderTicks + h;
-        GlStateManager.m_55305366();
-        GlStateManager.m_36201038((float)d, (float)e, (float)f);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate((float)d, (float)e, (float)f);
         this.bindTexture(ENDER_CRYSTAL_LOCATION);
         float j = MathHelper.sin(i * 0.2F) / 2.0F + 0.5F;
         j = j * j + j;
@@ -42,10 +42,10 @@ public class EnderCrystalRenderer extends EntityRenderer<EnderCrystalEntity> {
 
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
-            GlStateManager.disableColorMaterial();
+            GlStateManager.diableColorMaterial();
         }
 
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         BlockPos blockPos = enderCrystalEntity.getBeamTarget();
         if (blockPos != null) {
             this.bindTexture(EnderDragonRenderer.ENDER_CRYSTAL_BEAM_LOCATION);

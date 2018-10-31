@@ -566,10 +566,6 @@ public class LibraryLWJGL3 extends Library {
 
     @Environment(EnvType.CLIENT)
     public static class Exception extends SoundSystemException {
-        public Exception(String string) {
-            super(string);
-        }
-
         public Exception(String string, int i) {
             super(string, i);
         }

@@ -145,7 +145,6 @@ public class SheepEntity extends AnimalEntity {
         this.syncedData.register(COLOR, (byte)0);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         if (this.isSheared()) {

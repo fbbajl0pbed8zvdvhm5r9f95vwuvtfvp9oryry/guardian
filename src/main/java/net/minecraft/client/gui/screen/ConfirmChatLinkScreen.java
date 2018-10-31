@@ -10,7 +10,7 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     private final String warning;
     private final String copy;
     private final String link;
-    private boolean drawWarning;
+    private final boolean drawWarning;
 
     public ConfirmChatLinkScreen(ConfirmationListener confirmationListener, String string, int i, boolean bl) {
         super(confirmationListener, I18n.translate(bl ? "chat.link.confirmTrusted" : "chat.link.confirm"), string, i);

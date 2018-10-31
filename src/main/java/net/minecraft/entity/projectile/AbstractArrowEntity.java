@@ -31,6 +31,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -532,7 +533,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             nbtCompound.putUuid("OwnerUUID", this.shooter);
         }
 
-        nbtCompound.putInt("SoundEvent", Registry.SOUND_EVENT.getId(this.f_90271068));
+        nbtCompound.putString("SoundEvent", Registry.SOUND_EVENT.getKey(this.f_90271068).toString());
         nbtCompound.putBoolean("ShotFromCrossbow", this.m_22128904());
     }
 
@@ -564,7 +565,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.shooter = nbtCompound.getUuid("OwnerUUID");
         }
 
-        this.f_90271068 = Registry.SOUND_EVENT.get(nbtCompound.getInt("SoundEvent"));
+        if (nbtCompound.contains("SoundEvent", 8)) {
+            this.f_90271068 = Registry.SOUND_EVENT.getOrDefault(new Identifier(nbtCompound.getString("SoundEvent")));
+        }
+
         this.m_35683353(nbtCompound.getBoolean("ShotFromCrossbow"));
     }
 

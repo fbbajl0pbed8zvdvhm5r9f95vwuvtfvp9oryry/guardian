@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
@@ -48,11 +47,6 @@ public class SlimeBlock extends TransparentBlock {
         }
 
         super.onSteppedOn(world, blockPos, entity);
-    }
-
-    @Override
-    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return 0;
     }
 }
 

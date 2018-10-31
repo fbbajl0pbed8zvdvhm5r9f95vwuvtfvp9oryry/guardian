@@ -35,7 +35,7 @@ public final class ModifiedGravellyMountainsBiome extends Biome {
     protected ModifiedGravellyMountainsBiome() {
         super(
             new Biome.Builder()
-                .m_93942393(SurfaceBuilder.GRAVELLY_MONTAIN, SurfaceBuilder.f_77141475)
+                .m_93942393(SurfaceBuilder.GRAVELLY_MOUNTAIN, SurfaceBuilder.f_77141475)
                 .setPrecipitation(Biome.Precipitation.RAIN)
                 .setBiomeCategory(Biome.BiomeCategory.MOUNTAINS)
                 .setDepth(1.0F)

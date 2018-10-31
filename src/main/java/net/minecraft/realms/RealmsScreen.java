@@ -1,5 +1,6 @@
 package net.minecraft.realms;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.util.UUIDTypeAdapter;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -8,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.InputConstants;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.item.ItemStack;
@@ -221,7 +221,7 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     protected boolean m_56341511(int i) {
-        return InputConstants.getKey(i);
+        return InputConstants.getKey(Minecraft.getInstance().window.getWindow(), i);
     }
 }
 

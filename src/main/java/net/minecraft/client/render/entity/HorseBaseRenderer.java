@@ -1,9 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 
 @Environment(EnvType.CLIENT)
@@ -16,7 +16,7 @@ public abstract class HorseBaseRenderer<T extends HorseBaseEntity> extends MobRe
     }
 
     protected void applyScale(HorseBaseEntity horseBaseEntity, float f) {
-        GlStateManager.m_77345436(this.scale, this.scale, this.scale);
+        GlStateManager.scale(this.scale, this.scale, this.scale);
         super.applyScale((T)horseBaseEntity, f);
     }
 }

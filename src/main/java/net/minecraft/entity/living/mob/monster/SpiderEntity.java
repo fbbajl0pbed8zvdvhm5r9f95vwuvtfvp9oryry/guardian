@@ -114,7 +114,6 @@ public class SpiderEntity extends MonsterEntity {
         this.playSound(SoundEvents.ENTITY_SPIDER_STEP, 0.15F, 1.0F);
     }
 
-    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SPIDER;

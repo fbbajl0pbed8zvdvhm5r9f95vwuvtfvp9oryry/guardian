@@ -1,11 +1,11 @@
 package net.minecraft.realms;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.VertexFormat;
-import net.minecraft.client.render.vertex.VertexFormatElement;
 
 @Environment(EnvType.CLIENT)
 public class RealmsVertexFormat {

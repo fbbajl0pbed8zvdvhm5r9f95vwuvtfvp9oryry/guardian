@@ -8,6 +8,7 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BedPart;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
@@ -59,7 +60,7 @@ public class OcelotSitOnBlockGoal extends GoToBlockGoal {
             } else {
                 return block == Blocks.FURNACE && blockState.get(FurnaceBlock.LIT)
                     ? true
-                    : block instanceof BedBlock && blockState.get(BedBlock.PART) != BedPart.HEAD;
+                    : block.is(BlockTags.BEDS) && blockState.get(BedBlock.PART) != BedPart.HEAD;
             }
         }
     }

@@ -95,7 +95,7 @@ public class C_23676216 {
     public void m_84732053(Consumer<C_23159014> consumer, Identifier identifier) {
         this.m_04509023(identifier);
         this.f_16731330
-            .parentId(new Identifier("minecraft:recipes/root"))
+            .parentId(new Identifier("recipes/root"))
             .criterion("has_the_recipe", new RecipeUnlockedTrigger.Instance(identifier))
             .rewards(AdvancementRewards.Builder.recipe(identifier))
             .strategy(RequirementsStrategy.OR);

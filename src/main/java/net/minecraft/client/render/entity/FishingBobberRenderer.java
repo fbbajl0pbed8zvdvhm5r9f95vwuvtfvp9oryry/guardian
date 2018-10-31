@@ -1,12 +1,12 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -27,13 +27,13 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
     public void render(FishingBobberEntity fishingBobberEntity, double d, double e, double f, float g, float h) {
         PlayerEntity playerEntity = fishingBobberEntity.getOwner();
         if (playerEntity != null && !this.solidRender) {
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038((float)d, (float)e, (float)f);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate((float)d, (float)e, (float)f);
             GlStateManager.enableRescaleNormal();
-            GlStateManager.m_77345436(0.5F, 0.5F, 0.5F);
+            GlStateManager.scale(0.5F, 0.5F, 0.5F);
             this.bindTexture(fishingBobberEntity);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             int i = 1;
             int j = 2;
             float k = 0.03125F;
@@ -43,8 +43,8 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
             float o = 1.0F;
             float p = 0.5F;
             float q = 0.5F;
-            GlStateManager.m_51248307(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-            GlStateManager.m_51248307((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
             if (this.solidRender) {
                 GlStateManager.enableColorMaterial();
                 GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(fishingBobberEntity));
@@ -55,14 +55,14 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
             bufferBuilder.vertex(0.5, -0.5, 0.0).texture(0.0625, 0.09375).normal(0.0F, 1.0F, 0.0F).nextVertex();
             bufferBuilder.vertex(0.5, 0.5, 0.0).texture(0.0625, 0.0625).normal(0.0F, 1.0F, 0.0F).nextVertex();
             bufferBuilder.vertex(-0.5, 0.5, 0.0).texture(0.03125, 0.0625).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            tesselator.end();
+            tessellator.end();
             if (this.solidRender) {
                 GlStateManager.tearDownSolidRenderingTextureCombine();
-                GlStateManager.disableColorMaterial();
+                GlStateManager.diableColorMaterial();
             }
 
             GlStateManager.disableRescaleNormal();
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
             int r = playerEntity.getMainArm() == Arm.RIGHT ? 1 : -1;
             ItemStack itemStack = playerEntity.getItemInMainHand();
             if (itemStack.getItem() != Items.FISHING_ROD) {
@@ -105,7 +105,7 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
             double lb = (float)(eb - ib);
             double mb = (float)(fb - jb) + hb;
             double nb = (float)(gb - kb);
-            GlStateManager.disableTexture();
+            GlStateManager.disableBoundTexture();
             GlStateManager.disableLighting();
             bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
             int ob = 16;
@@ -115,9 +115,9 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
                 bufferBuilder.vertex(d + lb * qb, e + mb * (qb * qb + qb) * 0.5 + 0.25, f + nb * qb).color(0, 0, 0, 255).nextVertex();
             }
 
-            tesselator.end();
+            tessellator.end();
             GlStateManager.enableLighting();
-            GlStateManager.enableTexture();
+            GlStateManager.enableBoundTexture();
             super.render(fishingBobberEntity, d, e, f, g, h);
         }
     }

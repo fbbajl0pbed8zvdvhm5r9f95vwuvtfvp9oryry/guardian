@@ -451,7 +451,7 @@ public class BlockStateParser {
         }
     }
 
-    public static String serialize(BlockState blockState, @Nullable NbtCompound nbtCompound) {
+    public static String serialize(BlockState blockState) {
         StringBuilder stringBuilder = new StringBuilder(Registry.BLOCK.getKey(blockState.getBlock()).toString());
         if (!blockState.m_77094580().isEmpty()) {
             stringBuilder.append('[');
@@ -467,10 +467,6 @@ public class BlockStateParser {
             }
 
             stringBuilder.append(']');
-        }
-
-        if (nbtCompound != null) {
-            stringBuilder.append(nbtCompound);
         }
 
         return stringBuilder.toString();

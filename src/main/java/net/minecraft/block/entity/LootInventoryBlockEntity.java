@@ -65,7 +65,7 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
                 .setParameter(LootContextParameters.POSITION, new BlockPos(this.pos))
                 .setOptionalRandomSeed(this.lootTableSeed);
             if (playerEntity != null) {
-                builder.setLuck(playerEntity.getLuck());
+                builder.setLuck(playerEntity.getLuck()).setParameter(LootContextParameters.THIS_ENTITY, playerEntity);
             }
 
             lootTable.fill(this, builder.build(C_70034155.f_44304498));

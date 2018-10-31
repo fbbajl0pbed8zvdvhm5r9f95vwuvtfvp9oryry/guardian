@@ -215,7 +215,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             this.vehicleFloatingTicks = 0;
         }
 
-        this.server.profiler.push("keepAlive");
+        this.server.m_87981447().push("keepAlive");
         long l = Utils.getTimeMillis();
         if (l - this.keepAliveTime >= 15000L) {
             if (this.keepAlivePending) {
@@ -228,7 +228,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             }
         }
 
-        this.server.profiler.pop();
+        this.server.m_87981447().pop();
         if (this.messageCooldown > 0) {
             this.messageCooldown--;
         }
@@ -635,29 +635,29 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         if (!itemStack.isEmpty()) {
             if (BookAndQuillItem.isValid(itemStack.getNbt())) {
                 ItemStack itemStack2 = this.player.getItemInHand(editBookC2SPacket.getHand());
-                if (!itemStack2.isEmpty()) {
-                    if (itemStack.getItem() == Items.WRITABLE_BOOK && itemStack2.getItem() == Items.WRITABLE_BOOK) {
-                        if (editBookC2SPacket.getSign()) {
-                            ItemStack itemStack3 = new ItemStack(Items.WRITTEN_BOOK);
-                            itemStack3.addToNbt("author", new NbtString(this.player.getName().getString()));
-                            itemStack3.addToNbt("title", new NbtString(itemStack.getNbt().getString("title")));
-                            NbtList nbtList = itemStack.getNbt().getList("pages", 8);
-
-                            for (int i = 0; i < nbtList.size(); i++) {
-                                String string = nbtList.getString(i);
-                                Text text = new LiteralText(string);
-                                string = Text.Serializer.toJson(text);
-                                nbtList.set(i, new NbtString(string));
-                            }
-
-                            itemStack3.addToNbt("pages", nbtList);
-                            EquipmentSlot equipmentSlot = editBookC2SPacket.getHand() == InteractionHand.MAIN_HAND
-                                ? EquipmentSlot.MAIN_HAND
-                                : EquipmentSlot.OFF_HAND;
-                            this.player.setEquipment(equipmentSlot, itemStack3);
-                        } else {
-                            itemStack2.addToNbt("pages", itemStack.getNbt().getList("pages", 8));
+                if (itemStack.getItem() == Items.WRITABLE_BOOK && itemStack2.getItem() == Items.WRITABLE_BOOK) {
+                    if (editBookC2SPacket.getSign()) {
+                        ItemStack itemStack3 = new ItemStack(Items.WRITTEN_BOOK);
+                        NbtCompound nbtCompound = itemStack2.getNbt();
+                        if (nbtCompound != null) {
+                            itemStack3.setNbt(nbtCompound.copy());
                         }
+
+                        itemStack3.addToNbt("author", new NbtString(this.player.getName().getString()));
+                        itemStack3.addToNbt("title", new NbtString(itemStack.getNbt().getString("title")));
+                        NbtList nbtList = itemStack.getNbt().getList("pages", 8);
+
+                        for (int i = 0; i < nbtList.size(); i++) {
+                            String string = nbtList.getString(i);
+                            Text text = new LiteralText(string);
+                            string = Text.Serializer.toJson(text);
+                            nbtList.set(i, new NbtString(string));
+                        }
+
+                        itemStack3.addToNbt("pages", nbtList);
+                        this.player.setItemInHand(editBookC2SPacket.getHand(), itemStack3);
+                    } else {
+                        itemStack2.addToNbt("pages", itemStack.getNbt().getList("pages", 8));
                     }
                 }
             }

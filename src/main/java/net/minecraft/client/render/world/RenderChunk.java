@@ -1,6 +1,12 @@
 package net.minecraft.client.render.world;
 
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.MemoryTracker;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import java.nio.FloatBuffer;
 import java.util.Random;
 import java.util.Set;
@@ -19,12 +25,6 @@ import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
-import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.VertexBuffer;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.unmapped.C_07934004;
 import net.minecraft.util.Utils;
@@ -60,7 +60,7 @@ public class RenderChunk {
     public RenderChunk(World world, WorldRenderer worldRenderer) {
         this.world = world;
         this.renderer = worldRenderer;
-        if (GLX.useVbo()) {
+        if (GLX.m_14995630()) {
             for (int i = 0; i < BlockLayer.values().length; i++) {
                 this.buffers[i] = new VertexBuffer(DefaultVertexFormat.BLOCK);
             }
@@ -307,18 +307,18 @@ public class RenderChunk {
     }
 
     private void glTransform() {
-        GlStateManager.m_55305366();
-        GlStateManager.m_89802155();
+        GlStateManager.pushMatrix();
+        GlStateManager.loadIdentity();
         float f = 1.000001F;
-        GlStateManager.m_36201038(-8.0F, -8.0F, -8.0F);
-        GlStateManager.m_77345436(1.000001F, 1.000001F, 1.000001F);
-        GlStateManager.m_36201038(8.0F, 8.0F, 8.0F);
-        GlStateManager.m_29750671(2982, this.matrix);
-        GlStateManager.m_23590488();
+        GlStateManager.translate(-8.0F, -8.0F, -8.0F);
+        GlStateManager.scale(1.000001F, 1.000001F, 1.000001F);
+        GlStateManager.translate(8.0F, 8.0F, 8.0F);
+        GlStateManager.getFloat(2982, this.matrix);
+        GlStateManager.popMatrix();
     }
 
     public void glMultMatrix() {
-        GlStateManager.m_95707439(this.matrix);
+        GlStateManager.multMatrix(this.matrix);
     }
 
     public CompiledChunk getCompiledChunk() {

@@ -1,13 +1,13 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.Box;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -30,7 +30,7 @@ public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
             Lighting.turnOff();
 
             for (int n = 0; n < m; n++) {
-                GlStateManager.m_55305366();
+                GlStateManager.pushMatrix();
                 ModelPart modelPart = this.parent.getModel().pickPart(random);
                 Box box = modelPart.boxes.get(random.nextInt(modelPart.boxes.size()));
                 modelPart.transform(0.0625F);
@@ -40,7 +40,7 @@ public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
                 float r = (box.minX + (box.maxX - box.minX) * o) / 16.0F;
                 float s = (box.minY + (box.maxY - box.minY) * p) / 16.0F;
                 float t = (box.minZ + (box.maxZ - box.minZ) * q) / 16.0F;
-                GlStateManager.m_36201038(r, s, t);
+                GlStateManager.translate(r, s, t);
                 o = o * 2.0F - 1.0F;
                 p = p * 2.0F - 1.0F;
                 q = q * 2.0F - 1.0F;
@@ -56,7 +56,7 @@ public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
                 double e = 0.0;
                 double v = 0.0;
                 this.parent.getDispatcher().render(entity, 0.0, 0.0, 0.0, 0.0F, h, false);
-                GlStateManager.m_23590488();
+                GlStateManager.popMatrix();
             }
 
             Lighting.turnOn();

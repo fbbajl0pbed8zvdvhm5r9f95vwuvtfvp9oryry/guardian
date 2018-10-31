@@ -1,5 +1,6 @@
 package net.minecraft.client.entity.particle;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,7 +8,6 @@ import net.minecraft.block.FallingBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.RenderType;
-import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.BlockParticleOptions;
 import net.minecraft.util.math.BlockPos;

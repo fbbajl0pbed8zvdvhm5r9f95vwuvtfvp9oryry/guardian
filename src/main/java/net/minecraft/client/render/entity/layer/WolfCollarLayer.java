@@ -1,9 +1,9 @@
 package net.minecraft.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.WolfRenderer;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.resource.Identifier;
 
@@ -20,7 +20,7 @@ public class WolfCollarLayer implements EntityRenderLayer<WolfEntity> {
         if (wolfEntity.isTamed() && !wolfEntity.isInvisible()) {
             this.parent.bindTexture(WOLF_COLLAR_LOCATION);
             float[] fs = wolfEntity.getCollarColor().getTextureDiffuseColors();
-            GlStateManager.m_38257475(fs[0], fs[1], fs[2]);
+            GlStateManager.color(fs[0], fs[1], fs[2]);
             this.parent.getModel().render(wolfEntity, f, g, i, j, k, l);
         }
     }

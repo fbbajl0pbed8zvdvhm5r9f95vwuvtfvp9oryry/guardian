@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -18,7 +19,6 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.block.entity.DragonSkullModel;
 import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
 import net.minecraft.client.render.model.block.entity.SkullModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
@@ -69,49 +69,49 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
         Model model = MODELS.get(type);
         if (j >= 0) {
             this.bindTexture(MINING_PROGRESS_LOCATIONS[j]);
-            GlStateManager.m_76931806(5890);
-            GlStateManager.m_55305366();
-            GlStateManager.m_77345436(4.0F, 2.0F, 1.0F);
-            GlStateManager.m_36201038(0.0625F, 0.0625F, 0.0625F);
-            GlStateManager.m_76931806(5888);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(4.0F, 2.0F, 1.0F);
+            GlStateManager.translate(0.0625F, 0.0625F, 0.0625F);
+            GlStateManager.matrixMode(5888);
         } else {
             this.bindTexture(this.getTexture(type, gameProfile));
         }
 
-        GlStateManager.m_55305366();
+        GlStateManager.pushMatrix();
         GlStateManager.disableCull();
         if (direction == null) {
-            GlStateManager.m_36201038(f + 0.5F, g, h + 0.5F);
+            GlStateManager.translate(f + 0.5F, g, h + 0.5F);
         } else {
             switch (direction) {
                 case NORTH:
-                    GlStateManager.m_36201038(f + 0.5F, g + 0.25F, h + 0.74F);
+                    GlStateManager.translate(f + 0.5F, g + 0.25F, h + 0.74F);
                     break;
                 case SOUTH:
-                    GlStateManager.m_36201038(f + 0.5F, g + 0.25F, h + 0.26F);
+                    GlStateManager.translate(f + 0.5F, g + 0.25F, h + 0.26F);
                     break;
                 case WEST:
-                    GlStateManager.m_36201038(f + 0.74F, g + 0.25F, h + 0.5F);
+                    GlStateManager.translate(f + 0.74F, g + 0.25F, h + 0.5F);
                     break;
                 case EAST:
                 default:
-                    GlStateManager.m_36201038(f + 0.26F, g + 0.25F, h + 0.5F);
+                    GlStateManager.translate(f + 0.26F, g + 0.25F, h + 0.5F);
             }
         }
 
         GlStateManager.enableRescaleNormal();
-        GlStateManager.m_77345436(-1.0F, -1.0F, 1.0F);
-        GlStateManager.enableAlphaTest();
+        GlStateManager.scale(-1.0F, -1.0F, 1.0F);
+        GlStateManager.enableAlphaFunc();
         if (type == FloorSkullBlock.Types.PLAYER) {
-            GlStateManager.m_85985826(GlStateManager.Profile.PLAYER_SKIN);
+            GlStateManager.setProfile(GlStateManager.Profile.PLAYER_SKIN);
         }
 
         model.render(null, k, 0.0F, 0.0F, i, 0.0F, 0.0625F);
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         if (j >= 0) {
-            GlStateManager.m_76931806(5890);
-            GlStateManager.m_23590488();
-            GlStateManager.m_76931806(5888);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(5888);
         }
     }
 

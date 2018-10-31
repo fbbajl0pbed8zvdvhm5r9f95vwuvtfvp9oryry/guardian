@@ -92,12 +92,12 @@ public abstract class PathNavigation {
 
         this.target = blockPos;
         float f = this.getFollowRange();
-        this.world.profiler.push("pathfind");
+        this.world.m_29372137().push("pathfind");
         BlockPos blockPos2 = new BlockPos(this.mob);
         int i = (int)(f + 8.0F);
         BlockView blockView = new WorldRegion(this.world, blockPos2.add(-i, -i, -i), blockPos2.add(i, i, i), 0);
         Path path = this.pathFinder.findPath(blockView, this.mob, this.target, f);
-        this.world.profiler.pop();
+        this.world.m_29372137().pop();
         return path;
     }
 
@@ -114,12 +114,12 @@ public abstract class PathNavigation {
 
         this.target = blockPos;
         float f = this.getFollowRange();
-        this.world.profiler.push("pathfind");
+        this.world.m_29372137().push("pathfind");
         BlockPos blockPos2 = new BlockPos(this.mob).up();
         int i = (int)(f + 16.0F);
         BlockView blockView = new WorldRegion(this.world, blockPos2.add(-i, -i, -i), blockPos2.add(i, i, i), 0);
         Path path = this.pathFinder.findPath(blockView, this.mob, entity, f);
-        this.world.profiler.pop();
+        this.world.m_29372137().pop();
         return path;
     }
 

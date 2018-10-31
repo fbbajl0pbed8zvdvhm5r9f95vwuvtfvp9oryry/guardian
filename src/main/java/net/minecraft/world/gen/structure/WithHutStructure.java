@@ -15,13 +15,14 @@ import net.minecraft.world.gen.feature.FlowerConfiguration;
 
 public class WithHutStructure extends TempleFeature<FlowerConfiguration> {
     private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.WITCH, 1, 1, 1));
+    private static final List<Biome.SpawnEntry> f_34189663 = Lists.newArrayList(new Biome.SpawnEntry(EntityType.CAT, 1, 1, 1));
 
     public WithHutStructure(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
         super(function);
     }
 
     @Override
-    protected String getName() {
+    public String getName() {
         return "Swamp_Hut";
     }
 
@@ -31,7 +32,7 @@ public class WithHutStructure extends TempleFeature<FlowerConfiguration> {
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.PLAINS);
         return new WithHutStructure.Start(worldAccess, worldGenRandom, i, j, biome);
     }
@@ -44,6 +45,11 @@ public class WithHutStructure extends TempleFeature<FlowerConfiguration> {
     @Override
     public List<Biome.SpawnEntry> getSpawnEntries() {
         return SPAWN_ENTRIES;
+    }
+
+    @Override
+    public List<Biome.SpawnEntry> m_87927497() {
+        return f_34189663;
     }
 
     public boolean isWitchHut(WorldAccess worldAccess, BlockPos blockPos) {

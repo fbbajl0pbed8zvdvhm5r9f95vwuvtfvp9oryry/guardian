@@ -2,6 +2,8 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -15,8 +17,6 @@ import net.minecraft.client.HotbarManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.search.SearchRegistry;
 import net.minecraft.client.search.SearchTree;
@@ -59,7 +59,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private CreativeInventoryListener listener;
     private boolean isMouseButtonDown;
     private boolean f_54765343;
-    private Map<Identifier, Tag<Item>> f_24883623 = Maps.newTreeMap();
+    private final Map<Identifier, Tag<Item>> f_24883623 = Maps.newTreeMap();
 
     public CreativeInventoryScreen(PlayerEntity playerEntity) {
         super(new CreativeInventoryScreen.CreativePlayerMenu(playerEntity));
@@ -585,7 +585,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             this.renderTooltip(I18n.translate("inventory.binSlot"), i, j);
         }
 
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableLighting();
         this.renderTooltip(i, j);
     }
@@ -643,7 +643,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     protected void renderMenuBackground(float f, int i, int j) {
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         Lighting.turnOnGui();
         CreativeModeTab creativeModeTab = CreativeModeTab.ALL[selectedTab];
 
@@ -657,7 +657,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         this.minecraft.getTextureManager().bind(new Identifier("textures/gui/container/creative_inventory/tab_" + creativeModeTab.getTexture()));
         this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.searchField.render(i, j, f);
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         int k = this.x + 175;
         int l = this.y + 18;
         int m = l + 112;

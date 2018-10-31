@@ -1,14 +1,14 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.Model;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.renderer.system.GLX;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -46,7 +46,7 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
         int i = mobEntity.getLightLevel();
         int j = i % 65536;
         int k = i / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, k);
+        GLX.multiTexCoord(GLX.GL_TEXTURE1, j, k);
     }
 
     private double lerp(double d, double e, double f) {
@@ -57,8 +57,8 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
         Entity entity = mobEntity.getLeashHolder();
         if (entity != null) {
             e -= (1.6 - mobEntity.height) * 0.5;
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             double i = this.lerp(entity.lastYaw, entity.yaw, h * 0.5F) * (float) (Math.PI / 180.0);
             double j = this.lerp(entity.lastPitch, entity.pitch, h * 0.5F) * (float) (Math.PI / 180.0);
             double k = Math.cos(i);
@@ -85,7 +85,7 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
             double v = (float)(o - s);
             double w = (float)(p - t);
             double x = (float)(q - u);
-            GlStateManager.disableTexture();
+            GlStateManager.disableBoundTexture();
             GlStateManager.disableLighting();
             GlStateManager.disableCull();
             int y = 24;
@@ -111,7 +111,7 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
                     .nextVertex();
             }
 
-            tesselator.end();
+            tessellator.end();
             bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
             for (int fb = 0; fb <= 24; fb++) {
@@ -133,9 +133,9 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
                     .nextVertex();
             }
 
-            tesselator.end();
+            tessellator.end();
             GlStateManager.enableLighting();
-            GlStateManager.enableTexture();
+            GlStateManager.enableBoundTexture();
             GlStateManager.enableCull();
         }
     }

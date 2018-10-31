@@ -1,9 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.block.entity.SkullModel;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.resource.Identifier;
 
@@ -32,15 +32,15 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
     }
 
     public void render(WitherSkullEntity witherSkullEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.m_55305366();
+        GlStateManager.pushMatrix();
         GlStateManager.disableCull();
         float i = this.getYaw(witherSkullEntity.lastYaw, witherSkullEntity.yaw, h);
         float j = witherSkullEntity.lastPitch + (witherSkullEntity.pitch - witherSkullEntity.lastPitch) * h;
-        GlStateManager.m_36201038((float)d, (float)e, (float)f);
+        GlStateManager.translate((float)d, (float)e, (float)f);
         float k = 0.0625F;
         GlStateManager.enableRescaleNormal();
-        GlStateManager.m_77345436(-1.0F, -1.0F, 1.0F);
-        GlStateManager.enableAlphaTest();
+        GlStateManager.scale(-1.0F, -1.0F, 1.0F);
+        GlStateManager.enableAlphaFunc();
         this.bindTexture(witherSkullEntity);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();
@@ -50,10 +50,10 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
         this.model.render(witherSkullEntity, 0.0F, 0.0F, 0.0F, i, j, 0.0625F);
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
-            GlStateManager.disableColorMaterial();
+            GlStateManager.diableColorMaterial();
         }
 
-        GlStateManager.m_23590488();
+        GlStateManager.popMatrix();
         super.render(witherSkullEntity, d, e, f, g, h);
     }
 

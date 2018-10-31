@@ -1,6 +1,8 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -9,8 +11,6 @@ import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.client.ClientAdvancements;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
-import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.renderer.system.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SeenAdvancementsC2SPacket;
 import net.minecraft.resource.Identifier;
@@ -112,18 +112,18 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             this.textRenderer.draw(string, k + 9 + 117 - m / 2, l + 18 + 56 - this.textRenderer.fontHeight / 2, -1);
             this.textRenderer.draw(":(", k + 9 + 117 - this.textRenderer.getWidth(":(") / 2, l + 18 + 113 - this.textRenderer.fontHeight, -1);
         } else {
-            GlStateManager.m_55305366();
-            GlStateManager.m_36201038(k + 9, l + 18, -400.0F);
-            GlStateManager.enableDepthTest();
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(k + 9, l + 18, -400.0F);
+            GlStateManager.enableDepth();
             advancementsTab.renderContents();
-            GlStateManager.m_23590488();
+            GlStateManager.popMatrix();
             GlStateManager.depthFunc(515);
-            GlStateManager.disableDepthTest();
+            GlStateManager.disableDepth();
         }
     }
 
     public void renderTabs(int i, int j) {
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
         Lighting.turnOff();
         this.minecraft.getTextureManager().bind(WINDOW_TEXTURE);
@@ -136,7 +136,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             }
 
             GlStateManager.enableRescaleNormal();
-            GlStateManager.blendFuncSeparate(
+            GlStateManager.blendFunc(
                 GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                 GlStateManager.SourceFactor.ONE,
@@ -155,14 +155,14 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     }
 
     private void renderTooltips(int i, int j, int k, int l) {
-        GlStateManager.m_64365553(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.currentTab != null) {
-            GlStateManager.m_55305366();
-            GlStateManager.enableDepthTest();
-            GlStateManager.m_36201038(k + 9, l + 18, 400.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.enableDepth();
+            GlStateManager.translate(k + 9, l + 18, 400.0F);
             this.currentTab.renderTooltips(i - k - 9, j - l - 18, k, l);
-            GlStateManager.disableDepthTest();
-            GlStateManager.m_23590488();
+            GlStateManager.disableDepth();
+            GlStateManager.popMatrix();
         }
 
         if (this.tabs.size() > 1) {
