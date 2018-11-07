@@ -21,6 +21,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
@@ -103,7 +104,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
         return worldAccess.getDifficulty() != Difficulty.PEACEFUL;
     }
 

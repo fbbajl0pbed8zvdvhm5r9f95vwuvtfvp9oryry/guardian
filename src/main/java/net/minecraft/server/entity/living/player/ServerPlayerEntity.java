@@ -676,7 +676,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public boolean isInvulnerable(DamageSource damageSource) {
-        return super.isInvulnerable(damageSource) || this.isInTeleportationState();
+        return super.isInvulnerable(damageSource) || this.isInTeleportationState() || this.abilities.invulnerable && damageSource == DamageSource.WITHER;
     }
 
     @Override

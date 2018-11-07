@@ -48,6 +48,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -166,16 +167,18 @@ public class TurtleEntity extends AnimalEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
         this.setHomePos(new BlockPos(this.x, this.y, this.z));
         this.setTravelPos(BlockPos.ORIGIN);
-        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
         BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
-        return blockPos.getY() < worldAccess.getSeaLevel() + 4 && super.canSpawn(worldAccess, bl);
+        return blockPos.getY() < worldAccess.getSeaLevel() + 4 && super.canSpawn(worldAccess, c_31453009);
     }
 
     @Override

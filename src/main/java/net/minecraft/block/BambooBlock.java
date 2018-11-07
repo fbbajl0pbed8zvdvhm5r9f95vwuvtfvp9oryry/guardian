@@ -14,6 +14,7 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -58,7 +59,7 @@ public class BambooBlock extends Block implements Fertilizable {
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         Vec3d vec3d = blockState.getOffset(blockView, blockPos);
         return f_32959875.move(vec3d.x, vec3d.y, vec3d.z);
     }

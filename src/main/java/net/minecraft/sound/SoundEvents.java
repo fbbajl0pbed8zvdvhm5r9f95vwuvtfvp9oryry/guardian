@@ -510,6 +510,11 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_SAND_HIT = m_06861784("block.sand.hit");
     public static final SoundEvent BLOCK_SAND_PLACE = m_06861784("block.sand.place");
     public static final SoundEvent BLOCK_SAND_STEP = m_06861784("block.sand.step");
+    public static final SoundEvent BLOCK_SCAFFOLDING_BREAK = m_06861784("block.scaffolding.break");
+    public static final SoundEvent BLOCK_SCAFFOLDING_FALL = m_06861784("block.scaffolding.fall");
+    public static final SoundEvent BLOCK_SCAFFOLDING_HIT = m_06861784("block.scaffolding.hit");
+    public static final SoundEvent BLOCK_SCAFFOLDING_PLACE = m_06861784("block.scaffolding.place");
+    public static final SoundEvent BLOCK_SCAFFOLDING_STEP = m_06861784("block.scaffolding.step");
     public static final SoundEvent ENTITY_SHEEP_AMBIENT = m_06861784("entity.sheep.ambient");
     public static final SoundEvent ENTITY_SHEEP_DEATH = m_06861784("entity.sheep.death");
     public static final SoundEvent ENTITY_SHEEP_HURT = m_06861784("entity.sheep.hurt");

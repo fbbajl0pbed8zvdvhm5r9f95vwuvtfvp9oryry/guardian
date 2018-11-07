@@ -23,7 +23,10 @@ import net.minecraft.util.math.Vec3d;
 
 public class SignBlockEntity extends BlockEntity implements CommandSource {
     public final Text[] lines = new Text[]{new LiteralText(""), new LiteralText(""), new LiteralText(""), new LiteralText("")};
-    public int currentRow = -1;
+    private boolean f_24245089 = false;
+    private int f_84425865 = -1;
+    private int f_09767510 = -1;
+    private int f_47896181 = -1;
     private boolean editable = true;
     private PlayerEntity player;
     private final String[] linesForRendering = new String[4];
@@ -187,6 +190,42 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
         } else {
             return false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_52781928(int i, int j, int k, boolean bl) {
+        this.f_84425865 = i;
+        this.f_09767510 = j;
+        this.f_47896181 = k;
+        this.f_24245089 = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_22727185() {
+        this.f_84425865 = -1;
+        this.f_09767510 = -1;
+        this.f_47896181 = -1;
+        this.f_24245089 = false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean m_37307326() {
+        return this.f_24245089;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_76082078() {
+        return this.f_84425865;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_15198094() {
+        return this.f_09767510;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_33551364() {
+        return this.f_47896181;
     }
 }
 

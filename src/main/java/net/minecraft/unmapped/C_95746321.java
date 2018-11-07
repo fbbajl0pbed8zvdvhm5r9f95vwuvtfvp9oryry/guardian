@@ -56,7 +56,7 @@ public class C_95746321 {
     public static void m_00629845(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             m_40272326(
-                CommandManager.literal("drop").requires(commandSourceStack -> commandSourceStack.hasPermissions(2)),
+                CommandManager.literal("loot").requires(commandSourceStack -> commandSourceStack.hasPermissions(2)),
                 (argumentBuilder, c_88495456) -> argumentBuilder.then(
                         CommandManager.literal("fish")
                             .then(
@@ -177,7 +177,86 @@ public class C_95746321 {
 
     private static <T extends ArgumentBuilder<CommandSourceStack, T>> T m_40272326(T argumentBuilder, C_95746321.C_14948919 c_14948919) {
         return argumentBuilder.then(
-                CommandManager.literal("player")
+                CommandManager.literal("replace")
+                    .then(
+                        CommandManager.literal("entity")
+                            .then(
+                                CommandManager.argument("entities", EntityArgument.entities())
+                                    .then(
+                                        c_14948919.m_70857479(
+                                                CommandManager.argument("slot", SlotArgument.slot()),
+                                                (commandContext, list, c_91626683) -> m_65000172(
+                                                    EntityArgument.getEntities(commandContext, "entities"),
+                                                    SlotArgument.getSlot(commandContext, "slot"),
+                                                    list.size(),
+                                                    list,
+                                                    c_91626683
+                                                )
+                                            )
+                                            .then(
+                                                c_14948919.m_70857479(
+                                                    CommandManager.argument("count", IntegerArgumentType.integer(0)),
+                                                    (commandContext, list, c_91626683) -> m_65000172(
+                                                        EntityArgument.getEntities(commandContext, "entities"),
+                                                        SlotArgument.getSlot(commandContext, "slot"),
+                                                        IntegerArgumentType.getInteger(commandContext, "count"),
+                                                        list,
+                                                        c_91626683
+                                                    )
+                                                )
+                                            )
+                                    )
+                            )
+                    )
+                    .then(
+                        CommandManager.literal("block")
+                            .then(
+                                CommandManager.argument("targetPos", BlockPosArgument.blockPos())
+                                    .then(
+                                        c_14948919.m_70857479(
+                                                CommandManager.argument("slot", SlotArgument.slot()),
+                                                (commandContext, list, c_91626683) -> m_90697824(
+                                                    (CommandSourceStack)commandContext.getSource(),
+                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "targetPos"),
+                                                    SlotArgument.getSlot(commandContext, "slot"),
+                                                    list.size(),
+                                                    list,
+                                                    c_91626683
+                                                )
+                                            )
+                                            .then(
+                                                c_14948919.m_70857479(
+                                                    CommandManager.argument("count", IntegerArgumentType.integer(0)),
+                                                    (commandContext, list, c_91626683) -> m_90697824(
+                                                        (CommandSourceStack)commandContext.getSource(),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "targetPos"),
+                                                        IntegerArgumentType.getInteger(commandContext, "slot"),
+                                                        IntegerArgumentType.getInteger(commandContext, "count"),
+                                                        list,
+                                                        c_91626683
+                                                    )
+                                                )
+                                            )
+                                    )
+                            )
+                    )
+            )
+            .then(
+                CommandManager.literal("insert")
+                    .then(
+                        c_14948919.m_70857479(
+                            CommandManager.argument("targetPos", BlockPosArgument.blockPos()),
+                            (commandContext, list, c_91626683) -> m_03279326(
+                                (CommandSourceStack)commandContext.getSource(),
+                                BlockPosArgument.getLoadedBlockPos(commandContext, "targetPos"),
+                                list,
+                                c_91626683
+                            )
+                        )
+                    )
+            )
+            .then(
+                CommandManager.literal("give")
                     .then(
                         c_14948919.m_70857479(
                             CommandManager.argument("players", EntityArgument.players()),
@@ -186,113 +265,7 @@ public class C_95746321 {
                     )
             )
             .then(
-                CommandManager.literal("entity")
-                    .then(
-                        CommandManager.argument("entities", EntityArgument.entities())
-                            .then(
-                                c_14948919.m_70857479(
-                                        CommandManager.argument("slot", SlotArgument.slot()),
-                                        (commandContext, list, c_91626683) -> m_65000172(
-                                            EntityArgument.getEntities(commandContext, "entities"),
-                                            SlotArgument.getSlot(commandContext, "slot"),
-                                            -1,
-                                            list,
-                                            c_91626683
-                                        )
-                                    )
-                                    .then(
-                                        c_14948919.m_70857479(
-                                            CommandManager.argument("count", IntegerArgumentType.integer(0)),
-                                            (commandContext, list, c_91626683) -> m_65000172(
-                                                EntityArgument.getEntities(commandContext, "entities"),
-                                                SlotArgument.getSlot(commandContext, "slot"),
-                                                IntegerArgumentType.getInteger(commandContext, "count"),
-                                                list,
-                                                c_91626683
-                                            )
-                                        )
-                                    )
-                            )
-                    )
-            )
-            .then(
-                CommandManager.literal("block")
-                    .then(
-                        CommandManager.argument("targetPos", BlockPosArgument.blockPos())
-                            .then(
-                                c_14948919.m_70857479(
-                                    CommandManager.literal("distribute"),
-                                    (commandContext, list, c_91626683) -> m_03279326(
-                                        (CommandSourceStack)commandContext.getSource(),
-                                        BlockPosArgument.getLoadedBlockPos(commandContext, "targetPos"),
-                                        list,
-                                        c_91626683
-                                    )
-                                )
-                            )
-                            .then(
-                                CommandManager.literal("insert")
-                                    .then(
-                                        c_14948919.m_70857479(
-                                                CommandManager.argument("slot", SlotArgument.slot()),
-                                                (commandContext, list, c_91626683) -> m_90697824(
-                                                    (CommandSourceStack)commandContext.getSource(),
-                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "targetPos"),
-                                                    SlotArgument.getSlot(commandContext, "slot"),
-                                                    -1,
-                                                    false,
-                                                    list,
-                                                    c_91626683
-                                                )
-                                            )
-                                            .then(
-                                                c_14948919.m_70857479(
-                                                    CommandManager.literal("replace"),
-                                                    (commandContext, list, c_91626683) -> m_90697824(
-                                                        (CommandSourceStack)commandContext.getSource(),
-                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "targetPos"),
-                                                        IntegerArgumentType.getInteger(commandContext, "slot"),
-                                                        -1,
-                                                        true,
-                                                        list,
-                                                        c_91626683
-                                                    )
-                                                )
-                                            )
-                                            .then(
-                                                c_14948919.m_70857479(
-                                                        CommandManager.argument("count", IntegerArgumentType.integer(0)),
-                                                        (commandContext, list, c_91626683) -> m_90697824(
-                                                            (CommandSourceStack)commandContext.getSource(),
-                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "targetPos"),
-                                                            IntegerArgumentType.getInteger(commandContext, "slot"),
-                                                            IntegerArgumentType.getInteger(commandContext, "count"),
-                                                            false,
-                                                            list,
-                                                            c_91626683
-                                                        )
-                                                    )
-                                                    .then(
-                                                        c_14948919.m_70857479(
-                                                            CommandManager.literal("replace"),
-                                                            (commandContext, list, c_91626683) -> m_90697824(
-                                                                (CommandSourceStack)commandContext.getSource(),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "targetPos"),
-                                                                IntegerArgumentType.getInteger(commandContext, "slot"),
-                                                                IntegerArgumentType.getInteger(commandContext, "count"),
-                                                                true,
-                                                                list,
-                                                                c_91626683
-                                                            )
-                                                        )
-                                                    )
-                                            )
-                                    )
-                            )
-                    )
-            )
-            .then(
-                CommandManager.literal("world")
+                CommandManager.literal("spawn")
                     .then(
                         c_14948919.m_70857479(
                             CommandManager.argument("targetPos", Vec3dArgument.vec3d()),
@@ -354,35 +327,19 @@ public class C_95746321 {
     }
 
     private static int m_90697824(
-        CommandSourceStack commandSourceStack, BlockPos blockPos, int i, int j, boolean bl, List<ItemStack> list, C_95746321.C_91626683 c_91626683
+        CommandSourceStack commandSourceStack, BlockPos blockPos, int i, int j, List<ItemStack> list, C_95746321.C_91626683 c_91626683
     ) throws CommandSyntaxException {
         Inventory inventory = m_19544239(commandSourceStack, blockPos);
         int k = inventory.getSize();
         if (i >= 0 && i < k) {
-            if (j == -1) {
-                j = inventory.getSize() - i;
-            }
-
-            if (!bl) {
-                j = Math.min(list.size(), j);
-            }
-
             List<ItemStack> list2 = Lists.newArrayListWithCapacity(list.size());
 
             for (int l = 0; l < j; l++) {
                 int m = i + l;
                 ItemStack itemStack = l < list.size() ? list.get(l) : ItemStack.EMPTY;
                 if (inventory.isItemAllowed(m, itemStack)) {
-                    ItemStack itemStack2 = inventory.getItem(m);
-                    if (bl || itemStack2.isEmpty()) {
-                        inventory.setItem(m, itemStack);
-                        list2.add(itemStack);
-                    } else if (m_00223927(itemStack2, itemStack)) {
-                        int n = itemStack2.getMaxSize() - itemStack2.getSize();
-                        int o = Math.min(itemStack.getSize(), n);
-                        itemStack2.increase(o);
-                        list2.add(itemStack);
-                    }
+                    inventory.setItem(m, itemStack);
+                    list2.add(itemStack);
                 }
             }
 
@@ -426,9 +383,6 @@ public class C_95746321 {
 
     private static int m_65000172(Collection<? extends Entity> collection, int i, int j, List<ItemStack> list, C_95746321.C_91626683 c_91626683) throws CommandSyntaxException {
         List<ItemStack> list2 = Lists.newArrayListWithCapacity(list.size());
-        if (j == -1) {
-            j = list.size();
-        }
 
         for (Entity entity : collection) {
             if (entity instanceof ServerPlayerEntity) {

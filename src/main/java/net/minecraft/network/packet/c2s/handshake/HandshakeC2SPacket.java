@@ -19,7 +19,7 @@ public class HandshakeC2SPacket implements Packet<ServerHandshakePacketHandler> 
 
     @Environment(EnvType.CLIENT)
     public HandshakeC2SPacket(String string, int i, NetworkProtocol networkProtocol) {
-        this.version = 443;
+        this.version = 444;
         this.address = string;
         this.port = i;
         this.username = networkProtocol;

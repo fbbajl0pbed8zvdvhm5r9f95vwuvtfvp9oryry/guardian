@@ -78,6 +78,7 @@ import net.minecraft.stat.PlayerStats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_00947821;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -914,12 +915,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                     Vec3d vec3d5 = this.getRotation3d();
                     float o = (float)(vec3d5.x * vec3d4.x + vec3d5.z * vec3d4.z);
                     if (!(o < -0.15F)) {
+                        C_76113457 c_76113457 = C_76113457.m_90894710(this);
                         BlockPos blockPos = new BlockPos(this.x, this.getShape().maxY, this.z);
                         BlockState blockState = this.world.getBlockState(blockPos);
-                        if (blockState.getCollisionShape(this.world, blockPos).isEmpty()) {
+                        if (blockState.m_97764628(this.world, blockPos, c_76113457).isEmpty()) {
                             blockPos = blockPos.up();
                             BlockState blockState2 = this.world.getBlockState(blockPos);
-                            if (blockState2.getCollisionShape(this.world, blockPos).isEmpty()) {
+                            if (blockState2.m_97764628(this.world, blockPos, c_76113457).isEmpty()) {
                                 float p = 7.0F;
                                 float q = 1.2F;
                                 if (this.hasStatusEffect(StatusEffects.JUMP_BOOST)) {
@@ -957,7 +959,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                                             BlockPos blockPos3 = blockPos2.up(v);
                                             BlockState blockState3 = this.world.getBlockState(blockPos3);
                                             VoxelShape voxelShape;
-                                            if (!(voxelShape = blockState3.getCollisionShape(this.world, blockPos3)).isEmpty()) {
+                                            if (!(voxelShape = blockState3.m_97764628(this.world, blockPos3, c_76113457)).isEmpty()) {
                                                 u = (float)voxelShape.max(Direction.Axis.Y) + blockPos3.getY();
                                                 if (u - this.getShape().minY > q) {
                                                     return;
@@ -967,7 +969,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                                             if (v > 1) {
                                                 blockPos = blockPos.up();
                                                 BlockState blockState4 = this.world.getBlockState(blockPos);
-                                                if (!blockState4.getCollisionShape(this.world, blockPos).isEmpty()) {
+                                                if (!blockState4.m_97764628(this.world, blockPos, c_76113457).isEmpty()) {
                                                     return;
                                                 }
                                             }

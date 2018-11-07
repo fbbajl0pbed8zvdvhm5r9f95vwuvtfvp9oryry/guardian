@@ -56,6 +56,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.tag.Tag;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -651,7 +652,7 @@ public abstract class MobEntity extends LivingEntity {
         return f + i;
     }
 
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
         BlockState blockState = worldAccess.getBlockState(new BlockPos(this).down());
         return blockState.canSpawn(this);
     }
@@ -889,7 +890,9 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Nullable
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
         this.getAttribute(EntityAttributes.FOLLOW_RANGE)
             .addModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, AttributeModifier.C_61314145.MULTIPLY_BASE));
         if (this.random.nextFloat() < 0.05F) {

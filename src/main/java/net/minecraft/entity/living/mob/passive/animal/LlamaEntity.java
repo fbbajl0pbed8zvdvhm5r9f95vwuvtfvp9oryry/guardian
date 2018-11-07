@@ -45,6 +45,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.ItemTags;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
@@ -240,8 +241,10 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     @Nullable
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        entityData = super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
         this.setRandomStrength();
         int i;
         if (entityData instanceof LlamaEntity.Data) {

@@ -15,6 +15,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -200,7 +201,7 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
         BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
         if (blockPos.getY() >= worldAccess.getSeaLevel()) {
             return false;
@@ -214,7 +215,7 @@ public class BatEntity extends AmbientMobEntity {
             return false;
         }
 
-        return i > this.random.nextInt(j) ? false : super.canSpawn(worldAccess, bl);
+        return i > this.random.nextInt(j) ? false : super.canSpawn(worldAccess, c_31453009);
     }
 
     private boolean isTodayAroundHalloween() {

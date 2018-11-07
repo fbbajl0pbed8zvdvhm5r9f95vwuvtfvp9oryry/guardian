@@ -16,6 +16,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
@@ -84,7 +85,10 @@ public class SummonCommand {
 
         entity2.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entity2.yaw, entity2.pitch);
         if (bl && entity2 instanceof MobEntity) {
-            ((MobEntity)entity2).initialize(commandSourceStack.getWorld(), commandSourceStack.getWorld().getLocalDifficulty(new BlockPos(entity2)), null, null);
+            ((MobEntity)entity2)
+                .initialize(
+                    commandSourceStack.getWorld(), commandSourceStack.getWorld().getLocalDifficulty(new BlockPos(entity2)), C_31453009.COMMAND, null, null
+                );
         }
 
         commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", entity2.getDisplayName()), true);

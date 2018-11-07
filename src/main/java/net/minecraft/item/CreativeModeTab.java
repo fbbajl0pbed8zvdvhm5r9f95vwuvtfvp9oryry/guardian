@@ -86,7 +86,8 @@ public abstract class CreativeModeTab {
             EnchantmentCategory.WEAPON,
             EnchantmentCategory.WEARABLE,
             EnchantmentCategory.BREAKABLE,
-            EnchantmentCategory.TRIDENT
+            EnchantmentCategory.TRIDENT,
+            EnchantmentCategory.CROSSBOW
         );
     public static final CreativeModeTab BREWING = new CreativeModeTab(10, "brewing") {
         @Environment(EnvType.CLIENT)

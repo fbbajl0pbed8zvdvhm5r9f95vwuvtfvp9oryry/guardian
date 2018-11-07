@@ -10,9 +10,10 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_39814277;
 
 @Environment(EnvType.CLIENT)
-public class VindicatorRenderer extends MobRenderer<MonsterEntity> {
+public class VindicatorRenderer extends C_39814277 {
     private static final Identifier VINDICATOR_LOCATION = new Identifier("textures/entity/illager/vindicator.png");
 
     public VindicatorRenderer(EntityRenderDispatcher entityRenderDispatcher) {

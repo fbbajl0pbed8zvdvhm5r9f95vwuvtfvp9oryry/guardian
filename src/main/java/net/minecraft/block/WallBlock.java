@@ -8,6 +8,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -34,8 +35,10 @@ public class WallBlock extends PaneBlock {
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.get(UP) ? this.COLLISION_SHAPES[this.getShapeIndex(blockState)] : super.getCollisionShape(blockState, blockView, blockPos);
+    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
+        return blockState.get(UP)
+            ? this.COLLISION_SHAPES[this.getShapeIndex(blockState)]
+            : super.getCollisionShape(blockState, blockView, blockPos, c_76113457);
     }
 
     @Override

@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -21,8 +22,8 @@ public class HuskEntity extends ZombieEntity {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
-        return super.canSpawn(worldAccess, bl) && (bl || worldAccess.hasSkyAccess(new BlockPos(this)));
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
+        return super.canSpawn(worldAccess, c_31453009) && (c_31453009 == C_31453009.SPAWNER || worldAccess.hasSkyAccess(new BlockPos(this)));
     }
 
     @Override

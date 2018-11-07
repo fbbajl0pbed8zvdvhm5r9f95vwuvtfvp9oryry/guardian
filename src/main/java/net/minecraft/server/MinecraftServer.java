@@ -33,9 +33,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
-import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
@@ -72,6 +70,7 @@ import net.minecraft.tag.TagManager;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_36465616;
 import net.minecraft.unmapped.C_63795010;
 import net.minecraft.unmapped.C_78821150;
 import net.minecraft.util.BlockableEventLoop;
@@ -107,7 +106,7 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class MinecraftServer extends BlockableEventLoop implements SnooperPopulator, CommandSource, Runnable {
+public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> implements SnooperPopulator, CommandSource, Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final File USER_CACHE_FILE = new File("usercache.json");
     private final WorldStorageSource worldStorageSource;
@@ -388,29 +387,23 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         BlockPos blockPos = serverWorld.getSpawnPoint();
         Stopwatch stopwatch = Stopwatch.createStarted();
         ServerChunkCache serverChunkCache = serverWorld.getChunkSource();
-        AtomicLong atomicLong = new AtomicLong(Utils.getTimeMillis());
-        BooleanSupplier booleanSupplier = () -> atomicLong.get() >= Utils.getTimeMillis();
+        this.nextTickTime = Utils.getTimeMillis();
         int i = 0;
         serverChunkCache.m_88356863(new ChunkPos(blockPos), 11);
         serverChunkCache.m_38168637(441);
 
         while (serverChunkCache.m_00985731()) {
-            atomicLong.addAndGet(100L);
+            this.nextTickTime += 100L;
             serverChunkCache.m_94150502();
-            this.runAllTasks();
-
-            while (booleanSupplier.getAsBoolean()) {
-                Thread.yield();
-            }
-
+            this.m_83688254();
             if (++i % 5 == 0) {
                 this.logProgress(new TranslatableText("menu.preparingSpawn"), serverChunkCache.m_60783460());
             }
         }
 
-        atomicLong.addAndGet(100L);
+        this.nextTickTime += 100L;
         serverChunkCache.m_94150502();
-        this.runAllTasks();
+        this.m_83688254();
         this.logProgress(new TranslatableText("menu.preparingSpawn"), serverChunkCache.m_60783460());
 
         for (DimensionType dimensionType : DimensionType.getAll()) {
@@ -430,9 +423,9 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
             }
         }
 
-        atomicLong.addAndGet(100L);
+        this.nextTickTime += 100L;
         serverChunkCache.m_94150502();
-        this.runAllTasks();
+        this.m_83688254();
         LOGGER.info("Time elapsed: {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         this.clearProgress();
     }
@@ -544,7 +537,7 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w44a", 443));
+                this.status.setVersion(new ServerStatus.Version("18w45a", 444));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -558,13 +551,7 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
 
                     this.nextTickTime += 50L;
                     this.tick(this::hasTimeLeft);
-
-                    while (this.hasTimeLeft() || this.m_32408507() > 128) {
-                        if (!this.runNextTask()) {
-                            Thread.yield();
-                        }
-                    }
-
+                    this.m_83688254();
                     this.loading = true;
                 }
             } else {
@@ -601,21 +588,46 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         }
     }
 
-    @Override
-    protected int m_32408507() {
-        return super.m_32408507()
-            + StreamSupport.stream(this.getWorlds().spliterator(), false).mapToInt(serverWorld -> serverWorld.getChunkSource().m_35899882()).sum();
+    protected void m_83688254() {
+        boolean bl;
+        do {
+            bl = this.runNextTask();
+            if (!bl) {
+                Thread.yield();
+            }
+        } while (bl || this.hasTimeLeft());
+    }
+
+    protected C_36465616 wrapTask(Runnable runnable) {
+        return new C_36465616(this.ticks, runnable);
     }
 
     @Override
     protected boolean runNextTask() {
-        for (ServerWorld serverWorld : this.getWorlds()) {
-            if (serverWorld.getChunkSource().m_92360948()) {
-                return true;
+        if (this.hasTimeLeft()) {
+            for (ServerWorld serverWorld : this.getWorlds()) {
+                if (serverWorld.getChunkSource().m_92360948()) {
+                    return true;
+                }
             }
         }
 
-        return super.runNextTask();
+        C_36465616 c_36465616 = this.tasks.peek();
+        if (c_36465616 == null) {
+            return false;
+        }
+
+        if (!this.hasTimeLeft() && c_36465616.m_54948933() + 3 >= this.ticks) {
+            return false;
+        }
+
+        try {
+            this.tasks.remove().run();
+        } catch (Exception exception) {
+            LOGGER.fatal("Error executing task", exception);
+        }
+
+        return true;
     }
 
     public void setStatus(ServerStatus serverStatus) {
@@ -642,6 +654,10 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         }
     }
 
+    public File getRunDir() {
+        return new File(".");
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hasIcon() {
         this.hasIcon = this.hasIcon || this.getIcon().isFile();
@@ -651,10 +667,6 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
     @Environment(EnvType.CLIENT)
     public File getIcon() {
         return this.getWorldStorageSource().getFile(this.getWorldSaveName(), "icon.png");
-    }
-
-    public File getRunDir() {
-        return new File(".");
     }
 
     public void onServerCrashed(CrashReport crashReport) {
@@ -887,13 +899,13 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         this.thread.start();
     }
 
+    public File getFile(String string) {
+        return new File(this.getRunDir(), string);
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean m_40208563() {
         return !this.thread.isAlive();
-    }
-
-    public File getFile(String string) {
-        return new File(this.getRunDir(), string);
     }
 
     public void info(String string) {
@@ -913,7 +925,7 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
     }
 
     public String getGameVersion() {
-        return "18w44a";
+        return "18w45a";
     }
 
     public int getPlayerCount() {
@@ -1012,6 +1024,10 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         this.worldSaveName = string;
     }
 
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setWorldName(String string) {
         this.worldName = string;
@@ -1020,10 +1036,6 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
-    }
-
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty) {
@@ -1206,13 +1218,13 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         return this.connection;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract boolean publish(GameMode gameMode, boolean bl, int i);
@@ -1225,13 +1237,13 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         this.profiling = true;
     }
 
-    public int getSpawnProtectionRadius() {
-        return 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    public int getSpawnProtectionRadius() {
+        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1373,13 +1385,13 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         return this.packRepository;
     }
 
-    public CommandManager getCommandHandler() {
-        return this.commandHandler;
-    }
-
     @Environment(EnvType.CLIENT)
     public Text getProgressType() {
         return this.progressType;
+    }
+
+    public CommandManager getCommandHandler() {
+        return this.commandHandler;
     }
 
     public CommandSourceStack createCommandSourceStack() {
@@ -1438,6 +1450,11 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         this.enforceWhitelist = bl;
     }
 
+    @Environment(EnvType.CLIENT)
+    public float getAverageTickTime() {
+        return this.averageTickTime;
+    }
+
     public int getPermissions(GameProfile gameProfile) {
         if (this.getPlayerManager().isOp(gameProfile)) {
             OpEntry opEntry = this.getPlayerManager().getOps().get(gameProfile);
@@ -1459,18 +1476,13 @@ public abstract class MinecraftServer extends BlockableEventLoop implements Snoo
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getAverageTickTime() {
-        return this.averageTickTime;
+    public C_78821150 m_87981447() {
+        return this.profiler;
     }
 
     @Environment(EnvType.CLIENT)
     public FrameTimeLogger m_14131051() {
         return this.f_18532875;
-    }
-
-    public C_78821150 m_87981447() {
-        return this.profiler;
     }
 }
 

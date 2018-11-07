@@ -23,6 +23,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockBiomeView;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.gen.noise.ImprovedNoise;
 
 @Environment(EnvType.CLIENT)
 public class LiquidRenderer {
@@ -133,90 +134,100 @@ public class LiquidRenderer {
                 ab = textureAtlasSprite2.getV(8.0F + (-db - cb) * 16.0F);
             }
 
-            int nb = this.getLightColor(blockBiomeView, blockPos);
-            int ob = nb >> 16 & 65535;
-            int pb = nb & 65535;
-            float qb = 1.0F * f;
-            float rb = 1.0F * g;
-            float sb = 1.0F * h;
-            bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(qb, rb, sb, 1.0F).texture(t, u).texture(ob, pb).nextVertex();
-            bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(qb, rb, sb, 1.0F).texture(v, w).texture(ob, pb).nextVertex();
-            bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(qb, rb, sb, 1.0F).texture(x, y).texture(ob, pb).nextVertex();
-            bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(qb, rb, sb, 1.0F).texture(z, ab).texture(ob, pb).nextVertex();
+            float nb = (t + v + x + z) / 4.0F;
+            float ob = (u + w + y + ab) / 4.0F;
+            t = (float)ImprovedNoise.lerp(0.004, t, nb);
+            v = (float)ImprovedNoise.lerp(0.004, v, nb);
+            x = (float)ImprovedNoise.lerp(0.004, x, nb);
+            z = (float)ImprovedNoise.lerp(0.004, z, nb);
+            u = (float)ImprovedNoise.lerp(0.004, u, ob);
+            w = (float)ImprovedNoise.lerp(0.004, w, ob);
+            y = (float)ImprovedNoise.lerp(0.004, y, ob);
+            ab = (float)ImprovedNoise.lerp(0.004, ab, ob);
+            int pb = this.getLightColor(blockBiomeView, blockPos);
+            int qb = pb >> 16 & 65535;
+            int rb = pb & 65535;
+            float sb = 1.0F * f;
+            float tb = 1.0F * g;
+            float ub = 1.0F * h;
+            bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(sb, tb, ub, 1.0F).texture(t, u).texture(qb, rb).nextVertex();
+            bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(sb, tb, ub, 1.0F).texture(v, w).texture(qb, rb).nextVertex();
+            bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(sb, tb, ub, 1.0F).texture(x, y).texture(qb, rb).nextVertex();
+            bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(sb, tb, ub, 1.0F).texture(z, ab).texture(qb, rb).nextVertex();
             if (fluidState.shouldRenderBackwardUpFace(blockBiomeView, blockPos.up())) {
-                bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(qb, rb, sb, 1.0F).texture(t, u).texture(ob, pb).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(qb, rb, sb, 1.0F).texture(z, ab).texture(ob, pb).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(qb, rb, sb, 1.0F).texture(x, y).texture(ob, pb).nextVertex();
-                bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(qb, rb, sb, 1.0F).texture(v, w).texture(ob, pb).nextVertex();
+                bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(sb, tb, ub, 1.0F).texture(t, u).texture(qb, rb).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(sb, tb, ub, 1.0F).texture(z, ab).texture(qb, rb).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(sb, tb, ub, 1.0F).texture(x, y).texture(qb, rb).nextVertex();
+                bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(sb, tb, ub, 1.0F).texture(v, w).texture(qb, rb).nextVertex();
             }
         }
 
         if (bl3) {
-            float tb = textureAtlasSprites[0].getUMin();
-            float ub = textureAtlasSprites[0].getUMax();
-            float vb = textureAtlasSprites[0].getVMin();
-            float wb = textureAtlasSprites[0].getVMax();
-            int xb = this.getLightColor(blockBiomeView, blockPos.down());
-            int yb = xb >> 16 & 65535;
-            int zb = xb & 65535;
-            float ac = 0.5F * f;
-            float bc = 0.5F * g;
-            float cc = 0.5F * h;
-            bufferBuilder.vertex(d, e, r + 1.0).color(ac, bc, cc, 1.0F).texture(tb, wb).texture(yb, zb).nextVertex();
-            bufferBuilder.vertex(d, e, r).color(ac, bc, cc, 1.0F).texture(tb, vb).texture(yb, zb).nextVertex();
-            bufferBuilder.vertex(d + 1.0, e, r).color(ac, bc, cc, 1.0F).texture(ub, vb).texture(yb, zb).nextVertex();
-            bufferBuilder.vertex(d + 1.0, e, r + 1.0).color(ac, bc, cc, 1.0F).texture(ub, wb).texture(yb, zb).nextVertex();
+            float vb = textureAtlasSprites[0].getUMin();
+            float wb = textureAtlasSprites[0].getUMax();
+            float xb = textureAtlasSprites[0].getVMin();
+            float yb = textureAtlasSprites[0].getVMax();
+            int zb = this.getLightColor(blockBiomeView, blockPos.down());
+            int ac = zb >> 16 & 65535;
+            int bc = zb & 65535;
+            float cc = 0.5F * f;
+            float dc = 0.5F * g;
+            float ec = 0.5F * h;
+            bufferBuilder.vertex(d, e, r + 1.0).color(cc, dc, ec, 1.0F).texture(vb, yb).texture(ac, bc).nextVertex();
+            bufferBuilder.vertex(d, e, r).color(cc, dc, ec, 1.0F).texture(vb, xb).texture(ac, bc).nextVertex();
+            bufferBuilder.vertex(d + 1.0, e, r).color(cc, dc, ec, 1.0F).texture(wb, xb).texture(ac, bc).nextVertex();
+            bufferBuilder.vertex(d + 1.0, e, r + 1.0).color(cc, dc, ec, 1.0F).texture(wb, yb).texture(ac, bc).nextVertex();
             bl8 = true;
         }
 
-        for (int dc = 0; dc < 4; dc++) {
-            float ec;
-            float fc;
-            double gc;
+        for (int fc = 0; fc < 4; fc++) {
+            float gc;
+            float hc;
             double ic;
-            double hc;
+            double kc;
             double jc;
+            double lc;
             Direction direction;
             boolean bl9;
-            if (dc == 0) {
-                ec = n;
-                fc = q;
-                gc = d;
-                hc = d + 1.0;
-                ic = r + 0.001F;
-                jc = r + 0.001F;
+            if (fc == 0) {
+                gc = n;
+                hc = q;
+                ic = d;
+                jc = d + 1.0;
+                kc = r + 0.001F;
+                lc = r + 0.001F;
                 direction = Direction.NORTH;
                 bl9 = bl4;
-            } else if (dc == 1) {
-                ec = p;
-                fc = o;
-                gc = d + 1.0;
-                hc = d;
-                ic = r + 1.0 - 0.001F;
-                jc = r + 1.0 - 0.001F;
+            } else if (fc == 1) {
+                gc = p;
+                hc = o;
+                ic = d + 1.0;
+                jc = d;
+                kc = r + 1.0 - 0.001F;
+                lc = r + 1.0 - 0.001F;
                 direction = Direction.SOUTH;
                 bl9 = bl5;
-            } else if (dc == 2) {
-                ec = o;
-                fc = n;
-                gc = d + 0.001F;
-                hc = d + 0.001F;
-                ic = r + 1.0;
-                jc = r;
+            } else if (fc == 2) {
+                gc = o;
+                hc = n;
+                ic = d + 0.001F;
+                jc = d + 0.001F;
+                kc = r + 1.0;
+                lc = r;
                 direction = Direction.WEST;
                 bl9 = bl6;
             } else {
-                ec = q;
-                fc = p;
-                gc = d + 1.0 - 0.001F;
-                hc = d + 1.0 - 0.001F;
-                ic = r;
-                jc = r + 1.0;
+                gc = q;
+                hc = p;
+                ic = d + 1.0 - 0.001F;
+                jc = d + 1.0 - 0.001F;
+                kc = r;
+                lc = r + 1.0;
                 direction = Direction.EAST;
                 bl9 = bl7;
             }
 
-            if (bl9 && !shouldNotRender(blockBiomeView, blockPos, direction, Math.max(ec, fc))) {
+            if (bl9 && !shouldNotRender(blockBiomeView, blockPos, direction, Math.max(gc, hc))) {
                 bl8 = true;
                 BlockPos blockPos2 = blockPos.offset(direction);
                 TextureAtlasSprite textureAtlasSprite3 = textureAtlasSprites[1];
@@ -227,27 +238,27 @@ public class LiquidRenderer {
                     }
                 }
 
-                float cd = textureAtlasSprite3.getU(0.0);
-                float dd = textureAtlasSprite3.getU(8.0);
-                float ed = textureAtlasSprite3.getV((1.0F - ec) * 16.0F * 0.5F);
-                float fd = textureAtlasSprite3.getV((1.0F - fc) * 16.0F * 0.5F);
-                float gd = textureAtlasSprite3.getV(8.0);
-                int hd = this.getLightColor(blockBiomeView, blockPos2);
-                int id = hd >> 16 & 65535;
-                int jd = hd & 65535;
-                float kd = dc < 2 ? 0.8F : 0.6F;
-                float ld = 1.0F * kd * f;
-                float md = 1.0F * kd * g;
-                float nd = 1.0F * kd * h;
-                bufferBuilder.vertex(gc, e + ec, ic).color(ld, md, nd, 1.0F).texture(cd, ed).texture(id, jd).nextVertex();
-                bufferBuilder.vertex(hc, e + fc, jc).color(ld, md, nd, 1.0F).texture(dd, fd).texture(id, jd).nextVertex();
-                bufferBuilder.vertex(hc, e + 0.0, jc).color(ld, md, nd, 1.0F).texture(dd, gd).texture(id, jd).nextVertex();
-                bufferBuilder.vertex(gc, e + 0.0, ic).color(ld, md, nd, 1.0F).texture(cd, gd).texture(id, jd).nextVertex();
+                float ed = textureAtlasSprite3.getU(0.0);
+                float fd = textureAtlasSprite3.getU(8.0);
+                float gd = textureAtlasSprite3.getV((1.0F - gc) * 16.0F * 0.5F);
+                float hd = textureAtlasSprite3.getV((1.0F - hc) * 16.0F * 0.5F);
+                float id = textureAtlasSprite3.getV(8.0);
+                int jd = this.getLightColor(blockBiomeView, blockPos2);
+                int kd = jd >> 16 & 65535;
+                int ld = jd & 65535;
+                float md = fc < 2 ? 0.8F : 0.6F;
+                float nd = 1.0F * md * f;
+                float od = 1.0F * md * g;
+                float pd = 1.0F * md * h;
+                bufferBuilder.vertex(ic, e + gc, kc).color(nd, od, pd, 1.0F).texture(ed, gd).texture(kd, ld).nextVertex();
+                bufferBuilder.vertex(jc, e + hc, lc).color(nd, od, pd, 1.0F).texture(fd, hd).texture(kd, ld).nextVertex();
+                bufferBuilder.vertex(jc, e + 0.0, lc).color(nd, od, pd, 1.0F).texture(fd, id).texture(kd, ld).nextVertex();
+                bufferBuilder.vertex(ic, e + 0.0, kc).color(nd, od, pd, 1.0F).texture(ed, id).texture(kd, ld).nextVertex();
                 if (textureAtlasSprite3 != this.waterOverlay) {
-                    bufferBuilder.vertex(gc, e + 0.0, ic).color(ld, md, nd, 1.0F).texture(cd, gd).texture(id, jd).nextVertex();
-                    bufferBuilder.vertex(hc, e + 0.0, jc).color(ld, md, nd, 1.0F).texture(dd, gd).texture(id, jd).nextVertex();
-                    bufferBuilder.vertex(hc, e + fc, jc).color(ld, md, nd, 1.0F).texture(dd, fd).texture(id, jd).nextVertex();
-                    bufferBuilder.vertex(gc, e + ec, ic).color(ld, md, nd, 1.0F).texture(cd, ed).texture(id, jd).nextVertex();
+                    bufferBuilder.vertex(ic, e + 0.0, kc).color(nd, od, pd, 1.0F).texture(ed, id).texture(kd, ld).nextVertex();
+                    bufferBuilder.vertex(jc, e + 0.0, lc).color(nd, od, pd, 1.0F).texture(fd, id).texture(kd, ld).nextVertex();
+                    bufferBuilder.vertex(jc, e + hc, lc).color(nd, od, pd, 1.0F).texture(fd, hd).texture(kd, ld).nextVertex();
+                    bufferBuilder.vertex(ic, e + gc, kc).color(nd, od, pd, 1.0F).texture(ed, gd).texture(kd, ld).nextVertex();
                 }
             }
         }

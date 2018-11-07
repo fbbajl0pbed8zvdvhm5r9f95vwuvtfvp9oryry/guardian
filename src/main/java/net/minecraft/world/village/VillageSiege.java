@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.SpawnPlacement;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -123,7 +124,7 @@ public class VillageSiege {
         ZombieEntity zombieEntity;
         try {
             zombieEntity = new ZombieEntity(this.world);
-            zombieEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null, null);
+            zombieEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(zombieEntity)), C_31453009.EVENT, null, null);
         } catch (Exception exception) {
             exception.printStackTrace();
             return false;

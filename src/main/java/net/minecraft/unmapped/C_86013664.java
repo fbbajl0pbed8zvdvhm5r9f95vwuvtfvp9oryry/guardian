@@ -5,14 +5,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.MobRenderer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class C_86013664 extends MobRenderer<MonsterEntity> {
+public class C_86013664 extends C_39814277 {
     private static final Identifier f_97727819 = new Identifier("textures/entity/illager/pillager.png");
 
     public C_86013664(EntityRenderDispatcher entityRenderDispatcher) {

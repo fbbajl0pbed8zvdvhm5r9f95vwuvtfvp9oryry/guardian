@@ -27,6 +27,7 @@ import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -1833,7 +1834,9 @@ public class VillagePieces {
                     if (this.zombie) {
                         ZombieVillagerEntity zombieVillagerEntity = new ZombieVillagerEntity(worldAccess.getWorld());
                         zombieVillagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
-                        zombieVillagerEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), null, null);
+                        zombieVillagerEntity.initialize(
+                            worldAccess, worldAccess.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), C_31453009.STRUCTURE, null, null
+                        );
                         zombieVillagerEntity.setProfession(this.getVillagerProfession(m, 0));
                         zombieVillagerEntity.setPersistent();
                         worldAccess.addEntity(zombieVillagerEntity);
@@ -1841,7 +1844,9 @@ public class VillagePieces {
                         VillagerEntity villagerEntity = new VillagerEntity(worldAccess.getWorld());
                         villagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
                         villagerEntity.setProfession(this.getVillagerProfession(m, worldAccess.getRandom().nextInt(6)));
-                        villagerEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(villagerEntity)), null, null, false);
+                        villagerEntity.initialize(
+                            worldAccess, worldAccess.getLocalDifficulty(new BlockPos(villagerEntity)), C_31453009.STRUCTURE, null, null, false
+                        );
                         worldAccess.addEntity(villagerEntity);
                     }
                 }

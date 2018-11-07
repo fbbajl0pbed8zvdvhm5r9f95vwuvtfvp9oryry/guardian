@@ -1,10 +1,6 @@
 package net.minecraft.client.render;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.MemoryTracker;
 import com.mojang.math.Matrix4f;
-import java.nio.Buffer;
-import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -19,7 +15,6 @@ import net.minecraft.world.BlockView;
 
 @Environment(EnvType.CLIENT)
 public class Camera {
-    private static final FloatBuffer f_03468916 = MemoryTracker.createFloatBuffer(16);
     private static Vec3d offset = new Vec3d(0.0, 0.0, 0.0);
     private static float dx;
     private static float dy;
@@ -27,11 +22,8 @@ public class Camera {
     private static float forwards;
     private static float sideways;
 
-    public static void setup(PlayerEntity playerEntity, boolean bl, float f) {
-        ((Buffer)f_03468916).clear();
-        GlStateManager.getFloat(2982, f_03468916);
-        Matrix4f matrix4f = new Matrix4f();
-        matrix4f.load(f_03468916);
+    public static void setup(PlayerEntity playerEntity, boolean bl, float f, FrustumData frustumData) {
+        Matrix4f matrix4f = new Matrix4f(frustumData.modelMatrix);
         matrix4f.m_13666136();
         float g = 0.05F;
         float h = f * MathHelper.SQRT_TWO;

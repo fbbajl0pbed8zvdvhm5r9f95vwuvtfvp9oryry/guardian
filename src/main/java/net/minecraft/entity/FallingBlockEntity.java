@@ -16,9 +16,11 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.state.property.Properties;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -147,28 +149,34 @@ public class FallingBlockEntity extends Entity {
                     if (blockState.getBlock() != Blocks.MOVING_BLOCK) {
                         this.remove();
                         if (!this.brokeAnvil) {
-                            if (blockState.getMaterial().isReplaceable()
-                                && (bl2 || !FallingBlock.canFallThrough(this.world.getBlockState(blockPos2.down())))
-                                && this.world.setBlockState(blockPos2, this.state, 3)) {
-                                if (block instanceof FallingBlock) {
-                                    ((FallingBlock)block).land(this.world, blockPos2, this.state, blockState);
+                            if (blockState.getMaterial().isReplaceable() && (bl2 || !FallingBlock.canFallThrough(this.world.getBlockState(blockPos2.down())))) {
+                                if (this.state.m_32529332(Properties.WATERLOGGED) && this.world.getFluidState(blockPos2).getFluid() == Fluids.WATER) {
+                                    this.state = this.state.set(Properties.WATERLOGGED, true);
                                 }
 
-                                if (this.nbt != null && block instanceof BlockEntityProvider) {
-                                    BlockEntity blockEntity = this.world.getBlockEntity(blockPos2);
-                                    if (blockEntity != null) {
-                                        NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
-
-                                        for (String string : this.nbt.getKeys()) {
-                                            NbtElement nbtElement = this.nbt.get(string);
-                                            if (!"x".equals(string) && !"y".equals(string) && !"z".equals(string)) {
-                                                nbtCompound.put(string, nbtElement.copy());
-                                            }
-                                        }
-
-                                        blockEntity.readNbt(nbtCompound);
-                                        blockEntity.markDirty();
+                                if (this.world.setBlockState(blockPos2, this.state, 3)) {
+                                    if (block instanceof FallingBlock) {
+                                        ((FallingBlock)block).land(this.world, blockPos2, this.state, blockState);
                                     }
+
+                                    if (this.nbt != null && block instanceof BlockEntityProvider) {
+                                        BlockEntity blockEntity = this.world.getBlockEntity(blockPos2);
+                                        if (blockEntity != null) {
+                                            NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
+
+                                            for (String string : this.nbt.getKeys()) {
+                                                NbtElement nbtElement = this.nbt.get(string);
+                                                if (!"x".equals(string) && !"y".equals(string) && !"z".equals(string)) {
+                                                    nbtCompound.put(string, nbtElement.copy());
+                                                }
+                                            }
+
+                                            blockEntity.readNbt(nbtCompound);
+                                            blockEntity.markDirty();
+                                        }
+                                    }
+                                } else if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
+                                    this.dropItem(block);
                                 }
                             } else if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
                                 this.dropItem(block);

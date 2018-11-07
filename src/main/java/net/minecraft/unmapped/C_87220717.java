@@ -21,7 +21,10 @@ public class C_87220717<T extends MonsterEntity & RangedAttackMob> extends Goal 
 
     @Override
     public boolean canStart() {
-        if (this.f_92571406.getAttackTarget() == null) {
+        LivingEntity livingEntity = this.f_92571406.getAttackTarget();
+        if (livingEntity == null) {
+            return false;
+        } else if (!livingEntity.isAlive()) {
             return false;
         } else {
             return !this.m_66997111() ? false : C_83676245.m_02860178(this.f_92571406.getItemInMainHand());
@@ -46,6 +49,7 @@ public class C_87220717<T extends MonsterEntity & RangedAttackMob> extends Goal 
     @Override
     public void stop() {
         super.stop();
+        this.f_92571406.setAttackTarget(null);
         this.f_92571406.setAggressive(false);
         this.f_06638830 = 0;
     }

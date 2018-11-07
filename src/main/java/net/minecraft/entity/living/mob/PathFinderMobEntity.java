@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -26,8 +27,8 @@ public abstract class PathFinderMobEntity extends MobEntity {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
-        return super.canSpawn(worldAccess, bl) && this.getPathfindingFavor(new BlockPos(this.x, this.getShape().minY, this.z), worldAccess) >= 0.0F;
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
+        return super.canSpawn(worldAccess, c_31453009) && this.getPathfindingFavor(new BlockPos(this.x, this.getShape().minY, this.z), worldAccess) >= 0.0F;
     }
 
     public boolean isNavigating() {

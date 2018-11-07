@@ -18,6 +18,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.Stats;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.HitResult;
@@ -78,7 +79,13 @@ public class SpawnEggItem extends Item {
         EntityType<?> entityType2 = this.getType(itemStack.getNbt());
         if (entityType2 == null
             || entityType2.spawn(
-                    world, itemStack, itemUseContext.getPlayer(), blockPos2, true, !Objects.equals(blockPos, blockPos2) && direction == Direction.UP
+                    world,
+                    itemStack,
+                    itemUseContext.getPlayer(),
+                    blockPos2,
+                    C_31453009.SPAWN_EGG,
+                    true,
+                    !Objects.equals(blockPos, blockPos2) && direction == Direction.UP
                 )
                 != null) {
             itemStack.decrease(1);
@@ -103,7 +110,7 @@ public class SpawnEggItem extends Item {
 
             if (world.canModify(playerEntity, blockPos) && playerEntity.canUseItemOn(blockPos, hitResult.face, itemStack)) {
                 EntityType<?> entityType = this.getType(itemStack.getNbt());
-                if (entityType != null && entityType.spawn(world, itemStack, playerEntity, blockPos, false, false) != null) {
+                if (entityType != null && entityType.spawn(world, itemStack, playerEntity, blockPos, C_31453009.SPAWN_EGG, false, false) != null) {
                     if (!playerEntity.abilities.creativeMode) {
                         itemStack.decrease(1);
                     }

@@ -253,7 +253,7 @@ public class C_45492595 extends AnimalEntity {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
         return this.random.nextInt(3) != 0;
     }
 
@@ -286,8 +286,10 @@ public class C_45492595 extends AnimalEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        entityData = super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
         if (worldAccess.getRandom().nextInt(7) == 0) {
             this.m_65405204();
         }

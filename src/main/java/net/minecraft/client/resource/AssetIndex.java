@@ -62,8 +62,7 @@ public class AssetIndex {
 
     @Nullable
     public File getFile(Identifier identifier) {
-        String string = identifier.toString();
-        return this.index.get(string);
+        return this.getFile(identifier.toString());
     }
 
     @Nullable

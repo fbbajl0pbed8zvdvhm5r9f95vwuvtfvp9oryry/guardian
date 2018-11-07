@@ -576,11 +576,13 @@ public class C_93955679 extends AnimalEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
         this.m_99523872(this.m_87762857());
         this.m_01591737(this.m_87762857());
         this.m_94335673();
-        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
     }
 
     public void m_68398048(C_93955679 c_93955679, @Nullable C_93955679 c_939556792) {

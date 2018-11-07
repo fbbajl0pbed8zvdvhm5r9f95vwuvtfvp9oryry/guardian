@@ -10,11 +10,12 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.illager.IllusionerEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_39814277;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class IllusionerRenderer extends MobRenderer<MonsterEntity> {
+public class IllusionerRenderer extends C_39814277 {
     private static final Identifier ILLUSIONER_LOCATION = new Identifier("textures/entity/illager/illusioner.png");
 
     public IllusionerRenderer(EntityRenderDispatcher entityRenderDispatcher) {

@@ -44,6 +44,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.ItemTags;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.LookControl;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -73,10 +74,12 @@ public class DolphinEntity extends WaterMobEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
         this.setBreath(this.getMaxBreath());
         this.pitch = 0.0F;
-        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
     }
 
     @Override
@@ -335,9 +338,9 @@ public class DolphinEntity extends WaterMobEntity {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
         return this.y > 45.0 && this.y < worldAccess.getSeaLevel() && worldAccess.getBiome(new BlockPos(this)) != Biomes.OCEAN
-            || worldAccess.getBiome(new BlockPos(this)) != Biomes.DEEP_OCEAN && super.canSpawn(worldAccess, bl);
+            || worldAccess.getBiome(new BlockPos(this)) != Biomes.DEEP_OCEAN && super.canSpawn(worldAccess, c_31453009);
     }
 
     @Override

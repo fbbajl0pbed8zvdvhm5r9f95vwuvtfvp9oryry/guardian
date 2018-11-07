@@ -90,6 +90,17 @@ public class IllagerModel extends Model {
         this.leftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g * 0.5F;
         this.rightLeg.rotationY = 0.0F;
         this.leftLeg.rotationY = 0.0F;
+        if (this.riding) {
+            this.rightArm.rotationX += (float) (-Math.PI / 5);
+            this.leftArm.rotationX += (float) (-Math.PI / 5);
+            this.rightLeg.rotationX = -1.4137167F;
+            this.rightLeg.rotationY = (float) (Math.PI / 10);
+            this.rightLeg.rotationZ = 0.07853982F;
+            this.leftLeg.rotationX = -1.4137167F;
+            this.leftLeg.rotationY = (float) (-Math.PI / 10);
+            this.leftLeg.rotationZ = -0.07853982F;
+        }
+
         IllagerEntity.ArmPosition armPosition = ((IllagerEntity)entity).getArmPosition();
         if (armPosition == IllagerEntity.ArmPosition.ATTACKING) {
             float l = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI);
@@ -162,6 +173,10 @@ public class IllagerModel extends Model {
 
     public ModelPart getHat() {
         return this.hat;
+    }
+
+    public ModelPart m_16895656() {
+        return this.head;
     }
 }
 

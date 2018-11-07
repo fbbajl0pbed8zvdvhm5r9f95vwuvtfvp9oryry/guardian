@@ -41,6 +41,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -346,8 +347,10 @@ public class RabbitEntity extends AnimalEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        entityData = super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
         int i = this.getTypeFromPos(worldAccess);
         boolean bl = false;
         if (entityData instanceof RabbitEntity.Data) {
@@ -378,13 +381,13 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
         int i = MathHelper.floor(this.x);
         int j = MathHelper.floor(this.getShape().minY);
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
         Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-        return block != Blocks.GRASS && block != Blocks.SNOW_LAYER && block != Blocks.SAND ? super.canSpawn(worldAccess, bl) : true;
+        return block != Blocks.GRASS && block != Blocks.SNOW_LAYER && block != Blocks.SAND ? super.canSpawn(worldAccess, c_31453009) : true;
     }
 
     private boolean isHungry() {

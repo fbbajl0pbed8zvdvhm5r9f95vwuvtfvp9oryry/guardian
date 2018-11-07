@@ -298,16 +298,19 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         return itemStack;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public static DyeColor getColor(Item item) {
         return getColor(Block.byItem(item));
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public static DyeColor getColor(Block block) {
         return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : null;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;

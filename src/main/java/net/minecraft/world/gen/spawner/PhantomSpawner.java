@@ -9,6 +9,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.stat.ServerPlayerStats;
 import net.minecraft.stat.Stats;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
@@ -56,7 +57,7 @@ public class PhantomSpawner {
                                 for (int m = 0; m < l; m++) {
                                     PhantomEntity phantomEntity = new PhantomEntity(world);
                                     phantomEntity.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
-                                    entityData = phantomEntity.initialize(world, localDifficulty, entityData, null);
+                                    entityData = phantomEntity.initialize(world, localDifficulty, C_31453009.NATURAL, entityData, null);
                                     world.addEntity(phantomEntity);
                                 }
 

@@ -186,7 +186,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft extends BlockableEventLoop implements SnooperPopulator, WindowCallbacks, ContainerEventHandler {
+public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPopulator, WindowCallbacks, ContainerEventHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static final Identifier DEFAULT_FONT_LOCATION = new Identifier("default");
@@ -393,7 +393,7 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, W
         }
 
         this.screenManager = new C_77704617(this);
-        this.window = this.screenManager.m_61158324(windowOptions, this.options.fullscreenResolution, "Minecraft 18w44a");
+        this.window = this.screenManager.m_61158324(windowOptions, this.options.fullscreenResolution, "Minecraft 18w45a");
         this.onFocusChange(true);
 
         try {
@@ -1941,6 +1941,11 @@ public class Minecraft extends BlockableEventLoop implements SnooperPopulator, W
     @Override
     public boolean isOnSameThread() {
         return Thread.currentThread() == this.thread;
+    }
+
+    @Override
+    protected Runnable wrapTask(Runnable runnable) {
+        return runnable;
     }
 
     public BlockRenderDispatcher getBlockRenderDispatcher() {

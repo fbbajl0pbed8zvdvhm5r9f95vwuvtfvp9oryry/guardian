@@ -14,6 +14,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_83676245;
+import net.minecraft.unmapped.C_98104865;
 import net.minecraft.util.registry.Registry;
 
 public class Items {
@@ -580,6 +581,7 @@ public class Items {
     public static final Item SANDSTONE_WALL = m_36770979(Blocks.SANDSTONE_WALL, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item END_STONE_BRICK_WALL = m_36770979(Blocks.END_STONE_BRICK_WALL, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item DIORITE_WALL = m_36770979(Blocks.DIORITE_WALL, CreativeModeTab.BUILDING_BLOCKS);
+    public static final Item SCAFFOLDING = m_62370236(new C_98104865(Blocks.SCAFFOLDING, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
     public static final Item IRON_DOOR = m_62370236(new DoubleBlockItem(Blocks.IRON_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
     public static final Item OAK_DOOR = m_62370236(new DoubleBlockItem(Blocks.WOODEN_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
     public static final Item SPRUCE_DOOR = m_62370236(new DoubleBlockItem(Blocks.SPRUCE_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));

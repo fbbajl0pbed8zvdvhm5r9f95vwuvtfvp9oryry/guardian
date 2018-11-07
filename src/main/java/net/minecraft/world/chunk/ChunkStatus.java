@@ -94,10 +94,6 @@ public enum ChunkStatus {
         true,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (chunkStatus, serverChunkCache, world, chunkGenerator, list, chunkAccess) -> {
-            if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
-                chunkAccess.addHeightMaps(HeightMap.Type.LIGHT_BLOCKING);
-            }
-
             chunkAccess.setSource(serverChunkCache);
             ChunkPos chunkPos = chunkAccess.getPos();
             int i = chunkPos.x;
@@ -143,11 +139,7 @@ public enum ChunkStatus {
             if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
                 ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
                 chunkAccess.addHeightMaps(
-                    HeightMap.Type.MOTION_BLOCKING,
-                    HeightMap.Type.MOTION_BLOCKING_NO_LEAVES,
-                    HeightMap.Type.LIGHT_BLOCKING,
-                    HeightMap.Type.OCEAN_FLOOR,
-                    HeightMap.Type.WORLD_SURFACE
+                    HeightMap.Type.MOTION_BLOCKING, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, HeightMap.Type.OCEAN_FLOOR, HeightMap.Type.WORLD_SURFACE
                 );
             }
 

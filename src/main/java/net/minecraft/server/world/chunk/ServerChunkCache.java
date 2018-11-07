@@ -325,10 +325,6 @@ public class ServerChunkCache extends ChunkSource {
         return null;
     }
 
-    public int m_35899882() {
-        return (this.f_08976720.m_56435581() ? 1 : 0) + this.f_19995933.size();
-    }
-
     public boolean m_92360948() {
         if (this.m_42307027()) {
             return true;
@@ -848,7 +844,7 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     private void m_73407030(ServerPlayerEntity serverPlayerEntity, ChunkPos chunkPos, Packet<?>[] packets, boolean bl, boolean bl2) {
-        if (serverPlayerEntity.networkHandler.player == serverPlayerEntity && serverPlayerEntity.world == this.world) {
+        if (serverPlayerEntity.world == this.world) {
             if (bl2 && !bl) {
                 ChunkHolder chunkHolder = this.m_43125558(chunkPos.toLong());
                 if (chunkHolder != null) {

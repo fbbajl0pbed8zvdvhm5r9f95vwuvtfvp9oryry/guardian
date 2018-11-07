@@ -7,29 +7,23 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
-import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
-import net.minecraft.text.TextUtils;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootContextParameter;
 import net.minecraft.world.gen.loot.functions.LootItemFunction;
 import net.minecraft.world.gen.loot.properties.LootEntityProperty;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class C_37094534 extends LootItemFunction {
-    private static final Logger f_63523618 = LogManager.getLogger();
     private final boolean f_19158793;
     private final List<Text> f_51602632;
     @Nullable
@@ -55,29 +49,11 @@ public class C_37094534 extends LootItemFunction {
                 nbtList.clear();
             }
 
-            UnaryOperator<Text> unaryOperator = this.m_60949127(lootContext);
+            UnaryOperator<Text> unaryOperator = C_56494039.m_89670002(lootContext, this.f_03508470);
             this.f_51602632.stream().map(unaryOperator).map(Text.Serializer::toJson).map(NbtString::new).forEach(nbtList::add);
         }
 
         return itemStack;
-    }
-
-    private UnaryOperator<Text> m_60949127(LootContext lootContext) {
-        if (this.f_03508470 != null) {
-            Entity entity = lootContext.m_16290666(this.f_03508470.m_08857173());
-            if (entity != null) {
-                return text -> {
-                    try {
-                        return TextUtils.m_58513138(entity.createCommandSourceStack(), text, entity);
-                    } catch (CommandSyntaxException commandSyntaxException) {
-                        f_63523618.warn("Failed to resolve text component", commandSyntaxException);
-                        return text;
-                    }
-                };
-            }
-        }
-
-        return text -> text;
     }
 
     @Nullable

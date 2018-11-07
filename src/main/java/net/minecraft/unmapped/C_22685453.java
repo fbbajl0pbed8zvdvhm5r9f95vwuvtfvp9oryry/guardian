@@ -1,10 +1,13 @@
 package net.minecraft.unmapped;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -26,7 +29,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -35,28 +37,33 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
-public class C_22685453 extends MonsterEntity {
+public class C_22685453 extends C_83927892 {
     private static final Predicate<Entity> f_80022100 = entity -> entity.isAlive() && !(entity instanceof C_22685453);
+    private static final List<C_22685453.C_21696884> f_75004910 = Arrays.asList(
+        new C_22685453.C_21696884(EntityType.PILLAGER, 55), new C_22685453.C_21696884(EntityType.VINDICATION_ILLAGER, 27)
+    );
     private int f_54644473;
     private int f_25047401;
     private int f_54717482;
-    private BlockPos f_59636861;
 
     public C_22685453(World world) {
         super(EntityType.ILLAGER_BEAST, world);
         this.setSize(1.95F, 2.2F);
         this.stepHeight = 1.0F;
-        this.xpDrop = 10;
+        this.xpDrop = 20;
     }
 
     @Override
@@ -307,9 +314,80 @@ public class C_22685453 extends MonsterEntity {
     }
 
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        this.f_59636861 = new BlockPos(this).add(-500 + this.random.nextInt(1000), 0, -500 + this.random.nextInt(1000));
-        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+    public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
+        return worldView.getBlockState(blockPos.down()).getBlock() == Blocks.GRASS_BLOCK ? 10.0F : worldView.getBrightness(blockPos) - 0.5F;
+    }
+
+    @Override
+    protected boolean canSpawnAtLightLevel() {
+        return true;
+    }
+
+    @Override
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.getShape().minY);
+        int k = MathHelper.floor(this.z);
+        BlockPos blockPos = new BlockPos(i, j, k);
+        Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
+        if (block != Blocks.GRASS_BLOCK && block != Blocks.SAND) {
+            return false;
+        } else {
+            return worldAccess.getLight(LightType.BLOCK, blockPos) <= 8 && worldAccess.getLight(LightType.SKY, blockPos) >= 10
+                ? super.canSpawn(worldAccess, c_31453009)
+                : false;
+        }
+    }
+
+    @Override
+    public boolean isUnobstructed(WorldView worldView) {
+        return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
+    }
+
+    @Override
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        if (c_31453009 == C_31453009.NATURAL) {
+            this.m_82938612();
+        }
+
+        return super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
+    }
+
+    private void m_82938612() {
+        LocalDifficulty localDifficulty = this.world.getLocalDifficulty(new BlockPos(this));
+        C_22685453.C_21696884 c_21696884 = WeightedPicker.pick(this.random, f_75004910);
+        C_83927892 c_83927892 = c_21696884.f_00361720.create(this.world);
+        if (c_83927892 != null) {
+            c_83927892.m_03458285(true);
+            c_83927892.m_42342149();
+            c_83927892.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+            c_83927892.initialize(this.world, localDifficulty, C_31453009.NATURAL, null, null);
+            this.world.addEntity(c_83927892);
+            c_83927892.startRiding(this);
+        }
+
+        for (int i = 0; i < 3; i++) {
+            C_22685453.C_21696884 c_216968842 = WeightedPicker.pick(this.random, f_75004910);
+            MobEntity mobEntity = c_216968842.f_00361720.create(this.world);
+            if (mobEntity != null) {
+                double d = this.x + this.random.nextInt(5) - this.random.nextInt(5);
+                double e = this.z + this.random.nextInt(5) - this.random.nextInt(5);
+                mobEntity.setPosition(d, this.y, e);
+                mobEntity.initialize(this.world, localDifficulty, C_31453009.NATURAL, null, null);
+                this.world.addEntity(mobEntity);
+            }
+        }
+    }
+
+    public static class C_21696884 extends WeightedPicker.Entry {
+        public EntityType<? extends C_83927892> f_00361720;
+
+        public C_21696884(EntityType<? extends C_83927892> entityType, int i) {
+            super(i);
+            this.f_00361720 = entityType;
+        }
     }
 
     class C_23997068 extends MeleeAttackGoal {

@@ -13,12 +13,20 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.Tag;
 import net.minecraft.unmapped.C_89228467;
+import net.minecraft.unmapped.C_92011645;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.Vec3d;
 
 public class EntityPredicate {
     public static final EntityPredicate ANY = new EntityPredicate(
-        EntityTypePredicate.ANY, DistancePredicate.ANY, LocationPredicate.ANY, EffectsPredicate.ANY, NbtPredicate.ANY, C_89228467.f_99536657, null
+        EntityTypePredicate.ANY,
+        DistancePredicate.ANY,
+        LocationPredicate.ANY,
+        EffectsPredicate.ANY,
+        NbtPredicate.ANY,
+        C_89228467.f_99536657,
+        C_92011645.f_79997391,
+        null
     );
     public static final EntityPredicate[] ANY_ARRAY = new EntityPredicate[0];
     private final EntityTypePredicate id;
@@ -27,6 +35,7 @@ public class EntityPredicate {
     private final EffectsPredicate effects;
     private final NbtPredicate nbt;
     private final C_89228467 f_44321741;
+    private final C_92011645 f_76482095;
     private final Identifier f_92683760;
 
     private EntityPredicate(
@@ -36,6 +45,7 @@ public class EntityPredicate {
         EffectsPredicate effectsPredicate,
         NbtPredicate nbtPredicate,
         C_89228467 c_89228467,
+        C_92011645 c_92011645,
         @Nullable Identifier identifier
     ) {
         this.id = entityTypePredicate;
@@ -44,6 +54,7 @@ public class EntityPredicate {
         this.effects = effectsPredicate;
         this.nbt = nbtPredicate;
         this.f_44321741 = c_89228467;
+        this.f_76482095 = c_92011645;
         this.f_92683760 = identifier;
     }
 
@@ -66,8 +77,10 @@ public class EntityPredicate {
             return false;
         } else if (!this.nbt.matches(entity)) {
             return false;
+        } else if (!this.f_44321741.m_15435107(entity)) {
+            return false;
         } else {
-            return !this.f_44321741.m_15435107(entity)
+            return !this.f_76482095.m_41173201(entity)
                 ? false
                 : this.f_92683760 == null || !(entity instanceof OcelotEntity) || ((OcelotEntity)entity).m_24382210().equals(this.f_92683760);
         }
@@ -82,6 +95,7 @@ public class EntityPredicate {
             EffectsPredicate effectsPredicate = EffectsPredicate.fromJson(jsonObject.get("effects"));
             NbtPredicate nbtPredicate = NbtPredicate.fromJson(jsonObject.get("nbt"));
             C_89228467 c_89228467 = C_89228467.m_28034769(jsonObject.get("flags"));
+            C_92011645 c_92011645 = C_92011645.m_70495435(jsonObject.get("equipment"));
             Identifier identifier = jsonObject.has("catType") ? new Identifier(JsonUtils.getString(jsonObject, "catType")) : null;
             return new EntityPredicate.Builder()
                 .type(entityTypePredicate)
@@ -90,6 +104,7 @@ public class EntityPredicate {
                 .effects(effectsPredicate)
                 .nbt(nbtPredicate)
                 .m_28551513(c_89228467)
+                .m_16771517(c_92011645)
                 .m_70199099(identifier)
                 .build();
         } else {
@@ -124,6 +139,7 @@ public class EntityPredicate {
         jsonObject.add("effects", this.effects.toJson());
         jsonObject.add("nbt", this.nbt.toJson());
         jsonObject.add("flags", this.f_44321741.m_67541263());
+        jsonObject.add("equipment", this.f_76482095.m_49730386());
         if (this.f_92683760 != null) {
             jsonObject.addProperty("catType", this.f_92683760.toString());
         }
@@ -155,6 +171,7 @@ public class EntityPredicate {
         private EffectsPredicate effects = EffectsPredicate.ANY;
         private NbtPredicate nbt = NbtPredicate.ANY;
         private C_89228467 f_73170244 = C_89228467.f_99536657;
+        private C_92011645 f_74268410 = C_92011645.f_79997391;
         @Nullable
         private Identifier f_36433149 = null;
 
@@ -207,13 +224,18 @@ public class EntityPredicate {
             return this;
         }
 
+        public EntityPredicate.Builder m_16771517(C_92011645 c_92011645) {
+            this.f_74268410 = c_92011645;
+            return this;
+        }
+
         public EntityPredicate.Builder m_70199099(@Nullable Identifier identifier) {
             this.f_36433149 = identifier;
             return this;
         }
 
         public EntityPredicate build() {
-            return new EntityPredicate(this.type, this.distance, this.location, this.effects, this.nbt, this.f_73170244, this.f_36433149);
+            return new EntityPredicate(this.type, this.distance, this.location, this.effects, this.nbt, this.f_73170244, this.f_74268410, this.f_36433149);
         }
     }
 }

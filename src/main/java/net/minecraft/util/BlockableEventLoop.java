@@ -11,9 +11,9 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class BlockableEventLoop implements Executor {
+public abstract class BlockableEventLoop<R extends Runnable> implements Executor {
     private static final Logger LOGGER = LogManager.getLogger();
-    protected final Queue<Runnable> tasks = Queues.newConcurrentLinkedQueue();
+    public final Queue<R> tasks = Queues.newConcurrentLinkedQueue();
 
     @Environment(EnvType.CLIENT)
     public <V> CompletableFuture<V> submit(Supplier<V> supplier) {
@@ -37,23 +37,16 @@ public abstract class BlockableEventLoop implements Executor {
     @Override
     public void execute(Runnable runnable) {
         if (this.shouldScheduleTasks()) {
-            this.tasks.add(runnable);
+            this.tasks.add(this.wrapTask(runnable));
         } else {
             runnable.run();
         }
     }
 
-    public void runAllTasks() {
-        while (this.runNextTask()) {
-        }
-    }
-
-    public int m_32408507() {
-        return this.tasks.size();
-    }
+    public abstract R wrapTask(Runnable runnable);
 
     public boolean runNextTask() {
-        Runnable runnable = this.tasks.poll();
+        R runnable = this.tasks.poll();
         if (runnable == null) {
             return false;
         }
@@ -65,6 +58,12 @@ public abstract class BlockableEventLoop implements Executor {
         }
 
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected void runAllTasks() {
+        while (this.runNextTask()) {
+        }
     }
 
     public boolean shouldScheduleTasks() {

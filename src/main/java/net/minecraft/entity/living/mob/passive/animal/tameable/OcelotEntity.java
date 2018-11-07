@@ -51,6 +51,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_09303273;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_70034155;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
@@ -356,8 +357,10 @@ public class OcelotEntity extends TameableEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        entityData = super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
         if (worldAccess.getMoonSize() > 0.9F) {
             this.setCatVariant(this.random.nextInt(10));
         } else {

@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
@@ -28,12 +29,12 @@ public class C_60308303 implements DataProvider {
     private static final Logger f_97535512 = LogManager.getLogger();
     private static final Gson f_52390675 = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private final DataGenerator f_35058443;
-    private final List<Pair<Consumer<BiConsumer<Identifier, LootTable.C_96647086>>, LootContextParameterSet>> f_51188073 = ImmutableList.of(
-        Pair.of(new C_49770954(), C_70034155.f_13568358),
-        Pair.of(new C_21311657(), C_70034155.f_44304498),
-        Pair.of(new C_89378069(), C_70034155.f_42410675),
-        Pair.of(new C_63583284(), C_70034155.f_02220120),
-        Pair.of(new C_84442852(), C_70034155.f_33940570)
+    private final List<Pair<Supplier<Consumer<BiConsumer<Identifier, LootTable.C_96647086>>>, LootContextParameterSet>> f_51188073 = ImmutableList.of(
+        Pair.of(C_49770954::new, C_70034155.f_13568358),
+        Pair.of(C_21311657::new, C_70034155.f_44304498),
+        Pair.of(C_89378069::new, C_70034155.f_42410675),
+        Pair.of(C_63583284::new, C_70034155.f_02220120),
+        Pair.of(C_84442852::new, C_70034155.f_33940570)
     );
 
     public C_60308303(DataGenerator dataGenerator) {
@@ -44,7 +45,7 @@ public class C_60308303 implements DataProvider {
     public void run(HashCache hashCache) {
         Path path = this.f_35058443.getOutput();
         Map<Identifier, LootTable> map = Maps.newHashMap();
-        this.f_51188073.forEach(pair -> pair.getFirst().accept((identifierx, c_96647086) -> {
+        this.f_51188073.forEach(pair -> pair.getFirst().get().accept((identifierx, c_96647086) -> {
             if (map.put(identifierx, c_96647086.m_88411316(pair.getSecond()).m_74891066()) != null) {
                 throw new IllegalStateException("Duplicate loot table " + identifierx);
             }

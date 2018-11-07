@@ -280,7 +280,7 @@ public class BookEditScreen extends Screen {
         String string = this.getCurrentPageContent();
         if (Screen.isSelectAll(i)) {
             this.f_53866336 = 0;
-            this.f_59344135 = this.getCurrentPageContent().length();
+            this.f_59344135 = string.length();
             return true;
         }
 
@@ -368,7 +368,7 @@ public class BookEditScreen extends Screen {
     private void m_71298629(String string) {
         int i = this.textRenderer.isBidirectional() ? 1 : -1;
         if (Screen.isControlDown()) {
-            this.f_59344135 = this.m_30836886(string, i, this.f_59344135, true);
+            this.f_59344135 = this.textRenderer.m_54558083(string, i, this.f_59344135, true);
         } else {
             this.f_59344135 = Math.max(0, this.f_59344135 + i);
         }
@@ -381,7 +381,7 @@ public class BookEditScreen extends Screen {
     private void m_94623064(String string) {
         int i = this.textRenderer.isBidirectional() ? -1 : 1;
         if (Screen.isControlDown()) {
-            this.f_59344135 = this.m_30836886(string, i, this.f_59344135, true);
+            this.f_59344135 = this.textRenderer.m_54558083(string, i, this.f_59344135, true);
         } else {
             this.f_59344135 = Math.min(string.length(), this.f_59344135 + i);
         }
@@ -461,7 +461,7 @@ public class BookEditScreen extends Screen {
             String string = this.getCurrentPageContent();
             int i = Math.min(this.f_59344135, this.f_53866336);
             int j = Math.max(this.f_59344135, this.f_53866336);
-            String string2 = string.substring(0, i) + string.substring(j, string.length());
+            String string2 = string.substring(0, i) + string.substring(j);
             this.f_59344135 = i;
             this.f_53866336 = this.f_59344135;
             this.setPageContent(string2);
@@ -516,8 +516,7 @@ public class BookEditScreen extends Screen {
         int i = this.textRenderer.splitAndGetHeight(string3 + "" + Formatting.BLACK + "_", 114);
         if (i <= 128 && string3.length() < 1024) {
             this.setPageContent(string3);
-            this.f_59344135 = Math.min(this.getCurrentPageContent().length(), this.f_59344135 + string.length());
-            this.f_53866336 = this.f_59344135;
+            this.f_53866336 = this.f_59344135 = Math.min(this.getCurrentPageContent().length(), this.f_59344135 + string.length());
         }
     }
 
@@ -629,7 +628,7 @@ public class BookEditScreen extends Screen {
             int i = Math.min(this.f_59344135, this.f_53866336);
             int j = Math.max(this.f_59344135, this.f_53866336);
             String string2 = string.substring(i, j);
-            int k = this.m_30836886(string, 1, j, true);
+            int k = this.textRenderer.m_54558083(string, 1, j, true);
             String string3 = string.substring(i, k);
             BookEditScreen.C_40816539 c_40816539 = this.m_48968868(string, i);
 
@@ -806,47 +805,6 @@ public class BookEditScreen extends Screen {
         return string.length();
     }
 
-    private int m_30836886(String string, int i, int j, boolean bl) {
-        int k = j;
-        boolean bl2 = i < 0;
-        int l = Math.abs(i);
-
-        for (int m = 0; m < l; m++) {
-            if (bl2) {
-                while (bl && k > 0 && (string.charAt(k - 1) == ' ' || string.charAt(k - 1) == '\n')) {
-                    k--;
-                }
-
-                while (k > 0 && string.charAt(k - 1) != ' ' && string.charAt(k - 1) != '\n') {
-                    k--;
-                }
-            } else {
-                int n = string.length();
-                int o = string.indexOf(32, k);
-                int p = string.indexOf(10, k);
-                if (o == -1 && p == -1) {
-                    k = -1;
-                } else if (o != -1 && p != -1) {
-                    k = Math.min(o, p);
-                } else if (o != -1) {
-                    k = o;
-                } else {
-                    k = p;
-                }
-
-                if (k == -1) {
-                    k = n;
-                } else {
-                    while (bl && k < n && (string.charAt(k) == ' ' || string.charAt(k) == '\n')) {
-                        k++;
-                    }
-                }
-            }
-        }
-
-        return k;
-    }
-
     @Override
     public boolean mouseClicked(double d, double e, int i) {
         if (i == 0) {
@@ -869,8 +827,8 @@ public class BookEditScreen extends Screen {
                             this.f_53866336 = this.f_59344135;
                         }
                     } else if (this.f_53866336 == this.f_59344135) {
-                        this.f_53866336 = this.m_30836886(string, -1, j, false);
-                        this.f_59344135 = this.m_30836886(string, 1, j, false);
+                        this.f_53866336 = this.textRenderer.m_54558083(string, -1, j, false);
+                        this.f_59344135 = this.textRenderer.m_54558083(string, 1, j, false);
                     } else {
                         this.f_53866336 = 0;
                         this.f_59344135 = this.getCurrentPageContent().length();

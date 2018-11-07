@@ -38,6 +38,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -84,8 +85,10 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        entityData = super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
         if (this.getEquipment(EquipmentSlot.OFF_HAND).isEmpty() && this.random.nextFloat() < 0.03F) {
             this.setEquipment(EquipmentSlot.OFF_HAND, new ItemStack(Items.NAUTILUS_SHELL));
             this.handDropChances[EquipmentSlot.OFF_HAND.getId()] = 2.0F;
@@ -95,11 +98,11 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
         Biome biome = worldAccess.getBiome(new BlockPos(this.x, this.y, this.z));
         return biome != Biomes.RIVER && biome != Biomes.FROZEN_RIVER
-            ? this.random.nextInt(40) == 0 && this.isValidSpawnDepth() && super.canSpawn(worldAccess, bl)
-            : this.random.nextInt(15) == 0 && super.canSpawn(worldAccess, bl);
+            ? this.random.nextInt(40) == 0 && this.isValidSpawnDepth() && super.canSpawn(worldAccess, c_31453009)
+            : this.random.nextInt(15) == 0 && super.canSpawn(worldAccess, c_31453009);
     }
 
     private boolean isValidSpawnDepth() {

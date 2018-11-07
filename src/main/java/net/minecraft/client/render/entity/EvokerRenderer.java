@@ -10,9 +10,10 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.illager.IllagerSpellcaster;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_39814277;
 
 @Environment(EnvType.CLIENT)
-public class EvokerRenderer extends MobRenderer<MonsterEntity> {
+public class EvokerRenderer extends C_39814277 {
     private static final Identifier EVOKER_LOCATION = new Identifier("textures/entity/illager/evoker.png");
 
     public EvokerRenderer(EntityRenderDispatcher entityRenderDispatcher) {

@@ -113,7 +113,6 @@ public class CommandManager {
         DatapackCommand.register(this.dispatcher);
         DebugCommand.register(this.dispatcher);
         DefaultGameModeCommand.register(this.dispatcher);
-        C_95746321.m_00629845(this.dispatcher);
         DifficultyCommand.register(this.dispatcher);
         EffectCommand.register(this.dispatcher);
         MeCommand.register(this.dispatcher);
@@ -130,6 +129,7 @@ public class CommandManager {
         KillCommand.register(this.dispatcher);
         ListCommand.register(this.dispatcher);
         LocateCommand.register(this.dispatcher);
+        C_95746321.m_00629845(this.dispatcher);
         TellCommand.register(this.dispatcher);
         ParticleCommand.register(this.dispatcher);
         PlaySoundCommand.register(this.dispatcher);

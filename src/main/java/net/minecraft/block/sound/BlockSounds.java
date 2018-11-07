@@ -150,6 +150,15 @@ public class BlockSounds {
         SoundEvents.BLOCK_BAMBOO_SAPLING_HIT,
         SoundEvents.BLOCK_BAMBOO_FALL
     );
+    public static final BlockSounds SCAFFOLDING = new BlockSounds(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_SCAFFOLDING_BREAK,
+        SoundEvents.BLOCK_SCAFFOLDING_STEP,
+        SoundEvents.BLOCK_SCAFFOLDING_PLACE,
+        SoundEvents.BLOCK_SCAFFOLDING_HIT,
+        SoundEvents.BLOCK_SCAFFOLDING_FALL
+    );
     public final float volume;
     public final float pitch;
     private final SoundEvent breaking;

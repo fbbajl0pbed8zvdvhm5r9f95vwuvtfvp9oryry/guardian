@@ -108,11 +108,21 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
                     armPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
                 } else if (useAction == UseAction.SPEAR) {
                     armPose = HumanoidModel.ArmPose.THROW_SPEAR;
-                } else if (useAction == UseAction.CROSSBOW) {
+                } else if (useAction == UseAction.CROSSBOW && interactionHand == clientPlayerEntity.getHandInUse()) {
                     armPose = HumanoidModel.ArmPose.CROSSBOW_CHARGE;
                 }
-            } else if (itemStack3.getItem() == Items.CROSSBOW && C_83676245.m_02860178(itemStack3)) {
-                armPose = HumanoidModel.ArmPose.CROSSBOW_HOLD;
+            } else {
+                boolean bl = itemStack.getItem() == Items.CROSSBOW;
+                boolean bl2 = C_83676245.m_02860178(itemStack);
+                boolean bl3 = itemStack2.getItem() == Items.CROSSBOW;
+                boolean bl4 = C_83676245.m_02860178(itemStack2);
+                if (bl && bl2) {
+                    armPose = HumanoidModel.ArmPose.CROSSBOW_HOLD;
+                }
+
+                if (bl3 && bl4 && itemStack.getItem().getUseAction(itemStack) == UseAction.NONE) {
+                    armPose = HumanoidModel.ArmPose.CROSSBOW_HOLD;
+                }
             }
         }
 

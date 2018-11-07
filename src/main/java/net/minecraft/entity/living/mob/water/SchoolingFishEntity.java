@@ -7,6 +7,7 @@ import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.FollowSchoolLeaderGoal;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_31453009;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -99,8 +100,10 @@ public abstract class SchoolingFishEntity extends FishEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
         if (entityData == null) {
             entityData = new SchoolingFishEntity.Data(this);
         } else {
