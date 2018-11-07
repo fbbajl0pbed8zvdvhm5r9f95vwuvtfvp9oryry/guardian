@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.block.StandingSignBlock;
 import net.minecraft.block.WallSignBlock;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -16,13 +15,14 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.text.LiteralText;
+import net.minecraft.unmapped.C_4641001;
 
 @Environment(EnvType.CLIENT)
 public class SignEditScreen extends Screen {
     private final SignBlockEntity sign;
     private int ticks;
     private int row;
-    private ButtonWidget doneButton;
+    private C_4641001 doneButton;
 
     public SignEditScreen(SignBlockEntity signBlockEntity) {
         this.sign = signBlockEntity;
@@ -31,13 +31,16 @@ public class SignEditScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120, I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
                 SignEditScreen.this.m_4140510();
             }
         });
         this.sign.setEditable(false);
+        this.doneButton = new C_4641001(
+            this.minecraft, () -> this.sign.getLine(this.row).getString(), string -> this.sign.setLine(this.row, new LiteralText(string)), 90
+        );
     }
 
     @Override
@@ -65,12 +68,7 @@ public class SignEditScreen extends Screen {
 
     @Override
     public boolean charTyped(char c, int i) {
-        String string = this.sign.getLine(this.row).getString();
-        if (SharedConstants.isValidChatChar(c) && this.textRenderer.getWidth(string + c) <= 90) {
-            string = string + c;
-        }
-
-        this.sign.setLine(this.row, new LiteralText(string));
+        this.doneButton.m_0733593(c);
         return true;
     }
 
@@ -83,24 +81,14 @@ public class SignEditScreen extends Screen {
     public boolean keyPressed(int i, int j, int k) {
         if (i == 265) {
             this.row = this.row - 1 & 3;
+            this.doneButton.m_8691106();
             return true;
-        }
-
-        if (i == 264 || i == 257 || i == 335) {
+        } else if (i == 264 || i == 257 || i == 335) {
             this.row = this.row + 1 & 3;
-            return true;
-        }
-
-        if (i == 259) {
-            String string = this.sign.getLine(this.row).getString();
-            if (!string.isEmpty()) {
-                string = string.substring(0, string.length() - 1);
-                this.sign.setLine(this.row, new LiteralText(string));
-            }
-
+            this.doneButton.m_8691106();
             return true;
         } else {
-            return super.keyPressed(i, j, k);
+            return this.doneButton.m_4408824(i) ? true : super.keyPressed(i, j, k);
         }
     }
 
@@ -124,12 +112,9 @@ public class SignEditScreen extends Screen {
 
         GlStateManager.rotatef(h, 0.0F, 1.0F, 0.0F);
         GlStateManager.translatef(0.0F, -1.0625F, 0.0F);
-        if (this.ticks / 6 % 2 == 0) {
-            this.sign.currentRow = this.row;
-        }
-
+        this.sign.m_2756086(this.row, this.doneButton.m_6534675(), this.doneButton.m_2524530(), this.ticks / 6 % 2 == 0);
         BlockEntityRenderDispatcher.INSTANCE.render(this.sign, -0.5, -0.75, -0.5, 0.0F);
-        this.sign.currentRow = -1;
+        this.sign.m_6783021();
         GlStateManager.popMatrix();
         super.render(i, j, f);
     }

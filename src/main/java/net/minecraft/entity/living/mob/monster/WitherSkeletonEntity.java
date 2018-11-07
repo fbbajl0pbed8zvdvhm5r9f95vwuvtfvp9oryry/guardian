@@ -17,6 +17,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -78,8 +79,10 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        EntityData entityData2 = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        EntityData entityData2 = super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(4.0);
         this.updateAttackType();
         return entityData2;

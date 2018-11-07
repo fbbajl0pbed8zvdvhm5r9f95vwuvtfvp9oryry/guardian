@@ -63,6 +63,7 @@ public class SpawnPlacement {
         register(EntityType.GIANT, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES);
         register(EntityType.HORSE, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES);
         register(EntityType.HUSK, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES);
+        register(EntityType.f_1709052, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES);
         register(EntityType.LLAMA, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES);
         register(EntityType.MAGMA_CUBE, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES);
         register(EntityType.MOOSHROOM, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES);

@@ -35,6 +35,7 @@ import net.minecraft.state.State;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.Property;
 import net.minecraft.tag.Tag;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -190,7 +191,11 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
     }
 
     public VoxelShape getCollisionShape(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().getCollisionShape(this, blockView, blockPos);
+        return this.m_5027221(blockView, blockPos, C_2273071.m_3265165());
+    }
+
+    public VoxelShape m_5027221(BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
+        return this.getBlock().getCollisionShape(this, blockView, blockPos, c_2273071);
     }
 
     public VoxelShape getOcclusionShape(BlockView blockView, BlockPos blockPos) {
@@ -303,13 +308,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().ticksRandomly(this);
     }
 
+    public BlockSounds m_2759403() {
+        return this.getBlock().getSounds(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockPos blockPos) {
         return this.getBlock().getSeed(this, blockPos);
-    }
-
-    public BlockSounds m_2759403() {
-        return this.getBlock().getSounds(this);
     }
 
     public static <T> BlockState m_3594061(Dynamic<T> dynamic) {

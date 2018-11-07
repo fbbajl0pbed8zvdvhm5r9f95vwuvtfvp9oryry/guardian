@@ -29,6 +29,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -162,10 +163,12 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
         this.circlingCenter = new BlockPos(this).up(5);
         this.setPhantomSize(0);
-        return super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+        return super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
     }
 
     @Override

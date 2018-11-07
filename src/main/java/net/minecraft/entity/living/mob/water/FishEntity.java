@@ -24,6 +24,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -55,10 +56,10 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
         BlockPos blockPos = new BlockPos(this);
         return worldAccess.getBlockState(blockPos).getBlock() == Blocks.WATER && worldAccess.getBlockState(blockPos.up()).getBlock() == Blocks.WATER
-            ? super.canSpawn(worldAccess, bl)
+            ? super.canSpawn(worldAccess, c_6558498)
             : false;
     }
 

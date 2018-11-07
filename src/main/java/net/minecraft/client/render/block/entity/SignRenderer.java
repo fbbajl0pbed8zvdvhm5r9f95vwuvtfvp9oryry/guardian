@@ -2,6 +2,9 @@ package net.minecraft.client.render.block.entity;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -74,11 +77,24 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
                     return list.isEmpty() ? "" : list.get(0).getFormattedString();
                 });
                 if (string != null) {
-                    if (l == signBlockEntity.currentRow) {
-                        string = "> " + string + " <";
-                    }
-
                     textRenderer.draw(string, -textRenderer.getWidth(string) / 2, l * 10 - signBlockEntity.lines.length * 5, k);
+                    if (l == signBlockEntity.m_1320115() && signBlockEntity.m_2221635() >= 0) {
+                        int m = textRenderer.getWidth(string.substring(0, Math.max(Math.min(signBlockEntity.m_2221635(), string.length()), 0)));
+                        int n = textRenderer.isBidirectional() ? -1 : 1;
+                        int o = (m - textRenderer.getWidth(string) / 2) * n;
+                        int p = l * 10 - signBlockEntity.lines.length * 5;
+                        if (signBlockEntity.m_1572083()) {
+                            textRenderer.draw("_", o, p, k);
+                        }
+
+                        if (signBlockEntity.m_2864102() != signBlockEntity.m_2221635()) {
+                            int q = Math.min(signBlockEntity.m_2221635(), signBlockEntity.m_2864102());
+                            int r = Math.max(signBlockEntity.m_2221635(), signBlockEntity.m_2864102());
+                            int s = (textRenderer.getWidth(string.substring(0, q)) - textRenderer.getWidth(string) / 2) * n;
+                            int t = (textRenderer.getWidth(string.substring(0, r)) - textRenderer.getWidth(string) / 2) * n;
+                            this.m_6441722(Math.min(s, t), p, Math.max(s, t), p + textRenderer.fontHeight);
+                        }
+                    }
                 }
             }
         }
@@ -108,6 +124,23 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         } else {
             return block != Blocks.DARK_OAK_STANDING_SIGN && block != Blocks.DARK_OAK_WALL_SIGN ? f_0091994 : f_7822150;
         }
+    }
+
+    private void m_6441722(int i, int j, int k, int l) {
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        GlStateManager.color4f(0.0F, 0.0F, 255.0F, 255.0F);
+        GlStateManager.disableTexture();
+        GlStateManager.enableColorLogicOp();
+        GlStateManager.logicOp(GlStateManager.o.OR_REVERSE);
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+        bufferBuilder.vertex(i, l, 0.0).nextVertex();
+        bufferBuilder.vertex(k, l, 0.0).nextVertex();
+        bufferBuilder.vertex(k, j, 0.0).nextVertex();
+        bufferBuilder.vertex(i, j, 0.0).nextVertex();
+        tessellator.end();
+        GlStateManager.disableColorLogicOp();
+        GlStateManager.enableTexture();
     }
 }
 

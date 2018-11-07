@@ -131,7 +131,7 @@ public class PlayerAdvancements {
                     dynamic = dynamic.set("DataVersion", dynamic.createInt(1343));
                 }
 
-                dynamic = this.server.getDataFixerUpper().update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.getInt("DataVersion"), 1907);
+                dynamic = this.server.getDataFixerUpper().update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.getInt("DataVersion"), 1908);
                 dynamic = dynamic.remove("DataVersion");
                 Map<Identifier, AdvancementProgress> map = GSON.getAdapter(TYPE_TOKEN).fromJsonTree(dynamic.getValue());
                 if (map == null) {
@@ -175,7 +175,7 @@ public class PlayerAdvancements {
         }
 
         JsonElement jsonElement = GSON.toJsonTree(map);
-        jsonElement.getAsJsonObject().addProperty("DataVersion", 1907);
+        jsonElement.getAsJsonObject().addProperty("DataVersion", 1908);
 
         try (
             OutputStream outputStream = new FileOutputStream(this.file);

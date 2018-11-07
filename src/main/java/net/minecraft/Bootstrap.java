@@ -58,6 +58,7 @@ import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.DebugPrintStreamLogger;
 import net.minecraft.util.PrintStreamLogger;
 import net.minecraft.util.math.BlockPos;
@@ -180,7 +181,15 @@ public class Bootstrap {
                 Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
                 EntityType<?> entityType = ((SpawnEggItem)itemStack.getItem()).getType(itemStack.getNbt());
                 if (entityType != null) {
-                    entityType.spawn(iBlockSource.getWorld(), itemStack, null, iBlockSource.getPos().offset(direction), direction != Direction.UP, false);
+                    entityType.spawn(
+                        iBlockSource.getWorld(),
+                        itemStack,
+                        null,
+                        iBlockSource.getPos().offset(direction),
+                        C_6558498.f_2365953,
+                        direction != Direction.UP,
+                        false
+                    );
                 }
 
                 itemStack.decrease(1);
@@ -425,7 +434,7 @@ public class Bootstrap {
                     BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
 
                     for (SheepEntity sheepEntity : world.getEntities(SheepEntity.class, new Box(blockPos))) {
-                        if (!sheepEntity.removed && sheepEntity.getHealth() > 0.0F && !sheepEntity.isSheared() && !sheepEntity.isBaby()) {
+                        if (sheepEntity.isAlive() && !sheepEntity.isSheared() && !sheepEntity.isBaby()) {
                             sheepEntity.m_0733586();
                             if (itemStack.takeDamage(1, world.random, null)) {
                                 itemStack.setSize(0);

@@ -109,5 +109,9 @@ public class FlowerPotBlock extends Block {
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
+
+    public Block m_4037381() {
+        return this.content;
+    }
 }
 

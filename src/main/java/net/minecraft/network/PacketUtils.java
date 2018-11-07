@@ -10,7 +10,7 @@ public class PacketUtils {
         ensureOnSameThread(packet, packetHandler, serverWorld.getServer());
     }
 
-    public static <T extends PacketHandler> void ensureOnSameThread(Packet<T> packet, T packetHandler, BlockableEventLoop blockableEventLoop) throws DifferentThreadException {
+    public static <T extends PacketHandler> void ensureOnSameThread(Packet<T> packet, T packetHandler, BlockableEventLoop<?> blockableEventLoop) throws DifferentThreadException {
         if (!blockableEventLoop.isOnSameThread()) {
             blockableEventLoop.submitAsync(() -> packet.handle(packetHandler));
             throw DifferentThreadException.INSTANCE;

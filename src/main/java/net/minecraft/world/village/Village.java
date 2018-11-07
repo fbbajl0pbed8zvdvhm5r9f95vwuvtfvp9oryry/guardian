@@ -22,6 +22,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.GameProfileCache;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -79,9 +80,9 @@ public class Village {
         for (int i = 0; i < 10; i++) {
             BlockPos blockPos2 = blockPos.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
             if (this.contains(blockPos2)) {
-                IronGolemEntity ironGolemEntity = EntityType.IRON_GOLEM.m_9068353(this.world, null, null, null, blockPos2, false, false);
+                IronGolemEntity ironGolemEntity = EntityType.IRON_GOLEM.m_9068353(this.world, null, null, null, blockPos2, C_6558498.f_9632671, false, false);
                 if (ironGolemEntity != null) {
-                    if (ironGolemEntity.canSpawn(this.world, false) && ironGolemEntity.isUnobstructed(this.world)) {
+                    if (ironGolemEntity.canSpawn(this.world, C_6558498.f_9632671) && ironGolemEntity.isUnobstructed(this.world)) {
                         this.world.addEntity(ironGolemEntity);
                         return ironGolemEntity;
                     }

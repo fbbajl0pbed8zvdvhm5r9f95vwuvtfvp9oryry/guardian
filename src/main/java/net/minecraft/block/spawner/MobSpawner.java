@@ -14,6 +14,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.IdentifierException;
 import net.minecraft.text.StringUtils;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -127,9 +128,9 @@ public abstract class MobSpawner {
 
                     MobEntity mobEntity = entity instanceof MobEntity ? (MobEntity)entity : null;
                     entity.setPositionAndAngles(entity.x, entity.y, entity.z, world.random.nextFloat() * 360.0F, 0.0F);
-                    if (mobEntity == null || mobEntity.canSpawn(world, true) && mobEntity.m_5110928()) {
+                    if (mobEntity == null || mobEntity.canSpawn(world, C_6558498.f_3372839) && mobEntity.m_5110928()) {
                         if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && entity instanceof MobEntity) {
-                            ((MobEntity)entity).initialize(world, world.getLocalDifficulty(new BlockPos(entity)), null, null);
+                            ((MobEntity)entity).initialize(world, world.getLocalDifficulty(new BlockPos(entity)), C_6558498.f_3372839, null, null);
                         }
 
                         AnvilChunkStorage.addEntityWithPassengers(entity, world);
@@ -232,7 +233,8 @@ public abstract class MobSpawner {
         if (this.displayEntity == null) {
             this.displayEntity = AnvilChunkStorage.loadEntity(this.spawnEntry.getProperties(), this.getWorld(), false);
             if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && this.displayEntity instanceof MobEntity) {
-                ((MobEntity)this.displayEntity).initialize(this.getWorld(), this.getWorld().getLocalDifficulty(new BlockPos(this.displayEntity)), null, null);
+                ((MobEntity)this.displayEntity)
+                    .initialize(this.getWorld(), this.getWorld().getLocalDifficulty(new BlockPos(this.displayEntity)), C_6558498.f_3372839, null, null);
             }
         }
 

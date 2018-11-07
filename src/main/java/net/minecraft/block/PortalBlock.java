@@ -18,6 +18,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -56,7 +57,7 @@ public class PortalBlock extends Block {
             }
 
             if (i > 0 && !world.getBlockState(blockPos2.up()).isSolid()) {
-                Entity entity = EntityType.ZOMBIE_PIGMAN.m_6566248(world, null, null, null, blockPos2.up(), false, false);
+                Entity entity = EntityType.ZOMBIE_PIGMAN.m_6566248(world, null, null, null, blockPos2.up(), C_6558498.f_9632671, false, false);
                 if (entity != null) {
                     entity.portalCooldown = entity.getPortalCooldown();
                 }
@@ -247,6 +248,7 @@ public class PortalBlock extends Block {
         private final Direction right;
         private final Direction left;
         private int foundPortalBlocks;
+        @Nullable
         private BlockPos bottomLeft;
         private int height;
         private int width;

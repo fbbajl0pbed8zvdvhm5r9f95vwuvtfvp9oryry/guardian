@@ -16,6 +16,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -102,7 +103,7 @@ public interface WorldView extends BlockBiomeView {
         return this.isUnobstructed(entity, VoxelShapes.block(box));
     }
 
-    default Stream<VoxelShape> getBlockCollisions(VoxelShape voxelShape, VoxelShape voxelShape2, boolean bl) {
+    default Stream<VoxelShape> getBlockCollisions(@Nullable Entity entity, VoxelShape voxelShape, VoxelShape voxelShape2, boolean bl) {
         int i = MathHelper.floor(voxelShape.min(Direction.Axis.X)) - 1;
         int j = MathHelper.ceil(voxelShape.max(Direction.Axis.X)) + 1;
         int k = MathHelper.floor(voxelShape.min(Direction.Axis.Y)) - 1;
@@ -114,6 +115,7 @@ public interface WorldView extends BlockBiomeView {
         VoxelSet voxelSet = new BitSetVoxelSet(j - i, l - k, n - m);
         java.util.function.Predicate<VoxelShape> predicate = voxelShape2x -> !voxelShape2x.isEmpty()
             && VoxelShapes.overlap(voxelShape, voxelShape2x, BooleanOp.AND);
+        C_2273071 c_2273071 = C_2273071.m_5299361(entity);
         Stream<VoxelShape> stream = StreamSupport.stream(BlockPos.Mutable.iterateRegionMutable(i, k, m, j - 1, l - 1, n - 1).spliterator(), false)
             .map(mutable -> {
                 int o = mutable.getX();
@@ -127,7 +129,7 @@ public interface WorldView extends BlockBiomeView {
                     if (bl && !bl2 && !worldBorder.contains(mutable)) {
                         voxelShape3 = VoxelShapes.block();
                     } else {
-                        voxelShape3 = this.getBlockState(mutable).getCollisionShape(this, mutable);
+                        voxelShape3 = this.getBlockState(mutable).m_5027221(this, mutable, c_2273071);
                     }
 
                     VoxelShape voxelShape4 = voxelShape2.move(-o, -p, -q);
@@ -170,7 +172,7 @@ public interface WorldView extends BlockBiomeView {
             entity.setOutsideWorldBorder(!bl2);
         }
 
-        return this.getBlockCollisions(voxelShape, voxelShape2, bl2);
+        return this.getBlockCollisions(entity, voxelShape, voxelShape2, bl2);
     }
 
     default boolean collidesWithBorder(Entity entity) {

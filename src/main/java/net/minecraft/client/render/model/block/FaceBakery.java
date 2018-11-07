@@ -13,6 +13,7 @@ import net.minecraft.unmapped.C_2900924;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.gen.noise.ImprovedNoise;
 
 @Environment(EnvType.CLIENT)
 public class FaceBakery {
@@ -59,10 +60,31 @@ public class FaceBakery {
             blockElementTexture = this.applyFixup(blockElementFace.textureCoords, direction, modelState.getRotation());
         }
 
+        float[] fs = new float[blockElementTexture.coordinates.length];
+        System.arraycopy(blockElementTexture.coordinates, 0, fs, 0, fs.length);
+        float f = (
+                blockElementTexture.coordinates[0]
+                    + blockElementTexture.coordinates[0]
+                    + blockElementTexture.coordinates[2]
+                    + blockElementTexture.coordinates[2]
+            )
+            / 4.0F;
+        float g = (
+                blockElementTexture.coordinates[1]
+                    + blockElementTexture.coordinates[1]
+                    + blockElementTexture.coordinates[3]
+                    + blockElementTexture.coordinates[3]
+            )
+            / 4.0F;
+        blockElementTexture.coordinates[0] = (float)ImprovedNoise.lerp(0.004, blockElementTexture.coordinates[0], f);
+        blockElementTexture.coordinates[2] = (float)ImprovedNoise.lerp(0.004, blockElementTexture.coordinates[2], f);
+        blockElementTexture.coordinates[1] = (float)ImprovedNoise.lerp(0.004, blockElementTexture.coordinates[1], g);
+        blockElementTexture.coordinates[3] = (float)ImprovedNoise.lerp(0.004, blockElementTexture.coordinates[3], g);
         int[] is = this.bakeVertices(
             blockElementTexture, textureAtlasSprite, direction, this.getShape(vector3f, vector3f2), modelState.getRotation(), blockElementRotation, bl
         );
         Direction direction2 = getFacing(is);
+        System.arraycopy(fs, 0, blockElementTexture.coordinates, 0, fs.length);
         if (blockElementRotation == null) {
             this.calculateWinding(is, direction2);
         }

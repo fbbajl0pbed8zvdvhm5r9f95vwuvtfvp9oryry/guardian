@@ -51,6 +51,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -317,7 +318,7 @@ public class ZombieEntity extends MonsterEntity {
                             && !this.world.containsFluid(zombieEntity.getShape())) {
                             this.world.addEntity(zombieEntity);
                             zombieEntity.setAttackTarget(livingEntity);
-                            zombieEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null, null);
+                            zombieEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(zombieEntity)), C_6558498.f_4931063, null, null);
                             this.getAttribute(REINFORCEMENTS_ATTRIBUTE)
                                 .addModifier(new AttributeModifier("Zombie reinforcement caller charge", -0.05F, AttributeModifier.C_7000130.f_2317834));
                             zombieEntity.getAttribute(REINFORCEMENTS_ATTRIBUTE)
@@ -432,7 +433,9 @@ public class ZombieEntity extends MonsterEntity {
             ZombieVillagerEntity zombieVillagerEntity = new ZombieVillagerEntity(this.world);
             zombieVillagerEntity.copyPositionAndRotationFrom(villagerEntity);
             this.world.removeEntity(villagerEntity);
-            zombieVillagerEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), new ZombieEntity.Data(false), null);
+            zombieVillagerEntity.initialize(
+                this.world, this.world.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), C_6558498.f_8644224, new ZombieEntity.Data(false), null
+            );
             zombieVillagerEntity.setProfession(villagerEntity.getProfession());
             zombieVillagerEntity.setBaby(villagerEntity.isBaby());
             zombieVillagerEntity.setNoAi(villagerEntity.isNoAi());
@@ -463,8 +466,10 @@ public class ZombieEntity extends MonsterEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        entityData = super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
         float f = localDifficulty.getMultiplier();
         this.setCanPickupLoot(this.random.nextFloat() < 0.55F * f);
         if (entityData == null) {
@@ -485,7 +490,7 @@ public class ZombieEntity extends MonsterEntity {
                 } else if (worldAccess.getRandom().nextFloat() < 0.05) {
                     ChickenEntity chickenEntity2 = new ChickenEntity(this.world);
                     chickenEntity2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-                    chickenEntity2.initialize(worldAccess, localDifficulty, null, null);
+                    chickenEntity2.initialize(worldAccess, localDifficulty, C_6558498.f_2429976, null, null);
                     chickenEntity2.setHasJockey(true);
                     worldAccess.addEntity(chickenEntity2);
                     this.startRiding(chickenEntity2);

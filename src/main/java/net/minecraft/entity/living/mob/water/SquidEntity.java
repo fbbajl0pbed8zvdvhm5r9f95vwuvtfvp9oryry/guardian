@@ -17,6 +17,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -192,7 +193,7 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
+    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
         return this.y > 45.0 && this.y < worldAccess.getSeaLevel();
     }
 

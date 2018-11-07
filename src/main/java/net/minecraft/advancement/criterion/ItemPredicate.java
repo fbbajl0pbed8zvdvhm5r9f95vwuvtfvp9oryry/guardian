@@ -65,6 +65,10 @@ public class ItemPredicate {
     }
 
     public boolean matches(ItemStack itemStack) {
+        if (this == ANY) {
+            return true;
+        }
+
         if (this.tag != null && !this.tag.contains(itemStack.getItem())) {
             return false;
         }

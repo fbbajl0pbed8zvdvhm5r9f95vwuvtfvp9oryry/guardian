@@ -795,11 +795,10 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         GlStateManager.clear(16640, Minecraft.IS_MAC);
         this.minecraft.m_2080361().swap("camera");
         this.setupCamera(f);
-        Camera.setup(this.minecraft.player, this.minecraft.options.perspective == 2, this.renderDistance);
-        this.minecraft.m_2080361().swap("frustum");
-        Frustum.getInstance();
+        FrustumData frustumData = Frustum.getInstance();
+        Camera.setup(this.minecraft.player, this.minecraft.options.perspective == 2, this.renderDistance, frustumData);
         this.minecraft.m_2080361().swap("culling");
-        Culler culler = new FrustumCuller();
+        Culler culler = new FrustumCuller(frustumData);
         Entity entity = this.minecraft.getCamera();
         double d = entity.prevX + (entity.x - entity.prevX) * f;
         double e = entity.prevY + (entity.y - entity.prevY) * f;

@@ -38,6 +38,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -148,8 +149,10 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
 
     @Nullable
     @Override
-    public EntityData initialize(WorldAccess worldAccess, LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
-        entityData = super.initialize(worldAccess, localDifficulty, entityData, nbtCompound);
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        entityData = super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
         this.updateAttackType();

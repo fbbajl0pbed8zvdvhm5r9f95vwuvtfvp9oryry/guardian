@@ -11,6 +11,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -1405,7 +1406,7 @@ public class OceanMonumentPieces {
                 ElderGuardianEntity elderGuardianEntity = new ElderGuardianEntity(worldAccess.getWorld());
                 elderGuardianEntity.heal(elderGuardianEntity.getMaxHealth());
                 elderGuardianEntity.setPositionAndAngles(l + 0.5, m, n + 0.5, 0.0F, 0.0F);
-                elderGuardianEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(elderGuardianEntity)), null, null);
+                elderGuardianEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(elderGuardianEntity)), C_6558498.f_9632671, null, null);
                 worldAccess.addEntity(elderGuardianEntity);
                 return true;
             } else {

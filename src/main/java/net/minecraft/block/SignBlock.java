@@ -7,12 +7,12 @@ import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.unmapped.C_1435238;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -20,7 +20,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
-public abstract class SignBlock extends BlockWithBlockEntity implements Bucketable, LiquidBlockContainer {
+public abstract class SignBlock extends BlockWithBlockEntity implements C_1435238 {
     public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
     protected static final VoxelShape SHAPE = Block.block(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
 
@@ -102,37 +102,8 @@ public abstract class SignBlock extends BlockWithBlockEntity implements Bucketab
     }
 
     @Override
-    public Fluid takeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
-        if (blockState.get(WATERLOGGED)) {
-            worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, false), 3);
-            return Fluids.WATER;
-        } else {
-            return Fluids.EMPTY;
-        }
-    }
-
-    @Override
     public FluidState getFluidState(BlockState blockState) {
         return blockState.get(WATERLOGGED) ? Fluids.WATER.asSource(false) : super.getFluidState(blockState);
-    }
-
-    @Override
-    public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-        return !blockState.get(WATERLOGGED) && fluid == Fluids.WATER;
-    }
-
-    @Override
-    public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.WATER) {
-            if (!worldAccess.isClient()) {
-                worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, true), 3);
-                worldAccess.getFluidTicks().scheduleTick(blockPos, fluidState.getFluid(), fluidState.getFluid().getTickRate(worldAccess));
-            }
-
-            return true;
-        } else {
-            return false;
-        }
     }
 }
 

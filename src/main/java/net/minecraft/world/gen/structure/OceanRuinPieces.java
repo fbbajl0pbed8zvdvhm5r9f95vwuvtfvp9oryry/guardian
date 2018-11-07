@@ -16,6 +16,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -266,7 +267,7 @@ public class OceanRuinPieces {
                 DrownedEntity drownedEntity = new DrownedEntity(worldAccess.getWorld());
                 drownedEntity.setPersistent();
                 drownedEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                drownedEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(blockPos), null, null);
+                drownedEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(blockPos), C_6558498.f_9632671, null, null);
                 worldAccess.addEntity(drownedEntity);
                 if (blockPos.getY() > worldAccess.getSeaLevel()) {
                     worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);

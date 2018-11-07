@@ -111,24 +111,20 @@ public class C_3262860 extends C_6060177 {
         boolean bl = playerEntity.abilities.creativeMode;
         int i = EnchantmentHelper.getLevel(Enchantments.f_9443332, itemStack);
         int j = i == 0 ? 1 : 3;
-        if (itemStack2.isEmpty()) {
-            ItemStack itemStack3 = this.m_8671821(playerEntity);
-            ItemStack itemStack4 = itemStack3.copy();
+        ItemStack itemStack3 = itemStack2.isEmpty() ? this.m_8671821(playerEntity) : itemStack2;
+        ItemStack itemStack4 = itemStack3.copy();
 
-            for (int k = 0; k < j; k++) {
-                if (k > 0) {
-                    itemStack3 = itemStack4.copy();
-                }
-
-                if (itemStack3.isEmpty() && bl) {
-                    itemStack3 = new ItemStack(Items.ARROW);
-                    itemStack4 = itemStack3.copy();
-                }
-
-                this.m_6687806(playerEntity, itemStack, itemStack3, k > 0);
+        for (int k = 0; k < j; k++) {
+            if (k > 0) {
+                itemStack3 = itemStack4.copy();
             }
-        } else {
-            this.m_6687806(playerEntity, itemStack, itemStack2, false);
+
+            if (itemStack3.isEmpty() && bl) {
+                itemStack3 = new ItemStack(Items.ARROW);
+                itemStack4 = itemStack3.copy();
+            }
+
+            this.m_6687806(playerEntity, itemStack, itemStack3, k > 0);
         }
     }
 

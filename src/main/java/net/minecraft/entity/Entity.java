@@ -720,7 +720,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 double ib = this.x - n;
                 double jb = this.y - o;
                 double kb = this.z - p;
-                if (block2 != Blocks.LADDER) {
+                if (block2 != Blocks.LADDER && block2 != Blocks.SCAFFOLDING) {
                     jb = 0.0;
                 }
 

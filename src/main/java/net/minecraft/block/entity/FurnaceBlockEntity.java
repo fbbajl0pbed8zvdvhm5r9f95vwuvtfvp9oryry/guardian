@@ -116,6 +116,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         setFuelTime(map, Items.CROSSBOW, 300);
         setFuelTime(map, Blocks.BAMBOO, 50);
         setFuelTime(map, Blocks.DEADBUSH, 100);
+        setFuelTime(map, Blocks.SCAFFOLDING, 50);
         return map;
     }
 

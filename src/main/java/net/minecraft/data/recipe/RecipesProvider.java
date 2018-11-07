@@ -4034,6 +4034,14 @@ public class RecipesProvider implements DataProvider {
             .m_6921980(Items.ENCHANTED_GOLDEN_APPLE)
             .m_6387205("has_enchanted_golden_apple", this.m_6256906(Items.ENCHANTED_GOLDEN_APPLE))
             .m_8609558(consumer);
+        C_3944992.m_8302682(Blocks.SCAFFOLDING, 6)
+            .m_4915488('~', Items.STRING)
+            .m_4915488('I', Blocks.BAMBOO)
+            .m_9416427("I~I")
+            .m_9416427("I I")
+            .m_9416427("I I")
+            .m_9422627("has_bamboo", this.m_6256906(Blocks.BAMBOO))
+            .m_5257642(consumer);
         C_5668481.m_6582269(RecipeSerializers.DYE_ARMOR).m_3522366(consumer, "armor_dye");
         C_5668481.m_6582269(RecipeSerializers.BANNER_DUPLICATE).m_3522366(consumer, "banner_duplicate");
         C_5668481.m_6582269(RecipeSerializers.CLONE_BOOK).m_3522366(consumer, "book_cloning");

@@ -16,6 +16,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -41,7 +42,7 @@ public class FishBucketItem extends BucketItem {
     }
 
     private void spawn(World world, ItemStack itemStack, BlockPos blockPos) {
-        Entity entity = this.type.spawn(world, itemStack, null, blockPos, true, false);
+        Entity entity = this.type.spawn(world, itemStack, null, blockPos, C_6558498.f_2310530, true, false);
         if (entity != null) {
             ((FishEntity)entity).setFromBucket(true);
         }

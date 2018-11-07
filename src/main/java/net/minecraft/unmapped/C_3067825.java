@@ -74,7 +74,6 @@ public class C_3067825 extends AbstractRecipeMenu {
             public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
                 this.inventory.removeItem(0, 1);
                 this.inventory.removeItem(1, 1);
-                this.inventory.removeItem(0, 1);
                 this.inventory.setData(1, 0);
                 if (blockPos != null) {
                     C_3067825.this.f_1692844.playSound(null, blockPos, SoundEvents.f_8177619, SoundCategory.BLOCKS, 1.0F, 1.0F);
@@ -205,7 +204,7 @@ public class C_3067825 extends AbstractRecipeMenu {
                 }
 
                 inventorySlot.onQuickMoved(itemStack2, itemStack);
-            } else if (i != 1 && i != 0) {
+            } else if (i != 1 && i != 0 && i != 2) {
                 if (itemStack2.getItem() instanceof BannerItem) {
                     if (!this.moveItem(itemStack2, 0, 1, false)) {
                         return ItemStack.EMPTY;

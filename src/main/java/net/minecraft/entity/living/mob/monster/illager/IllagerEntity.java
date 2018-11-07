@@ -7,11 +7,11 @@ import net.minecraft.entity.MobType;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
-import net.minecraft.entity.living.mob.monster.MonsterEntity;
+import net.minecraft.unmapped.C_4118253;
 import net.minecraft.world.World;
 
-public abstract class IllagerEntity extends MonsterEntity {
-    protected static final DataAttribute<Byte> AGGRESSIVE = SyncedData.registerSerializer(IllagerEntity.class, DataSerializers.BYTE);
+public abstract class IllagerEntity extends C_4118253 {
+    private static final DataAttribute<Byte> AGGRESSIVE = SyncedData.registerSerializer(IllagerEntity.class, DataSerializers.BYTE);
 
     protected IllagerEntity(EntityType<?> entityType, World world) {
         super(entityType, world);

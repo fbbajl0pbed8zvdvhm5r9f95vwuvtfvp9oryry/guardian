@@ -20,6 +20,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -126,8 +127,8 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
-        return this.random.nextInt(20) == 0 && super.canSpawn(worldAccess, bl) && worldAccess.getDifficulty() != Difficulty.PEACEFUL;
+    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
+        return this.random.nextInt(20) == 0 && super.canSpawn(worldAccess, c_6558498) && worldAccess.getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Override

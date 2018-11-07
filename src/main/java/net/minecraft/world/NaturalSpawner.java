@@ -17,13 +17,13 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -86,8 +86,12 @@ public final class NaturalSpawner {
                                         }
 
                                         mobEntity.setPositionAndAngles(f, o, g, world.random.nextFloat() * 360.0F, 0.0F);
-                                        if ((d <= 16384.0 || !mobEntity.canDespawn()) && mobEntity.canSpawn(world, false) && mobEntity.isUnobstructed(world)) {
-                                            entityData = mobEntity.initialize(world, world.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
+                                        if ((d <= 16384.0 || !mobEntity.canDespawn())
+                                            && mobEntity.canSpawn(world, C_6558498.f_4203633)
+                                            && mobEntity.isUnobstructed(world)) {
+                                            entityData = mobEntity.initialize(
+                                                world, world.getLocalDifficulty(new BlockPos(mobEntity)), C_6558498.f_4203633, entityData, null
+                                            );
                                             if (mobEntity.isUnobstructed(world)) {
                                                 i++;
                                                 s++;
@@ -128,9 +132,8 @@ public final class NaturalSpawner {
     private static BlockPos getRandomPosInChunk(World world, WorldChunk worldChunk) {
         int i = worldChunk.chunkX * 16 + world.random.nextInt(16);
         int j = worldChunk.chunkZ * 16 + world.random.nextInt(16);
-        int k = worldChunk.getHeight(HeightMap.Type.LIGHT_BLOCKING, i, j) + 1;
-        int l = world.random.nextInt(k + 1);
-        return new BlockPos(i, l, j);
+        int k = world.random.nextInt(256);
+        return new BlockPos(i, k, j);
     }
 
     public static boolean canSpawnInside(BlockState blockState, FluidState fluidState) {
@@ -204,8 +207,10 @@ public final class NaturalSpawner {
                             double d = MathHelper.clamp(n, (double)k + mobEntity.width, k + 16.0 - mobEntity.width);
                             double e = MathHelper.clamp(o, (double)l + mobEntity.width, l + 16.0 - mobEntity.width);
                             mobEntity.setPositionAndAngles(d, blockPos.getY(), e, random.nextFloat() * 360.0F, 0.0F);
-                            if (mobEntity.canSpawn(worldAccess, false) && mobEntity.isUnobstructed(worldAccess)) {
-                                entityData = mobEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
+                            if (mobEntity.canSpawn(worldAccess, C_6558498.f_7959888) && mobEntity.isUnobstructed(worldAccess)) {
+                                entityData = mobEntity.initialize(
+                                    worldAccess, worldAccess.getLocalDifficulty(new BlockPos(mobEntity)), C_6558498.f_7959888, entityData, null
+                                );
                                 worldAccess.addEntity(mobEntity);
                                 bl = true;
                             }

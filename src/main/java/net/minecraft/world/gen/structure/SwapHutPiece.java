@@ -8,6 +8,7 @@ import net.minecraft.block.state.property.StairShape;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -98,7 +99,7 @@ public class SwapHutPiece extends TemplePiece {
                 WitchEntity witchEntity = new WitchEntity(worldAccess.getWorld());
                 witchEntity.setPersistent();
                 witchEntity.setPositionAndAngles(k + 0.5, l, m + 0.5, 0.0F, 0.0F);
-                witchEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(k, l, m)), null, null);
+                witchEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(k, l, m)), C_6558498.f_9632671, null, null);
                 worldAccess.addEntity(witchEntity);
             }
         }
@@ -117,7 +118,7 @@ public class SwapHutPiece extends TemplePiece {
                 OcelotEntity ocelotEntity = new OcelotEntity(worldAccess.getWorld());
                 ocelotEntity.setPersistent();
                 ocelotEntity.setPositionAndAngles(i + 0.5, j, k + 0.5, 0.0F, 0.0F);
-                ocelotEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(i, j, k)), null, null);
+                ocelotEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(i, j, k)), C_6558498.f_9632671, null, null);
                 worldAccess.addEntity(ocelotEntity);
             }
         }

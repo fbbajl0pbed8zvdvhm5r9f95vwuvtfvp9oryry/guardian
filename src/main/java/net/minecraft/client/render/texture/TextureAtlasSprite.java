@@ -200,12 +200,10 @@ public class TextureAtlasSprite {
         this.x = k;
         this.y = l;
         this.rotated = bl;
-        float f = (float)(0.01F / i);
-        float g = (float)(0.01F / j);
-        this.uMin = k / (float)i + f;
-        this.uMax = (k + this.width) / (float)i - f;
-        this.vMin = (float)l / j + g;
-        this.vMax = (float)(l + this.height) / j - g;
+        this.uMin = (float)k / i;
+        this.uMax = (float)(k + this.width) / i;
+        this.vMin = (float)l / j;
+        this.vMax = (float)(l + this.height) / j;
     }
 
     public int getWidth() {

@@ -18,6 +18,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -159,8 +160,8 @@ public class EndermiteEntity extends MonsterEntity {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
-        if (super.canSpawn(worldAccess, bl)) {
+    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
+        if (super.canSpawn(worldAccess, c_6558498)) {
             PlayerEntity playerEntity = worldAccess.getNearestPlayer(this, 5.0);
             return playerEntity == null;
         } else {

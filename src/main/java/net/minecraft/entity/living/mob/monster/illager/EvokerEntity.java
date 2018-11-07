@@ -27,6 +27,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -268,7 +269,7 @@ public class EvokerEntity extends IllagerSpellcaster {
                 BlockPos blockPos = new BlockPos(EvokerEntity.this).add(-2 + EvokerEntity.this.random.nextInt(5), 1, -2 + EvokerEntity.this.random.nextInt(5));
                 VexEntity vexEntity = new VexEntity(EvokerEntity.this.world);
                 vexEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                vexEntity.initialize(EvokerEntity.this.world, EvokerEntity.this.world.getLocalDifficulty(blockPos), null, null);
+                vexEntity.initialize(EvokerEntity.this.world, EvokerEntity.this.world.getLocalDifficulty(blockPos), C_6558498.f_2828750, null, null);
                 vexEntity.setSummoner(EvokerEntity.this);
                 vexEntity.setBounds(blockPos);
                 vexEntity.setTicksToLive(20 * (30 + EvokerEntity.this.random.nextInt(90)));

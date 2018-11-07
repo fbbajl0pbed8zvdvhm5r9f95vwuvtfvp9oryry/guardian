@@ -43,6 +43,7 @@ public class AxeItem extends MinerItem {
         Blocks.LIT_PUMPKIN,
         Blocks.MELON_BLOCK,
         Blocks.LADDER,
+        Blocks.SCAFFOLDING,
         Blocks.OAK_BUTTON,
         Blocks.SPRUCE_BUTTON,
         Blocks.BIRCH_BUTTON,

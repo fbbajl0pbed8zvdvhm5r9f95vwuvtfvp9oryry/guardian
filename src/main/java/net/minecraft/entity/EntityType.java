@@ -109,6 +109,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_3981729;
 import net.minecraft.unmapped.C_5466985;
 import net.minecraft.unmapped.C_5999260;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.unmapped.C_9609197;
 import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.DataFixes;
@@ -323,13 +324,16 @@ public class EntityType<T extends Entity> {
     }
 
     @Nullable
-    public Entity spawn(World world, @Nullable ItemStack itemStack, @Nullable PlayerEntity playerEntity, BlockPos blockPos, boolean bl, boolean bl2) {
+    public Entity spawn(
+        World world, @Nullable ItemStack itemStack, @Nullable PlayerEntity playerEntity, BlockPos blockPos, C_6558498 c_6558498, boolean bl, boolean bl2
+    ) {
         return this.m_6566248(
             world,
             itemStack == null ? null : itemStack.getNbt(),
             itemStack != null && itemStack.hasCustomHoverName() ? itemStack.getHoverName() : null,
             playerEntity,
             blockPos,
+            c_6558498,
             bl,
             bl2
         );
@@ -337,16 +341,30 @@ public class EntityType<T extends Entity> {
 
     @Nullable
     public T m_6566248(
-        World world, @Nullable NbtCompound nbtCompound, @Nullable Text text, @Nullable PlayerEntity playerEntity, BlockPos blockPos, boolean bl, boolean bl2
+        World world,
+        @Nullable NbtCompound nbtCompound,
+        @Nullable Text text,
+        @Nullable PlayerEntity playerEntity,
+        BlockPos blockPos,
+        C_6558498 c_6558498,
+        boolean bl,
+        boolean bl2
     ) {
-        T entity = this.m_9068353(world, nbtCompound, text, playerEntity, blockPos, bl, bl2);
+        T entity = this.m_9068353(world, nbtCompound, text, playerEntity, blockPos, c_6558498, bl, bl2);
         world.addEntity(entity);
         return entity;
     }
 
     @Nullable
     public T m_9068353(
-        World world, @Nullable NbtCompound nbtCompound, @Nullable Text text, @Nullable PlayerEntity playerEntity, BlockPos blockPos, boolean bl, boolean bl2
+        World world,
+        @Nullable NbtCompound nbtCompound,
+        @Nullable Text text,
+        @Nullable PlayerEntity playerEntity,
+        BlockPos blockPos,
+        C_6558498 c_6558498,
+        boolean bl,
+        boolean bl2
     ) {
         T entity = this.create(world);
         if (entity == null) {
@@ -368,7 +386,7 @@ public class EntityType<T extends Entity> {
             MobEntity mobEntity = (MobEntity)entity;
             mobEntity.headYaw = mobEntity.yaw;
             mobEntity.bodyYaw = mobEntity.yaw;
-            mobEntity.initialize(world, world.getLocalDifficulty(new BlockPos(mobEntity)), null, nbtCompound);
+            mobEntity.initialize(world, world.getLocalDifficulty(new BlockPos(mobEntity)), c_6558498, null, nbtCompound);
             mobEntity.playAmbientSound();
         }
 
@@ -502,7 +520,7 @@ public class EntityType<T extends Entity> {
             Type<?> type = null;
             if (this.serializable) {
                 try {
-                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1907)).getChoiceType(TypeReferences.ENTITY_TREE, string);
+                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1908)).getChoiceType(TypeReferences.ENTITY_TREE, string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

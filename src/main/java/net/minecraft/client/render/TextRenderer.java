@@ -21,12 +21,9 @@ import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class TextRenderer implements AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
     public int fontHeight = 9;
     public Random random = new Random();
     private final TextureManager textureManager;
@@ -386,6 +383,47 @@ public class TextRenderer implements AutoCloseable {
         }
 
         return l != k && m != -1 && m < l ? m : l;
+    }
+
+    public int m_8461406(String string, int i, int j, boolean bl) {
+        int k = j;
+        boolean bl2 = i < 0;
+        int l = Math.abs(i);
+
+        for (int m = 0; m < l; m++) {
+            if (bl2) {
+                while (bl && k > 0 && (string.charAt(k - 1) == ' ' || string.charAt(k - 1) == '\n')) {
+                    k--;
+                }
+
+                while (k > 0 && string.charAt(k - 1) != ' ' && string.charAt(k - 1) != '\n') {
+                    k--;
+                }
+            } else {
+                int n = string.length();
+                int o = string.indexOf(32, k);
+                int p = string.indexOf(10, k);
+                if (o == -1 && p == -1) {
+                    k = -1;
+                } else if (o != -1 && p != -1) {
+                    k = Math.min(o, p);
+                } else if (o != -1) {
+                    k = o;
+                } else {
+                    k = p;
+                }
+
+                if (k == -1) {
+                    k = n;
+                } else {
+                    while (bl && k < n && (string.charAt(k) == ' ' || string.charAt(k) == '\n')) {
+                        k++;
+                    }
+                }
+            }
+        }
+
+        return k;
     }
 
     public boolean isBidirectional() {

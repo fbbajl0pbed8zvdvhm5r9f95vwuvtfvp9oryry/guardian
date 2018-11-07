@@ -40,6 +40,24 @@ public final class Matrix4f {
         this.value[9] = 2.0F * (n - p);
     }
 
+    public Matrix4f(float[] fs) {
+        this(fs, false);
+    }
+
+    public Matrix4f(float[] fs, boolean bl) {
+        if (bl) {
+            this.value = new float[16];
+
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    this.value[i * 4 + j] = fs[j * 4 + i];
+                }
+            }
+        } else {
+            this.value = Arrays.copyOf(fs, fs.length);
+        }
+    }
+
     public Matrix4f(Matrix4f matrix4f) {
         this.value = Arrays.copyOf(matrix4f.value, 16);
     }

@@ -46,6 +46,7 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_8477337;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Id2ObjectBiMap;
@@ -89,7 +90,7 @@ public class Block implements ItemLike {
     protected final boolean hasCollision;
     private final boolean dynamicShape;
     @Nullable
-    private final Identifier lootTable;
+    private Identifier lootTable;
     @Nullable
     private String key;
     private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.StatePair>> OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
@@ -295,11 +296,11 @@ public class Block implements ItemLike {
     public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         switch (entityNavigationType) {
             case LAND:
-                return !isShapeFullBlock(this.getCollisionShape(blockState, blockView, blockPos));
+                return !isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos));
             case WATER:
                 return blockView.getFluidState(blockPos).is(FluidTags.WATER);
             case AIR:
-                return !isShapeFullBlock(this.getCollisionShape(blockState, blockView, blockPos));
+                return !isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos));
             default:
                 return false;
         }
@@ -398,7 +399,7 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         return this.hasCollision ? blockState.getShape(blockView, blockPos) : VoxelShapes.empty();
     }
 
@@ -502,19 +503,25 @@ public class Block implements ItemLike {
     }
 
     public Identifier getLootTable() {
-        return this.lootTable != null ? this.lootTable : BuiltInLootTables.EMPTY;
+        if (this.lootTable == null) {
+            Identifier identifier = Registry.BLOCK.getKey(this);
+            this.lootTable = new Identifier(identifier.getNamespace(), "blocks/" + identifier.getPath());
+        }
+
+        return this.lootTable;
     }
 
     @Deprecated
     public List<ItemStack> getDropItems(BlockState blockState, LootContext.Builder builder) {
-        if (this.lootTable != null) {
-            LootContext lootContext = builder.setParameter(LootContextParameters.BLOCK_STATE, blockState).build(C_8477337.f_6098315);
-            ServerWorld serverWorld = lootContext.getWorld();
-            LootTable lootTable = serverWorld.getServer().getLootTables().get(this.lootTable);
-            return lootTable.m_1949459(lootContext);
-        } else {
+        Identifier identifier = this.getLootTable();
+        if (identifier == BuiltInLootTables.EMPTY) {
             return Collections.emptyList();
         }
+
+        LootContext lootContext = builder.setParameter(LootContextParameters.BLOCK_STATE, blockState).build(C_8477337.f_6098315);
+        ServerWorld serverWorld = lootContext.getWorld();
+        LootTable lootTable = serverWorld.getServer().getLootTables().get(identifier);
+        return lootTable.m_1949459(lootContext);
     }
 
     public static List<ItemStack> getDropItems(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, @Nullable BlockEntity blockEntity) {
@@ -844,7 +851,6 @@ public class Block implements ItemLike {
         private float miningTime;
         private boolean ticksRandomly;
         private float slipperiness = 0.6F;
-        @Nullable
         private Identifier lootTable;
         private boolean dynamicShape;
 
@@ -873,12 +879,10 @@ public class Block implements ItemLike {
             properties.hasCollision = block.hasCollision;
             properties.ticksRandomly = block.ticksRandomly;
             properties.lightLevel = block.light;
-            properties.material = block.material;
             properties.color = block.mapColor;
             properties.sounds = block.sounds;
             properties.slipperiness = block.getSlipperiness();
             properties.dynamicShape = block.dynamicShape;
-            properties.lootTable = block.lootTable;
             return properties;
         }
 
@@ -927,8 +931,13 @@ public class Block implements ItemLike {
             return this;
         }
 
-        protected Block.Properties m_1386278(Identifier identifier) {
-            this.lootTable = identifier;
+        protected Block.Properties m_3557228() {
+            this.lootTable = BuiltInLootTables.EMPTY;
+            return this;
+        }
+
+        public Block.Properties m_2185917(Block block) {
+            this.lootTable = block.getLootTable();
             return this;
         }
     }

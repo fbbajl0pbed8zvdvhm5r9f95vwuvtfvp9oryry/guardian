@@ -66,24 +66,22 @@ public class ImprovedNoise extends Noise {
         int v = this.permutations[m + 1] + n;
         int w = this.permutations[v] + o;
         int x = this.permutations[v + 1] + o;
-        return this.lerp(
+        return lerp(
             r,
-            this.lerp(
+            lerp(
                 q,
-                this.lerp(p, this.gradientDot(this.permutations[t], g, h, i), this.gradientDot(this.permutations[w], g - 1.0, h, i)),
-                this.lerp(p, this.gradientDot(this.permutations[u], g, h - 1.0, i), this.gradientDot(this.permutations[x], g - 1.0, h - 1.0, i))
+                lerp(p, this.gradientDot(this.permutations[t], g, h, i), this.gradientDot(this.permutations[w], g - 1.0, h, i)),
+                lerp(p, this.gradientDot(this.permutations[u], g, h - 1.0, i), this.gradientDot(this.permutations[x], g - 1.0, h - 1.0, i))
             ),
-            this.lerp(
+            lerp(
                 q,
-                this.lerp(p, this.gradientDot(this.permutations[t + 1], g, h, i - 1.0), this.gradientDot(this.permutations[w + 1], g - 1.0, h, i - 1.0)),
-                this.lerp(
-                    p, this.gradientDot(this.permutations[u + 1], g, h - 1.0, i - 1.0), this.gradientDot(this.permutations[x + 1], g - 1.0, h - 1.0, i - 1.0)
-                )
+                lerp(p, this.gradientDot(this.permutations[t + 1], g, h, i - 1.0), this.gradientDot(this.permutations[w + 1], g - 1.0, h, i - 1.0)),
+                lerp(p, this.gradientDot(this.permutations[u + 1], g, h - 1.0, i - 1.0), this.gradientDot(this.permutations[x + 1], g - 1.0, h - 1.0, i - 1.0))
             )
         );
     }
 
-    public final double lerp(double d, double e, double f) {
+    public static double lerp(double d, double e, double f) {
         return e + d * (f - e);
     }
 
@@ -141,11 +139,11 @@ public class ImprovedNoise extends Noise {
                     o = this.permutations[n] + db;
                     p = this.permutations[y + 1] + 0;
                     q = this.permutations[p] + db;
-                    r = this.lerp(z, this.gradientDot(this.permutations[o], w, bb), this.gradientDot(this.permutations[q], w - 1.0, 0.0, bb));
-                    s = this.lerp(
+                    r = lerp(z, this.gradientDot(this.permutations[o], w, bb), this.gradientDot(this.permutations[q], w - 1.0, 0.0, bb));
+                    s = lerp(
                         z, this.gradientDot(this.permutations[o + 1], w, 0.0, bb - 1.0), this.gradientDot(this.permutations[q + 1], w - 1.0, 0.0, bb - 1.0)
                     );
-                    double fb = this.lerp(eb, r, s);
+                    double fb = lerp(eb, r, s);
                     ds[t++] += fb * u;
                 }
             }
@@ -204,25 +202,25 @@ public class ImprovedNoise extends Noise {
                             mb = this.permutations[wb + 1] + gc;
                             nb = this.permutations[mb] + bc;
                             ob = this.permutations[mb + 1] + bc;
-                            pb = this.lerp(xb, this.gradientDot(this.permutations[kb], ub, ec, zb), this.gradientDot(this.permutations[nb], ub - 1.0, ec, zb));
-                            qb = this.lerp(
+                            pb = lerp(xb, this.gradientDot(this.permutations[kb], ub, ec, zb), this.gradientDot(this.permutations[nb], ub - 1.0, ec, zb));
+                            qb = lerp(
                                 xb, this.gradientDot(this.permutations[lb], ub, ec - 1.0, zb), this.gradientDot(this.permutations[ob], ub - 1.0, ec - 1.0, zb)
                             );
-                            rb = this.lerp(
+                            rb = lerp(
                                 xb,
                                 this.gradientDot(this.permutations[kb + 1], ub, ec, zb - 1.0),
                                 this.gradientDot(this.permutations[nb + 1], ub - 1.0, ec, zb - 1.0)
                             );
-                            sb = this.lerp(
+                            sb = lerp(
                                 xb,
                                 this.gradientDot(this.permutations[lb + 1], ub, ec - 1.0, zb - 1.0),
                                 this.gradientDot(this.permutations[ob + 1], ub - 1.0, ec - 1.0, zb - 1.0)
                             );
                         }
 
-                        double ic = this.lerp(hc, pb, qb);
-                        double jc = this.lerp(hc, rb, sb);
-                        double kc = this.lerp(cc, ic, jc);
+                        double ic = lerp(hc, pb, qb);
+                        double jc = lerp(hc, rb, sb);
+                        double kc = lerp(cc, ic, jc);
                         ds[gb++] += kc * hb;
                     }
                 }

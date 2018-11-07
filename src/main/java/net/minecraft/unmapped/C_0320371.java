@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
@@ -28,12 +29,12 @@ public class C_0320371 implements DataProvider {
     private static final Logger f_6366812 = LogManager.getLogger();
     private static final Gson f_7689926 = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private final DataGenerator f_1634143;
-    private final List<Pair<Consumer<BiConsumer<Identifier, LootTable.C_7790605>>, LootContextParameterSet>> f_3875730 = ImmutableList.of(
-        Pair.of(new C_5692491(), C_8477337.f_7143492),
-        Pair.of(new C_8601446(), C_8477337.f_7167505),
-        Pair.of(new C_0401891(), C_8477337.f_0647671),
-        Pair.of(new C_2823217(), C_8477337.f_6098315),
-        Pair.of(new C_5804592(), C_8477337.f_5333490)
+    private final List<Pair<Supplier<Consumer<BiConsumer<Identifier, LootTable.C_7790605>>>, LootContextParameterSet>> f_3875730 = ImmutableList.of(
+        Pair.of(C_5692491::new, C_8477337.f_7143492),
+        Pair.of(C_8601446::new, C_8477337.f_7167505),
+        Pair.of(C_0401891::new, C_8477337.f_0647671),
+        Pair.of(C_2823217::new, C_8477337.f_6098315),
+        Pair.of(C_5804592::new, C_8477337.f_5333490)
     );
 
     public C_0320371(DataGenerator dataGenerator) {
@@ -44,7 +45,7 @@ public class C_0320371 implements DataProvider {
     public void run(HashCache hashCache) {
         Path path = this.f_1634143.getOutput();
         Map<Identifier, LootTable> map = Maps.newHashMap();
-        this.f_3875730.forEach(pair -> pair.getFirst().accept((identifierx, c_7790605) -> {
+        this.f_3875730.forEach(pair -> pair.getFirst().get().accept((identifierx, c_7790605) -> {
             if (map.put(identifierx, c_7790605.m_5693964(pair.getSecond()).m_7935385()) != null) {
                 throw new IllegalStateException("Duplicate loot table " + identifierx);
             }

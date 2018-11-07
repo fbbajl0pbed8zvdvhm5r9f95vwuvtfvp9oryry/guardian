@@ -14,6 +14,7 @@ import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
 import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -459,7 +460,7 @@ public class MansionPieces {
                 VindicatorEntity vindicatorEntity = new VindicatorEntity(worldAccess.getWorld());
                 vindicatorEntity.setPersistent();
                 vindicatorEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                vindicatorEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(vindicatorEntity)), null, null);
+                vindicatorEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(vindicatorEntity)), C_6558498.f_9632671, null, null);
                 worldAccess.addEntity(vindicatorEntity);
                 worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
             }

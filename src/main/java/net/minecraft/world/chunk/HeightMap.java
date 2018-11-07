@@ -14,7 +14,6 @@ import net.minecraft.world.BlockTagPredicate;
 import net.minecraft.world.NotLiquidPredicate;
 import net.minecraft.world.NotMotionBlockingNotLiquidPredicate;
 import net.minecraft.world.NotMotionBlockingPredicate;
-import net.minecraft.world.NotOpaquePredicate;
 import net.minecraft.world.Predicate;
 import net.minecraft.world.Predicates;
 
@@ -108,7 +107,6 @@ public class HeightMap {
     public enum Type {
         WORLD_SURFACE_WORLDGEN("WORLD_SURFACE_WG", HeightMap.Usage.WORLDGEN, BlockPredicate.of(Blocks.AIR)),
         OCEAN_FLOOR_WORLDGEN("OCEAN_FLOOR_WG", HeightMap.Usage.WORLDGEN, BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance()),
-        LIGHT_BLOCKING("LIGHT_BLOCKING", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotOpaquePredicate.getInstance()),
         MOTION_BLOCKING("MOTION_BLOCKING", HeightMap.Usage.f_5972482, BlockPredicate.of(Blocks.AIR), NotMotionBlockingNotLiquidPredicate.getInstance()),
         MOTION_BLOCKING_NO_LEAVES(
             "MOTION_BLOCKING_NO_LEAVES",

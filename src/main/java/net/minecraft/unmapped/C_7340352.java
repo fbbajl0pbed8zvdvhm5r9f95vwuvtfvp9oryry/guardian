@@ -6,10 +6,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.util.JsonUtils;
@@ -37,22 +39,29 @@ public class C_7340352 extends LootItemFunction {
         return this.f_5938334 != null ? ImmutableSet.of(this.f_5938334.m_5118136()) : ImmutableSet.of();
     }
 
+    public static UnaryOperator<Text> m_6511995(LootContext lootContext, @Nullable LootContext.EntityTarget entityTarget) {
+        if (entityTarget != null) {
+            Entity entity = lootContext.m_9437712(entityTarget.m_5118136());
+            if (entity != null) {
+                CommandSourceStack commandSourceStack = entity.createCommandSourceStack().withPermissions(2);
+                return text -> {
+                    try {
+                        return TextUtils.m_2905418(commandSourceStack, text, entity);
+                    } catch (CommandSyntaxException commandSyntaxException) {
+                        f_0140354.warn("Failed to resolve text component", commandSyntaxException);
+                        return text;
+                    }
+                };
+            }
+        }
+
+        return text -> text;
+    }
+
     @Override
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
         if (this.f_6802291 != null) {
-            Text text = this.f_6802291;
-            if (this.f_5938334 != null) {
-                Entity entity = lootContext.m_9437712(this.f_5938334.m_5118136());
-                if (entity != null) {
-                    try {
-                        text = TextUtils.m_2905418(entity.createCommandSourceStack(), text, entity);
-                    } catch (CommandSyntaxException commandSyntaxException) {
-                        f_0140354.warn("Failed to resolve text component", commandSyntaxException);
-                    }
-                }
-            }
-
-            itemStack.setHoverName(text);
+            itemStack.setHoverName(m_6511995(lootContext, this.f_5938334).apply(this.f_6802291));
         }
 
         return itemStack;

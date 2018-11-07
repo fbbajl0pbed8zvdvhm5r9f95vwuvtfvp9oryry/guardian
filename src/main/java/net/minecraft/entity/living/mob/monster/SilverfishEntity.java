@@ -19,6 +19,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -129,8 +130,8 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     @Override
-    public boolean canSpawn(WorldAccess worldAccess, boolean bl) {
-        if (super.canSpawn(worldAccess, bl)) {
+    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
+        if (super.canSpawn(worldAccess, c_6558498)) {
             PlayerEntity playerEntity = worldAccess.getNearestNonCreativePlayer(this, 5.0);
             return playerEntity == null;
         } else {

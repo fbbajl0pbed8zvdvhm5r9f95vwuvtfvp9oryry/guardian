@@ -70,7 +70,9 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
         Biomes.COLD_OCEAN,
         Biomes.DEEP_LUKEWARM_OCEAN,
         Biomes.DEEP_COLD_OCEAN,
-        Biomes.DEEP_FROZEN_OCEAN
+        Biomes.DEEP_FROZEN_OCEAN,
+        Biomes.f_7596779,
+        Biomes.f_8514733
     };
     private static final EntityType<?>[] MOBS_TO_KILL = new EntityType[]{
         EntityType.CAVE_SPIDER,
@@ -96,7 +98,9 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
         EntityType.ZOMBIE,
         EntityType.ZOMBIE_VILLAGER,
         EntityType.PHANTOM,
-        EntityType.DROWNED
+        EntityType.DROWNED,
+        EntityType.f_8352723,
+        EntityType.f_1709052
     };
 
     public void accept(Consumer<Advancement> consumer) {

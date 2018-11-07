@@ -1012,7 +1012,7 @@ public abstract class LivingEntity extends Entity {
             this.getDamageTracker().resetStatus();
             if (!this.world.isClient) {
                 this.m_6911118(damageSource);
-                if (livingEntity instanceof WitherEntity) {
+                if (livingEntity instanceof WitherEntity && this.world.getGameRules().getBoolean("mobGriefing")) {
                     BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
                     BlockState blockState = Blocks.WITHER_ROSE.defaultState();
                     if (this.world.getBlockState(blockPos).isAir() && blockState.canSurvive(this.world, blockPos)) {
@@ -1106,17 +1106,19 @@ public abstract class LivingEntity extends Entity {
     }
 
     public boolean isClimbing() {
-        int i = MathHelper.floor(this.x);
-        int j = MathHelper.floor(this.getShape().minY);
-        int k = MathHelper.floor(this.z);
         if (this instanceof PlayerEntity && ((PlayerEntity)this).isSpectator()) {
             return false;
         }
 
-        BlockPos blockPos = new BlockPos(i, j, k);
-        BlockState blockState = this.world.getBlockState(blockPos);
+        BlockState blockState = this.m_9909782();
         Block block = blockState.getBlock();
-        return block != Blocks.LADDER && block != Blocks.VINE ? block instanceof TrapdoorBlock && this.canClimbTrapdoor(blockPos, blockState) : true;
+        return block != Blocks.LADDER && block != Blocks.VINE && block != Blocks.SCAFFOLDING
+            ? block instanceof TrapdoorBlock && this.canClimbTrapdoor(new BlockPos(this), blockState)
+            : true;
+    }
+
+    public BlockState m_9909782() {
+        return this.world.getBlockState(new BlockPos(this));
     }
 
     private boolean canClimbTrapdoor(BlockPos blockPos, BlockState blockState) {
@@ -1155,17 +1157,17 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    public int getArmorProtection() {
+        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.ARMOR);
+        return MathHelper.floor(entityAttributeInstance.get());
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void animateDamage() {
         this.damagedTime = 10;
         this.damagedTimer = this.damagedTime;
         this.damagedSwingDir = 0.0F;
-    }
-
-    public int getArmorProtection() {
-        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.ARMOR);
-        return MathHelper.floor(entityAttributeInstance.get());
     }
 
     protected void damageArmor(float f) {
@@ -1285,11 +1287,6 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    @Override
-    protected void voidTick() {
-        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -1336,6 +1333,11 @@ public abstract class LivingEntity extends Entity {
         } else {
             super.doEvent(b);
         }
+    }
+
+    @Override
+    protected void voidTick() {
+        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     protected void updateArmSwing() {
@@ -1505,14 +1507,14 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    protected float getJumpStrength() {
-        return 0.42F;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    protected float getJumpStrength() {
+        return 0.42F;
     }
 
     protected void jump() {
@@ -1530,13 +1532,13 @@ public abstract class LivingEntity extends Entity {
         this.velocityDirty = true;
     }
 
-    protected void m_6877816(Tag<Fluid> tag) {
-        this.velocityY += 0.04F;
-    }
-
     @Environment(EnvType.CLIENT)
     protected void knockDownwards() {
         this.velocityY -= 0.04F;
+    }
+
+    protected void m_6877816(Tag<Fluid> tag) {
+        this.velocityY += 0.04F;
     }
 
     protected float getBaseMovementSpeedMultiplier() {
@@ -1634,14 +1636,16 @@ public abstract class LivingEntity extends Entity {
                                     this.velocityY = -0.15;
                                 }
 
-                                boolean bl = this.isSneaking() && this instanceof PlayerEntity;
-                                if (bl && this.velocityY < 0.0) {
-                                    this.velocityY = 0.0;
+                                if (this.m_9909782().getBlock() != Blocks.SCAFFOLDING) {
+                                    boolean bl = this.isSneaking() && this instanceof PlayerEntity;
+                                    if (bl && this.velocityY < 0.0) {
+                                        this.velocityY = 0.0;
+                                    }
                                 }
                             }
 
                             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-                            if (this.collidingHorizontally && this.isClimbing()) {
+                            if ((this.collidingHorizontally || this.jumping) && this.isClimbing()) {
                                 this.velocityY = 0.2;
                             }
 
@@ -2111,10 +2115,6 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
-    public void setJumping(boolean bl) {
-        this.jumping = bl;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -2131,6 +2131,10 @@ public abstract class LivingEntity extends Entity {
     public void updateTrackedHeadRotation(float f, int i) {
         this.f_8883663 = f;
         this.f_6241590 = i;
+    }
+
+    public void setJumping(boolean bl) {
+        this.jumping = bl;
     }
 
     public void sendPickup(Entity entity, int i) {
@@ -2159,10 +2163,6 @@ public abstract class LivingEntity extends Entity {
         return f == 1.0F ? this.headYaw : this.lastHeadYaw + (this.headYaw - this.lastHeadYaw) * f;
     }
 
-    public boolean isLocallyControlled() {
-        return !this.world.isClient;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float f) {
         float g = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -2171,6 +2171,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.lastAttackAnimationProgress + g * f;
+    }
+
+    public boolean isLocallyControlled() {
+        return !this.world.isClient;
     }
 
     @Override
@@ -2390,11 +2394,6 @@ public abstract class LivingEntity extends Entity {
         return this.getFlag(7);
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getFlyingTicks() {
-        return this.flyingTicks;
-    }
-
     public boolean tryTeleport(double d, double e, double f, boolean bl) {
         double g = this.x;
         double h = this.y;
@@ -2453,6 +2452,11 @@ public abstract class LivingEntity extends Entity {
         }
 
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getFlyingTicks() {
+        return this.flyingTicks;
     }
 
     public boolean isAffectedBySplashPotions() {
