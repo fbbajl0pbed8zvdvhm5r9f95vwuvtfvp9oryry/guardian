@@ -13,9 +13,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
 
@@ -30,13 +30,13 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    public boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
-        if (this.currentSeed != chunkGenerator.getSeed()) {
+    public boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j) {
+        if (this.currentSeed != abstractChunkGenerator.getSeed()) {
             this.reset();
         }
 
         if (!this.positionsFound) {
-            this.generatePositions(chunkGenerator);
+            this.generatePositions(abstractChunkGenerator);
             this.positionsFound = true;
         }
 
@@ -61,8 +61,10 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
-        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+    public StructureStart createStructure(
+        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
+    ) {
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         int k = 0;
         StrongholdStructure.Start start = new StrongholdStructure.Start(worldAccess, worldGenRandom, i, j, biome, k++);
 
@@ -86,8 +88,10 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
 
     @Nullable
     @Override
-    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i, boolean bl) {
-        if (!chunkGenerator.getBiomeSource().canGenerateStructure(this)) {
+    public BlockPos findNearestPosition(
+        World world, AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator, BlockPos blockPos, int i, boolean bl
+    ) {
+        if (!abstractChunkGenerator.getBiomeSource().canGenerateStructure(this)) {
             return null;
         }
 
@@ -96,7 +100,7 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
         }
 
         if (!this.positionsFound) {
-            this.generatePositions(chunkGenerator);
+            this.generatePositions(abstractChunkGenerator);
             this.positionsFound = true;
         }
 
@@ -119,19 +123,19 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
         return blockPos2;
     }
 
-    private void generatePositions(ChunkGenerator<?> chunkGenerator) {
-        this.currentSeed = chunkGenerator.getSeed();
+    private void generatePositions(AbstractChunkGenerator<?> abstractChunkGenerator) {
+        this.currentSeed = abstractChunkGenerator.getSeed();
         List<Biome> list = Lists.newArrayList();
 
         for (Biome biome : Registry.BIOME) {
-            if (biome != null && chunkGenerator.canGenerateStructure(biome, Feature.STRONGHOLD)) {
+            if (biome != null && abstractChunkGenerator.m_6816261(biome, Feature.STRONGHOLD)) {
                 list.add(biome);
             }
         }
 
-        int i = chunkGenerator.getSettings().getStrongholdsDistance();
-        int j = chunkGenerator.getSettings().getStrongholdsCount();
-        int k = chunkGenerator.getSettings().getStrongholdsSpread();
+        int i = abstractChunkGenerator.m_0080754().m_9063838();
+        int j = abstractChunkGenerator.m_0080754().m_6207858();
+        int k = abstractChunkGenerator.m_0080754().m_2306449();
         this.positions = new ChunkPos[j];
         int l = 0;
 
@@ -142,7 +146,7 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
         }
 
         Random random = new Random();
-        random.setSeed(chunkGenerator.getSeed());
+        random.setSeed(abstractChunkGenerator.getSeed());
         double d = random.nextDouble() * Math.PI * 2.0;
         int m = l;
         if (m < this.positions.length) {
@@ -153,7 +157,7 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
                 double e = 4 * i + i * o * 6 + (random.nextDouble() - 0.5) * (i * 2.5);
                 int q = (int)Math.round(Math.cos(d) * e);
                 int r = (int)Math.round(Math.sin(d) * e);
-                BlockPos blockPos = chunkGenerator.getBiomeSource().findBiome((q << 4) + 8, (r << 4) + 8, 112, list, random);
+                BlockPos blockPos = abstractChunkGenerator.getBiomeSource().findBiome((q << 4) + 8, (r << 4) + 8, 112, list, random);
                 if (blockPos != null) {
                     q = blockPos.getX() >> 4;
                     r = blockPos.getZ() >> 4;

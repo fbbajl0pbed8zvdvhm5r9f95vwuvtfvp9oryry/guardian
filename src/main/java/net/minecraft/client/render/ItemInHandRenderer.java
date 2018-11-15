@@ -103,8 +103,8 @@ public class ItemInHandRenderer {
 
     private void applyHandSway(float f) {
         LocalClientPlayerEntity localClientPlayerEntity = this.minecraft.player;
-        float g = localClientPlayerEntity.lastEasedPitch + (localClientPlayerEntity.easedPitch - localClientPlayerEntity.lastEasedPitch) * f;
-        float h = localClientPlayerEntity.lastEasedYaw + (localClientPlayerEntity.easedYaw - localClientPlayerEntity.lastEasedYaw) * f;
+        float g = MathHelper.m_0266501(f, localClientPlayerEntity.lastEasedPitch, localClientPlayerEntity.easedPitch);
+        float h = MathHelper.m_0266501(f, localClientPlayerEntity.lastEasedYaw, localClientPlayerEntity.easedYaw);
         GlStateManager.rotatef((localClientPlayerEntity.pitch - g) * 0.1F, 1.0F, 0.0F, 0.0F);
         GlStateManager.rotatef((localClientPlayerEntity.yaw - h) * 0.1F, 0.0F, 1.0F, 0.0F);
     }
@@ -275,8 +275,8 @@ public class ItemInHandRenderer {
         ClientPlayerEntity clientPlayerEntity = this.minecraft.player;
         float g = clientPlayerEntity.getAttackAnimationProgress(f);
         InteractionHand interactionHand = MoreObjects.firstNonNull(clientPlayerEntity.swingingArm, InteractionHand.MAIN_HAND);
-        float h = clientPlayerEntity.lastPitch + (clientPlayerEntity.pitch - clientPlayerEntity.lastPitch) * f;
-        float i = clientPlayerEntity.lastYaw + (clientPlayerEntity.yaw - clientPlayerEntity.lastYaw) * f;
+        float h = MathHelper.m_0266501(f, clientPlayerEntity.lastPitch, clientPlayerEntity.pitch);
+        float i = MathHelper.m_0266501(f, clientPlayerEntity.lastYaw, clientPlayerEntity.yaw);
         boolean bl = true;
         boolean bl2 = true;
         if (clientPlayerEntity.isUsingItem()) {
@@ -304,13 +304,13 @@ public class ItemInHandRenderer {
         GlStateManager.enableRescaleNormal();
         if (bl) {
             float j = interactionHand == InteractionHand.MAIN_HAND ? g : 0.0F;
-            float k = 1.0F - (this.lastMainHandHeight + (this.mainHandHeight - this.lastMainHandHeight) * f);
+            float k = 1.0F - MathHelper.m_0266501(f, this.lastMainHandHeight, this.mainHandHeight);
             this.renderHandInFirstPerson(clientPlayerEntity, f, h, InteractionHand.MAIN_HAND, j, this.itemInMainHand, k);
         }
 
         if (bl2) {
             float l = interactionHand == InteractionHand.OFF_HAND ? g : 0.0F;
-            float m = 1.0F - (this.lastOffHandHeight + (this.offHandHeight - this.lastOffHandHeight) * f);
+            float m = 1.0F - MathHelper.m_0266501(f, this.lastOffHandHeight, this.offHandHeight);
             this.renderHandInFirstPerson(clientPlayerEntity, f, h, InteractionHand.OFF_HAND, l, this.itemInOffHand, m);
         }
 
@@ -480,7 +480,7 @@ public class ItemInHandRenderer {
                 double g = playerEntity.z + ((i >> 2) % 2 - 0.5F) * playerEntity.width * 0.8F;
                 BlockPos blockPos = new BlockPos(d, e + playerEntity.getEyeHeight(), g);
                 BlockState blockState2 = this.minecraft.world.getBlockState(blockPos);
-                if (blockState2.isViewBlocking()) {
+                if (blockState2.isViewBlocking(this.minecraft.world, blockPos)) {
                     blockState = blockState2;
                 }
             }

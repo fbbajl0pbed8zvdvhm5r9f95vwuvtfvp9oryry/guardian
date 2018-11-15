@@ -9,8 +9,8 @@ import net.minecraft.unmapped.C_7604176;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class TopSolidHeightMapNoiseBiasedDecorator extends FeatureDecorator<C_7604176> {
     public TopSolidHeightMapNoiseBiasedDecorator(Function<Dynamic<?>, ? extends C_7604176> function) {
@@ -18,7 +18,11 @@ public class TopSolidHeightMapNoiseBiasedDecorator extends FeatureDecorator<C_76
     }
 
     public Stream<BlockPos> place(
-        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, C_7604176 c_7604176, BlockPos blockPos
+        WorldAccess worldAccess,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
+        Random random,
+        C_7604176 c_7604176,
+        BlockPos blockPos
     ) {
         double d = Biome.FOLIAGE_NOISE.getValue(blockPos.getX() / c_7604176.f_5348897, blockPos.getZ() / c_7604176.f_5348897);
         int i = (int)Math.ceil((d + c_7604176.f_5125955) * c_7604176.f_0754083);

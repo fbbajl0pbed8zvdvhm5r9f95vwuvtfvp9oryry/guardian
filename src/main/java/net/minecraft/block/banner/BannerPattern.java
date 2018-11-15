@@ -1,11 +1,17 @@
 package net.minecraft.block.banner;
 
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import org.apache.commons.lang3.tuple.Pair;
 
 public enum BannerPattern {
     BASE("base", "b"),
@@ -90,6 +96,28 @@ public enum BannerPattern {
         }
 
         return null;
+    }
+
+    public static class C_9891595 {
+        private final List<Pair<BannerPattern, DyeColor>> f_8450649 = new ArrayList<>();
+
+        public BannerPattern.C_9891595 m_7154110(BannerPattern bannerPattern, DyeColor dyeColor) {
+            this.f_8450649.add(Pair.of(bannerPattern, dyeColor));
+            return this;
+        }
+
+        public NbtList m_3358210() {
+            NbtList nbtList = new NbtList();
+
+            for (Pair<BannerPattern, DyeColor> pair : this.f_8450649) {
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putString("Pattern", pair.getLeft().id);
+                nbtCompound.putInt("Color", pair.getRight().getId());
+                nbtList.add(nbtCompound);
+            }
+
+            return nbtList;
+        }
     }
 }
 

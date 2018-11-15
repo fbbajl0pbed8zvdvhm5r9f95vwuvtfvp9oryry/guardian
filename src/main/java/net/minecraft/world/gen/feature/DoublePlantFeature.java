@@ -6,8 +6,8 @@ import java.util.function.Function;
 import net.minecraft.block.BushBlock;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class DoublePlantFeature extends Feature<DoublePlantConfiguration> {
     public DoublePlantFeature(Function<Dynamic<?>, ? extends DoublePlantConfiguration> function) {
@@ -16,7 +16,7 @@ public class DoublePlantFeature extends Feature<DoublePlantConfiguration> {
 
     public boolean place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         BlockPos blockPos,
         DoublePlantConfiguration doublePlantConfiguration

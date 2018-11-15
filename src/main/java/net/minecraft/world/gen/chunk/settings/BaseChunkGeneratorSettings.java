@@ -3,7 +3,7 @@ package net.minecraft.world.gen.chunk.settings;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 
-public class BaseChunkGeneratorSettings implements ChunkGeneratorSettings {
+public class BaseChunkGeneratorSettings {
     protected int villagesSpacing = 32;
     protected int villagesSeparation = 8;
     protected int monumentsSpacing = 32;
@@ -24,97 +24,78 @@ public class BaseChunkGeneratorSettings implements ChunkGeneratorSettings {
     protected BlockState defaultBlock = Blocks.STONE.defaultState();
     protected BlockState defaultFluid = Blocks.WATER.defaultState();
 
-    @Override
-    public int getVillagesSpacing() {
+    public int m_9388083() {
         return this.villagesSpacing;
     }
 
-    @Override
-    public int getVillagesSeparation() {
+    public int m_3890953() {
         return this.villagesSeparation;
     }
 
-    @Override
-    public int getMonumentsSpacing() {
+    public int m_9519581() {
         return this.monumentsSpacing;
     }
 
-    @Override
-    public int getMonumentsSeparation() {
+    public int m_1405291() {
         return this.monumentsSeparation;
     }
 
-    @Override
-    public int getStrongholdsDistance() {
+    public int m_9063838() {
         return this.strongholdsDistance;
     }
 
-    @Override
-    public int getStrongholdsCount() {
+    public int m_6207858() {
         return this.strongholdsCount;
     }
 
-    @Override
-    public int getStrongholdsSpread() {
+    public int m_2306449() {
         return this.strongholdsSpread;
     }
 
-    @Override
-    public int getTemplesSpacing() {
+    public int m_9321058() {
         return this.templesSpacing;
     }
 
-    @Override
-    public int getTemplesSeparation() {
+    public int m_5008134() {
         return this.templesSeparation;
     }
 
-    @Override
-    public int getShipwreckSpacing() {
+    public int m_0757597() {
         return this.shipwreckSpacing;
     }
 
-    @Override
-    public int getShipwreckSeparation() {
+    public int m_6896854() {
         return this.shipwreckSeparation;
     }
 
-    @Override
-    public int getOceanRuinSpacing() {
+    public int m_5520565() {
         return this.oceanRuinSpacing;
     }
 
-    @Override
-    public int getOceanRuinSeparation() {
+    public int m_6233763() {
         return this.oceanRuinSeparation;
     }
 
-    @Override
-    public int getEndCitySpacing() {
+    public int m_1322143() {
         return this.endCitySpacing;
     }
 
-    @Override
-    public int getEndCitySeparation() {
+    public int m_6470926() {
         return this.endCitySeparation;
     }
 
-    @Override
-    public int getWoodlandMansionSpacing() {
+    public int m_5644682() {
         return this.woodlandMansionSpacing;
     }
 
-    @Override
-    public int getWoodlandMansionSeparation() {
+    public int m_9305832() {
         return this.woodlandMansionSeparation;
     }
 
-    @Override
     public BlockState getDefaultBlock() {
         return this.defaultBlock;
     }
 
-    @Override
     public BlockState getDefaultFluid() {
         return this.defaultFluid;
     }
@@ -125,6 +106,14 @@ public class BaseChunkGeneratorSettings implements ChunkGeneratorSettings {
 
     public void setDefaultFluid(BlockState blockState) {
         this.defaultFluid = blockState;
+    }
+
+    public int m_3744952() {
+        return 0;
+    }
+
+    public int m_7421538() {
+        return 256;
     }
 }
 

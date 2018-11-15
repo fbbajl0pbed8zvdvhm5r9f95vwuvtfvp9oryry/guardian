@@ -8,9 +8,9 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
 
@@ -44,7 +44,7 @@ public abstract class GiantTreeGenerator extends TreeGenerator {
         worldAccess.setBlockState(blockPos.add(i + 1, 0, j + 1), blockState2, 4);
         if (abstractTreeFeature.place(
             worldAccess,
-            (ChunkGenerator<? extends ChunkGeneratorSettings>)worldAccess.getChunkSource().getGenerator(),
+            (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)worldAccess.getChunkSource().getGenerator(),
             random,
             blockPos.add(i, 0, j),
             Configuration.NONE

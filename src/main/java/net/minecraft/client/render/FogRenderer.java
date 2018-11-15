@@ -63,7 +63,7 @@ public class FogRenderer {
             this.biomeChangedTime = -1L;
         }
 
-        double d = (entity.prevY + (entity.y - entity.prevY) * f) * world.dimension.getFogSize();
+        double d = MathHelper.m_4848186(f, entity.prevY, entity.y) * world.dimension.getFogSize();
         if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
             int i = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
             if (i < 20) {
@@ -196,9 +196,9 @@ public class FogRenderer {
         int o = this.oldBiomeFogColor >> 8 & 0xFF;
         int p = this.oldBiomeFogColor & 0xFF;
         float g = MathHelper.clamp((float)(l - this.biomeChangedTime) / 5000.0F, 0.0F, 1.0F);
-        float h = n + (j - n) * g;
-        float q = o + (k - o) * g;
-        float r = p + (m - p) * g;
+        float h = MathHelper.m_0266501(g, n, j);
+        float q = MathHelper.m_0266501(g, o, k);
+        float r = MathHelper.m_0266501(g, p, m);
         this.fogRed = h / 255.0F;
         this.fogGreen = q / 255.0F;
         this.fogBlue = r / 255.0F;
@@ -219,7 +219,7 @@ public class FogRenderer {
             float g = 5.0F;
             int j = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
             if (j < 20) {
-                g = 5.0F + (this.gameRenderer.getRenderDistance() - 5.0F) * (1.0F - j / 20.0F);
+                g = MathHelper.m_0266501(1.0F - j / 20.0F, 5.0F, this.gameRenderer.getRenderDistance());
             }
 
             GlStateManager.fogMode(GlStateManager.m.LINEAR);

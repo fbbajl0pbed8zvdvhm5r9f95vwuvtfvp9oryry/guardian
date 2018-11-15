@@ -7,6 +7,7 @@ import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class MobSpawnerRenderer extends BlockEntityRenderer<MobSpawnerBlockEntity> {
@@ -27,9 +28,7 @@ public class MobSpawnerRenderer extends BlockEntityRenderer<MobSpawnerBlockEntit
             }
 
             GlStateManager.translatef(0.0F, 0.4F, 0.0F);
-            GlStateManager.rotatef(
-                (float)(mobSpawner.getLastRotation() + (mobSpawner.getRotation() - mobSpawner.getLastRotation()) * g) * 10.0F, 0.0F, 1.0F, 0.0F
-            );
+            GlStateManager.rotatef((float)MathHelper.m_4848186(g, mobSpawner.getLastRotation(), mobSpawner.getRotation()) * 10.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.translatef(0.0F, -0.2F, 0.0F);
             GlStateManager.rotatef(-30.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.scalef(h, h, h);

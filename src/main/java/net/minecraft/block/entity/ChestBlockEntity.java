@@ -27,6 +27,7 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Animated.class))
@@ -228,7 +229,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
     @Environment(EnvType.CLIENT)
     @Override
     public float getAnimationProgress(float f) {
-        return this.lastAnimationProgress + (this.animationProgress - this.lastAnimationProgress) * f;
+        return MathHelper.m_0266501(f, this.lastAnimationProgress, this.animationProgress);
     }
 
     public static int getViewerCount(BlockView blockView, BlockPos blockPos) {

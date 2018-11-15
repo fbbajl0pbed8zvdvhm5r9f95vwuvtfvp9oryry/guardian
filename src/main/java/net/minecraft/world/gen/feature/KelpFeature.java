@@ -8,9 +8,9 @@ import net.minecraft.block.KelpBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class KelpFeature extends Feature<FlowerConfiguration> {
     public KelpFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
@@ -19,7 +19,7 @@ public class KelpFeature extends Feature<FlowerConfiguration> {
 
     public boolean place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         BlockPos blockPos,
         FlowerConfiguration flowerConfiguration

@@ -123,11 +123,6 @@ public class DoorBlock extends Block {
         }
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     private int getClosingSound() {
         return this.material == Material.IRON ? 1011 : 1012;
     }
@@ -165,15 +160,19 @@ public class DoorBlock extends Block {
         Direction direction = blockPlaceContext.getFacing();
         BlockPos blockPos2 = blockPos.up();
         Direction direction2 = direction.counterClockwiseY();
-        BlockState blockState = blockView.getBlockState(blockPos.offset(direction2));
-        BlockState blockState2 = blockView.getBlockState(blockPos2.offset(direction2));
+        BlockPos blockPos3 = blockPos.offset(direction2);
+        BlockState blockState = blockView.getBlockState(blockPos3);
+        BlockPos blockPos4 = blockPos2.offset(direction2);
+        BlockState blockState2 = blockView.getBlockState(blockPos4);
         Direction direction3 = direction.clockwiseY();
-        BlockState blockState3 = blockView.getBlockState(blockPos.offset(direction3));
-        BlockState blockState4 = blockView.getBlockState(blockPos2.offset(direction3));
-        int i = (blockState.blocksAmbientLight() ? -1 : 0)
-            + (blockState2.blocksAmbientLight() ? -1 : 0)
-            + (blockState3.blocksAmbientLight() ? 1 : 0)
-            + (blockState4.blocksAmbientLight() ? 1 : 0);
+        BlockPos blockPos5 = blockPos.offset(direction3);
+        BlockState blockState3 = blockView.getBlockState(blockPos5);
+        BlockPos blockPos6 = blockPos2.offset(direction3);
+        BlockState blockState4 = blockView.getBlockState(blockPos6);
+        int i = (blockState.blocksAmbientLight(blockView, blockPos3) ? -1 : 0)
+            + (blockState2.blocksAmbientLight(blockView, blockPos4) ? -1 : 0)
+            + (blockState3.blocksAmbientLight(blockView, blockPos5) ? 1 : 0)
+            + (blockState4.blocksAmbientLight(blockView, blockPos6) ? 1 : 0);
         boolean bl = blockState.getBlock() == this && blockState.get(HALF) == Half.LOWER;
         boolean bl2 = blockState3.getBlock() == this && blockState3.get(HALF) == Half.LOWER;
         if ((!bl || bl2) && i <= 0) {
@@ -238,8 +237,9 @@ public class DoorBlock extends Block {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.down());
-        return blockState.get(HALF) == Half.LOWER ? blockState2.isFullBlock() : blockState2.getBlock() == this;
+        BlockPos blockPos2 = blockPos.down();
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
+        return blockState.get(HALF) == Half.LOWER ? blockState2.isFullBlock(worldView, blockPos2) : blockState2.getBlock() == this;
     }
 
     private void playSound(World world, BlockPos blockPos, boolean bl) {

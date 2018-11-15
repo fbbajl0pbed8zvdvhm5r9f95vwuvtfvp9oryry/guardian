@@ -53,11 +53,6 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         boolean bl = blockState.get(POWERED);

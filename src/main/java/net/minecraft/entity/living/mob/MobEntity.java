@@ -431,8 +431,6 @@ public abstract class MobEntity extends LivingEntity {
         this.setNoAi(nbtCompound.getBoolean("NoAI"));
     }
 
-    protected abstract Identifier getDefaultLootTable();
-
     @Override
     protected void m_8535568(DamageSource damageSource, boolean bl) {
         super.m_8535568(damageSource, bl);
@@ -445,8 +443,12 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Override
-    public Identifier m_9102635() {
-        return this.lootTable != null ? this.lootTable : this.getDefaultLootTable();
+    public final Identifier m_9102635() {
+        return this.lootTable == null ? this.getDefaultLootTable() : this.lootTable;
+    }
+
+    protected Identifier getDefaultLootTable() {
+        return super.m_9102635();
     }
 
     public void setForwardsSpeed(float f) {
@@ -551,7 +553,7 @@ public abstract class MobEntity extends LivingEntity {
         return true;
     }
 
-    public boolean canDespawn() {
+    public boolean canDespawn(double d) {
         return true;
     }
 
@@ -561,17 +563,14 @@ public abstract class MobEntity extends LivingEntity {
         } else {
             Entity entity = this.world.getNearestPlayer(this, -1.0);
             if (entity != null) {
-                double d = entity.x - this.x;
-                double e = entity.y - this.y;
-                double f = entity.z - this.z;
-                double g = d * d + e * e + f * f;
-                if (this.canDespawn() && g > 16384.0) {
+                double d = entity.squaredDistanceTo(this);
+                if (d > 16384.0 && this.canDespawn(d)) {
                     this.remove();
                 }
 
-                if (this.farFromPlayerTicks > 600 && this.random.nextInt(800) == 0 && g > 1024.0 && this.canDespawn()) {
+                if (this.farFromPlayerTicks > 600 && this.random.nextInt(800) == 0 && d > 1024.0 && this.canDespawn(d)) {
                     this.remove();
-                } else if (g < 1024.0) {
+                } else if (d < 1024.0) {
                     this.farFromPlayerTicks = 0;
                 }
             }

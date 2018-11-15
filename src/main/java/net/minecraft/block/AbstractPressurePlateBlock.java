@@ -5,6 +5,7 @@ import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -33,11 +34,6 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canRespawnIn() {
         return true;
     }
@@ -53,8 +49,9 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.down());
-        return blockState2.isFullBlock() || blockState2.getBlock() instanceof FenceBlock;
+        BlockPos blockPos2 = blockPos.down();
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
+        return blockState2.isFullBlock(worldView, blockPos2) || blockState2.getBlock().is(BlockTags.f_1995398);
     }
 
     @Override

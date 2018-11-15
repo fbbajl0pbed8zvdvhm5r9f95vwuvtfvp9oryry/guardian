@@ -84,14 +84,19 @@ public class DirectConnectScreen extends Screen {
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        if (i == 257 || i == 335) {
-            this.m_4627039();
-            return true;
-        } else if (super.keyPressed(i, j, k)) {
-            this.m_8075714();
-            return true;
+        if (i != 257 && i != 335) {
+            if (super.keyPressed(i, j, k)) {
+                this.m_8075714();
+                return true;
+            } else {
+                return false;
+            }
         } else {
-            return false;
+            if (this.f_9265488.active) {
+                this.m_4627039();
+            }
+
+            return true;
         }
     }
 

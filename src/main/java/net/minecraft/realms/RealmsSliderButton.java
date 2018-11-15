@@ -35,7 +35,7 @@ public abstract class RealmsSliderButton extends RealmsButton {
     }
 
     public double toValue(double d) {
-        return this.clamp(this.minValue + (this.maxValue - this.minValue) * MathHelper.clamp(d, 0.0, 1.0));
+        return this.clamp(MathHelper.m_4848186(MathHelper.clamp(d, 0.0, 1.0), this.minValue, this.maxValue));
     }
 
     public double clamp(double d) {

@@ -27,13 +27,12 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_3981729;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class CreeperEntity extends MonsterEntity {
     private static final DataAttribute<Integer> FUSE_SPEED = SyncedData.registerSerializer(CreeperEntity.class, DataSerializers.INTEGER);
@@ -182,12 +181,7 @@ public class CreeperEntity extends MonsterEntity {
 
     @Environment(EnvType.CLIENT)
     public float getFuse(float f) {
-        return (this.lastFuse + (this.fuse - this.lastFuse) * f) / (this.fuseTime - 2);
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.CREEPER;
+        return MathHelper.m_0266501(f, this.lastFuse, this.fuse) / (this.fuseTime - 2);
     }
 
     public int getFuseDirection() {

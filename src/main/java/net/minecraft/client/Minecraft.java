@@ -362,8 +362,8 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
                 this.gameCrashed(crashException.getReport());
             } catch (Throwable throwable2) {
                 CrashReport crashReport2 = this.populateCrashReport(new CrashReport("Unexpected error", throwable2));
-                this.cleanHeap();
                 LOGGER.fatal("Unreported exception thrown!", throwable2);
+                this.cleanHeap();
                 this.gameCrashed(crashReport2);
             }
         } finally {
@@ -393,7 +393,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
 
         this.screenManager = new C_0391467(this);
-        this.window = this.screenManager.m_4807316(windowOptions, this.options.fullscreenResolution, "Minecraft 18w45a");
+        this.window = this.screenManager.m_4807316(windowOptions, this.options.fullscreenResolution, "Minecraft 18w46a");
         this.onFocusChange(true);
 
         try {
@@ -870,6 +870,10 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
 
         try {
             System.gc();
+            if (this.isSingleplayer()) {
+                this.server.stop();
+            }
+
             this.setWorld(null, new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
         } catch (Throwable var2) {
         }

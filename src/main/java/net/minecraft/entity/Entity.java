@@ -20,10 +20,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.PortalBlock;
-import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.piston.PistonMoveBehavior;
@@ -66,6 +64,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.HoverEvent;
@@ -696,7 +695,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 BlockPos blockPos2 = blockPos.down();
                 BlockState blockState2 = this.world.getBlockState(blockPos2);
                 Block block = blockState2.getBlock();
-                if (block instanceof FenceBlock || block instanceof WallBlock || block instanceof FenceGateBlock) {
+                if (block.is(BlockTags.f_1995398) || block.is(BlockTags.f_7578940) || block instanceof FenceGateBlock) {
                     blockState = blockState2;
                     blockPos = blockPos2;
                 }
@@ -1258,11 +1257,11 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public float getPitch(float f) {
-        return f == 1.0F ? this.pitch : this.lastPitch + (this.pitch - this.lastPitch) * f;
+        return f == 1.0F ? this.pitch : MathHelper.m_0266501(f, this.lastPitch, this.pitch);
     }
 
     public float getYaw(float f) {
-        return f == 1.0F ? this.yaw : this.lastYaw + (this.yaw - this.lastYaw) * f;
+        return f == 1.0F ? this.yaw : MathHelper.m_0266501(f, this.lastYaw, this.yaw);
     }
 
     protected final Vec3d getRotationVector(float f, float g) {
@@ -1280,9 +1279,9 @@ public abstract class Entity implements Nameable, CommandSource {
             return new Vec3d(this.x, this.y + this.getEyeHeight(), this.z);
         }
 
-        double d = this.lastX + (this.x - this.lastX) * f;
-        double e = this.lastY + (this.y - this.lastY) * f + this.getEyeHeight();
-        double g = this.lastZ + (this.z - this.lastZ) * f;
+        double d = MathHelper.m_4848186(f, this.lastX, this.x);
+        double e = MathHelper.m_4848186(f, this.lastY, this.y) + this.getEyeHeight();
+        double g = MathHelper.m_4848186(f, this.lastZ, this.z);
         return new Vec3d(d, e, g);
     }
 
@@ -1573,7 +1572,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 int l = MathHelper.floor(this.z + ((i >> 2) % 2 - 0.5F) * this.width * 0.8F);
                 if (pooledMutable.getX() != k || pooledMutable.getY() != j || pooledMutable.getZ() != l) {
                     pooledMutable.set(k, j, l);
-                    if (this.world.getBlockState(pooledMutable).isViewBlocking()) {
+                    if (this.world.getBlockState(pooledMutable).isViewBlocking(this.world, pooledMutable)) {
                         return true;
                     }
                 }

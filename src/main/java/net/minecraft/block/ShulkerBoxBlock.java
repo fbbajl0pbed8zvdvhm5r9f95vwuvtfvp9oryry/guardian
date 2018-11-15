@@ -58,13 +58,8 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isViewBlocking(BlockState blockState) {
+    public boolean m_9148842(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return true;
-    }
-
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
     }
 
     @Environment(EnvType.CLIENT)

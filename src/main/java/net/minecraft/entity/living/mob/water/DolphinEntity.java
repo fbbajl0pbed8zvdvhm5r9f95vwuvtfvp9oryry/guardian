@@ -39,7 +39,6 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
@@ -54,7 +53,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class DolphinEntity extends WaterMobEntity {
     private static final DataAttribute<BlockPos> TREASURE_POS = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.BLOCK_POS);
@@ -368,11 +366,6 @@ public class DolphinEntity extends WaterMobEntity {
     @Override
     protected SoundEvent getSwimSound() {
         return SoundEvents.ENTITY_DOLPHIN_SWIM;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.DOLPHIN;
     }
 
     protected boolean isCloseToTarget() {

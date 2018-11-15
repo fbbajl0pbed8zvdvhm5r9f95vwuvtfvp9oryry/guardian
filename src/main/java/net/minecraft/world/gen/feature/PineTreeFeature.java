@@ -4,12 +4,10 @@ import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_3994775;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
 
 public class PineTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultState();
@@ -20,7 +18,7 @@ public class PineTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos) {
         int i = random.nextInt(5) + 7;
         int j = i - random.nextInt(2) - 3;
         int k = i - j;
@@ -42,7 +40,7 @@ public class PineTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                     for (int p = blockPos.getZ() - n; p <= blockPos.getZ() + n && bl; p++) {
                         if (m < 0 || m >= 256) {
                             bl = false;
-                        } else if (!this.canReplace(worldAccess.getBlockState(mutable.set(o, m, p)).getBlock())) {
+                        } else if (!m_6738868(c_3994775, mutable.set(o, m, p))) {
                             bl = false;
                         }
                     }
@@ -53,9 +51,8 @@ public class PineTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                 return false;
             }
 
-            Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-            if ((block == Blocks.GRASS_BLOCK || Block.isDirt(block)) && blockPos.getY() < 256 - i - 1) {
-                this.placeDirt(worldAccess, blockPos.down());
+            if (m_1939281(c_3994775, blockPos.down()) && blockPos.getY() < 256 - i - 1) {
+                this.m_9719545(c_3994775, blockPos.down());
                 int q = 0;
 
                 for (int r = blockPos.getY() + i; r >= blockPos.getY() + j; r--) {
@@ -66,8 +63,8 @@ public class PineTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                             int v = u - blockPos.getZ();
                             if (Math.abs(t) != q || Math.abs(v) != q || q <= 0) {
                                 BlockPos blockPos2 = new BlockPos(s, r, u);
-                                if (!worldAccess.getBlockState(blockPos2).isSolidRender(worldAccess, blockPos2)) {
-                                    this.setBlockState(worldAccess, blockPos2, LEAVES);
+                                if (m_1598654(c_3994775, blockPos2)) {
+                                    this.setBlockState(c_3994775, blockPos2, LEAVES);
                                 }
                             }
                         }
@@ -81,9 +78,8 @@ public class PineTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                 }
 
                 for (int w = 0; w < i - 1; w++) {
-                    BlockState blockState = worldAccess.getBlockState(blockPos.up(w));
-                    if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                        this.setBlockState(set, worldAccess, blockPos.up(w), LOG);
+                    if (m_1598654(c_3994775, blockPos.up(w))) {
+                        this.setBlockState(set, c_3994775, blockPos.up(w), LOG);
                     }
                 }
 

@@ -1,17 +1,13 @@
 package net.minecraft.unmapped;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -34,27 +30,18 @@ import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.LightType;
-import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class C_9609197 extends C_4118253 {
     private static final Predicate<Entity> f_1385604 = entity -> entity.isAlive() && !(entity instanceof C_9609197);
-    private static final List<C_9609197.C_3134019> f_8964388 = Arrays.asList(
-        new C_9609197.C_3134019(EntityType.f_8352723, 55), new C_9609197.C_3134019(EntityType.VINDICATION_ILLAGER, 27)
-    );
     private int f_1120175;
     private int f_4993664;
     private int f_3747974;
@@ -134,11 +121,6 @@ public class C_9609197 extends C_4118253 {
     }
 
     @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.f_8351190;
-    }
-
-    @Override
     public void mobTick() {
         super.mobTick();
         if (this.isDead()) {
@@ -146,7 +128,7 @@ public class C_9609197 extends C_4118253 {
         } else {
             double d = this.getAttackTarget() != null ? 0.35 : 0.3;
             double e = this.getAttribute(EntityAttributes.MOVEMENT_SPEED).getBase();
-            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(e + (d - e) * 0.1);
+            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(MathHelper.m_4848186(0.1, e, d));
         }
 
         if (this.collidingHorizontally && this.world.getGameRules().getBoolean("mobGriefing")) {
@@ -232,10 +214,11 @@ public class C_9609197 extends C_4118253 {
     private void m_5082198() {
         if (this.isAlive()) {
             for (Entity entity : this.world.getEntities(LivingEntity.class, this.getShape().expand(4.0), f_1385604)) {
-                if (!entity.equals(this)) {
+                if (!(entity instanceof IllagerEntity)) {
                     entity.takeDamage(DamageSource.mob(this), 6.0F);
-                    this.m_2305284(entity);
                 }
+
+                this.m_2305284(entity);
             }
 
             Vec3d vec3d = this.getShape().center();
@@ -314,80 +297,8 @@ public class C_9609197 extends C_4118253 {
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
-        return worldView.getBlockState(blockPos.down()).getBlock() == Blocks.GRASS_BLOCK ? 10.0F : worldView.getBrightness(blockPos) - 0.5F;
-    }
-
-    @Override
-    protected boolean canSpawnAtLightLevel() {
-        return true;
-    }
-
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        int i = MathHelper.floor(this.x);
-        int j = MathHelper.floor(this.getShape().minY);
-        int k = MathHelper.floor(this.z);
-        BlockPos blockPos = new BlockPos(i, j, k);
-        Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-        if (block != Blocks.GRASS_BLOCK && block != Blocks.SAND) {
-            return false;
-        } else {
-            return worldAccess.getLight(LightType.BLOCK, blockPos) <= 8 && worldAccess.getLight(LightType.SKY, blockPos) >= 10
-                ? super.canSpawn(worldAccess, c_6558498)
-                : false;
-        }
-    }
-
-    @Override
     public boolean isUnobstructed(WorldView worldView) {
         return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
-    }
-
-    @Override
-    public EntityData initialize(
-        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
-    ) {
-        if (c_6558498 == C_6558498.f_4203633) {
-            this.m_2731998();
-        }
-
-        return super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
-    }
-
-    private void m_2731998() {
-        LocalDifficulty localDifficulty = this.world.getLocalDifficulty(new BlockPos(this));
-        C_9609197.C_3134019 c_3134019 = WeightedPicker.pick(this.random, f_8964388);
-        C_4118253 c_4118253 = c_3134019.f_4224562.create(this.world);
-        if (c_4118253 != null) {
-            c_4118253.m_4373755(true);
-            c_4118253.m_4906657();
-            c_4118253.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-            c_4118253.initialize(this.world, localDifficulty, C_6558498.f_4203633, null, null);
-            this.world.addEntity(c_4118253);
-            c_4118253.startRiding(this);
-        }
-
-        for (int i = 0; i < 3; i++) {
-            C_9609197.C_3134019 c_31340192 = WeightedPicker.pick(this.random, f_8964388);
-            MobEntity mobEntity = c_31340192.f_4224562.create(this.world);
-            if (mobEntity != null) {
-                double d = this.x + this.random.nextInt(5) - this.random.nextInt(5);
-                double e = this.z + this.random.nextInt(5) - this.random.nextInt(5);
-                mobEntity.setPosition(d, this.y, e);
-                mobEntity.initialize(this.world, localDifficulty, C_6558498.f_4203633, null, null);
-                this.world.addEntity(mobEntity);
-            }
-        }
-    }
-
-    public static class C_3134019 extends WeightedPicker.Entry {
-        public EntityType<? extends C_4118253> f_4224562;
-
-        public C_3134019(EntityType<? extends C_4118253> entityType, int i) {
-            super(i);
-            this.f_4224562 = entityType;
-        }
     }
 
     static class C_5945636 extends GroundPathNavigation {

@@ -28,7 +28,6 @@ import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
@@ -39,7 +38,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class PolarBearEntity extends AnimalEntity {
     private static final DataAttribute<Boolean> WARNING = SyncedData.registerSerializer(PolarBearEntity.class, DataSerializers.BOOLEAN);
@@ -126,11 +124,6 @@ public class PolarBearEntity extends AnimalEntity {
     }
 
     @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.POLAR_BEAR;
-    }
-
-    @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(WARNING, false);
@@ -173,7 +166,7 @@ public class PolarBearEntity extends AnimalEntity {
 
     @Environment(EnvType.CLIENT)
     public float getWarningAnimationProgress(float f) {
-        return (this.lastWarningAnimationProgress + (this.warningAnimationProgress - this.lastWarningAnimationProgress) * f) / 6.0F;
+        return MathHelper.m_0266501(f, this.lastWarningAnimationProgress, this.warningAnimationProgress) / 6.0F;
     }
 
     @Override

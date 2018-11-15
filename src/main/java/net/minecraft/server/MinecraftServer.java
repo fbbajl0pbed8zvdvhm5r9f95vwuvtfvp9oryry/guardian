@@ -537,7 +537,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w45a", 444));
+                this.status.setVersion(new ServerStatus.Version("18w46a", 445));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -925,7 +925,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     }
 
     public String getGameVersion() {
-        return "18w45a";
+        return "18w46a";
     }
 
     public int getPlayerCount() {

@@ -254,12 +254,6 @@ public class OcelotEntity extends TameableEntity {
         super.eat(playerEntity, itemStack);
     }
 
-    @Nullable
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.f_8110686;
-    }
-
     @Override
     public boolean tryDamage(Entity entity) {
         return entity.takeDamage(DamageSource.mob(this), 3.0F);
@@ -307,17 +301,17 @@ public class OcelotEntity extends TameableEntity {
 
     @Environment(EnvType.CLIENT)
     public float m_7213306(float f) {
-        return this.lerp(this.f_5026822, this.f_0659178, f);
+        return MathHelper.m_0266501(f, this.f_5026822, this.f_0659178);
     }
 
     @Environment(EnvType.CLIENT)
     public float m_7937406(float f) {
-        return this.lerp(this.f_3974527, this.f_7407784, f);
+        return MathHelper.m_0266501(f, this.f_3974527, this.f_7407784);
     }
 
     @Environment(EnvType.CLIENT)
     public float m_7499363(float f) {
-        return this.lerp(this.f_2575867, this.f_9378354, f);
+        return MathHelper.m_0266501(f, this.f_2575867, this.f_9378354);
     }
 
     public OcelotEntity makeChild(PassiveEntity passiveEntity) {
@@ -433,7 +427,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public boolean canDespawn() {
+    public boolean canDespawn(double d) {
         return !this.isTamed() && this.ticks > 2400;
     }
 

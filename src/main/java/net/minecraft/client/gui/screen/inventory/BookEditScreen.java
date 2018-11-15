@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderUtils;
@@ -149,6 +150,18 @@ public class BookEditScreen extends Screen {
             }
         });
         this.updateButtons();
+    }
+
+    private String m_1085654(String string) {
+        StringBuilder stringBuilder = new StringBuilder();
+
+        for (char c : string.toCharArray()) {
+            if (c != 167 && c != 127) {
+                stringBuilder.append(c);
+            }
+        }
+
+        return stringBuilder.toString();
     }
 
     private void m_9982317() {
@@ -290,7 +303,7 @@ public class BookEditScreen extends Screen {
         }
 
         if (Screen.isPaste(i)) {
-            this.handleClipboardPaste(SharedConstants.stripInvalidChars(Formatting.strip(this.minecraft.keyboardHandler.getClipboard().replaceAll("\\r", ""))));
+            this.handleClipboardPaste(this.m_1085654(Formatting.strip(this.minecraft.keyboardHandler.getClipboard().replaceAll("\\r", ""))));
             this.f_1715666 = this.f_7933263;
             return true;
         }
@@ -576,19 +589,26 @@ public class BookEditScreen extends Screen {
                 this.textRenderer.splitAndDraw(string6, k + 36, 32, 114, 0);
                 if (this.unsigned) {
                     this.m_1406738(string6);
-                    BookEditScreen.C_8940795 c_8940795 = this.m_9988241(string6, this.f_7933263);
-                    String string7 = "_";
-                    if (this.textRenderer.isBidirectional()) {
-                        this.m_9963165(c_8940795);
-                        c_8940795.f_3562750 -= 4;
-                    } else if (this.tickCounter / 6 % 2 == 0) {
-                        string7 = "" + Formatting.BLACK + "_";
-                    } else {
-                        string7 = "" + Formatting.GRAY + "_";
-                    }
+                    if (this.tickCounter / 6 % 2 == 0) {
+                        BookEditScreen.C_8940795 c_8940795 = this.m_9988241(string6, this.f_7933263);
+                        if (this.textRenderer.isBidirectional()) {
+                            this.m_9963165(c_8940795);
+                            c_8940795.f_3562750 -= 4;
+                        }
 
-                    this.m_1071094(c_8940795);
-                    this.textRenderer.draw(string7, c_8940795.f_3562750, c_8940795.f_8043674, 0);
+                        this.m_1071094(c_8940795);
+                        if (this.f_7933263 < string6.length()) {
+                            GuiElement.fill(
+                                c_8940795.f_3562750,
+                                c_8940795.f_8043674 - 1,
+                                c_8940795.f_3562750 + 1,
+                                c_8940795.f_8043674 + this.textRenderer.fontHeight,
+                                -16777216
+                            );
+                        } else {
+                            this.textRenderer.draw("_", c_8940795.f_3562750, c_8940795.f_8043674, 0);
+                        }
+                    }
                 }
             } else {
                 int q = Math.min(128 / this.textRenderer.fontHeight, this.lines.size());

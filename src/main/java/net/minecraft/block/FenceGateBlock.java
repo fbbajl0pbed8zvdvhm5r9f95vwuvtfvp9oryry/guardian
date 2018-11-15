@@ -86,11 +86,6 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         switch (entityNavigationType) {
             case LAND:

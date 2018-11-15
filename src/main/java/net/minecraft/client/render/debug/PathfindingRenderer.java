@@ -44,9 +44,9 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (!this.paths.isEmpty()) {
             long m = Utils.getTimeMillis();
             this.player = this.minecraft.player;
-            this.x = this.player.prevX + (this.player.x - this.player.prevX) * f;
-            this.y = this.player.prevY + (this.player.y - this.player.prevY) * f;
-            this.z = this.player.prevZ + (this.player.z - this.player.prevZ) * f;
+            this.x = MathHelper.m_4848186(f, this.player.prevX, this.player.x);
+            this.y = MathHelper.m_4848186(f, this.player.prevY, this.player.y);
+            this.z = MathHelper.m_4848186(f, this.player.prevZ, this.player.z);
             GlStateManager.pushMatrix();
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);

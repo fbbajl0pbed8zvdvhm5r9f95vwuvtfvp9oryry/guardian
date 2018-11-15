@@ -3,16 +3,22 @@ package net.minecraft.unmapped;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
 
 public abstract class C_9800569<M extends C_3403949<M>, S extends C_3449060<M>> extends C_1126235 implements C_9768178 {
+    private static final Direction[] f_9152472 = Direction.values();
     protected final C_4983465 f_8423823;
     protected final LightType f_0254388;
     protected final S f_5839032;
     private boolean f_4403670 = false;
+    private final BlockPos.Mutable f_5958409 = new BlockPos.Mutable();
+    private final BlockPos.Mutable f_2114883 = new BlockPos.Mutable();
+    private final BlockPos.Mutable f_7286160 = new BlockPos.Mutable();
 
     public C_9800569(C_4983465 c_4983465, LightType lightType, S c_3449060) {
         super(16, 256, 8192);
@@ -29,17 +35,37 @@ public abstract class C_9800569<M extends C_3403949<M>, S extends C_3449060<M>> 
         }
     }
 
-    protected int m_8502256(long l) {
+    protected int m_6016370(long l, long m) {
         this.f_5839032.m_7860037();
-        if (BlockPos.m_6088457(l)) {
+        if (!BlockPos.m_6088457(l) && !BlockPos.m_6088457(m)) {
+            this.f_5958409.set(l);
+            this.f_2114883.set(m);
+            int i = this.f_5958409.getX() >> 4;
+            int j = this.f_5958409.getZ() >> 4;
+            int k = this.f_2114883.getX() >> 4;
+            int n = this.f_2114883.getZ() >> 4;
+            BlockView blockView = this.f_8423823.m_6525570(i, j);
+            BlockView blockView2;
+            if (i == k && j == n) {
+                blockView2 = blockView;
+            } else {
+                blockView2 = this.f_8423823.m_6525570(k, n);
+            }
+
+            int o = Integer.signum(this.f_2114883.getX() - this.f_5958409.getX());
+            int p = Integer.signum(this.f_2114883.getY() - this.f_5958409.getY());
+            int q = Integer.signum(this.f_2114883.getZ() - this.f_5958409.getZ());
+            Direction direction = Direction.m_1440102(this.f_7286160.set(o, p, q));
+            if (direction != null && blockView != null && blockView2 != null) {
+                BlockState blockState = blockView.getBlockState(this.f_5958409);
+                BlockState blockState2 = blockView2.getBlockState(this.f_2114883);
+                return blockState2.m_5671156(direction, blockState, this.f_8423823.m_8827957(), this.f_2114883, this.f_5958409);
+            } else {
+                return 16;
+            }
+        } else {
             return 0;
         }
-
-        int i = BlockPos.parseX(l);
-        int j = BlockPos.parseY(l);
-        int k = BlockPos.parseZ(l);
-        BlockView blockView = this.f_8423823.m_6525570(i >> 4, k >> 4);
-        return blockView != null ? blockView.getBlockOpacity(i, j, k) : 16;
     }
 
     @Override
@@ -123,7 +149,12 @@ public abstract class C_9800569<M extends C_3403949<M>, S extends C_3449060<M>> 
     }
 
     public void m_7979386(BlockPos blockPos) {
-        this.m_6587250(blockPos.toLong());
+        long l = blockPos.toLong();
+        this.m_6587250(l);
+
+        for (Direction direction : f_9152472) {
+            this.m_6587250(BlockPos.offset(l, direction));
+        }
     }
 
     public void m_2866815(BlockPos blockPos, int i) {

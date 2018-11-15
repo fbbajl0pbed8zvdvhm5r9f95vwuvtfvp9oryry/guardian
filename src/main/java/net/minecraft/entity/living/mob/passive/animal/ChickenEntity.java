@@ -21,13 +21,11 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ChickenEntity extends AnimalEntity {
     private static final Ingredient BREEDING_INGREDIENT = Ingredient.of(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS);
@@ -118,11 +116,6 @@ public class ChickenEntity extends AnimalEntity {
         this.playSound(SoundEvents.ENTITY_CHICKEN_STEP, 0.15F, 1.0F);
     }
 
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.CHICKEN;
-    }
-
     public ChickenEntity makeChild(PassiveEntity passiveEntity) {
         return new ChickenEntity(this.world);
     }
@@ -154,7 +147,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean canDespawn() {
+    public boolean canDespawn(double d) {
         return this.hasJockey() && !this.hasPassengers();
     }
 

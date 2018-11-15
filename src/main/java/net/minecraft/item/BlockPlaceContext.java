@@ -31,6 +31,25 @@ public class BlockPlaceContext extends ItemUseContext {
         this.replace = this.getWorld().getBlockState(this.pos).canBeReplaced(this);
     }
 
+    private BlockPlaceContext(BlockPlaceContext blockPlaceContext, BlockPos blockPos, Direction direction) {
+        super(
+            blockPlaceContext.getWorld(),
+            blockPlaceContext.getPlayer(),
+            blockPlaceContext.getItem(),
+            blockPos.offset(direction.getOpposite()),
+            direction,
+            blockPlaceContext.getFaceX(),
+            blockPlaceContext.getFaceY(),
+            blockPlaceContext.getFaceZ()
+        );
+        this.offsetPos = blockPos;
+        this.replace = false;
+    }
+
+    public static BlockPlaceContext m_7193696(BlockPlaceContext blockPlaceContext, BlockPos.Mutable mutable, Direction direction) {
+        return new BlockPlaceContext(blockPlaceContext, mutable, direction);
+    }
+
     @Override
     public BlockPos getPos() {
         return this.replace ? this.pos : this.offsetPos;

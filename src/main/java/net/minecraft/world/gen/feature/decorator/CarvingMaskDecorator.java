@@ -9,9 +9,9 @@ import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class CarvingMaskDecorator extends FeatureDecorator<CarvingMaskDecoratorConfiguration> {
     public CarvingMaskDecorator(Function<Dynamic<?>, ? extends CarvingMaskDecoratorConfiguration> function) {
@@ -20,7 +20,7 @@ public class CarvingMaskDecorator extends FeatureDecorator<CarvingMaskDecoratorC
 
     public Stream<BlockPos> place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         CarvingMaskDecoratorConfiguration carvingMaskDecoratorConfiguration,
         BlockPos blockPos

@@ -7,6 +7,7 @@ import net.minecraft.client.render.entity.layer.SlimeOuterLayer;
 import net.minecraft.client.render.model.entity.SlimeModel;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class SlimeRenderer extends MobRenderer<SlimeEntity> {
@@ -26,7 +27,7 @@ public class SlimeRenderer extends MobRenderer<SlimeEntity> {
         float g = 0.999F;
         GlStateManager.scalef(0.999F, 0.999F, 0.999F);
         float h = slimeEntity.getSize();
-        float i = (slimeEntity.lastStretch + (slimeEntity.stretch - slimeEntity.lastStretch) * f) / (h * 0.5F + 1.0F);
+        float i = MathHelper.m_0266501(f, slimeEntity.lastStretch, slimeEntity.stretch) / (h * 0.5F + 1.0F);
         float j = 1.0F / (i + 1.0F);
         GlStateManager.scalef(j * h, 1.0F / j * h, j * h);
     }

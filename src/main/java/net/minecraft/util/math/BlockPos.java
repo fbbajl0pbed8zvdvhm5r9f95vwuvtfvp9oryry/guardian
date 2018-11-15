@@ -357,6 +357,10 @@ public class BlockPos extends Vec3i {
             return this.set(vec3i.getX(), vec3i.getY(), vec3i.getZ());
         }
 
+        public BlockPos.Mutable set(long l) {
+            return this.set(parseX(l), parseY(l), parseZ(l));
+        }
+
         public BlockPos.Mutable move(Direction direction) {
             return this.move(direction, 1);
         }
@@ -397,10 +401,6 @@ public class BlockPos extends Vec3i {
 
         public static BlockPos.PooledMutable of(double d, double e, double f) {
             return of(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
-        }
-
-        public static BlockPos.PooledMutable m_9608814(Vec3i vec3i) {
-            return of(vec3i.getX(), vec3i.getY(), vec3i.getZ());
         }
 
         public static BlockPos.PooledMutable of(int i, int j, int k) {

@@ -40,19 +40,20 @@ public class BlockItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        BlockState blockState = this.getPlacementState(blockPlaceContext);
+        BlockPlaceContext blockPlaceContext2 = this.m_0016982(blockPlaceContext);
+        BlockState blockState = this.getPlacementState(blockPlaceContext2);
         if (blockState == null) {
             return InteractionResult.FAIL;
         }
 
-        if (!this.placeBlock(blockPlaceContext, blockState)) {
+        if (!this.placeBlock(blockPlaceContext2, blockState)) {
             return InteractionResult.FAIL;
         }
 
-        BlockPos blockPos = blockPlaceContext.getPos();
-        World world = blockPlaceContext.getWorld();
-        PlayerEntity playerEntity = blockPlaceContext.getPlayer();
-        ItemStack itemStack = blockPlaceContext.getItem();
+        BlockPos blockPos = blockPlaceContext2.getPos();
+        World world = blockPlaceContext2.getWorld();
+        PlayerEntity playerEntity = blockPlaceContext2.getPlayer();
+        ItemStack itemStack = blockPlaceContext2.getItem();
         BlockState blockState2 = world.getBlockState(blockPos);
         Block block = blockState2.getBlock();
         if (block == blockState.getBlock()) {
@@ -69,6 +70,10 @@ public class BlockItem extends Item {
         );
         itemStack.decrease(1);
         return InteractionResult.SUCCESS;
+    }
+
+    public BlockPlaceContext m_0016982(BlockPlaceContext blockPlaceContext) {
+        return blockPlaceContext;
     }
 
     protected boolean setBlockNbt(BlockPos blockPos, World world, @Nullable PlayerEntity playerEntity, ItemStack itemStack, BlockState blockState) {

@@ -32,11 +32,6 @@ public class LecternBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         return this.defaultState().set(FACING, blockPlaceContext.getFacing().getOpposite());
     }

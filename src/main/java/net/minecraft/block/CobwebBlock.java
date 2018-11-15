@@ -19,11 +19,6 @@ public class CobwebBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
     }

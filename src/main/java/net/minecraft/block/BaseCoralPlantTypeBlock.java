@@ -59,11 +59,6 @@ public class BaseCoralPlantTypeBlock extends Block implements C_1435238 {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
     }
@@ -88,7 +83,8 @@ public class BaseCoralPlantTypeBlock extends Block implements C_1435238 {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return worldView.getBlockState(blockPos.down()).isFullBlock();
+        BlockPos blockPos2 = blockPos.down();
+        return worldView.getBlockState(blockPos2).isFullBlock(worldView, blockPos2);
     }
 
     @Override

@@ -10,5 +10,7 @@ public interface C_4983465 {
 
     default void m_9405110(LightType lightType, int i, int j, int k) {
     }
+
+    BlockView m_8827957();
 }
 

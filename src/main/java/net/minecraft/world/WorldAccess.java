@@ -13,6 +13,7 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.unmapped.C_3994775;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.chunk.ChunkAccess;
@@ -22,7 +23,7 @@ import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.tick.TickList;
 
-public interface WorldAccess extends WorldView, SavedDataAccess, ModifiableWorld {
+public interface WorldAccess extends WorldView, C_3994775, SavedDataAccess {
     long getSeed();
 
     default float getMoonSize() {

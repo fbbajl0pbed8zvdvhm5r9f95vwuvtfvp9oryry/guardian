@@ -101,13 +101,13 @@ public class OverworldBiomeSource extends BiomeSource {
 
     @Nullable
     @Override
-    public Biome getBiome(BlockPos blockPos, @Nullable Biome biome) {
-        return this.cache.getBiome(blockPos.getX(), blockPos.getZ(), biome);
+    public Biome m_6425571(int i, int j, @Nullable Biome biome) {
+        return this.cache.getBiome(i, j, biome);
     }
 
     @Override
-    public Biome[] getNoiseBiomes(int i, int j, int k, int l) {
-        return this.noiseBiomes.getArea(i, j, k, l, Biomes.DEFAULT);
+    public Biome m_3282501(int i, int j) {
+        return this.noiseBiomes.m_5697353(i, j, Biomes.DEFAULT);
     }
 
     @Override

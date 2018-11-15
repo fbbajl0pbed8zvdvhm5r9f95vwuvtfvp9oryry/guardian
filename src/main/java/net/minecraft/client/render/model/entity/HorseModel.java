@@ -149,7 +149,7 @@ public class HorseModel extends Model {
         super.prepare(livingEntity, f, g, h);
         float i = this.tickRotation(livingEntity.lastBodyYaw, livingEntity.bodyYaw, h);
         float j = this.tickRotation(livingEntity.lastHeadYaw, livingEntity.headYaw, h);
-        float k = livingEntity.lastPitch + (livingEntity.pitch - livingEntity.lastPitch) * h;
+        float k = MathHelper.m_0266501(h, livingEntity.lastPitch, livingEntity.pitch);
         float l = j - i;
         float m = k * (float) (Math.PI / 180.0);
         if (l > 20.0F) {

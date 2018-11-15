@@ -34,7 +34,7 @@ public abstract class ChunkSource implements C_4983465, AutoCloseable {
 
     public abstract String getDebugInfo();
 
-    public abstract ChunkGenerator<?> getGenerator();
+    public abstract AbstractChunkGenerator<?> getGenerator();
 
     @Override
     public void close() {

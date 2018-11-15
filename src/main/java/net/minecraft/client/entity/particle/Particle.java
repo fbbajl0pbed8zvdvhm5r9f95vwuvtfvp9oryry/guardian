@@ -165,9 +165,9 @@ public class Particle {
             o = this.sprite.getVMax();
         }
 
-        float q = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
-        float r = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
-        float s = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
+        float q = (float)(MathHelper.m_4848186(f, this.lastX, this.x) - lerpCameraX);
+        float r = (float)(MathHelper.m_4848186(f, this.lastY, this.y) - lerpCameraY);
+        float s = (float)(MathHelper.m_4848186(f, this.lastZ, this.z) - lerpCameraZ);
         int t = this.getLightColor(f);
         int u = t >> 16 & 65535;
         int v = t & 65535;
@@ -178,7 +178,7 @@ public class Particle {
             new Vec3d(g * p - j * p, -h * p, i * p - k * p)
         };
         if (this.roll != 0.0F) {
-            float w = this.roll + (this.roll - this.lastRoll) * f;
+            float w = MathHelper.m_0266501(f, this.lastRoll, this.roll);
             float x = MathHelper.cos(w * 0.5F);
             float y = MathHelper.sin(w * 0.5F) * (float)cameraPos.x;
             float z = MathHelper.sin(w * 0.5F) * (float)cameraPos.y;

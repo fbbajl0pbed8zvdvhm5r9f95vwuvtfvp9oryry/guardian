@@ -42,11 +42,6 @@ public class EnderChestBlock extends BlockWithBlockEntity implements C_1435238 {
         return SHAPE;
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasCustomMiningProgress(BlockState blockState) {
@@ -78,22 +73,23 @@ public class EnderChestBlock extends BlockWithBlockEntity implements C_1435238 {
     ) {
         EnderChestInventory enderChestInventory = playerEntity.getEnderChestInventory();
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (enderChestInventory == null || !(blockEntity instanceof EnderChestBlockEntity)) {
+        if (enderChestInventory != null && blockEntity instanceof EnderChestBlockEntity) {
+            BlockPos blockPos2 = blockPos.up();
+            if (world.getBlockState(blockPos2).isSolid(world, blockPos2)) {
+                return true;
+            }
+
+            if (world.isClient) {
+                return true;
+            }
+
+            enderChestInventory.setCurrentBlockEntity((EnderChestBlockEntity)blockEntity);
+            playerEntity.openChestMenu(enderChestInventory);
+            playerEntity.incrementStat(Stats.ENDER_CHESTS_OPENED);
+            return true;
+        } else {
             return true;
         }
-
-        if (world.getBlockState(blockPos.up()).isSolid()) {
-            return true;
-        }
-
-        if (world.isClient) {
-            return true;
-        }
-
-        enderChestInventory.setCurrentBlockEntity((EnderChestBlockEntity)blockEntity);
-        playerEntity.openChestMenu(enderChestInventory);
-        playerEntity.incrementStat(Stats.ENDER_CHESTS_OPENED);
-        return true;
     }
 
     @Override

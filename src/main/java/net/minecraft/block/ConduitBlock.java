@@ -44,11 +44,6 @@ public class ConduitBlock extends BlockWithBlockEntity implements C_1435238 {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.ENTITYBLOCK_ANIMATED;
     }

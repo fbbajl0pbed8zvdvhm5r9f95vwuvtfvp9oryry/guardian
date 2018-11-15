@@ -33,15 +33,15 @@ public class TheEndBiomeSource extends BiomeSource {
 
     @Nullable
     @Override
-    public Biome getBiome(BlockPos blockPos, @Nullable Biome biome) {
-        return this.getBiome(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+    public Biome m_6425571(int i, int j, @Nullable Biome biome) {
+        return this.getBiome(i, j);
     }
 
     private Biome getBiome(int i, int j) {
         if ((long)i * i + (long)j * j <= 4096L) {
             return Biomes.SKY;
         } else {
-            float f = this.getHeight(i, j, 1, 1);
+            float f = this.getHeight(i * 2 + 1, j * 2 + 1);
             if (f > 40.0F) {
                 return Biomes.SKY_ISLAND_HIGH;
             } else if (f >= 0.0F) {
@@ -50,11 +50,6 @@ public class TheEndBiomeSource extends BiomeSource {
                 return f < -20.0F ? Biomes.SKY_ISLAND_LOW : Biomes.SKY_ISLAND_BARREN;
             }
         }
-    }
-
-    @Override
-    public Biome[] getNoiseBiomes(int i, int j, int k, int l) {
-        return this.getBiomes(i, j, k, l);
     }
 
     @Override
@@ -120,28 +115,30 @@ public class TheEndBiomeSource extends BiomeSource {
     }
 
     @Override
-    public float getHeight(int i, int j, int k, int l) {
-        float f = i * 2 + k;
-        float g = j * 2 + l;
-        float h = 100.0F - MathHelper.sqrt(f * f + g * g) * 8.0F;
-        h = MathHelper.clamp(h, -100.0F, 80.0F);
+    public float getHeight(int i, int j) {
+        int k = i / 2;
+        int l = j / 2;
+        int m = i % 2;
+        int n = j % 2;
+        float f = 100.0F - MathHelper.sqrt(i * i + j * j) * 8.0F;
+        f = MathHelper.clamp(f, -100.0F, 80.0F);
 
-        for (int m = -12; m <= 12; m++) {
-            for (int n = -12; n <= 12; n++) {
-                long o = i + m;
-                long p = j + n;
-                if (o * o + p * p > 4096L && this.islands.getValue(o, p) < -0.9F) {
-                    float q = (MathHelper.abs((float)o) * 3439.0F + MathHelper.abs((float)p) * 147.0F) % 13.0F + 9.0F;
-                    f = k - m * 2;
-                    g = l - n * 2;
-                    float r = 100.0F - MathHelper.sqrt(f * f + g * g) * q;
-                    r = MathHelper.clamp(r, -100.0F, 80.0F);
-                    h = Math.max(h, r);
+        for (int o = -12; o <= 12; o++) {
+            for (int p = -12; p <= 12; p++) {
+                long q = k + o;
+                long r = l + p;
+                if (q * q + r * r > 4096L && this.islands.getValue(q, r) < -0.9F) {
+                    float g = (MathHelper.abs((float)q) * 3439.0F + MathHelper.abs((float)r) * 147.0F) % 13.0F + 9.0F;
+                    float h = m - o * 2;
+                    float s = n - p * 2;
+                    float t = 100.0F - MathHelper.sqrt(h * h + s * s) * g;
+                    t = MathHelper.clamp(t, -100.0F, 80.0F);
+                    f = Math.max(f, t);
                 }
             }
         }
 
-        return h;
+        return f;
     }
 
     @Override

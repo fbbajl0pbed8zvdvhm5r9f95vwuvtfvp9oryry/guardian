@@ -13,19 +13,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.FaceShape;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
@@ -35,6 +33,7 @@ import net.minecraft.state.State;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.Property;
 import net.minecraft.tag.Tag;
+import net.minecraft.unmapped.C_1379403;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -50,19 +49,19 @@ import net.minecraft.world.gen.loot.LootContext;
 
 public class BlockState extends AbstractState<Block, BlockState> implements State<BlockState> {
     @Nullable
-    private BlockState.C_0983623 f_0343748 = null;
+    private BlockState.C_1470089 f_0343748 = null;
+    private final int f_1199729;
+    private final boolean f_9316971;
 
     public BlockState(Block block, ImmutableMap<Property<?>, Comparable<?>> immutableMap) {
         super(block, immutableMap);
+        this.f_1199729 = block.getLight(this);
+        this.f_9316971 = block.isCube(this);
     }
 
     public void m_5906754() {
         if (!this.getBlock().hasDynamicShape()) {
-            this.f_0343748 = new BlockState.C_0983623(
-                this.owner.isSolidRender(this, BlockState.C_5547963.f_4875439, BlockPos.ORIGIN),
-                this.owner.propagatesSkyLight(this, BlockState.C_5547963.f_4875439, BlockPos.ORIGIN),
-                this.owner.getOpacity(this, BlockState.C_5547963.f_4875439, BlockPos.ORIGIN)
-            );
+            this.f_0343748 = new BlockState.C_1470089(this);
         }
     }
 
@@ -79,15 +78,40 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
     }
 
     public boolean propagateSkylight(BlockView blockView, BlockPos blockPos) {
-        return this.f_0343748 != null ? this.f_0343748.f_9386018 : this.getBlock().propagatesSkyLight(this, blockView, blockPos);
+        return this.f_0343748 != null ? this.f_0343748.f_9848353 : this.getBlock().propagatesSkyLight(this, blockView, blockPos);
     }
 
     public int getOpacity(BlockView blockView, BlockPos blockPos) {
-        return this.f_0343748 != null ? this.f_0343748.f_4292571 : this.getBlock().getOpacity(this, blockView, blockPos);
+        return this.f_0343748 != null ? this.f_0343748.f_9167663 : this.getBlock().getOpacity(this, blockView, blockPos);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public VoxelShape m_3883488(BlockView blockView, BlockPos blockPos, Direction direction) {
+        return this.f_0343748 != null && this.f_0343748.f_2594345 != null
+            ? this.f_0343748.f_2594345[direction.ordinal()]
+            : VoxelShapes.m_9908529(this.getOcclusionShape(blockView, blockPos), direction);
+    }
+
+    public int m_5671156(Direction direction, BlockState blockState, BlockView blockView, BlockPos blockPos, BlockPos blockPos2) {
+        boolean bl = blockState.hasAmbientOcclusion() && blockState.m_5284400();
+        boolean bl2 = this.hasAmbientOcclusion() && this.m_5284400();
+        if (bl || bl2) {
+            VoxelShape voxelShape = bl ? blockState.getOcclusionShape(blockView, blockPos2) : VoxelShapes.empty();
+            VoxelShape voxelShape2 = bl2 ? this.getOcclusionShape(blockView, blockPos) : VoxelShapes.empty();
+            if (VoxelShapes.adjacentSidesCoverSquare(voxelShape, voxelShape2, direction)) {
+                return blockView.getMaxLight();
+            }
+        }
+
+        return this.getOpacity(blockView, blockPos);
+    }
+
+    public boolean m_5284400() {
+        return this.f_9316971;
     }
 
     public int getLight() {
-        return this.getBlock().getLight(this);
+        return this.f_1199729;
     }
 
     public boolean isAir() {
@@ -110,21 +134,17 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().mirror(this, blockMirror);
     }
 
-    public boolean isCube() {
-        return this.getBlock().isCube(this);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasCustomMiningProgress() {
-        return this.getBlock().hasCustomMiningProgress(this);
+    public boolean isCube(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().blocksAmbientLight(this, blockView, blockPos);
     }
 
     public RenderType getRenderType() {
         return this.getBlock().getRenderType(this);
     }
 
-    public boolean blocksAmbientLight() {
-        return this.getBlock().blocksAmbientLight(this);
+    @Environment(EnvType.CLIENT)
+    public boolean hasCustomMiningProgress() {
+        return this.getBlock().hasCustomMiningProgress(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -133,12 +153,16 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
     }
 
     @Environment(EnvType.CLIENT)
-    public float getAmbientOcclusionLightLevel() {
-        return this.getBlock().getAmbientOcclusionLightLevel(this);
+    public float getAmbientOcclusionLightLevel(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().getAmbientOcclusionLightLevel(this, blockView, blockPos);
     }
 
-    public boolean isSolid() {
-        return this.getBlock().isSolid(this);
+    public boolean blocksAmbientLight(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().m_9200892(this, blockView, blockPos);
+    }
+
+    public boolean isSolid(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().isSolid(this, blockView, blockPos);
     }
 
     public boolean isSignalSource() {
@@ -174,20 +198,20 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
     }
 
     public boolean isSolidRender(BlockView blockView, BlockPos blockPos) {
-        return this.f_0343748 != null ? this.f_0343748.f_1786026 : this.getBlock().isSolidRender(this, blockView, blockPos);
+        return this.f_0343748 != null ? this.f_0343748.f_8147274 : this.getBlock().isSolidRender(this, blockView, blockPos);
     }
 
     public boolean hasAmbientOcclusion() {
-        return this.getBlock().hasAmbientOcclusion(this);
-    }
-
-    public VoxelShape getShape(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().getShape(this, blockView, blockPos);
+        return this.f_0343748 != null ? this.f_0343748.f_4280625 : this.getBlock().hasAmbientOcclusion(this);
     }
 
     @Environment(EnvType.CLIENT)
     public boolean shouldNotRender(BlockState blockState, Direction direction) {
         return this.getBlock().shouldNotRender(this, blockState, direction);
+    }
+
+    public VoxelShape getShape(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().getShape(this, blockView, blockPos);
     }
 
     public VoxelShape getCollisionShape(BlockView blockView, BlockPos blockPos) {
@@ -206,8 +230,8 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().getInteractionShape(this, blockView, blockPos);
     }
 
-    public boolean isFullBlock() {
-        return this.getBlock().isFullBlock(this);
+    public boolean isFullBlock(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().isFullBlock(this, blockView, blockPos);
     }
 
     public Vec3d getOffset(BlockView blockView, BlockPos blockPos) {
@@ -268,8 +292,8 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         this.getBlock().startMining(this, world, blockPos, playerEntity);
     }
 
-    public boolean isViewBlocking() {
-        return this.getBlock().isViewBlocking(this);
+    public boolean isViewBlocking(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().m_9148842(this, blockView, blockPos);
     }
 
     public FaceShape getFaceShape(BlockView blockView, BlockPos blockPos, Direction direction) {
@@ -308,13 +332,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().ticksRandomly(this);
     }
 
-    public BlockSounds m_2759403() {
-        return this.getBlock().getSounds(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockPos blockPos) {
         return this.getBlock().getSeed(this, blockPos);
+    }
+
+    public BlockSounds m_2759403() {
+        return this.getBlock().getSounds(this);
     }
 
     public static <T> BlockState m_3594061(Dynamic<T> dynamic) {
@@ -336,35 +360,30 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return blockState;
     }
 
-    static final class C_0983623 {
-        private final boolean f_1786026;
-        private final boolean f_9386018;
-        private final int f_4292571;
+    static final class C_1470089 {
+        private static final Direction[] f_1517694 = Direction.values();
+        private final boolean f_4280625;
+        private final boolean f_8147274;
+        private final boolean f_9848353;
+        private final int f_9167663;
+        private final VoxelShape[] f_2594345;
 
-        private C_0983623(boolean bl, boolean bl2, int i) {
-            this.f_1786026 = bl;
-            this.f_9386018 = bl2;
-            this.f_4292571 = i;
-        }
-    }
+        private C_1470089(BlockState blockState) {
+            Block block = blockState.getBlock();
+            this.f_4280625 = block.hasAmbientOcclusion(blockState);
+            this.f_8147274 = block.isSolidRender(blockState, C_1379403.f_4875439, BlockPos.ORIGIN);
+            this.f_9848353 = block.propagatesSkyLight(blockState, C_1379403.f_4875439, BlockPos.ORIGIN);
+            this.f_9167663 = block.getOpacity(blockState, C_1379403.f_4875439, BlockPos.ORIGIN);
+            if (!blockState.hasAmbientOcclusion()) {
+                this.f_2594345 = null;
+            } else {
+                this.f_2594345 = new VoxelShape[f_1517694.length];
+                VoxelShape voxelShape = block.getOcclusionShape(blockState, C_1379403.f_4875439, BlockPos.ORIGIN);
 
-    enum C_5547963 implements BlockView {
-        f_4875439;
-
-        @Nullable
-        @Override
-        public BlockEntity getBlockEntity(BlockPos blockPos) {
-            return null;
-        }
-
-        @Override
-        public BlockState getBlockState(int i, int j, int k) {
-            return Blocks.AIR.defaultState();
-        }
-
-        @Override
-        public FluidState getFluidState(BlockPos blockPos) {
-            return Fluids.EMPTY.defaultState();
+                for (Direction direction : f_1517694) {
+                    this.f_2594345[direction.ordinal()] = VoxelShapes.m_9908529(voxelShape, direction);
+                }
+            }
         }
     }
 }

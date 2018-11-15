@@ -7,8 +7,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class BlockVeinFeature extends Feature<BlockVeinConfiguration> {
     public BlockVeinFeature(Function<Dynamic<?>, ? extends BlockVeinConfiguration> function) {
@@ -17,7 +17,7 @@ public class BlockVeinFeature extends Feature<BlockVeinConfiguration> {
 
     public boolean place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         BlockPos blockPos,
         BlockVeinConfiguration blockVeinConfiguration

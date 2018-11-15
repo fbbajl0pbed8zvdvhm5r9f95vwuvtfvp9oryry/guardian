@@ -45,7 +45,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -58,7 +57,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ParrotEntity extends PerchableTameableEntity implements FlyingAnimal {
     private static final DataAttribute<Integer> VARIANT = SyncedData.registerSerializer(ParrotEntity.class, DataSerializers.INTEGER);
@@ -431,11 +429,6 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
         this.setVariant(nbtCompound.getInt("Variant"));
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.PARROT;
     }
 
     public boolean isFlying() {

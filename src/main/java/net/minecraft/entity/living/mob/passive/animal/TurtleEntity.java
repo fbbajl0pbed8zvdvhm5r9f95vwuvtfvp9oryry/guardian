@@ -41,7 +41,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -56,7 +55,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.structure.StructureBox;
 
 public class TurtleEntity extends AnimalEntity {
@@ -329,11 +327,6 @@ public class TurtleEntity extends AnimalEntity {
     @Override
     public boolean isTameable(PlayerEntity playerEntity) {
         return false;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.TURTLE;
     }
 
     @Override
@@ -680,7 +673,7 @@ public class TurtleEntity extends AnimalEntity {
                 this.turtle.yaw = this.clampAndWrapAngle(this.turtle.yaw, h, 90.0F);
                 this.turtle.bodyYaw = this.turtle.yaw;
                 float i = (float)(this.speed * this.turtle.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
-                this.turtle.setSpeed(this.turtle.getSpeed() + (i - this.turtle.getSpeed()) * 0.125F);
+                this.turtle.setSpeed(MathHelper.m_0266501(0.125F, this.turtle.getSpeed(), i));
                 this.turtle.velocityY = this.turtle.velocityY + this.turtle.getSpeed() * e * 0.1;
             } else {
                 this.turtle.setSpeed(0.0F);

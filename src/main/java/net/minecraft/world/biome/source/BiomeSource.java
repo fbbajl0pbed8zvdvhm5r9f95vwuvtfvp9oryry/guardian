@@ -34,9 +34,16 @@ public abstract class BiomeSource implements Tickable {
     }
 
     @Nullable
-    public abstract Biome getBiome(BlockPos blockPos, @Nullable Biome biome);
+    public Biome getBiome(BlockPos blockPos, @Nullable Biome biome) {
+        return this.m_6425571(blockPos.getX(), blockPos.getZ(), biome);
+    }
 
-    public abstract Biome[] getNoiseBiomes(int i, int j, int k, int l);
+    @Nullable
+    public abstract Biome m_6425571(int i, int j, @Nullable Biome biome);
+
+    public Biome m_3282501(int i, int j) {
+        return this.m_6425571(i << 2, j << 2, null);
+    }
 
     public Biome[] getBiomes(int i, int j, int k, int l) {
         return this.getBiomes(i, j, k, l, true);
@@ -49,7 +56,7 @@ public abstract class BiomeSource implements Tickable {
     @Nullable
     public abstract BlockPos findBiome(int i, int j, int k, List<Biome> list, Random random);
 
-    public float getHeight(int i, int j, int k, int l) {
+    public float getHeight(int i, int j) {
         return 0.0F;
     }
 

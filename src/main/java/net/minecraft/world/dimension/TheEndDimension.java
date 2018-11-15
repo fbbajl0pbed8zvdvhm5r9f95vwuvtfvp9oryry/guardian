@@ -13,7 +13,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.source.BiomeSourceType;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.dimension.end.DragonFight;
 import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
@@ -29,7 +29,7 @@ public class TheEndDimension extends Dimension {
     }
 
     @Override
-    public ChunkGenerator<?> createChunkGenerator() {
+    public AbstractChunkGenerator<?> createChunkGenerator() {
         TheEndGeneratorSettings theEndGeneratorSettings = ChunkGeneratorType.FLOATING_ISLANDS.createSettings();
         theEndGeneratorSettings.setDefaultBlock(Blocks.END_STONE.defaultState());
         theEndGeneratorSettings.setDefaultFluid(Blocks.AIR.defaultState());

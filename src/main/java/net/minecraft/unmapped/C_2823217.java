@@ -863,6 +863,7 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
         this.m_0222726(Blocks.SMITHING_TABLE, C_2823217::m_0195010);
         this.m_0222726(Blocks.STONECUTTER, C_2823217::m_0195010);
         this.m_0222726(Blocks.BELL, C_2823217::m_9364358);
+        this.m_0222726(Blocks.LANTERN, C_2823217::m_9364358);
         this.m_0222726(Blocks.SHULKER_BOX, C_2823217::m_2621657);
         this.m_0222726(Blocks.BLACK_SHULKER_BOX, C_2823217::m_2621657);
         this.m_0222726(Blocks.BLUE_SHULKER_BOX, C_2823217::m_2621657);

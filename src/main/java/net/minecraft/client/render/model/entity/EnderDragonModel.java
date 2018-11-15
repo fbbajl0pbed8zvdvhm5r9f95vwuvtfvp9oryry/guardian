@@ -8,6 +8,7 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class EnderDragonModel extends Model {
@@ -112,7 +113,7 @@ public class EnderDragonModel extends Model {
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         GlStateManager.pushMatrix();
         EnderDragonEntity enderDragonEntity = (EnderDragonEntity)entity;
-        float l = enderDragonEntity.lastWingPosition + (enderDragonEntity.wingPosition - enderDragonEntity.lastWingPosition) * this.tickDelta;
+        float l = MathHelper.m_0266501(this.tickDelta, enderDragonEntity.lastWingPosition, enderDragonEntity.wingPosition);
         this.jaw.rotationX = (float)(Math.sin(l * (float) (Math.PI * 2)) + 1.0) * 0.2F;
         float m = (float)(Math.sin(l * (float) (Math.PI * 2) - 1.0F) + 1.0);
         m = (m * m + m * 2.0F) * 0.05F;

@@ -1,7 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
@@ -14,6 +13,7 @@ import net.minecraft.block.StandingSignBlock;
 import net.minecraft.block.WallSignBlock;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.block.entity.SignModel;
@@ -68,8 +68,7 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         GlStateManager.scalef(0.010416667F, -0.010416667F, 0.010416667F);
         GlStateManager.normal3f(0.0F, 0.0F, -0.010416667F);
         GlStateManager.depthMask(false);
-        Lighting.turnOff();
-        int k = signBlockEntity.m_1949716().getFireworkColor();
+        int k = signBlockEntity.m_1949716().m_5786352();
         if (i < 0) {
             for (int l = 0; l < 4; l++) {
                 String string = signBlockEntity.getLineForRendering(l, text -> {
@@ -84,7 +83,11 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
                         int o = (m - textRenderer.getWidth(string) / 2) * n;
                         int p = l * 10 - signBlockEntity.lines.length * 5;
                         if (signBlockEntity.m_1572083()) {
-                            textRenderer.draw("_", o, p, k);
+                            if (signBlockEntity.m_2221635() < string.length()) {
+                                GuiElement.fill(o, p - 1, o + 1, p + textRenderer.fontHeight, 0xFF000000 | k);
+                            } else {
+                                textRenderer.draw("_", o, p, k);
+                            }
                         }
 
                         if (signBlockEntity.m_2864102() != signBlockEntity.m_2221635()) {
@@ -99,7 +102,6 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
             }
         }
 
-        Lighting.turnOn();
         GlStateManager.depthMask(true);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.popMatrix();

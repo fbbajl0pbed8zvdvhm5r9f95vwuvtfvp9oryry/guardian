@@ -10,7 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
@@ -29,10 +29,10 @@ public class FortressStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    public boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
+    public boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j) {
         int k = i >> 4;
         int l = j >> 4;
-        random.setSeed(k ^ l << 4 ^ chunkGenerator.getSeed());
+        random.setSeed(k ^ l << 4 ^ abstractChunkGenerator.getSeed());
         random.nextInt();
         if (random.nextInt(3) != 0) {
             return false;
@@ -46,8 +46,8 @@ public class FortressStructure extends StructureFeature<FlowerConfiguration> {
             return false;
         }
 
-        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
-        return chunkGenerator.canGenerateStructure(biome, Feature.FORTRESS);
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        return abstractChunkGenerator.m_6816261(biome, Feature.FORTRESS);
     }
 
     @Override
@@ -56,8 +56,10 @@ public class FortressStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
-        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+    public StructureStart createStructure(
+        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
+    ) {
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         return new FortressStructure.Start(worldAccess, worldGenRandom, i, j, biome);
     }
 

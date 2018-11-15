@@ -2,20 +2,13 @@ package net.minecraft.entity.living.mob.passive.animal;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class MuleEntity extends ChestedHorseEntity {
     public MuleEntity(World world) {
         super(EntityType.MULE, world);
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.MULE;
     }
 
     @Override

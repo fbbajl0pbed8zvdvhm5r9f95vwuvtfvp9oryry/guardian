@@ -8,10 +8,8 @@ import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
@@ -439,7 +437,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             return PathBlockingType.f_3900073;
         }
 
-        if (!(block instanceof FenceBlock) && !(block instanceof WallBlock) && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
+        if (!block.is(BlockTags.f_1995398) && !block.is(BlockTags.f_7578940) && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
             FluidState fluidState = blockView.getFluidState(blockPos);
             if (fluidState.is(FluidTags.WATER)) {
                 return PathBlockingType.WATER;

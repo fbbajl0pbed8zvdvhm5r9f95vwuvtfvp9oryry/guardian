@@ -242,12 +242,7 @@ public abstract class LivingEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     public float getSwimAmount(float f) {
-        return this.lerp(this.lastSwimAmount, this.swimAmount, f);
-    }
-
-    @Environment(EnvType.CLIENT)
-    protected float lerp(float f, float g, float h) {
-        return f + (g - f) * h;
+        return MathHelper.m_0266501(f, this.lastSwimAmount, this.swimAmount);
     }
 
     @Override
@@ -1049,7 +1044,9 @@ public abstract class LivingEntity extends Entity {
     protected void dropEquipment(DamageSource damageSource, int i, boolean bl) {
     }
 
-    public abstract Identifier m_9102635();
+    public Identifier m_9102635() {
+        return this.getType().m_5784345();
+    }
 
     protected void m_8535568(DamageSource damageSource, boolean bl) {
         Identifier identifier = this.m_9102635();
@@ -1462,22 +1459,26 @@ public abstract class LivingEntity extends Entity {
                     double v = p + t;
                     Box box2 = box.moved(s, 0.0, t);
                     if (this.world.hasNoCollisions(this, box2)) {
-                        if (this.world.getBlockState(new BlockPos(u, this.y, v)).isFullBlock()) {
+                        BlockPos blockPos = new BlockPos(u, this.y, v);
+                        if (this.world.getBlockState(blockPos).isFullBlock(this.world, blockPos)) {
                             this.teleport(u, this.y + 1.0, v);
                             return;
                         }
 
-                        BlockPos blockPos = new BlockPos(u, this.y - 1.0, v);
-                        if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getFluidState(blockPos).is(FluidTags.WATER)) {
+                        BlockPos blockPos2 = new BlockPos(u, this.y - 1.0, v);
+                        if (this.world.getBlockState(blockPos2).isFullBlock(this.world, blockPos2) || this.world.getFluidState(blockPos2).is(FluidTags.WATER)) {
                             l = u;
                             m = this.y + 1.0;
                             n = v;
                         }
-                    } else if (this.world.hasNoCollisions(this, box2.moved(0.0, 1.0, 0.0))
-                        && this.world.getBlockState(new BlockPos(u, this.y + 1.0, v)).isFullBlock()) {
-                        l = u;
-                        m = this.y + 2.0;
-                        n = v;
+                    } else {
+                        BlockPos blockPos3 = new BlockPos(u, this.y + 1.0, v);
+                        if (this.world.hasNoCollisions(this, box2.moved(0.0, 1.0, 0.0))
+                            && this.world.getBlockState(blockPos3).isFullBlock(this.world, blockPos3)) {
+                            l = u;
+                            m = this.y + 2.0;
+                            n = v;
+                        }
                     }
                 }
             }
@@ -2160,7 +2161,7 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     public float getYaw(float f) {
-        return f == 1.0F ? this.headYaw : this.lastHeadYaw + (this.headYaw - this.lastHeadYaw) * f;
+        return f == 1.0F ? this.headYaw : MathHelper.m_0266501(f, this.lastHeadYaw, this.headYaw);
     }
 
     @Environment(EnvType.CLIENT)
@@ -2440,9 +2441,9 @@ public abstract class LivingEntity extends Entity {
                 float m = (random.nextFloat() - 0.5F) * 0.2F;
                 float n = (random.nextFloat() - 0.5F) * 0.2F;
                 float o = (random.nextFloat() - 0.5F) * 0.2F;
-                double p = g + (this.x - g) * l + (random.nextDouble() - 0.5) * this.width * 2.0;
-                double q = h + (this.y - h) * l + random.nextDouble() * this.height;
-                double r = i + (this.z - i) * l + (random.nextDouble() - 0.5) * this.width * 2.0;
+                double p = MathHelper.m_4848186(l, g, this.x) + (random.nextDouble() - 0.5) * this.width * 2.0;
+                double q = MathHelper.m_4848186(l, h, this.y) + random.nextDouble() * this.height;
+                double r = MathHelper.m_4848186(l, i, this.z) + (random.nextDouble() - 0.5) * this.width * 2.0;
                 worldAccess.addParticle(ParticleTypes.PORTAL, p, q, r, m, n, o);
             }
         }

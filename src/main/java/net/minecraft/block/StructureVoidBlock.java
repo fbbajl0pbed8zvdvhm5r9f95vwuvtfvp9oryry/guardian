@@ -27,14 +27,9 @@ public class StructureVoidBlock extends Block {
         return SHAPE;
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
-    public float getAmbientOcclusionLightLevel(BlockState blockState) {
+    public float getAmbientOcclusionLightLevel(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return 1.0F;
     }
 

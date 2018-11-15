@@ -47,13 +47,9 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return worldView.getBlockState(blockPos.down()).isFullBlock();
+        BlockPos blockPos2 = blockPos.down();
+        return worldView.getBlockState(blockPos2).isFullBlock(worldView, blockPos2);
     }
 
     @Override
@@ -73,18 +69,29 @@ public abstract class AbstractRailBlock extends Block {
         if (!world.isClient) {
             RailShape railShape = blockState.get(this.getShapeProperty());
             boolean bl = false;
-            if (!world.getBlockState(blockPos.down()).isFullBlock()) {
+            BlockPos blockPos3 = blockPos.down();
+            if (!world.getBlockState(blockPos3).isFullBlock(world, blockPos3)) {
                 bl = true;
             }
 
-            if (railShape == RailShape.ASCENDING_EAST && !world.getBlockState(blockPos.east()).isFullBlock()) {
+            BlockPos blockPos4 = blockPos.east();
+            if (railShape == RailShape.ASCENDING_EAST && !world.getBlockState(blockPos4).isFullBlock(world, blockPos4)) {
                 bl = true;
-            } else if (railShape == RailShape.ASCENDING_WEST && !world.getBlockState(blockPos.west()).isFullBlock()) {
-                bl = true;
-            } else if (railShape == RailShape.ASCENDING_NORTH && !world.getBlockState(blockPos.north()).isFullBlock()) {
-                bl = true;
-            } else if (railShape == RailShape.ASCENDING_SOUTH && !world.getBlockState(blockPos.south()).isFullBlock()) {
-                bl = true;
+            } else {
+                BlockPos blockPos5 = blockPos.west();
+                if (railShape == RailShape.ASCENDING_WEST && !world.getBlockState(blockPos5).isFullBlock(world, blockPos5)) {
+                    bl = true;
+                } else {
+                    BlockPos blockPos6 = blockPos.north();
+                    if (railShape == RailShape.ASCENDING_NORTH && !world.getBlockState(blockPos6).isFullBlock(world, blockPos6)) {
+                        bl = true;
+                    } else {
+                        BlockPos blockPos7 = blockPos.south();
+                        if (railShape == RailShape.ASCENDING_SOUTH && !world.getBlockState(blockPos7).isFullBlock(world, blockPos7)) {
+                            bl = true;
+                        }
+                    }
+                }
             }
 
             if (bl && !world.isAir(blockPos)) {

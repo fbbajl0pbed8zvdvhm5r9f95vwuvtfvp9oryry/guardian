@@ -10,6 +10,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
@@ -27,9 +28,9 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
     public void render(float f, long l) {
         this.player = this.minecraft.player;
-        this.x = this.player.prevX + (this.player.x - this.player.prevX) * f;
-        this.y = this.player.prevY + (this.player.y - this.player.prevY) * f;
-        this.z = this.player.prevZ + (this.player.z - this.player.prevZ) * f;
+        this.x = MathHelper.m_4848186(f, this.player.prevX, this.player.x);
+        this.y = MathHelper.m_4848186(f, this.player.prevY, this.player.y);
+        this.z = MathHelper.m_4848186(f, this.player.prevZ, this.player.z);
         BlockPos blockPos = this.minecraft.player.getSourceBlockPos();
         WorldView worldView = this.minecraft.player.world;
         GlStateManager.enableBlend();

@@ -81,7 +81,7 @@ public class BoneMealItem extends Item {
                     for (int j = 0; j < i / 16; j++) {
                         blockPos2 = blockPos2.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
                         biome = world.getBiome(blockPos2);
-                        if (world.getBlockState(blockPos2).blocksAmbientLight()) {
+                        if (world.getBlockState(blockPos2).blocksAmbientLight(world, blockPos2)) {
                             continue label79;
                         }
                     }

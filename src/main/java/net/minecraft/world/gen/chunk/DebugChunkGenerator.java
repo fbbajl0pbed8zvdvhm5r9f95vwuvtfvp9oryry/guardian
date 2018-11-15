@@ -25,15 +25,13 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
     private static final int GRID_WIDTH = MathHelper.ceil((float)BLOCK_STATES.size() / GRID_LENGTH);
     protected static final BlockState AIR = Blocks.AIR.defaultState();
     protected static final BlockState BARRIER = Blocks.BARRIER.defaultState();
-    private final DebugGeneratorSettings settings;
 
     public DebugChunkGenerator(WorldAccess worldAccess, BiomeSource biomeSource, DebugGeneratorSettings debugGeneratorSettings) {
-        super(worldAccess, biomeSource);
-        this.settings = debugGeneratorSettings;
+        super(worldAccess, biomeSource, debugGeneratorSettings);
     }
 
     @Override
-    public void generate(ChunkAccess chunkAccess) {
+    public void m_8872366(ChunkAccess chunkAccess) {
     }
 
     @Override
@@ -46,25 +44,16 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
     }
 
     @Override
-    public void carve(WorldGenRegion worldGenRegion, GenerationStep.Carving carving) {
-    }
-
-    public DebugGeneratorSettings getSettings() {
-        return this.settings;
+    public void m_1530121(WorldGenRegion worldGenRegion, GenerationStep.Carving carving) {
     }
 
     @Override
-    public double[] getSurfaceNoise(int i, int j) {
-        return new double[0];
-    }
-
-    @Override
-    public int getSpawnHeight() {
+    public int m_8170306() {
         return this.world.getSeaLevel() + 1;
     }
 
     @Override
-    public void decorate(WorldGenRegion worldGenRegion) {
+    public void m_4129669(WorldGenRegion worldGenRegion) {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         int i = worldGenRegion.getChunkX();
         int j = worldGenRegion.getChunkZ();
@@ -84,6 +73,11 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
 
     @Override
     protected void generate(int i, int j, ChunkAccess chunkAccess) {
+    }
+
+    @Override
+    public int m_4186031(int i, int j, HeightMap.Type type) {
+        return 0;
     }
 
     public static BlockState getBlockState(int i, int j) {

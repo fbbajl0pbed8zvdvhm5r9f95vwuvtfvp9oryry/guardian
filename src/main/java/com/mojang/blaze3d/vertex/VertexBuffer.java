@@ -24,7 +24,7 @@ public class VertexBuffer {
     public void upload(ByteBuffer byteBuffer) {
         this.bind();
         GLX.glBufferData(GLX.GL_ARRAY_BUFFER, byteBuffer, 35044);
-        this.unbind();
+        unbind();
         this.vertexCount = byteBuffer.limit() / this.format.getVertexSize();
     }
 
@@ -32,7 +32,7 @@ public class VertexBuffer {
         GlStateManager.drawArrays(i, 0, this.vertexCount);
     }
 
-    public void unbind() {
+    public static void unbind() {
         GLX.glBindBuffer(GLX.GL_ARRAY_BUFFER, 0);
     }
 

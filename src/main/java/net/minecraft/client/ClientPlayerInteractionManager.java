@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.CommandBlock;
+import net.minecraft.block.JigsawBlock;
 import net.minecraft.block.StructureBlock;
 import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.sound.BlockSounds;
@@ -113,7 +114,7 @@ public class ClientPlayerInteractionManager {
         }
 
         Block block = blockState.getBlock();
-        if ((block instanceof CommandBlock || block instanceof StructureBlock) && !this.minecraft.player.canUseMasterBlocks()) {
+        if ((block instanceof CommandBlock || block instanceof StructureBlock || block instanceof JigsawBlock) && !this.minecraft.player.canUseMasterBlocks()) {
             return false;
         }
 

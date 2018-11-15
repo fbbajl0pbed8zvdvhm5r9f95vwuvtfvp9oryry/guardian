@@ -36,11 +36,6 @@ public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         switch ((AttachFace)blockState.get(FACE)) {
             case FLOOR:

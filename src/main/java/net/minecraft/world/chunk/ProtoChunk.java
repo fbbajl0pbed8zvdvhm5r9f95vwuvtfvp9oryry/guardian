@@ -89,13 +89,13 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Override
-    public BlockState getBlockState(int i, int j, int k) {
-        if (j >= 0 && j < 256) {
-            return this.getSections()[j >> 4] == WorldChunk.EMPTY
-                ? Blocks.AIR.defaultState()
-                : this.getSections()[j >> 4].getBlockState(i & 15, j & 15, k & 15);
-        } else {
+    public BlockState getBlockState(BlockPos blockPos) {
+        if (World.isOutsideWorldHeight(blockPos)) {
             return Blocks.VOID_AIR.defaultState();
+        } else {
+            return this.getSections()[blockPos.getY() >> 4] == WorldChunk.EMPTY
+                ? Blocks.AIR.defaultState()
+                : this.getSections()[blockPos.getY() >> 4].getBlockState(blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15);
         }
     }
 
@@ -110,8 +110,8 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Override
-    public int getBlockLight(int i, int j, int k) {
-        return this.getStatus().ordinal() < ChunkStatus.LIGHTED.ordinal() ? 0 : this.getBlockState(i, j, k).getLight();
+    public int getBlockLight(BlockPos blockPos) {
+        return this.getStatus().ordinal() < ChunkStatus.LIGHTED.ordinal() ? 0 : this.getBlockState(blockPos).getLight();
     }
 
     @Override
@@ -268,7 +268,7 @@ public class ProtoChunk implements ChunkAccess {
     @Override
     public void addHeightMaps(HeightMap.Type... types) {
         for (HeightMap.Type type : types) {
-            this.populateHeightMap(type);
+            this.addHeightMap(type).populate();
         }
     }
 

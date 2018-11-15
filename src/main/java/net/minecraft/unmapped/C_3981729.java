@@ -35,7 +35,6 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
@@ -45,7 +44,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class C_3981729 extends AnimalEntity {
     private static final Ingredient f_7126962 = Ingredient.of(Items.COD, Items.SALMON);
@@ -121,7 +119,7 @@ public class C_3981729 extends AnimalEntity {
     }
 
     @Override
-    public boolean canDespawn() {
+    public boolean canDespawn(double d) {
         return !this.m_7920322() && this.ticks > 2400;
     }
 
@@ -165,11 +163,6 @@ public class C_3981729 extends AnimalEntity {
     @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
         return this.isInvulnerable(damageSource) ? false : super.takeDamage(damageSource, f);
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.OCELOT;
     }
 
     @Override

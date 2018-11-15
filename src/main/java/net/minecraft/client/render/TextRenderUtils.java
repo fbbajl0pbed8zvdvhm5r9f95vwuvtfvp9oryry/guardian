@@ -42,7 +42,7 @@ public class TextRenderUtils {
                 String string5 = textRenderer.trim(string3, i - j, false);
                 String string6 = string5.length() < string3.length() ? string3.substring(string5.length()) : null;
                 if (string6 != null && !string6.isEmpty()) {
-                    int n = string5.lastIndexOf(32);
+                    int n = string6.charAt(0) != ' ' ? string5.lastIndexOf(32) : string5.length();
                     if (n >= 0 && textRenderer.getWidth(string3.substring(0, n)) > 0) {
                         string5 = string3.substring(0, n);
                         if (bl) {

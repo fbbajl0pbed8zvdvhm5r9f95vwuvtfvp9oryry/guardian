@@ -30,7 +30,7 @@ public class StainedGlassBlock extends TransparentBlock {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
+    public boolean isSolid(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return false;
     }
 

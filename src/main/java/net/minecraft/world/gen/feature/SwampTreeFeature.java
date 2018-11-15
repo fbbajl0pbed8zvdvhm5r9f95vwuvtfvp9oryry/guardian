@@ -4,15 +4,13 @@ import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.tag.BlockTags;
-import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_3994775;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.HeightMap;
 
 public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.OAK_LOG.defaultState();
@@ -23,13 +21,9 @@ public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos) {
         int i = random.nextInt(4) + 5;
-
-        while (worldAccess.getFluidState(blockPos.down()).is(FluidTags.WATER)) {
-            blockPos = blockPos.down();
-        }
-
+        blockPos = c_3994775.getHeight(HeightMap.Type.OCEAN_FLOOR, blockPos);
         boolean bl = true;
         if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
             for (int j = blockPos.getY(); j <= blockPos.getY() + 1 + i; j++) {
@@ -47,10 +41,9 @@ public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                 for (int l = blockPos.getX() - k; l <= blockPos.getX() + k && bl; l++) {
                     for (int m = blockPos.getZ() - k; m <= blockPos.getZ() + k && bl; m++) {
                         if (j >= 0 && j < 256) {
-                            BlockState blockState = worldAccess.getBlockState(mutable.set(l, j, m));
-                            Block block = blockState.getBlock();
-                            if (!blockState.isAir() && !blockState.is(BlockTags.LEAVES)) {
-                                if (block == Blocks.WATER) {
+                            mutable.set(l, j, m);
+                            if (!m_1598654(c_3994775, mutable)) {
+                                if (m_2933732(c_3994775, mutable)) {
                                     if (j > blockPos.getY()) {
                                         bl = false;
                                     }
@@ -69,9 +62,8 @@ public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                 return false;
             }
 
-            Block block2 = worldAccess.getBlockState(blockPos.down()).getBlock();
-            if ((block2 == Blocks.GRASS_BLOCK || Block.isDirt(block2)) && blockPos.getY() < 256 - i - 1) {
-                this.placeDirt(worldAccess, blockPos.down());
+            if (m_1939281(c_3994775, blockPos.down()) && blockPos.getY() < 256 - i - 1) {
+                this.m_9719545(c_3994775, blockPos.down());
 
                 for (int n = blockPos.getY() - 3 + i; n <= blockPos.getY() + i; n++) {
                     int o = n - (blockPos.getY() + i);
@@ -84,8 +76,8 @@ public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                             int t = s - blockPos.getZ();
                             if (Math.abs(r) != p || Math.abs(t) != p || random.nextInt(2) != 0 && o != 0) {
                                 BlockPos blockPos2 = new BlockPos(q, n, s);
-                                if (!worldAccess.getBlockState(blockPos2).isSolidRender(worldAccess, blockPos2)) {
-                                    this.setBlockState(worldAccess, blockPos2, LEAVES);
+                                if (m_1598654(c_3994775, blockPos2) || m_4339188(c_3994775, blockPos2)) {
+                                    this.setBlockState(c_3994775, blockPos2, LEAVES);
                                 }
                             }
                         }
@@ -93,10 +85,9 @@ public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                 }
 
                 for (int u = 0; u < i; u++) {
-                    BlockState blockState2 = worldAccess.getBlockState(blockPos.up(u));
-                    Block block3 = blockState2.getBlock();
-                    if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES) || block3 == Blocks.WATER) {
-                        this.setBlockState(set, worldAccess, blockPos.up(u), LOG);
+                    BlockPos blockPos3 = blockPos.up(u);
+                    if (m_1598654(c_3994775, blockPos3) || m_2933732(c_3994775, blockPos3)) {
+                        this.setBlockState(set, c_3994775, blockPos3, LOG);
                     }
                 }
 
@@ -108,25 +99,25 @@ public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                     for (int y = blockPos.getX() - x; y <= blockPos.getX() + x; y++) {
                         for (int z = blockPos.getZ() - x; z <= blockPos.getZ() + x; z++) {
                             mutable2.set(y, v, z);
-                            if (worldAccess.getBlockState(mutable2).is(BlockTags.LEAVES)) {
-                                BlockPos blockPos3 = mutable2.west();
-                                BlockPos blockPos4 = mutable2.east();
-                                BlockPos blockPos5 = mutable2.north();
-                                BlockPos blockPos6 = mutable2.south();
-                                if (random.nextInt(4) == 0 && worldAccess.getBlockState(blockPos3).isAir()) {
-                                    this.placeVines(worldAccess, blockPos3, VineBlock.EAST);
+                            if (m_8104219(c_3994775, mutable2)) {
+                                BlockPos blockPos4 = mutable2.west();
+                                BlockPos blockPos5 = mutable2.east();
+                                BlockPos blockPos6 = mutable2.north();
+                                BlockPos blockPos7 = mutable2.south();
+                                if (random.nextInt(4) == 0 && m_6934384(c_3994775, blockPos4)) {
+                                    this.placeVines(c_3994775, blockPos4, VineBlock.EAST);
                                 }
 
-                                if (random.nextInt(4) == 0 && worldAccess.getBlockState(blockPos4).isAir()) {
-                                    this.placeVines(worldAccess, blockPos4, VineBlock.WEST);
+                                if (random.nextInt(4) == 0 && m_6934384(c_3994775, blockPos5)) {
+                                    this.placeVines(c_3994775, blockPos5, VineBlock.WEST);
                                 }
 
-                                if (random.nextInt(4) == 0 && worldAccess.getBlockState(blockPos5).isAir()) {
-                                    this.placeVines(worldAccess, blockPos5, VineBlock.SOUTH);
+                                if (random.nextInt(4) == 0 && m_6934384(c_3994775, blockPos6)) {
+                                    this.placeVines(c_3994775, blockPos6, VineBlock.SOUTH);
                                 }
 
-                                if (random.nextInt(4) == 0 && worldAccess.getBlockState(blockPos6).isAir()) {
-                                    this.placeVines(worldAccess, blockPos6, VineBlock.NORTH);
+                                if (random.nextInt(4) == 0 && m_6934384(c_3994775, blockPos7)) {
+                                    this.placeVines(c_3994775, blockPos7, VineBlock.NORTH);
                                 }
                             }
                         }
@@ -142,13 +133,13 @@ public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
         }
     }
 
-    private void placeVines(WorldAccess worldAccess, BlockPos blockPos, BooleanProperty booleanProperty) {
+    private void placeVines(C_3994775 c_3994775, BlockPos blockPos, BooleanProperty booleanProperty) {
         BlockState blockState = Blocks.VINE.defaultState().set(booleanProperty, true);
-        this.setBlockState(worldAccess, blockPos, blockState);
+        this.setBlockState(c_3994775, blockPos, blockState);
         int i = 4;
 
-        for (BlockPos var6 = blockPos.down(); worldAccess.getBlockState(var6).isAir() && i > 0; i--) {
-            this.setBlockState(worldAccess, var6, blockState);
+        for (BlockPos var6 = blockPos.down(); m_6934384(c_3994775, var6) && i > 0; i--) {
+            this.setBlockState(c_3994775, var6, blockState);
             var6 = var6.down();
         }
     }

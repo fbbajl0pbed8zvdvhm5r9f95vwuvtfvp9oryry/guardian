@@ -8,6 +8,7 @@ import net.minecraft.world.chunk.ChunkNibbleStorage;
 
 public final class C_0686013 extends C_9800569<C_7132957.C_0119819, C_7132957> {
     private static final Direction[] f_4148195 = Direction.values();
+    private final BlockPos.Mutable f_4613444 = new BlockPos.Mutable();
 
     public C_0686013(C_4983465 c_4983465) {
         super(c_4983465, LightType.BLOCK, new C_7132957(c_4983465));
@@ -18,25 +19,18 @@ public final class C_0686013 extends C_9800569<C_7132957.C_0119819, C_7132957> {
         int j = BlockPos.parseY(l);
         int k = BlockPos.parseZ(l);
         BlockView blockView = this.f_8423823.m_6525570(i >> 4, k >> 4);
-        return blockView != null ? blockView.getBlockLight(i, j, k) : 0;
+        return blockView != null ? blockView.getBlockLight(this.f_4613444.set(i, j, k)) : 0;
     }
 
     @Override
     protected int m_4438850(long l, long m, int i) {
         if (m == -1L) {
             return 15;
-        }
-
-        if (l == -1L) {
+        } else if (l == -1L) {
             return i + 15 - this.m_7295551(m);
+        } else {
+            return i >= 15 ? i : i + Math.max(1, this.m_6016370(l, m));
         }
-
-        if (i >= 15) {
-            return i;
-        }
-
-        int j = this.m_8502256(m);
-        return i + Math.max(1, j);
     }
 
     @Override
@@ -67,24 +61,23 @@ public final class C_0686013 extends C_9800569<C_7132957.C_0119819, C_7132957> {
         }
 
         long n = BlockPos.blockToSectionPos(l);
-        int o = Math.max(1, this.m_8502256(l));
         ChunkNibbleStorage chunkNibbleStorage = this.f_5839032.m_3117414(n, true);
 
         for (Direction direction : f_4148195) {
-            long p = BlockPos.offset(l, direction);
-            if (p != m) {
-                long q = BlockPos.blockToSectionPos(p);
+            long o = BlockPos.offset(l, direction);
+            if (o != m) {
+                long p = BlockPos.blockToSectionPos(o);
                 ChunkNibbleStorage chunkNibbleStorage2;
-                if (n == q) {
+                if (n == p) {
                     chunkNibbleStorage2 = chunkNibbleStorage;
                 } else {
-                    chunkNibbleStorage2 = this.f_5839032.m_3117414(q, true);
+                    chunkNibbleStorage2 = this.f_5839032.m_3117414(p, true);
                 }
 
                 if (chunkNibbleStorage2 != null) {
-                    int r = this.m_6147041(chunkNibbleStorage2, p) + o;
-                    if (j > r) {
-                        j = r;
+                    int q = this.m_4438850(o, l, this.m_6147041(chunkNibbleStorage2, o));
+                    if (j > q) {
+                        j = q;
                     }
 
                     if (j == 0) {

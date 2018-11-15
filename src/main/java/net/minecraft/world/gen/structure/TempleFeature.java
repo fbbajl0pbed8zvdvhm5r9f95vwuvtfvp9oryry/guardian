@@ -7,7 +7,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGenRandom;
 
@@ -17,16 +17,16 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
     }
 
     @Override
-    protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
-        int m = this.getSpacing(chunkGenerator);
-        int n = this.getSeparation(chunkGenerator);
+    protected ChunkPos getPotentialFeatureChunkPos(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j, int k, int l) {
+        int m = this.getSpacing(abstractChunkGenerator);
+        int n = this.getSeparation(abstractChunkGenerator);
         int o = i + m * k;
         int p = j + m * l;
         int q = o < 0 ? o - m + 1 : o;
         int r = p < 0 ? p - m + 1 : p;
         int s = q / m;
         int t = r / m;
-        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), s, t, this.getRandomSalt());
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(abstractChunkGenerator.getSeed(), s, t, this.getRandomSalt());
         s *= m;
         t *= m;
         s += random.nextInt(m - n);
@@ -35,11 +35,11 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
     }
 
     @Override
-    public boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
-        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, random, i, j, 0, 0);
+    public boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j) {
+        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(abstractChunkGenerator, random, i, j, 0, 0);
         if (i == chunkPos.x && j == chunkPos.z) {
-            Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos(i * 16 + 9, 0, j * 16 + 9), null);
-            if (chunkGenerator.canGenerateStructure(biome, this)) {
+            Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos(i * 16 + 9, 0, j * 16 + 9), null);
+            if (abstractChunkGenerator.m_6816261(biome, this)) {
                 return true;
             }
         }
@@ -47,12 +47,12 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
         return false;
     }
 
-    protected int getSpacing(ChunkGenerator<?> chunkGenerator) {
-        return chunkGenerator.getSettings().getTemplesSpacing();
+    protected int getSpacing(AbstractChunkGenerator<?> abstractChunkGenerator) {
+        return abstractChunkGenerator.m_0080754().m_9321058();
     }
 
-    protected int getSeparation(ChunkGenerator<?> chunkGenerator) {
-        return chunkGenerator.getSettings().getTemplesSeparation();
+    protected int getSeparation(AbstractChunkGenerator<?> abstractChunkGenerator) {
+        return abstractChunkGenerator.m_0080754().m_5008134();
     }
 
     @Override

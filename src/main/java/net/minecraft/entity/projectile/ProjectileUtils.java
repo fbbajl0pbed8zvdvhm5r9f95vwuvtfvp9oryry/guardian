@@ -91,8 +91,8 @@ public final class ProjectileUtils {
             entity.lastYaw += 360.0F;
         }
 
-        entity.pitch = entity.lastPitch + (entity.pitch - entity.lastPitch) * f;
-        entity.yaw = entity.lastYaw + (entity.yaw - entity.lastYaw) * f;
+        entity.pitch = MathHelper.m_0266501(f, entity.lastPitch, entity.pitch);
+        entity.yaw = MathHelper.m_0266501(f, entity.lastYaw, entity.yaw);
     }
 }
 

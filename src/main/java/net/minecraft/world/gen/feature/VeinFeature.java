@@ -7,9 +7,9 @@ import java.util.function.Function;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class VeinFeature extends Feature<VeinConfiguration> {
     public VeinFeature(Function<Dynamic<?>, ? extends VeinConfiguration> function) {
@@ -18,7 +18,7 @@ public class VeinFeature extends Feature<VeinConfiguration> {
 
     public boolean place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         BlockPos blockPos,
         VeinConfiguration veinConfiguration
@@ -73,9 +73,9 @@ public class VeinFeature extends Feature<VeinConfiguration> {
 
         for (int p = 0; p < veinConfiguration.size; p++) {
             float q = (float)p / veinConfiguration.size;
-            double r = d + (e - d) * q;
-            double s = h + (i - h) * q;
-            double t = f + (g - f) * q;
+            double r = MathHelper.m_4848186(q, d, e);
+            double s = MathHelper.m_4848186(q, h, i);
+            double t = MathHelper.m_4848186(q, f, g);
             double u = random.nextDouble() * veinConfiguration.size / 16.0;
             double v = ((MathHelper.sin((float) Math.PI * q) + 1.0F) * u + 1.0) / 2.0;
             ds[p * 4 + 0] = r;

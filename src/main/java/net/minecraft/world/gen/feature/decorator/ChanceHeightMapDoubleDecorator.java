@@ -6,9 +6,9 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class ChanceHeightMapDoubleDecorator extends FeatureDecorator<ChanceDecoratorConfiguration> {
     public ChanceHeightMapDoubleDecorator(Function<Dynamic<?>, ? extends ChanceDecoratorConfiguration> function) {
@@ -17,7 +17,7 @@ public class ChanceHeightMapDoubleDecorator extends FeatureDecorator<ChanceDecor
 
     public Stream<BlockPos> place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         ChanceDecoratorConfiguration chanceDecoratorConfiguration,
         BlockPos blockPos

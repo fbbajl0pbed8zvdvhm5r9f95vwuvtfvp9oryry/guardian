@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 
 @Environment(EnvType.CLIENT)
@@ -41,9 +42,9 @@ public class CaveRenderer implements DebugRenderer.SimpleDebugRenderer {
     public void render(float f, long l) {
         PlayerEntity playerEntity = this.minecraft.player;
         BlockView blockView = this.minecraft.world;
-        double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
-        double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
-        double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
+        double d = MathHelper.m_4848186(f, playerEntity.prevX, playerEntity.x);
+        double e = MathHelper.m_4848186(f, playerEntity.prevY, playerEntity.y);
+        double g = MathHelper.m_4848186(f, playerEntity.prevZ, playerEntity.z);
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);

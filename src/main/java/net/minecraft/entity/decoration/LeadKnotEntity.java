@@ -4,13 +4,13 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.FenceBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -117,7 +117,7 @@ public class LeadKnotEntity extends DecorationEntity {
 
     @Override
     public boolean canSurvive() {
-        return this.world.getBlockState(this.pos).getBlock() instanceof FenceBlock;
+        return this.world.getBlockState(this.pos).getBlock().is(BlockTags.f_1995398);
     }
 
     public static LeadKnotEntity attatch(World world, BlockPos blockPos) {

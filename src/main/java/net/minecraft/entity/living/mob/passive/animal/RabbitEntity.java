@@ -51,7 +51,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class RabbitEntity extends AnimalEntity {
     private static final DataAttribute<Integer> RABBIT_TYPE = SyncedData.registerSerializer(RabbitEntity.class, DataSerializers.INTEGER);
@@ -295,11 +294,6 @@ public class RabbitEntity extends AnimalEntity {
     @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
         return this.isInvulnerable(damageSource) ? false : super.takeDamage(damageSource, f);
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.RABBIT;
     }
 
     private boolean isTempting(Item item) {

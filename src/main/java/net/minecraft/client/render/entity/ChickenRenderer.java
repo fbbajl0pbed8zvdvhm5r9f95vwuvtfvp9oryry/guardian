@@ -20,8 +20,8 @@ public class ChickenRenderer extends MobRenderer<ChickenEntity> {
     }
 
     protected float getBob(ChickenEntity chickenEntity, float f) {
-        float g = chickenEntity.lastFlapProgress + (chickenEntity.flapProgress - chickenEntity.lastFlapProgress) * f;
-        float h = chickenEntity.lastFlapSpeed + (chickenEntity.flapSpeed - chickenEntity.lastFlapSpeed) * f;
+        float g = MathHelper.m_0266501(f, chickenEntity.lastFlapProgress, chickenEntity.flapProgress);
+        float h = MathHelper.m_0266501(f, chickenEntity.lastFlapSpeed, chickenEntity.flapSpeed);
         return (MathHelper.sin(g) + 1.0F) * h;
     }
 }

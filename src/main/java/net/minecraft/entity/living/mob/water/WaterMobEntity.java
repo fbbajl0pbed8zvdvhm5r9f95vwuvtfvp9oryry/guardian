@@ -35,7 +35,7 @@ public abstract class WaterMobEntity extends PathFinderMobEntity implements Spaw
     }
 
     @Override
-    public boolean canDespawn() {
+    public boolean canDespawn(double d) {
         return true;
     }
 

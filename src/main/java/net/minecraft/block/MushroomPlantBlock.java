@@ -8,9 +8,9 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
 
@@ -81,7 +81,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
         if (feature != null
             && feature.place(
                 worldAccess,
-                (ChunkGenerator<? extends ChunkGeneratorSettings>)worldAccess.getChunkSource().getGenerator(),
+                (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)worldAccess.getChunkSource().getGenerator(),
                 random,
                 blockPos,
                 Configuration.NONE

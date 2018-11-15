@@ -268,8 +268,8 @@ public class FishingBobberEntity extends Entity {
             this.lastYaw += 360.0F;
         }
 
-        this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
-        this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
+        this.pitch = MathHelper.m_0266501(0.2F, this.lastPitch, this.pitch);
+        this.yaw = MathHelper.m_0266501(0.2F, this.lastYaw, this.yaw);
     }
 
     private void checkCollision() {

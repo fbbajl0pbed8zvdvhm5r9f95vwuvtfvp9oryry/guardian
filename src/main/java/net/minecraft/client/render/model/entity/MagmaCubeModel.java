@@ -7,6 +7,7 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class MagmaCubeModel extends Model {
@@ -36,7 +37,7 @@ public class MagmaCubeModel extends Model {
     @Override
     public void prepare(LivingEntity livingEntity, float f, float g, float h) {
         MagmaCubeEntity magmaCubeEntity = (MagmaCubeEntity)livingEntity;
-        float i = magmaCubeEntity.lastStretch + (magmaCubeEntity.stretch - magmaCubeEntity.lastStretch) * h;
+        float i = MathHelper.m_0266501(h, magmaCubeEntity.lastStretch, magmaCubeEntity.stretch);
         if (i < 0.0F) {
             i = 0.0F;
         }

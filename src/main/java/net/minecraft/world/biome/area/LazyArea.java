@@ -1,24 +1,23 @@
 package net.minecraft.world.biome.area;
 
 import it.unimi.dsi.fastutil.longs.Long2IntLinkedOpenHashMap;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.biome.layer.traits.PixelTransformer;
 
 public final class LazyArea implements Area {
     private final PixelTransformer transformer;
     private final Long2IntLinkedOpenHashMap cache;
     private final int maxCache;
-    private final ParentArea parent;
 
-    public LazyArea(Long2IntLinkedOpenHashMap long2IntLinkedOpenHashMap, int i, ParentArea parentArea, PixelTransformer pixelTransformer) {
+    public LazyArea(Long2IntLinkedOpenHashMap long2IntLinkedOpenHashMap, int i, PixelTransformer pixelTransformer) {
         this.cache = long2IntLinkedOpenHashMap;
         this.maxCache = i;
-        this.parent = parentArea;
         this.transformer = pixelTransformer;
     }
 
     @Override
     public int get(int i, int j) {
-        long l = this.asLong(i, j);
+        long l = ChunkPos.toLong(i, j);
         synchronized (this.cache) {
             int k = this.cache.get(l);
             if (k != Integer.MIN_VALUE) {
@@ -35,14 +34,6 @@ public final class LazyArea implements Area {
 
             return m;
         }
-    }
-
-    private long asLong(int i, int j) {
-        long l = 1L;
-        l <<= 26;
-        l |= i + this.parent.getX() & 67108863L;
-        l <<= 26;
-        return l | j + this.parent.getZ() & 67108863L;
     }
 
     public int getMaxCache() {

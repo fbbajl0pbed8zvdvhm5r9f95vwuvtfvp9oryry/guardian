@@ -37,9 +37,9 @@ public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
                 float o = random.nextFloat();
                 float p = random.nextFloat();
                 float q = random.nextFloat();
-                float r = (box.minX + (box.maxX - box.minX) * o) / 16.0F;
-                float s = (box.minY + (box.maxY - box.minY) * p) / 16.0F;
-                float t = (box.minZ + (box.maxZ - box.minZ) * q) / 16.0F;
+                float r = MathHelper.m_0266501(o, box.maxX, box.minX) / 16.0F;
+                float s = MathHelper.m_0266501(p, box.maxY, box.minY) / 16.0F;
+                float t = MathHelper.m_0266501(q, box.maxZ, box.minZ) / 16.0F;
                 GlStateManager.translatef(r, s, t);
                 o = o * 2.0F - 1.0F;
                 p = p * 2.0F - 1.0F;

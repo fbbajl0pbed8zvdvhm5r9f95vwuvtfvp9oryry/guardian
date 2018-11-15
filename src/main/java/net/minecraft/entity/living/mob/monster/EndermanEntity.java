@@ -32,7 +32,6 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
@@ -44,7 +43,6 @@ import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class EndermanEntity extends MonsterEntity {
     private static final UUID ATTACK_SPEED_BOOST_UUID = UUID.fromString("020E0DFB-87AE-4653-9556-831010E291A0");
@@ -265,11 +263,6 @@ public class EndermanEntity extends MonsterEntity {
         }
     }
 
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.ENDERMAN;
-    }
-
     public void setCarriedBlock(@Nullable BlockState blockState) {
         this.syncedData.set(CARRIED_BLOCK, Optional.ofNullable(blockState));
     }
@@ -455,16 +448,19 @@ public class EndermanEntity extends MonsterEntity {
             int k = MathHelper.floor(this.enderman.z - 1.0 + random.nextDouble() * 2.0);
             BlockPos blockPos = new BlockPos(i, j, k);
             BlockState blockState = worldAccess.getBlockState(blockPos);
-            BlockState blockState2 = worldAccess.getBlockState(blockPos.down());
+            BlockPos blockPos2 = blockPos.down();
+            BlockState blockState2 = worldAccess.getBlockState(blockPos2);
             BlockState blockState3 = this.enderman.getCarriedBlock();
-            if (blockState3 != null && this.canPlaceBlock(worldAccess, blockPos, blockState3, blockState, blockState2)) {
+            if (blockState3 != null && this.canPlaceBlock(worldAccess, blockPos, blockState3, blockState, blockState2, blockPos2)) {
                 worldAccess.setBlockState(blockPos, blockState3, 3);
                 this.enderman.setCarriedBlock(null);
             }
         }
 
-        private boolean canPlaceBlock(WorldView worldView, BlockPos blockPos, BlockState blockState, BlockState blockState2, BlockState blockState3) {
-            return blockState2.isAir() && !blockState3.isAir() && blockState3.isCube() && blockState.canSurvive(worldView, blockPos);
+        private boolean canPlaceBlock(
+            WorldView worldView, BlockPos blockPos, BlockState blockState, BlockState blockState2, BlockState blockState3, BlockPos blockPos2
+        ) {
+            return blockState2.isAir() && !blockState3.isAir() && blockState3.isCube(worldView, blockPos2) && blockState.canSurvive(worldView, blockPos);
         }
     }
 }

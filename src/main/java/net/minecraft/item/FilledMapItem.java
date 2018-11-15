@@ -120,6 +120,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     e = 100.0;
                                 } else {
                                     BlockPos.Mutable mutable = new BlockPos.Mutable();
+                                    BlockPos.Mutable mutable2 = new BlockPos.Mutable();
 
                                     for (int y = 0; y < i; y++) {
                                         for (int z = 0; z < i; z++) {
@@ -129,16 +130,18 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                 blockState3 = Blocks.BEDROCK.defaultState();
                                             } else {
                                                 do {
-                                                    blockState3 = worldChunk.getBlockState(y + u, --ab, z + v);
-                                                    mutable.set((worldChunk.chunkX << 4) + y + u, ab, (worldChunk.chunkZ << 4) + z + v);
+                                                    mutable.set((worldChunk.chunkX << 4) + y + u, --ab, (worldChunk.chunkZ << 4) + z + v);
+                                                    blockState3 = worldChunk.getBlockState(mutable);
                                                 } while (blockState3.getMapColor(world, mutable) == MapColor.AIR && ab > 0);
 
                                                 if (ab > 0 && !blockState3.getFluidState().isEmpty()) {
                                                     int bb = ab - 1;
+                                                    mutable2.set(mutable);
 
                                                     BlockState blockState2;
                                                     do {
-                                                        blockState2 = worldChunk.getBlockState(y + u, bb--, z + v);
+                                                        mutable2.setY(bb--);
+                                                        blockState2 = worldChunk.getBlockState(mutable2);
                                                         w++;
                                                     } while (bb > 0 && !blockState2.getFluidState().isEmpty());
 

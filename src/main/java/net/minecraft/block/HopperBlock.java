@@ -108,7 +108,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isFullBlock(BlockState blockState) {
+    public boolean isFullBlock(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return true;
     }
 
@@ -172,11 +172,6 @@ public class HopperBlock extends BlockWithBlockEntity {
     @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.MODEL;
-    }
-
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
     }
 
     @Override

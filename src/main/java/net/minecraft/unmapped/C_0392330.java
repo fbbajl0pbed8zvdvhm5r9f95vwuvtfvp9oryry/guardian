@@ -5,12 +5,15 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.item.Items;
+import net.minecraft.world.InteractionHand;
 
-public class C_0392330<T extends MonsterEntity & RangedAttackMob> extends Goal {
+public class C_0392330<T extends MonsterEntity & RangedAttackMob & C_6206303> extends Goal {
     private final T f_8934093;
+    private C_0392330.C_7541721 f_7083540 = C_0392330.C_7541721.f_5423438;
     private final double f_1791147;
     private final float f_9121270;
     private int f_9361769;
+    private int f_8506805;
 
     public C_0392330(T monsterEntity, double d, float f) {
         this.f_8934093 = monsterEntity;
@@ -21,36 +24,21 @@ public class C_0392330<T extends MonsterEntity & RangedAttackMob> extends Goal {
 
     @Override
     public boolean canStart() {
-        LivingEntity livingEntity = this.f_8934093.getAttackTarget();
-        if (livingEntity == null) {
-            return false;
-        } else if (!livingEntity.isAlive()) {
-            return false;
-        } else {
-            return !this.m_8862248() ? false : C_3262860.m_0486217(this.f_8934093.getItemInMainHand());
-        }
+        return this.f_8934093.getAttackTarget() != null && this.m_8862248();
     }
 
-    protected boolean m_8862248() {
+    private boolean m_8862248() {
         return !this.f_8934093.getItemInMainHand().isEmpty() && this.f_8934093.getItemInMainHand().getItem() == Items.CROSSBOW;
     }
 
     @Override
     public boolean shouldContinue() {
-        return this.canStart() && this.m_8862248();
-    }
-
-    @Override
-    public void start() {
-        super.start();
-        this.f_8934093.setAggressive(true);
+        return (this.canStart() || !this.f_8934093.getNavigation().isDone()) && this.m_8862248();
     }
 
     @Override
     public void stop() {
         super.stop();
-        this.f_8934093.setAttackTarget(null);
-        this.f_8934093.setAggressive(false);
         this.f_9361769 = 0;
     }
 
@@ -58,7 +46,6 @@ public class C_0392330<T extends MonsterEntity & RangedAttackMob> extends Goal {
     public void tick() {
         LivingEntity livingEntity = this.f_8934093.getAttackTarget();
         if (livingEntity != null) {
-            double d = this.f_8934093.squaredDistanceTo(livingEntity.x, livingEntity.getShape().minY, livingEntity.z);
             boolean bl = this.f_8934093.getMobVisibilityCache().canSee(livingEntity);
             boolean bl2 = this.f_9361769 > 0;
             if (bl != bl2) {
@@ -71,16 +58,52 @@ public class C_0392330<T extends MonsterEntity & RangedAttackMob> extends Goal {
                 this.f_9361769--;
             }
 
-            if (!(d > this.f_9121270) && this.f_9361769 >= 20) {
-                this.f_8934093.getNavigation().stop();
+            double d = this.f_8934093.squaredDistanceTo(livingEntity);
+            boolean bl3 = (d > this.f_9121270 || this.f_9361769 < 5) && this.f_8506805 == 0;
+            if (bl3) {
+                this.f_8934093.getNavigation().moveTo(livingEntity, this.m_4247807() ? this.f_1791147 : this.f_1791147 * 0.5);
             } else {
-                this.f_8934093.getNavigation().moveTo(livingEntity, this.f_1791147);
+                this.f_8934093.getNavigation().stop();
             }
 
-            if (bl && C_3262860.m_0486217(this.f_8934093.getItemInMainHand())) {
+            this.f_8934093.getLookControl().setLookatValues(livingEntity, 30.0F, 30.0F);
+            if (this.f_7083540 == C_0392330.C_7541721.f_5423438) {
+                if (!bl3) {
+                    this.f_8934093.setHandInUse(InteractionHand.MAIN_HAND);
+                    this.f_7083540 = C_0392330.C_7541721.f_2480462;
+                    this.f_8934093.m_4064185(true);
+                }
+            } else if (this.f_7083540 == C_0392330.C_7541721.f_2480462) {
+                int i = this.f_8934093.getTicksUsingItem();
+                if (i >= C_3262860.m_0975075(this.f_8934093.getItemInMainHand())) {
+                    C_3262860.m_4399522(this.f_8934093.getItemInMainHand(), true);
+                    this.f_8934093.stopUsingItem();
+                    this.f_7083540 = C_0392330.C_7541721.f_6542923;
+                    this.f_8506805 = 20 + this.f_8934093.getRandom().nextInt(20);
+                    this.f_8934093.m_4064185(false);
+                }
+            } else if (this.f_7083540 == C_0392330.C_7541721.f_6542923) {
+                this.f_8506805--;
+                if (this.f_8506805 == 0) {
+                    this.f_7083540 = C_0392330.C_7541721.f_1151661;
+                }
+            } else if (this.f_7083540 == C_0392330.C_7541721.f_1151661 && bl) {
                 this.f_8934093.doRangedAttack(livingEntity, 1.0F);
+                C_3262860.m_4399522(this.f_8934093.getItemInMainHand(), false);
+                this.f_7083540 = C_0392330.C_7541721.f_5423438;
             }
         }
+    }
+
+    private boolean m_4247807() {
+        return this.f_7083540 == C_0392330.C_7541721.f_5423438;
+    }
+
+    enum C_7541721 {
+        f_5423438,
+        f_2480462,
+        f_6542923,
+        f_1151661;
     }
 }
 

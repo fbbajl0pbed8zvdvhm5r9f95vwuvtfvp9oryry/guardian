@@ -1,14 +1,13 @@
 package net.minecraft.world.biome.layer;
 
+import net.minecraft.unmapped.C_4535365;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.area.Area;
-import net.minecraft.world.biome.area.ParentArea;
 import net.minecraft.world.biome.context.Context;
 import net.minecraft.world.biome.layer.traits.AreaTransformer2;
-import net.minecraft.world.biome.layer.traits.DimensionOffset0Transformer;
 
-public enum RiverMixerLayer implements AreaTransformer2, DimensionOffset0Transformer {
+public enum RiverMixerLayer implements AreaTransformer2, C_4535365 {
     INSTANCE;
 
     private static final int DEEP_OCEAN = Registry.BIOME.getId(Biomes.FROZEN_RIVER);
@@ -18,9 +17,9 @@ public enum RiverMixerLayer implements AreaTransformer2, DimensionOffset0Transfo
     private static final int RIVER = Registry.BIOME.getId(Biomes.RIVER);
 
     @Override
-    public int applyPixel(Context context, ParentArea parentArea, Area area, Area area2, int i, int j) {
-        int k = area.get(i, j);
-        int l = area2.get(i, j);
+    public int applyPixel(Context context, Area area, Area area2, int i, int j) {
+        int k = area.get(this.m_7957872(i), this.m_3624568(j));
+        int l = area2.get(this.m_7957872(i), this.m_3624568(j));
         if (Layers.isOcean(k)) {
             return k;
         }

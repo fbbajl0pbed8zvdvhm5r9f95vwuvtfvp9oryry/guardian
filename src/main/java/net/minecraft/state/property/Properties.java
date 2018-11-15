@@ -19,6 +19,7 @@ import net.minecraft.util.math.Direction;
 
 public class Properties {
     public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
+    public static final BooleanProperty BOTTOM = BooleanProperty.of("bottom");
     public static final BooleanProperty CONDITIONAL = BooleanProperty.of("conditional");
     public static final BooleanProperty DISARMED = BooleanProperty.of("disarmed");
     public static final BooleanProperty DRAG = BooleanProperty.of("drag");
@@ -26,6 +27,7 @@ public class Properties {
     public static final BooleanProperty EXTENDED = BooleanProperty.of("extended");
     public static final BooleanProperty EYE = BooleanProperty.of("eye");
     public static final BooleanProperty FALLING = BooleanProperty.of("falling");
+    public static final BooleanProperty HANGING = BooleanProperty.of("hanging");
     public static final BooleanProperty HAS_BOTTLE_0 = BooleanProperty.of("has_bottle_0");
     public static final BooleanProperty HAS_BOTTLE_1 = BooleanProperty.of("has_bottle_1");
     public static final BooleanProperty HAS_BOTTLE_2 = BooleanProperty.of("has_bottle_2");
@@ -93,7 +95,7 @@ public class Properties {
     public static final IntegerProperty PICKLES = IntegerProperty.of("pickles", 1, 4);
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
     public static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
-    public static final IntegerProperty DISTANCE_SCAFFOLD = IntegerProperty.of("distance", 0, 5);
+    public static final IntegerProperty DISTANCE_SCAFFOLD = IntegerProperty.of("distance", 0, 7);
     public static final IntegerProperty ROTATION = IntegerProperty.of("rotation", 0, 15);
     public static final EnumProperty<BedPart> BED_PART = EnumProperty.of("part", BedPart.class);
     public static final EnumProperty<ChestType> CHEST_TYPE = EnumProperty.of("type", ChestType.class);

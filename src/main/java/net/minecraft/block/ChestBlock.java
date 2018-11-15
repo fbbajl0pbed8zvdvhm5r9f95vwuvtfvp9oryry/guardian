@@ -55,11 +55,6 @@ public class ChestBlock extends BlockWithBlockEntity implements C_1435238 {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, ChestType.SINGLE).set(WATERLOGGED, false));
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasCustomMiningProgress(BlockState blockState) {
@@ -255,7 +250,8 @@ public class ChestBlock extends BlockWithBlockEntity implements C_1435238 {
     }
 
     private boolean isLockedByBlock(BlockView blockView, BlockPos blockPos) {
-        return blockView.getBlockState(blockPos.up()).isSolid();
+        BlockPos blockPos2 = blockPos.up();
+        return blockView.getBlockState(blockPos2).isSolid(blockView, blockPos2);
     }
 
     private boolean isLockedByOcelot(World world, BlockPos blockPos) {

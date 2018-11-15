@@ -35,14 +35,14 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.LightType;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.carver.AbstractWorldCarver;
 import net.minecraft.world.gen.carver.ConfiguredWorldCarver;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerFeature;
@@ -323,7 +323,7 @@ public abstract class Biome {
 
     public void placeFeatures(
         GenerationStep.Decoration decoration,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         WorldAccess worldAccess,
         long l,
         WorldGenRandom worldGenRandom,
@@ -333,7 +333,7 @@ public abstract class Biome {
 
         for (C_3152949<?> c_3152949 : this.features.get(decoration)) {
             worldGenRandom.setFeatureSeed(l, i, decoration.ordinal());
-            c_3152949.m_4136252(worldAccess, chunkGenerator, worldGenRandom, blockPos);
+            c_3152949.m_4136252(worldAccess, abstractChunkGenerator, worldGenRandom, blockPos);
             i++;
         }
     }

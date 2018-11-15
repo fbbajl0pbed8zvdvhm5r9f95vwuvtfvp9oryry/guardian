@@ -511,9 +511,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         if (this.entityRenderCooldown > 0) {
             this.entityRenderCooldown--;
         } else {
-            double d = entity.lastX + (entity.x - entity.lastX) * f;
-            double e = entity.lastY + (entity.y - entity.lastY) * f;
-            double g = entity.lastZ + (entity.z - entity.lastZ) * f;
+            double d = MathHelper.m_4848186(f, entity.lastX, entity.x);
+            double e = MathHelper.m_4848186(f, entity.lastY, entity.y);
+            double g = MathHelper.m_4848186(f, entity.lastZ, entity.z);
             this.world.m_6826177().push("prepare");
             BlockEntityRenderDispatcher.INSTANCE
                 .prepare(
@@ -525,9 +525,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.renderedEntityCount = 0;
             this.culledEntityCount = 0;
             Entity entity2 = this.minecraft.getCamera();
-            double h = entity2.prevX + (entity2.x - entity2.prevX) * f;
-            double i = entity2.prevY + (entity2.y - entity2.prevY) * f;
-            double j = entity2.prevZ + (entity2.z - entity2.prevZ) * f;
+            double h = MathHelper.m_4848186(f, entity2.prevX, entity2.x);
+            double i = MathHelper.m_4848186(f, entity2.prevY, entity2.y);
+            double j = MathHelper.m_4848186(f, entity2.prevZ, entity2.z);
             BlockEntityRenderDispatcher.offsetX = h;
             BlockEntityRenderDispatcher.offsetY = i;
             BlockEntityRenderDispatcher.offsetZ = j;
@@ -721,9 +721,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         }
 
         this.world.m_6826177().swap("renderlistcamera");
-        double h = entity.prevX + (entity.x - entity.prevX) * f;
-        double j = entity.prevY + (entity.y - entity.prevY) * f;
-        double k = entity.prevZ + (entity.z - entity.prevZ) * f;
+        double h = MathHelper.m_4848186(f, entity.prevX, entity.x);
+        double j = MathHelper.m_4848186(f, entity.prevY, entity.y);
+        double k = MathHelper.m_4848186(f, entity.prevZ, entity.z);
         this.chunkList.setCameraPos(h, j, k);
         this.world.m_6826177().swap("cull");
         if (this.capturedFrustum != null) {
@@ -883,8 +883,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     protected Vector3f getLookVector(Entity entity, double d) {
-        float f = (float)(entity.lastPitch + (entity.pitch - entity.lastPitch) * d);
-        float g = (float)(entity.lastYaw + (entity.yaw - entity.lastYaw) * d);
+        float f = (float)MathHelper.m_4848186(d, entity.lastPitch, entity.pitch);
+        float g = (float)MathHelper.m_4848186(d, entity.lastYaw, entity.yaw);
         if (Minecraft.getInstance().options.perspective == 2) {
             f += 180.0F;
         }
@@ -1060,7 +1060,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 GlStateManager.enableClientState(32884);
                 GlStateManager.vertexPointer(3, 5126, 12, 0);
                 this.lightSkyBuffer.draw(7);
-                this.lightSkyBuffer.unbind();
+                VertexBuffer.unbind();
                 GlStateManager.disableClientState(32884);
             } else {
                 GlStateManager.callList(this.lightSkyGlList);
@@ -1137,7 +1137,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     GlStateManager.enableClientState(32884);
                     GlStateManager.vertexPointer(3, 5126, 12, 0);
                     this.starsBuffer.draw(7);
-                    this.starsBuffer.unbind();
+                    VertexBuffer.unbind();
                     GlStateManager.disableClientState(32884);
                 } else {
                     GlStateManager.callList(this.starsGlList);
@@ -1160,7 +1160,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     GlStateManager.enableClientState(32884);
                     GlStateManager.vertexPointer(3, 5126, 12, 0);
                     this.darkSkyBuffer.draw(7);
-                    this.darkSkyBuffer.unbind();
+                    VertexBuffer.unbind();
                     GlStateManager.disableClientState(32884);
                 } else {
                     GlStateManager.callList(this.darkSkyGlList);
@@ -1273,12 +1273,11 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     this.f_1583025.draw(7);
                 }
 
-                this.f_1583025.unbind();
+                VertexBuffer.unbind();
                 GlStateManager.disableClientState(32884);
                 GlStateManager.disableClientState(32888);
                 GlStateManager.disableClientState(32886);
                 GlStateManager.disableClientState(32885);
-                GLX.glBindBuffer(GLX.GL_ARRAY_BUFFER, 0);
             } else if (this.f_3469360 >= 0) {
                 int w = this.f_0824293 == 2 ? 0 : 1;
 
@@ -1545,9 +1544,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             || !(entity.z > worldBorder.getMinZ() + d)) {
             double e = 1.0 - worldBorder.getDistanceFrom(entity) / d;
             e = Math.pow(e, 4.0);
-            double g = entity.prevX + (entity.x - entity.prevX) * f;
-            double h = entity.prevY + (entity.y - entity.prevY) * f;
-            double i = entity.prevZ + (entity.z - entity.prevZ) * f;
+            double g = MathHelper.m_4848186(f, entity.prevX, entity.x);
+            double h = MathHelper.m_4848186(f, entity.prevY, entity.y);
+            double i = MathHelper.m_4848186(f, entity.prevZ, entity.z);
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_4318298, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
             this.textureManager.bind(WORLD_BORDER_LOCATION);
@@ -1663,9 +1662,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     public void renderMiningProgress(Tessellator tessellator, BufferBuilder bufferBuilder, Entity entity, float f) {
-        double d = entity.prevX + (entity.x - entity.prevX) * f;
-        double e = entity.prevY + (entity.y - entity.prevY) * f;
-        double g = entity.prevZ + (entity.z - entity.prevZ) * f;
+        double d = MathHelper.m_4848186(f, entity.prevX, entity.x);
+        double e = MathHelper.m_4848186(f, entity.prevY, entity.y);
+        double g = MathHelper.m_4848186(f, entity.prevZ, entity.z);
         if (!this.miningProgress.isEmpty()) {
             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
             this.setupMiningProgressState();
@@ -1715,9 +1714,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 GlStateManager.matrixMode(5889);
                 GlStateManager.pushMatrix();
                 GlStateManager.scalef(1.0F, 1.0F, 0.999F);
-                double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
-                double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
-                double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
+                double d = MathHelper.m_4848186(f, playerEntity.prevX, playerEntity.x);
+                double e = MathHelper.m_4848186(f, playerEntity.prevY, playerEntity.y);
+                double g = MathHelper.m_4848186(f, playerEntity.prevZ, playerEntity.z);
                 m_7721051(blockState.getShape(this.world, blockPos), blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g, 0.0F, 0.0F, 0.0F, 0.4F);
                 GlStateManager.popMatrix();
                 GlStateManager.matrixMode(5888);

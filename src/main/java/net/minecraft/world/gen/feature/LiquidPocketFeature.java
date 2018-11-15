@@ -8,8 +8,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class LiquidPocketFeature extends Feature<LiquidPocketConfiguration> {
     private static final BlockState NETHERRACK = Blocks.NETHERRACK.defaultState();
@@ -20,7 +20,7 @@ public class LiquidPocketFeature extends Feature<LiquidPocketConfiguration> {
 
     public boolean place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         BlockPos blockPos,
         LiquidPocketConfiguration liquidPocketConfiguration

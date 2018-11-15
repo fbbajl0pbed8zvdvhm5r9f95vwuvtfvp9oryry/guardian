@@ -30,15 +30,12 @@ public class CapeLayer implements EntityRenderLayer<ClientPlayerEntity> {
                 this.parent.bindTexture(clientPlayerEntity.getCapeTextureLocation());
                 GlStateManager.pushMatrix();
                 GlStateManager.translatef(0.0F, 0.0F, 0.125F);
-                double d = clientPlayerEntity.lastCapeX
-                    + (clientPlayerEntity.capeX - clientPlayerEntity.lastCapeX) * h
-                    - (clientPlayerEntity.lastX + (clientPlayerEntity.x - clientPlayerEntity.lastX) * h);
-                double e = clientPlayerEntity.lastCapeY
-                    + (clientPlayerEntity.capeY - clientPlayerEntity.lastCapeY) * h
-                    - (clientPlayerEntity.lastY + (clientPlayerEntity.y - clientPlayerEntity.lastY) * h);
-                double m = clientPlayerEntity.lastCapeZ
-                    + (clientPlayerEntity.capeZ - clientPlayerEntity.lastCapeZ) * h
-                    - (clientPlayerEntity.lastZ + (clientPlayerEntity.z - clientPlayerEntity.lastZ) * h);
+                double d = MathHelper.m_4848186(h, clientPlayerEntity.lastCapeX, clientPlayerEntity.capeX)
+                    - MathHelper.m_4848186(h, clientPlayerEntity.lastX, clientPlayerEntity.x);
+                double e = MathHelper.m_4848186(h, clientPlayerEntity.lastCapeY, clientPlayerEntity.capeY)
+                    - MathHelper.m_4848186(h, clientPlayerEntity.lastY, clientPlayerEntity.y);
+                double m = MathHelper.m_4848186(h, clientPlayerEntity.lastCapeZ, clientPlayerEntity.capeZ)
+                    - MathHelper.m_4848186(h, clientPlayerEntity.lastZ, clientPlayerEntity.z);
                 float n = clientPlayerEntity.lastBodyYaw + (clientPlayerEntity.bodyYaw - clientPlayerEntity.lastBodyYaw);
                 double o = MathHelper.sin(n * (float) (Math.PI / 180.0));
                 double p = -MathHelper.cos(n * (float) (Math.PI / 180.0));
@@ -52,10 +49,8 @@ public class CapeLayer implements EntityRenderLayer<ClientPlayerEntity> {
                     r = 0.0F;
                 }
 
-                float t = clientPlayerEntity.lastBob + (clientPlayerEntity.bob - clientPlayerEntity.lastBob) * h;
-                q += MathHelper.sin((clientPlayerEntity.lastWalkDistance + (clientPlayerEntity.walkDistance - clientPlayerEntity.lastWalkDistance) * h) * 6.0F)
-                    * 32.0F
-                    * t;
+                float t = MathHelper.m_0266501(h, clientPlayerEntity.lastBob, clientPlayerEntity.bob);
+                q += MathHelper.sin(MathHelper.m_0266501(h, clientPlayerEntity.lastWalkDistance, clientPlayerEntity.walkDistance) * 6.0F) * 32.0F * t;
                 if (clientPlayerEntity.isSneaking()) {
                     q += 25.0F;
                 }

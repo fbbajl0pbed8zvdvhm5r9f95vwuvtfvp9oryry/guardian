@@ -396,7 +396,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         double d = 70.0;
         if (bl) {
             d = this.minecraft.options.fov;
-            d *= this.lastFov + (this.fov - this.lastFov) * f;
+            d *= MathHelper.m_0266501(f, this.lastFov, this.fov);
         }
 
         if (entity instanceof LivingEntity && ((LivingEntity)entity).getHealth() <= 0.0F) {
@@ -439,8 +439,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             PlayerEntity playerEntity = (PlayerEntity)this.minecraft.getCamera();
             float g = playerEntity.walkDistance - playerEntity.lastWalkDistance;
             float h = -(playerEntity.walkDistance + g * f);
-            float i = playerEntity.lastBob + (playerEntity.bob - playerEntity.lastBob) * f;
-            float j = playerEntity.lastTilt + (playerEntity.tilt - playerEntity.lastTilt) * f;
+            float i = MathHelper.m_0266501(f, playerEntity.lastBob, playerEntity.bob);
+            float j = MathHelper.m_0266501(f, playerEntity.lastTilt, playerEntity.tilt);
             GlStateManager.translatef(MathHelper.sin(h * (float) Math.PI) * i * 0.5F, -Math.abs(MathHelper.cos(h * (float) Math.PI) * i), 0.0F);
             GlStateManager.rotatef(MathHelper.sin(h * (float) Math.PI) * i * 3.0F, 0.0F, 0.0F, 1.0F);
             GlStateManager.rotatef(Math.abs(MathHelper.cos(h * (float) Math.PI - 0.2F) * i) * 5.0F, 1.0F, 0.0F, 0.0F);
@@ -450,10 +450,10 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
     private void transformCamera(float f) {
         Entity entity = this.minecraft.getCamera();
-        float g = this.f_7482934 + (this.f_4943100 - this.f_7482934) * f;
-        double d = entity.lastX + (entity.x - entity.lastX) * f;
-        double e = entity.lastY + (entity.y - entity.lastY) * f + entity.getEyeHeight();
-        double h = entity.lastZ + (entity.z - entity.lastZ) * f;
+        float g = MathHelper.m_0266501(f, this.f_7482934, this.f_4943100);
+        double d = MathHelper.m_4848186(f, entity.lastX, entity.x);
+        double e = MathHelper.m_4848186(f, entity.lastY, entity.y) + entity.getEyeHeight();
+        double h = MathHelper.m_4848186(f, entity.lastZ, entity.z);
         if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
             g = (float)(g + 1.0);
             GlStateManager.translatef(0.0F, 0.3F, 0.0F);
@@ -465,11 +465,11 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     GlStateManager.rotatef(blockState.get(BedBlock.FACING).getRotation(), 0.0F, 1.0F, 0.0F);
                 }
 
-                GlStateManager.rotatef(entity.lastYaw + (entity.yaw - entity.lastYaw) * f + 180.0F, 0.0F, -1.0F, 0.0F);
-                GlStateManager.rotatef(entity.lastPitch + (entity.pitch - entity.lastPitch) * f, -1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(MathHelper.m_0266501(f, entity.lastYaw, entity.yaw) + 180.0F, 0.0F, -1.0F, 0.0F);
+                GlStateManager.rotatef(MathHelper.m_0266501(f, entity.lastPitch, entity.pitch), -1.0F, 0.0F, 0.0F);
             }
         } else if (this.minecraft.options.perspective > 0) {
-            double i = this.newCamPos + (4.0F - this.newCamPos) * f;
+            double i = MathHelper.m_0266501(f, this.newCamPos, 4.0F);
             if (this.minecraft.options.debugCamera) {
                 GlStateManager.translatef(0.0F, 0.0F, (float)(-i));
             } else {
@@ -545,7 +545,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             this.applyViewBobbing(f);
         }
 
-        float g = this.minecraft.player.lastPortalTime + (this.minecraft.player.portalTime - this.minecraft.player.lastPortalTime) * f;
+        float g = MathHelper.m_0266501(f, this.minecraft.player.lastPortalTime, this.minecraft.player.portalTime);
         if (g > 0.0F) {
             int i = 20;
             if (this.minecraft.player.hasStatusEffect(StatusEffects.NAUSEA)) {
@@ -800,9 +800,9 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         this.minecraft.m_2080361().swap("culling");
         Culler culler = new FrustumCuller(frustumData);
         Entity entity = this.minecraft.getCamera();
-        double d = entity.prevX + (entity.x - entity.prevX) * f;
-        double e = entity.prevY + (entity.y - entity.prevY) * f;
-        double g = entity.prevZ + (entity.z - entity.prevZ) * f;
+        double d = MathHelper.m_4848186(f, entity.prevX, entity.x);
+        double e = MathHelper.m_4848186(f, entity.prevY, entity.y);
+        double g = MathHelper.m_4848186(f, entity.prevZ, entity.z);
         culler.prepare(d, e, g);
         if (this.minecraft.options.viewDistance >= 4) {
             this.fogRenderer.setupFog(-1, f);
@@ -1055,9 +1055,9 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
             GlStateManager.alphaFunc(516, 0.1F);
-            double d = entity.prevX + (entity.x - entity.prevX) * f;
-            double e = entity.prevY + (entity.y - entity.prevY) * f;
-            double h = entity.prevZ + (entity.z - entity.prevZ) * f;
+            double d = MathHelper.m_4848186(f, entity.prevX, entity.x);
+            double e = MathHelper.m_4848186(f, entity.prevY, entity.y);
+            double h = MathHelper.m_4848186(f, entity.prevZ, entity.z);
             int l = MathHelper.floor(e);
             int m = 5;
             if (this.minecraft.options.fancyGraphics) {
@@ -1295,7 +1295,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
     }
 
     public float getSkyDarkness(float f) {
-        return this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * f;
+        return MathHelper.m_0266501(f, this.lastSkyDarkness, this.skyDarkness);
     }
 
     public float getRenderDistance() {

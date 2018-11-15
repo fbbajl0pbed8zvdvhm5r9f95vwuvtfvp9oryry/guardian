@@ -49,11 +49,6 @@ public class EndRodBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         Direction direction = blockPlaceContext.getFace();
         BlockState blockState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos().offset(direction.getOpposite()));

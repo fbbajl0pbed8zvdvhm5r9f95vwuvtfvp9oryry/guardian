@@ -13,6 +13,7 @@ import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -51,9 +52,9 @@ public class SweepAttackParticle extends Particle {
             float o = l / 2 / 2.0F;
             float p = o + 0.4995F;
             float q = 1.0F * this.size;
-            float r = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
-            float s = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
-            float t = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
+            float r = (float)(MathHelper.m_4848186(f, this.lastX, this.x) - lerpCameraX);
+            float s = (float)(MathHelper.m_4848186(f, this.lastY, this.y) - lerpCameraY);
+            float t = (float)(MathHelper.m_4848186(f, this.lastZ, this.z) - lerpCameraZ);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableLighting();
             Lighting.turnOff();

@@ -9,9 +9,9 @@ import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class NoiseHeightMap32Decorator extends FeatureDecorator<NoiseDecoratorConfiguration> {
     public NoiseHeightMap32Decorator(Function<Dynamic<?>, ? extends NoiseDecoratorConfiguration> function) {
@@ -20,7 +20,7 @@ public class NoiseHeightMap32Decorator extends FeatureDecorator<NoiseDecoratorCo
 
     public Stream<BlockPos> place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         NoiseDecoratorConfiguration noiseDecoratorConfiguration,
         BlockPos blockPos

@@ -4,14 +4,12 @@ import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_0731075;
+import net.minecraft.unmapped.C_3994775;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.WorldAccess;
 
 public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.DARK_OAK_LOG.defaultState();
@@ -22,26 +20,25 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration>
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos) {
         int i = random.nextInt(3) + random.nextInt(2) + 6;
         int j = blockPos.getX();
         int k = blockPos.getY();
         int l = blockPos.getZ();
         if (k >= 1 && k + i + 1 < 256) {
             BlockPos blockPos2 = blockPos.down();
-            Block block = worldAccess.getBlockState(blockPos2).getBlock();
-            if (block != Blocks.GRASS_BLOCK && !Block.isDirt(block)) {
+            if (!m_1939281(c_3994775, blockPos2)) {
                 return false;
             }
 
-            if (!this.isValidHeight(worldAccess, blockPos, i)) {
+            if (!this.isValidHeight(c_3994775, blockPos, i)) {
                 return false;
             }
 
-            this.placeDirt(worldAccess, blockPos2);
-            this.placeDirt(worldAccess, blockPos2.east());
-            this.placeDirt(worldAccess, blockPos2.south());
-            this.placeDirt(worldAccess, blockPos2.south().east());
+            this.m_9719545(c_3994775, blockPos2);
+            this.m_9719545(c_3994775, blockPos2.east());
+            this.m_9719545(c_3994775, blockPos2.south());
+            this.m_9719545(c_3994775, blockPos2.south().east());
             Direction direction = Direction.Plane.HORIZONTAL.pick(random);
             int m = i - random.nextInt(4);
             int n = 2 - random.nextInt(3);
@@ -58,43 +55,42 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration>
 
                 int s = k + r;
                 BlockPos blockPos3 = new BlockPos(o, s, p);
-                BlockState blockState = worldAccess.getBlockState(blockPos3);
-                if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                    this.placeLog(set, worldAccess, blockPos3);
-                    this.placeLog(set, worldAccess, blockPos3.east());
-                    this.placeLog(set, worldAccess, blockPos3.south());
-                    this.placeLog(set, worldAccess, blockPos3.east().south());
+                if (m_1598654(c_3994775, blockPos3)) {
+                    this.placeLog(set, c_3994775, blockPos3);
+                    this.placeLog(set, c_3994775, blockPos3.east());
+                    this.placeLog(set, c_3994775, blockPos3.south());
+                    this.placeLog(set, c_3994775, blockPos3.east().south());
                 }
             }
 
             for (int t = -2; t <= 0; t++) {
                 for (int u = -2; u <= 0; u++) {
                     int v = -1;
-                    this.placeLeaves(worldAccess, o + t, q + v, p + u);
-                    this.placeLeaves(worldAccess, 1 + o - t, q + v, p + u);
-                    this.placeLeaves(worldAccess, o + t, q + v, 1 + p - u);
-                    this.placeLeaves(worldAccess, 1 + o - t, q + v, 1 + p - u);
+                    this.placeLeaves(c_3994775, o + t, q + v, p + u);
+                    this.placeLeaves(c_3994775, 1 + o - t, q + v, p + u);
+                    this.placeLeaves(c_3994775, o + t, q + v, 1 + p - u);
+                    this.placeLeaves(c_3994775, 1 + o - t, q + v, 1 + p - u);
                     if ((t > -2 || u > -1) && (t != -1 || u != -2)) {
-                        int var29 = 1;
-                        this.placeLeaves(worldAccess, o + t, q + var29, p + u);
-                        this.placeLeaves(worldAccess, 1 + o - t, q + var29, p + u);
-                        this.placeLeaves(worldAccess, o + t, q + var29, 1 + p - u);
-                        this.placeLeaves(worldAccess, 1 + o - t, q + var29, 1 + p - u);
+                        int var28 = 1;
+                        this.placeLeaves(c_3994775, o + t, q + var28, p + u);
+                        this.placeLeaves(c_3994775, 1 + o - t, q + var28, p + u);
+                        this.placeLeaves(c_3994775, o + t, q + var28, 1 + p - u);
+                        this.placeLeaves(c_3994775, 1 + o - t, q + var28, 1 + p - u);
                     }
                 }
             }
 
             if (random.nextBoolean()) {
-                this.placeLeaves(worldAccess, o, q + 2, p);
-                this.placeLeaves(worldAccess, o + 1, q + 2, p);
-                this.placeLeaves(worldAccess, o + 1, q + 2, p + 1);
-                this.placeLeaves(worldAccess, o, q + 2, p + 1);
+                this.placeLeaves(c_3994775, o, q + 2, p);
+                this.placeLeaves(c_3994775, o + 1, q + 2, p);
+                this.placeLeaves(c_3994775, o + 1, q + 2, p + 1);
+                this.placeLeaves(c_3994775, o, q + 2, p + 1);
             }
 
             for (int w = -3; w <= 4; w++) {
                 for (int x = -3; x <= 4; x++) {
                     if ((w != -3 || x != -3) && (w != -3 || x != 4) && (w != 4 || x != -3) && (w != 4 || x != 4) && (Math.abs(w) < 3 || Math.abs(x) < 3)) {
-                        this.placeLeaves(worldAccess, o + w, q, p + x);
+                        this.placeLeaves(c_3994775, o + w, q, p + x);
                     }
                 }
             }
@@ -105,19 +101,19 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration>
                         int ab = random.nextInt(3) + 2;
 
                         for (int bb = 0; bb < ab; bb++) {
-                            this.placeLog(set, worldAccess, new BlockPos(j + y, q - bb - 1, l + z));
+                            this.placeLog(set, c_3994775, new BlockPos(j + y, q - bb - 1, l + z));
                         }
 
                         for (int cb = -1; cb <= 1; cb++) {
                             for (int db = -1; db <= 1; db++) {
-                                this.placeLeaves(worldAccess, o + y + cb, q, p + z + db);
+                                this.placeLeaves(c_3994775, o + y + cb, q, p + z + db);
                             }
                         }
 
                         for (int eb = -2; eb <= 2; eb++) {
                             for (int fb = -2; fb <= 2; fb++) {
                                 if (Math.abs(eb) != 2 || Math.abs(fb) != 2) {
-                                    this.placeLeaves(worldAccess, o + y + eb, q - 1, p + z + fb);
+                                    this.placeLeaves(c_3994775, o + y + eb, q - 1, p + z + fb);
                                 }
                             }
                         }
@@ -131,7 +127,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration>
         }
     }
 
-    private boolean isValidHeight(BlockView blockView, BlockPos blockPos, int i) {
+    private boolean isValidHeight(C_0731075 c_0731075, BlockPos blockPos, int i) {
         int j = blockPos.getX();
         int k = blockPos.getY();
         int l = blockPos.getZ();
@@ -149,7 +145,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration>
 
             for (int o = -n; o <= n; o++) {
                 for (int p = -n; p <= n; p++) {
-                    if (!this.canReplace(blockView.getBlockState(mutable.set(j + o, k + m, l + p)).getBlock())) {
+                    if (!m_6738868(c_0731075, mutable.set(j + o, k + m, l + p))) {
                         return false;
                     }
                 }
@@ -159,16 +155,16 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration>
         return true;
     }
 
-    private void placeLog(Set<BlockPos> set, WorldAccess worldAccess, BlockPos blockPos) {
-        if (this.canReplace(worldAccess.getBlockState(blockPos).getBlock())) {
-            this.setBlockState(set, worldAccess, blockPos, LOG);
+    private void placeLog(Set<BlockPos> set, C_3994775 c_3994775, BlockPos blockPos) {
+        if (m_6738868(c_3994775, blockPos)) {
+            this.setBlockState(set, c_3994775, blockPos, LOG);
         }
     }
 
-    private void placeLeaves(WorldAccess worldAccess, int i, int j, int k) {
+    private void placeLeaves(C_3994775 c_3994775, int i, int j, int k) {
         BlockPos blockPos = new BlockPos(i, j, k);
-        if (worldAccess.getBlockState(blockPos).isAir()) {
-            this.setBlockState(worldAccess, blockPos, LEAVES);
+        if (m_6934384(c_3994775, blockPos)) {
+            this.setBlockState(c_3994775, blockPos, LEAVES);
         }
     }
 }

@@ -71,7 +71,7 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
 
             float s = playerEntity.getAttackAnimationProgress(h);
             float t = MathHelper.sin(MathHelper.sqrt(s) * (float) Math.PI);
-            float u = (playerEntity.lastBodyYaw + (playerEntity.bodyYaw - playerEntity.lastBodyYaw) * h) * (float) (Math.PI / 180.0);
+            float u = MathHelper.m_0266501(h, playerEntity.lastBodyYaw, playerEntity.bodyYaw) * (float) (Math.PI / 180.0);
             double v = MathHelper.sin(u);
             double w = MathHelper.cos(u);
             double x = r * 0.35;
@@ -84,24 +84,24 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
                 double db = this.dispatcher.options.fov;
                 db /= 100.0;
                 Vec3d vec3d = new Vec3d(r * -0.36 * db, -0.045 * db, 0.4);
-                vec3d = vec3d.rotateX(-(playerEntity.lastPitch + (playerEntity.pitch - playerEntity.lastPitch) * h) * (float) (Math.PI / 180.0));
-                vec3d = vec3d.rotateY(-(playerEntity.lastYaw + (playerEntity.yaw - playerEntity.lastYaw) * h) * (float) (Math.PI / 180.0));
+                vec3d = vec3d.rotateX(-MathHelper.m_0266501(h, playerEntity.lastPitch, playerEntity.pitch) * (float) (Math.PI / 180.0));
+                vec3d = vec3d.rotateY(-MathHelper.m_0266501(h, playerEntity.lastYaw, playerEntity.yaw) * (float) (Math.PI / 180.0));
                 vec3d = vec3d.rotateY(t * 0.5F);
                 vec3d = vec3d.rotateX(-t * 0.7F);
-                eb = playerEntity.lastX + (playerEntity.x - playerEntity.lastX) * h + vec3d.x;
-                fb = playerEntity.lastY + (playerEntity.y - playerEntity.lastY) * h + vec3d.y;
-                gb = playerEntity.lastZ + (playerEntity.z - playerEntity.lastZ) * h + vec3d.z;
+                eb = MathHelper.m_4848186(h, playerEntity.lastX, playerEntity.x) + vec3d.x;
+                fb = MathHelper.m_4848186(h, playerEntity.lastY, playerEntity.y) + vec3d.y;
+                gb = MathHelper.m_4848186(h, playerEntity.lastZ, playerEntity.z) + vec3d.z;
                 hb = playerEntity.getEyeHeight();
             } else {
-                eb = playerEntity.lastX + (playerEntity.x - playerEntity.lastX) * h - w * x - v * 0.8;
+                eb = MathHelper.m_4848186(h, playerEntity.lastX, playerEntity.x) - w * x - v * 0.8;
                 fb = playerEntity.lastY + playerEntity.getEyeHeight() + (playerEntity.y - playerEntity.lastY) * h - 0.45;
-                gb = playerEntity.lastZ + (playerEntity.z - playerEntity.lastZ) * h - v * x + w * 0.8;
+                gb = MathHelper.m_4848186(h, playerEntity.lastZ, playerEntity.z) - v * x + w * 0.8;
                 hb = playerEntity.isSneaking() ? -0.1875 : 0.0;
             }
 
-            double ib = fishingBobberEntity.lastX + (fishingBobberEntity.x - fishingBobberEntity.lastX) * h;
-            double jb = fishingBobberEntity.lastY + (fishingBobberEntity.y - fishingBobberEntity.lastY) * h + 0.25;
-            double kb = fishingBobberEntity.lastZ + (fishingBobberEntity.z - fishingBobberEntity.lastZ) * h;
+            double ib = MathHelper.m_4848186(h, fishingBobberEntity.lastX, fishingBobberEntity.x);
+            double jb = MathHelper.m_4848186(h, fishingBobberEntity.lastY, fishingBobberEntity.y) + 0.25;
+            double kb = MathHelper.m_4848186(h, fishingBobberEntity.lastZ, fishingBobberEntity.z);
             double lb = (float)(eb - ib);
             double mb = (float)(fb - jb) + hb;
             double nb = (float)(gb - kb);

@@ -31,8 +31,8 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
     private final Random random = new Random();
     private final EnchantingTableMenu menu;
     public int ticksOpen;
-    public float nextPageAngle;
     public float pageAngle;
+    public float nextPageAngle;
     public float approximatePageAngle;
     public float pageRotationSpeed;
     public float nextTurningSpeed;
@@ -102,12 +102,12 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BOOK_LOCATION);
         GlStateManager.rotatef(20.0F, 1.0F, 0.0F, 0.0F);
-        float n = this.turningSpeed + (this.nextTurningSpeed - this.turningSpeed) * f;
+        float n = MathHelper.m_0266501(f, this.turningSpeed, this.nextTurningSpeed);
         GlStateManager.translatef((1.0F - n) * 0.2F, (1.0F - n) * 0.1F, (1.0F - n) * 0.25F);
         GlStateManager.rotatef(-(1.0F - n) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
-        float o = this.pageAngle + (this.nextPageAngle - this.pageAngle) * f + 0.25F;
-        float p = this.pageAngle + (this.nextPageAngle - this.pageAngle) * f + 0.75F;
+        float o = MathHelper.m_0266501(f, this.nextPageAngle, this.pageAngle) + 0.25F;
+        float p = MathHelper.m_0266501(f, this.nextPageAngle, this.pageAngle) + 0.75F;
         o = (o - MathHelper.fastFloor(o)) * 1.6F - 0.3F;
         p = (p - MathHelper.fastFloor(p)) * 1.6F - 0.3F;
         if (o < 0.0F) {
@@ -235,11 +235,11 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
 
             do {
                 this.approximatePageAngle = this.approximatePageAngle + (this.random.nextInt(4) - this.random.nextInt(4));
-            } while (this.nextPageAngle <= this.approximatePageAngle + 1.0F && this.nextPageAngle >= this.approximatePageAngle - 1.0F);
+            } while (this.pageAngle <= this.approximatePageAngle + 1.0F && this.pageAngle >= this.approximatePageAngle - 1.0F);
         }
 
         this.ticksOpen++;
-        this.pageAngle = this.nextPageAngle;
+        this.nextPageAngle = this.pageAngle;
         this.turningSpeed = this.nextTurningSpeed;
         boolean bl = false;
 
@@ -256,11 +256,11 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         }
 
         this.nextTurningSpeed = MathHelper.clamp(this.nextTurningSpeed, 0.0F, 1.0F);
-        float f = (this.approximatePageAngle - this.nextPageAngle) * 0.4F;
+        float f = (this.approximatePageAngle - this.pageAngle) * 0.4F;
         float g = 0.2F;
         f = MathHelper.clamp(f, -0.2F, 0.2F);
         this.pageRotationSpeed = this.pageRotationSpeed + (f - this.pageRotationSpeed) * 0.9F;
-        this.nextPageAngle = this.nextPageAngle + this.pageRotationSpeed;
+        this.pageAngle = this.pageAngle + this.pageRotationSpeed;
     }
 }
 

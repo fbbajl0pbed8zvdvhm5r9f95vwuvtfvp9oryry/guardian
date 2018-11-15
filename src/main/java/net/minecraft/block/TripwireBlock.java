@@ -73,11 +73,6 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
     }

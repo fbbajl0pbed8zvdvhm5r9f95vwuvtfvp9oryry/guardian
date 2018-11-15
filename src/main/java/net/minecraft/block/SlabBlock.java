@@ -32,8 +32,8 @@ public class SlabBlock extends Block implements C_1435238 {
     }
 
     @Override
-    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockView.getMaxLight();
+    public boolean isCube(BlockState blockState) {
+        return blockState.get(HALF) != SlabType.DOUBLE;
     }
 
     @Override
@@ -55,7 +55,7 @@ public class SlabBlock extends Block implements C_1435238 {
     }
 
     @Override
-    public boolean isFullBlock(BlockState blockState) {
+    public boolean isFullBlock(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.get(HALF) == SlabType.DOUBLE || blockState.get(HALF) == SlabType.TOP;
     }
 
@@ -85,11 +85,6 @@ public class SlabBlock extends Block implements C_1435238 {
         return direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getFaceY() > 0.5))
             ? blockState2
             : blockState2.set(HALF, SlabType.TOP);
-    }
-
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return blockState.get(HALF) == SlabType.DOUBLE;
     }
 
     @Override

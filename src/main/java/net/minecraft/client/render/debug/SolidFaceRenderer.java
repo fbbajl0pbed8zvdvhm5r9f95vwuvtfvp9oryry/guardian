@@ -29,9 +29,9 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
     public void render(float f, long l) {
         PlayerEntity playerEntity = this.minecraft.player;
-        double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
-        double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
-        double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
+        double d = MathHelper.m_4848186(f, playerEntity.prevX, playerEntity.x);
+        double e = MathHelper.m_4848186(f, playerEntity.prevY, playerEntity.y);
+        double g = MathHelper.m_4848186(f, playerEntity.prevZ, playerEntity.z);
         BlockView blockView = this.minecraft.player.world;
         Iterable<BlockPos> iterable = BlockPos.iterateRegion(
             MathHelper.floor(playerEntity.x - 6.0),

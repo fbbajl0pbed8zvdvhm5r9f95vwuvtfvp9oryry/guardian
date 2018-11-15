@@ -863,17 +863,17 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     @Environment(EnvType.CLIENT)
     public float getGrassAnimationProgress(float f) {
-        return this.lastEatingGrassAnimationProgress + (this.eatingGrassAnimationProgress - this.lastEatingGrassAnimationProgress) * f;
+        return MathHelper.m_0266501(f, this.lastEatingGrassAnimationProgress, this.eatingGrassAnimationProgress);
     }
 
     @Environment(EnvType.CLIENT)
     public float getAngryAnimationProgress(float f) {
-        return this.lastAngryAnimationProgress + (this.angryAnimationProgress - this.lastAngryAnimationProgress) * f;
+        return MathHelper.m_0266501(f, this.lastAngryAnimationProgress, this.angryAnimationProgress);
     }
 
     @Environment(EnvType.CLIENT)
     public float getEatingAnimationProgress(float f) {
-        return this.lastEatingAnimationProgress + (this.eatingAnimationProgress - this.lastEatingAnimationProgress) * f;
+        return MathHelper.m_0266501(f, this.lastEatingAnimationProgress, this.eatingAnimationProgress);
     }
 
     @Environment(EnvType.CLIENT)

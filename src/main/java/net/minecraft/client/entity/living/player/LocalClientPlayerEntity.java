@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
+import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
@@ -78,6 +79,7 @@ import net.minecraft.stat.PlayerStats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_2273071;
+import net.minecraft.unmapped.C_2749474;
 import net.minecraft.unmapped.C_7032605;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -568,6 +570,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void openStructureBlockMenu(StructureBlockEntity structureBlockEntity) {
         this.minecraft.openScreen(new StructureBlockScreen(structureBlockEntity));
+    }
+
+    @Override
+    public void m_4082118(JigsawBlockEntity jigsawBlockEntity) {
+        this.minecraft.openScreen(new C_2749474(jigsawBlockEntity));
     }
 
     @Override

@@ -23,11 +23,6 @@ public class KelpPlantBlock extends Block implements LiquidBlockContainer {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
     }

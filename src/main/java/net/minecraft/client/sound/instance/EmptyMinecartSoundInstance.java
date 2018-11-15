@@ -39,7 +39,7 @@ public class EmptyMinecartSoundInstance extends AbstractTickableSoundInstance {
             float f = MathHelper.sqrt(this.minecart.velocityX * this.minecart.velocityX + this.minecart.velocityZ * this.minecart.velocityZ);
             if (f >= 0.01) {
                 this.pitch = MathHelper.clamp(this.pitch + 0.0025F, 0.0F, 1.0F);
-                this.pitch = 0.0F + MathHelper.clamp(f, 0.0F, 0.5F) * 0.7F;
+                this.pitch = MathHelper.m_0266501(MathHelper.clamp(f, 0.0F, 0.5F), 0.0F, 0.7F);
             } else {
                 this.pitch = 0.0F;
                 this.pitch = 0.0F;

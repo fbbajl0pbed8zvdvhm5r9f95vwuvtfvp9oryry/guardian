@@ -9,6 +9,7 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 
 public class WorldBorder {
     private final List<WorldBorderListener> listeners = Lists.newArrayList();
@@ -232,7 +233,7 @@ public class WorldBorder {
         @Override
         public double getLerpSize() {
             double d = (Utils.getTimeMillis() - this.lerpEnd) / this.lerpDuration;
-            return d < 1.0 ? this.lerpSize + (this.lerpSizeTarget - this.lerpSize) * d : this.lerpSizeTarget;
+            return d < 1.0 ? MathHelper.m_4848186(d, this.lerpSize, this.lerpSizeTarget) : this.lerpSizeTarget;
         }
 
         @Environment(EnvType.CLIENT)

@@ -38,6 +38,7 @@ public class ItemTags {
     public static final Tag<Item> TRAPDOORS = register("trapdoors");
     public static final Tag<Item> f_2147526 = register("small_flowers");
     public static final Tag<Item> f_8324223 = register("beds");
+    public static final Tag<Item> f_4985373 = register("fences");
     public static final Tag<Item> BOATS = register("boats");
     public static final Tag<Item> FISHES = register("fishes");
     public static final Tag<Item> f_9635755 = register("signs");

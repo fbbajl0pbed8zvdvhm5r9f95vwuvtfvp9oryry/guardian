@@ -64,7 +64,7 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     }
 
     @Override
-    public boolean canDespawn() {
+    public boolean canDespawn(double d) {
         return !this.getFromBucket() && !this.hasCustomName();
     }
 
@@ -210,7 +210,7 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
                 this.fish.yaw = this.clampAndWrapAngle(this.fish.yaw, h, 90.0F);
                 this.fish.bodyYaw = this.fish.yaw;
                 float i = (float)(this.speed * this.fish.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
-                this.fish.setSpeed(this.fish.getSpeed() + (i - this.fish.getSpeed()) * 0.125F);
+                this.fish.setSpeed(MathHelper.m_0266501(0.125F, this.fish.getSpeed(), i));
                 this.fish.velocityY = this.fish.velocityY + this.fish.getSpeed() * e * 0.1;
             } else {
                 this.fish.setSpeed(0.0F);

@@ -6,7 +6,7 @@ import java.util.function.Function;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
@@ -16,11 +16,11 @@ public class BuriedTreasureStructure extends StructureFeature<BuriedTreasureConf
     }
 
     @Override
-    public boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
-        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
-        if (chunkGenerator.canGenerateStructure(biome, Feature.BURIED_TREASURE)) {
-            ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), i, j, 10387320);
-            BuriedTreasureConfiguration buriedTreasureConfiguration = chunkGenerator.getStructureConfiguration(biome, Feature.BURIED_TREASURE);
+    public boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j) {
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
+        if (abstractChunkGenerator.m_6816261(biome, Feature.BURIED_TREASURE)) {
+            ((WorldGenRandom)random).setLargeFeatureWithSalt(abstractChunkGenerator.getSeed(), i, j, 10387320);
+            BuriedTreasureConfiguration buriedTreasureConfiguration = abstractChunkGenerator.m_0567507(biome, Feature.BURIED_TREASURE);
             return random.nextFloat() < buriedTreasureConfiguration.probability;
         } else {
             return false;
@@ -33,8 +33,10 @@ public class BuriedTreasureStructure extends StructureFeature<BuriedTreasureConf
     }
 
     @Override
-    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
-        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
+    public StructureStart createStructure(
+        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
+    ) {
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
         return new BuriedTreasureStructure.Start(worldAccess, worldGenRandom, i, j, biome);
     }
 

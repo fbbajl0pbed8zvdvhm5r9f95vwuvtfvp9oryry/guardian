@@ -28,13 +28,8 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public BlockState getBlockState(int i, int j, int k) {
+    public BlockState getBlockState(BlockPos blockPos) {
         return Blocks.VOID_AIR.defaultState();
-    }
-
-    @Override
-    public int getBlockOpacity(int i, int j, int k) {
-        return this.getMaxLight();
     }
 
     @Nullable
@@ -44,7 +39,7 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public int getBlockLight(int i, int j, int k) {
+    public int getBlockLight(BlockPos blockPos) {
         return 0;
     }
 

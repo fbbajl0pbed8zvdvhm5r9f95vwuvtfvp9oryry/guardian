@@ -152,13 +152,9 @@ public class IllagerModel extends Model {
             this.rightArm.rotationX = -0.97079635F;
             this.leftArm.rotationX = -0.97079635F;
             float n = MathHelper.clamp(this.f_0888436, 0.0F, 25.0F);
-            this.leftArm.rotationY = this.m_6615546(0.4F, 0.85F, n / 25.0F);
-            this.leftArm.rotationX = this.m_6615546(this.leftArm.rotationX, (float) (-Math.PI / 2), n / 25.0F);
+            this.leftArm.rotationY = MathHelper.m_0266501(n / 25.0F, 0.4F, 0.85F);
+            this.leftArm.rotationX = MathHelper.m_0266501(n / 25.0F, this.leftArm.rotationX, (float) (-Math.PI / 2));
         }
-    }
-
-    private float m_6615546(float f, float g, float h) {
-        return f + (g - f) * h;
     }
 
     @Override

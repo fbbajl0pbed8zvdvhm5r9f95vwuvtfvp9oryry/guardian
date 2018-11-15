@@ -1,58 +1,47 @@
 package net.minecraft.world.gen.noise;
 
 import java.util.Random;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.unmapped.C_5077341;
+import net.minecraft.unmapped.C_6457187;
 
-public class PerlinNoise extends Noise {
-    private final ImprovedNoise[] noiseLevels;
+public class PerlinNoise implements C_6457187 {
+    private final C_5077341[] noiseLevels;
     private final int levels;
 
     public PerlinNoise(Random random, int i) {
         this.levels = i;
-        this.noiseLevels = new ImprovedNoise[i];
+        this.noiseLevels = new C_5077341[i];
 
         for (int j = 0; j < i; j++) {
-            this.noiseLevels[j] = new ImprovedNoise(random);
+            this.noiseLevels[j] = new C_5077341(random);
         }
     }
 
     public double noise(double d, double e, double f) {
-        double g = 0.0;
-        double h = 1.0;
-
-        for (int i = 0; i < this.levels; i++) {
-            g += this.noiseLevels[i].noise(d * h, e * h, f * h) / h;
-            h /= 2.0;
-        }
-
-        return g;
+        return this.m_1554066(d, e, f, 0.0, 0.0, false);
     }
 
-    public double[] getRegion(int i, int j, int k, int l, int m, int n, double d, double e, double f) {
-        double[] ds = new double[l * m * n];
-        double g = 1.0;
+    public double m_1554066(double d, double e, double f, double g, double h, boolean bl) {
+        double i = 0.0;
+        double j = 1.0;
 
-        for (int o = 0; o < this.levels; o++) {
-            double h = i * g * d;
-            double p = j * g * e;
-            double q = k * g * f;
-            long r = MathHelper.lfloor(h);
-            long s = MathHelper.lfloor(q);
-            h -= r;
-            q -= s;
-            r %= 16777216L;
-            s %= 16777216L;
-            h += r;
-            q += s;
-            this.noiseLevels[o].add(ds, h, p, q, l, m, n, d * g, e * g, f * g, g);
-            g /= 2.0;
+        for (int k = 0; k < this.levels; k++) {
+            i += this.noiseLevels[k]
+                    .m_1370863(this.m_4639895(d * j), bl ? -this.noiseLevels[k].f_6671886 : this.m_4639895(e * j), this.m_4639895(f * j), g * j, h * j)
+                / j;
+            j /= 2.0;
         }
 
-        return ds;
+        return i;
     }
 
-    public double[] getRegion(int i, int j, int k, int l, double d, double e, double f) {
-        return this.getRegion(i, 10, j, k, 1, l, d, 1.0, e);
+    private double m_4639895(double d) {
+        return d - Math.floor(d / 3.3554432E7 + 0.5) * 3.3554432E7;
+    }
+
+    @Override
+    public double m_3601754(double d, double e, double f, double g) {
+        return this.m_1554066(d, e, 0.0, f, g, false);
     }
 }
 

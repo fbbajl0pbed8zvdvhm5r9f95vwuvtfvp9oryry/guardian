@@ -30,8 +30,8 @@ public class ParrotRenderer extends MobRenderer<ParrotEntity> {
     }
 
     private float getBobReal(ParrotEntity parrotEntity, float f) {
-        float g = parrotEntity.lastFlapProgress + (parrotEntity.flapProgress - parrotEntity.lastFlapProgress) * f;
-        float h = parrotEntity.lastFlapSpeed + (parrotEntity.flapSpeed - parrotEntity.lastFlapSpeed) * f;
+        float g = MathHelper.m_0266501(f, parrotEntity.lastFlapProgress, parrotEntity.flapProgress);
+        float h = MathHelper.m_0266501(f, parrotEntity.lastFlapSpeed, parrotEntity.flapSpeed);
         return (MathHelper.sin(g) + 1.0F) * h;
     }
 }

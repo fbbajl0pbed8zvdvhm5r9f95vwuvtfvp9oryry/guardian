@@ -8,12 +8,12 @@ import net.fabricmc.api.Environment;
 public class Box {
     private final Vertex[] vertices;
     private final Polygon[] faces;
-    public final float minX;
-    public final float minY;
-    public final float minZ;
     public final float maxX;
     public final float maxY;
     public final float maxZ;
+    public final float minX;
+    public final float minY;
+    public final float minZ;
     public String id;
 
     public Box(ModelPart modelPart, int i, int j, float f, float g, float h, int k, int l, int m, float n) {
@@ -21,12 +21,12 @@ public class Box {
     }
 
     public Box(ModelPart modelPart, int i, int j, float f, float g, float h, int k, int l, int m, float n, boolean bl) {
-        this.minX = f;
-        this.minY = g;
-        this.minZ = h;
-        this.maxX = f + k;
-        this.maxY = g + l;
-        this.maxZ = h + m;
+        this.maxX = f;
+        this.maxY = g;
+        this.maxZ = h;
+        this.minX = f + k;
+        this.minY = g + l;
+        this.minZ = h + m;
         this.vertices = new Vertex[8];
         this.faces = new Polygon[6];
         float o = f + k;

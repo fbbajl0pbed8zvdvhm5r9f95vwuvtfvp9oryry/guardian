@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.item.ItemLike;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -38,9 +39,9 @@ public class BarrierParticle extends Particle {
         float n = this.sprite.getVMin();
         float o = this.sprite.getVMax();
         float p = 0.5F;
-        float q = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
-        float r = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
-        float s = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
+        float q = (float)(MathHelper.m_4848186(f, this.lastX, this.x) - lerpCameraX);
+        float r = (float)(MathHelper.m_4848186(f, this.lastY, this.y) - lerpCameraY);
+        float s = (float)(MathHelper.m_4848186(f, this.lastZ, this.z) - lerpCameraZ);
         int t = this.getLightColor(f);
         int u = t >> 16 & 65535;
         int v = t & 65535;

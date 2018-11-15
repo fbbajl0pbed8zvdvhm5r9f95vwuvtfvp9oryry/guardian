@@ -21,13 +21,8 @@ public class CheckerboardBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Biome getBiome(BlockPos blockPos, @Nullable Biome biome) {
-        return this.biomes[Math.abs(((blockPos.getX() >> this.size) + (blockPos.getZ() >> this.size)) % this.biomes.length)];
-    }
-
-    @Override
-    public Biome[] getNoiseBiomes(int i, int j, int k, int l) {
-        return this.getBiomes(i, j, k, l);
+    public Biome m_6425571(int i, int j, @Nullable Biome biome) {
+        return this.biomes[Math.abs(((i >> this.size) + (j >> this.size)) % this.biomes.length)];
     }
 
     @Override

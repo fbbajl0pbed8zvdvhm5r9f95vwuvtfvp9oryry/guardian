@@ -56,14 +56,14 @@ public class WorldRegion implements BlockBiomeView {
     }
 
     @Override
-    public BlockState getBlockState(int i, int j, int k) {
-        if (j >= 0 && j < 256) {
-            int l = (i >> 4) - this.chunkX;
-            int m = (k >> 4) - this.chunkZ;
-            if (l >= 0 && l < this.chunks.length && m >= 0 && m < this.chunks[l].length) {
-                WorldChunk worldChunk = this.chunks[l][m];
+    public BlockState getBlockState(BlockPos blockPos) {
+        if (!World.isOutsideWorldHeight(blockPos)) {
+            int i = (blockPos.getX() >> 4) - this.chunkX;
+            int j = (blockPos.getZ() >> 4) - this.chunkZ;
+            if (i >= 0 && i < this.chunks.length && j >= 0 && j < this.chunks[i].length) {
+                WorldChunk worldChunk = this.chunks[i][j];
                 if (worldChunk != null) {
-                    return worldChunk.getBlockState(i, j, k);
+                    return worldChunk.getBlockState(blockPos);
                 }
             }
         }

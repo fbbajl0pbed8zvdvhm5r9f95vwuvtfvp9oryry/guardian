@@ -4,11 +4,9 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class CodEntity extends SchoolingFishEntity {
     public CodEntity(World world) {
@@ -19,11 +17,6 @@ public class CodEntity extends SchoolingFishEntity {
     @Override
     protected ItemStack getBucketItem() {
         return new ItemStack(Items.COD_BUCKET);
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.COD;
     }
 
     @Override

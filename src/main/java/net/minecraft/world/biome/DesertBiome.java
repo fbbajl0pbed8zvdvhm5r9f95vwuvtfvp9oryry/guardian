@@ -265,7 +265,7 @@ public final class DesertBiome extends Biome {
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE, 19, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE_VILLAGER, 1, 1, 1));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.HUSK, 80, 4, 4));
-        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.f_1709052, 3, 1, 1));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.f_8352723, 1, 1, 1));
     }
 }
 

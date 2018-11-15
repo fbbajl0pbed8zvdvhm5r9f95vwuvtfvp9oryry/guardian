@@ -68,11 +68,6 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return this.isConnected(this.updateConnections(blockState, worldView, blockPos));
     }

@@ -61,7 +61,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -71,6 +70,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_5466985;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
@@ -80,7 +80,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.map.MapDecoration;
 import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.village.Village;
@@ -324,6 +323,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, EvokerEntity.class, 12.0F, 0.8, 0.8));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, VindicatorEntity.class, 8.0F, 0.8, 0.8));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, VexEntity.class, 8.0F, 0.6, 0.6));
+        this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, C_5466985.class, 15.0F, 0.6, 0.6));
         this.goalSelector.addGoal(1, new StopFollowingCustomerGoal(this));
         this.goalSelector.addGoal(1, new LookAtCustomerGoal(this));
         this.goalSelector.addGoal(2, new StayIndoorsGoal(this));
@@ -496,7 +496,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     @Override
-    public boolean canDespawn() {
+    public boolean canDespawn(double d) {
         return false;
     }
 
@@ -513,11 +513,6 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_VILLAGER_DEATH;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.VILLAGER_ENTITIE;
     }
 
     public void setProfession(int i) {

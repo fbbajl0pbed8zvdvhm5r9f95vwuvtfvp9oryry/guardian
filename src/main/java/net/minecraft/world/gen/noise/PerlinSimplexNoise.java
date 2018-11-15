@@ -1,8 +1,9 @@
 package net.minecraft.world.gen.noise;
 
 import java.util.Random;
+import net.minecraft.unmapped.C_6457187;
 
-public class PerlinSimplexNoise extends Noise {
+public class PerlinSimplexNoise implements C_6457187 {
     private final SimplexNoise[] noiseLevels;
     private final int levels;
 
@@ -16,33 +17,24 @@ public class PerlinSimplexNoise extends Noise {
     }
 
     public double getValue(double d, double e) {
+        return this.m_2105084(d, e, false);
+    }
+
+    public double m_2105084(double d, double e, boolean bl) {
         double f = 0.0;
         double g = 1.0;
 
         for (int i = 0; i < this.levels; i++) {
-            f += this.noiseLevels[i].getValue(d * g, e * g) / g;
+            f += this.noiseLevels[i].getValue(d * g + (bl ? this.noiseLevels[i].offsetX : 0.0), e * g + (bl ? this.noiseLevels[i].offsetY : 0.0)) / g;
             g /= 2.0;
         }
 
         return f;
     }
 
-    public double[] getRegion(double d, double e, int i, int j, double f, double g, double h) {
-        return this.getRegion(d, e, i, j, f, g, h, 0.5);
-    }
-
-    public double[] getRegion(double d, double e, int i, int j, double f, double g, double h, double k) {
-        double[] ds = new double[i * j];
-        double l = 1.0;
-        double m = 1.0;
-
-        for (int n = 0; n < this.levels; n++) {
-            this.noiseLevels[n].add(ds, d, e, i, j, f * m * l, g * m * l, 0.55 / l);
-            m *= h;
-            l *= k;
-        }
-
-        return ds;
+    @Override
+    public double m_3601754(double d, double e, double f, double g) {
+        return this.m_2105084(d, e, true) * 0.55;
     }
 }
 

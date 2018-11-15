@@ -6,16 +6,16 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkGeneratorFactory;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.DebugGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.NetherGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
 
-public class ChunkGeneratorType<C extends ChunkGeneratorSettings, T extends ChunkGenerator<C>> implements ChunkGeneratorFactory<C, T> {
+public class ChunkGeneratorType<C extends BaseChunkGeneratorSettings, T extends AbstractChunkGenerator<C>> implements ChunkGeneratorFactory<C, T> {
     public static final ChunkGeneratorType<OverworldGeneratorSettings, OverworldChunkGenerator> SURFACE = register(
         "surface", OverworldChunkGenerator::new, OverworldGeneratorSettings::new, true
     );
@@ -35,7 +35,7 @@ public class ChunkGeneratorType<C extends ChunkGeneratorSettings, T extends Chun
     private final boolean isPublic;
     private final Supplier<C> settingsFactory;
 
-    private static <C extends ChunkGeneratorSettings, T extends ChunkGenerator<C>> ChunkGeneratorType<C, T> register(
+    private static <C extends BaseChunkGeneratorSettings, T extends AbstractChunkGenerator<C>> ChunkGeneratorType<C, T> register(
         String string, ChunkGeneratorFactory<C, T> chunkGeneratorFactory, Supplier<C> supplier, boolean bl
     ) {
         return Registry.register(Registry.CHUNK_GENERATOR_TYPE, string, new ChunkGeneratorType<>(chunkGeneratorFactory, bl, supplier));
@@ -48,8 +48,8 @@ public class ChunkGeneratorType<C extends ChunkGeneratorSettings, T extends Chun
     }
 
     @Override
-    public T create(World world, BiomeSource biomeSource, C chunkGeneratorSettings) {
-        return this.factory.create(world, biomeSource, chunkGeneratorSettings);
+    public T create(World world, BiomeSource biomeSource, C baseChunkGeneratorSettings) {
+        return this.factory.create(world, biomeSource, baseChunkGeneratorSettings);
     }
 
     public C createSettings() {

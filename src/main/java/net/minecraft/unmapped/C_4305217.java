@@ -31,11 +31,6 @@ public abstract class C_4305217 extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canRespawnIn() {
         return true;
     }

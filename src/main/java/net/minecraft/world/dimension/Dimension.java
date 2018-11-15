@@ -10,7 +10,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.border.WorldBorder;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public abstract class Dimension {
@@ -113,7 +113,7 @@ public abstract class Dimension {
     public void tick() {
     }
 
-    public abstract ChunkGenerator<?> createChunkGenerator();
+    public abstract AbstractChunkGenerator<?> createChunkGenerator();
 
     @Nullable
     public abstract BlockPos findValidSpawnPoint(ChunkPos chunkPos, boolean bl);

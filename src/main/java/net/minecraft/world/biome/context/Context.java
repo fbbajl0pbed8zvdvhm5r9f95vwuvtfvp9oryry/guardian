@@ -1,10 +1,10 @@
 package net.minecraft.world.biome.context;
 
-import net.minecraft.world.gen.noise.ImprovedNoise;
+import net.minecraft.unmapped.C_5077341;
 
 public interface Context {
     int nextInt(int i);
 
-    ImprovedNoise getBiomeNoise();
+    C_5077341 getBiomeNoise();
 }
 

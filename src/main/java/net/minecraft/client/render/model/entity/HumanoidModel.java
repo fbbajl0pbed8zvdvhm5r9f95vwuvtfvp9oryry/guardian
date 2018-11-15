@@ -275,15 +275,15 @@ public class HumanoidModel extends Model {
             this.rightArm.rotationX = -0.97079635F;
             this.leftArm.rotationX = -0.97079635F;
             float q = MathHelper.clamp(this.f_4953395, 0.0F, p);
-            this.leftArm.rotationY = this.lerp(0.4F, 0.85F, q / p);
-            this.leftArm.rotationX = this.lerp(this.leftArm.rotationX, (float) (-Math.PI / 2), q / p);
+            this.leftArm.rotationY = MathHelper.m_0266501(q / p, 0.4F, 0.85F);
+            this.leftArm.rotationX = MathHelper.m_0266501(q / p, this.leftArm.rotationX, (float) (-Math.PI / 2));
         } else if (this.leftArmPose == HumanoidModel.ArmPose.f_7499531) {
             this.leftArm.rotationY = 0.8F;
             this.rightArm.rotationX = -0.97079635F;
             this.leftArm.rotationX = -0.97079635F;
             float r = MathHelper.clamp(this.f_4953395, 0.0F, p);
-            this.rightArm.rotationY = this.lerp(-0.4F, -0.85F, r / p);
-            this.rightArm.rotationX = this.lerp(this.rightArm.rotationX, (float) (-Math.PI / 2), r / p);
+            this.rightArm.rotationY = MathHelper.m_0266501(r / p, -0.4F, -0.85F);
+            this.rightArm.rotationX = MathHelper.m_0266501(r / p, this.rightArm.rotationX, (float) (-Math.PI / 2));
         }
 
         if (this.rightArmPose == HumanoidModel.ArmPose.f_2906535 && this.attackAnimationProgress <= 0.0F) {
@@ -303,35 +303,37 @@ public class HumanoidModel extends Model {
             float t = this.attackAnimationProgress > 0.0F ? 0.0F : this.swimAmount;
             if (s < 14.0F) {
                 this.leftArm.rotationX = this.lerpAngle(this.leftArm.rotationX, 0.0F, this.swimAmount);
-                this.rightArm.rotationX = this.lerp(this.rightArm.rotationX, 0.0F, t);
+                this.rightArm.rotationX = MathHelper.m_0266501(t, this.rightArm.rotationX, 0.0F);
                 this.leftArm.rotationY = this.lerpAngle(this.leftArm.rotationY, (float) Math.PI, this.swimAmount);
-                this.rightArm.rotationY = this.lerp(this.rightArm.rotationY, (float) Math.PI, t);
+                this.rightArm.rotationY = MathHelper.m_0266501(t, this.rightArm.rotationY, (float) Math.PI);
                 this.leftArm.rotationZ = this.lerpAngle(
                     this.leftArm.rotationZ, (float) Math.PI + 1.8707964F * this.m_3605299(s) / this.m_3605299(14.0F), this.swimAmount
                 );
-                this.rightArm.rotationZ = this.lerp(this.rightArm.rotationZ, (float) Math.PI - 1.8707964F * this.m_3605299(s) / this.m_3605299(14.0F), t);
+                this.rightArm.rotationZ = MathHelper.m_0266501(
+                    t, this.rightArm.rotationZ, (float) Math.PI - 1.8707964F * this.m_3605299(s) / this.m_3605299(14.0F)
+                );
             } else if (s >= 14.0F && s < 22.0F) {
                 float u = (s - 14.0F) / 8.0F;
                 this.leftArm.rotationX = this.lerpAngle(this.leftArm.rotationX, (float) (Math.PI / 2) * u, this.swimAmount);
-                this.rightArm.rotationX = this.lerp(this.rightArm.rotationX, (float) (Math.PI / 2) * u, t);
+                this.rightArm.rotationX = MathHelper.m_0266501(t, this.rightArm.rotationX, (float) (Math.PI / 2) * u);
                 this.leftArm.rotationY = this.lerpAngle(this.leftArm.rotationY, (float) Math.PI, this.swimAmount);
-                this.rightArm.rotationY = this.lerp(this.rightArm.rotationY, (float) Math.PI, t);
+                this.rightArm.rotationY = MathHelper.m_0266501(t, this.rightArm.rotationY, (float) Math.PI);
                 this.leftArm.rotationZ = this.lerpAngle(this.leftArm.rotationZ, 5.012389F - 1.8707964F * u, this.swimAmount);
-                this.rightArm.rotationZ = this.lerp(this.rightArm.rotationZ, 1.2707963F + 1.8707964F * u, t);
+                this.rightArm.rotationZ = MathHelper.m_0266501(t, this.rightArm.rotationZ, 1.2707963F + 1.8707964F * u);
             } else if (s >= 22.0F && s < 26.0F) {
                 float v = (s - 22.0F) / 4.0F;
                 this.leftArm.rotationX = this.lerpAngle(this.leftArm.rotationX, (float) (Math.PI / 2) - (float) (Math.PI / 2) * v, this.swimAmount);
-                this.rightArm.rotationX = this.lerp(this.rightArm.rotationX, (float) (Math.PI / 2) - (float) (Math.PI / 2) * v, t);
+                this.rightArm.rotationX = MathHelper.m_0266501(t, this.rightArm.rotationX, (float) (Math.PI / 2) - (float) (Math.PI / 2) * v);
                 this.leftArm.rotationY = this.lerpAngle(this.leftArm.rotationY, (float) Math.PI, this.swimAmount);
-                this.rightArm.rotationY = this.lerp(this.rightArm.rotationY, (float) Math.PI, t);
+                this.rightArm.rotationY = MathHelper.m_0266501(t, this.rightArm.rotationY, (float) Math.PI);
                 this.leftArm.rotationZ = this.lerpAngle(this.leftArm.rotationZ, (float) Math.PI, this.swimAmount);
-                this.rightArm.rotationZ = this.lerp(this.rightArm.rotationZ, (float) Math.PI, t);
+                this.rightArm.rotationZ = MathHelper.m_0266501(t, this.rightArm.rotationZ, (float) Math.PI);
             }
 
             float w = 0.3F;
             float x = 0.33333334F;
-            this.leftLeg.rotationX = this.lerp(this.leftLeg.rotationX, 0.3F * MathHelper.cos(f * 0.33333334F + (float) Math.PI), this.swimAmount);
-            this.rightLeg.rotationX = this.lerp(this.rightLeg.rotationX, 0.3F * MathHelper.cos(f * 0.33333334F), this.swimAmount);
+            this.leftLeg.rotationX = MathHelper.m_0266501(this.swimAmount, this.leftLeg.rotationX, 0.3F * MathHelper.cos(f * 0.33333334F + (float) Math.PI));
+            this.rightLeg.rotationX = MathHelper.m_0266501(this.swimAmount, this.rightLeg.rotationX, 0.3F * MathHelper.cos(f * 0.33333334F));
         }
 
         copyRotation(this.head, this.hat);
@@ -349,10 +351,6 @@ public class HumanoidModel extends Model {
         }
 
         return f + h * i;
-    }
-
-    private float lerp(float f, float g, float h) {
-        return f + (g - f) * h;
     }
 
     private float m_3605299(float f) {

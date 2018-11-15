@@ -6,9 +6,9 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
 
@@ -26,9 +26,13 @@ public class C_0523543<DC extends DecoratorConfiguration> {
     }
 
     public <FC extends Configuration> boolean m_8887916(
-        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, C_3152949<FC> c_3152949
+        WorldAccess worldAccess,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        C_3152949<FC> c_3152949
     ) {
-        return this.f_6705333.m_7484339(worldAccess, chunkGenerator, random, blockPos, this.f_0898855, c_3152949);
+        return this.f_6705333.m_7484339(worldAccess, abstractChunkGenerator, random, blockPos, this.f_0898855, c_3152949);
     }
 
     public static <T> C_0523543<?> m_8618033(Dynamic<T> dynamic) {

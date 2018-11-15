@@ -940,7 +940,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1908");
+            printWriter.println("version:1910");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0) / 40.0);
@@ -1222,7 +1222,7 @@ public class GameOptions {
         }
 
         public double denormalize(double d) {
-            return this.clampAndRoundToStepMultiple(this.min + (this.max - this.min) * MathHelper.clamp(d, 0.0, 1.0));
+            return this.clampAndRoundToStepMultiple(MathHelper.m_4848186(MathHelper.clamp(d, 0.0, 1.0), this.min, this.max));
         }
 
         public double clampAndRoundToStepMultiple(double d) {

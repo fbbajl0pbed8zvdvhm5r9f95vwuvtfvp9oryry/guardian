@@ -2,7 +2,6 @@ package net.minecraft.world.biome.context;
 
 import it.unimi.dsi.fastutil.longs.Long2IntLinkedOpenHashMap;
 import net.minecraft.world.biome.area.LazyArea;
-import net.minecraft.world.biome.area.ParentArea;
 import net.minecraft.world.biome.layer.traits.PixelTransformer;
 
 public class LazyAreaContext extends AreaContext<LazyArea> {
@@ -18,16 +17,16 @@ public class LazyAreaContext extends AreaContext<LazyArea> {
         this.init(l);
     }
 
-    public LazyArea createResult(ParentArea parentArea, PixelTransformer pixelTransformer) {
-        return new LazyArea(this.cache, this.maxCache, parentArea, pixelTransformer);
+    public LazyArea createResult(PixelTransformer pixelTransformer) {
+        return new LazyArea(this.cache, this.maxCache, pixelTransformer);
     }
 
-    public LazyArea createResult(ParentArea parentArea, PixelTransformer pixelTransformer, LazyArea lazyArea) {
-        return new LazyArea(this.cache, Math.min(256, lazyArea.getMaxCache() * 4), parentArea, pixelTransformer);
+    public LazyArea createResult(PixelTransformer pixelTransformer, LazyArea lazyArea) {
+        return new LazyArea(this.cache, Math.min(256, lazyArea.getMaxCache() * 4), pixelTransformer);
     }
 
-    public LazyArea createResult(ParentArea parentArea, PixelTransformer pixelTransformer, LazyArea lazyArea, LazyArea lazyArea2) {
-        return new LazyArea(this.cache, Math.min(256, Math.max(lazyArea.getMaxCache(), lazyArea2.getMaxCache()) * 4), parentArea, pixelTransformer);
+    public LazyArea createResult(PixelTransformer pixelTransformer, LazyArea lazyArea, LazyArea lazyArea2) {
+        return new LazyArea(this.cache, Math.min(256, Math.max(lazyArea.getMaxCache(), lazyArea2.getMaxCache()) * 4), pixelTransformer);
     }
 }
 

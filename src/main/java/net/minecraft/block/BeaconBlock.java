@@ -52,7 +52,7 @@ public class BeaconBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
+    public boolean isSolid(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return false;
     }
 

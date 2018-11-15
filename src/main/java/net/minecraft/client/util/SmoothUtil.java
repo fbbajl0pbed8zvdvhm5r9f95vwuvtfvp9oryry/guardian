@@ -2,6 +2,7 @@ package net.minecraft.client.util;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class SmoothUtil {
@@ -12,7 +13,7 @@ public class SmoothUtil {
     public double smooth(double d, double e) {
         this.actualSum += d;
         double f = this.actualSum - this.smoothedSum;
-        double g = this.movementLatency + (f - this.movementLatency) * 0.5;
+        double g = MathHelper.m_4848186(0.5, this.movementLatency, f);
         double h = Math.signum(f);
         if (h * f > h * this.movementLatency) {
             f = g;

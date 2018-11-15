@@ -45,11 +45,6 @@ public class LadderBlock extends Block implements C_1435238 {
         }
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     private boolean canAttach(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockState blockState = blockView.getBlockState(blockPos);
         boolean bl = isExceptionForAttachment(blockState.getBlock());

@@ -89,7 +89,7 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isFullBlock(BlockState blockState) {
+    public boolean isFullBlock(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.get(FACING) == Direction.UP;
     }
 
@@ -118,11 +118,6 @@ public class PistonHeadBlock extends FacingBlock {
                 world.removeBlock(blockPos);
             }
         }
-    }
-
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
     }
 
     @Override

@@ -160,9 +160,9 @@ public abstract class EntityRenderer<T extends Entity> {
             }
         }
 
-        double j = entity.prevX + (entity.x - entity.prevX) * h;
-        double k = entity.prevY + (entity.y - entity.prevY) * h;
-        double l = entity.prevZ + (entity.z - entity.prevZ) * h;
+        double j = MathHelper.m_4848186(h, entity.prevX, entity.x);
+        double k = MathHelper.m_4848186(h, entity.prevY, entity.y);
+        double l = MathHelper.m_4848186(h, entity.prevZ, entity.z);
         int m = MathHelper.floor(j - i);
         int n = MathHelper.floor(j + i);
         int o = MathHelper.floor(k - i);
@@ -177,9 +177,10 @@ public abstract class EntityRenderer<T extends Entity> {
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         for (BlockPos blockPos : BlockPos.iterateRegionMutable(new BlockPos(m, o, q), new BlockPos(n, p, r))) {
-            BlockState blockState = worldView.getBlockState(blockPos.down());
+            BlockPos blockPos2 = blockPos.down();
+            BlockState blockState = worldView.getBlockState(blockPos2);
             if (blockState.getRenderType() != RenderType.INVISIBLE && worldView.getRawBrightness(blockPos) > 3) {
-                this.renderShadowOnBlock(blockState, d, e, f, blockPos, g, i, s, t, u);
+                this.renderShadowOnBlock(blockState, worldView, blockPos2, d, e, f, blockPos, g, i, s, t, u);
             }
         }
 
@@ -193,24 +194,37 @@ public abstract class EntityRenderer<T extends Entity> {
         return this.dispatcher.world;
     }
 
-    private void renderShadowOnBlock(BlockState blockState, double d, double e, double f, BlockPos blockPos, float g, float h, double i, double j, double k) {
-        if (blockState.isCube()) {
-            VoxelShape voxelShape = blockState.getShape(this.getWorld(), blockPos.down());
+    private void renderShadowOnBlock(
+        BlockState blockState,
+        WorldView worldView,
+        BlockPos blockPos,
+        double d,
+        double e,
+        double f,
+        BlockPos blockPos2,
+        float g,
+        float h,
+        double i,
+        double j,
+        double k
+    ) {
+        if (blockState.isCube(worldView, blockPos)) {
+            VoxelShape voxelShape = blockState.getShape(this.getWorld(), blockPos2.down());
             if (!voxelShape.isEmpty()) {
                 Tessellator tessellator = Tessellator.getInstance();
                 BufferBuilder bufferBuilder = tessellator.getBuffer();
-                double l = (g - (e - (blockPos.getY() + j)) / 2.0) * 0.5 * this.getWorld().getBrightness(blockPos);
+                double l = (g - (e - (blockPos2.getY() + j)) / 2.0) * 0.5 * this.getWorld().getBrightness(blockPos2);
                 if (!(l < 0.0)) {
                     if (l > 1.0) {
                         l = 1.0;
                     }
 
                     Box box = voxelShape.bounds();
-                    double m = blockPos.getX() + box.minX + i;
-                    double n = blockPos.getX() + box.maxX + i;
-                    double o = blockPos.getY() + box.minY + j + 0.015625;
-                    double p = blockPos.getZ() + box.minZ + k;
-                    double q = blockPos.getZ() + box.maxZ + k;
+                    double m = blockPos2.getX() + box.minX + i;
+                    double n = blockPos2.getX() + box.maxX + i;
+                    double o = blockPos2.getY() + box.minY + j + 0.015625;
+                    double p = blockPos2.getZ() + box.minZ + k;
+                    double q = blockPos2.getZ() + box.maxZ + k;
                     float r = (float)((d - m) / 2.0 / h + 0.5);
                     float s = (float)((d - n) / 2.0 / h + 0.5);
                     float t = (float)((f - p) / 2.0 / h + 0.5);

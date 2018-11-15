@@ -10,12 +10,10 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombieHorseEntity extends HorseBaseEntity {
     public ZombieHorseEntity(World world) {
@@ -51,11 +49,6 @@ public class ZombieHorseEntity extends HorseBaseEntity {
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         super.getHurtSound(damageSource);
         return SoundEvents.ENTITY_ZOMBIE_HORSE_HURT;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.ZOMBIE_HORSE;
     }
 
     @Nullable

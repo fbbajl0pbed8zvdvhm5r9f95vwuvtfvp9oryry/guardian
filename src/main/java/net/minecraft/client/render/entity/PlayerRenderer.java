@@ -225,17 +225,13 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             }
         } else if (i > 0.0F) {
             super.applyRotation(clientPlayerEntity, f, g, h);
-            GlStateManager.rotatef(this.lerpAngle(clientPlayerEntity.pitch, -90.0F - clientPlayerEntity.pitch, i), 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(MathHelper.m_0266501(i, clientPlayerEntity.pitch, -90.0F - clientPlayerEntity.pitch), 1.0F, 0.0F, 0.0F);
             if (clientPlayerEntity.isSwimming()) {
                 GlStateManager.translatef(0.0F, -1.0F, 0.3F);
             }
         } else {
             super.applyRotation(clientPlayerEntity, f, g, h);
         }
-    }
-
-    private float lerpAngle(float f, float g, float h) {
-        return f + (g - f) * h;
     }
 }
 
