@@ -10,13 +10,11 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ElderGuardianEntity extends GuardianEntity {
     public ElderGuardianEntity(World world) {
@@ -34,11 +32,6 @@ public class ElderGuardianEntity extends GuardianEntity {
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.3F);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(8.0);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(80.0);
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.ELDER_GUARDIAN;
     }
 
     @Override

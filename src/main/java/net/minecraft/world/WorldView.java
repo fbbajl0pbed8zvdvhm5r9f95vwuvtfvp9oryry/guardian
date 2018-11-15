@@ -53,9 +53,7 @@ public interface WorldView extends BlockBiomeView {
 
     boolean isChunkLoaded(int i, int j, boolean bl);
 
-    default BlockPos getHeight(HeightMap.Type type, BlockPos blockPos) {
-        return new BlockPos(blockPos.getX(), this.getHeight(type, blockPos.getX(), blockPos.getZ()), blockPos.getZ());
-    }
+    BlockPos getHeight(HeightMap.Type type, BlockPos blockPos);
 
     int getHeight(HeightMap.Type type, int i, int j);
 

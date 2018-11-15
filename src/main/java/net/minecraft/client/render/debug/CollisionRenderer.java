@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.Utils;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -31,9 +32,9 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
             this.collisions = playerEntity.world.getCollisions(playerEntity, playerEntity.getShape().expand(6.0)).collect(Collectors.toList());
         }
 
-        double e = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
-        double g = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
-        double h = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
+        double e = MathHelper.m_23874002(f, playerEntity.prevX, playerEntity.x);
+        double g = MathHelper.m_23874002(f, playerEntity.prevY, playerEntity.y);
+        double h = MathHelper.m_23874002(f, playerEntity.prevZ, playerEntity.z);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(
             GlStateManager.SourceFactor.SRC_ALPHA,

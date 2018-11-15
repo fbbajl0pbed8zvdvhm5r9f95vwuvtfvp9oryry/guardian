@@ -56,11 +56,6 @@ public class IronBarsBlock extends PaneBlock {
             : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldNotRender(BlockState blockState, BlockState blockState2, Direction direction) {

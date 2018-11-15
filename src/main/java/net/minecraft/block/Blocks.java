@@ -154,7 +154,7 @@ public class Blocks {
         "jungle_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.DIRT).strength(2.0F).sounds(BlockSounds.WOOD))
     );
     public static final Block ACACIA_WOOD = register(
-        "acacia_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.ORANGE).strength(2.0F).sounds(BlockSounds.WOOD))
+        "acacia_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.GRAY).strength(2.0F).sounds(BlockSounds.WOOD))
     );
     public static final Block DARK_OAK_WOOD = register(
         "dark_oak_wood", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.BROWN).strength(2.0F).sounds(BlockSounds.WOOD))
@@ -428,19 +428,19 @@ public class Blocks {
         "oak_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
     );
     public static final Block SPRUCE_STANDING_SIGN = register(
-        "spruce_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
+        "spruce_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD, SPRUCE_LOG.mapColor).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
     );
     public static final Block BIRCH_STANDING_SIGN = register(
-        "birch_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
+        "birch_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD, MapColor.SAND).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
     );
     public static final Block ACACIA_STANDING_SIGN = register(
-        "acacia_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
+        "acacia_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD, MapColor.ORANGE).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
     );
     public static final Block JUNGLE_STANDING_SIGN = register(
-        "jungle_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
+        "jungle_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD, JUNGLE_LOG.mapColor).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
     );
     public static final Block DARK_OAK_STANDING_SIGN = register(
-        "dark_oak_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
+        "dark_oak_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD, DARK_OAK_LOG.mapColor).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
     );
     public static final Block WOODEN_DOOR = register(
         "oak_door", new DoorBlock(Block.Properties.of(Material.WOOD, OAK_PLANKS.mapColor).strength(3.0F).sounds(BlockSounds.WOOD))
@@ -688,7 +688,7 @@ public class Blocks {
         "red_mushroom_block", new MushroomBlock(Block.Properties.of(Material.WOOD, MapColor.RED).strength(0.2F).sounds(BlockSounds.WOOD))
     );
     public static final Block MUSHROOM_STEM = register(
-        "mushroom_stem", new MushroomBlock(Block.Properties.of(Material.WOOD, MapColor.WHITE_TERRACOTTA).strength(0.2F).sounds(BlockSounds.WOOD))
+        "mushroom_stem", new MushroomBlock(Block.Properties.of(Material.WOOD, MapColor.WEB).strength(0.2F).sounds(BlockSounds.WOOD))
     );
     public static final Block IRON_BARS = register(
         "iron_bars", new IronBarsBlock(Block.Properties.of(Material.IRON, MapColor.AIR).strength(5.0F, 6.0F).sounds(BlockSounds.METAL))
@@ -1631,10 +1631,10 @@ public class Blocks {
         "kelp_plant", new KelpPlantBlock((KelpBlock)KELP, Block.Properties.of(Material.WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.WET_GRASS))
     );
     public static final Block DRIED_KELP_BLOCK = register(
-        "dried_kelp_block", new Block(Block.Properties.of(Material.GRASS, MapColor.BROWN).strength(0.5F, 2.5F).sounds(BlockSounds.GRASS))
+        "dried_kelp_block", new Block(Block.Properties.of(Material.GRASS, MapColor.GREEN).strength(0.5F, 2.5F).sounds(BlockSounds.GRASS))
     );
     public static final Block TURTLE_EGG = register(
-        "turtle_egg", new TurtleEggBlock(Block.Properties.of(Material.EGG, MapColor.LIGHT_GRAY).strength(0.5F).sounds(BlockSounds.METAL).ticksRandomly())
+        "turtle_egg", new TurtleEggBlock(Block.Properties.of(Material.EGG, MapColor.SAND).strength(0.5F).sounds(BlockSounds.METAL).ticksRandomly())
     );
     public static final Block DEAD_TUBE_CORAL_BLOCK = register(
         "dead_tube_coral_block", new Block(Block.Properties.of(Material.STONE, MapColor.GRAY).strength(1.5F, 6.0F))
@@ -1824,7 +1824,8 @@ public class Blocks {
         )
     );
     public static final Block BAMBOO = register(
-        "bamboo", new BambooBlock(Block.Properties.of(Material.BARRIER).ticksRandomly().instabreak().strength(1.0F).sounds(BlockSounds.BAMBOO))
+        "bamboo",
+        new BambooBlock(Block.Properties.of(Material.BARRIER, MapColor.FOLIAGE).ticksRandomly().instabreak().strength(1.0F).sounds(BlockSounds.BAMBOO))
     );
     public static final Block POTTED_BAMBOO = register("potted_bamboo", new FlowerPotBlock(BAMBOO, Block.Properties.of(Material.DECORATION).instabreak()));
     public static final Block VOID_AIR = register("void_air", new AirBlock(Block.Properties.of(Material.AIR).noCollision().m_04992092()));
@@ -1914,9 +1915,15 @@ public class Blocks {
         "smithing_table", new SmithingTableBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD))
     );
     public static final Block STONECUTTER = register("stonecutter", new StonecutterBlock(Block.Properties.of(Material.STONE).strength(3.5F)));
-    public static final Block BELL = register("bell", new BellBlock(Block.Properties.of(Material.IRON).strength(5.0F).sounds(BlockSounds.ANVIL)));
+    public static final Block BELL = register("bell", new BellBlock(Block.Properties.of(Material.IRON, MapColor.GOLD).strength(5.0F).sounds(BlockSounds.ANVIL)));
+    public static final Block LANTERN = register(
+        "lantern", new LanternBlock(Block.Properties.of(Material.IRON).strength(3.5F).sounds(BlockSounds.METAL).lightLevel(15))
+    );
     public static final Block STRUCTURE_BLOCK = register(
         "structure_block", new StructureBlock(Block.Properties.of(Material.IRON, MapColor.LIGHT_GRAY).strength(-1.0F, 3600000.0F).m_04992092())
+    );
+    public static final Block JIGSAW = register(
+        "jigsaw", new JigsawBlock(Block.Properties.of(Material.IRON, MapColor.LIGHT_GRAY).strength(-1.0F, 3600000.0F).m_04992092())
     );
 
     private static Block register(String string, Block block) {

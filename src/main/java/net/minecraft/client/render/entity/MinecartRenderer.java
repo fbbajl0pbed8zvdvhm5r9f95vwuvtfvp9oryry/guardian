@@ -33,12 +33,12 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
         float j = (((float)(l >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         float k = (((float)(l >> 24 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         GlStateManager.translate(i, j, k);
-        double m = minecartEntity.prevX + (minecartEntity.x - minecartEntity.prevX) * h;
-        double n = minecartEntity.prevY + (minecartEntity.y - minecartEntity.prevY) * h;
-        double o = minecartEntity.prevZ + (minecartEntity.z - minecartEntity.prevZ) * h;
+        double m = MathHelper.m_23874002(h, minecartEntity.prevX, minecartEntity.x);
+        double n = MathHelper.m_23874002(h, minecartEntity.prevY, minecartEntity.y);
+        double o = MathHelper.m_23874002(h, minecartEntity.prevZ, minecartEntity.z);
         double p = 0.3F;
         Vec3d vec3d = minecartEntity.snapPositionToRail(m, n, o);
-        float q = minecartEntity.lastPitch + (minecartEntity.pitch - minecartEntity.lastPitch) * h;
+        float q = MathHelper.m_59757993(h, minecartEntity.lastPitch, minecartEntity.pitch);
         if (vec3d != null) {
             Vec3d vec3d2 = minecartEntity.snapPositionToRailWithOffset(m, n, o, 0.3F);
             Vec3d vec3d3 = minecartEntity.snapPositionToRailWithOffset(m, n, o, -0.3F);

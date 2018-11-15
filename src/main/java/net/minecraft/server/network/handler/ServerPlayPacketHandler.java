@@ -1,5 +1,7 @@
 package net.minecraft.server.network.handler;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.network.packet.c2s.play.AcceptTeleportC2SPacket;
 import net.minecraft.network.packet.c2s.play.ArmSwingC2SPacket;
@@ -41,6 +43,7 @@ import net.minecraft.network.packet.c2s.play.SelectTradeC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.StructureBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
+import net.minecraft.unmapped.C_83417865;
 
 public interface ServerPlayPacketHandler extends PacketHandler {
     void handleArmSwing(ArmSwingC2SPacket armSwingC2SPacket);
@@ -122,5 +125,8 @@ public interface ServerPlayPacketHandler extends PacketHandler {
     void handleQueryEntityNbt(QueryEntityNbtC2SPacket queryEntityNbtC2SPacket);
 
     void handleQueryBlockEntityNbt(QueryBlockEntityNbtC2SPacket queryBlockEntityNbtC2SPacket);
+
+    @Environment(EnvType.CLIENT)
+    void m_43067844(C_83417865 c_83417865);
 }
 

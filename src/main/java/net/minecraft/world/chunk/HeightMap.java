@@ -23,7 +23,7 @@ public class HeightMap {
     private final ChunkAccess chunk;
 
     public HeightMap(ChunkAccess chunkAccess, HeightMap.Type type) {
-        this.isOpaque = Predicates.not(Predicates.or(type.isOpaque()));
+        this.isOpaque = type.m_55058504();
         this.chunk = chunkAccess;
     }
 
@@ -80,10 +80,6 @@ public class HeightMap {
         return this.get(index(i, j));
     }
 
-    public int m_36446424(int i, int j) {
-        return this.get(index(i, j)) - 1;
-    }
-
     private int get(int i) {
         return this.data.get(i);
     }
@@ -118,7 +114,7 @@ public class HeightMap {
         OCEAN_FLOOR("OCEAN_FLOOR", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance()),
         WORLD_SURFACE("WORLD_SURFACE", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR));
 
-        private final Predicate<BlockState>[] isOpaque;
+        private final Predicate<BlockState> f_86848833;
         private final String id;
         private final HeightMap.Usage usage;
         private static final Map<String, HeightMap.Type> BY_ID = Utils.make(Maps.newHashMap(), hashMap -> {
@@ -129,12 +125,8 @@ public class HeightMap {
 
         Type(String string, HeightMap.Usage usage, Predicate<BlockState>... predicates) {
             this.id = string;
-            this.isOpaque = predicates;
+            this.f_86848833 = Predicates.not(Predicates.or(predicates));
             this.usage = usage;
-        }
-
-        public Predicate<BlockState>[] isOpaque() {
-            return this.isOpaque;
         }
 
         public String getId() {
@@ -151,6 +143,10 @@ public class HeightMap {
 
         public static HeightMap.Type byId(String string) {
             return BY_ID.get(string);
+        }
+
+        public Predicate<BlockState> m_55058504() {
+            return this.f_86848833;
         }
     }
 

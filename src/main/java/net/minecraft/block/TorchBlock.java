@@ -28,11 +28,6 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
@@ -43,13 +38,14 @@ public class TorchBlock extends Block {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.down());
+        BlockPos blockPos2 = blockPos.down();
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
-        boolean bl = block instanceof FenceBlock
+        boolean bl = block.is(BlockTags.FENCES)
             || block instanceof StainedGlassBlock
             || block == Blocks.GLASS
             || block.is(BlockTags.WALLS)
-            || blockState2.isFullBlock();
+            || blockState2.isFullBlock(worldView, blockPos2);
         return bl && block != Blocks.END_GATEWAY;
     }
 

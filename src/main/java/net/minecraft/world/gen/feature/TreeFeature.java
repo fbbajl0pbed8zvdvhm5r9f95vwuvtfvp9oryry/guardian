@@ -4,17 +4,15 @@ import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CocoaBlock;
 import net.minecraft.block.VineBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_97772630;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.ModifiableWorld;
 
 public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState DEFAULT_LOG = Blocks.OAK_LOG.defaultState();
@@ -39,7 +37,7 @@ public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos) {
         int i = this.getTreeHeight(random);
         boolean bl = true;
         if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
@@ -59,7 +57,7 @@ public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                     for (int m = blockPos.getZ() - k; m <= blockPos.getZ() + k && bl; m++) {
                         if (j < 0 || j >= 256) {
                             bl = false;
-                        } else if (!this.canReplace(worldAccess.getBlockState(mutable.set(l, j, m)).getBlock())) {
+                        } else if (!m_11495834(c_97772630, mutable.set(l, j, m))) {
                             bl = false;
                         }
                     }
@@ -70,9 +68,8 @@ public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                 return false;
             }
 
-            Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-            if ((block == Blocks.GRASS_BLOCK || Block.isDirt(block) || block == Blocks.FARMLAND) && blockPos.getY() < 256 - i - 1) {
-                this.placeDirt(worldAccess, blockPos.down());
+            if (m_81421218(c_97772630, blockPos.down()) && blockPos.getY() < 256 - i - 1) {
+                this.m_15780585(c_97772630, blockPos.down());
                 int n = 3;
                 int o = 0;
 
@@ -87,10 +84,8 @@ public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                             int v = u - blockPos.getZ();
                             if (Math.abs(t) != r || Math.abs(v) != r || random.nextInt(2) != 0 && q != 0) {
                                 BlockPos blockPos2 = new BlockPos(s, p, u);
-                                BlockState blockState = worldAccess.getBlockState(blockPos2);
-                                Material material = blockState.getMaterial();
-                                if (blockState.isAir() || blockState.is(BlockTags.LEAVES) || material == Material.REPLACEABLE_PLANT) {
-                                    this.setBlockState(worldAccess, blockPos2, this.leaves);
+                                if (m_97620912(c_97772630, blockPos2) || m_14290139(c_97772630, blockPos2)) {
+                                    this.setBlockState(c_97772630, blockPos2, this.leaves);
                                 }
                             }
                         }
@@ -98,25 +93,23 @@ public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                 }
 
                 for (int w = 0; w < i; w++) {
-                    BlockState blockState2 = worldAccess.getBlockState(blockPos.up(w));
-                    Material material2 = blockState2.getMaterial();
-                    if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES) || material2 == Material.REPLACEABLE_PLANT) {
-                        this.setBlockState(set, worldAccess, blockPos.up(w), this.log);
+                    if (m_97620912(c_97772630, blockPos.up(w)) || m_14290139(c_97772630, blockPos.up(w))) {
+                        this.setBlockState(set, c_97772630, blockPos.up(w), this.log);
                         if (this.placeVines && w > 0) {
-                            if (random.nextInt(3) > 0 && worldAccess.isAir(blockPos.add(-1, w, 0))) {
-                                this.placeVine(worldAccess, blockPos.add(-1, w, 0), VineBlock.EAST);
+                            if (random.nextInt(3) > 0 && m_65628508(c_97772630, blockPos.add(-1, w, 0))) {
+                                this.placeVine(c_97772630, blockPos.add(-1, w, 0), VineBlock.EAST);
                             }
 
-                            if (random.nextInt(3) > 0 && worldAccess.isAir(blockPos.add(1, w, 0))) {
-                                this.placeVine(worldAccess, blockPos.add(1, w, 0), VineBlock.WEST);
+                            if (random.nextInt(3) > 0 && m_65628508(c_97772630, blockPos.add(1, w, 0))) {
+                                this.placeVine(c_97772630, blockPos.add(1, w, 0), VineBlock.WEST);
                             }
 
-                            if (random.nextInt(3) > 0 && worldAccess.isAir(blockPos.add(0, w, -1))) {
-                                this.placeVine(worldAccess, blockPos.add(0, w, -1), VineBlock.SOUTH);
+                            if (random.nextInt(3) > 0 && m_65628508(c_97772630, blockPos.add(0, w, -1))) {
+                                this.placeVine(c_97772630, blockPos.add(0, w, -1), VineBlock.SOUTH);
                             }
 
-                            if (random.nextInt(3) > 0 && worldAccess.isAir(blockPos.add(0, w, 1))) {
-                                this.placeVine(worldAccess, blockPos.add(0, w, 1), VineBlock.NORTH);
+                            if (random.nextInt(3) > 0 && m_65628508(c_97772630, blockPos.add(0, w, 1))) {
+                                this.placeVine(c_97772630, blockPos.add(0, w, 1), VineBlock.NORTH);
                             }
                         }
                     }
@@ -131,25 +124,25 @@ public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                         for (int ab = blockPos.getX() - z; ab <= blockPos.getX() + z; ab++) {
                             for (int bb = blockPos.getZ() - z; bb <= blockPos.getZ() + z; bb++) {
                                 mutable2.set(ab, x, bb);
-                                if (worldAccess.getBlockState(mutable2).is(BlockTags.LEAVES)) {
+                                if (m_57648954(c_97772630, mutable2)) {
                                     BlockPos blockPos3 = mutable2.west();
                                     BlockPos blockPos4 = mutable2.east();
                                     BlockPos blockPos5 = mutable2.north();
                                     BlockPos blockPos6 = mutable2.south();
-                                    if (random.nextInt(4) == 0 && worldAccess.getBlockState(blockPos3).isAir()) {
-                                        this.placeVines(worldAccess, blockPos3, VineBlock.EAST);
+                                    if (random.nextInt(4) == 0 && m_65628508(c_97772630, blockPos3)) {
+                                        this.placeVines(c_97772630, blockPos3, VineBlock.EAST);
                                     }
 
-                                    if (random.nextInt(4) == 0 && worldAccess.getBlockState(blockPos4).isAir()) {
-                                        this.placeVines(worldAccess, blockPos4, VineBlock.WEST);
+                                    if (random.nextInt(4) == 0 && m_65628508(c_97772630, blockPos4)) {
+                                        this.placeVines(c_97772630, blockPos4, VineBlock.WEST);
                                     }
 
-                                    if (random.nextInt(4) == 0 && worldAccess.getBlockState(blockPos5).isAir()) {
-                                        this.placeVines(worldAccess, blockPos5, VineBlock.SOUTH);
+                                    if (random.nextInt(4) == 0 && m_65628508(c_97772630, blockPos5)) {
+                                        this.placeVines(c_97772630, blockPos5, VineBlock.SOUTH);
                                     }
 
-                                    if (random.nextInt(4) == 0 && worldAccess.getBlockState(blockPos6).isAir()) {
-                                        this.placeVines(worldAccess, blockPos6, VineBlock.NORTH);
+                                    if (random.nextInt(4) == 0 && m_65628508(c_97772630, blockPos6)) {
+                                        this.placeVines(c_97772630, blockPos6, VineBlock.NORTH);
                                     }
                                 }
                             }
@@ -162,7 +155,7 @@ public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                                 if (random.nextInt(4 - cb) == 0) {
                                     Direction direction2 = direction.getOpposite();
                                     this.placeCocoa(
-                                        worldAccess, random.nextInt(3), blockPos.add(direction2.getOffsetX(), i - 5 + cb, direction2.getOffsetZ()), direction
+                                        c_97772630, random.nextInt(3), blockPos.add(direction2.getOffsetX(), i - 5 + cb, direction2.getOffsetZ()), direction
                                     );
                                 }
                             }
@@ -183,20 +176,20 @@ public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
         return this.baseHeight + random.nextInt(3);
     }
 
-    private void placeCocoa(WorldAccess worldAccess, int i, BlockPos blockPos, Direction direction) {
-        this.setBlockState(worldAccess, blockPos, Blocks.COCOA.defaultState().set(CocoaBlock.AGE, i).set(CocoaBlock.FACING, direction));
+    private void placeCocoa(ModifiableWorld modifiableWorld, int i, BlockPos blockPos, Direction direction) {
+        this.setBlockState(modifiableWorld, blockPos, Blocks.COCOA.defaultState().set(CocoaBlock.AGE, i).set(CocoaBlock.FACING, direction));
     }
 
-    private void placeVine(WorldAccess worldAccess, BlockPos blockPos, BooleanProperty booleanProperty) {
-        this.setBlockState(worldAccess, blockPos, Blocks.VINE.defaultState().set(booleanProperty, true));
+    private void placeVine(ModifiableWorld modifiableWorld, BlockPos blockPos, BooleanProperty booleanProperty) {
+        this.setBlockState(modifiableWorld, blockPos, Blocks.VINE.defaultState().set(booleanProperty, true));
     }
 
-    private void placeVines(WorldAccess worldAccess, BlockPos blockPos, BooleanProperty booleanProperty) {
-        this.placeVine(worldAccess, blockPos, booleanProperty);
+    private void placeVines(C_97772630 c_97772630, BlockPos blockPos, BooleanProperty booleanProperty) {
+        this.placeVine(c_97772630, blockPos, booleanProperty);
         int i = 4;
 
-        for (BlockPos var5 = blockPos.down(); worldAccess.getBlockState(var5).isAir() && i > 0; i--) {
-            this.placeVine(worldAccess, var5, booleanProperty);
+        for (BlockPos var5 = blockPos.down(); m_65628508(c_97772630, var5) && i > 0; i--) {
+            this.placeVine(c_97772630, var5, booleanProperty);
             var5 = var5.down();
         }
     }

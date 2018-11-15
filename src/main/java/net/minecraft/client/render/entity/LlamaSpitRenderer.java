@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.LlamaSpitModel;
 import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class LlamaSpitRenderer extends EntityRenderer<LlamaSpitEntity> {
@@ -19,8 +20,8 @@ public class LlamaSpitRenderer extends EntityRenderer<LlamaSpitEntity> {
     public void render(LlamaSpitEntity llamaSpitEntity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
         GlStateManager.translate((float)d, (float)e + 0.15F, (float)f);
-        GlStateManager.rotate(llamaSpitEntity.lastYaw + (llamaSpitEntity.yaw - llamaSpitEntity.lastYaw) * h - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate(llamaSpitEntity.lastPitch + (llamaSpitEntity.pitch - llamaSpitEntity.lastPitch) * h, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotate(MathHelper.m_59757993(h, llamaSpitEntity.lastYaw, llamaSpitEntity.yaw) - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(MathHelper.m_59757993(h, llamaSpitEntity.lastPitch, llamaSpitEntity.pitch), 0.0F, 0.0F, 1.0F);
         this.bindTexture(llamaSpitEntity);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();

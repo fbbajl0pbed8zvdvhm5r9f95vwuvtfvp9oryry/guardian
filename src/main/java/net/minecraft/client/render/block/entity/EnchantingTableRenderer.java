@@ -32,8 +32,8 @@ public class EnchantingTableRenderer extends BlockEntityRenderer<EnchantingTable
         GlStateManager.rotate(-k * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
         GlStateManager.rotate(80.0F, 0.0F, 0.0F, 1.0F);
         this.bindTexture(BOOK_LOCATION);
-        float l = enchantingTableBlockEntity.lastPageAngle + (enchantingTableBlockEntity.pageAngle - enchantingTableBlockEntity.lastPageAngle) * g + 0.25F;
-        float m = enchantingTableBlockEntity.lastPageAngle + (enchantingTableBlockEntity.pageAngle - enchantingTableBlockEntity.lastPageAngle) * g + 0.75F;
+        float l = MathHelper.m_59757993(g, enchantingTableBlockEntity.pageAngle, enchantingTableBlockEntity.lastPageAngle) + 0.25F;
+        float m = MathHelper.m_59757993(g, enchantingTableBlockEntity.pageAngle, enchantingTableBlockEntity.lastPageAngle) + 0.75F;
         l = (l - MathHelper.fastFloor(l)) * 1.6F - 0.3F;
         m = (m - MathHelper.fastFloor(m)) * 1.6F - 0.3F;
         if (l < 0.0F) {
@@ -52,8 +52,7 @@ public class EnchantingTableRenderer extends BlockEntityRenderer<EnchantingTable
             m = 1.0F;
         }
 
-        float n = enchantingTableBlockEntity.lastPageTurningSpeed
-            + (enchantingTableBlockEntity.pageTurningSpeed - enchantingTableBlockEntity.lastPageTurningSpeed) * g;
+        float n = MathHelper.m_59757993(g, enchantingTableBlockEntity.lastPageTurningSpeed, enchantingTableBlockEntity.pageTurningSpeed);
         GlStateManager.enableCull();
         this.bookModel.render(null, h, l, m, n, 0.0F, 0.0625F);
         GlStateManager.popMatrix();

@@ -22,14 +22,12 @@ import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     private static final DataAttribute<Byte> SHEARED = SyncedData.registerSerializer(SnowGolemEntity.class, DataSerializers.BYTE);
@@ -108,11 +106,6 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
                 }
             }
         }
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.SNOWMAN;
     }
 
     @Override

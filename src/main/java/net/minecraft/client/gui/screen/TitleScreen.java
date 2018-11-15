@@ -299,7 +299,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scale(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 18w45a";
+        String string = "Minecraft 18w46a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {

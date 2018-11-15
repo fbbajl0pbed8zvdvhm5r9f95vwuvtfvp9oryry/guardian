@@ -341,7 +341,11 @@ public class Box {
     }
 
     public Vec3d center() {
-        return new Vec3d(this.minX + (this.maxX - this.minX) * 0.5, this.minY + (this.maxY - this.minY) * 0.5, this.minZ + (this.maxZ - this.minZ) * 0.5);
+        return new Vec3d(
+            MathHelper.m_23874002(0.5, this.minX, this.maxX),
+            MathHelper.m_23874002(0.5, this.minY, this.maxY),
+            MathHelper.m_23874002(0.5, this.minZ, this.maxZ)
+        );
     }
 }
 

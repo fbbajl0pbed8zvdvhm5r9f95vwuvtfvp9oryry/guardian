@@ -9,6 +9,8 @@ import io.netty.util.concurrent.GenericFutureListener;
 import java.util.Collections;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.criterion.CriterionTriggers;
@@ -16,6 +18,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.CommandBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
+import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -114,6 +117,7 @@ import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_05353703;
+import net.minecraft.unmapped.C_83417865;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
@@ -614,6 +618,25 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 }
 
                 structureBlockEntity.markDirty();
+                this.player.world.notifyBlockChanged(blockPos, blockState, blockState, 3);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void m_43067844(C_83417865 c_83417865) {
+        PacketUtils.m_36694669(c_83417865, this, this.player.getServerWorld());
+        if (this.player.canUseMasterBlocks()) {
+            BlockPos blockPos = c_83417865.m_43404312();
+            BlockState blockState = this.player.world.getBlockState(blockPos);
+            BlockEntity blockEntity = this.player.world.getBlockEntity(blockPos);
+            if (blockEntity instanceof JigsawBlockEntity) {
+                JigsawBlockEntity jigsawBlockEntity = (JigsawBlockEntity)blockEntity;
+                jigsawBlockEntity.setAttachmentType(c_83417865.m_42767711());
+                jigsawBlockEntity.setTargetPool(c_83417865.m_37315932());
+                jigsawBlockEntity.setFinalState(c_83417865.m_83956508());
+                jigsawBlockEntity.markDirty();
                 this.player.world.notifyBlockChanged(blockPos, blockState, blockState, 3);
             }
         }

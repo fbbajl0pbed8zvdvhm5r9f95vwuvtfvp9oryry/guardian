@@ -18,7 +18,8 @@ public class WetSpongeBlock extends Block {
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         Direction direction = Direction.pick(random);
-        if (direction != Direction.UP && !world.getBlockState(blockPos.offset(direction)).isFullBlock()) {
+        BlockPos blockPos2 = blockPos.offset(direction);
+        if (direction != Direction.UP && !world.getBlockState(blockPos2).isFullBlock(world, blockPos2)) {
             double d = blockPos.getX();
             double e = blockPos.getY();
             double f = blockPos.getZ();

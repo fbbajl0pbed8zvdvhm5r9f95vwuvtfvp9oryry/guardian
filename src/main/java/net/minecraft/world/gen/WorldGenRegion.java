@@ -36,7 +36,7 @@ import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.Dimension;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.storage.DimensionDataStorage;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.tick.DelegatedTickList;
@@ -56,7 +56,7 @@ public class WorldGenRegion implements WorldAccess {
     private final WorldData data;
     private final Random random;
     private final Dimension dimension;
-    private final ChunkGeneratorSettings generatorSettings;
+    private final BaseChunkGeneratorSettings generatorSettings;
     private final TickList<Block> blockTicks = new DelegatedTickList<>(blockPos -> this.getChunk(blockPos).getBlockTicks());
     private final TickList<Fluid> fluidTicks = new DelegatedTickList<>(blockPos -> this.getChunk(blockPos).getFluidTicks());
 
@@ -73,7 +73,7 @@ public class WorldGenRegion implements WorldAccess {
         this.sizeZ = i;
         this.world = world;
         this.seed = world.getSeed();
-        this.generatorSettings = world.getChunkSource().getGenerator().getSettings();
+        this.generatorSettings = world.getChunkSource().getGenerator().m_85794930();
         this.seaLevel = world.getSeaLevel();
         this.data = world.getData();
         this.random = world.getRandom();
@@ -129,8 +129,8 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public BlockState getBlockState(int i, int j, int k) {
-        return this.getChunkAt(i >> 4, k >> 4).getBlockState(i, j, k);
+    public BlockState getBlockState(BlockPos blockPos) {
+        return this.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4).getBlockState(blockPos);
     }
 
     @Override
@@ -377,8 +377,18 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
+    public boolean m_75931367(BlockPos blockPos, Predicate<BlockState> predicate) {
+        return predicate.test(this.getBlockState(blockPos));
+    }
+
+    @Override
     public <T extends Entity> List<T> getEntities(Class<? extends T> class_, Box box, @Nullable Predicate<? super T> predicate) {
         return Collections.emptyList();
+    }
+
+    @Override
+    public BlockPos getHeight(HeightMap.Type type, BlockPos blockPos) {
+        return new BlockPos(blockPos.getX(), this.getHeight(type, blockPos.getX(), blockPos.getZ()), blockPos.getZ());
     }
 }
 

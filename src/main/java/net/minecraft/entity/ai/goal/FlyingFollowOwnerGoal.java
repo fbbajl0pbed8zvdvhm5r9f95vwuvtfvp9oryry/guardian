@@ -12,8 +12,9 @@ public class FlyingFollowOwnerGoal extends FollowOwnerGoal {
 
     @Override
     protected boolean canTeleportTo(int i, int j, int k, int l, int m) {
-        BlockState blockState = this.world.getBlockState(new BlockPos(i + l, k - 1, j + m));
-        return (blockState.isFullBlock() || blockState.is(BlockTags.LEAVES))
+        BlockPos blockPos = new BlockPos(i + l, k - 1, j + m);
+        BlockState blockState = this.world.getBlockState(blockPos);
+        return (blockState.isFullBlock(this.world, blockPos) || blockState.is(BlockTags.LEAVES))
             && this.world.isAir(new BlockPos(i + l, k, j + m))
             && this.world.isAir(new BlockPos(i + l, k + 1, j + m));
     }

@@ -95,8 +95,8 @@ public class C_07934004 implements BlockBiomeView {
     }
 
     @Override
-    public BlockState getBlockState(int i, int j, int k) {
-        return this.f_48632632[this.m_30976625(i, j, k)];
+    public BlockState getBlockState(BlockPos blockPos) {
+        return this.f_48632632[this.m_87366295(blockPos)];
     }
 
     @Override

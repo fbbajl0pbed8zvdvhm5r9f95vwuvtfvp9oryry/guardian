@@ -9,6 +9,7 @@ import net.minecraft.client.render.entity.layer.DrownedOuterLayer;
 import net.minecraft.client.render.model.entity.DrownedModel;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class DrownedRenderer extends ZombieRenderer {
@@ -41,12 +42,8 @@ public class DrownedRenderer extends ZombieRenderer {
         float i = zombieEntity.getSwimAmount(h);
         super.applyRotation(zombieEntity, f, g, h);
         if (i > 0.0F) {
-            GlStateManager.rotate(this.lerp(zombieEntity.pitch, -10.0F - zombieEntity.pitch, i), 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(MathHelper.m_59757993(i, zombieEntity.pitch, -10.0F - zombieEntity.pitch), 1.0F, 0.0F, 0.0F);
         }
-    }
-
-    private float lerp(float f, float g, float h) {
-        return f + (g - f) * h;
     }
 }
 

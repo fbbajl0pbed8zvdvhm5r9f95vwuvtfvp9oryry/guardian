@@ -503,16 +503,24 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                 this.velocityX = this.velocityX + this.velocityX / db * 0.06;
                 this.velocityZ = this.velocityZ + this.velocityZ / db * 0.06;
             } else if (railShape == RailShape.EAST_WEST) {
-                if (this.world.getBlockState(blockPos.west()).isSolid()) {
+                BlockPos blockPos2 = blockPos.west();
+                if (this.world.getBlockState(blockPos2).isSolid(this.world, blockPos2)) {
                     this.velocityX = 0.02;
-                } else if (this.world.getBlockState(blockPos.east()).isSolid()) {
-                    this.velocityX = -0.02;
+                } else {
+                    BlockPos blockPos3 = blockPos.east();
+                    if (this.world.getBlockState(blockPos3).isSolid(this.world, blockPos3)) {
+                        this.velocityX = -0.02;
+                    }
                 }
             } else if (railShape == RailShape.NORTH_SOUTH) {
-                if (this.world.getBlockState(blockPos.north()).isSolid()) {
+                BlockPos blockPos4 = blockPos.north();
+                if (this.world.getBlockState(blockPos4).isSolid(this.world, blockPos4)) {
                     this.velocityZ = 0.02;
-                } else if (this.world.getBlockState(blockPos.south()).isSolid()) {
-                    this.velocityZ = -0.02;
+                } else {
+                    BlockPos blockPos5 = blockPos.south();
+                    if (this.world.getBlockState(blockPos5).isSolid(this.world, blockPos5)) {
+                        this.velocityZ = -0.02;
+                    }
                 }
             }
         }

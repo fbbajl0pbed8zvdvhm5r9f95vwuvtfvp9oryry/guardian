@@ -20,11 +20,11 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EndGatewayConfiguration;
 import net.minecraft.world.gen.feature.Feature;
 import org.apache.logging.log4j.LogManager;
@@ -186,7 +186,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
             Feature.END_PILLAR
                 .place(
                     this.world,
-                    (ChunkGenerator<? extends ChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
+                    (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
                     new Random(this.exitPos.toLong()),
                     this.exitPos,
                     Configuration.NONE
@@ -211,7 +211,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
                     for (int l = 255; l > (blockPos2 == null ? 0 : blockPos2.getY()); l--) {
                         BlockPos blockPos3 = new BlockPos(blockPos.getX() + j, l, blockPos.getZ() + k);
                         BlockState blockState = blockView.getBlockState(blockPos3);
-                        if (blockState.blocksAmbientLight() && (bl || blockState.getBlock() != Blocks.BEDROCK)) {
+                        if (blockState.blocksAmbientLight(blockView, blockPos3) && (bl || blockState.getBlock() != Blocks.BEDROCK)) {
                             blockPos2 = blockPos3;
                             break;
                         }
@@ -237,9 +237,11 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
 
         for (BlockPos blockPos4 : BlockPos.iterateRegion(blockPos, blockPos2)) {
             BlockState blockState = worldChunk.getBlockState(blockPos4);
+            BlockPos blockPos5 = blockPos4.up();
+            BlockPos blockPos6 = blockPos4.up(2);
             if (blockState.getBlock() == Blocks.END_STONE
-                && !worldChunk.getBlockState(blockPos4.up(1)).blocksAmbientLight()
-                && !worldChunk.getBlockState(blockPos4.up(2)).blocksAmbientLight()) {
+                && !worldChunk.getBlockState(blockPos5).blocksAmbientLight(worldChunk, blockPos5)
+                && !worldChunk.getBlockState(blockPos6).blocksAmbientLight(worldChunk, blockPos6)) {
                 double e = blockPos4.squaredDistanceToCenter(0.0, 0.0, 0.0);
                 if (blockPos3 == null || e < d) {
                     blockPos3 = blockPos4;
@@ -255,7 +257,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
         Feature.END_GATEWAY
             .place(
                 this.world,
-                (ChunkGenerator<? extends ChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
+                (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
                 new Random(),
                 blockPos,
                 new EndGatewayConfiguration(false)

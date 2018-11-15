@@ -1,18 +1,17 @@
 package net.minecraft.world.biome.layer;
 
+import net.minecraft.unmapped.C_19070582;
 import net.minecraft.world.biome.area.Area;
-import net.minecraft.world.biome.area.ParentArea;
 import net.minecraft.world.biome.context.Context;
 import net.minecraft.world.biome.layer.traits.AreaTransformer2;
-import net.minecraft.world.biome.layer.traits.DimensionOffset0Transformer;
 
-public enum OceanMixerLayer implements AreaTransformer2, DimensionOffset0Transformer {
+public enum OceanMixerLayer implements AreaTransformer2, C_19070582 {
     INSTANCE;
 
     @Override
-    public int applyPixel(Context context, ParentArea parentArea, Area area, Area area2, int i, int j) {
-        int k = area.get(i, j);
-        int l = area2.get(i, j);
+    public int applyPixel(Context context, Area area, Area area2, int i, int j) {
+        int k = area.get(this.m_60218338(i), this.m_83533959(j));
+        int l = area2.get(this.m_60218338(i), this.m_83533959(j));
         if (!Layers.isOcean(k)) {
             return k;
         }
@@ -22,7 +21,7 @@ public enum OceanMixerLayer implements AreaTransformer2, DimensionOffset0Transfo
 
         for (int o = -8; o <= 8; o += 4) {
             for (int p = -8; p <= 8; p += 4) {
-                int q = area.get(i + o, j + p);
+                int q = area.get(this.m_60218338(i + o), this.m_83533959(j + p));
                 if (!Layers.isOcean(q)) {
                     if (l == Layers.WARM_OCEAN) {
                         return Layers.LUKEWARM_OCEAN;

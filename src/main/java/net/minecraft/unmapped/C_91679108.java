@@ -1,10 +1,14 @@
 package net.minecraft.unmapped;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
@@ -15,7 +19,6 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -40,18 +43,23 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.LiteralText;
+import net.minecraft.util.WeightedPicker;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
+import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.HeightMap;
 
-public class C_91679108 extends IllagerEntity implements RangedAttackMob {
+public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttackMob {
+    private static final List<C_91679108.C_21696884> f_32568119 = Arrays.asList(
+        new C_91679108.C_21696884(EntityType.PILLAGER, 55), new C_91679108.C_21696884(EntityType.VINDICATION_ILLAGER, 27)
+    );
     private static final DataAttribute<Boolean> f_76395292 = SyncedData.registerSerializer(C_91679108.class, DataSerializers.BOOLEAN);
     private final SimpleInventory f_49105028 = new SimpleInventory(new LiteralText("Inventory"), 5);
 
@@ -64,14 +72,13 @@ public class C_91679108 extends IllagerEntity implements RangedAttackMob {
     protected void initGoals() {
         super.initGoals();
         this.goalSelector.addGoal(0, new SwimGoal(this));
-        this.goalSelector.addGoal(2, new C_91679108.C_37976478());
-        this.goalSelector.addGoal(3, new C_87220717<>(this, 1.0, 15.0F));
+        this.goalSelector.addGoal(3, new C_87220717<>(this, 1.0, 8.0F));
         this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
         this.targetSelector.addGoal(1, new RevengeGoal(this, IllagerEntity.class).m_30474081());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, true));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
     }
 
@@ -79,7 +86,7 @@ public class C_91679108 extends IllagerEntity implements RangedAttackMob {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.35F);
-        this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(12.0);
+        this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(20.0);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(24.0);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(5.0);
     }
@@ -90,16 +97,12 @@ public class C_91679108 extends IllagerEntity implements RangedAttackMob {
         this.syncedData.register(f_76395292, false);
     }
 
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.VINDICATION_ILLAGER;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean m_59301958() {
         return this.syncedData.get(f_76395292);
     }
 
+    @Override
     public void m_52494842(boolean bl) {
         this.syncedData.set(f_76395292, bl);
     }
@@ -158,15 +161,62 @@ public class C_91679108 extends IllagerEntity implements RangedAttackMob {
         }
     }
 
+    @Override
+    public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
+        Block block = worldView.getBlockState(blockPos.down()).getBlock();
+        return block != Blocks.GRASS_BLOCK && block != Blocks.SAND ? worldView.getBrightness(blockPos) - 0.5F : 10.0F;
+    }
+
+    @Override
+    protected boolean canSpawnAtLightLevel() {
+        return true;
+    }
+
+    @Override
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.getShape().minY);
+        int k = MathHelper.floor(this.z);
+        BlockPos blockPos = new BlockPos(i, j, k);
+        Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
+        if (block != Blocks.GRASS_BLOCK && block != Blocks.SAND) {
+            return false;
+        } else {
+            return worldAccess.getLight(LightType.BLOCK, blockPos) <= 8 && worldAccess.getLight(LightType.SKY, blockPos) >= 10
+                ? super.canSpawn(worldAccess, c_31453009)
+                : false;
+        }
+    }
+
     @Nullable
     @Override
     public EntityData initialize(
         WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
     ) {
-        EntityData entityData2 = super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
-        return entityData2;
+        if (c_31453009 == C_31453009.NATURAL) {
+            this.m_03458285(true);
+            this.m_42342149();
+            this.m_04158556();
+        }
+
+        return super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
+    }
+
+    private void m_04158556() {
+        for (int i = 0; i < 4; i++) {
+            C_91679108.C_21696884 c_21696884 = WeightedPicker.pick(this.random, f_32568119);
+            MobEntity mobEntity = c_21696884.f_00361720.create(this.world);
+            if (mobEntity != null) {
+                double d = this.x + this.random.nextInt(5) - this.random.nextInt(5);
+                double e = this.z + this.random.nextInt(5) - this.random.nextInt(5);
+                BlockPos blockPos = mobEntity.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(d, this.y, e));
+                mobEntity.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                mobEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(this)), C_31453009.PATROL, null, null);
+                this.world.addEntity(mobEntity);
+            }
+        }
     }
 
     @Override
@@ -266,37 +316,12 @@ public class C_91679108 extends IllagerEntity implements RangedAttackMob {
         }
     }
 
-    class C_37976478 extends Goal {
-        public C_37976478() {
-            this.setControls(1);
-        }
+    public static class C_21696884 extends WeightedPicker.Entry {
+        public final EntityType<? extends C_83927892> f_00361720;
 
-        @Override
-        public boolean canStart() {
-            return !C_91679108.this.getItemInMainHand().isEmpty() && C_91679108.this.getItemInMainHand().getItem() == Items.CROSSBOW
-                ? !C_83676245.m_02860178(C_91679108.this.getItemInMainHand())
-                : false;
-        }
-
-        @Override
-        public void start() {
-            C_91679108.this.setHandInUse(InteractionHand.MAIN_HAND);
-            C_91679108.this.m_52494842(true);
-        }
-
-        @Override
-        public void stop() {
-            C_91679108.this.clearItemInUse();
-            C_91679108.this.m_52494842(false);
-        }
-
-        @Override
-        public void tick() {
-            int i = C_91679108.this.getTicksUsingItem();
-            if (i >= C_83676245.m_22569727(C_91679108.this.getItemInMainHand())) {
-                C_83676245.m_88175886(C_91679108.this.getItemInMainHand(), true);
-                this.stop();
-            }
+        public C_21696884(EntityType<? extends C_83927892> entityType, int i) {
+            super(i);
+            this.f_00361720 = entityType;
         }
     }
 }

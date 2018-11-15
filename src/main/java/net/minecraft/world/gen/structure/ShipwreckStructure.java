@@ -6,7 +6,7 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
@@ -26,9 +26,11 @@ public class ShipwreckStructure extends TempleFeature<ShipwreckConfiguration> {
     }
 
     @Override
-    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
-        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
-        return new ShipwreckStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
+    public StructureStart createStructure(
+        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
+    ) {
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
+        return new ShipwreckStructure.Start(worldAccess, abstractChunkGenerator, worldGenRandom, i, j, biome);
     }
 
     @Override
@@ -37,22 +39,22 @@ public class ShipwreckStructure extends TempleFeature<ShipwreckConfiguration> {
     }
 
     @Override
-    protected int getSpacing(ChunkGenerator<?> chunkGenerator) {
-        return chunkGenerator.getSettings().getShipwreckSpacing();
+    protected int getSpacing(AbstractChunkGenerator<?> abstractChunkGenerator) {
+        return abstractChunkGenerator.m_85794930().m_84865352();
     }
 
     @Override
-    protected int getSeparation(ChunkGenerator<?> chunkGenerator) {
-        return chunkGenerator.getSettings().getShipwreckSeparation();
+    protected int getSeparation(AbstractChunkGenerator<?> abstractChunkGenerator) {
+        return abstractChunkGenerator.m_85794930().m_17445735();
     }
 
     public static class Start extends StructureStart {
         public Start() {
         }
 
-        public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+        public Start(WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            ShipwreckConfiguration shipwreckConfiguration = chunkGenerator.getStructureConfiguration(biome, Feature.SHIPWRECK);
+            ShipwreckConfiguration shipwreckConfiguration = abstractChunkGenerator.m_00609418(biome, Feature.SHIPWRECK);
             BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
             BlockPos blockPos = new BlockPos(i * 16, 90, j * 16);
             ShipwreckPieces.addPieces(

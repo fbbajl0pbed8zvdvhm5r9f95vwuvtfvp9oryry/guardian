@@ -43,7 +43,7 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isViewBlocking(BlockState blockState) {
+    public boolean m_20883305(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return !blockState.get(EXTENDED);
     }
 
@@ -71,7 +71,7 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isFullBlock(BlockState blockState) {
+    public boolean isFullBlock(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return !blockState.get(EXTENDED) || blockState.get(FACING) == Direction.DOWN;
     }
 
@@ -228,11 +228,6 @@ public class PistonBaseBlock extends FacingBlock {
         return true;
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     public static boolean canMoveBlock(BlockState blockState, World world, BlockPos blockPos, Direction direction, boolean bl, Direction direction2) {
         Block block = blockState.getBlock();
         if (block == Blocks.OBSIDIAN) {
@@ -367,6 +362,11 @@ public class PistonBaseBlock extends FacingBlock {
     @Override
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return blockState.get(FACING) != direction.getOpposite() && blockState.get(EXTENDED) ? FaceShape.UNDEFINED : FaceShape.SOLID;
+    }
+
+    @Override
+    public boolean isCube(BlockState blockState) {
+        return blockState.get(EXTENDED);
     }
 
     @Override

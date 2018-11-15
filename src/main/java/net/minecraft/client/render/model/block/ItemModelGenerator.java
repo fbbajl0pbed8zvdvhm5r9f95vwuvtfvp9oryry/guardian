@@ -62,8 +62,8 @@ public class ItemModelGenerator {
             float n = 0.0F;
             float o = 0.0F;
             float p = 0.0F;
-            float q = 0.0F;
-            float r = 0.0F;
+            float q = 16.0F / f;
+            float r = 16.0F / g;
             float s = span.getMin();
             float t = span.getMax();
             float u = span.getAnchor();
@@ -75,51 +75,41 @@ public class ItemModelGenerator {
                     k = n = t + 1.0F;
                     o = u;
                     j = u;
-                    p = u;
                     l = u;
-                    q = 16.0F / f;
-                    r = 16.0F / (g - 1.0F);
+                    p = u + 1.0F;
                     break;
                 case DOWN:
-                    p = u;
                     o = u;
+                    p = u + 1.0F;
                     m = s;
                     h = s;
                     k = n = t + 1.0F;
                     j = u + 1.0F;
                     l = u + 1.0F;
-                    q = 16.0F / f;
-                    r = 16.0F / (g - 1.0F);
                     break;
                 case LEFT:
                     m = u;
                     h = u;
-                    n = u;
                     k = u;
+                    n = u + 1.0F;
                     p = s;
                     j = s;
                     l = o = t + 1.0F;
-                    q = 16.0F / (f - 1.0F);
-                    r = 16.0F / g;
                     break;
                 case RIGHT:
-                    n = u;
                     m = u;
+                    n = u + 1.0F;
                     h = u + 1.0F;
                     k = u + 1.0F;
                     p = s;
                     j = s;
                     l = o = t + 1.0F;
-                    q = 16.0F / (f - 1.0F);
-                    r = 16.0F / g;
             }
 
-            float v = 16.0F / f;
-            float w = 16.0F / g;
-            h *= v;
-            k *= v;
-            j *= w;
-            l *= w;
+            h *= q;
+            k *= q;
+            j *= r;
+            l *= r;
             j = 16.0F - j;
             l = 16.0F - l;
             m *= q;

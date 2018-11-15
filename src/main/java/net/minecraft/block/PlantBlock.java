@@ -34,11 +34,6 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
     }
@@ -49,8 +44,8 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return 0;
+    public boolean propagatesSkyLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return true;
     }
 }
 

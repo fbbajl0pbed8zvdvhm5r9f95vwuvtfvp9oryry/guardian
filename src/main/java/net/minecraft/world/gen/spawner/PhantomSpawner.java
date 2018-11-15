@@ -50,7 +50,7 @@ public class PhantomSpawner {
                             BlockPos blockPos2 = blockPos.up(20 + random.nextInt(15)).east(-10 + random.nextInt(21)).south(-10 + random.nextInt(21));
                             BlockState blockState = world.getBlockState(blockPos2);
                             FluidState fluidState = world.getFluidState(blockPos2);
-                            if (NaturalSpawner.canSpawnInside(blockState, fluidState)) {
+                            if (NaturalSpawner.canSpawnInside(world, blockPos2, blockState, fluidState)) {
                                 EntityData entityData = null;
                                 int l = 1 + random.nextInt(localDifficulty.getBase().getId() + 1);
 

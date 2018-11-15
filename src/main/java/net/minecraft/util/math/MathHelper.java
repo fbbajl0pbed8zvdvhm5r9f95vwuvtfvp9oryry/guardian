@@ -110,7 +110,7 @@ public class MathHelper {
         if (f < 0.0) {
             return d;
         } else {
-            return f > 1.0 ? e : d + (e - d) * f;
+            return f > 1.0 ? e : m_23874002(f, d, e);
         }
     }
 
@@ -482,6 +482,26 @@ public class MathHelper {
         }
 
         return i;
+    }
+
+    public static float m_59757993(float f, float g, float h) {
+        return g + f * (h - g);
+    }
+
+    public static double m_23874002(double d, double e, double f) {
+        return e + d * (f - e);
+    }
+
+    public static double m_28078890(double d, double e, double f, double g, double h, double i) {
+        return m_23874002(e, m_23874002(d, f, g), m_23874002(d, h, i));
+    }
+
+    public static double m_68862827(double d, double e, double f, double g, double h, double i, double j, double k, double l, double m, double n) {
+        return m_23874002(f, m_28078890(d, e, g, h, i, j), m_28078890(d, e, k, l, m, n));
+    }
+
+    public static double m_14867786(double d) {
+        return d * d * d * (d * (d * 6.0 - 15.0) + 10.0);
     }
 
     static {

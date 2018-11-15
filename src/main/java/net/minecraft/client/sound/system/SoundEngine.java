@@ -441,11 +441,11 @@ public class SoundEngine {
 
     public void update(PlayerEntity playerEntity, float f) {
         if (this.started && playerEntity != null) {
-            float g = playerEntity.lastPitch + (playerEntity.pitch - playerEntity.lastPitch) * f;
-            float h = playerEntity.lastYaw + (playerEntity.yaw - playerEntity.lastYaw) * f;
-            double d = playerEntity.lastX + (playerEntity.x - playerEntity.lastX) * f;
-            double e = playerEntity.lastY + (playerEntity.y - playerEntity.lastY) * f + playerEntity.getEyeHeight();
-            double i = playerEntity.lastZ + (playerEntity.z - playerEntity.lastZ) * f;
+            float g = MathHelper.m_59757993(f, playerEntity.lastPitch, playerEntity.pitch);
+            float h = MathHelper.m_59757993(f, playerEntity.lastYaw, playerEntity.yaw);
+            double d = MathHelper.m_23874002(f, playerEntity.lastX, playerEntity.x);
+            double e = MathHelper.m_23874002(f, playerEntity.lastY, playerEntity.y) + playerEntity.getEyeHeight();
+            double i = MathHelper.m_23874002(f, playerEntity.lastZ, playerEntity.z);
             float j = MathHelper.cos((h + 90.0F) * (float) (Math.PI / 180.0));
             float k = MathHelper.sin((h + 90.0F) * (float) (Math.PI / 180.0));
             float l = MathHelper.cos(-g * (float) (Math.PI / 180.0));

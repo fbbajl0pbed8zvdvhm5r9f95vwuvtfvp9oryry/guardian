@@ -6,8 +6,8 @@ import java.util.function.Function;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.Feature;
 
@@ -18,12 +18,12 @@ public class C_04375631 extends Feature<ConfiguredFeature> {
 
     public boolean place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         BlockPos blockPos,
         ConfiguredFeature configuredFeature
     ) {
-        return configuredFeature.config.m_47283793(worldAccess, chunkGenerator, random, blockPos, configuredFeature.feature);
+        return configuredFeature.config.m_47283793(worldAccess, abstractChunkGenerator, random, blockPos, configuredFeature.feature);
     }
 
     @Override

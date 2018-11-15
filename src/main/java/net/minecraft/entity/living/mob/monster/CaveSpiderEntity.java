@@ -9,13 +9,11 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class CaveSpiderEntity extends SpiderEntity {
     public CaveSpiderEntity(World world) {
@@ -62,11 +60,6 @@ public class CaveSpiderEntity extends SpiderEntity {
     @Override
     public float getEyeHeight() {
         return 0.45F;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.CAVE_SPIDER;
     }
 }
 

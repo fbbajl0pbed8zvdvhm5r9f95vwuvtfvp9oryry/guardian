@@ -1,10 +1,10 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.FenceBlock;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.InteractionResult;
@@ -20,7 +20,7 @@ public class LeadItem extends Item {
         World world = itemUseContext.getWorld();
         BlockPos blockPos = itemUseContext.getPos();
         Block block = world.getBlockState(blockPos).getBlock();
-        if (block instanceof FenceBlock) {
+        if (block.is(BlockTags.FENCES)) {
             PlayerEntity playerEntity = itemUseContext.getPlayer();
             if (!world.isClient && playerEntity != null) {
                 attachLead(playerEntity, world, blockPos);

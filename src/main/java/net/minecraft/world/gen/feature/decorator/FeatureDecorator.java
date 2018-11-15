@@ -10,9 +10,9 @@ import net.minecraft.unmapped.C_80862044;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EmeraldOreDecorator;
 
 public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
@@ -142,22 +142,26 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
 
     protected <FC extends Configuration> boolean m_85131041(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         BlockPos blockPos,
         DC decoratorConfiguration,
         C_62232938<FC> c_62232938
     ) {
         AtomicBoolean atomicBoolean = new AtomicBoolean(false);
-        this.place(worldAccess, chunkGenerator, random, decoratorConfiguration, blockPos).forEach(blockPosx -> {
-            boolean bl = c_62232938.m_81244591(worldAccess, chunkGenerator, random, blockPosx);
+        this.place(worldAccess, abstractChunkGenerator, random, decoratorConfiguration, blockPos).forEach(blockPosx -> {
+            boolean bl = c_62232938.m_81244591(worldAccess, abstractChunkGenerator, random, blockPosx);
             atomicBoolean.set(atomicBoolean.get() || bl);
         });
         return atomicBoolean.get();
     }
 
     public abstract Stream<BlockPos> place(
-        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, DC decoratorConfiguration, BlockPos blockPos
+        WorldAccess worldAccess,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
+        Random random,
+        DC decoratorConfiguration,
+        BlockPos blockPos
     );
 
     @Override

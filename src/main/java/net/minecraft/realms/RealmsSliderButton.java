@@ -35,7 +35,7 @@ public abstract class RealmsSliderButton extends RealmsButton {
     }
 
     public double m_09888365(double d) {
-        return this.m_68659310(this.f_57093906 + (this.f_13714593 - this.f_57093906) * MathHelper.clamp(d, 0.0, 1.0));
+        return this.m_68659310(MathHelper.m_23874002(MathHelper.clamp(d, 0.0, 1.0), this.f_57093906, this.f_13714593));
     }
 
     public double m_68659310(double d) {

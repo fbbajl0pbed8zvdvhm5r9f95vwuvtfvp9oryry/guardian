@@ -126,11 +126,6 @@ public class BambooBlock extends Block implements Fertilizable {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
         int i = this.m_33918345(blockView, blockPos);
         int j = this.m_37821323(blockView, blockPos);

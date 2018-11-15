@@ -9,61 +9,115 @@ import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.state.property.Properties;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_14120560;
+import net.minecraft.unmapped.C_97772630;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.ModifiableWorld;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public abstract class AbstractTreeFeature<T extends Configuration> extends Feature<T> {
     public AbstractTreeFeature(Function<Dynamic<?>, ? extends T> function, boolean bl) {
         super(function, bl);
     }
 
-    protected boolean canReplace(Block block) {
-        BlockState blockState = block.defaultState();
-        return blockState.isAir()
-            || blockState.is(BlockTags.LEAVES)
-            || block == Blocks.GRASS_BLOCK
-            || Block.isDirt(block)
-            || block.is(BlockTags.LOGS)
-            || block.is(BlockTags.SAPLINGS)
-            || block == Blocks.VINE;
+    protected static boolean m_11495834(C_14120560 c_14120560, BlockPos blockPos) {
+        return c_14120560.m_75931367(
+            blockPos,
+            blockState -> {
+                Block block = blockState.getBlock();
+                return blockState.isAir()
+                    || blockState.is(BlockTags.LEAVES)
+                    || block == Blocks.GRASS_BLOCK
+                    || Block.isDirt(block)
+                    || block.is(BlockTags.LOGS)
+                    || block.is(BlockTags.SAPLINGS)
+                    || block == Blocks.VINE;
+            }
+        );
     }
 
-    protected void placeDirt(WorldAccess worldAccess, BlockPos blockPos) {
-        if (!Block.isDirt(worldAccess.getBlockState(blockPos).getBlock())) {
-            this.setBlockState(worldAccess, blockPos, Blocks.DIRT.defaultState());
+    protected static boolean m_65628508(C_14120560 c_14120560, BlockPos blockPos) {
+        return c_14120560.m_75931367(blockPos, BlockState::isAir);
+    }
+
+    protected static boolean m_65825978(C_14120560 c_14120560, BlockPos blockPos) {
+        return c_14120560.m_75931367(blockPos, blockState -> Block.isDirt(blockState.getBlock()));
+    }
+
+    protected static boolean m_32107685(C_14120560 c_14120560, BlockPos blockPos) {
+        return c_14120560.m_75931367(blockPos, blockState -> blockState.getBlock() == Blocks.WATER);
+    }
+
+    protected static boolean m_57648954(C_14120560 c_14120560, BlockPos blockPos) {
+        return c_14120560.m_75931367(blockPos, blockState -> blockState.is(BlockTags.LEAVES));
+    }
+
+    protected static boolean m_97620912(C_14120560 c_14120560, BlockPos blockPos) {
+        return c_14120560.m_75931367(blockPos, blockState -> blockState.isAir() || blockState.is(BlockTags.LEAVES));
+    }
+
+    protected static boolean m_59136815(C_14120560 c_14120560, BlockPos blockPos) {
+        return c_14120560.m_75931367(blockPos, blockState -> {
+            Block block = blockState.getBlock();
+            return Block.isDirt(block) || block == Blocks.GRASS_BLOCK;
+        });
+    }
+
+    protected static boolean m_81421218(C_14120560 c_14120560, BlockPos blockPos) {
+        return c_14120560.m_75931367(blockPos, blockState -> {
+            Block block = blockState.getBlock();
+            return Block.isDirt(block) || block == Blocks.GRASS_BLOCK || block == Blocks.FARMLAND;
+        });
+    }
+
+    protected static boolean m_14290139(C_14120560 c_14120560, BlockPos blockPos) {
+        return c_14120560.m_75931367(blockPos, blockState -> {
+            Material material = blockState.getMaterial();
+            return material == Material.REPLACEABLE_PLANT;
+        });
+    }
+
+    protected void m_15780585(C_97772630 c_97772630, BlockPos blockPos) {
+        if (!m_65825978(c_97772630, blockPos)) {
+            this.setBlockState(c_97772630, blockPos, Blocks.DIRT.defaultState());
         }
     }
 
     @Override
-    protected void setBlockState(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
-        this.doSetBlockState(worldAccess, blockPos, blockState);
+    protected void setBlockState(ModifiableWorld modifiableWorld, BlockPos blockPos, BlockState blockState) {
+        this.doSetBlockState(modifiableWorld, blockPos, blockState);
     }
 
-    protected final void setBlockState(Set<BlockPos> set, WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
-        this.doSetBlockState(worldAccess, blockPos, blockState);
+    protected final void setBlockState(Set<BlockPos> set, ModifiableWorld modifiableWorld, BlockPos blockPos, BlockState blockState) {
+        this.doSetBlockState(modifiableWorld, blockPos, blockState);
         if (BlockTags.LOGS.contains(blockState.getBlock())) {
             set.add(blockPos.immutable());
         }
     }
 
-    private void doSetBlockState(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+    private void doSetBlockState(ModifiableWorld modifiableWorld, BlockPos blockPos, BlockState blockState) {
         if (this.notifyNeighbors) {
-            worldAccess.setBlockState(blockPos, blockState, 19);
+            modifiableWorld.setBlockState(blockPos, blockState, 19);
         } else {
-            worldAccess.setBlockState(blockPos, blockState, 18);
+            modifiableWorld.setBlockState(blockPos, blockState, 18);
         }
     }
 
     @Override
     public final boolean place(
-        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, T configuration
+        WorldAccess worldAccess,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        T configuration
     ) {
         Set<BlockPos> set = Sets.newHashSet();
         boolean bl = this.doPlace(set, worldAccess, random, blockPos);
@@ -116,6 +170,6 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
         return bl;
     }
 
-    protected abstract boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos);
+    protected abstract boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos);
 }
 

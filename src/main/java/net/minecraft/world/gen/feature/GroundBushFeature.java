@@ -4,12 +4,10 @@ import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_97772630;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.HeightMap;
 
 public class GroundBushFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private final BlockState leaves;
@@ -22,18 +20,11 @@ public class GroundBushFeature extends AbstractTreeFeature<FlowerConfiguration> 
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
-        for (BlockState blockState = worldAccess.getBlockState(blockPos);
-            (blockState.isAir() || blockState.is(BlockTags.LEAVES)) && blockPos.getY() > 0;
-            blockState = worldAccess.getBlockState(blockPos)
-        ) {
-            blockPos = blockPos.down();
-        }
-
-        Block block = worldAccess.getBlockState(blockPos).getBlock();
-        if (Block.isDirt(block) || block == Blocks.GRASS_BLOCK) {
+    public boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos) {
+        blockPos = c_97772630.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
+        if (m_59136815(c_97772630, blockPos)) {
             blockPos = blockPos.up();
-            this.setBlockState(set, worldAccess, blockPos, this.log);
+            this.setBlockState(set, c_97772630, blockPos, this.log);
 
             for (int i = blockPos.getY(); i <= blockPos.getY() + 2; i++) {
                 int j = i - blockPos.getY();
@@ -46,9 +37,8 @@ public class GroundBushFeature extends AbstractTreeFeature<FlowerConfiguration> 
                         int o = n - blockPos.getZ();
                         if (Math.abs(m) != k || Math.abs(o) != k || random.nextInt(2) != 0) {
                             BlockPos blockPos2 = new BlockPos(l, i, n);
-                            BlockState blockState2 = worldAccess.getBlockState(blockPos2);
-                            if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES)) {
-                                this.setBlockState(worldAccess, blockPos2, this.leaves);
+                            if (m_97620912(c_97772630, blockPos2)) {
+                                this.setBlockState(c_97772630, blockPos2, this.leaves);
                             }
                         }
                     }

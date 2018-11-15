@@ -12,6 +12,7 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRenderer<T> {
@@ -49,18 +50,14 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
         GLX.multiTexCoord(GLX.GL_TEXTURE1, j, k);
     }
 
-    private double lerp(double d, double e, double f) {
-        return d + (e - d) * f;
-    }
-
     protected void renderRiders(T mobEntity, double d, double e, double f, float g, float h) {
         Entity entity = mobEntity.getLeashHolder();
         if (entity != null) {
             e -= (1.6 - mobEntity.height) * 0.5;
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferBuilder = tessellator.getBuffer();
-            double i = this.lerp(entity.lastYaw, entity.yaw, h * 0.5F) * (float) (Math.PI / 180.0);
-            double j = this.lerp(entity.lastPitch, entity.pitch, h * 0.5F) * (float) (Math.PI / 180.0);
+            double i = MathHelper.m_59757993(entity.yaw, h * 0.5F, entity.lastYaw) * (float) (Math.PI / 180.0);
+            double j = MathHelper.m_59757993(entity.pitch, h * 0.5F, entity.lastPitch) * (float) (Math.PI / 180.0);
             double k = Math.cos(i);
             double l = Math.sin(i);
             double m = Math.sin(j);
@@ -71,15 +68,15 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
             }
 
             double n = Math.cos(j);
-            double o = this.lerp(entity.lastX, entity.x, h) - k * 0.7 - l * 0.5 * n;
-            double p = this.lerp(entity.lastY + entity.getEyeHeight() * 0.7, entity.y + entity.getEyeHeight() * 0.7, h) - m * 0.5 - 0.25;
-            double q = this.lerp(entity.lastZ, entity.z, h) - l * 0.7 + k * 0.5 * n;
-            double r = this.lerp(mobEntity.lastBodyYaw, mobEntity.bodyYaw, h) * (float) (Math.PI / 180.0) + (Math.PI / 2);
+            double o = MathHelper.m_23874002(h, entity.lastX, entity.x) - k * 0.7 - l * 0.5 * n;
+            double p = MathHelper.m_23874002(h, entity.lastY + entity.getEyeHeight() * 0.7, entity.y + entity.getEyeHeight() * 0.7) - m * 0.5 - 0.25;
+            double q = MathHelper.m_23874002(h, entity.lastZ, entity.z) - l * 0.7 + k * 0.5 * n;
+            double r = MathHelper.m_59757993(mobEntity.bodyYaw, h, mobEntity.lastBodyYaw) * (float) (Math.PI / 180.0) + (Math.PI / 2);
             k = Math.cos(r) * mobEntity.width * 0.4;
             l = Math.sin(r) * mobEntity.width * 0.4;
-            double s = this.lerp(mobEntity.lastX, mobEntity.x, h) + k;
-            double t = this.lerp(mobEntity.lastY, mobEntity.y, h);
-            double u = this.lerp(mobEntity.lastZ, mobEntity.z, h) + l;
+            double s = MathHelper.m_23874002(h, mobEntity.lastX, mobEntity.x) + k;
+            double t = MathHelper.m_23874002(h, mobEntity.lastY, mobEntity.y);
+            double u = MathHelper.m_23874002(h, mobEntity.lastZ, mobEntity.z) + l;
             d += k;
             f += l;
             double v = (float)(o - s);

@@ -15,10 +15,14 @@ public class BlockRotProcessor implements StructureProcessor {
     @Nullable
     @Override
     public StructureTemplate.StructureBlock process(
-        WorldView worldView, BlockPos blockPos, StructureTemplate.StructureBlock structureBlock, StructurePlaceSettings structurePlaceSettings
+        WorldView worldView,
+        BlockPos blockPos,
+        StructureTemplate.StructureBlock structureBlock,
+        StructureTemplate.StructureBlock structureBlock2,
+        StructurePlaceSettings structurePlaceSettings
     ) {
         Random random = structurePlaceSettings.getRandom(blockPos);
-        return !(this.integrity >= 1.0F) && !(random.nextFloat() <= this.integrity) ? null : structureBlock;
+        return !(this.integrity >= 1.0F) && !(random.nextFloat() <= this.integrity) ? null : structureBlock2;
     }
 }
 

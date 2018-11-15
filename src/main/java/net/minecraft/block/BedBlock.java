@@ -128,11 +128,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
         super.onFallenOn(world, blockPos, entity, f * 0.5F);
     }
@@ -252,7 +247,8 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     protected static boolean isValidSpawnPos(BlockView blockView, BlockPos blockPos) {
-        return blockView.getBlockState(blockPos.down()).isFullBlock()
+        BlockPos blockPos2 = blockPos.down();
+        return blockView.getBlockState(blockPos2).isFullBlock(blockView, blockPos2)
             && !blockView.getBlockState(blockPos).getMaterial().isSolid()
             && !blockView.getBlockState(blockPos.up()).getMaterial().isSolid();
     }

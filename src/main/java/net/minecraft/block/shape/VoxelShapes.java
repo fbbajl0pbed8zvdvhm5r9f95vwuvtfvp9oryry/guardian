@@ -227,6 +227,21 @@ public final class VoxelShapes {
             && !overlap(new SliceShape(voxelShape3, axis, voxelShape3.voxels.size(axis) - 1), new SliceShape(voxelShape4, axis, 0), booleanOp);
     }
 
+    public static VoxelShape m_92916116(VoxelShape voxelShape, Direction direction) {
+        Direction.Axis axis = direction.getAxis();
+        boolean bl;
+        int i;
+        if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+            bl = DoubleMath.fuzzyEquals(voxelShape.max(axis), 1.0, 1.0E-7);
+            i = voxelShape.voxels.size(axis) - 1;
+        } else {
+            bl = DoubleMath.fuzzyEquals(voxelShape.min(axis), 0.0, 1.0E-7);
+            i = 0;
+        }
+
+        return !bl ? empty() : new SliceShape(voxelShape, axis, i);
+    }
+
     public static boolean adjacentSidesCoverSquare(VoxelShape voxelShape, VoxelShape voxelShape2, Direction direction) {
         if (voxelShape != block() && voxelShape2 != block()) {
             Direction.Axis axis = direction.getAxis();

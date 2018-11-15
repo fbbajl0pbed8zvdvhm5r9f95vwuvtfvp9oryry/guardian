@@ -51,11 +51,6 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());

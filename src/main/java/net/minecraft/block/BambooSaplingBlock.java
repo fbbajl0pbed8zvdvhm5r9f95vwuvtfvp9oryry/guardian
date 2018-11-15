@@ -70,11 +70,6 @@ public class BambooSaplingBlock extends Block implements Fertilizable {
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {

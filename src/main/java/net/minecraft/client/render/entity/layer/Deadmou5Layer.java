@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.entity.PlayerRenderer;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class Deadmou5Layer implements EntityRenderLayer<ClientPlayerEntity> {
@@ -19,10 +20,9 @@ public class Deadmou5Layer implements EntityRenderLayer<ClientPlayerEntity> {
             this.parent.bindTexture(clientPlayerEntity.getSkinTextureLocation());
 
             for (int m = 0; m < 2; m++) {
-                float n = clientPlayerEntity.lastYaw
-                    + (clientPlayerEntity.yaw - clientPlayerEntity.lastYaw) * h
-                    - (clientPlayerEntity.lastBodyYaw + (clientPlayerEntity.bodyYaw - clientPlayerEntity.lastBodyYaw) * h);
-                float o = clientPlayerEntity.lastPitch + (clientPlayerEntity.pitch - clientPlayerEntity.lastPitch) * h;
+                float n = MathHelper.m_59757993(h, clientPlayerEntity.lastYaw, clientPlayerEntity.yaw)
+                    - MathHelper.m_59757993(h, clientPlayerEntity.lastBodyYaw, clientPlayerEntity.bodyYaw);
+                float o = MathHelper.m_59757993(h, clientPlayerEntity.lastPitch, clientPlayerEntity.pitch);
                 GlStateManager.pushMatrix();
                 GlStateManager.rotate(n, 0.0F, 1.0F, 0.0F);
                 GlStateManager.rotate(o, 1.0F, 0.0F, 0.0F);

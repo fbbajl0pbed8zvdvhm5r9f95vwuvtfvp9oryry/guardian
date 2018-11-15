@@ -320,7 +320,7 @@ public final class GiantSpruceTaigaHillsBiome extends Biome {
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SLIME, 100, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 1, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.WITCH, 5, 1, 1));
-        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ILLAGER_BEAST, 3, 1, 1));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.PILLAGER, 1, 1, 1));
     }
 }
 

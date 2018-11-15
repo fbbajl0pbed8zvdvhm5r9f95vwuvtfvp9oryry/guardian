@@ -9,7 +9,7 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -30,19 +30,21 @@ public class OceanRuinStructure extends TempleFeature<OceanRuinConfiguration> {
     }
 
     @Override
-    protected int getSpacing(ChunkGenerator<?> chunkGenerator) {
-        return chunkGenerator.getSettings().getOceanRuinSpacing();
+    protected int getSpacing(AbstractChunkGenerator<?> abstractChunkGenerator) {
+        return abstractChunkGenerator.m_85794930().m_51504486();
     }
 
     @Override
-    protected int getSeparation(ChunkGenerator<?> chunkGenerator) {
-        return chunkGenerator.getSettings().getOceanRuinSeparation();
+    protected int getSeparation(AbstractChunkGenerator<?> abstractChunkGenerator) {
+        return abstractChunkGenerator.m_85794930().m_49282823();
     }
 
     @Override
-    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
-        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
-        return new OceanRuinStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
+    public StructureStart createStructure(
+        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
+    ) {
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
+        return new OceanRuinStructure.Start(worldAccess, abstractChunkGenerator, worldGenRandom, i, j, biome);
     }
 
     @Override
@@ -54,9 +56,9 @@ public class OceanRuinStructure extends TempleFeature<OceanRuinConfiguration> {
         public Start() {
         }
 
-        public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+        public Start(WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            OceanRuinConfiguration oceanRuinConfiguration = chunkGenerator.getStructureConfiguration(biome, Feature.OCEAN_RUIN);
+            OceanRuinConfiguration oceanRuinConfiguration = abstractChunkGenerator.m_00609418(biome, Feature.OCEAN_RUIN);
             int k = i * 16;
             int l = j * 16;
             BlockPos blockPos = new BlockPos(k, 90, l);

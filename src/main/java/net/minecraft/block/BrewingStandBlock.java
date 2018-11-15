@@ -50,11 +50,6 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPE;
     }

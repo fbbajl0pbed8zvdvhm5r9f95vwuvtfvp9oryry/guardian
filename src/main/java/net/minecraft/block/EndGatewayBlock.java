@@ -23,11 +23,6 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
         return new EndGatewayBlockEntity();
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {

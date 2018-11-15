@@ -61,11 +61,6 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements C_95330409 {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         switch (entityNavigationType) {
             case LAND:

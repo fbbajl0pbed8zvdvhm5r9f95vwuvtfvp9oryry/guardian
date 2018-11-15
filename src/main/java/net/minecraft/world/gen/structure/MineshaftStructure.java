@@ -10,7 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
@@ -20,11 +20,11 @@ public class MineshaftStructure extends StructureFeature<MineshaftConfiguration>
     }
 
     @Override
-    public boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
-        ((WorldGenRandom)random).setLargeFeatureSeed(chunkGenerator.getSeed(), i, j);
-        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
-        if (chunkGenerator.canGenerateStructure(biome, Feature.MINESHAFT)) {
-            MineshaftConfiguration mineshaftConfiguration = chunkGenerator.getStructureConfiguration(biome, Feature.MINESHAFT);
+    public boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j) {
+        ((WorldGenRandom)random).setLargeFeatureSeed(abstractChunkGenerator.getSeed(), i, j);
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        if (abstractChunkGenerator.m_00739587(biome, Feature.MINESHAFT)) {
+            MineshaftConfiguration mineshaftConfiguration = abstractChunkGenerator.m_00609418(biome, Feature.MINESHAFT);
             double d = mineshaftConfiguration.probability;
             return random.nextDouble() < d;
         } else {
@@ -38,9 +38,11 @@ public class MineshaftStructure extends StructureFeature<MineshaftConfiguration>
     }
 
     @Override
-    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
-        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
-        return new MineshaftStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
+    public StructureStart createStructure(
+        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
+    ) {
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        return new MineshaftStructure.Start(worldAccess, abstractChunkGenerator, worldGenRandom, i, j, biome);
     }
 
     @Override
@@ -59,9 +61,9 @@ public class MineshaftStructure extends StructureFeature<MineshaftConfiguration>
         public Start() {
         }
 
-        public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+        public Start(WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            MineshaftConfiguration mineshaftConfiguration = chunkGenerator.getStructureConfiguration(biome, Feature.MINESHAFT);
+            MineshaftConfiguration mineshaftConfiguration = abstractChunkGenerator.m_00609418(biome, Feature.MINESHAFT);
             this.variant = mineshaftConfiguration.variant;
             MineshaftPieces.Room room = new MineshaftPieces.Room(0, worldGenRandom, (i << 4) + 2, (j << 4) + 2, this.variant);
             this.pieces.add(room);

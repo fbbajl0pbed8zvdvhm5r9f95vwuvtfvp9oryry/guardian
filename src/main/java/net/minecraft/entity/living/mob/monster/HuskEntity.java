@@ -7,14 +7,12 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class HuskEntity extends ZombieEntity {
     public HuskEntity(World world) {
@@ -49,11 +47,6 @@ public class HuskEntity extends ZombieEntity {
     @Override
     protected SoundEvent getWalkingSound() {
         return SoundEvents.ENTITY_HUSK_STEP;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.HUSK;
     }
 
     @Override

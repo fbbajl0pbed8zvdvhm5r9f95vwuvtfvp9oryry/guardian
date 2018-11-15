@@ -13,6 +13,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
@@ -44,9 +45,9 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
     }
 
     private Vec3d getLerpedPos(LivingEntity livingEntity, double d, float f) {
-        double e = livingEntity.prevX + (livingEntity.x - livingEntity.prevX) * f;
-        double g = d + livingEntity.prevY + (livingEntity.y - livingEntity.prevY) * f;
-        double h = livingEntity.prevZ + (livingEntity.z - livingEntity.prevZ) * f;
+        double e = MathHelper.m_23874002(f, livingEntity.prevX, livingEntity.x);
+        double g = MathHelper.m_23874002(f, livingEntity.prevY, livingEntity.y) + d;
+        double h = MathHelper.m_23874002(f, livingEntity.prevZ, livingEntity.z);
         return new Vec3d(e, g, h);
     }
 

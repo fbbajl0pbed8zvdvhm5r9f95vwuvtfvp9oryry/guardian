@@ -12,7 +12,6 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
@@ -20,7 +19,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class BatEntity extends AmbientMobEntity {
     private static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(BatEntity.class, DataSerializers.BYTE);
@@ -115,7 +113,7 @@ public class BatEntity extends AmbientMobEntity {
         BlockPos blockPos = new BlockPos(this);
         BlockPos blockPos2 = blockPos.up();
         if (this.isRoosting()) {
-            if (this.world.getBlockState(blockPos2).isSolid()) {
+            if (this.world.getBlockState(blockPos2).isSolid(this.world, blockPos)) {
                 if (this.random.nextInt(200) == 0) {
                     this.headYaw = this.random.nextInt(360);
                 }
@@ -151,7 +149,7 @@ public class BatEntity extends AmbientMobEntity {
             float h = MathHelper.wrapDegrees(g - this.yaw);
             this.forwardSpeed = 0.5F;
             this.yaw += h;
-            if (this.random.nextInt(100) == 0 && this.world.getBlockState(blockPos2).isSolid()) {
+            if (this.random.nextInt(100) == 0 && this.world.getBlockState(blockPos2).isSolid(this.world, blockPos2)) {
                 this.setRoosting(true);
             }
         }
@@ -228,11 +226,6 @@ public class BatEntity extends AmbientMobEntity {
     @Override
     public float getEyeHeight() {
         return this.height / 2.0F;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.BAT;
     }
 }
 

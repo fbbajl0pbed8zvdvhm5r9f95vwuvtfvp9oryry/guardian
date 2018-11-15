@@ -21,8 +21,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 
 public class EndIslandDecorator extends Feature<C_24859560> {
@@ -41,7 +41,11 @@ public class EndIslandDecorator extends Feature<C_24859560> {
     }
 
     public boolean place(
-        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, C_24859560 c_24859560
+        WorldAccess worldAccess,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        C_24859560 c_24859560
     ) {
         List<EndIslandDecorator.C_52940601> list = c_24859560.m_41737680();
         if (list.isEmpty()) {

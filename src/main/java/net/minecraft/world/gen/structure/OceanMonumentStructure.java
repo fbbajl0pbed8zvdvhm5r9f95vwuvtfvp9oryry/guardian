@@ -17,7 +17,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
@@ -30,16 +30,16 @@ public class OceanMonumentStructure extends StructureFeature<FlowerConfiguration
     }
 
     @Override
-    protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
-        int m = chunkGenerator.getSettings().getMonumentsSpacing();
-        int n = chunkGenerator.getSettings().getMonumentsSeparation();
+    protected ChunkPos getPotentialFeatureChunkPos(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j, int k, int l) {
+        int m = abstractChunkGenerator.m_85794930().m_61499269();
+        int n = abstractChunkGenerator.m_85794930().m_76352559();
         int o = i + m * k;
         int p = j + m * l;
         int q = o < 0 ? o - m + 1 : o;
         int r = p < 0 ? p - m + 1 : p;
         int s = q / m;
         int t = r / m;
-        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), s, t, 10387313);
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(abstractChunkGenerator.getSeed(), s, t, 10387313);
         s *= m;
         t *= m;
         s += (random.nextInt(m - n) + random.nextInt(m - n)) / 2;
@@ -48,16 +48,16 @@ public class OceanMonumentStructure extends StructureFeature<FlowerConfiguration
     }
 
     @Override
-    public boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
-        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, random, i, j, 0, 0);
+    public boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j) {
+        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(abstractChunkGenerator, random, i, j, 0, 0);
         if (i == chunkPos.x && j == chunkPos.z) {
-            for (Biome biome : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, j * 16 + 9, 16)) {
-                if (!chunkGenerator.canGenerateStructure(biome, Feature.OCEAN_MONUMENT)) {
+            for (Biome biome : abstractChunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, j * 16 + 9, 16)) {
+                if (!abstractChunkGenerator.m_00739587(biome, Feature.OCEAN_MONUMENT)) {
                     return false;
                 }
             }
 
-            for (Biome biome2 : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, j * 16 + 9, 29)) {
+            for (Biome biome2 : abstractChunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, j * 16 + 9, 29)) {
                 if (biome2.getBiomeCategory() != Biome.BiomeCategory.OCEAN && biome2.getBiomeCategory() != Biome.BiomeCategory.RIVER) {
                     return false;
                 }
@@ -75,8 +75,10 @@ public class OceanMonumentStructure extends StructureFeature<FlowerConfiguration
     }
 
     @Override
-    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
-        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+    public StructureStart createStructure(
+        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
+    ) {
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         return new OceanMonumentStructure.Start(worldAccess, worldGenRandom, i, j, biome);
     }
 

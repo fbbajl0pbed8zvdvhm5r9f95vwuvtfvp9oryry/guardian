@@ -20,13 +20,8 @@ public class FixedBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Biome getBiome(BlockPos blockPos, @Nullable Biome biome) {
+    public Biome m_82587781(int i, int j, @Nullable Biome biome) {
         return this.biome;
-    }
-
-    @Override
-    public Biome[] getNoiseBiomes(int i, int j, int k, int l) {
-        return this.getBiomes(i, j, k, l);
     }
 
     @Override

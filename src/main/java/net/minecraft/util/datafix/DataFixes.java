@@ -34,6 +34,7 @@ import net.minecraft.unmapped.C_15874933;
 import net.minecraft.unmapped.C_16644759;
 import net.minecraft.unmapped.C_18097419;
 import net.minecraft.unmapped.C_18704686;
+import net.minecraft.unmapped.C_19879216;
 import net.minecraft.unmapped.C_20331851;
 import net.minecraft.unmapped.C_23055273;
 import net.minecraft.unmapped.C_23347079;
@@ -66,6 +67,7 @@ import net.minecraft.unmapped.C_53202358;
 import net.minecraft.unmapped.C_58716260;
 import net.minecraft.unmapped.C_60650826;
 import net.minecraft.unmapped.C_60660911;
+import net.minecraft.unmapped.C_61444064;
 import net.minecraft.unmapped.C_61941036;
 import net.minecraft.unmapped.C_62426931;
 import net.minecraft.unmapped.C_62969989;
@@ -138,7 +140,7 @@ public class DataFixes {
     private static final DataFixer DATA_FIXER = buildDataFixer();
 
     private static DataFixer buildDataFixer() {
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1908);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1910);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(ForkJoinPool.commonPool());
     }
@@ -466,6 +468,10 @@ public class DataFixes {
         dataFixerBuilder.addFixer(new C_16644759(schema79, false));
         Schema schema80 = dataFixerBuilder.addSchema(1906, C_36455595::new);
         dataFixerBuilder.addFixer(new C_08277653(schema80, "Add POI Blocks", TypeReferences.BLOCK_ENTITY));
+        Schema schema81 = dataFixerBuilder.addSchema(1907, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_61444064(schema81, false));
+        Schema schema82 = dataFixerBuilder.addSchema(1909, C_19879216::new);
+        dataFixerBuilder.addFixer(new C_08277653(schema82, "Add jigsaw", TypeReferences.BLOCK_ENTITY));
     }
 }
 

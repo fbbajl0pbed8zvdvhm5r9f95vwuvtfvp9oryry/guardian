@@ -13,7 +13,6 @@ import net.minecraft.unmapped.C_40247566;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.gen.noise.ImprovedNoise;
 
 @Environment(EnvType.CLIENT)
 public class FaceBakery {
@@ -62,24 +61,27 @@ public class FaceBakery {
 
         float[] fs = new float[blockElementTexture.coordinates.length];
         System.arraycopy(blockElementTexture.coordinates, 0, fs, 0, fs.length);
-        float f = (
+        float f = textureAtlasSprite.getWidth() / (textureAtlasSprite.getUMax() - textureAtlasSprite.getUMin());
+        float g = textureAtlasSprite.getHeight() / (textureAtlasSprite.getVMax() - textureAtlasSprite.getVMin());
+        float h = 4.0F / Math.max(g, f);
+        float i = (
                 blockElementTexture.coordinates[0]
                     + blockElementTexture.coordinates[0]
                     + blockElementTexture.coordinates[2]
                     + blockElementTexture.coordinates[2]
             )
             / 4.0F;
-        float g = (
+        float j = (
                 blockElementTexture.coordinates[1]
                     + blockElementTexture.coordinates[1]
                     + blockElementTexture.coordinates[3]
                     + blockElementTexture.coordinates[3]
             )
             / 4.0F;
-        blockElementTexture.coordinates[0] = (float)ImprovedNoise.lerp(0.004, blockElementTexture.coordinates[0], f);
-        blockElementTexture.coordinates[2] = (float)ImprovedNoise.lerp(0.004, blockElementTexture.coordinates[2], f);
-        blockElementTexture.coordinates[1] = (float)ImprovedNoise.lerp(0.004, blockElementTexture.coordinates[1], g);
-        blockElementTexture.coordinates[3] = (float)ImprovedNoise.lerp(0.004, blockElementTexture.coordinates[3], g);
+        blockElementTexture.coordinates[0] = MathHelper.m_59757993(h, blockElementTexture.coordinates[0], i);
+        blockElementTexture.coordinates[2] = MathHelper.m_59757993(h, blockElementTexture.coordinates[2], i);
+        blockElementTexture.coordinates[1] = MathHelper.m_59757993(h, blockElementTexture.coordinates[1], j);
+        blockElementTexture.coordinates[3] = MathHelper.m_59757993(h, blockElementTexture.coordinates[3], j);
         int[] is = this.bakeVertices(
             blockElementTexture, textureAtlasSprite, direction, this.getShape(vector3f, vector3f2), modelState.getRotation(), blockElementRotation, bl
         );

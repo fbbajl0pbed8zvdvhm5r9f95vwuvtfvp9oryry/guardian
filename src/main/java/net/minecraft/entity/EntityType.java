@@ -299,6 +299,8 @@ public class EntityType<T extends Entity> {
     @Nullable
     private Text name;
     @Nullable
+    private Identifier f_90934321;
+    @Nullable
     private final Type<?> f_58223149;
 
     private static <T extends Entity> EntityType<T> register(String string, EntityType.Builder<T> builder) {
@@ -453,6 +455,15 @@ public class EntityType<T extends Entity> {
         return this.name;
     }
 
+    public Identifier m_97928943() {
+        if (this.f_90934321 == null) {
+            Identifier identifier = Registry.ENTITY_TYPE.getKey(this);
+            this.f_90934321 = new Identifier(identifier.getNamespace(), "entities/" + identifier.getPath());
+        }
+
+        return this.f_90934321;
+    }
+
     @Nullable
     public T create(World world) {
         return (T)this.factory.apply(world);
@@ -520,7 +531,7 @@ public class EntityType<T extends Entity> {
             Type<?> type = null;
             if (this.serializable) {
                 try {
-                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1908)).getChoiceType(TypeReferences.ENTITY_TREE, string);
+                    type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1910)).getChoiceType(TypeReferences.ENTITY_TREE, string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

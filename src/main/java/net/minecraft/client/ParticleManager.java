@@ -275,9 +275,9 @@ public class ParticleManager {
         float i = Camera.forwards();
         float j = Camera.sideways();
         float k = Camera.dy();
-        Particle.lerpCameraX = entity.prevX + (entity.x - entity.prevX) * f;
-        Particle.lerpCameraY = entity.prevY + (entity.y - entity.prevY) * f;
-        Particle.lerpCameraZ = entity.prevZ + (entity.z - entity.prevZ) * f;
+        Particle.lerpCameraX = MathHelper.m_23874002(f, entity.prevX, entity.x);
+        Particle.lerpCameraY = MathHelper.m_23874002(f, entity.prevY, entity.y);
+        Particle.lerpCameraZ = MathHelper.m_23874002(f, entity.prevZ, entity.z);
         Particle.cameraPos = entity.getRotationVec(f);
         GlStateManager.enableBlend();
         GlStateManager.blendFactor(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -345,9 +345,9 @@ public class ParticleManager {
         float i = Camera.forwards();
         float j = Camera.sideways();
         float k = Camera.dy();
-        Particle.lerpCameraX = entity.prevX + (entity.x - entity.prevX) * f;
-        Particle.lerpCameraY = entity.prevY + (entity.y - entity.prevY) * f;
-        Particle.lerpCameraZ = entity.prevZ + (entity.z - entity.prevZ) * f;
+        Particle.lerpCameraX = MathHelper.m_23874002(f, entity.prevX, entity.x);
+        Particle.lerpCameraY = MathHelper.m_23874002(f, entity.prevY, entity.y);
+        Particle.lerpCameraZ = MathHelper.m_23874002(f, entity.prevZ, entity.z);
         Particle.cameraPos = entity.getRotationVec(f);
 
         for (int l = 0; l < 2; l++) {

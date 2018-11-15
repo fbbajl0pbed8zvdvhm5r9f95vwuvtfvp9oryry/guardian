@@ -27,7 +27,6 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
@@ -39,7 +38,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class GuardianEntity extends MonsterEntity {
     private static final DataAttribute<Boolean> SPIKES_RETRACTED = SyncedData.registerSerializer(GuardianEntity.class, DataSerializers.BOOLEAN);
@@ -301,21 +299,16 @@ public class GuardianEntity extends MonsterEntity {
 
     @Environment(EnvType.CLIENT)
     public float getTailAngle(float f) {
-        return this.prevTailAngle + (this.tailAngle - this.prevTailAngle) * f;
+        return MathHelper.m_59757993(f, this.prevTailAngle, this.tailAngle);
     }
 
     @Environment(EnvType.CLIENT)
     public float getSpikesExtension(float f) {
-        return this.prevSpikesExtension + (this.spikesExtension - this.prevSpikesExtension) * f;
+        return MathHelper.m_59757993(f, this.prevSpikesExtension, this.spikesExtension);
     }
 
     public float getBeamProgress(float f) {
         return (this.beamTicks + f) / this.getAttackChargeTime();
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.GUARDIAN;
     }
 
     @Override
@@ -461,7 +454,7 @@ public class GuardianEntity extends MonsterEntity {
                 this.guardianEntity.yaw = this.clampAndWrapAngle(this.guardianEntity.yaw, h, 90.0F);
                 this.guardianEntity.bodyYaw = this.guardianEntity.yaw;
                 float i = (float)(this.speed * this.guardianEntity.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
-                this.guardianEntity.setSpeed(this.guardianEntity.getSpeed() + (i - this.guardianEntity.getSpeed()) * 0.125F);
+                this.guardianEntity.setSpeed(MathHelper.m_59757993(0.125F, this.guardianEntity.getSpeed(), i));
                 double j = Math.sin((this.guardianEntity.ticks + this.guardianEntity.getNetworkId()) * 0.5) * 0.05;
                 double k = Math.cos(this.guardianEntity.yaw * (float) (Math.PI / 180.0));
                 double l = Math.sin(this.guardianEntity.yaw * (float) (Math.PI / 180.0));
@@ -483,7 +476,9 @@ public class GuardianEntity extends MonsterEntity {
                     r = o;
                 }
 
-                this.guardianEntity.getLookControl().lookAt(p + (m - p) * 0.125, q + (n - q) * 0.125, r + (o - r) * 0.125, 10.0F, 40.0F);
+                this.guardianEntity
+                    .getLookControl()
+                    .lookAt(MathHelper.m_23874002(0.125, p, m), MathHelper.m_23874002(0.125, q, n), MathHelper.m_23874002(0.125, r, o), 10.0F, 40.0F);
                 this.guardianEntity.setMoving(true);
             } else {
                 this.guardianEntity.setSpeed(0.0F);

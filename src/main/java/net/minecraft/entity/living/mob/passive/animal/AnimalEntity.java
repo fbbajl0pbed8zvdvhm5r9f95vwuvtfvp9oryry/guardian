@@ -122,7 +122,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     }
 
     @Override
-    public boolean canDespawn() {
+    public boolean canDespawn(double d) {
         return false;
     }
 

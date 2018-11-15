@@ -62,11 +62,6 @@ public class ChorusPlantBlock extends PipeBlock {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockState blockState2 = worldView.getBlockState(blockPos.down());
         boolean bl = !worldView.getBlockState(blockPos.up()).isAir() && !blockState2.isAir();

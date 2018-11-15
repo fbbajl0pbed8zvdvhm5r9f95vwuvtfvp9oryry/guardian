@@ -29,7 +29,7 @@ import net.minecraft.world.biome.source.OverworldBiomeSource;
 import net.minecraft.world.biome.source.settings.CheckerboardBiomeSourceSettings;
 import net.minecraft.world.biome.source.settings.FixedBiomeSourceSettings;
 import net.minecraft.world.biome.source.settings.LayeredBiomeSourceSettings;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -39,7 +39,7 @@ import net.minecraft.world.gen.chunk.FlatChunkGenerator;
 import net.minecraft.world.gen.chunk.NetherChunkGenerator;
 import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
 import net.minecraft.world.gen.chunk.TheEndChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.DebugGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.NetherGeneratorSettings;
@@ -57,7 +57,7 @@ public class OverworldDimension extends Dimension {
     }
 
     @Override
-    public ChunkGenerator<? extends ChunkGeneratorSettings> createChunkGenerator() {
+    public AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> createChunkGenerator() {
         WorldGeneratorType worldGeneratorType = this.world.getData().getGeneratorType();
         ChunkGeneratorType<FlatChunkGeneratorSettings, FlatChunkGenerator> chunkGeneratorType = ChunkGeneratorType.FLAT;
         ChunkGeneratorType<DebugGeneratorSettings, DebugChunkGenerator> chunkGeneratorType2 = ChunkGeneratorType.DEBUG;

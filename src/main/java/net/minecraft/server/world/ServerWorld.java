@@ -61,7 +61,7 @@ import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
@@ -69,7 +69,7 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGeneratorType;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.BonusChestFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -438,7 +438,7 @@ public class ServerWorld extends World {
 
     private void initSpawnPoint(WorldSettings worldSettings) {
         if (!this.dimension.hasSpawnPoint()) {
-            this.data.setSpawnPoint(BlockPos.ORIGIN.up(this.chunkSource.getGenerator().getSpawnHeight()));
+            this.data.setSpawnPoint(BlockPos.ORIGIN.up(this.chunkSource.getGenerator().m_91293047()));
         } else if (this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             this.data.setSpawnPoint(BlockPos.ORIGIN.up());
         } else {
@@ -460,7 +460,7 @@ public class ServerWorld extends World {
                 }
             }
 
-            this.data.setSpawnPoint(chunkPos.getBlockPos().add(8, this.chunkSource.getGenerator().getSpawnHeight(), 8));
+            this.data.setSpawnPoint(chunkPos.getBlockPos().add(8, this.chunkSource.getGenerator().m_91293047(), 8));
             int i = 0;
             int j = 0;
             int k = 0;
@@ -500,7 +500,7 @@ public class ServerWorld extends World {
             int k = this.data.getSpawnZ() + this.random.nextInt(6) - this.random.nextInt(6);
             BlockPos blockPos = this.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(j, 0, k)).up();
             if (bonusChestFeature.place(
-                this, (ChunkGenerator<? extends ChunkGeneratorSettings>)this.chunkSource.getGenerator(), this.random, blockPos, Configuration.NONE
+                this, (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)this.chunkSource.getGenerator(), this.random, blockPos, Configuration.NONE
             )) {
                 break;
             }
@@ -803,7 +803,7 @@ public class ServerWorld extends World {
     @Nullable
     @Override
     public BlockPos findNearestStructure(String string, BlockPos blockPos, int i, boolean bl) {
-        return this.getChunkSource().getGenerator().findNearestStructure(this, string, blockPos, i, bl);
+        return this.getChunkSource().getGenerator().m_03677617(this, string, blockPos, i, bl);
     }
 
     @Override

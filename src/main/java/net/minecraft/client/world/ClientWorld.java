@@ -321,7 +321,9 @@ public class ClientWorld extends World {
     }
 
     private void addDripParticle(double d, double e, double f, double g, double h, ParticleOptions particleOptions) {
-        this.addParticle(particleOptions, d + (e - d) * this.random.nextDouble(), h, f + (g - f) * this.random.nextDouble(), 0.0, 0.0, 0.0);
+        this.addParticle(
+            particleOptions, MathHelper.m_23874002(this.random.nextDouble(), d, e), h, MathHelper.m_23874002(this.random.nextDouble(), f, g), 0.0, 0.0, 0.0
+        );
     }
 
     public void unloadEntities() {

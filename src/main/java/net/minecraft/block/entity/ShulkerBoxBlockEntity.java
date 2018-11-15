@@ -30,6 +30,7 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 
 public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements SidedInventory, Tickable {
     private static final int[] SLOTS = IntStream.range(0, 27).toArray();
@@ -307,7 +308,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
     }
 
     public float getProgress(float f) {
-        return this.lastProgress + (this.progress - this.lastProgress) * f;
+        return MathHelper.m_59757993(f, this.lastProgress, this.progress);
     }
 
     @Environment(EnvType.CLIENT)

@@ -53,11 +53,6 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return blockState.get(LAYERS) == 8;
-    }
-
-    @Override
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
     }
@@ -70,6 +65,11 @@ public class SnowLayerBlock extends Block {
     @Override
     public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         return SHAPES[blockState.get(LAYERS) - 1];
+    }
+
+    @Override
+    public boolean isCube(BlockState blockState) {
+        return true;
     }
 
     @Override

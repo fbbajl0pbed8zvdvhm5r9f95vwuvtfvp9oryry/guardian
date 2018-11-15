@@ -6,14 +6,12 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class StrayEntity extends AbstractSkeletonEntity {
     public StrayEntity(World world) {
@@ -23,11 +21,6 @@ public class StrayEntity extends AbstractSkeletonEntity {
     @Override
     public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
         return super.canSpawn(worldAccess, c_31453009) && (c_31453009 == C_31453009.SPAWNER || worldAccess.hasSkyAccess(new BlockPos(this)));
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.STRAY;
     }
 
     @Override

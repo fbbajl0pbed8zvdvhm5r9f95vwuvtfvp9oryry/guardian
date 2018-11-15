@@ -127,6 +127,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -297,17 +298,17 @@ public class EntityRenderDispatcher {
                 this.cameraPitch = 0.0F;
             }
         } else {
-            this.cameraYaw = entity.lastYaw + (entity.yaw - entity.lastYaw) * f;
-            this.cameraPitch = entity.lastPitch + (entity.pitch - entity.lastPitch) * f;
+            this.cameraYaw = MathHelper.m_59757993(f, entity.lastYaw, entity.yaw);
+            this.cameraPitch = MathHelper.m_59757993(f, entity.lastPitch, entity.pitch);
         }
 
         if (gameOptions.perspective == 2) {
             this.cameraYaw += 180.0F;
         }
 
-        this.cameraX = entity.prevX + (entity.x - entity.prevX) * f;
-        this.cameraY = entity.prevY + (entity.y - entity.prevY) * f;
-        this.cameraZ = entity.prevZ + (entity.z - entity.prevZ) * f;
+        this.cameraX = MathHelper.m_23874002(f, entity.prevX, entity.x);
+        this.cameraY = MathHelper.m_23874002(f, entity.prevY, entity.y);
+        this.cameraZ = MathHelper.m_23874002(f, entity.prevZ, entity.z);
     }
 
     public void setCameraYaw(float f) {
@@ -346,10 +347,10 @@ public class EntityRenderDispatcher {
             entity.prevZ = entity.z;
         }
 
-        double d = entity.prevX + (entity.x - entity.prevX) * f;
-        double e = entity.prevY + (entity.y - entity.prevY) * f;
-        double g = entity.prevZ + (entity.z - entity.prevZ) * f;
-        float h = entity.lastYaw + (entity.yaw - entity.lastYaw) * f;
+        double d = MathHelper.m_23874002(f, entity.prevX, entity.x);
+        double e = MathHelper.m_23874002(f, entity.prevY, entity.y);
+        double g = MathHelper.m_23874002(f, entity.prevZ, entity.z);
+        float h = MathHelper.m_59757993(f, entity.lastYaw, entity.yaw);
         int i = entity.getLightLevel();
         if (entity.isOnFire()) {
             i = 15728880;
@@ -411,10 +412,10 @@ public class EntityRenderDispatcher {
             entity.prevZ = entity.z;
         }
 
-        double d = entity.prevX + (entity.x - entity.prevX) * f;
-        double e = entity.prevY + (entity.y - entity.prevY) * f;
-        double g = entity.prevZ + (entity.z - entity.prevZ) * f;
-        float h = entity.lastYaw + (entity.yaw - entity.lastYaw) * f;
+        double d = MathHelper.m_23874002(f, entity.prevX, entity.x);
+        double e = MathHelper.m_23874002(f, entity.prevY, entity.y);
+        double g = MathHelper.m_23874002(f, entity.prevZ, entity.z);
+        float h = MathHelper.m_59757993(f, entity.lastYaw, entity.yaw);
         int i = entity.getLightLevel();
         if (entity.isOnFire()) {
             i = 15728880;

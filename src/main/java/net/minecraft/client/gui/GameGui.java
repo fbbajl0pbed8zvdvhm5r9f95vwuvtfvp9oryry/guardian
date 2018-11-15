@@ -153,7 +153,7 @@ public class GameGui extends GuiElement {
         }
 
         if (!this.minecraft.player.hasStatusEffect(StatusEffects.NAUSEA)) {
-            float g = this.minecraft.player.lastPortalTime + (this.minecraft.player.portalTime - this.minecraft.player.lastPortalTime) * f;
+            float g = MathHelper.m_59757993(f, this.minecraft.player.lastPortalTime, this.minecraft.player.portalTime);
             if (g > 0.0F) {
                 this.renderNauseaOverlay(g);
             }
@@ -368,8 +368,8 @@ public class GameGui extends GuiElement {
                 GlStateManager.pushMatrix();
                 GlStateManager.translate(this.f_12095098 / 2, this.f_74935603 / 2, this.drawOffset);
                 Entity entity = this.minecraft.getCamera();
-                GlStateManager.rotate(entity.lastPitch + (entity.pitch - entity.lastPitch) * f, -1.0F, 0.0F, 0.0F);
-                GlStateManager.rotate(entity.lastYaw + (entity.yaw - entity.lastYaw) * f, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotate(MathHelper.m_59757993(f, entity.lastPitch, entity.pitch), -1.0F, 0.0F, 0.0F);
+                GlStateManager.rotate(MathHelper.m_59757993(f, entity.lastYaw, entity.yaw), 0.0F, 1.0F, 0.0F);
                 GlStateManager.scale(-1.0F, -1.0F, -1.0F);
                 GLX.m_13816451(10);
                 GlStateManager.popMatrix();

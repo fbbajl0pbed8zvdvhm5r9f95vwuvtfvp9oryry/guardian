@@ -58,7 +58,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.village.Village;
 
 public class C_93955679 extends AnimalEntity {
@@ -463,17 +462,17 @@ public class C_93955679 extends AnimalEntity {
 
     @Environment(EnvType.CLIENT)
     public float m_83693279(float f) {
-        return this.lerp(this.f_67466706, this.f_28508589, f);
+        return MathHelper.m_59757993(f, this.f_67466706, this.f_28508589);
     }
 
     @Environment(EnvType.CLIENT)
     public float m_90319795(float f) {
-        return this.lerp(this.f_24119143, this.f_29599271, f);
+        return MathHelper.m_59757993(f, this.f_24119143, this.f_29599271);
     }
 
     @Environment(EnvType.CLIENT)
     public float m_89749673(float f) {
-        return this.lerp(this.f_18479590, this.f_50167936, f);
+        return MathHelper.m_59757993(f, this.f_18479590, this.f_50167936);
     }
 
     private void m_69100102() {
@@ -687,11 +686,6 @@ public class C_93955679 extends AnimalEntity {
     @Override
     protected void playStepSound(BlockPos blockPos, BlockState blockState) {
         this.playSound(SoundEvents.ENTITY_PANDA_STEP, 0.15F, 1.0F);
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.PANDA_ENTITIE;
     }
 
     @Override

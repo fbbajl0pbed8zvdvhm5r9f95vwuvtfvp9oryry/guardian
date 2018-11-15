@@ -147,9 +147,9 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    protected Identifier getDefaultLootTable() {
+    public Identifier getDefaultLootTable() {
         if (this.isSheared()) {
-            return BuiltInLootTables.SHEEP;
+            return this.getType().m_97928943();
         }
 
         switch (this.getColor()) {

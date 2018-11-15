@@ -52,18 +52,13 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockView.getMaxLight();
+    public boolean isCube(BlockState blockState) {
+        return true;
     }
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPE;
-    }
-
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
     }
 
     @Override

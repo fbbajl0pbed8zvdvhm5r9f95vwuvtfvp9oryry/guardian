@@ -6,8 +6,8 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class LavaLakeDecorator extends FeatureDecorator<LakeChanceDecoratorConfiguration> {
     public LavaLakeDecorator(Function<Dynamic<?>, ? extends LakeChanceDecoratorConfiguration> function) {
@@ -16,14 +16,14 @@ public class LavaLakeDecorator extends FeatureDecorator<LakeChanceDecoratorConfi
 
     public Stream<BlockPos> place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         LakeChanceDecoratorConfiguration lakeChanceDecoratorConfiguration,
         BlockPos blockPos
     ) {
         if (random.nextInt(lakeChanceDecoratorConfiguration.chance / 10) == 0) {
             int i = random.nextInt(16);
-            int j = random.nextInt(random.nextInt(chunkGenerator.getGenerationDepth() - 8) + 8);
+            int j = random.nextInt(random.nextInt(abstractChunkGenerator.m_00454496() - 8) + 8);
             int k = random.nextInt(16);
             if (j < worldAccess.getSeaLevel() || random.nextInt(lakeChanceDecoratorConfiguration.chance / 8) == 0) {
                 return Stream.of(blockPos.add(i, j, k));

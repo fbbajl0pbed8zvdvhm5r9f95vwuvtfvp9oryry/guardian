@@ -41,7 +41,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.ItemTags;
@@ -51,7 +50,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     private static final DataAttribute<Integer> STRENGTH = SyncedData.registerSerializer(LlamaEntity.class, DataSerializers.INTEGER);
@@ -299,11 +297,6 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
         if (soundEvent != null) {
             this.playSound(soundEvent, this.getSoundVolume(), this.getSoundPitch());
         }
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.LLAMA;
     }
 
     @Override

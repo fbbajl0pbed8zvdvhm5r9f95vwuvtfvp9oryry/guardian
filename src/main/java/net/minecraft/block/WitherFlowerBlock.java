@@ -25,9 +25,10 @@ public class WitherFlowerBlock extends FlowerBlock {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.down());
+        BlockPos blockPos2 = blockPos.down();
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
-        return blockState2.isFullBlock() && block != Blocks.END_GATEWAY;
+        return blockState2.isFullBlock(worldView, blockPos2) && block != Blocks.END_GATEWAY;
     }
 
     @Environment(EnvType.CLIENT)

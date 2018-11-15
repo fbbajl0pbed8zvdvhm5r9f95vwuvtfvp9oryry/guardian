@@ -4,13 +4,11 @@ import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_97772630;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.WorldAccess;
 
 public class GiantSpruceTreeFeature extends GiantTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultState();
@@ -24,91 +22,85 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature<FlowerConfiguration
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos) {
         int i = this.getRandomHeight(random);
-        if (!this.canGrowAt(worldAccess, blockPos, i)) {
+        if (!this.canGrowAt(c_97772630, blockPos, i)) {
             return false;
         }
 
-        this.placeLeaves(worldAccess, blockPos.getX(), blockPos.getZ(), blockPos.getY() + i, 0, random);
+        this.placeLeaves(c_97772630, blockPos.getX(), blockPos.getZ(), blockPos.getY() + i, 0, random);
 
         for (int j = 0; j < i; j++) {
-            BlockState blockState = worldAccess.getBlockState(blockPos.up(j));
-            if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                this.setBlockState(set, worldAccess, blockPos.up(j), this.log);
+            if (m_97620912(c_97772630, blockPos.up(j))) {
+                this.setBlockState(set, c_97772630, blockPos.up(j), this.log);
             }
 
             if (j < i - 1) {
-                blockState = worldAccess.getBlockState(blockPos.add(1, j, 0));
-                if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                    this.setBlockState(set, worldAccess, blockPos.add(1, j, 0), this.log);
+                if (m_97620912(c_97772630, blockPos.add(1, j, 0))) {
+                    this.setBlockState(set, c_97772630, blockPos.add(1, j, 0), this.log);
                 }
 
-                blockState = worldAccess.getBlockState(blockPos.add(1, j, 1));
-                if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                    this.setBlockState(set, worldAccess, blockPos.add(1, j, 1), this.log);
+                if (m_97620912(c_97772630, blockPos.add(1, j, 1))) {
+                    this.setBlockState(set, c_97772630, blockPos.add(1, j, 1), this.log);
                 }
 
-                blockState = worldAccess.getBlockState(blockPos.add(0, j, 1));
-                if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                    this.setBlockState(set, worldAccess, blockPos.add(0, j, 1), this.log);
+                if (m_97620912(c_97772630, blockPos.add(0, j, 1))) {
+                    this.setBlockState(set, c_97772630, blockPos.add(0, j, 1), this.log);
                 }
             }
         }
 
-        this.placeSoil(worldAccess, random, blockPos);
+        this.placeSoil(c_97772630, random, blockPos);
         return true;
     }
 
-    private void placeLeaves(WorldAccess worldAccess, int i, int j, int k, int l, Random random) {
+    private void placeLeaves(C_97772630 c_97772630, int i, int j, int k, int l, Random random) {
         int m = random.nextInt(5) + (this.sparseLeaves ? this.baseHeight : 3);
         int n = 0;
 
         for (int o = k - m; o <= k; o++) {
             int p = k - o;
             int q = l + MathHelper.floor((float)p / m * 3.5F);
-            this.placeLeavesRingStrict(worldAccess, new BlockPos(i, o, j), q + (p > 0 && q == n && (o & 1) == 0 ? 1 : 0));
+            this.placeLeavesRingStrict(c_97772630, new BlockPos(i, o, j), q + (p > 0 && q == n && (o & 1) == 0 ? 1 : 0));
             n = q;
         }
     }
 
-    public void placeSoil(WorldAccess worldAccess, Random random, BlockPos blockPos) {
-        this.placePodzolPatch(worldAccess, blockPos.west().north());
-        this.placePodzolPatch(worldAccess, blockPos.east(2).north());
-        this.placePodzolPatch(worldAccess, blockPos.west().south(2));
-        this.placePodzolPatch(worldAccess, blockPos.east(2).south(2));
+    public void placeSoil(C_97772630 c_97772630, Random random, BlockPos blockPos) {
+        this.placePodzolPatch(c_97772630, blockPos.west().north());
+        this.placePodzolPatch(c_97772630, blockPos.east(2).north());
+        this.placePodzolPatch(c_97772630, blockPos.west().south(2));
+        this.placePodzolPatch(c_97772630, blockPos.east(2).south(2));
 
         for (int i = 0; i < 5; i++) {
             int j = random.nextInt(64);
             int k = j % 8;
             int l = j / 8;
             if (k == 0 || k == 7 || l == 0 || l == 7) {
-                this.placePodzolPatch(worldAccess, blockPos.add(-3 + k, 0, -3 + l));
+                this.placePodzolPatch(c_97772630, blockPos.add(-3 + k, 0, -3 + l));
             }
         }
     }
 
-    private void placePodzolPatch(WorldAccess worldAccess, BlockPos blockPos) {
+    private void placePodzolPatch(C_97772630 c_97772630, BlockPos blockPos) {
         for (int i = -2; i <= 2; i++) {
             for (int j = -2; j <= 2; j++) {
                 if (Math.abs(i) != 2 || Math.abs(j) != 2) {
-                    this.placePodzol(worldAccess, blockPos.add(i, 0, j));
+                    this.placePodzol(c_97772630, blockPos.add(i, 0, j));
                 }
             }
         }
     }
 
-    private void placePodzol(WorldAccess worldAccess, BlockPos blockPos) {
+    private void placePodzol(C_97772630 c_97772630, BlockPos blockPos) {
         for (int i = 2; i >= -3; i--) {
             BlockPos blockPos2 = blockPos.up(i);
-            BlockState blockState = worldAccess.getBlockState(blockPos2);
-            Block block = blockState.getBlock();
-            if (block == Blocks.GRASS_BLOCK || Block.isDirt(block)) {
-                this.setBlockState(worldAccess, blockPos2, PODZOL);
+            if (m_59136815(c_97772630, blockPos2)) {
+                this.setBlockState(c_97772630, blockPos2, PODZOL);
                 break;
             }
 
-            if (!blockState.isAir() && i < 0) {
+            if (!m_65628508(c_97772630, blockPos2) && i < 0) {
                 break;
             }
         }

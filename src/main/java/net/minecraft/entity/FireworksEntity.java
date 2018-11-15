@@ -178,8 +178,8 @@ public class FireworksEntity extends Entity {
             this.lastYaw += 360.0F;
         }
 
-        this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
-        this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
+        this.pitch = MathHelper.m_59757993(0.2F, this.lastPitch, this.pitch);
+        this.yaw = MathHelper.m_59757993(0.2F, this.lastYaw, this.yaw);
         if (this.age == 0 && !this.isSilent()) {
             this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_FIREWORK_LAUNCH, SoundCategory.AMBIENT, 3.0F, 1.0F);
         }

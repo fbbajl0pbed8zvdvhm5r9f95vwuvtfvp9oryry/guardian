@@ -41,9 +41,9 @@ public class Camera {
     }
 
     public static Vec3d getPos(Entity entity, double d) {
-        double e = entity.lastX + (entity.x - entity.lastX) * d;
-        double f = entity.lastY + (entity.y - entity.lastY) * d;
-        double g = entity.lastZ + (entity.z - entity.lastZ) * d;
+        double e = MathHelper.m_23874002(d, entity.lastX, entity.x);
+        double f = MathHelper.m_23874002(d, entity.lastY, entity.y);
+        double g = MathHelper.m_23874002(d, entity.lastZ, entity.z);
         double h = e + offset.x;
         double i = f + offset.y;
         double j = g + offset.z;

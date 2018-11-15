@@ -32,6 +32,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
+import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -1181,7 +1182,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 || i == 9 && blockEntity instanceof SignBlockEntity
                 || i == 10 && blockEntity instanceof ShulkerBoxBlockEntity
                 || i == 11 && blockEntity instanceof BedBlockEntity
-                || i == 5 && blockEntity instanceof ConduitBlockEntity) {
+                || i == 5 && blockEntity instanceof ConduitBlockEntity
+                || i == 12 && blockEntity instanceof JigsawBlockEntity) {
                 blockEntity.readNbt(blockEntityUpdateS2CPacket.getNbt());
             }
 

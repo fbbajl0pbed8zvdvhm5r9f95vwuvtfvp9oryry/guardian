@@ -36,11 +36,6 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         if (!world.isClient
             && !entity.isRiding()

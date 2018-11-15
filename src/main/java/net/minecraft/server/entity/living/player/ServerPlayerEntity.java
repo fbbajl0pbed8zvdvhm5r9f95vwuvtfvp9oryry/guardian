@@ -12,9 +12,7 @@ import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
-import net.minecraft.block.WallBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -93,6 +91,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
@@ -701,7 +700,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 BlockPos blockPos2 = blockPos.down();
                 BlockState blockState2 = this.world.getBlockState(blockPos2);
                 Block block = blockState2.getBlock();
-                if (block instanceof FenceBlock || block instanceof WallBlock || block instanceof FenceGateBlock) {
+                if (block.is(BlockTags.FENCES) || block.is(BlockTags.WALLS) || block instanceof FenceGateBlock) {
                     blockPos = blockPos2;
                     blockState = blockState2;
                 }

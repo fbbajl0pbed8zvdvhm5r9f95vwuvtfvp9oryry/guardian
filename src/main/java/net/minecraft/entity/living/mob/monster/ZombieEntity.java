@@ -46,7 +46,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -58,7 +57,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombieEntity extends MonsterEntity {
     protected static final EntityAttribute REINFORCEMENTS_ATTRIBUTE = new RangedEntityAttribute(null, "zombie.spawnReinforcements", 0.0, 0.0, 1.0)
@@ -310,7 +308,8 @@ public class ZombieEntity extends MonsterEntity {
                     int m = i + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                     int n = j + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                     int o = k + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
-                    if (this.world.getBlockState(new BlockPos(m, n - 1, o)).isFullBlock() && this.world.getRawBrightness(new BlockPos(m, n, o)) < 10) {
+                    BlockPos blockPos = new BlockPos(m, n - 1, o);
+                    if (this.world.getBlockState(blockPos).isFullBlock(this.world, blockPos) && this.world.getRawBrightness(new BlockPos(m, n, o)) < 10) {
                         zombieEntity.setPosition(m, n, o);
                         if (!this.world.isPlayerWithinRange(m, n, o, 7.0)
                             && this.world.isUnobstructed(zombieEntity, zombieEntity.getShape())
@@ -375,11 +374,6 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     public MobType getMobType() {
         return MobType.UNDEAD;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.ZOMBIE;
     }
 
     @Override

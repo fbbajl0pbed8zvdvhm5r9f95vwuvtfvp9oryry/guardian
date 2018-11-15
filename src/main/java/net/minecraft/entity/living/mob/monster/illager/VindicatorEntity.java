@@ -25,7 +25,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -33,7 +32,6 @@ import net.minecraft.unmapped.C_31453009;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class VindicatorEntity extends IllagerEntity {
     private boolean isJohnny;
@@ -71,11 +69,6 @@ public class VindicatorEntity extends IllagerEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.VINDICATION_ILLAGER;
     }
 
     @Environment(EnvType.CLIENT)

@@ -95,14 +95,14 @@ public class EnderEyeEntity extends Entity {
             this.lastYaw += 360.0F;
         }
 
-        this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
-        this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
+        this.pitch = MathHelper.m_59757993(0.2F, this.lastPitch, this.pitch);
+        this.yaw = MathHelper.m_59757993(0.2F, this.lastYaw, this.yaw);
         if (!this.world.isClient) {
             double d = this.targetX - this.x;
             double e = this.targetZ - this.z;
             float g = (float)Math.sqrt(d * d + e * e);
             float h = (float)MathHelper.fastAtan2(e, d);
-            double i = f + (g - f) * 0.0025;
+            double i = MathHelper.m_23874002(0.0025, f, g);
             if (g < 1.0F) {
                 i *= 0.8;
                 this.velocityY *= 0.8;

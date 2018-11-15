@@ -49,14 +49,12 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class WolfEntity extends TameableEntity {
     private static final DataAttribute<Float> HEALTH = SyncedData.registerSerializer(WolfEntity.class, DataSerializers.FLOAT);
@@ -187,11 +185,6 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.WOLF;
-    }
-
-    @Override
     public void mobTick() {
         super.mobTick();
         if (!this.world.isClient && this.wet && !this.shaking && !this.isNavigating() && this.onGround) {
@@ -255,12 +248,12 @@ public class WolfEntity extends TameableEntity {
 
     @Environment(EnvType.CLIENT)
     public float getShakeProgress(float f) {
-        return 0.75F + (this.lastShakeProgress + (this.shakeProgress - this.lastShakeProgress) * f) / 2.0F * 0.25F;
+        return 0.75F + MathHelper.m_59757993(f, this.lastShakeProgress, this.shakeProgress) / 2.0F * 0.25F;
     }
 
     @Environment(EnvType.CLIENT)
     public float getShakeAngle(float f, float g) {
-        float h = (this.lastShakeProgress + (this.shakeProgress - this.lastShakeProgress) * f + g) / 1.8F;
+        float h = (MathHelper.m_59757993(f, this.lastShakeProgress, this.shakeProgress) + g) / 1.8F;
         if (h < 0.0F) {
             h = 0.0F;
         } else if (h > 1.0F) {
@@ -272,7 +265,7 @@ public class WolfEntity extends TameableEntity {
 
     @Environment(EnvType.CLIENT)
     public float getHeadRollAngle(float f) {
-        return (this.lastHeadRollAngle + (this.headRollAngle - this.lastHeadRollAngle) * f) * 0.15F * (float) Math.PI;
+        return MathHelper.m_59757993(f, this.lastHeadRollAngle, this.headRollAngle) * 0.15F * (float) Math.PI;
     }
 
     @Override

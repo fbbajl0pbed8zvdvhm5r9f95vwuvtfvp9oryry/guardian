@@ -32,11 +32,6 @@ public class BubbleColumnBlock extends Block implements Bucketable {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         BlockState blockState2 = world.getBlockState(blockPos.up());
         if (blockState2.isAir()) {

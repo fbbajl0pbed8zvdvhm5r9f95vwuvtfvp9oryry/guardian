@@ -31,11 +31,6 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
         return SHAPE;
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {

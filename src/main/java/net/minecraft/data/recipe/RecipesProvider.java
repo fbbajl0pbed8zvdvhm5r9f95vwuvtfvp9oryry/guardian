@@ -3517,6 +3517,15 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("#")
             .m_16651950("has_stone_pickaxe", this.m_04657628(Items.STONE_PICKAXE))
             .m_41812560(consumer);
+        C_16925493.m_82278975(Blocks.LANTERN)
+            .m_43077635('#', Items.TORCH)
+            .m_43077635('X', Items.IRON_NUGGET)
+            .m_40798787("XXX")
+            .m_40798787("X#X")
+            .m_40798787("XXX")
+            .m_16651950("has_iron_nugget", this.m_04657628(Items.IRON_NUGGET))
+            .m_16651950("has_iron_ingot", this.m_04657628(Items.IRON_INGOT))
+            .m_41812560(consumer);
         C_23676216.m_70851175(Blocks.TRAPPED_CHEST)
             .m_79935164(Blocks.CHEST)
             .m_79935164(Blocks.TRIPWIRE_HOOK)

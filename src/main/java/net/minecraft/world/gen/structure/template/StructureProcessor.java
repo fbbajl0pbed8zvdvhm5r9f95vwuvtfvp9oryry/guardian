@@ -7,7 +7,11 @@ import net.minecraft.world.WorldView;
 public interface StructureProcessor {
     @Nullable
     StructureTemplate.StructureBlock process(
-        WorldView worldView, BlockPos blockPos, StructureTemplate.StructureBlock structureBlock, StructurePlaceSettings structurePlaceSettings
+        WorldView worldView,
+        BlockPos blockPos,
+        StructureTemplate.StructureBlock structureBlock,
+        StructureTemplate.StructureBlock structureBlock2,
+        StructurePlaceSettings structurePlaceSettings
     );
 }
 

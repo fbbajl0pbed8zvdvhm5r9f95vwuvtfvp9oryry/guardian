@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -34,12 +35,12 @@ public class EntityPickupParticle extends Particle {
         double d = this.entity.x;
         double e = this.entity.y;
         double m = this.entity.z;
-        double n = this.collector.prevX + (this.collector.x - this.collector.prevX) * f;
-        double o = this.collector.prevY + (this.collector.y - this.collector.prevY) * f + this.offsetY;
-        double p = this.collector.prevZ + (this.collector.z - this.collector.prevZ) * f;
-        double q = d + (n - d) * l;
-        double r = e + (o - e) * l;
-        double s = m + (p - m) * l;
+        double n = MathHelper.m_23874002(f, this.collector.prevX, this.collector.x);
+        double o = MathHelper.m_23874002(f, this.collector.prevY, this.collector.y) + this.offsetY;
+        double p = MathHelper.m_23874002(f, this.collector.prevZ, this.collector.z);
+        double q = MathHelper.m_23874002(l, d, n);
+        double r = MathHelper.m_23874002(l, e, o);
+        double s = MathHelper.m_23874002(l, m, p);
         int t = this.getLightColor(f);
         int u = t % 65536;
         int v = t / 65536;

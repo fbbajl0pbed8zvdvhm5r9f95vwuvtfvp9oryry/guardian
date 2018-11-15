@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.BlockParticleOptions;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -76,9 +77,9 @@ public class BlockParticle extends Particle {
             o = this.sprite.getV((this.offsetV + 1.0F) / 4.0F * 16.0F);
         }
 
-        float q = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
-        float r = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
-        float s = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
+        float q = (float)(MathHelper.m_23874002(f, this.lastX, this.x) - lerpCameraX);
+        float r = (float)(MathHelper.m_23874002(f, this.lastY, this.y) - lerpCameraY);
+        float s = (float)(MathHelper.m_23874002(f, this.lastZ, this.z) - lerpCameraZ);
         int t = this.getLightColor(f);
         int u = t >> 16 & 65535;
         int v = t & 65535;

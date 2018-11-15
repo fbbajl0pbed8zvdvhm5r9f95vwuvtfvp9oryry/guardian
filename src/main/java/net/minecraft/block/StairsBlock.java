@@ -23,7 +23,6 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.unmapped.C_95330409;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockBiomeView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -95,8 +94,8 @@ public class StairsBlock extends Block implements C_95330409 {
     }
 
     @Override
-    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockView.getMaxLight();
+    public boolean isCube(BlockState blockState) {
+        return true;
     }
 
     @Override
@@ -132,11 +131,6 @@ public class StairsBlock extends Block implements C_95330409 {
         }
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
@@ -151,12 +145,6 @@ public class StairsBlock extends Block implements C_95330409 {
     @Override
     public void onBroken(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
         this.baseBlock.onBroken(worldAccess, blockPos, blockState);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getLightColor(BlockState blockState, BlockBiomeView blockBiomeView, BlockPos blockPos) {
-        return this.baseState.getLightColor(blockBiomeView, blockPos);
     }
 
     @Override
@@ -230,7 +218,7 @@ public class StairsBlock extends Block implements C_95330409 {
     }
 
     @Override
-    public boolean isFullBlock(BlockState blockState) {
+    public boolean isFullBlock(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.get(HALF) == StairHalf.TOP;
     }
 

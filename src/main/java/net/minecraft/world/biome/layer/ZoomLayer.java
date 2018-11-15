@@ -1,7 +1,6 @@
 package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.area.Area;
-import net.minecraft.world.biome.area.ParentArea;
 import net.minecraft.world.biome.context.BigContext;
 import net.minecraft.world.biome.layer.traits.AreaTransformer1;
 
@@ -18,46 +17,39 @@ public enum ZoomLayer implements AreaTransformer1 {
     }
 
     @Override
-    public ParentArea transformParentArea(ParentArea parentArea) {
-        int i = parentArea.getX() >> 1;
-        int j = parentArea.getZ() >> 1;
-        int k = (parentArea.getSizeX() >> 1) + 3;
-        int l = (parentArea.getSizeZ() >> 1) + 3;
-        return new ParentArea(i, j, k, l);
+    public int m_60218338(int i) {
+        return i >> 1;
     }
 
     @Override
-    public int applyPixel(BigContext<?> bigContext, ParentArea parentArea, Area area, int i, int j) {
-        int k = parentArea.getX() >> 1;
-        int l = parentArea.getZ() >> 1;
-        int m = i + parentArea.getX();
-        int n = j + parentArea.getZ();
-        int o = (m >> 1) - k;
-        int p = o + 1;
-        int q = (n >> 1) - l;
-        int r = q + 1;
-        int s = area.get(o, q);
-        bigContext.initRandom(m >> 1 << 1, n >> 1 << 1);
-        int t = m & 1;
-        int u = n & 1;
-        if (t == 0 && u == 0) {
-            return s;
+    public int m_83533959(int i) {
+        return i >> 1;
+    }
+
+    @Override
+    public int applyPixel(BigContext<?> bigContext, Area area, int i, int j) {
+        int k = area.get(this.m_60218338(i), this.m_83533959(j));
+        bigContext.initRandom(i >> 1 << 1, j >> 1 << 1);
+        int l = i & 1;
+        int m = j & 1;
+        if (l == 0 && m == 0) {
+            return k;
         }
 
-        int v = area.get(o, r);
-        int w = bigContext.pickInt(s, v);
-        if (t == 0 && u == 1) {
-            return w;
+        int n = area.get(this.m_60218338(i), this.m_83533959(j + 1));
+        int o = bigContext.pickInt(k, n);
+        if (l == 0 && m == 1) {
+            return o;
         }
 
-        int x = area.get(p, q);
-        int y = bigContext.pickInt(s, x);
-        if (t == 1 && u == 0) {
-            return y;
+        int p = area.get(this.m_60218338(i + 1), this.m_83533959(j));
+        int q = bigContext.pickInt(k, p);
+        if (l == 1 && m == 0) {
+            return q;
         }
 
-        int z = area.get(p, r);
-        return this.getModeOrRandom(bigContext, s, x, v, z);
+        int r = area.get(this.m_60218338(i + 1), this.m_83533959(j + 1));
+        return this.getModeOrRandom(bigContext, k, p, n, r);
     }
 
     protected int getModeOrRandom(BigContext<?> bigContext, int i, int j, int k, int l) {

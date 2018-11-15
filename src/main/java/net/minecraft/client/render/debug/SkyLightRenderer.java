@@ -24,9 +24,9 @@ public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
     public void render(float f, long l) {
         PlayerEntity playerEntity = this.minecraft.player;
         World world = this.minecraft.world;
-        double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
-        double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
-        double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
+        double d = MathHelper.m_23874002(f, playerEntity.prevX, playerEntity.x);
+        double e = MathHelper.m_23874002(f, playerEntity.prevY, playerEntity.y);
+        double g = MathHelper.m_23874002(f, playerEntity.prevZ, playerEntity.z);
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(

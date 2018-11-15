@@ -32,6 +32,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -99,11 +100,11 @@ public class BlockEntityRenderDispatcher {
         this.camera = entity;
         this.textRenderer = textRenderer;
         this.crosshairTarget = hitResult;
-        this.cameraYaw = entity.lastYaw + (entity.yaw - entity.lastYaw) * f;
-        this.cameraPitch = entity.lastPitch + (entity.pitch - entity.lastPitch) * f;
-        this.cameraX = entity.prevX + (entity.x - entity.prevX) * f;
-        this.cameraY = entity.prevY + (entity.y - entity.prevY) * f;
-        this.cameraZ = entity.prevZ + (entity.z - entity.prevZ) * f;
+        this.cameraYaw = MathHelper.m_59757993(f, entity.lastYaw, entity.yaw);
+        this.cameraPitch = MathHelper.m_59757993(f, entity.lastPitch, entity.pitch);
+        this.cameraX = MathHelper.m_23874002(f, entity.prevX, entity.x);
+        this.cameraY = MathHelper.m_23874002(f, entity.prevY, entity.y);
+        this.cameraZ = MathHelper.m_23874002(f, entity.prevZ, entity.z);
     }
 
     public void render(BlockEntity blockEntity, float f, int i) {

@@ -135,11 +135,6 @@ public class TurtleEggBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.get(EGGS) > 1 ? MULTIPLE_SHAPE : ONE_SHAPE;
     }

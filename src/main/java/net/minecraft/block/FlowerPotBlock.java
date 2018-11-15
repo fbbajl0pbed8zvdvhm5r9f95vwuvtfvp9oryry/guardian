@@ -42,11 +42,6 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean use(
         BlockState blockState,
         World world,

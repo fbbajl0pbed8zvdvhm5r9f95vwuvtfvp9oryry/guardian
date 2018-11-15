@@ -7,6 +7,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -59,9 +60,9 @@ public class DragonEggBlock extends FallingBlock {
                         float f = (world.random.nextFloat() - 0.5F) * 0.2F;
                         float g = (world.random.nextFloat() - 0.5F) * 0.2F;
                         float h = (world.random.nextFloat() - 0.5F) * 0.2F;
-                        double e = blockPos2.getX() + (blockPos.getX() - blockPos2.getX()) * d + (world.random.nextDouble() - 0.5) + 0.5;
-                        double k = blockPos2.getY() + (blockPos.getY() - blockPos2.getY()) * d + world.random.nextDouble() - 0.5;
-                        double l = blockPos2.getZ() + (blockPos.getZ() - blockPos2.getZ()) * d + (world.random.nextDouble() - 0.5) + 0.5;
+                        double e = MathHelper.m_23874002(d, blockPos2.getX(), blockPos.getX()) + (world.random.nextDouble() - 0.5) + 0.5;
+                        double k = MathHelper.m_23874002(d, blockPos2.getY(), blockPos.getY()) + world.random.nextDouble() - 0.5;
+                        double l = MathHelper.m_23874002(d, blockPos2.getZ(), blockPos.getZ()) + (world.random.nextDouble() - 0.5) + 0.5;
                         world.addParticle(ParticleTypes.PORTAL, e, k, l, f, g, h);
                     }
                 } else {
@@ -77,11 +78,6 @@ public class DragonEggBlock extends FallingBlock {
     @Override
     public int getTickRate(WorldView worldView) {
         return 5;
-    }
-
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
     }
 
     @Override

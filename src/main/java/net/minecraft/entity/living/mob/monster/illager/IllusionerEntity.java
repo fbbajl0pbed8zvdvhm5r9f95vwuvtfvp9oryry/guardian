@@ -30,7 +30,6 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
@@ -42,7 +41,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class IllusionerEntity extends IllagerSpellcaster implements RangedAttackMob {
     private int mirrorSpellTimer;
@@ -96,11 +94,6 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.EMPTY;
     }
 
     @Environment(EnvType.CLIENT)

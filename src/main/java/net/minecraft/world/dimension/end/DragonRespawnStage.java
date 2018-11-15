@@ -7,8 +7,8 @@ import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_24859560;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 
@@ -67,7 +67,7 @@ public enum DragonRespawnStage {
                         Feature.END_ISLAND
                             .place(
                                 serverWorld,
-                                (ChunkGenerator<? extends ChunkGeneratorSettings>)serverWorld.getChunkSource().getGenerator(),
+                                (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)serverWorld.getChunkSource().getGenerator(),
                                 new Random(),
                                 new BlockPos(c_52940601.m_86529852(), 45, c_52940601.m_55769364()),
                                 c_24859560

@@ -1,0 +1,21 @@
+package net.minecraft.unmapped;
+
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
+import java.util.Map;
+import java.util.function.Supplier;
+import net.minecraft.util.datafix.NamespacedSchema;
+
+public class C_19879216 extends NamespacedSchema {
+    public C_19879216(int i, Schema schema) {
+        super(i, schema);
+    }
+
+    @Override
+    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
+        Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
+        schema.registerSimple(map, "minecraft:jigsaw");
+        return map;
+    }
+}
+

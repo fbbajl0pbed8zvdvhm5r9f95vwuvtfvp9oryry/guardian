@@ -363,6 +363,16 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.WHITE_BED,
                 Blocks.YELLOW_BED
             );
+        this.getBuilder(BlockTags.FENCES)
+            .add(
+                Blocks.NETHER_BRICK_FENCE,
+                Blocks.FENCE,
+                Blocks.ACACIA_FENCE,
+                Blocks.DARK_OAK_FENCE,
+                Blocks.SPRUCE_FENCE,
+                Blocks.BIRCH_FENCE,
+                Blocks.JUNGLE_FENCE
+            );
     }
 
     @Override

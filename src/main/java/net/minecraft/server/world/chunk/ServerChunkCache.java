@@ -53,8 +53,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.ImposterProtoChunk;
@@ -73,7 +73,7 @@ public class ServerChunkCache extends ChunkSource {
     public static final int f_31875654 = 33 + ChunkStatus.m_25463468();
     private static final ChunkStatus[] f_04831459 = ChunkStatus.values();
     private final ServerChunkCache.C_58751600 f_08976720;
-    private final ChunkGenerator<?> generator;
+    private final AbstractChunkGenerator<?> generator;
     private final ChunkStorage storage;
     private final World world;
     private final Thread f_48585882;
@@ -99,10 +99,10 @@ public class ServerChunkCache extends ChunkSource {
     private boolean f_83678066 = true;
     private boolean f_11324694 = true;
 
-    public ServerChunkCache(World world, ChunkStorage chunkStorage, ChunkGenerator<?> chunkGenerator, int i, int j) {
+    public ServerChunkCache(World world, ChunkStorage chunkStorage, AbstractChunkGenerator<?> abstractChunkGenerator, int i, int j) {
         this.world = world;
         this.storage = chunkStorage;
-        this.generator = chunkGenerator;
+        this.generator = abstractChunkGenerator;
         this.f_48585882 = Thread.currentThread();
         if (j <= 0) {
             this.f_36363284 = MoreExecutors.newDirectExecutorService();
@@ -323,6 +323,10 @@ public class ServerChunkCache extends ChunkSource {
         }
 
         return null;
+    }
+
+    public World m_75338665() {
+        return this.world;
     }
 
     public boolean m_92360948() {
@@ -663,7 +667,7 @@ public class ServerChunkCache extends ChunkSource {
                 if (worldChunk != null) {
                     chunkHolder.sendChanges(worldChunk, this.f_26066649);
                     ChunkPos chunkPos = chunkHolder.getPos();
-                    if (!this.f_41747219.m_31487869(chunkPos.toLong()).anyMatch(serverPlayerEntity -> m_70697620(chunkPos, serverPlayerEntity) >= 16384.0)) {
+                    if (!this.f_41747219.m_31487869(chunkPos.toLong()).noneMatch(serverPlayerEntity -> m_70697620(chunkPos, serverPlayerEntity) < 16384.0)) {
                         worldChunk.setInhabitedTime(worldChunk.getInhabitedTime() + m);
                         if (bl2 && (this.f_83678066 || this.f_11324694) && this.world.getWorldBorder().contains(worldChunk.getPos())) {
                             this.world.m_29372137().push("spawner");
@@ -690,7 +694,7 @@ public class ServerChunkCache extends ChunkSource {
 
             this.world.m_29372137().pop();
             if (bl2) {
-                this.generator.tickSpawners(this.world, this.f_83678066, this.f_11324694);
+                this.generator.m_24100391(this.world, this.f_83678066, this.f_11324694);
             }
         }
     }
@@ -701,7 +705,7 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     @Override
-    public ChunkGenerator<?> getGenerator() {
+    public AbstractChunkGenerator<?> getGenerator() {
         return this.generator;
     }
 

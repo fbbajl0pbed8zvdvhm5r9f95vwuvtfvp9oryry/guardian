@@ -1,15 +1,15 @@
 package net.minecraft.unmapped;
 
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -23,7 +23,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.HeightMap;
-import org.apache.commons.lang3.tuple.Pair;
 
 public abstract class C_83927892 extends MonsterEntity {
     private BlockPos f_29283287;
@@ -37,7 +36,7 @@ public abstract class C_83927892 extends MonsterEntity {
     @Override
     protected void initGoals() {
         super.initGoals();
-        this.goalSelector.addGoal(4, new C_83927892.C_97246172<>(this, 0.7));
+        this.goalSelector.addGoal(4, new C_83927892.C_97246172<>(this, 0.7, 0.595));
     }
 
     @Override
@@ -77,16 +76,21 @@ public abstract class C_83927892 extends MonsterEntity {
             this.setInventoryDropChances(EquipmentSlot.HEAD, 2.0F);
         }
 
+        if (c_31453009 == C_31453009.PATROL) {
+            this.f_05199531 = true;
+        }
+
         return super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
     }
 
     @Override
-    public boolean canDespawn() {
-        return !this.f_05199531;
+    public boolean canDespawn(double d) {
+        return !this.f_05199531 || d > 16384.0;
     }
 
     private void m_84937317(BlockPos blockPos) {
         this.f_29283287 = blockPos;
+        this.f_05199531 = true;
     }
 
     public BlockPos m_07892902() {
@@ -99,6 +103,7 @@ public abstract class C_83927892 extends MonsterEntity {
 
     public void m_03458285(boolean bl) {
         this.f_54051829 = bl;
+        this.f_05199531 = true;
     }
 
     public boolean m_02004831() {
@@ -113,24 +118,17 @@ public abstract class C_83927892 extends MonsterEntity {
     private static ItemStack m_96820195() {
         ItemStack itemStack = new ItemStack(Items.WHITE_BANNER);
         NbtCompound nbtCompound = itemStack.getOrCreateNbt("BlockEntityTag");
-        NbtList nbtList = new NbtList();
+        NbtList nbtList = new BannerPattern.C_20358413()
+            .m_29589006(BannerPattern.RHOMBUS_MIDDLE, DyeColor.CYAN)
+            .m_29589006(BannerPattern.STRIP_BOTTOM, DyeColor.SILVER)
+            .m_29589006(BannerPattern.STRIPE_CENTER, DyeColor.GRAY)
+            .m_29589006(BannerPattern.BORDER, DyeColor.SILVER)
+            .m_29589006(BannerPattern.STRIPE_MIDDLE, DyeColor.BLACK)
+            .m_29589006(BannerPattern.HALF_HORIZONTAL, DyeColor.SILVER)
+            .m_29589006(BannerPattern.CIRCLE_MIDDLE, DyeColor.SILVER)
+            .m_29589006(BannerPattern.BORDER, DyeColor.BLACK)
+            .m_85416984();
         nbtCompound.put("Patterns", nbtList);
-        List<Pair<String, Integer>> list = new LinkedList<>();
-        list.add(Pair.of("mr", 9));
-        list.add(Pair.of("bs", 8));
-        list.add(Pair.of("cs", 7));
-        list.add(Pair.of("bo", 8));
-        list.add(Pair.of("ms", 15));
-        list.add(Pair.of("hh", 8));
-        list.add(Pair.of("mc", 8));
-
-        for (Pair<String, Integer> pair : list) {
-            NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound2.putString("Pattern", pair.getLeft());
-            nbtCompound2.putInt("Color", pair.getRight());
-            nbtList.add(nbtCompound2);
-        }
-
         itemStack.setHoverName(new TranslatableText("block.minecraft.illager_banner").setFormatting(Formatting.GOLD));
         return itemStack;
     }
@@ -138,10 +136,12 @@ public abstract class C_83927892 extends MonsterEntity {
     public static class C_97246172<T extends C_83927892> extends Goal {
         private final T f_92459570;
         private final double f_28202251;
+        private final double f_05518333;
 
-        public C_97246172(T c_83927892, double d) {
+        public C_97246172(T c_83927892, double d, double e) {
             this.f_92459570 = c_83927892;
             this.f_28202251 = d;
+            this.f_05518333 = e;
             this.setControls(1);
         }
 
@@ -161,11 +161,8 @@ public abstract class C_83927892 extends MonsterEntity {
         @Override
         public void tick() {
             boolean bl = this.f_92459570.m_02004831();
-            if (bl && this.f_92459570.getRandom().nextInt(500) == 0) {
-                this.m_09422960();
-            }
-
-            if (!this.f_92459570.isNavigating()) {
+            PathNavigation pathNavigation = this.f_92459570.getNavigation();
+            if (pathNavigation.isDone()) {
                 double d = this.f_92459570.getSquaredDistanceTo(this.f_92459570.m_07892902());
                 if (bl && !(d >= 100.0)) {
                     this.f_92459570.m_42342149();
@@ -177,17 +174,13 @@ public abstract class C_83927892 extends MonsterEntity {
                     Vec3d vec3d4 = vec3d.subtract(vec3d2).normalize().scale(10.0).add(vec3d2);
                     BlockPos blockPos = new BlockPos((int)vec3d4.x, (int)vec3d4.y, (int)vec3d4.z);
                     blockPos = this.f_92459570.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
-                    if (!this.f_92459570.getNavigation().moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), this.f_28202251)) {
+                    if (!pathNavigation.moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), bl ? this.f_05518333 : this.f_28202251)) {
                         this.m_09422960();
                     } else if (bl) {
-                        for (PathFinderMobEntity pathFinderMobEntity : this.f_92459570
+                        for (C_83927892 c_83927892 : this.f_92459570
                             .world
-                            .getEntities(
-                                PathFinderMobEntity.class,
-                                this.f_92459570.getShape().expand(16.0),
-                                pathFinderMobEntityx -> pathFinderMobEntityx instanceof C_83927892 && !((C_83927892)pathFinderMobEntityx).m_02004831()
-                            )) {
-                            ((C_83927892)pathFinderMobEntity).m_84937317(blockPos);
+                            .getEntities(C_83927892.class, this.f_92459570.getShape().expand(16.0), c_83927892x -> !c_83927892x.m_02004831())) {
+                            c_83927892.m_84937317(blockPos);
                         }
                     }
                 }

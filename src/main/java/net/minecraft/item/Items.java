@@ -594,6 +594,7 @@ public class Items {
     public static final Item REPEATER = m_36770979(Blocks.REPEATER, CreativeModeTab.REDSTONE);
     public static final Item COMPARATOR = m_36770979(Blocks.COMPARATOR, CreativeModeTab.REDSTONE);
     public static final Item STRUCTURE_BLOCK = m_62370236(new ShulkerBoxItem(Blocks.STRUCTURE_BLOCK, new Item.Properties().rarity(Rarity.EPIC)));
+    public static final Item JIGSAW = m_62370236(new ShulkerBoxItem(Blocks.JIGSAW, new Item.Properties().rarity(Rarity.EPIC)));
     public static final Item TURTLE_HELMET = m_15523418(
         "turtle_helmet", new ArmorItem(BuiltInArmorTiers.TURTLE, EquipmentSlot.HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
     );
@@ -1497,6 +1498,7 @@ public class Items {
     public static final Item SMITHING_TABLE = m_36770979(Blocks.SMITHING_TABLE, CreativeModeTab.DECORATIONS);
     public static final Item STONECUTTER = m_36770979(Blocks.STONECUTTER, CreativeModeTab.DECORATIONS);
     public static final Item BELL = m_36770979(Blocks.BELL, CreativeModeTab.DECORATIONS);
+    public static final Item LANTERN = m_36770979(Blocks.LANTERN, CreativeModeTab.DECORATIONS);
 
     private static Item m_61994509(Block block) {
         return m_62370236(new BlockItem(block, new Item.Properties()));

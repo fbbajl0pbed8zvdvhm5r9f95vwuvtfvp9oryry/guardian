@@ -21,6 +21,7 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 
 public class MovingBlockEntity extends BlockEntity implements Tickable {
@@ -71,7 +72,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
             f = 1.0F;
         }
 
-        return this.lastProgress + (this.progress - this.lastProgress) * f;
+        return MathHelper.m_59757993(f, this.lastProgress, this.progress);
     }
 
     @Environment(EnvType.CLIENT)

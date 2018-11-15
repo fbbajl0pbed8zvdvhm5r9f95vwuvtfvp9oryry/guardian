@@ -4,11 +4,9 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SalmonEntity extends SchoolingFishEntity {
     public SalmonEntity(World world) {
@@ -19,11 +17,6 @@ public class SalmonEntity extends SchoolingFishEntity {
     @Override
     public int getShoalMaxSize() {
         return 5;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.SALMON;
     }
 
     @Override

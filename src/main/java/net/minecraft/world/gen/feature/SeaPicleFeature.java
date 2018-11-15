@@ -8,7 +8,7 @@ import net.minecraft.block.SeaPickleBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
 
 public class SeaPicleFeature extends Feature<SeaPicleConfiguration> {
@@ -17,7 +17,11 @@ public class SeaPicleFeature extends Feature<SeaPicleConfiguration> {
     }
 
     public boolean place(
-        WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, Random random, BlockPos blockPos, SeaPicleConfiguration seaPicleConfiguration
+        WorldAccess worldAccess,
+        AbstractChunkGenerator<?> abstractChunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        SeaPicleConfiguration seaPicleConfiguration
     ) {
         int i = 0;
 

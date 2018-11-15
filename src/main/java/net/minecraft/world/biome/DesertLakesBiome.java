@@ -269,7 +269,7 @@ public final class DesertLakesBiome extends Biome {
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE, 19, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE_VILLAGER, 1, 1, 1));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.HUSK, 80, 4, 4));
-        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ILLAGER_BEAST, 3, 1, 1));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.PILLAGER, 1, 1, 1));
     }
 }
 

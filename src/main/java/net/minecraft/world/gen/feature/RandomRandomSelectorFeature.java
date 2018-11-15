@@ -6,8 +6,8 @@ import java.util.function.Function;
 import net.minecraft.unmapped.C_62232938;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class RandomRandomSelectorFeature extends Feature<RandomRandomSelectorConfiguration> {
     public RandomRandomSelectorFeature(Function<Dynamic<?>, ? extends RandomRandomSelectorConfiguration> function) {
@@ -16,7 +16,7 @@ public class RandomRandomSelectorFeature extends Feature<RandomRandomSelectorCon
 
     public boolean place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         BlockPos blockPos,
         RandomRandomSelectorConfiguration randomRandomSelectorConfiguration
@@ -26,7 +26,7 @@ public class RandomRandomSelectorFeature extends Feature<RandomRandomSelectorCon
         for (int j = 0; j < i; j++) {
             int k = random.nextInt(randomRandomSelectorConfiguration.features.size());
             C_62232938<?> c_62232938 = randomRandomSelectorConfiguration.features.get(k);
-            c_62232938.m_81244591(worldAccess, chunkGenerator, random, blockPos);
+            c_62232938.m_81244591(worldAccess, abstractChunkGenerator, random, blockPos);
         }
 
         return true;

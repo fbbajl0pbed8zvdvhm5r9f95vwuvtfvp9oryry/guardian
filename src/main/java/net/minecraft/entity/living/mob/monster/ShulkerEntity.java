@@ -33,7 +33,6 @@ import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -46,7 +45,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ShulkerEntity extends GolemEntity implements Monster {
     private static final UUID ARMOR_BONUS_UUID = UUID.fromString("7E0292F2-9434-48D5-A29F-9583AF7DF27F");
@@ -481,7 +479,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
     @Environment(EnvType.CLIENT)
     public float getOpenProgress(float f) {
-        return this.prevOpenProgress + (this.openProgress - this.prevOpenProgress) * f;
+        return MathHelper.m_59757993(f, this.prevOpenProgress, this.openProgress);
     }
 
     @Environment(EnvType.CLIENT)
@@ -516,11 +514,6 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Override
     public float getPickRadius() {
         return 0.0F;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.SHULKER;
     }
 
     @Environment(EnvType.CLIENT)

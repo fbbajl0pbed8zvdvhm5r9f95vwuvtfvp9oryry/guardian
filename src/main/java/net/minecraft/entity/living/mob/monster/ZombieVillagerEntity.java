@@ -21,7 +21,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -31,7 +30,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombieVillagerEntity extends ZombieEntity {
     private static final DataAttribute<Boolean> CONVERTING = SyncedData.registerSerializer(ZombieVillagerEntity.class, DataSerializers.BOOLEAN);
@@ -123,7 +121,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
     }
 
     @Override
-    public boolean canDespawn() {
+    public boolean canDespawn(double d) {
         return !this.isConverting();
     }
 
@@ -241,11 +239,6 @@ public class ZombieVillagerEntity extends ZombieEntity {
     @Override
     public SoundEvent getWalkingSound() {
         return SoundEvents.ENTITY_ZOMBIE_VILLAGER_STEP;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.VILLAGER;
     }
 
     @Override

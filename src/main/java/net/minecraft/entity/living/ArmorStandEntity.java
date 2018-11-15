@@ -26,7 +26,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -37,7 +36,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ArmorStandEntity extends LivingEntity {
     private static final Rotation DEFAULT_HEAD_ROTATION = new Rotation(0.0F, 0.0F, 0.0F);
@@ -799,11 +797,6 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public boolean canAttack() {
         return false;
-    }
-
-    @Override
-    public Identifier m_74652536() {
-        return BuiltInLootTables.ARMOR_STAND_ENTITIE;
     }
 }
 

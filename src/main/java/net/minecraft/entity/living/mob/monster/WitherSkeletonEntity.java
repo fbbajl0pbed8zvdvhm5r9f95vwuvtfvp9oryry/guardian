@@ -14,25 +14,18 @@ import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     public WitherSkeletonEntity(World world) {
         super(EntityType.WITHER_SKELETON, world);
         this.setSize(0.7F, 2.4F);
         this.immuneToFire = true;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.WITHER_SKELETON;
     }
 
     @Override

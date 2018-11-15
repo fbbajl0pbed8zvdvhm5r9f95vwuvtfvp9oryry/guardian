@@ -51,6 +51,7 @@ public final class Window implements AutoCloseable {
     private boolean dirty;
     private double lastDrawTime = Double.MIN_VALUE;
     private int maxFps;
+    private boolean vsync;
 
     public Window(WindowCallbacks windowCallbacks, ScreenManager screenManager, WindowOptions windowOptions, String string, String string2) {
         this.screenManager = screenManager;
@@ -190,6 +191,7 @@ public final class Window implements AutoCloseable {
     }
 
     public void setVsync(boolean bl) {
+        this.vsync = bl;
         GLFW.glfwSwapInterval(bl ? 1 : 0);
     }
 
@@ -258,7 +260,7 @@ public final class Window implements AutoCloseable {
         pollEvents();
         if (this.fullscreen != this.actuallyFullscreen) {
             this.actuallyFullscreen = this.fullscreen;
-            this.updateFullscreen(bl);
+            this.updateFullscreen(this.vsync);
         }
     }
 

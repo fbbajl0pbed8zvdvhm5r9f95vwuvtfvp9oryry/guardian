@@ -766,7 +766,7 @@ public class BoatEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     public float interpolateBubbleWobble(float f) {
-        return this.lastBubbleWobble + (this.bubbleWobble - this.lastBubbleWobble) * f;
+        return MathHelper.m_59757993(f, this.lastBubbleWobble, this.bubbleWobble);
     }
 
     public int getDamagedSwingDirection() {

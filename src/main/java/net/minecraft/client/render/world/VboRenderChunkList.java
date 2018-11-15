@@ -23,7 +23,7 @@ public class VboRenderChunkList extends RenderChunkList {
                 GlStateManager.popMatrix();
             }
 
-            GLX.bindBuffer(GLX.f_85492075, 0);
+            VertexBuffer.unbind();
             GlStateManager.invalidateColorState();
             this.chunks.clear();
         }

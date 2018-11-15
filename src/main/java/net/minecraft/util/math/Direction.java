@@ -1,6 +1,8 @@
 package net.minecraft.util.math;
 
 import com.google.common.collect.Iterators;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -37,6 +39,10 @@ public enum Direction implements StringSerializable {
         .filter(direction -> direction.getAxis().isHorizontal())
         .sorted(Comparator.comparingInt(direction -> direction.idHorizontal))
         .toArray(Direction[]::new);
+    private static final Long2ObjectMap<Direction> f_65559930 = Arrays.stream(ALL)
+        .collect(Collectors.toMap(direction -> new BlockPos(direction.getNormal()).toLong(), direction -> (Direction)direction, (direction, direction2) -> {
+            throw new IllegalArgumentException("Duplicate keys");
+        }, Long2ObjectOpenHashMap::new));
 
     Direction(int i, int j, int k, String string, Direction.AxisDirection axisDirection, Direction.Axis axis, Vec3i vec3i) {
         this.id = i;
@@ -224,6 +230,11 @@ public enum Direction implements StringSerializable {
         return BY_ID_HORIZONTAL[MathHelper.abs(i % BY_ID_HORIZONTAL.length)];
     }
 
+    @Nullable
+    public static Direction m_03449521(BlockPos blockPos) {
+        return f_65559930.get(blockPos.toLong());
+    }
+
     public static Direction byRotation(double d) {
         return byIdHorizontal(MathHelper.floor(d / 90.0 + 0.5) & 3);
     }
@@ -287,7 +298,6 @@ public enum Direction implements StringSerializable {
         throw new IllegalArgumentException("No such direction: " + axisDirection + " " + axis);
     }
 
-    @Environment(EnvType.CLIENT)
     public Vec3i getNormal() {
         return this.normal;
     }

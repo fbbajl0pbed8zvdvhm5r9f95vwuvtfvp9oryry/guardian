@@ -33,7 +33,7 @@ public final class C_59066888 extends C_71862855<C_48904445.C_64117059, C_489044
             return i;
         }
 
-        int j = this.m_20798825(m);
+        int j = this.m_40608457(l, m);
         boolean bl = l == -1L
             || BlockPos.parseX(l) == BlockPos.parseX(m) && BlockPos.parseZ(l) == BlockPos.parseZ(m) && BlockPos.parseY(l) > BlockPos.parseY(m);
         return bl && i == 0 && j == 0 ? 0 : i + Math.max(1, j);

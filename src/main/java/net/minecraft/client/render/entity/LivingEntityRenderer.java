@@ -103,7 +103,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
                 k = j - i;
             }
 
-            float m = livingEntity.lastPitch + (livingEntity.pitch - livingEntity.lastPitch) * h;
+            float m = MathHelper.m_59757993(h, livingEntity.lastPitch, livingEntity.pitch);
             this.applyTranslation(livingEntity, d, e, f);
             float n = this.getBob(livingEntity, h);
             this.applyRotation(livingEntity, n, i, h);
@@ -111,7 +111,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             float p = 0.0F;
             float q = 0.0F;
             if (!livingEntity.isRiding()) {
-                p = livingEntity.lastWalkAnimationSpeed + (livingEntity.walkAnimationSpeed - livingEntity.lastWalkAnimationSpeed) * h;
+                p = MathHelper.m_59757993(h, livingEntity.lastWalkAnimationSpeed, livingEntity.walkAnimationSpeed);
                 q = livingEntity.walkAnimationProgress - livingEntity.walkAnimationSpeed * (1.0F - h);
                 if (livingEntity.isBaby()) {
                     q *= 3.0F;

@@ -88,11 +88,6 @@ public class GrindstoneBlock extends FaceAttachedHorizontalFacingBlock {
         return RenderType.MODEL;
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     private VoxelShape getShape(BlockState blockState) {
         Direction direction = blockState.get(FACING);
         switch ((AttachFace)blockState.get(FACE)) {

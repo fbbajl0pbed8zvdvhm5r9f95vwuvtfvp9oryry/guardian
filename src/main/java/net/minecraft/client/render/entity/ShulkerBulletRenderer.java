@@ -34,7 +34,7 @@ public class ShulkerBulletRenderer extends EntityRenderer<ShulkerBulletEntity> {
     public void render(ShulkerBulletEntity shulkerBulletEntity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
         float i = this.wrapAndLerpAngle(shulkerBulletEntity.lastYaw, shulkerBulletEntity.yaw, h);
-        float j = shulkerBulletEntity.lastPitch + (shulkerBulletEntity.pitch - shulkerBulletEntity.lastPitch) * h;
+        float j = MathHelper.m_59757993(h, shulkerBulletEntity.lastPitch, shulkerBulletEntity.pitch);
         float k = shulkerBulletEntity.ticks + h;
         GlStateManager.translate((float)d, (float)e + 0.15F, (float)f);
         GlStateManager.rotate(MathHelper.sin(k * 0.1F) * 180.0F, 0.0F, 1.0F, 0.0F);

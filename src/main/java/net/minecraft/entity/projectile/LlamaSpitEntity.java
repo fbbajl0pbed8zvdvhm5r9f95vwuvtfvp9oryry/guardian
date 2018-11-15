@@ -101,8 +101,8 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
             this.lastYaw += 360.0F;
         }
 
-        this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
-        this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
+        this.pitch = MathHelper.m_59757993(0.2F, this.lastPitch, this.pitch);
+        this.yaw = MathHelper.m_59757993(0.2F, this.lastYaw, this.yaw);
         float g = 0.99F;
         float h = 0.06F;
         if (!this.world.containsMaterial(this.getShape(), Material.AIR)) {

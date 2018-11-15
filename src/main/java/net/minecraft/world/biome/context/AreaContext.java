@@ -1,14 +1,14 @@
 package net.minecraft.world.biome.context;
 
 import java.util.Random;
+import net.minecraft.unmapped.C_44925771;
 import net.minecraft.world.biome.area.Area;
-import net.minecraft.world.gen.noise.ImprovedNoise;
 
 public abstract class AreaContext<R extends Area> implements BigContext<R> {
     private long seed;
     private long rval;
     protected long seedMixup;
-    protected ImprovedNoise biomeNoise;
+    protected C_44925771 biomeNoise;
 
     public AreaContext(long l) {
         this.seedMixup = l;
@@ -28,7 +28,7 @@ public abstract class AreaContext<R extends Area> implements BigContext<R> {
         this.seed = this.seed + this.seedMixup;
         this.seed = this.seed * (this.seed * 6364136223846793005L + 1442695040888963407L);
         this.seed = this.seed + this.seedMixup;
-        this.biomeNoise = new ImprovedNoise(new Random(l));
+        this.biomeNoise = new C_44925771(new Random(l));
     }
 
     @Override
@@ -62,7 +62,7 @@ public abstract class AreaContext<R extends Area> implements BigContext<R> {
     }
 
     @Override
-    public ImprovedNoise getBiomeNoise() {
+    public C_44925771 getBiomeNoise() {
         return this.biomeNoise;
     }
 }

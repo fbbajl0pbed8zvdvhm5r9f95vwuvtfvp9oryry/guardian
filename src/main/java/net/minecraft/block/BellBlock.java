@@ -57,11 +57,6 @@ public class BellBlock extends BlockWithBlockEntity {
         return RenderType.MODEL;
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     @Nullable
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {

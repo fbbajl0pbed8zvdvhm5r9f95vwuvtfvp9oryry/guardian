@@ -18,11 +18,12 @@ import net.minecraft.unmapped.C_92943935;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.ModifiableWorld;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 import net.minecraft.world.gen.feature.decorator.NoiseCountDecoratorConfiguration;
 import net.minecraft.world.gen.structure.BuriedTreasureConfiguration;
@@ -220,16 +221,20 @@ public abstract class Feature<FC extends Configuration> {
         return (FC)this.f_67703789.apply(dynamic);
     }
 
-    protected void setBlockState(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+    protected void setBlockState(ModifiableWorld modifiableWorld, BlockPos blockPos, BlockState blockState) {
         if (this.notifyNeighbors) {
-            worldAccess.setBlockState(blockPos, blockState, 3);
+            modifiableWorld.setBlockState(blockPos, blockState, 3);
         } else {
-            worldAccess.setBlockState(blockPos, blockState, 2);
+            modifiableWorld.setBlockState(blockPos, blockState, 2);
         }
     }
 
     public abstract boolean place(
-        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, FC configuration
+        WorldAccess worldAccess,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FC configuration
     );
 
     public List<Biome.SpawnEntry> getSpawnEntries() {

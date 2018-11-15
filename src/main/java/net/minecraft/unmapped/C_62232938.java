@@ -6,9 +6,9 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 
 public class C_62232938<FC extends Configuration> {
@@ -24,8 +24,10 @@ public class C_62232938<FC extends Configuration> {
         this(feature, feature.m_60356506(dynamic));
     }
 
-    public boolean m_81244591(WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos) {
-        return this.f_72759072.place(worldAccess, chunkGenerator, random, blockPos, this.f_27609132);
+    public boolean m_81244591(
+        WorldAccess worldAccess, AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator, Random random, BlockPos blockPos
+    ) {
+        return this.f_72759072.place(worldAccess, abstractChunkGenerator, random, blockPos, this.f_27609132);
     }
 
     public static <T> C_62232938<?> m_87897846(Dynamic<T> dynamic) {

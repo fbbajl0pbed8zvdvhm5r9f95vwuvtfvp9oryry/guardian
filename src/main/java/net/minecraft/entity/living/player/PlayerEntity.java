@@ -18,6 +18,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.BubbleColumnBlock;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
+import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.pattern.BlockPointer;
@@ -95,7 +96,6 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.village.trade.Trader;
 
 public abstract class PlayerEntity extends LivingEntity {
@@ -602,11 +602,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public Identifier m_74652536() {
-        return BuiltInLootTables.PLAYER_ENTITIE;
-    }
-
     protected void vanishCursedItems() {
         for (int i = 0; i < this.inventory.getSize(); i++) {
             ItemStack itemStack = this.inventory.getItem(i);
@@ -788,7 +783,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1908);
+        nbtCompound.putInt("DataVersion", 1910);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -943,6 +938,9 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public void openStructureBlockMenu(StructureBlockEntity structureBlockEntity) {
+    }
+
+    public void m_94915624(JigsawBlockEntity jigsawBlockEntity) {
     }
 
     public void openTraderMenu(Trader trader) {
@@ -1512,12 +1510,13 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Environment(EnvType.CLIENT)
     protected boolean doesNotSuffocate(BlockPos blockPos) {
-        return this.shouldSuffocate(blockPos) && !this.world.getBlockState(blockPos.up()).isSolid();
+        BlockPos blockPos2 = blockPos.up();
+        return this.shouldSuffocate(blockPos) && !this.world.getBlockState(blockPos2).isSolid(this.world, blockPos2);
     }
 
     @Environment(EnvType.CLIENT)
     protected boolean shouldSuffocate(BlockPos blockPos) {
-        return !this.world.getBlockState(blockPos).isSolid();
+        return !this.world.getBlockState(blockPos).isSolid(this.world, blockPos);
     }
 
     public void tickNonRidingMovementRelatedStats(double d, double e, double f) {

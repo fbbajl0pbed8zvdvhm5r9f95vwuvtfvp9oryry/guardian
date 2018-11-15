@@ -44,9 +44,9 @@ public class FireworksParticles {
             float o = 0.375F;
             float p = 7.1F * MathHelper.sin((this.age + f - 1.0F) * 0.25F * (float) Math.PI);
             this.setAlpha(0.6F - (this.age + f - 1.0F) * 0.25F * 0.5F);
-            float q = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
-            float r = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
-            float s = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
+            float q = (float)(MathHelper.m_23874002(f, this.lastX, this.x) - lerpCameraX);
+            float r = (float)(MathHelper.m_23874002(f, this.lastY, this.y) - lerpCameraY);
+            float s = (float)(MathHelper.m_23874002(f, this.lastZ, this.z) - lerpCameraZ);
             int t = this.getLightColor(f);
             int u = t >> 16 & 65535;
             int v = t & 65535;
@@ -344,8 +344,8 @@ public class FireworksParticles {
                     double o = ds[m][1];
 
                     for (double p = 0.25; p <= 1.0; p += 0.25) {
-                        double q = (k + (n - k) * p) * d;
-                        double r = (l + (o - l) * p) * d;
+                        double q = MathHelper.m_23874002(p, k, n) * d;
+                        double r = MathHelper.m_23874002(p, l, o) * d;
                         double s = q * Math.sin(j);
                         q *= Math.cos(j);
 

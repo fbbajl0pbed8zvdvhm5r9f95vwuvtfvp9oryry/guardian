@@ -32,7 +32,6 @@ import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhaseManag
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -45,7 +44,6 @@ import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.dimension.end.DragonFight;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -128,7 +126,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         d = this.circularSegmentBuffer[j][1];
         e = this.circularSegmentBuffer[k][1] - d;
         ds[1] = d + e * f;
-        ds[2] = this.circularSegmentBuffer[j][2] + (this.circularSegmentBuffer[k][2] - this.circularSegmentBuffer[j][2]) * f;
+        ds[2] = MathHelper.m_23874002(f, this.circularSegmentBuffer[j][2], this.circularSegmentBuffer[k][2]);
         return ds;
     }
 
@@ -474,9 +472,9 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         }
 
         if (bl2) {
-            double d = box.minX + (box.maxX - box.minX) * this.random.nextFloat();
-            double e = box.minY + (box.maxY - box.minY) * this.random.nextFloat();
-            double f = box.minZ + (box.maxZ - box.minZ) * this.random.nextFloat();
+            double d = MathHelper.m_23874002(this.random.nextFloat(), box.minX, box.maxX);
+            double e = MathHelper.m_23874002(this.random.nextFloat(), box.minY, box.maxY);
+            double f = MathHelper.m_23874002(this.random.nextFloat(), box.minZ, box.maxZ);
             this.world.addParticle(ParticleTypes.EXPLOSION, d, e, f, 0.0, 0.0, 0.0);
         }
 
@@ -820,11 +818,6 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     @Override
     protected float getSoundVolume() {
         return 5.0F;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.ENDER_DRAGON;
     }
 
     @Environment(EnvType.CLIENT)

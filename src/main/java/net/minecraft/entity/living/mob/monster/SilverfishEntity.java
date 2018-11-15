@@ -16,7 +16,6 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
@@ -25,7 +24,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SilverfishEntity extends MonsterEntity {
     private SilverfishEntity.WakeUpFriendsGoal wakeUpFriendsGoal;
@@ -100,11 +98,6 @@ public class SilverfishEntity extends MonsterEntity {
         }
 
         return super.takeDamage(damageSource, f);
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.SILVERFISH;
     }
 
     @Override

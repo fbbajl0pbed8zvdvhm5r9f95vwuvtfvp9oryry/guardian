@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSourceType;
 import net.minecraft.world.border.WorldBorder;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.gen.chunk.settings.NetherGeneratorSettings;
 
@@ -39,7 +39,7 @@ public class NetherDimension extends Dimension {
     }
 
     @Override
-    public ChunkGenerator<?> createChunkGenerator() {
+    public AbstractChunkGenerator<?> createChunkGenerator() {
         NetherGeneratorSettings netherGeneratorSettings = ChunkGeneratorType.CAVES.createSettings();
         netherGeneratorSettings.setDefaultBlock(Blocks.NETHERRACK.defaultState());
         netherGeneratorSettings.setDefaultFluid(Blocks.LAVA.defaultState());

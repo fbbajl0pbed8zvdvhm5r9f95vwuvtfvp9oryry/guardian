@@ -7,7 +7,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MobEntityActiveTargetGoal;
 import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -257,7 +256,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     protected Identifier getDefaultLootTable() {
-        return this.getSize() == 1 ? BuiltInLootTables.SLIME : BuiltInLootTables.EMPTY;
+        return this.getSize() == 1 ? this.getType().m_97928943() : BuiltInLootTables.EMPTY;
     }
 
     @Override
@@ -341,8 +340,12 @@ public class SlimeEntity extends MobEntity implements Monster {
             LivingEntity livingEntity = this.slime.getAttackTarget();
             if (livingEntity == null) {
                 return false;
+            } else if (!livingEntity.isAlive()) {
+                return false;
             } else {
-                return !livingEntity.isAlive() ? false : !(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).abilities.invulnerable;
+                return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).abilities.invulnerable
+                    ? false
+                    : this.slime.getMovementControl() instanceof SlimeEntity.MovementControl;
             }
         }
 
@@ -483,7 +486,7 @@ public class SlimeEntity extends MobEntity implements Monster {
         public SwimAroundGoal(SlimeEntity slimeEntity) {
             this.slime = slimeEntity;
             this.setControls(5);
-            ((GroundPathNavigation)slimeEntity.getNavigation()).setCanFloat(true);
+            slimeEntity.getNavigation().setCanFloat(true);
         }
 
         @Override

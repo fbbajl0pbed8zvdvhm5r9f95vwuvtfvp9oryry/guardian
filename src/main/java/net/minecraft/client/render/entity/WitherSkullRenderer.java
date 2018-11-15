@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.block.entity.SkullModel;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
@@ -35,7 +36,7 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();
         float i = this.getYaw(witherSkullEntity.lastYaw, witherSkullEntity.yaw, h);
-        float j = witherSkullEntity.lastPitch + (witherSkullEntity.pitch - witherSkullEntity.lastPitch) * h;
+        float j = MathHelper.m_59757993(h, witherSkullEntity.lastPitch, witherSkullEntity.pitch);
         GlStateManager.translate((float)d, (float)e, (float)f);
         float k = 0.0625F;
         GlStateManager.enableRescaleNormal();

@@ -17,11 +17,6 @@ public abstract class BannerBlock extends BlockWithBlockEntity {
         this.f_09376622 = type;
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasCustomMiningProgress(BlockState blockState) {

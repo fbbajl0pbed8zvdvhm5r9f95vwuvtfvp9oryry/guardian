@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.MobRenderer;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class C_42161198 extends MobRenderer<C_93955679> {
@@ -62,7 +63,7 @@ public class C_42161198 extends MobRenderer<C_93955679> {
         float bb = c_93955679.m_83693279(h);
         if (bb > 0.0F) {
             GlStateManager.translate(0.0F, 0.8F * bb, 0.0F);
-            GlStateManager.rotate(this.m_82453116(c_93955679.pitch, c_93955679.pitch + 90.0F, bb), 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(MathHelper.m_59757993(bb, c_93955679.pitch, c_93955679.pitch + 90.0F), 1.0F, 0.0F, 0.0F);
             GlStateManager.translate(0.0F, -1.0F * bb, 0.0F);
             if (c_93955679.m_78087923()) {
                 float cb = (float)(Math.cos(c_93955679.ticks * 1.25) * Math.PI * 0.05F);
@@ -77,16 +78,12 @@ public class C_42161198 extends MobRenderer<C_93955679> {
         if (db > 0.0F) {
             float eb = c_93955679.isBaby() ? 0.5F : 1.3F;
             GlStateManager.translate(0.0F, eb * db, 0.0F);
-            GlStateManager.rotate(this.m_82453116(c_93955679.pitch, c_93955679.pitch + 180.0F, db), 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(MathHelper.m_59757993(db, c_93955679.pitch, c_93955679.pitch + 180.0F), 1.0F, 0.0F, 0.0F);
         }
     }
 
     private float m_53442425(float f, float g, int i, float h, float j) {
-        return i < j ? this.m_82453116(f, g, h) : f;
-    }
-
-    private float m_82453116(float f, float g, float h) {
-        return f + (g - f) * h;
+        return i < j ? MathHelper.m_59757993(h, f, g) : f;
     }
 }
 

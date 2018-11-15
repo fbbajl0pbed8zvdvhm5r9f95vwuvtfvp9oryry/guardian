@@ -30,7 +30,6 @@ import net.minecraft.entity.particle.BlockParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -38,7 +37,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.village.Village;
 
 public class IronGolemEntity extends GolemEntity {
@@ -239,11 +237,6 @@ public class IronGolemEntity extends GolemEntity {
         this.playSound(SoundEvents.ENTITY_IRONGOLEM_STEP, 1.0F, 1.0F);
     }
 
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.IRON_GOLEM;
-    }
-
     public int getLookingAtVillagerTicks() {
         return this.lookingAtVillagerTicksLeft;
     }
@@ -274,11 +267,13 @@ public class IronGolemEntity extends GolemEntity {
     public boolean isUnobstructed(WorldView worldView) {
         BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
         BlockState blockState = worldView.getBlockState(blockPos);
-        BlockState blockState2 = worldView.getBlockState(blockPos.down());
-        BlockState blockState3 = worldView.getBlockState(blockPos.up());
-        return blockState2.isFullBlock()
-            && NaturalSpawner.canSpawnInside(blockState3, blockState3.getFluidState())
-            && NaturalSpawner.canSpawnInside(blockState, Fluids.EMPTY.defaultState())
+        BlockPos blockPos2 = blockPos.down();
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
+        BlockPos blockPos3 = blockPos.up();
+        BlockState blockState3 = worldView.getBlockState(blockPos3);
+        return blockState2.isFullBlock(worldView, blockPos2)
+            && NaturalSpawner.canSpawnInside(worldView, blockPos3, blockState3, blockState3.getFluidState())
+            && NaturalSpawner.canSpawnInside(worldView, blockPos, blockState, Fluids.EMPTY.defaultState())
             && worldView.hasNoCollisions(this, this.getShape())
             && worldView.isUnobstructed(this, this.getShape());
     }

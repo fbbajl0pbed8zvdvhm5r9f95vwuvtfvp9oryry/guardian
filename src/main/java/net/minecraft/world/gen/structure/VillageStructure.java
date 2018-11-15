@@ -12,7 +12,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
@@ -44,16 +44,16 @@ public class VillageStructure extends StructureFeature<VillageConfiguration> {
     }
 
     @Override
-    protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
-        int m = chunkGenerator.getSettings().getVillagesSpacing();
-        int n = chunkGenerator.getSettings().getVillagesSeparation();
+    protected ChunkPos getPotentialFeatureChunkPos(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j, int k, int l) {
+        int m = abstractChunkGenerator.m_85794930().m_07129765();
+        int n = abstractChunkGenerator.m_85794930().m_57222688();
         int o = i + m * k;
         int p = j + m * l;
         int q = o < 0 ? o - m + 1 : o;
         int r = p < 0 ? p - m + 1 : p;
         int s = q / m;
         int t = r / m;
-        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), s, t, 10387312);
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(abstractChunkGenerator.getSeed(), s, t, 10387312);
         s *= m;
         t *= m;
         s += random.nextInt(m - n);
@@ -62,20 +62,22 @@ public class VillageStructure extends StructureFeature<VillageConfiguration> {
     }
 
     @Override
-    public boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
-        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, random, i, j, 0, 0);
+    public boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j) {
+        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(abstractChunkGenerator, random, i, j, 0, 0);
         if (i == chunkPos.x && j == chunkPos.z) {
-            Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
-            return chunkGenerator.canGenerateStructure(biome, Feature.VILLAGE);
+            Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+            return abstractChunkGenerator.m_00739587(biome, Feature.VILLAGE);
         } else {
             return false;
         }
     }
 
     @Override
-    public StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
-        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
-        return new VillageStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
+    public StructureStart createStructure(
+        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
+    ) {
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        return new VillageStructure.Start(worldAccess, abstractChunkGenerator, worldGenRandom, i, j, biome);
     }
 
     public static class Start extends StructureStart {
@@ -84,9 +86,9 @@ public class VillageStructure extends StructureFeature<VillageConfiguration> {
         public Start() {
         }
 
-        public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+        public Start(WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            VillageConfiguration villageConfiguration = chunkGenerator.getStructureConfiguration(biome, Feature.VILLAGE);
+            VillageConfiguration villageConfiguration = abstractChunkGenerator.m_00609418(biome, Feature.VILLAGE);
             List<VillagePieces.VillagePieceWeight> list = VillagePieces.getPieceWeights(worldGenRandom, villageConfiguration.size);
             VillagePieces.Start start = new VillagePieces.Start(0, worldGenRandom, (i << 4) + 2, (j << 4) + 2, list, villageConfiguration);
             this.pieces.add(start);

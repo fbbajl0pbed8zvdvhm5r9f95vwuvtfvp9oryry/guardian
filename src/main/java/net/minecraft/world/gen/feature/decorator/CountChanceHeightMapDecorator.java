@@ -7,9 +7,9 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class CountChanceHeightMapDecorator extends FeatureDecorator<CountChanceDecoratorConfiguration> {
     public CountChanceHeightMapDecorator(Function<Dynamic<?>, ? extends CountChanceDecoratorConfiguration> function) {
@@ -18,7 +18,7 @@ public class CountChanceHeightMapDecorator extends FeatureDecorator<CountChanceD
 
     public Stream<BlockPos> place(
         WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         CountChanceDecoratorConfiguration countChanceDecoratorConfiguration,
         BlockPos blockPos

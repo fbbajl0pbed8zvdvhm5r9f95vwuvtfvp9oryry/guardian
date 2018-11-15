@@ -2,11 +2,9 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class GiantEntity extends MonsterEntity {
     public GiantEntity(World world) {
@@ -30,11 +28,6 @@ public class GiantEntity extends MonsterEntity {
     @Override
     public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
         return worldView.getBrightness(blockPos) - 0.5F;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.GIANT;
     }
 }
 

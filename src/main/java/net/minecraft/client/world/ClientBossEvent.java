@@ -33,7 +33,7 @@ public class ClientBossEvent extends BossEvent {
     public float getProgress() {
         long l = Utils.getTimeMillis() - this.lastProgressUpdateTime;
         float f = MathHelper.clamp((float)l / 100.0F, 0.0F, 1.0F);
-        return this.progress + (this.targetProgress - this.progress) * f;
+        return MathHelper.m_59757993(f, this.progress, this.targetProgress);
     }
 
     public void update(BossEventS2CPacket bossEventS2CPacket) {

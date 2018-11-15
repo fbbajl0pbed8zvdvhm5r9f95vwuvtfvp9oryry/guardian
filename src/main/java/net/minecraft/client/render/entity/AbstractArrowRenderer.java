@@ -21,8 +21,8 @@ public abstract class AbstractArrowRenderer<T extends AbstractArrowEntity> exten
         GlStateManager.pushMatrix();
         GlStateManager.disableLighting();
         GlStateManager.translate((float)d, (float)e, (float)f);
-        GlStateManager.rotate(abstractArrowEntity.lastYaw + (abstractArrowEntity.yaw - abstractArrowEntity.lastYaw) * h - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate(abstractArrowEntity.lastPitch + (abstractArrowEntity.pitch - abstractArrowEntity.lastPitch) * h, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotate(MathHelper.m_59757993(h, abstractArrowEntity.lastYaw, abstractArrowEntity.yaw) - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(MathHelper.m_59757993(h, abstractArrowEntity.lastPitch, abstractArrowEntity.pitch), 0.0F, 0.0F, 1.0F);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         int i = 0;

@@ -35,7 +35,6 @@ import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
@@ -48,7 +47,6 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     private boolean targetingUnderwater;
@@ -112,11 +110,6 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     @Override
     protected boolean shouldBreakDoors() {
         return false;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.DROWNED;
     }
 
     @Override
@@ -318,7 +311,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
                 this.drowned.yaw = this.clampAndWrapAngle(this.drowned.yaw, h, 90.0F);
                 this.drowned.bodyYaw = this.drowned.yaw;
                 float i = (float)(this.speed * this.drowned.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
-                this.drowned.setSpeed(this.drowned.getSpeed() + (i - this.drowned.getSpeed()) * 0.125F);
+                this.drowned.setSpeed(MathHelper.m_59757993(0.125F, this.drowned.getSpeed(), i));
                 this.drowned.velocityY = this.drowned.velocityY + this.drowned.getSpeed() * e * 0.1;
                 this.drowned.velocityX = this.drowned.velocityX + this.drowned.getSpeed() * d * 0.005;
                 this.drowned.velocityZ = this.drowned.velocityZ + this.drowned.getSpeed() * f * 0.005;
@@ -353,7 +346,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         @Override
         protected boolean isValidTarget(WorldView worldView, BlockPos blockPos) {
             BlockPos blockPos2 = blockPos.up();
-            return worldView.isAir(blockPos2) && worldView.isAir(blockPos2.up()) ? worldView.getBlockState(blockPos).isFullBlock() : false;
+            return worldView.isAir(blockPos2) && worldView.isAir(blockPos2.up()) ? worldView.getBlockState(blockPos).isFullBlock(worldView, blockPos) : false;
         }
 
         @Override

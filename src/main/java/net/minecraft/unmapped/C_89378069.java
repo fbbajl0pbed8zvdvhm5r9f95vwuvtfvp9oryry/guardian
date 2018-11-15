@@ -1,16 +1,23 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.advancement.criterion.DamageSourcePredicate;
 import net.minecraft.advancement.criterion.EntityPredicate;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.util.Utils;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootPool;
@@ -31,18 +38,19 @@ import net.minecraft.world.gen.loot.functions.SetNbtFunction;
 public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_96647086>> {
     private static final EntityPredicate.Builder f_62141666 = EntityPredicate.Builder.create()
         .m_28551513(C_89228467.C_21009309.m_19420146().m_20016786(true).m_21922300());
+    private final Map<Identifier, LootTable.C_96647086> f_30315066 = Maps.newHashMap();
 
     private static LootTable.C_96647086 m_25426966(ItemLike itemLike) {
         return LootTable.m_10529673()
             .m_97892346(LootPool.m_03575317().m_57867773(C_47931295.m_03945948(1)).m_37024736(ItemLootEntry.m_01509896(itemLike)))
-            .m_97892346(LootPool.m_03575317().m_57867773(C_47931295.m_03945948(1)).m_37024736(LootTableLootEntry.m_97448143(BuiltInLootTables.SHEEP)));
+            .m_97892346(LootPool.m_03575317().m_57867773(C_47931295.m_03945948(1)).m_37024736(LootTableLootEntry.m_97448143(EntityType.SHEEP.m_97928943())));
     }
 
     public void accept(BiConsumer<Identifier, LootTable.C_96647086> biConsumer) {
-        biConsumer.accept(BuiltInLootTables.ARMOR_STAND_ENTITIE, LootTable.m_10529673());
-        biConsumer.accept(BuiltInLootTables.BAT, LootTable.m_10529673());
-        biConsumer.accept(
-            BuiltInLootTables.BLAZE,
+        this.m_62164140(EntityType.ARMOR_STAND, LootTable.m_10529673());
+        this.m_62164140(EntityType.BAT, LootTable.m_10529673());
+        this.m_62164140(
+            EntityType.BLAZE,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -55,8 +63,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(KilledByPlayerCondition.m_86173303())
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.CAT_ENTITIE,
+        this.m_62164140(
+            EntityType.CAT,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -64,8 +72,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_37024736(ItemLootEntry.m_01509896(Items.STRING).m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(0.0F, 2.0F))))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.CAVE_SPIDER,
+        this.m_62164140(
+            EntityType.CAVE_SPIDER,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -87,8 +95,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(KilledByPlayerCondition.m_86173303())
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.CHICKEN,
+        this.m_62164140(
+            EntityType.CHICKEN,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -112,8 +120,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.COD,
+        this.m_62164140(
+            EntityType.COD,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -133,8 +141,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceCondition.m_73861721(0.05F))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.COW,
+        this.m_62164140(
+            EntityType.COW,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -159,8 +167,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.CREEPER,
+        this.m_62164140(
+            EntityType.CREEPER,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -181,8 +189,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.DOLPHIN,
+        this.m_62164140(
+            EntityType.DOLPHIN,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -198,8 +206,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.DONKEY,
+        this.m_62164140(
+            EntityType.DONKEY,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -211,8 +219,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.DROWNED,
+        this.m_62164140(
+            EntityType.DROWNED,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -231,8 +239,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceWithLootingCondition.m_85487334(0.05F, 0.01F))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.ELDER_GUARDIAN,
+        this.m_62164140(
+            EntityType.ELDER_GUARDIAN,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -276,9 +284,9 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceWithLootingCondition.m_85487334(0.025F, 0.01F))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.ENDER_DRAGON, LootTable.m_10529673());
-        biConsumer.accept(
-            BuiltInLootTables.ENDERMAN,
+        this.m_62164140(EntityType.ENDER_DRAGON, LootTable.m_10529673());
+        this.m_62164140(
+            EntityType.ENDERMAN,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -290,9 +298,9 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.ENDERMITE, LootTable.m_10529673());
-        biConsumer.accept(
-            BuiltInLootTables.EVOCATION_ILLAGER,
+        this.m_62164140(EntityType.ENDERMITE, LootTable.m_10529673());
+        this.m_62164140(
+            EntityType.EVOCATION_ILLAGER,
             LootTable.m_10529673()
                 .m_97892346(LootPool.m_03575317().m_57867773(C_47931295.m_03945948(1)).m_37024736(ItemLootEntry.m_01509896(Items.TOTEM_OF_UNDYING)))
                 .m_97892346(
@@ -306,8 +314,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(KilledByPlayerCondition.m_86173303())
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.GHAST,
+        this.m_62164140(
+            EntityType.GHAST,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -328,9 +336,9 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.GIANT, LootTable.m_10529673());
-        biConsumer.accept(
-            BuiltInLootTables.GUARDIAN,
+        this.m_62164140(EntityType.GIANT, LootTable.m_10529673());
+        this.m_62164140(
+            EntityType.GUARDIAN,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -368,8 +376,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceWithLootingCondition.m_85487334(0.025F, 0.01F))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.HORSE,
+        this.m_62164140(
+            EntityType.HORSE,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -381,8 +389,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.HUSK,
+        this.m_62164140(
+            EntityType.HUSK,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -403,8 +411,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceWithLootingCondition.m_85487334(0.025F, 0.01F))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.ILLAGER_BEAST_ENTITIE,
+        this.m_62164140(
+            EntityType.ILLAGER_BEAST,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -412,8 +420,9 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_37024736(ItemLootEntry.m_01509896(Items.SADDLE).m_09421508(SetCountFunction.m_58223469(C_47931295.m_03945948(1))))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.IRON_GOLEM,
+        this.m_62164140(EntityType.ILLUSION_ILLAGER, LootTable.m_10529673());
+        this.m_62164140(
+            EntityType.IRON_GOLEM,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -426,8 +435,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_37024736(ItemLootEntry.m_01509896(Items.IRON_INGOT).m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(3.0F, 5.0F))))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.LLAMA,
+        this.m_62164140(
+            EntityType.LLAMA,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -439,8 +448,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.MAGMA_CUBE,
+        this.m_62164140(
+            EntityType.MAGMA_CUBE,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -452,8 +461,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.MULE,
+        this.m_62164140(
+            EntityType.MULE,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -465,8 +474,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.MUSHROOM_COW,
+        this.m_62164140(
+            EntityType.MOOSHROOM,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -491,9 +500,9 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.OCELOT, LootTable.m_10529673());
-        biConsumer.accept(
-            BuiltInLootTables.PANDA_ENTITIE,
+        this.m_62164140(EntityType.OCELOT, LootTable.m_10529673());
+        this.m_62164140(
+            EntityType.PANDA,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -501,8 +510,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_37024736(ItemLootEntry.m_01509896(Blocks.BAMBOO).m_09421508(SetCountFunction.m_58223469(C_47931295.m_03945948(1))))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.PARROT,
+        this.m_62164140(
+            EntityType.PARROT,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -514,8 +523,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.PHANTOM,
+        this.m_62164140(
+            EntityType.PHANTOM,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -528,8 +537,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(KilledByPlayerCondition.m_86173303())
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.PIG,
+        this.m_62164140(
+            EntityType.PIG,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -545,9 +554,10 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.PLAYER_ENTITIE, LootTable.m_10529673());
-        biConsumer.accept(
-            BuiltInLootTables.POLAR_BEAR,
+        this.m_62164140(EntityType.PILLAGER, LootTable.m_10529673());
+        this.m_62164140(EntityType.PLAYER, LootTable.m_10529673());
+        this.m_62164140(
+            EntityType.POLAR_BEAR,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -565,8 +575,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.PUFFERFISH,
+        this.m_62164140(
+            EntityType.PUFFERFISH,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -580,8 +590,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceCondition.m_73861721(0.05F))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.RABBIT,
+        this.m_62164140(
+            EntityType.RABBIT,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -613,8 +623,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceWithLootingCondition.m_85487334(0.1F, 0.03F))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.SALMON,
+        this.m_62164140(
+            EntityType.SALMON,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -634,8 +644,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceCondition.m_73861721(0.05F))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.SHEEP,
+        this.m_62164140(
+            EntityType.SHEEP,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -651,24 +661,24 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.BLACK_SHEEP, m_25426966(Blocks.BLACK_WOOL));
-        biConsumer.accept(BuiltInLootTables.BLUE_SHEEP, m_25426966(Blocks.BLUE_WOOL));
-        biConsumer.accept(BuiltInLootTables.BROWN_SHEEP, m_25426966(Blocks.BROWN_WOOL));
-        biConsumer.accept(BuiltInLootTables.CYAN_SHEEP, m_25426966(Blocks.CYAN_WOOL));
-        biConsumer.accept(BuiltInLootTables.GRAY_SHEEP, m_25426966(Blocks.GRAY_WOOL));
-        biConsumer.accept(BuiltInLootTables.GREEN_SHEEP, m_25426966(Blocks.GREEN_WOOL));
-        biConsumer.accept(BuiltInLootTables.LIGHT_BLUE_SHEEP, m_25426966(Blocks.LIGHT_BLUE_WOOL));
-        biConsumer.accept(BuiltInLootTables.LIGHT_GRAY_SHEEP, m_25426966(Blocks.LIGHT_GRAY_WOOL));
-        biConsumer.accept(BuiltInLootTables.LIME_SHEEP, m_25426966(Blocks.LIME_WOOL));
-        biConsumer.accept(BuiltInLootTables.MAGENTA_SHEEP, m_25426966(Blocks.MAGENTA_WOOL));
-        biConsumer.accept(BuiltInLootTables.ORANGE_SHEEP, m_25426966(Blocks.ORANGE_WOOL));
-        biConsumer.accept(BuiltInLootTables.PINK_SHEEP, m_25426966(Blocks.PINK_WOOL));
-        biConsumer.accept(BuiltInLootTables.PURPLE_SHEEP, m_25426966(Blocks.PURPLE_WOOL));
-        biConsumer.accept(BuiltInLootTables.RED_SHEEP, m_25426966(Blocks.RED_WOOL));
-        biConsumer.accept(BuiltInLootTables.WHITE_SHEEP, m_25426966(Blocks.WHITE_WOOL));
-        biConsumer.accept(BuiltInLootTables.YELLOW_SHEEP, m_25426966(Blocks.YELLOW_WOOL));
-        biConsumer.accept(
-            BuiltInLootTables.SHULKER,
+        this.m_48998356(BuiltInLootTables.BLACK_SHEEP, m_25426966(Blocks.BLACK_WOOL));
+        this.m_48998356(BuiltInLootTables.BLUE_SHEEP, m_25426966(Blocks.BLUE_WOOL));
+        this.m_48998356(BuiltInLootTables.BROWN_SHEEP, m_25426966(Blocks.BROWN_WOOL));
+        this.m_48998356(BuiltInLootTables.CYAN_SHEEP, m_25426966(Blocks.CYAN_WOOL));
+        this.m_48998356(BuiltInLootTables.GRAY_SHEEP, m_25426966(Blocks.GRAY_WOOL));
+        this.m_48998356(BuiltInLootTables.GREEN_SHEEP, m_25426966(Blocks.GREEN_WOOL));
+        this.m_48998356(BuiltInLootTables.LIGHT_BLUE_SHEEP, m_25426966(Blocks.LIGHT_BLUE_WOOL));
+        this.m_48998356(BuiltInLootTables.LIGHT_GRAY_SHEEP, m_25426966(Blocks.LIGHT_GRAY_WOOL));
+        this.m_48998356(BuiltInLootTables.LIME_SHEEP, m_25426966(Blocks.LIME_WOOL));
+        this.m_48998356(BuiltInLootTables.MAGENTA_SHEEP, m_25426966(Blocks.MAGENTA_WOOL));
+        this.m_48998356(BuiltInLootTables.ORANGE_SHEEP, m_25426966(Blocks.ORANGE_WOOL));
+        this.m_48998356(BuiltInLootTables.PINK_SHEEP, m_25426966(Blocks.PINK_WOOL));
+        this.m_48998356(BuiltInLootTables.PURPLE_SHEEP, m_25426966(Blocks.PURPLE_WOOL));
+        this.m_48998356(BuiltInLootTables.RED_SHEEP, m_25426966(Blocks.RED_WOOL));
+        this.m_48998356(BuiltInLootTables.WHITE_SHEEP, m_25426966(Blocks.WHITE_WOOL));
+        this.m_48998356(BuiltInLootTables.YELLOW_SHEEP, m_25426966(Blocks.YELLOW_WOOL));
+        this.m_62164140(
+            EntityType.SHULKER,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -677,9 +687,9 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceWithLootingCondition.m_85487334(0.5F, 0.0625F))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.SILVERFISH, LootTable.m_10529673());
-        biConsumer.accept(
-            BuiltInLootTables.SKELETON,
+        this.m_62164140(EntityType.SILVERFISH, LootTable.m_10529673());
+        this.m_62164140(
+            EntityType.SKELETON,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -700,8 +710,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.SKELETON_HORSE,
+        this.m_62164140(
+            EntityType.SKELETON_HORSE,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -713,8 +723,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.SLIME,
+        this.m_62164140(
+            EntityType.SLIME,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -726,8 +736,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.SNOWMAN,
+        this.m_62164140(
+            EntityType.SNOWMAN,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -735,8 +745,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_37024736(ItemLootEntry.m_01509896(Items.SNOWBALL).m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(0.0F, 15.0F))))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.SPIDER,
+        this.m_62164140(
+            EntityType.SPIDER,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -758,8 +768,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(KilledByPlayerCondition.m_86173303())
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.SQUID,
+        this.m_62164140(
+            EntityType.SQUID,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -771,8 +781,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.STRAY,
+        this.m_62164140(
+            EntityType.STRAY,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -808,8 +818,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(KilledByPlayerCondition.m_86173303())
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.TROPICAL_FISH,
+        this.m_62164140(
+            EntityType.TROPICAL_FISH,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -823,8 +833,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceCondition.m_73861721(0.05F))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.TURTLE,
+        this.m_62164140(
+            EntityType.TURTLE,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -843,10 +853,10 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(C_68137319.m_26686643(DamageSourcePredicate.Instance.damageType().m_74251591(true)))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.VEX, LootTable.m_10529673());
-        biConsumer.accept(BuiltInLootTables.VILLAGER_ENTITIE, LootTable.m_10529673());
-        biConsumer.accept(
-            BuiltInLootTables.VINDICATION_ILLAGER,
+        this.m_62164140(EntityType.VEX, LootTable.m_10529673());
+        this.m_62164140(EntityType.VILLAGER, LootTable.m_10529673());
+        this.m_62164140(
+            EntityType.VINDICATION_ILLAGER,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -859,8 +869,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(KilledByPlayerCondition.m_86173303())
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.WITCH,
+        this.m_62164140(
+            EntityType.WITCH,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -903,9 +913,9 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.WITHER_ENTITIE, LootTable.m_10529673());
-        biConsumer.accept(
-            BuiltInLootTables.WITHER_SKELETON,
+        this.m_62164140(EntityType.WITCHER, LootTable.m_10529673());
+        this.m_62164140(
+            EntityType.WITHER_SKELETON,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -933,9 +943,9 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceWithLootingCondition.m_85487334(0.025F, 0.01F))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.WOLF, LootTable.m_10529673());
-        biConsumer.accept(
-            BuiltInLootTables.ZOMBIE,
+        this.m_62164140(EntityType.WOLF, LootTable.m_10529673());
+        this.m_62164140(
+            EntityType.ZOMBIE,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -956,8 +966,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceWithLootingCondition.m_85487334(0.025F, 0.01F))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.ZOMBIE_HORSE,
+        this.m_62164140(
+            EntityType.ZOMBIE_HORSE,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -969,8 +979,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         )
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.ZOMBIE_PIGMAN,
+        this.m_62164140(
+            EntityType.ZOMBIE_PIGMAN,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -998,8 +1008,8 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceWithLootingCondition.m_85487334(0.025F, 0.01F))
                 )
         );
-        biConsumer.accept(
-            BuiltInLootTables.VILLAGER,
+        this.m_62164140(
+            EntityType.ZOMBIE_VILLAGER,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -1020,6 +1030,37 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                         .m_23307571(RandomChanceWithLootingCondition.m_85487334(0.025F, 0.01F))
                 )
         );
+        Set<Identifier> set = Sets.newHashSet();
+
+        for (EntityType<?> entityType : Registry.ENTITY_TYPE) {
+            Identifier identifier = entityType.m_97928943();
+            if (LivingEntity.class.isAssignableFrom(entityType.getType())) {
+                if (identifier != BuiltInLootTables.EMPTY && set.add(identifier)) {
+                    LootTable.C_96647086 c_96647086 = this.f_30315066.remove(identifier);
+                    if (c_96647086 == null) {
+                        throw new IllegalStateException(String.format("Missing loottable '%s' for '%s'", identifier, Registry.ENTITY_TYPE.getKey(entityType)));
+                    }
+
+                    biConsumer.accept(identifier, c_96647086);
+                }
+            } else if (identifier != BuiltInLootTables.EMPTY && this.f_30315066.remove(identifier) != null) {
+                throw new IllegalStateException(
+                    String.format(
+                        "Weird loottable '%s' for '%s', not a LivingEntity so should not have loot", identifier, Registry.ENTITY_TYPE.getKey(entityType)
+                    )
+                );
+            }
+        }
+
+        this.f_30315066.forEach(biConsumer::accept);
+    }
+
+    private void m_62164140(EntityType<?> entityType, LootTable.C_96647086 c_96647086) {
+        this.m_48998356(entityType.m_97928943(), c_96647086);
+    }
+
+    private void m_48998356(Identifier identifier, LootTable.C_96647086 c_96647086) {
+        this.f_30315066.put(identifier, c_96647086);
     }
 }
 

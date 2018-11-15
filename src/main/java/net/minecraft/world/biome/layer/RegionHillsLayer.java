@@ -1,17 +1,16 @@
 package net.minecraft.world.biome.layer;
 
+import net.minecraft.unmapped.C_09867131;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.area.Area;
-import net.minecraft.world.biome.area.ParentArea;
 import net.minecraft.world.biome.context.Context;
 import net.minecraft.world.biome.layer.traits.AreaTransformer2;
-import net.minecraft.world.biome.layer.traits.DimensionOffset1Transformer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transformer {
+public enum RegionHillsLayer implements AreaTransformer2, C_09867131 {
     INSTANCE;
 
     private static final Logger LOGGER = LogManager.getLogger();
@@ -43,9 +42,9 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
     private static final int TAIGA_HILLS = Registry.BIOME.getId(Biomes.TAIGA_HILLS);
 
     @Override
-    public int applyPixel(Context context, ParentArea parentArea, Area area, Area area2, int i, int j) {
-        int k = area.get(i + 1, j + 1);
-        int l = area2.get(i + 1, j + 1);
+    public int applyPixel(Context context, Area area, Area area2, int i, int j) {
+        int k = area.get(this.m_60218338(i + 1), this.m_83533959(j + 1));
+        int l = area2.get(this.m_60218338(i + 1), this.m_83533959(j + 1));
         if (k > 255) {
             LOGGER.debug("old! {}", k);
         }
@@ -109,19 +108,19 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
 
             if (n != k) {
                 int o = 0;
-                if (Layers.isSame(area.get(i + 1, j + 0), k)) {
+                if (Layers.isSame(area.get(this.m_60218338(i + 1), this.m_83533959(j + 0)), k)) {
                     o++;
                 }
 
-                if (Layers.isSame(area.get(i + 2, j + 1), k)) {
+                if (Layers.isSame(area.get(this.m_60218338(i + 2), this.m_83533959(j + 1)), k)) {
                     o++;
                 }
 
-                if (Layers.isSame(area.get(i + 0, j + 1), k)) {
+                if (Layers.isSame(area.get(this.m_60218338(i + 0), this.m_83533959(j + 1)), k)) {
                     o++;
                 }
 
-                if (Layers.isSame(area.get(i + 1, j + 2), k)) {
+                if (Layers.isSame(area.get(this.m_60218338(i + 1), this.m_83533959(j + 2)), k)) {
                     o++;
                 }
 

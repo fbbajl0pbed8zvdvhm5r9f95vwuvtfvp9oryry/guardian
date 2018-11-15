@@ -44,11 +44,6 @@ public abstract class SignBlock extends BlockWithBlockEntity implements C_953304
         return SHAPE;
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasCustomMiningProgress(BlockState blockState) {
@@ -86,8 +81,10 @@ public abstract class SignBlock extends BlockWithBlockEntity implements C_953304
             SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
             ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
             if (itemStack.getItem() instanceof DyeItem) {
-                signBlockEntity.m_69729406(((DyeItem)itemStack.getItem()).getColor());
-                itemStack.decrease(1);
+                boolean bl = signBlockEntity.m_69729406(((DyeItem)itemStack.getItem()).getColor());
+                if (bl && !playerEntity.isCreative()) {
+                    itemStack.decrease(1);
+                }
             }
 
             return signBlockEntity.onUse(playerEntity);

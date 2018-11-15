@@ -10,10 +10,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.unmapped.C_04050123;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.EmptyChunk;
@@ -32,8 +33,10 @@ public class ClientChunkCache extends ChunkSource {
     private int f_54013038;
     private volatile int f_06078117;
     private volatile int f_08745139;
+    private final BlockView f_18175975;
 
     public ClientChunkCache(World world) {
+        this.f_18175975 = world;
         this.empty = new EmptyChunk(world, 0, 0);
         this.f_07270262 = new C_04050123(this, world.getDimension().hasSkyLight());
     }
@@ -59,6 +62,11 @@ public class ClientChunkCache extends ChunkSource {
         } else {
             return bl ? this.empty : null;
         }
+    }
+
+    @Override
+    public BlockView m_18984568() {
+        return this.f_18175975;
     }
 
     public void m_70604962(World world, int i, int j, PacketByteBuf packetByteBuf, NbtCompound nbtCompound, int k, boolean bl) {
@@ -135,7 +143,7 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     @Override
-    public ChunkGenerator<?> getGenerator() {
+    public AbstractChunkGenerator<?> getGenerator() {
         return null;
     }
 

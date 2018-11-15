@@ -29,11 +29,11 @@ public class BoatItem extends Item {
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         float f = 1.0F;
-        float g = playerEntity.lastPitch + (playerEntity.pitch - playerEntity.lastPitch) * 1.0F;
-        float h = playerEntity.lastYaw + (playerEntity.yaw - playerEntity.lastYaw) * 1.0F;
-        double d = playerEntity.lastX + (playerEntity.x - playerEntity.lastX) * 1.0;
-        double e = playerEntity.lastY + (playerEntity.y - playerEntity.lastY) * 1.0 + playerEntity.getEyeHeight();
-        double i = playerEntity.lastZ + (playerEntity.z - playerEntity.lastZ) * 1.0;
+        float g = MathHelper.m_59757993(1.0F, playerEntity.lastPitch, playerEntity.pitch);
+        float h = MathHelper.m_59757993(1.0F, playerEntity.lastYaw, playerEntity.yaw);
+        double d = MathHelper.m_23874002(1.0, playerEntity.lastX, playerEntity.x);
+        double e = MathHelper.m_23874002(1.0, playerEntity.lastY, playerEntity.y) + playerEntity.getEyeHeight();
+        double i = MathHelper.m_23874002(1.0, playerEntity.lastZ, playerEntity.z);
         Vec3d vec3d = new Vec3d(d, e, i);
         float j = MathHelper.cos(-h * (float) (Math.PI / 180.0) - (float) Math.PI);
         float k = MathHelper.sin(-h * (float) (Math.PI / 180.0) - (float) Math.PI);

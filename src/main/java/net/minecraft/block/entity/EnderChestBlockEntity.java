@@ -9,6 +9,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.math.MathHelper;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Animated.class))
 public class EnderChestBlockEntity extends BlockEntity implements Animated, Tickable {
@@ -100,7 +101,7 @@ public class EnderChestBlockEntity extends BlockEntity implements Animated, Tick
     @Environment(EnvType.CLIENT)
     @Override
     public float getAnimationProgress(float f) {
-        return this.lastAnimationProgress + (this.animationProgress - this.lastAnimationProgress) * f;
+        return MathHelper.m_59757993(f, this.lastAnimationProgress, this.animationProgress);
     }
 }
 

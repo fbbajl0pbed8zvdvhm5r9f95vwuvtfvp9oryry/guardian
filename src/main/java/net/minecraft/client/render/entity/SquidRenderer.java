@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.SquidModel;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class SquidRenderer extends MobRenderer<SquidEntity> {
@@ -20,8 +21,8 @@ public class SquidRenderer extends MobRenderer<SquidEntity> {
     }
 
     protected void applyRotation(SquidEntity squidEntity, float f, float g, float h) {
-        float i = squidEntity.lastBodyPitch + (squidEntity.bodyPitch - squidEntity.lastBodyPitch) * h;
-        float j = squidEntity.lastBodyRoll + (squidEntity.bodyRoll - squidEntity.lastBodyRoll) * h;
+        float i = MathHelper.m_59757993(h, squidEntity.lastBodyPitch, squidEntity.bodyPitch);
+        float j = MathHelper.m_59757993(h, squidEntity.lastBodyRoll, squidEntity.bodyRoll);
         GlStateManager.translate(0.0F, 0.5F, 0.0F);
         GlStateManager.rotate(180.0F - g, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotate(i, 1.0F, 0.0F, 0.0F);
@@ -30,7 +31,7 @@ public class SquidRenderer extends MobRenderer<SquidEntity> {
     }
 
     protected float getBob(SquidEntity squidEntity, float f) {
-        return squidEntity.lastTentacleRotation + (squidEntity.tentacleRotation - squidEntity.lastTentacleRotation) * f;
+        return MathHelper.m_59757993(f, squidEntity.lastTentacleRotation, squidEntity.tentacleRotation);
     }
 }
 

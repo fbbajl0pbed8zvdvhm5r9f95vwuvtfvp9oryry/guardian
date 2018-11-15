@@ -202,7 +202,10 @@ public class WorldChunk implements ChunkAccess {
     }
 
     @Override
-    public BlockState getBlockState(int i, int j, int k) {
+    public BlockState getBlockState(BlockPos blockPos) {
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
         if (this.world.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             BlockState blockState = null;
             if (j == 60) {
@@ -331,8 +334,8 @@ public class WorldChunk implements ChunkAccess {
     }
 
     @Override
-    public int getBlockLight(int i, int j, int k) {
-        return this.getBlockState(i, j, k).getLight();
+    public int getBlockLight(BlockPos blockPos) {
+        return this.getBlockState(blockPos).getLight();
     }
 
     public int getLight(BlockPos blockPos, int i) {

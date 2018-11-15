@@ -155,7 +155,7 @@ public class BlockModelRenderer {
 
         for (int j = list.size(); i < j; i++) {
             BakedQuad bakedQuad = list.get(i);
-            this.computeFaceShape(blockState, bakedQuad.getVertices(), bakedQuad.getFace(), fs, bitSet);
+            this.computeFaceShape(blockBiomeView, blockState, blockPos, bakedQuad.getVertices(), bakedQuad.getFace(), fs, bitSet);
             ambientOcclusionFace.compute(blockBiomeView, blockState, blockPos, bakedQuad.getFace(), fs, bitSet);
             bufferBuilder.vertices(bakedQuad.getVertices());
             bufferBuilder.lightColor(
@@ -189,7 +189,9 @@ public class BlockModelRenderer {
         }
     }
 
-    private void computeFaceShape(BlockState blockState, int[] is, Direction direction, @Nullable float[] fs, BitSet bitSet) {
+    private void computeFaceShape(
+        BlockBiomeView blockBiomeView, BlockState blockState, BlockPos blockPos, int[] is, Direction direction, @Nullable float[] fs, BitSet bitSet
+    ) {
         float f = 32.0F;
         float g = 32.0F;
         float h = 32.0F;
@@ -230,27 +232,27 @@ public class BlockModelRenderer {
         switch (direction) {
             case DOWN:
                 bitSet.set(1, f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, (g < 1.0E-4F || blockState.isCube()) && g == j);
+                bitSet.set(0, (g < 1.0E-4F || blockState.isCube(blockBiomeView, blockPos)) && g == j);
                 break;
             case UP:
                 bitSet.set(1, f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, (j > 0.9999F || blockState.isCube()) && g == j);
+                bitSet.set(0, (j > 0.9999F || blockState.isCube(blockBiomeView, blockPos)) && g == j);
                 break;
             case NORTH:
                 bitSet.set(1, f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F);
-                bitSet.set(0, (h < 1.0E-4F || blockState.isCube()) && h == k);
+                bitSet.set(0, (h < 1.0E-4F || blockState.isCube(blockBiomeView, blockPos)) && h == k);
                 break;
             case SOUTH:
                 bitSet.set(1, f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F);
-                bitSet.set(0, (k > 0.9999F || blockState.isCube()) && h == k);
+                bitSet.set(0, (k > 0.9999F || blockState.isCube(blockBiomeView, blockPos)) && h == k);
                 break;
             case WEST:
                 bitSet.set(1, g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, (f < 1.0E-4F || blockState.isCube()) && f == i);
+                bitSet.set(0, (f < 1.0E-4F || blockState.isCube(blockBiomeView, blockPos)) && f == i);
                 break;
             case EAST:
                 bitSet.set(1, g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, (i > 0.9999F || blockState.isCube()) && f == i);
+                bitSet.set(0, (i > 0.9999F || blockState.isCube(blockBiomeView, blockPos)) && f == i);
         }
     }
 
@@ -273,7 +275,7 @@ public class BlockModelRenderer {
         for (int k = list.size(); j < k; j++) {
             BakedQuad bakedQuad = list.get(j);
             if (bl) {
-                this.computeFaceShape(blockState, bakedQuad.getVertices(), bakedQuad.getFace(), null, bitSet);
+                this.computeFaceShape(blockBiomeView, blockState, blockPos, bakedQuad.getVertices(), bakedQuad.getFace(), null, bitSet);
                 BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(bakedQuad.getFace()) : blockPos;
                 i = blockState.getLightColor(blockBiomeView, blockPos2);
             }
@@ -702,16 +704,16 @@ public class BlockModelRenderer {
             BlockPos.Mutable mutable = new BlockPos.Mutable();
             mutable.set(blockPos2).move(adjacencyData.corners[0]);
             int i = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
-            float f = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            float f = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[1]);
             int j = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
-            float g = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            float g = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[2]);
             int k = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
-            float h = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            float h = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[3]);
             int l = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
-            float m = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+            float m = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[0]).move(direction);
             boolean bl = blockBiomeView.getBlockState(mutable).getOpacity(blockBiomeView, mutable) == 0;
             mutable.set(blockPos2).move(adjacencyData.corners[1]).move(direction);
@@ -727,7 +729,7 @@ public class BlockModelRenderer {
                 q = i;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[0]).move(adjacencyData.corners[2]);
-                p = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                p = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
                 q = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
             }
 
@@ -738,7 +740,7 @@ public class BlockModelRenderer {
                 u = i;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[0]).move(adjacencyData.corners[3]);
-                t = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                t = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
                 u = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
             }
 
@@ -749,7 +751,7 @@ public class BlockModelRenderer {
                 y = j;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[1]).move(adjacencyData.corners[2]);
-                x = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                x = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
                 y = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
             }
 
@@ -760,7 +762,7 @@ public class BlockModelRenderer {
                 cb = j;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[1]).move(adjacencyData.corners[3]);
-                bb = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel();
+                bb = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
                 cb = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
             }
 
@@ -771,8 +773,8 @@ public class BlockModelRenderer {
             }
 
             float eb = bitSet.get(0)
-                ? blockBiomeView.getBlockState(blockPos2).getAmbientOcclusionLightLevel()
-                : blockBiomeView.getBlockState(blockPos).getAmbientOcclusionLightLevel();
+                ? blockBiomeView.getBlockState(blockPos2).getAmbientOcclusionLightLevel(blockBiomeView, blockPos2)
+                : blockBiomeView.getBlockState(blockPos).getAmbientOcclusionLightLevel(blockBiomeView, blockPos);
             BlockModelRenderer.AmbientVertexRemap ambientVertexRemap = BlockModelRenderer.AmbientVertexRemap.byDirection(direction);
             if (bitSet.get(1) && adjacencyData.nonCubicWeight) {
                 float jb = (m + f + t + eb) * 0.25F;

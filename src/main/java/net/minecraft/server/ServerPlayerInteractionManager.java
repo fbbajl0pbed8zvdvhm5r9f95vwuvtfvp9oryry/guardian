@@ -3,6 +3,7 @@ package net.minecraft.server;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.CommandBlock;
+import net.minecraft.block.JigsawBlock;
 import net.minecraft.block.StructureBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
@@ -198,7 +199,7 @@ public class ServerPlayerInteractionManager {
 
         BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
         Block block = blockState.getBlock();
-        if ((block instanceof CommandBlock || block instanceof StructureBlock) && !this.player.canUseMasterBlocks()) {
+        if ((block instanceof CommandBlock || block instanceof StructureBlock || block instanceof JigsawBlock) && !this.player.canUseMasterBlocks()) {
             this.world.notifyBlockChanged(blockPos, blockState, blockState, 3);
             return false;
         }

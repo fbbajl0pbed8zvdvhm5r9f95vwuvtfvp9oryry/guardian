@@ -8,6 +8,7 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.unmapped.C_94774494;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class DebugRenderer {
@@ -126,9 +127,9 @@ public class DebugRenderer {
         if (minecraft.player != null && minecraft.getEntityRenderDispatcher() != null && minecraft.getEntityRenderDispatcher().options != null) {
             TextRenderer textRenderer = minecraft.textRenderer;
             PlayerEntity playerEntity = minecraft.player;
-            double j = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * g;
-            double k = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * g;
-            double l = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * g;
+            double j = MathHelper.m_23874002(g, playerEntity.prevX, playerEntity.x);
+            double k = MathHelper.m_23874002(g, playerEntity.prevY, playerEntity.y);
+            double l = MathHelper.m_23874002(g, playerEntity.prevZ, playerEntity.z);
             GlStateManager.pushMatrix();
             GlStateManager.translate((float)(d - j), (float)(e - k) + 0.07F, (float)(f - l));
             GlStateManager.normal(0.0F, 1.0F, 0.0F);

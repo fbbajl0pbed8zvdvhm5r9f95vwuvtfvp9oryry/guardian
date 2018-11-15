@@ -12,7 +12,6 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.state.FluidState;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -23,7 +22,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SquidEntity extends WaterMobEntity {
     public float bodyPitch;
@@ -88,11 +86,6 @@ public class SquidEntity extends WaterMobEntity {
     @Override
     protected boolean makesSteps() {
         return false;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.SQUID;
     }
 
     @Override

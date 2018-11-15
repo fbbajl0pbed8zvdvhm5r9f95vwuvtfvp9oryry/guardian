@@ -1,17 +1,16 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.world.biome.area.ParentArea;
+import net.minecraft.unmapped.C_44925771;
 import net.minecraft.world.biome.context.Context;
 import net.minecraft.world.biome.layer.traits.AreaTransformer0;
-import net.minecraft.world.gen.noise.ImprovedNoise;
 
 public enum OceanLayer implements AreaTransformer0 {
     INSTANCE;
 
     @Override
-    public int applyPixel(Context context, ParentArea parentArea, int i, int j) {
-        ImprovedNoise improvedNoise = context.getBiomeNoise();
-        double d = improvedNoise.noise((i + parentArea.getX()) / 8.0, (j + parentArea.getZ()) / 8.0);
+    public int applyPixel(Context context, int i, int j) {
+        C_44925771 c_44925771 = context.getBiomeNoise();
+        double d = c_44925771.m_68123058(i / 8.0, j / 8.0, 0.0, 0.0, 0.0);
         if (d > 0.4) {
             return Layers.WARM_OCEAN;
         } else if (d > 0.2) {

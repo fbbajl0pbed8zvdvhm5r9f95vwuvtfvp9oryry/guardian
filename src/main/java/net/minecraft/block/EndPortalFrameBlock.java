@@ -66,11 +66,6 @@ public class EndPortalFrameBlock extends Block {
         builder.add(FACING, EYE);
     }
 
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
     public static BlockPattern getPortalPattern() {
         if (PORTAL_PATTERN == null) {
             PORTAL_PATTERN = BlockPatternBuilder.start()

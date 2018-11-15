@@ -6,9 +6,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
 
@@ -24,7 +24,11 @@ public abstract class TreeGenerator {
 
         worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 4);
         if (abstractTreeFeature.place(
-            worldAccess, (ChunkGenerator<? extends ChunkGeneratorSettings>)worldAccess.getChunkSource().getGenerator(), random, blockPos, Configuration.NONE
+            worldAccess,
+            (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)worldAccess.getChunkSource().getGenerator(),
+            random,
+            blockPos,
+            Configuration.NONE
         )) {
             return true;
         }

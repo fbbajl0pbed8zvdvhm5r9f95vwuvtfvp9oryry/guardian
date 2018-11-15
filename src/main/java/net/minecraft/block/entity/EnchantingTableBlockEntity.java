@@ -15,8 +15,8 @@ import net.minecraft.util.math.MathHelper;
 
 public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvider, Tickable {
     public int ticks;
-    public float pageAngle;
     public float lastPageAngle;
+    public float pageAngle;
     public float flip;
     public float lastFlip;
     public float pageTurningSpeed;
@@ -100,12 +100,12 @@ public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvi
         this.pageRotation += g * 0.4F;
         this.pageTurningSpeed = MathHelper.clamp(this.pageTurningSpeed, 0.0F, 1.0F);
         this.ticks++;
-        this.lastPageAngle = this.pageAngle;
-        float h = (this.flip - this.pageAngle) * 0.4F;
+        this.pageAngle = this.lastPageAngle;
+        float h = (this.flip - this.lastPageAngle) * 0.4F;
         float i = 0.2F;
         h = MathHelper.clamp(h, -0.2F, 0.2F);
         this.lastFlip = this.lastFlip + (h - this.lastFlip) * 0.9F;
-        this.pageAngle = this.pageAngle + this.lastFlip;
+        this.lastPageAngle = this.lastPageAngle + this.lastFlip;
     }
 
     @Override

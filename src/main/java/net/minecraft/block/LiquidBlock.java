@@ -74,11 +74,6 @@ public class LiquidBlock extends Block implements Bucketable {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canRayTrace(BlockState blockState) {
         return false;
     }

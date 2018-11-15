@@ -143,7 +143,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w45a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w46a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
@@ -157,7 +157,7 @@ public class DebugOverlay extends GuiElement {
 
         Entity entity = this.minecraft.getCamera();
         Direction direction = entity.getHorizontalFacing();
-        String string3 = "Invalid";
+        String string3;
         switch (direction) {
             case NORTH:
                 string3 = "Towards negative Z";
@@ -170,6 +170,9 @@ public class DebugOverlay extends GuiElement {
                 break;
             case EAST:
                 string3 = "Towards positive X";
+                break;
+            default:
+                string3 = "Invalid";
         }
 
         DimensionType dimensionType = this.minecraft.world.dimension.getType();
@@ -182,7 +185,7 @@ public class DebugOverlay extends GuiElement {
         World world = this.m_26087298();
         SavedForcedChunkData savedForcedChunkData = world.loadSavedData(dimensionType, SavedForcedChunkData::new, "chunks");
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w45a ("
+            "Minecraft 18w46a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -422,18 +425,19 @@ public class DebugOverlay extends GuiElement {
 
         while (m != l) {
             int w = frameTimeLogger.scaleFrameTime(ls[m], bl ? 30 : 60, bl ? 60 : 20);
-            int x = this.getFrameColor(MathHelper.clamp(w, 0, 60), 0, 30, 60);
-            this.drawVerticalLine(n, v, v - w, x);
+            int x = bl ? 100 : 60;
+            int y = this.getFrameColor(MathHelper.clamp(w, 0, x), 0, x / 2, x);
+            this.drawVerticalLine(n, v, v - w, y);
             n++;
             m = frameTimeLogger.wrapIndex(m + 1);
         }
 
         if (bl) {
             fill(i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
-            this.textRenderer.draw("30 FPS", i + 2, v - 30 + 2, 14737632);
+            this.textRenderer.draw("60 FPS", i + 2, v - 30 + 2, 14737632);
             this.drawHorizontalLine(i, i + p - 1, v - 30, -1);
             fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
-            this.textRenderer.draw("60 FPS", i + 2, v - 60 + 2, 14737632);
+            this.textRenderer.draw("30 FPS", i + 2, v - 60 + 2, 14737632);
             this.drawHorizontalLine(i, i + p - 1, v - 60, -1);
         } else {
             fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
@@ -444,16 +448,16 @@ public class DebugOverlay extends GuiElement {
         this.drawHorizontalLine(i, i + p - 1, v - 1, -1);
         this.drawVerticalLine(i, v - 60, v, -1);
         this.drawVerticalLine(i + p - 1, v - 60, v, -1);
+        if (bl && this.minecraft.options.fpsLimit > 0 && this.minecraft.options.fpsLimit <= 250) {
+            this.drawHorizontalLine(i, i + p - 1, v - 1 - (int)(1800.0 / this.minecraft.options.fpsLimit), -16711681);
+        }
+
         String string = r + " ms min";
         String string2 = q / ls.length + " ms avg";
         String string3 = s + " ms max";
         this.textRenderer.drawWithShadow(string, i + 2, v - 60 - this.textRenderer.fontHeight, 14737632);
         this.textRenderer.drawWithShadow(string2, i + p / 2 - this.textRenderer.getWidth(string2) / 2, v - 60 - this.textRenderer.fontHeight, 14737632);
         this.textRenderer.drawWithShadow(string3, i + p - this.textRenderer.getWidth(string3), v - 60 - this.textRenderer.fontHeight, 14737632);
-        if (this.minecraft.options.fpsLimit <= 120) {
-            this.drawHorizontalLine(i, i + p - 1, v - 60 + this.minecraft.options.fpsLimit / 2, -16711681);
-        }
-
         GlStateManager.enableDepth();
     }
 
@@ -470,10 +474,10 @@ public class DebugOverlay extends GuiElement {
         int p = j >> 16 & 0xFF;
         int q = j >> 8 & 0xFF;
         int r = j & 0xFF;
-        int s = MathHelper.clamp((int)(k + (o - k) * f), 0, 255);
-        int t = MathHelper.clamp((int)(l + (p - l) * f), 0, 255);
-        int u = MathHelper.clamp((int)(m + (q - m) * f), 0, 255);
-        int v = MathHelper.clamp((int)(n + (r - n) * f), 0, 255);
+        int s = MathHelper.clamp((int)MathHelper.m_59757993(f, k, o), 0, 255);
+        int t = MathHelper.clamp((int)MathHelper.m_59757993(f, l, p), 0, 255);
+        int u = MathHelper.clamp((int)MathHelper.m_59757993(f, m, q), 0, 255);
+        int v = MathHelper.clamp((int)MathHelper.m_59757993(f, n, r), 0, 255);
         return s << 24 | t << 16 | u << 8 | v;
     }
 

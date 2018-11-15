@@ -89,7 +89,8 @@ public class LeavesBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (world.isRaining(blockPos.up()) && !world.getBlockState(blockPos.down()).isFullBlock() && random.nextInt(15) == 1) {
+        BlockPos blockPos2 = blockPos.down();
+        if (world.isRaining(blockPos.up()) && !world.getBlockState(blockPos2).isFullBlock(world, blockPos2) && random.nextInt(15) == 1) {
             double d = blockPos.getX() + random.nextFloat();
             double e = blockPos.getY() - 0.05;
             double f = blockPos.getZ() + random.nextFloat();
@@ -103,12 +104,17 @@ public class LeavesBlock extends Block {
     }
 
     @Override
+    public boolean hasAmbientOcclusion(BlockState blockState) {
+        return false;
+    }
+
+    @Override
     public BlockLayer getRenderLayer() {
         return culling ? BlockLayer.CUTOUT_MIPPED : BlockLayer.SOLID;
     }
 
     @Override
-    public boolean isViewBlocking(BlockState blockState) {
+    public boolean m_20883305(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return false;
     }
 

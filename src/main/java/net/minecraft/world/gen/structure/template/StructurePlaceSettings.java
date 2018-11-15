@@ -34,6 +34,7 @@ public class StructurePlaceSettings {
     private Integer preferredPalette;
     private int palette;
     private List<StructureProcessor> f_67107768 = Lists.newArrayList();
+    private boolean f_69797843;
 
     public StructurePlaceSettings copy() {
         StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings();
@@ -51,6 +52,7 @@ public class StructurePlaceSettings {
         structurePlaceSettings.preferredPalette = this.preferredPalette;
         structurePlaceSettings.palette = this.palette;
         structurePlaceSettings.f_67107768 = this.f_67107768;
+        structurePlaceSettings.f_69797843 = this.f_69797843;
         return structurePlaceSettings;
     }
 
@@ -152,6 +154,10 @@ public class StructurePlaceSettings {
         }
 
         return this.box;
+    }
+
+    public boolean m_43641349() {
+        return this.f_69797843;
     }
 
     public List<StructureProcessor> m_57365272() {

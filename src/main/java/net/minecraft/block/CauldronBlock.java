@@ -55,11 +55,6 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         int i = blockState.get(LEVEL);
         float f = blockPos.getY() + (6.0F + 3 * i) / 16.0F;

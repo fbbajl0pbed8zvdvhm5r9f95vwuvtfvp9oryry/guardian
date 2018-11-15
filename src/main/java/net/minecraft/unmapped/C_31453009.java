@@ -15,6 +15,7 @@ public enum C_31453009 {
     BUCKET,
     SPAWN_EGG,
     COMMAND,
-    DISPENSER;
+    DISPENSER,
+    PATROL;
 }
 

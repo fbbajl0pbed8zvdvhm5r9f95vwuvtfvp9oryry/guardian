@@ -16,7 +16,6 @@ import net.minecraft.entity.living.mob.FlyingMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -28,7 +27,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class GhastEntity extends FlyingMobEntity implements Monster {
     private static final DataAttribute<Boolean> CHARGING = SyncedData.registerSerializer(GhastEntity.class, DataSerializers.BOOLEAN);
@@ -114,11 +112,6 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_GHAST_DEATH;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.GHAST;
     }
 
     @Override

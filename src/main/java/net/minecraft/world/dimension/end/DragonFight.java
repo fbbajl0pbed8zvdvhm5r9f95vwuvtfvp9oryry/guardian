@@ -39,11 +39,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BossEvent;
-import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
 import net.minecraft.world.gen.feature.EndGatewayConfiguration;
 import net.minecraft.world.gen.feature.Feature;
@@ -384,7 +384,7 @@ public class DragonFight {
         Feature.END_GATEWAY
             .place(
                 this.world,
-                (ChunkGenerator<? extends ChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
+                (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
                 new Random(),
                 blockPos,
                 new EndGatewayConfiguration(false)
@@ -403,7 +403,7 @@ public class DragonFight {
 
         endExitPortalFeature.place(
             this.world,
-            (ChunkGenerator<? extends ChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
+            (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
             new Random(),
             this.exitPortalPos,
             Configuration.NONE

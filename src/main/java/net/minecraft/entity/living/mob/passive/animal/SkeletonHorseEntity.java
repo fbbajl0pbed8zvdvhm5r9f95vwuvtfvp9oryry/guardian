@@ -11,13 +11,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SkeletonHorseEntity extends HorseBaseEntity {
     private final SkeletonTrapGoal trapGoal = new SkeletonTrapGoal(this);
@@ -104,11 +102,6 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
     @Override
     public double getMountHeight() {
         return super.getMountHeight() - 0.1875;
-    }
-
-    @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.SKELETON_HORSE;
     }
 
     @Override

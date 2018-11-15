@@ -12,12 +12,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGenRandom;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -37,7 +37,11 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
 
     @Override
     public boolean place(
-        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, C configuration
+        WorldAccess worldAccess,
+        AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        C configuration
     ) {
         if (!this.canGenerateStructures(worldAccess)) {
             return false;
@@ -89,8 +93,10 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
     }
 
     @Nullable
-    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i, boolean bl) {
-        if (!chunkGenerator.getBiomeSource().canGenerateStructure(this)) {
+    public BlockPos findNearestPosition(
+        World world, AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator, BlockPos blockPos, int i, boolean bl
+    ) {
+        if (!abstractChunkGenerator.getBiomeSource().canGenerateStructure(this)) {
             return null;
         }
 
@@ -106,7 +112,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
                 for (int n = -l; n <= l; n++) {
                     boolean bl3 = n == -l || n == l;
                     if (bl2 || bl3) {
-                        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(chunkGenerator, worldGenRandom, j, k, m, n);
+                        ChunkPos chunkPos = this.getPotentialFeatureChunkPos(abstractChunkGenerator, worldGenRandom, j, k, m, n);
                         StructureStart structureStart = world.getChunkAt(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS)
                             .getStructureStart(this.getName());
                         if (structureStart != INVALID) {
@@ -154,15 +160,17 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         return list;
     }
 
-    protected ChunkPos getPotentialFeatureChunkPos(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
+    protected ChunkPos getPotentialFeatureChunkPos(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j, int k, int l) {
         return new ChunkPos(i + k, j + l);
     }
 
-    public abstract boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j);
+    public abstract boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j);
 
     public abstract boolean canGenerateStructures(WorldAccess worldAccess);
 
-    public abstract StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j);
+    public abstract StructureStart createStructure(
+        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
+    );
 
     public abstract String getName();
 

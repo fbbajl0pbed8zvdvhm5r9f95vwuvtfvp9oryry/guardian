@@ -11,6 +11,7 @@ import net.minecraft.client.render.model.entity.ThrownTridentModel;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class TridentRenderer extends EntityRenderer<TridentEntity> {
@@ -27,8 +28,8 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
         GlStateManager.pushMatrix();
         GlStateManager.disableLighting();
         GlStateManager.translate((float)d, (float)e, (float)f);
-        GlStateManager.rotate(tridentEntity.lastYaw + (tridentEntity.yaw - tridentEntity.lastYaw) * h - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate(tridentEntity.lastPitch + (tridentEntity.pitch - tridentEntity.lastPitch) * h + 90.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotate(MathHelper.m_59757993(h, tridentEntity.lastYaw, tridentEntity.yaw) - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(MathHelper.m_59757993(h, tridentEntity.lastPitch, tridentEntity.pitch) + 90.0F, 0.0F, 0.0F, 1.0F);
         this.model.renderPole();
         GlStateManager.popMatrix();
         this.renderLeash(tridentEntity, d, e, f, g, h);
@@ -40,26 +41,22 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
         return TEXTURE_LOCATION;
     }
 
-    private double lerp(double d, double e, double f) {
-        return d + (e - d) * f;
-    }
-
     protected void renderLeash(TridentEntity tridentEntity, double d, double e, double f, float g, float h) {
         Entity entity = tridentEntity.getEntity();
         if (entity != null && tridentEntity.isNoClip()) {
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferBuilder = tessellator.getBuffer();
-            double i = this.lerp(entity.lastYaw, entity.yaw, h * 0.5F) * (float) (Math.PI / 180.0);
+            double i = MathHelper.m_59757993(entity.yaw, h * 0.5F, entity.lastYaw) * (float) (Math.PI / 180.0);
             double j = Math.cos(i);
             double k = Math.sin(i);
-            double l = this.lerp(entity.lastX, entity.x, h);
-            double m = this.lerp(entity.lastY + entity.getEyeHeight() * 0.8, entity.y + entity.getEyeHeight() * 0.8, h);
-            double n = this.lerp(entity.lastZ, entity.z, h);
+            double l = MathHelper.m_23874002(h, entity.lastX, entity.x);
+            double m = MathHelper.m_23874002(h, entity.lastY + entity.getEyeHeight() * 0.8, entity.y + entity.getEyeHeight() * 0.8);
+            double n = MathHelper.m_23874002(h, entity.lastZ, entity.z);
             double o = j - k;
             double p = k + j;
-            double q = this.lerp(tridentEntity.lastX, tridentEntity.x, h);
-            double r = this.lerp(tridentEntity.lastY, tridentEntity.y, h);
-            double s = this.lerp(tridentEntity.lastZ, tridentEntity.z, h);
+            double q = MathHelper.m_23874002(h, tridentEntity.lastX, tridentEntity.x);
+            double r = MathHelper.m_23874002(h, tridentEntity.lastY, tridentEntity.y);
+            double s = MathHelper.m_23874002(h, tridentEntity.lastZ, tridentEntity.z);
             double t = (float)(l - q);
             double u = (float)(m - r);
             double v = (float)(n - s);
