@@ -24,7 +24,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.Dimension;
-import net.minecraft.world.gen.structure.StructureBox;
 
 public interface WorldView extends BlockBiomeView {
     boolean isAir(BlockPos blockPos);
@@ -51,7 +50,7 @@ public interface WorldView extends BlockBiomeView {
 
     int getLight(BlockPos blockPos, int i);
 
-    boolean isChunkLoaded(int i, int j, boolean bl);
+    boolean isChunkLoaded(int i, int j);
 
     BlockPos getHeight(HeightMap.Type type, BlockPos blockPos);
 
@@ -268,40 +267,14 @@ public interface WorldView extends BlockBiomeView {
     }
 
     default boolean isChunkLoaded(BlockPos blockPos) {
-        return this.isChunkLoaded(blockPos, true);
-    }
-
-    default boolean isChunkLoaded(BlockPos blockPos, boolean bl) {
-        return this.isChunkLoaded(blockPos.getX() >> 4, blockPos.getZ() >> 4, bl);
-    }
-
-    default boolean isAreaLoaded(BlockPos blockPos, int i) {
-        return this.isAreaLoaded(blockPos, i, true);
-    }
-
-    default boolean isAreaLoaded(BlockPos blockPos, int i, boolean bl) {
-        return this.isAreaLoaded(
-            blockPos.getX() - i, blockPos.getY() - i, blockPos.getZ() - i, blockPos.getX() + i, blockPos.getY() + i, blockPos.getZ() + i, bl
-        );
+        return this.isChunkLoaded(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 
     default boolean isAreaLoaded(BlockPos blockPos, BlockPos blockPos2) {
-        return this.isAreaLoaded(blockPos, blockPos2, true);
+        return this.isAreaLoaded(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
     }
 
-    default boolean isAreaLoaded(BlockPos blockPos, BlockPos blockPos2, boolean bl) {
-        return this.isAreaLoaded(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), bl);
-    }
-
-    default boolean isAreaLoaded(StructureBox structureBox) {
-        return this.isAreaLoaded(structureBox, true);
-    }
-
-    default boolean isAreaLoaded(StructureBox structureBox, boolean bl) {
-        return this.isAreaLoaded(structureBox.minX, structureBox.minY, structureBox.minZ, structureBox.maxX, structureBox.maxY, structureBox.maxZ, bl);
-    }
-
-    default boolean isAreaLoaded(int i, int j, int k, int l, int m, int n, boolean bl) {
+    default boolean isAreaLoaded(int i, int j, int k, int l, int m, int n) {
         if (m >= 0 && j < 256) {
             i >>= 4;
             k >>= 4;
@@ -310,7 +283,7 @@ public interface WorldView extends BlockBiomeView {
 
             for (int o = i; o <= l; o++) {
                 for (int p = k; p <= n; p++) {
-                    if (!this.isChunkLoaded(o, p, bl)) {
+                    if (!this.isChunkLoaded(o, p)) {
                         return false;
                     }
                 }

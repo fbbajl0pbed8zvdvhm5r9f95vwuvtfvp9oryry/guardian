@@ -65,6 +65,11 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
+    public boolean isCube(BlockState blockState) {
+        return true;
+    }
+
+    @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return VoxelShapes.or(this.getHeadShape(blockState), this.getArmShape(blockState));
     }

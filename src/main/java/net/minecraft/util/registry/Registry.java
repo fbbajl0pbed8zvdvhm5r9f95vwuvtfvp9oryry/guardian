@@ -33,15 +33,19 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
 import net.minecraft.unmapped.C_06803903;
+import net.minecraft.unmapped.C_16447690;
 import net.minecraft.util.IdObjectIterable;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSourceType;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.carver.AbstractWorldCarver;
 import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
+import net.minecraft.world.gen.structure.StructureFeature;
+import net.minecraft.world.gen.structure.StructureRegistry;
 import net.minecraft.world.gen.surface.SurfaceBuilder;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
@@ -77,6 +81,9 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     public static final Registry<DimensionType> DIMENSION_TYPE = m_92307553("dimension_type", new IdRegistry<>(), () -> DimensionType.OVERWORLD);
     public static final DefaultedIdRegistry<Motive> MOTIVE = m_92307553("motive", new DefaultedIdRegistry<>("kebab"), () -> Motive.KEBAB);
     public static final Registry<Identifier> CUSTOM_STAT = m_92307553("custom_stat", new IdRegistry<>(), () -> Stats.JUMPS);
+    public static final DefaultedIdRegistry<ChunkStatus> f_57605105 = m_92307553("chunk_status", new DefaultedIdRegistry<>("empty"), () -> ChunkStatus.EMPTY);
+    public static final Registry<StructureFeature<?>> STRUCTURE_FEATURE = m_92307553("structure_feature", new IdRegistry<>(), () -> StructureRegistry.MINESHAFT);
+    public static final Registry<C_16447690> STRUCTURE_PIECE = m_92307553("structure_piece", new IdRegistry<>(), () -> C_16447690.f_80879660);
     public static final Registry<StatType<?>> STAT = register("stat_type", new IdRegistry<>());
 
     private static <T> void m_18351485(String string, Supplier<T> supplier) {

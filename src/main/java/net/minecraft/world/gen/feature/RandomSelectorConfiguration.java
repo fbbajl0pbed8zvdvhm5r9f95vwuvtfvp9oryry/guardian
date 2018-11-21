@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -31,6 +33,15 @@ public class RandomSelectorConfiguration implements Configuration {
 
     private static <FC extends Configuration> C_62232938<FC> m_77873750(Feature<FC> feature, Configuration configuration) {
         return new C_62232938<>(feature, (FC)configuration);
+    }
+
+    @Override
+    public <T> Dynamic<T> m_80269572(DynamicOps<T> dynamicOps) {
+        T object = dynamicOps.createList(this.features.stream().map(c_06260678 -> c_06260678.m_55206998(dynamicOps).getValue()));
+        T object2 = this.defaultFeature.m_45611155(dynamicOps).getValue();
+        return new Dynamic<>(
+            dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("features"), object, dynamicOps.createString("default"), object2))
+        );
     }
 
     public static <T> RandomSelectorConfiguration m_24821495(Dynamic<T> dynamic) {

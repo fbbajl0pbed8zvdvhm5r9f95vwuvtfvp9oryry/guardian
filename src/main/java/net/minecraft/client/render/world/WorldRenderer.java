@@ -2254,6 +2254,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                         false
                     );
                 break;
+            case 1042:
+                this.world.playSound(blockPos, SoundEvents.EVENT_RAID_HORN_DISTANT, SoundCategory.ANIMALS, 10.0F, 1.0F, false);
+                break;
             case 2000:
                 Direction direction = Direction.byId(j);
                 int k = direction.getOffsetX();

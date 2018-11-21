@@ -205,21 +205,6 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public boolean hasNoiseMask() {
-        return this.delegate.hasNoiseMask();
-    }
-
-    @Override
-    public BitSet getNoiseMask() {
-        return this.delegate.getNoiseMask();
-    }
-
-    @Override
-    public void removeNoiseMask() {
-        this.delegate.removeNoiseMask();
-    }
-
-    @Override
     public BitSet getCarvingMask(GenerationStep.Carving carving) {
         return this.delegate.getCarvingMask(carving);
     }

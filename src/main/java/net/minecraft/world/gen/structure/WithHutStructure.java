@@ -8,10 +8,9 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
-import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class WithHutStructure extends TempleFeature<FlowerConfiguration> {
     private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.WITCH, 1, 1, 1));
@@ -32,11 +31,8 @@ public class WithHutStructure extends TempleFeature<FlowerConfiguration> {
     }
 
     @Override
-    public StructureStart createStructure(
-        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
-    ) {
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.PLAINS);
-        return new WithHutStructure.Start(worldAccess, worldGenRandom, i, j, biome);
+    public StructureFeature.C_84181435 createStructure() {
+        return WithHutStructure.Start::new;
     }
 
     @Override
@@ -56,7 +52,7 @@ public class WithHutStructure extends TempleFeature<FlowerConfiguration> {
 
     public boolean isWitchHut(WorldAccess worldAccess, BlockPos blockPos) {
         StructureStart structureStart = this.findStructure(worldAccess, blockPos, true);
-        if (structureStart != INVALID && structureStart instanceof WithHutStructure.Start && !structureStart.getPieces().isEmpty()) {
+        if (structureStart != StructureStart.f_36001486 && structureStart instanceof WithHutStructure.Start && !structureStart.getPieces().isEmpty()) {
             StructurePiece structurePiece = structureStart.getPieces().get(0);
             return structurePiece instanceof SwapHutPiece;
         } else {
@@ -65,14 +61,15 @@ public class WithHutStructure extends TempleFeature<FlowerConfiguration> {
     }
 
     public static class Start extends StructureStart {
-        public Start() {
+        public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
+            super(structureFeature, i, j, biome, structureBox, k, l);
         }
 
-        public Start(WorldAccess worldAccess, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
-            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            SwapHutPiece swapHutPiece = new SwapHutPiece(worldGenRandom, i * 16, j * 16);
+        @Override
+        public void m_49330310(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
+            SwapHutPiece swapHutPiece = new SwapHutPiece(this.f_77382534, i * 16, j * 16);
             this.pieces.add(swapHutPiece);
-            this.findBounds(worldAccess);
+            this.findBounds();
         }
     }
 }

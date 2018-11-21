@@ -4,10 +4,11 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.LootInventoryBlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_16447690;
+import net.minecraft.unmapped.C_53712645;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
@@ -56,10 +57,6 @@ public class ShipwreckPieces {
         new Identifier("shipwreck/rightsideup_backhalf_degraded")
     };
 
-    public static void register() {
-        StructureRegistry.registerPiece(ShipwreckPieces.Shipwreck.class, "Shipwreck");
-    }
-
     public static void addPieces(
         StructureManager structureManager,
         BlockPos blockPos,
@@ -75,19 +72,24 @@ public class ShipwreckPieces {
     }
 
     public static class Shipwreck extends TemplateStructurePiece {
-        private BlockRotation rotation;
-        private Identifier templateLocation;
-        private boolean beached;
-
-        public Shipwreck() {
-        }
+        private final BlockRotation rotation;
+        private final Identifier templateLocation;
+        private final boolean beached;
 
         public Shipwreck(StructureManager structureManager, Identifier identifier, BlockPos blockPos, BlockRotation blockRotation, boolean bl) {
-            super(0);
+            super(C_16447690.f_84884621, 0);
             this.pos = blockPos;
             this.rotation = blockRotation;
             this.templateLocation = identifier;
             this.beached = bl;
+            this.loadTemplate(structureManager);
+        }
+
+        public Shipwreck(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_84884621, nbtCompound);
+            this.templateLocation = new Identifier(nbtCompound.getString("Template"));
+            this.beached = nbtCompound.getBoolean("isBeached");
+            this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
             this.loadTemplate(structureManager);
         }
 
@@ -99,22 +101,13 @@ public class ShipwreckPieces {
             nbtCompound.putString("Rot", this.rotation.name());
         }
 
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.templateLocation = new Identifier(nbtCompound.getString("Template"));
-            this.beached = nbtCompound.getBoolean("isBeached");
-            this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
-            this.loadTemplate(structureManager);
-        }
-
         private void loadTemplate(StructureManager structureManager) {
             StructureTemplate structureTemplate = structureManager.getOrCreate(this.templateLocation);
             StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
                 .setRotation(this.rotation)
-                .setIgnoredBlock(Blocks.AIR)
                 .setMirror(BlockMirror.NONE)
-                .setPivot(ShipwreckPieces.PIVOT);
+                .setPivot(ShipwreckPieces.PIVOT)
+                .m_70285938(C_53712645.f_50724789);
             this.setup(structureTemplate, this.pos, structurePlaceSettings);
         }
 

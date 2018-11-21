@@ -393,7 +393,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
 
         this.screenManager = new C_77704617(this);
-        this.window = this.screenManager.m_61158324(windowOptions, this.options.fullscreenResolution, "Minecraft 18w46a");
+        this.window = this.screenManager.m_61158324(windowOptions, this.options.fullscreenResolution, "Minecraft 18w47a");
         this.onFocusChange(true);
 
         try {
@@ -871,7 +871,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         try {
             System.gc();
             if (this.isSingleplayer()) {
-                this.server.stop();
+                this.server.stop(true);
             }
 
             this.setWorld(null, new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
@@ -1828,15 +1828,6 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     @Nullable
     public IntegratedServer getServer() {
         return this.server;
-    }
-
-    public static void stopServer() {
-        if (INSTANCE != null) {
-            IntegratedServer integratedServer = INSTANCE.getServer();
-            if (integratedServer != null) {
-                integratedServer.shutdown();
-            }
-        }
     }
 
     public Snooper getSnooper() {

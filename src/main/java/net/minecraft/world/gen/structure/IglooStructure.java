@@ -4,11 +4,8 @@ import com.mojang.datafixers.Dynamic;
 import java.util.function.Function;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
-import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -29,11 +26,8 @@ public class IglooStructure extends TempleFeature<FlowerConfiguration> {
     }
 
     @Override
-    public StructureStart createStructure(
-        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
-    ) {
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.PLAINS);
-        return new IglooStructure.Start(worldAccess, abstractChunkGenerator, worldGenRandom, i, j, biome);
+    public StructureFeature.C_84181435 createStructure() {
+        return IglooStructure.Start::new;
     }
 
     @Override
@@ -42,19 +36,19 @@ public class IglooStructure extends TempleFeature<FlowerConfiguration> {
     }
 
     public static class Start extends StructureStart {
-        public Start() {
+        public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
+            super(structureFeature, i, j, biome, structureBox, k, l);
         }
 
-        public Start(WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
-            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
+        @Override
+        public void m_49330310(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
             FlowerConfiguration flowerConfiguration = abstractChunkGenerator.m_00609418(biome, Feature.IGLOO);
             int k = i * 16;
             int l = j * 16;
             BlockPos blockPos = new BlockPos(k, 90, l);
-            BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
-            StructureManager structureManager = worldAccess.getStorage().getStructureManager();
-            IglooPiece.add(structureManager, blockPos, blockRotation, this.pieces, worldGenRandom, flowerConfiguration);
-            this.findBounds(worldAccess);
+            BlockRotation blockRotation = BlockRotation.values()[this.f_77382534.nextInt(BlockRotation.values().length)];
+            IglooPiece.add(structureManager, blockPos, blockRotation, this.pieces, this.f_77382534, flowerConfiguration);
+            this.findBounds();
         }
     }
 }

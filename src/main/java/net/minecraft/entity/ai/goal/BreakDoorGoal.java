@@ -5,11 +5,21 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.world.Difficulty;
 
 public class BreakDoorGoal extends AbstractDoorInteractGoal {
-    private int breakProgress;
-    private int previousBreakProgress = -1;
+    protected int breakProgress;
+    protected int previousBreakProgress = -1;
+    protected int f_83302280 = -1;
 
     public BreakDoorGoal(MobEntity mobEntity) {
         super(mobEntity);
+    }
+
+    public BreakDoorGoal(MobEntity mobEntity, int i) {
+        this(mobEntity);
+        this.f_83302280 = i;
+    }
+
+    protected int m_43609768() {
+        return Math.max(240, this.f_83302280);
     }
 
     @Override
@@ -30,7 +40,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
     @Override
     public boolean shouldContinue() {
         double d = this.mob.getSquaredDistanceTo(this.doorPos);
-        return this.breakProgress <= 240 && !this.m_98408320() && d < 4.0;
+        return this.breakProgress <= this.m_43609768() && !this.m_98408320() && d < 4.0;
     }
 
     @Override
@@ -44,16 +54,19 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         super.tick();
         if (this.mob.getRandom().nextInt(20) == 0) {
             this.mob.world.doEvent(1019, this.doorPos, 0);
+            if (!this.mob.armSwinging) {
+                this.mob.swingArm(this.mob.getHandInUse());
+            }
         }
 
         this.breakProgress++;
-        int i = (int)(this.breakProgress / 240.0F * 10.0F);
+        int i = (int)((float)this.breakProgress / this.m_43609768() * 10.0F);
         if (i != this.previousBreakProgress) {
             this.mob.world.updateBlockMiningProgress(this.mob.getNetworkId(), this.doorPos, i);
             this.previousBreakProgress = i;
         }
 
-        if (this.breakProgress == 240 && this.mob.world.getDifficulty() == Difficulty.HARD) {
+        if (this.breakProgress == this.m_43609768() && this.mob.world.getDifficulty() == Difficulty.HARD) {
             this.mob.world.removeBlock(this.doorPos);
             this.mob.world.doEvent(1021, this.doorPos, 0);
             this.mob.world.doEvent(2001, this.doorPos, Block.serialize(this.mob.world.getBlockState(this.doorPos)));

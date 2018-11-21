@@ -40,7 +40,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public class C_22685453 extends C_83927892 {
+public class C_22685453 extends C_53420757 {
     private static final Predicate<Entity> f_80022100 = entity -> entity.isAlive() && !(entity instanceof C_22685453);
     private int f_54644473;
     private int f_25047401;
@@ -299,6 +299,15 @@ public class C_22685453 extends C_83927892 {
     @Override
     public boolean isUnobstructed(WorldView worldView) {
         return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
+    }
+
+    @Override
+    public void m_26849191(int i, boolean bl) {
+    }
+
+    @Override
+    protected boolean m_86542243() {
+        return false;
     }
 
     class C_23997068 extends MeleeAttackGoal {

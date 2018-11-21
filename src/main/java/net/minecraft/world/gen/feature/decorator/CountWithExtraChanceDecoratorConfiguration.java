@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature.decorator;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 
 public class CountWithExtraChanceDecoratorConfiguration implements DecoratorConfiguration {
     public final int count;
@@ -11,6 +13,23 @@ public class CountWithExtraChanceDecoratorConfiguration implements DecoratorConf
         this.count = i;
         this.extraChance = f;
         this.extraCount = j;
+    }
+
+    @Override
+    public <T> Dynamic<T> m_60452002(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("count"),
+                    dynamicOps.createInt(this.count),
+                    dynamicOps.createString("extra_chance"),
+                    dynamicOps.createFloat(this.extraChance),
+                    dynamicOps.createString("extra_count"),
+                    dynamicOps.createInt(this.extraCount)
+                )
+            )
+        );
     }
 
     public static CountWithExtraChanceDecoratorConfiguration m_27633549(Dynamic<?> dynamic) {

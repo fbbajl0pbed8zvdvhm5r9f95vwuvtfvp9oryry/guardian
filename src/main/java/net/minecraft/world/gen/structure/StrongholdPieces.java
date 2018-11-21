@@ -21,6 +21,7 @@ import net.minecraft.block.state.property.Half;
 import net.minecraft.block.state.property.SlabType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_16447690;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -56,22 +57,6 @@ public class StrongholdPieces {
     private static Class<? extends StrongholdPieces.StrongholdPiece> forcedPiece;
     private static int totalWeight;
     private static final StrongholdPieces.StoneBrickPicker STONE_BRICK_PICKER = new StrongholdPieces.StoneBrickPicker();
-
-    public static void register() {
-        StructureRegistry.registerPiece(StrongholdPieces.ChestCorridor.class, "SHCC");
-        StructureRegistry.registerPiece(StrongholdPieces.PlainCorridor.class, "SHFC");
-        StructureRegistry.registerPiece(StrongholdPieces.FiveWayCrossing.class, "SH5C");
-        StructureRegistry.registerPiece(StrongholdPieces.LeftTurn.class, "SHLT");
-        StructureRegistry.registerPiece(StrongholdPieces.Library.class, "SHLi");
-        StructureRegistry.registerPiece(StrongholdPieces.EndPortalRoom.class, "SHPR");
-        StructureRegistry.registerPiece(StrongholdPieces.Prison.class, "SHPH");
-        StructureRegistry.registerPiece(StrongholdPieces.RightTurn.class, "SHRT");
-        StructureRegistry.registerPiece(StrongholdPieces.RoomCrossing.class, "SHRC");
-        StructureRegistry.registerPiece(StrongholdPieces.SpiralStaircase.class, "SHSD");
-        StructureRegistry.registerPiece(StrongholdPieces.Start.class, "SHStart");
-        StructureRegistry.registerPiece(StrongholdPieces.StraightCorridor.class, "SHS");
-        StructureRegistry.registerPiece(StrongholdPieces.StraightStairs.class, "SHSSD");
-    }
 
     public static void resetWeights() {
         currentWeights = Lists.newArrayList();
@@ -117,7 +102,7 @@ public class StrongholdPieces {
         } else if (class_ == StrongholdPieces.LeftTurn.class) {
             strongholdPiece = StrongholdPieces.LeftTurn.of(list, random, i, j, k, direction, l);
         } else if (class_ == StrongholdPieces.RightTurn.class) {
-            strongholdPiece = StrongholdPieces.RightTurn.of(list, random, i, j, k, direction, l);
+            strongholdPiece = StrongholdPieces.RightTurn.m_20157362(list, random, i, j, k, direction, l);
         } else if (class_ == StrongholdPieces.RoomCrossing.class) {
             strongholdPiece = StrongholdPieces.RoomCrossing.of(list, random, i, j, k, direction, l);
         } else if (class_ == StrongholdPieces.StraightStairs.class) {
@@ -131,7 +116,7 @@ public class StrongholdPieces {
         } else if (class_ == StrongholdPieces.Library.class) {
             strongholdPiece = StrongholdPieces.Library.of(list, random, i, j, k, direction, l);
         } else if (class_ == StrongholdPieces.EndPortalRoom.class) {
-            strongholdPiece = StrongholdPieces.EndPortalRoom.of(list, random, i, j, k, direction, l);
+            strongholdPiece = StrongholdPieces.EndPortalRoom.of(list, i, j, k, direction, l);
         }
 
         return strongholdPiece;
@@ -180,7 +165,7 @@ public class StrongholdPieces {
         }
 
         StructureBox structureBox = StrongholdPieces.PlainCorridor.findSize(list, random, i, j, k, direction);
-        return structureBox != null && structureBox.minY > 1 ? new StrongholdPieces.PlainCorridor(l, random, structureBox, direction) : null;
+        return structureBox != null && structureBox.minY > 1 ? new StrongholdPieces.PlainCorridor(l, structureBox, direction) : null;
     }
 
     private static StructurePiece tryGenerateNextPiece(
@@ -203,29 +188,35 @@ public class StrongholdPieces {
         }
     }
 
+    public abstract static class C_87934588 extends StrongholdPieces.StrongholdPiece {
+        protected C_87934588(C_16447690 c_16447690, int i) {
+            super(c_16447690, i);
+        }
+
+        public C_87934588(C_16447690 c_16447690, NbtCompound nbtCompound) {
+            super(c_16447690, nbtCompound);
+        }
+    }
+
     public static class ChestCorridor extends StrongholdPieces.StrongholdPiece {
         private boolean hasChest;
 
-        public ChestCorridor() {
-        }
-
         public ChestCorridor(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_16447690.f_21417927, i);
             this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
+        }
+
+        public ChestCorridor(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_21417927, nbtCompound);
+            this.hasChest = nbtCompound.getBoolean("Chest");
         }
 
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
             nbtCompound.putBoolean("Chest", this.hasChest);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.hasChest = nbtCompound.getBoolean("Chest");
         }
 
         @Override
@@ -267,13 +258,15 @@ public class StrongholdPieces {
     public static class EndPortalRoom extends StrongholdPieces.StrongholdPiece {
         private boolean hasSpawner;
 
-        public EndPortalRoom() {
-        }
-
-        public EndPortalRoom(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public EndPortalRoom(int i, StructureBox structureBox, Direction direction) {
+            super(C_16447690.f_39397748, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public EndPortalRoom(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_39397748, nbtCompound);
+            this.hasSpawner = nbtCompound.getBoolean("Mob");
         }
 
         @Override
@@ -283,22 +276,16 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.hasSpawner = nbtCompound.getBoolean("Mob");
-        }
-
-        @Override
         public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
             if (structurePiece != null) {
                 ((StrongholdPieces.Start)structurePiece).endPortalRoom = this;
             }
         }
 
-        public static StrongholdPieces.EndPortalRoom of(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
+        public static StrongholdPieces.EndPortalRoom of(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
             StructureBox structureBox = StructureBox.orient(i, j, k, -4, -1, 0, 11, 8, 16, direction);
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
-                ? new StrongholdPieces.EndPortalRoom(l, random, structureBox, direction)
+                ? new StrongholdPieces.EndPortalRoom(l, structureBox, direction)
                 : null;
         }
 
@@ -395,16 +382,13 @@ public class StrongholdPieces {
     }
 
     public static class FiveWayCrossing extends StrongholdPieces.StrongholdPiece {
-        private boolean leftLow;
-        private boolean leftHigh;
-        private boolean rightLow;
-        private boolean rightHigh;
-
-        public FiveWayCrossing() {
-        }
+        private final boolean leftLow;
+        private final boolean leftHigh;
+        private final boolean rightLow;
+        private final boolean rightHigh;
 
         public FiveWayCrossing(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_16447690.f_71601977, i);
             this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
@@ -414,6 +398,14 @@ public class StrongholdPieces {
             this.rightHigh = random.nextInt(3) > 0;
         }
 
+        public FiveWayCrossing(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_71601977, nbtCompound);
+            this.leftLow = nbtCompound.getBoolean("leftLow");
+            this.leftHigh = nbtCompound.getBoolean("leftHigh");
+            this.rightLow = nbtCompound.getBoolean("rightLow");
+            this.rightHigh = nbtCompound.getBoolean("rightHigh");
+        }
+
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
@@ -421,15 +413,6 @@ public class StrongholdPieces {
             nbtCompound.putBoolean("leftHigh", this.leftHigh);
             nbtCompound.putBoolean("rightLow", this.rightLow);
             nbtCompound.putBoolean("rightHigh", this.rightHigh);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.leftLow = nbtCompound.getBoolean("leftLow");
-            this.leftHigh = nbtCompound.getBoolean("leftHigh");
-            this.rightLow = nbtCompound.getBoolean("rightLow");
-            this.rightHigh = nbtCompound.getBoolean("rightHigh");
         }
 
         @Override
@@ -530,15 +513,16 @@ public class StrongholdPieces {
         }
     }
 
-    public static class LeftTurn extends StrongholdPieces.StrongholdPiece {
-        public LeftTurn() {
-        }
-
+    public static class LeftTurn extends StrongholdPieces.C_87934588 {
         public LeftTurn(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_16447690.f_58176923, i);
             this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
+        }
+
+        public LeftTurn(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_58176923, nbtCompound);
         }
 
         @Override
@@ -574,29 +558,25 @@ public class StrongholdPieces {
     }
 
     public static class Library extends StrongholdPieces.StrongholdPiece {
-        private boolean tall;
-
-        public Library() {
-        }
+        private final boolean tall;
 
         public Library(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_16447690.f_00798083, i);
             this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
             this.tall = structureBox.getSpanY() > 6;
         }
 
+        public Library(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_00798083, nbtCompound);
+            this.tall = nbtCompound.getBoolean("Tall");
+        }
+
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
             nbtCompound.putBoolean("Tall", this.tall);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.tall = nbtCompound.getBoolean("Tall");
         }
 
         public static StrongholdPieces.Library of(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
@@ -736,28 +716,24 @@ public class StrongholdPieces {
     }
 
     public static class PlainCorridor extends StrongholdPieces.StrongholdPiece {
-        private int steps;
+        private final int steps;
 
-        public PlainCorridor() {
-        }
-
-        public PlainCorridor(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public PlainCorridor(int i, StructureBox structureBox, Direction direction) {
+            super(C_16447690.f_43937232, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.steps = direction != Direction.NORTH && direction != Direction.SOUTH ? structureBox.getSpanX() : structureBox.getSpanZ();
+        }
+
+        public PlainCorridor(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_43937232, nbtCompound);
+            this.steps = nbtCompound.getInt("Steps");
         }
 
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
             nbtCompound.putInt("Steps", this.steps);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.steps = nbtCompound.getInt("Steps");
         }
 
         public static StructureBox findSize(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
@@ -809,14 +785,15 @@ public class StrongholdPieces {
     }
 
     public static class Prison extends StrongholdPieces.StrongholdPiece {
-        public Prison() {
-        }
-
         public Prison(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_16447690.f_07034498, i);
             this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
+        }
+
+        public Prison(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_07034498, nbtCompound);
         }
 
         @Override
@@ -883,7 +860,18 @@ public class StrongholdPieces {
         }
     }
 
-    public static class RightTurn extends StrongholdPieces.LeftTurn {
+    public static class RightTurn extends StrongholdPieces.C_87934588 {
+        public RightTurn(int i, Random random, StructureBox structureBox, Direction direction) {
+            super(C_16447690.f_32018344, i);
+            this.setFacing(direction);
+            this.entranceType = this.pickEntranceType(random);
+            this.bounds = structureBox;
+        }
+
+        public RightTurn(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_32018344, nbtCompound);
+        }
+
         @Override
         public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
             Direction direction = this.getFacing();
@@ -892,6 +880,13 @@ public class StrongholdPieces {
             } else {
                 this.generatePieceRight((StrongholdPieces.Start)structurePiece, list, random, 1, 1);
             }
+        }
+
+        public static StrongholdPieces.RightTurn m_20157362(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
+            StructureBox structureBox = StructureBox.orient(i, j, k, -1, -1, 0, 5, 5, 5, direction);
+            return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
+                ? new StrongholdPieces.RightTurn(l, random, structureBox, direction)
+                : null;
         }
 
         @Override
@@ -912,27 +907,23 @@ public class StrongholdPieces {
     public static class RoomCrossing extends StrongholdPieces.StrongholdPiece {
         protected int type;
 
-        public RoomCrossing() {
-        }
-
         public RoomCrossing(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_16447690.f_90588507, i);
             this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
             this.type = random.nextInt(5);
         }
 
+        public RoomCrossing(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_90588507, nbtCompound);
+            this.type = nbtCompound.getInt("Type");
+        }
+
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
             nbtCompound.putInt("Type", this.type);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.type = nbtCompound.getInt("Type");
         }
 
         @Override
@@ -1041,13 +1032,10 @@ public class StrongholdPieces {
     }
 
     public static class SpiralStaircase extends StrongholdPieces.StrongholdPiece {
-        private boolean isSource;
+        private final boolean isSource;
 
-        public SpiralStaircase() {
-        }
-
-        public SpiralStaircase(int i, Random random, int j, int k) {
-            super(i);
+        public SpiralStaircase(C_16447690 c_16447690, int i, Random random, int j, int k) {
+            super(c_16447690, i);
             this.isSource = true;
             this.setFacing(Direction.Plane.HORIZONTAL.pick(random));
             this.entranceType = StrongholdPieces.StrongholdPiece.EntranceType.OPENING;
@@ -1059,23 +1047,26 @@ public class StrongholdPieces {
         }
 
         public SpiralStaircase(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_16447690.f_63779317, i);
             this.isSource = false;
             this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
         }
 
+        public SpiralStaircase(C_16447690 c_16447690, NbtCompound nbtCompound) {
+            super(c_16447690, nbtCompound);
+            this.isSource = nbtCompound.getBoolean("Source");
+        }
+
+        public SpiralStaircase(StructureManager structureManager, NbtCompound nbtCompound) {
+            this(C_16447690.f_63779317, nbtCompound);
+        }
+
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
             nbtCompound.putBoolean("Source", this.isSource);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.isSource = nbtCompound.getBoolean("Source");
         }
 
         @Override
@@ -1125,11 +1116,12 @@ public class StrongholdPieces {
         public StrongholdPieces.EndPortalRoom endPortalRoom;
         public List<StructurePiece> children = Lists.newArrayList();
 
-        public Start() {
+        public Start(Random random, int i, int j) {
+            super(C_16447690.f_82986296, 0, random, i, j);
         }
 
-        public Start(int i, Random random, int j, int k) {
-            super(0, random, j, k);
+        public Start(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_82986296, nbtCompound);
         }
     }
 
@@ -1157,14 +1149,11 @@ public class StrongholdPieces {
     }
 
     public static class StraightCorridor extends StrongholdPieces.StrongholdPiece {
-        private boolean left;
-        private boolean right;
-
-        public StraightCorridor() {
-        }
+        private final boolean left;
+        private final boolean right;
 
         public StraightCorridor(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_16447690.f_37298434, i);
             this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
@@ -1172,18 +1161,17 @@ public class StrongholdPieces {
             this.right = random.nextInt(2) == 0;
         }
 
+        public StraightCorridor(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_37298434, nbtCompound);
+            this.left = nbtCompound.getBoolean("Left");
+            this.right = nbtCompound.getBoolean("Right");
+        }
+
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
             nbtCompound.putBoolean("Left", this.left);
             nbtCompound.putBoolean("Right", this.right);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.left = nbtCompound.getBoolean("Left");
-            this.right = nbtCompound.getBoolean("Right");
         }
 
         @Override
@@ -1229,14 +1217,15 @@ public class StrongholdPieces {
     }
 
     public static class StraightStairs extends StrongholdPieces.StrongholdPiece {
-        public StraightStairs() {
-        }
-
         public StraightStairs(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_16447690.f_63729918, i);
             this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
+        }
+
+        public StraightStairs(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_63729918, nbtCompound);
         }
 
         @Override
@@ -1276,21 +1265,18 @@ public class StrongholdPieces {
     abstract static class StrongholdPiece extends StructurePiece {
         protected StrongholdPieces.StrongholdPiece.EntranceType entranceType = StrongholdPieces.StrongholdPiece.EntranceType.OPENING;
 
-        public StrongholdPiece() {
+        protected StrongholdPiece(C_16447690 c_16447690, int i) {
+            super(c_16447690, i);
         }
 
-        protected StrongholdPiece(int i) {
-            super(i);
+        public StrongholdPiece(C_16447690 c_16447690, NbtCompound nbtCompound) {
+            super(c_16447690, nbtCompound);
+            this.entranceType = StrongholdPieces.StrongholdPiece.EntranceType.valueOf(nbtCompound.getString("EntryDoor"));
         }
 
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             nbtCompound.putString("EntryDoor", this.entranceType.name());
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            this.entranceType = StrongholdPieces.StrongholdPiece.EntranceType.valueOf(nbtCompound.getString("EntryDoor"));
         }
 
         protected void generateEntrance(

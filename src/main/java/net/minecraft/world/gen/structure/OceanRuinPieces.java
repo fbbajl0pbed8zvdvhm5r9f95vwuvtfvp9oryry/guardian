@@ -16,7 +16,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_16447690;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_53712645;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -95,10 +97,6 @@ public class OceanRuinPieces {
         new Identifier("underwater_ruin/big_warm_6"),
         new Identifier("underwater_ruin/big_warm_7")
     };
-
-    public static void register() {
-        StructureRegistry.registerPiece(OceanRuinPieces.OceanRuin.class, "ORP");
-    }
 
     private static Identifier pickWarmPiece(Random random) {
         return WARM_LOCATIONS[random.nextInt(WARM_LOCATIONS.length)];
@@ -194,14 +192,11 @@ public class OceanRuinPieces {
     }
 
     public static class OceanRuin extends TemplateStructurePiece {
-        private OceanRuinStructure.Type type;
-        private float integrity;
-        private Identifier templateLocation;
-        private BlockRotation rotation;
-        private boolean large;
-
-        public OceanRuin() {
-        }
+        private final OceanRuinStructure.Type type;
+        private final float integrity;
+        private final Identifier templateLocation;
+        private final BlockRotation rotation;
+        private final boolean large;
 
         public OceanRuin(
             StructureManager structureManager,
@@ -212,7 +207,7 @@ public class OceanRuinPieces {
             OceanRuinStructure.Type type,
             boolean bl
         ) {
-            super(0);
+            super(C_16447690.f_79024630, 0);
             this.templateLocation = identifier;
             this.pos = blockPos;
             this.rotation = blockRotation;
@@ -222,12 +217,22 @@ public class OceanRuinPieces {
             this.loadTemplate(structureManager);
         }
 
+        public OceanRuin(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_79024630, nbtCompound);
+            this.templateLocation = new Identifier(nbtCompound.getString("Template"));
+            this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
+            this.integrity = nbtCompound.getFloat("Integrity");
+            this.type = OceanRuinStructure.Type.valueOf(nbtCompound.getString("BiomeType"));
+            this.large = nbtCompound.getBoolean("IsLarge");
+            this.loadTemplate(structureManager);
+        }
+
         private void loadTemplate(StructureManager structureManager) {
             StructureTemplate structureTemplate = structureManager.getOrCreate(this.templateLocation);
             StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
                 .setRotation(this.rotation)
                 .setMirror(BlockMirror.NONE)
-                .setIgnoredBlock(Blocks.AIR);
+                .m_70285938(C_53712645.f_50724789);
             this.setup(structureTemplate, this.pos, structurePlaceSettings);
         }
 
@@ -239,17 +244,6 @@ public class OceanRuinPieces {
             nbtCompound.putFloat("Integrity", this.integrity);
             nbtCompound.putString("BiomeType", this.type.toString());
             nbtCompound.putBoolean("IsLarge", this.large);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.templateLocation = new Identifier(nbtCompound.getString("Template"));
-            this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
-            this.integrity = nbtCompound.getFloat("Integrity");
-            this.type = OceanRuinStructure.Type.valueOf(nbtCompound.getString("BiomeType"));
-            this.large = nbtCompound.getBoolean("IsLarge");
-            this.loadTemplate(structureManager);
         }
 
         @Override

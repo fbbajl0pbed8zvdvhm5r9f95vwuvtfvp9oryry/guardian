@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -20,6 +22,23 @@ public class VeinConfiguration implements Configuration {
         this.size = i;
         this.state = blockState;
         this.replaceable = c_78730165;
+    }
+
+    @Override
+    public <T> Dynamic<T> m_80269572(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("size"),
+                    dynamicOps.createInt(this.size),
+                    dynamicOps.createString("target"),
+                    dynamicOps.createString(this.replaceable.m_97392327()),
+                    dynamicOps.createString("state"),
+                    BlockState.m_12177257(dynamicOps, this.state).getValue()
+                )
+            )
+        );
     }
 
     public static VeinConfiguration m_89518825(Dynamic<?> dynamic) {

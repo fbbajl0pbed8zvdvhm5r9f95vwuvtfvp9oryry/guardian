@@ -20,7 +20,7 @@ public class BlocksUpdateS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     public BlocksUpdateS2CPacket(int i, short[] ss, WorldChunk worldChunk) {
-        this.chunkPos = new ChunkPos(worldChunk.chunkX, worldChunk.chunkZ);
+        this.chunkPos = worldChunk.getPos();
         this.updates = new BlocksUpdateS2CPacket.BlockUpdate[i];
 
         for (int j = 0; j < this.updates.length; j++) {

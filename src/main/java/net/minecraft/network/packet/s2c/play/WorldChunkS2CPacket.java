@@ -15,6 +15,7 @@ import net.minecraft.nbt.NbtLongArray;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.HeightMap;
@@ -34,8 +35,9 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     public WorldChunkS2CPacket(WorldChunk worldChunk, int i) {
-        this.chunkX = worldChunk.chunkX;
-        this.chunkZ = worldChunk.chunkZ;
+        ChunkPos chunkPos = worldChunk.getPos();
+        this.chunkX = chunkPos.x;
+        this.chunkZ = chunkPos.z;
         this.full = i == 65535;
         this.f_40641193 = new NbtCompound();
 

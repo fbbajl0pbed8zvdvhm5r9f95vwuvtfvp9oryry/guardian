@@ -45,7 +45,7 @@ public class C_08834914 implements Packet<ClientPlayPacketHandler> {
 
             if (chunkNibbleStorage2 != null) {
                 if (chunkNibbleStorage2.m_89775998()) {
-                    this.f_27327841 |= 1 << i;
+                    this.f_19631066 |= 1 << i;
                 } else {
                     this.f_35274636 |= 1 << i;
                     this.f_56326941.add((byte[])chunkNibbleStorage2.getData().clone());

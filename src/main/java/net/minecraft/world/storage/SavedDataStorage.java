@@ -44,7 +44,7 @@ public class SavedDataStorage {
                 File file = this.storage.getDataFile(this.dimension, string);
                 if (file != null && file.exists()) {
                     savedData = function.apply(string);
-                    savedData.readNbt(fixData(this.storage, this.dimension, string, 1910).getCompound("data"));
+                    savedData.readNbt(fixData(this.storage, this.dimension, string, 1912).getCompound("data"));
                     this.savedDataById.put(string, savedData);
                 }
             } catch (Exception exception) {
@@ -138,7 +138,7 @@ public class SavedDataStorage {
                 if (file != null) {
                     NbtCompound nbtCompound = new NbtCompound();
                     nbtCompound.put("data", savedData.writeNbt(new NbtCompound()));
-                    nbtCompound.putInt("DataVersion", 1910);
+                    nbtCompound.putInt("DataVersion", 1912);
                     FileOutputStream fileOutputStream = new FileOutputStream(file);
                     NbtIo.writeCompressed(nbtCompound, fileOutputStream);
                     fileOutputStream.close();

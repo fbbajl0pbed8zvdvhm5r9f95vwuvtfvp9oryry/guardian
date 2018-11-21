@@ -29,6 +29,7 @@ public class BuiltInLootTables {
     public static final Identifier SHIPWRECK_MAP = register("chests/shipwreck_map");
     public static final Identifier SHIPWRECK_SUPPLY = register("chests/shipwreck_supply");
     public static final Identifier SHIPWRECK_TREASURE = register("chests/shipwreck_treasure");
+    public static final Identifier PILLAGER_OUTPOST_CHEST = register("chests/pillager_outpost");
     public static final Identifier WHITE_SHEEP = register("entities/sheep/white");
     public static final Identifier ORANGE_SHEEP = register("entities/sheep/orange");
     public static final Identifier MAGENTA_SHEEP = register("entities/sheep/magenta");

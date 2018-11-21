@@ -197,6 +197,10 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
     }
 
     @Override
+    public void m_26849191(int i, boolean bl) {
+    }
+
+    @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
         AbstractArrowEntity abstractArrowEntity = this.createArrowProjectile(f);
         double d = livingEntity.x - this.x;
@@ -214,14 +218,14 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
         return arrowEntity;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isAggressive() {
-        return this.isAggressive(1);
-    }
-
     @Override
     public void setAggressive(boolean bl) {
         this.setAggressive(1, bl);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isAggressive() {
+        return this.isAggressive(1);
     }
 
     @Environment(EnvType.CLIENT)

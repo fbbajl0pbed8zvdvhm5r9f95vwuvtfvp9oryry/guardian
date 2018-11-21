@@ -4,11 +4,10 @@ import com.mojang.datafixers.Dynamic;
 import java.util.function.Function;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
-import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class ShipwreckStructure extends TempleFeature<ShipwreckConfiguration> {
     public ShipwreckStructure(Function<Dynamic<?>, ? extends ShipwreckConfiguration> function) {
@@ -26,11 +25,8 @@ public class ShipwreckStructure extends TempleFeature<ShipwreckConfiguration> {
     }
 
     @Override
-    public StructureStart createStructure(
-        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
-    ) {
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
-        return new ShipwreckStructure.Start(worldAccess, abstractChunkGenerator, worldGenRandom, i, j, biome);
+    public StructureFeature.C_84181435 createStructure() {
+        return ShipwreckStructure.Start::new;
     }
 
     @Override
@@ -49,18 +45,17 @@ public class ShipwreckStructure extends TempleFeature<ShipwreckConfiguration> {
     }
 
     public static class Start extends StructureStart {
-        public Start() {
+        public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
+            super(structureFeature, i, j, biome, structureBox, k, l);
         }
 
-        public Start(WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
-            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
+        @Override
+        public void m_49330310(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
             ShipwreckConfiguration shipwreckConfiguration = abstractChunkGenerator.m_00609418(biome, Feature.SHIPWRECK);
-            BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
+            BlockRotation blockRotation = BlockRotation.values()[this.f_77382534.nextInt(BlockRotation.values().length)];
             BlockPos blockPos = new BlockPos(i * 16, 90, j * 16);
-            ShipwreckPieces.addPieces(
-                worldAccess.getStorage().getStructureManager(), blockPos, blockRotation, this.pieces, worldGenRandom, shipwreckConfiguration
-            );
-            this.findBounds(worldAccess);
+            ShipwreckPieces.addPieces(structureManager, blockPos, blockRotation, this.pieces, this.f_77382534, shipwreckConfiguration);
+            this.findBounds();
         }
     }
 }

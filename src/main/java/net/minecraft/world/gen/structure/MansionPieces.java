@@ -14,7 +14,9 @@ import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
 import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_16447690;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_53712645;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -26,10 +28,6 @@ import net.minecraft.world.gen.structure.template.StructureTemplate;
 import net.minecraft.world.gen.structure.template.TemplateStructurePiece;
 
 public class MansionPieces {
-    public static void register() {
-        StructureRegistry.registerPiece(MansionPieces.MansionPiece.class, "WMP");
-    }
-
     public static void generateMansion(
         StructureManager structureManager, BlockPos blockPos, BlockRotation blockRotation, List<MansionPieces.MansionPiece> list, Random random
     ) {
@@ -388,23 +386,28 @@ public class MansionPieces {
     }
 
     public static class MansionPiece extends TemplateStructurePiece {
-        private String name;
-        private BlockRotation rotation;
-        private BlockMirror mirror;
-
-        public MansionPiece() {
-        }
+        private final String name;
+        private final BlockRotation rotation;
+        private final BlockMirror mirror;
 
         public MansionPiece(StructureManager structureManager, String string, BlockPos blockPos, BlockRotation blockRotation) {
             this(structureManager, string, blockPos, blockRotation, BlockMirror.NONE);
         }
 
         public MansionPiece(StructureManager structureManager, String string, BlockPos blockPos, BlockRotation blockRotation, BlockMirror blockMirror) {
-            super(0);
+            super(C_16447690.f_74108504, 0);
             this.name = string;
             this.pos = blockPos;
             this.rotation = blockRotation;
             this.mirror = blockMirror;
+            this.load(structureManager);
+        }
+
+        public MansionPiece(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_74108504, nbtCompound);
+            this.name = nbtCompound.getString("Template");
+            this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
+            this.mirror = BlockMirror.valueOf(nbtCompound.getString("Mi"));
             this.load(structureManager);
         }
 
@@ -413,7 +416,8 @@ public class MansionPieces {
             StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
                 .setIgnoreEntities(true)
                 .setRotation(this.rotation)
-                .setMirror(this.mirror);
+                .setMirror(this.mirror)
+                .m_70285938(C_53712645.f_97884617);
             this.setup(structureTemplate, this.pos, structurePlaceSettings);
         }
 
@@ -423,15 +427,6 @@ public class MansionPieces {
             nbtCompound.putString("Template", this.name);
             nbtCompound.putString("Rot", this.settings.getRotation().name());
             nbtCompound.putString("Mi", this.settings.getMirror().name());
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.name = nbtCompound.getString("Template");
-            this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
-            this.mirror = BlockMirror.valueOf(nbtCompound.getString("Mi"));
-            this.load(structureManager);
         }
 
         @Override

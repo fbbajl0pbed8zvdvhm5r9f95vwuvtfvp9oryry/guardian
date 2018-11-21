@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -19,6 +21,25 @@ public class DiskConfiguration implements Configuration {
         this.radius = i;
         this.height = j;
         this.targets = list;
+    }
+
+    @Override
+    public <T> Dynamic<T> m_80269572(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("state"),
+                    BlockState.m_12177257(dynamicOps, this.block).getValue(),
+                    dynamicOps.createString("radius"),
+                    dynamicOps.createInt(this.radius),
+                    dynamicOps.createString("y_size"),
+                    dynamicOps.createInt(this.height),
+                    dynamicOps.createString("targets"),
+                    dynamicOps.createList(this.targets.stream().map(blockState -> BlockState.m_12177257(dynamicOps, blockState).getValue()))
+                )
+            )
+        );
     }
 
     public static <T> DiskConfiguration m_43689114(Dynamic<T> dynamic) {

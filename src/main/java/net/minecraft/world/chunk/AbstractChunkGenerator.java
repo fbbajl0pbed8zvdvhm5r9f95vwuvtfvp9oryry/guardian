@@ -6,13 +6,11 @@ import java.util.ListIterator;
 import java.util.Locale;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.minecraft.block.FallingBlock;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.Configuration;
@@ -22,8 +20,10 @@ import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.StructureFeature;
 import net.minecraft.world.gen.structure.StructureStart;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSettings> {
     protected final WorldAccess world;
@@ -46,28 +46,33 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
         chunkAccess.setBiomes(biomes);
     }
 
-    public void m_62068603(WorldGenRegion worldGenRegion, GenerationStep.Carving carving) {
-        WorldGenRandom worldGenRandom = new WorldGenRandom(this.seed);
+    protected Biome m_64814714(ChunkAccess chunkAccess) {
+        return chunkAccess.m_60829861(BlockPos.ORIGIN);
+    }
+
+    protected Biome m_48692507(WorldGenRegion worldGenRegion, int i, int j) {
+        return worldGenRegion.getChunkAt(i + 1, j + 1).getBiomes()[0];
+    }
+
+    public void m_62068603(ChunkAccess chunkAccess, GenerationStep.Carving carving) {
+        WorldGenRandom worldGenRandom = new WorldGenRandom();
         int i = 8;
-        int j = worldGenRegion.getChunkX();
-        int k = worldGenRegion.getChunkZ();
-        BitSet bitSet = worldGenRegion.getChunkAt(j, k).getCarvingMask(carving);
+        ChunkPos chunkPos = chunkAccess.getPos();
+        int j = chunkPos.x;
+        int k = chunkPos.z;
+        BitSet bitSet = chunkAccess.getCarvingMask(carving);
 
         for (int l = j - 8; l <= j + 8; l++) {
             for (int m = k - 8; m <= k + 8; m++) {
-                List<ConfiguredWorldCarver<?>> list = worldGenRegion.getChunkSource()
-                    .getGenerator()
-                    .getBiomeSource()
-                    .getBiome(new BlockPos(l * 16, 0, m * 16), null)
-                    .getCarvers(carving);
+                List<ConfiguredWorldCarver<?>> list = this.m_64814714(chunkAccess).getCarvers(carving);
                 ListIterator<ConfiguredWorldCarver<?>> listIterator = list.listIterator();
 
                 while (listIterator.hasNext()) {
                     int n = listIterator.nextIndex();
                     ConfiguredWorldCarver<?> configuredWorldCarver = listIterator.next();
-                    worldGenRandom.setLargeFeatureSeed(worldGenRegion.getWorld().getSeed() + n, l, m);
-                    if (configuredWorldCarver.m_90392728(worldGenRegion, worldGenRandom, l, m)) {
-                        configuredWorldCarver.m_19206700(worldGenRegion, worldGenRandom, l, m, j, k, bitSet);
+                    worldGenRandom.setLargeFeatureSeed(this.seed + n, l, m);
+                    if (configuredWorldCarver.m_90392728(worldGenRandom, l, m)) {
+                        configuredWorldCarver.m_19206700(chunkAccess, worldGenRandom, this.m_11324881(), l, m, j, k, bitSet);
                     }
                 }
             }
@@ -81,21 +86,18 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
     }
 
     public void m_54880533(WorldGenRegion worldGenRegion) {
-        FallingBlock.fallImmediately = true;
         int i = worldGenRegion.getChunkX();
         int j = worldGenRegion.getChunkZ();
         int k = i * 16;
         int l = j * 16;
         BlockPos blockPos = new BlockPos(k, 0, l);
-        Biome biome = worldGenRegion.getChunkAt(i + 1, j + 1).getBiomes()[0];
+        Biome biome = this.m_48692507(worldGenRegion, i, j);
         WorldGenRandom worldGenRandom = new WorldGenRandom();
         long m = worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
 
         for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
             biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
         }
-
-        FallingBlock.fallImmediately = false;
     }
 
     public abstract void m_64016995(ChunkAccess chunkAccess);
@@ -108,17 +110,6 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
     }
 
     public abstract int m_91293047();
-
-    protected abstract void m_77550574(ChunkAccess chunkAccess);
-
-    public void m_98587515(ChunkAccess chunkAccess) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        int i = chunkPos.x;
-        int j = chunkPos.z;
-        this.generate(i, j, chunkAccess);
-    }
-
-    protected abstract void generate(int i, int j, ChunkAccess chunkAccess);
 
     public void m_24100391(World world, boolean bl, boolean bl2) {
     }
@@ -148,17 +139,18 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
         return this.world.getBiome(blockPos).getSpawnEntries(mobCategory);
     }
 
-    public void m_49110382(WorldAccess worldAccess, ChunkAccess chunkAccess, AbstractChunkGenerator<?> abstractChunkGenerator) {
+    public void m_49110382(ChunkAccess chunkAccess, AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager) {
         for (StructureFeature<?> structureFeature : Feature.DEFAULT_SPAWN_ENTRIES.values()) {
-            if (structureFeature.canGenerateStructures(worldAccess) && abstractChunkGenerator.getBiomeSource().canGenerateStructure(structureFeature)) {
+            if (abstractChunkGenerator.getBiomeSource().canGenerateStructure(structureFeature)) {
                 WorldGenRandom worldGenRandom = new WorldGenRandom();
                 ChunkPos chunkPos = chunkAccess.getPos();
-                StructureStart structureStart = StructureFeature.INVALID;
+                StructureStart structureStart = StructureStart.f_36001486;
                 if (structureFeature.isFeatureChunk(abstractChunkGenerator, worldGenRandom, chunkPos.x, chunkPos.z)) {
-                    StructureStart structureStart2 = structureFeature.createStructure(
-                        worldAccess, abstractChunkGenerator, worldGenRandom, chunkPos.x, chunkPos.z
-                    );
-                    structureStart = structureStart2.isValid() ? structureStart2 : StructureFeature.INVALID;
+                    Biome biome = this.getBiomeSource().getBiome(new BlockPos(chunkPos.getMinBlockPosX() + 9, 0, chunkPos.getMinBlockPosZ() + 9));
+                    StructureStart structureStart2 = structureFeature.createStructure()
+                        .m_06989558(structureFeature, chunkPos.x, chunkPos.z, biome, StructureBox.infinite(), 0, abstractChunkGenerator.getSeed());
+                    structureStart2.m_49330310(this, structureManager, chunkPos.x, chunkPos.z, biome);
+                    structureStart = structureStart2.m_42672907() ? structureStart2 : StructureStart.f_36001486;
                 }
 
                 chunkAccess.setStructureStart(structureFeature.getName(), structureStart);
@@ -166,7 +158,7 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
         }
     }
 
-    public void m_99640899(WorldAccess worldAccess, ChunkAccess chunkAccess, AbstractChunkGenerator<?> abstractChunkGenerator) {
+    public void m_99640899(WorldAccess worldAccess, ChunkAccess chunkAccess) {
         int i = 8;
         int j = chunkAccess.getPos().x;
         int k = chunkAccess.getPos().z;
@@ -179,7 +171,7 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
 
                 for (Entry<String, StructureStart> entry : worldAccess.getChunkAt(n, o).getStructureStarts().entrySet()) {
                     StructureStart structureStart = entry.getValue();
-                    if (structureStart != StructureFeature.INVALID && structureStart.getBounds().intersects(l, m, l + 15, m + 15)) {
+                    if (structureStart != StructureStart.f_36001486 && structureStart.getBounds().intersects(l, m, l + 15, m + 15)) {
                         chunkAccess.addStructureReference(entry.getKey(), p);
                     }
                 }
@@ -187,11 +179,10 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
         }
     }
 
-    public void m_56763669(WorldAccess worldAccess, ChunkAccess chunkAccess, AbstractChunkGenerator<?> abstractChunkGenerator) {
-    }
+    public abstract void m_77550574(WorldAccess worldAccess, ChunkAccess chunkAccess);
 
-    public int m_11324881(WorldView worldView) {
-        return worldView.getSeaLevel();
+    public int m_11324881() {
+        return 63;
     }
 
     public abstract int m_07203520(int i, int j, HeightMap.Type type);

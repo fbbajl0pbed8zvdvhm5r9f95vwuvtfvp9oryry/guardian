@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import net.minecraft.unmapped.C_27001985;
 import net.minecraft.unmapped.C_62232938;
 import net.minecraft.util.registry.Registry;
@@ -21,6 +23,21 @@ public class ConfiguredFeature implements Configuration {
         Feature<F> feature, F configuration, FeatureDecorator<D> featureDecorator, D decoratorConfiguration
     ) {
         this(new C_62232938<>(feature, configuration), new C_27001985<>(featureDecorator, decoratorConfiguration));
+    }
+
+    @Override
+    public <T> Dynamic<T> m_80269572(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("feature"),
+                    this.feature.m_45611155(dynamicOps).getValue(),
+                    dynamicOps.createString("decorator"),
+                    this.config.m_72448519(dynamicOps).getValue()
+                )
+            )
+        );
     }
 
     @Override

@@ -11,6 +11,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_16447690;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -19,26 +20,13 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class OceanMonumentPieces {
-    public static void register() {
-        StructureRegistry.registerPiece(OceanMonumentPieces.OceanMonument.class, "OMB");
-        StructureRegistry.registerPiece(OceanMonumentPieces.CoreRoom.class, "OMCR");
-        StructureRegistry.registerPiece(OceanMonumentPieces.DoubleWidthXRoom.class, "OMDXR");
-        StructureRegistry.registerPiece(OceanMonumentPieces.DoubleHeightWidthXRoom.class, "OMDXYR");
-        StructureRegistry.registerPiece(OceanMonumentPieces.DoubleHeightRoom.class, "OMDYR");
-        StructureRegistry.registerPiece(OceanMonumentPieces.DoubleHeightWidthZRoom.class, "OMDYZR");
-        StructureRegistry.registerPiece(OceanMonumentPieces.DoubleWidthZRoom.class, "OMDZR");
-        StructureRegistry.registerPiece(OceanMonumentPieces.MonumentEntry.class, "OMEntry");
-        StructureRegistry.registerPiece(OceanMonumentPieces.Penthouse.class, "OMPenthouse");
-        StructureRegistry.registerPiece(OceanMonumentPieces.SimpleRoom.class, "OMSimple");
-        StructureRegistry.registerPiece(OceanMonumentPieces.SimpleTopRoom.class, "OMSimpleT");
-    }
-
     public static class CoreRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public CoreRoom() {
+        public CoreRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
+            super(C_16447690.f_10358528, 1, direction, pieceDefinition, 2, 2, 2);
         }
 
-        public CoreRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
-            super(1, direction, pieceDefinition, 2, 2, 2);
+        public CoreRoom(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_10358528, nbtCompound);
         }
 
         @Override
@@ -112,11 +100,12 @@ public class OceanMonumentPieces {
     }
 
     public static class DoubleHeightRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public DoubleHeightRoom() {
+        public DoubleHeightRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
+            super(C_16447690.f_63423698, 1, direction, pieceDefinition, 1, 2, 1);
         }
 
-        public DoubleHeightRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
-            super(1, direction, pieceDefinition, 1, 2, 1);
+        public DoubleHeightRoom(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_63423698, nbtCompound);
         }
 
         @Override
@@ -205,16 +194,17 @@ public class OceanMonumentPieces {
         public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
             pieceDefinition.claimed = true;
             pieceDefinition.connections[Direction.UP.getId()].claimed = true;
-            return new OceanMonumentPieces.DoubleHeightRoom(direction, pieceDefinition, random);
+            return new OceanMonumentPieces.DoubleHeightRoom(direction, pieceDefinition);
         }
     }
 
     public static class DoubleHeightWidthXRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public DoubleHeightWidthXRoom() {
+        public DoubleHeightWidthXRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
+            super(C_16447690.f_80659767, 1, direction, pieceDefinition, 2, 2, 1);
         }
 
-        public DoubleHeightWidthXRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
-            super(1, direction, pieceDefinition, 2, 2, 1);
+        public DoubleHeightWidthXRoom(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_80659767, nbtCompound);
         }
 
         @Override
@@ -346,16 +336,17 @@ public class OceanMonumentPieces {
             pieceDefinition.connections[Direction.EAST.getId()].claimed = true;
             pieceDefinition.connections[Direction.UP.getId()].claimed = true;
             pieceDefinition.connections[Direction.EAST.getId()].connections[Direction.UP.getId()].claimed = true;
-            return new OceanMonumentPieces.DoubleHeightWidthXRoom(direction, pieceDefinition, random);
+            return new OceanMonumentPieces.DoubleHeightWidthXRoom(direction, pieceDefinition);
         }
     }
 
     public static class DoubleHeightWidthZRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public DoubleHeightWidthZRoom() {
+        public DoubleHeightWidthZRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
+            super(C_16447690.f_52419269, 1, direction, pieceDefinition, 1, 2, 2);
         }
 
-        public DoubleHeightWidthZRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
-            super(1, direction, pieceDefinition, 1, 2, 2);
+        public DoubleHeightWidthZRoom(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_52419269, nbtCompound);
         }
 
         @Override
@@ -485,16 +476,17 @@ public class OceanMonumentPieces {
             pieceDefinition.connections[Direction.NORTH.getId()].claimed = true;
             pieceDefinition.connections[Direction.UP.getId()].claimed = true;
             pieceDefinition.connections[Direction.NORTH.getId()].connections[Direction.UP.getId()].claimed = true;
-            return new OceanMonumentPieces.DoubleHeightWidthZRoom(direction, pieceDefinition, random);
+            return new OceanMonumentPieces.DoubleHeightWidthZRoom(direction, pieceDefinition);
         }
     }
 
     public static class DoubleWidthXRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public DoubleWidthXRoom() {
+        public DoubleWidthXRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
+            super(C_16447690.f_37302610, 1, direction, pieceDefinition, 2, 1, 1);
         }
 
-        public DoubleWidthXRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
-            super(1, direction, pieceDefinition, 2, 1, 1);
+        public DoubleWidthXRoom(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_37302610, nbtCompound);
         }
 
         @Override
@@ -572,16 +564,17 @@ public class OceanMonumentPieces {
         public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
             pieceDefinition.claimed = true;
             pieceDefinition.connections[Direction.EAST.getId()].claimed = true;
-            return new OceanMonumentPieces.DoubleWidthXRoom(direction, pieceDefinition, random);
+            return new OceanMonumentPieces.DoubleWidthXRoom(direction, pieceDefinition);
         }
     }
 
     public static class DoubleWidthZRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public DoubleWidthZRoom() {
+        public DoubleWidthZRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
+            super(C_16447690.f_62383767, 1, direction, pieceDefinition, 1, 1, 2);
         }
 
-        public DoubleWidthZRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
-            super(1, direction, pieceDefinition, 1, 1, 2);
+        public DoubleWidthZRoom(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_62383767, nbtCompound);
         }
 
         @Override
@@ -683,16 +676,17 @@ public class OceanMonumentPieces {
 
             pieceDefinition2.claimed = true;
             pieceDefinition2.connections[Direction.NORTH.getId()].claimed = true;
-            return new OceanMonumentPieces.DoubleWidthZRoom(direction, pieceDefinition2, random);
+            return new OceanMonumentPieces.DoubleWidthZRoom(direction, pieceDefinition2);
         }
     }
 
     public static class MonumentEntry extends OceanMonumentPieces.OceanMonumentPiece {
-        public MonumentEntry() {
+        public MonumentEntry(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
+            super(C_16447690.f_82497090, 1, direction, pieceDefinition, 1, 1, 1);
         }
 
-        public MonumentEntry(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
-            super(1, direction, pieceDefinition, 1, 1, 1);
+        public MonumentEntry(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_82497090, nbtCompound);
         }
 
         @Override
@@ -727,11 +721,8 @@ public class OceanMonumentPieces {
         private OceanMonumentPieces.PieceDefinition core;
         private final List<OceanMonumentPieces.OceanMonumentPiece> children = Lists.newArrayList();
 
-        public OceanMonument() {
-        }
-
         public OceanMonument(Random random, int i, int j, Direction direction) {
-            super(0);
+            super(C_16447690.f_61834039, 0);
             this.setFacing(direction);
             Direction direction2 = this.getFacing();
             if (direction2.getAxis() == Direction.Axis.Z) {
@@ -743,7 +734,7 @@ public class OceanMonumentPieces {
             List<OceanMonumentPieces.PieceDefinition> list = this.createPieceLayout(random);
             this.source.claimed = true;
             this.children.add(new OceanMonumentPieces.MonumentEntry(direction2, this.source));
-            this.children.add(new OceanMonumentPieces.CoreRoom(direction2, this.core, random));
+            this.children.add(new OceanMonumentPieces.CoreRoom(direction2, this.core));
             List<OceanMonumentPieces.RoomFitter> list2 = Lists.newArrayList();
             list2.add(new OceanMonumentPieces.DoubleHeightWidthXRoomFitter());
             list2.add(new OceanMonumentPieces.DoubleHeightWidthZRoomFitter());
@@ -785,6 +776,10 @@ public class OceanMonumentPieces {
             this.children.add(new OceanMonumentPieces.WingRoom(direction2, structureBox, n++));
             this.children.add(new OceanMonumentPieces.WingRoom(direction2, structureBox2, n++));
             this.children.add(new OceanMonumentPieces.Penthouse(direction2, structureBox3));
+        }
+
+        public OceanMonument(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_61834039, nbtCompound);
         }
 
         private List<OceanMonumentPieces.PieceDefinition> createPieceLayout(Random random) {
@@ -1295,22 +1290,20 @@ public class OceanMonumentPieces {
             return j * 25 + k * 5 + i;
         }
 
-        public OceanMonumentPiece() {
-            super(0);
+        public OceanMonumentPiece(C_16447690 c_16447690, int i) {
+            super(c_16447690, i);
         }
 
-        public OceanMonumentPiece(int i) {
-            super(i);
-        }
-
-        public OceanMonumentPiece(Direction direction, StructureBox structureBox) {
-            super(1);
+        public OceanMonumentPiece(C_16447690 c_16447690, Direction direction, StructureBox structureBox) {
+            super(c_16447690, 1);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
-        protected OceanMonumentPiece(int i, Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, int j, int k, int l) {
-            super(i);
+        protected OceanMonumentPiece(
+            C_16447690 c_16447690, int i, Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, int j, int k, int l
+        ) {
+            super(c_16447690, i);
             this.setFacing(direction);
             this.pieceDefinition = pieceDefinition;
             int m = pieceDefinition.index;
@@ -1338,12 +1331,12 @@ public class OceanMonumentPieces {
             }
         }
 
-        @Override
-        protected void writeNbt(NbtCompound nbtCompound) {
+        public OceanMonumentPiece(C_16447690 c_16447690, NbtCompound nbtCompound) {
+            super(c_16447690, nbtCompound);
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+        protected void writeNbt(NbtCompound nbtCompound) {
         }
 
         protected void fillWater(WorldAccess worldAccess, StructureBox structureBox, int i, int j, int k, int l, int m, int n) {
@@ -1416,11 +1409,12 @@ public class OceanMonumentPieces {
     }
 
     public static class Penthouse extends OceanMonumentPieces.OceanMonumentPiece {
-        public Penthouse() {
+        public Penthouse(Direction direction, StructureBox structureBox) {
+            super(C_16447690.f_97544443, direction, structureBox);
         }
 
-        public Penthouse(Direction direction, StructureBox structureBox) {
-            super(direction, structureBox);
+        public Penthouse(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_97544443, nbtCompound);
         }
 
         @Override
@@ -1535,12 +1529,13 @@ public class OceanMonumentPieces {
     public static class SimpleRoom extends OceanMonumentPieces.OceanMonumentPiece {
         private int design;
 
-        public SimpleRoom() {
+        public SimpleRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
+            super(C_16447690.f_60261093, 1, direction, pieceDefinition, 1, 1, 1);
+            this.design = random.nextInt(3);
         }
 
-        public SimpleRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
-            super(1, direction, pieceDefinition, 1, 1, 1);
-            this.design = random.nextInt(3);
+        public SimpleRoom(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_60261093, nbtCompound);
         }
 
         @Override
@@ -1719,11 +1714,12 @@ public class OceanMonumentPieces {
     }
 
     public static class SimpleTopRoom extends OceanMonumentPieces.OceanMonumentPiece {
-        public SimpleTopRoom() {
+        public SimpleTopRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
+            super(C_16447690.f_63613759, 1, direction, pieceDefinition, 1, 1, 1);
         }
 
-        public SimpleTopRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
-            super(1, direction, pieceDefinition, 1, 1, 1);
+        public SimpleTopRoom(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_63613759, nbtCompound);
         }
 
         @Override
@@ -1786,19 +1782,20 @@ public class OceanMonumentPieces {
         @Override
         public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
             pieceDefinition.claimed = true;
-            return new OceanMonumentPieces.SimpleTopRoom(direction, pieceDefinition, random);
+            return new OceanMonumentPieces.SimpleTopRoom(direction, pieceDefinition);
         }
     }
 
     public static class WingRoom extends OceanMonumentPieces.OceanMonumentPiece {
         private int design;
 
-        public WingRoom() {
+        public WingRoom(Direction direction, StructureBox structureBox, int i) {
+            super(C_16447690.f_19592100, direction, structureBox);
+            this.design = i & 1;
         }
 
-        public WingRoom(Direction direction, StructureBox structureBox, int i) {
-            super(direction, structureBox);
-            this.design = i & 1;
+        public WingRoom(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_19592100, nbtCompound);
         }
 
         @Override

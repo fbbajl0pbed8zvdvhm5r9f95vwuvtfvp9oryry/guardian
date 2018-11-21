@@ -20,14 +20,15 @@ import net.minecraft.block.state.property.Half;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_16447690;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.gen.structure.template.StructureManager;
 
 public abstract class StructurePiece {
     protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultState();
@@ -37,6 +38,7 @@ public abstract class StructurePiece {
     private BlockMirror mirror;
     private BlockRotation rotation;
     protected int generationDepth;
+    private final C_16447690 f_33663776;
     private static final Set<Block> BLOCKS_FOR_POST_PROCESSING = ImmutableSet.<Block>builder()
         .add(Blocks.NETHER_BRICK_FENCE)
         .add(Blocks.TORCH)
@@ -51,16 +53,24 @@ public abstract class StructurePiece {
         .add(Blocks.IRON_BARS)
         .build();
 
-    public StructurePiece() {
+    protected StructurePiece(C_16447690 c_16447690, int i) {
+        this.f_33663776 = c_16447690;
+        this.generationDepth = i;
     }
 
-    protected StructurePiece(int i) {
-        this.generationDepth = i;
+    public StructurePiece(C_16447690 c_16447690, NbtCompound nbtCompound) {
+        this(c_16447690, nbtCompound.getInt("GD"));
+        if (nbtCompound.contains("BB")) {
+            this.bounds = new StructureBox(nbtCompound.getIntArray("BB"));
+        }
+
+        int i = nbtCompound.getInt("O");
+        this.setFacing(i == -1 ? null : Direction.byIdHorizontal(i));
     }
 
     public final NbtCompound toNbt() {
         NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.putString("id", StructureRegistry.getId(this));
+        nbtCompound.putString("id", Registry.STRUCTURE_PIECE.getKey(this.m_86589445()).toString());
         nbtCompound.put("BB", this.bounds.toNbt());
         Direction direction = this.getFacing();
         nbtCompound.putInt("O", direction == null ? -1 : direction.getIdHorizontal());
@@ -70,19 +80,6 @@ public abstract class StructurePiece {
     }
 
     protected abstract void writeNbt(NbtCompound nbtCompound);
-
-    public void readNbt(WorldAccess worldAccess, NbtCompound nbtCompound) {
-        if (nbtCompound.contains("BB")) {
-            this.bounds = new StructureBox(nbtCompound.getIntArray("BB"));
-        }
-
-        int i = nbtCompound.getInt("O");
-        this.setFacing(i == -1 ? null : Direction.byIdHorizontal(i));
-        this.generationDepth = nbtCompound.getInt("GD");
-        this.readNbt(nbtCompound, worldAccess.getStorage().getStructureManager());
-    }
-
-    protected abstract void readNbt(NbtCompound nbtCompound, StructureManager structureManager);
 
     public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
     }
@@ -95,6 +92,12 @@ public abstract class StructurePiece {
 
     public int getGenerationDepth() {
         return this.generationDepth;
+    }
+
+    public boolean m_05144376(ChunkPos chunkPos, int i) {
+        int j = chunkPos.x << 4;
+        int k = chunkPos.z << 4;
+        return this.bounds.intersects(j - i, k - i, j + 15 + i, k + 15 + i);
     }
 
     public static StructurePiece getIntersectingPiece(List<StructurePiece> list, StructureBox structureBox) {
@@ -504,6 +507,14 @@ public abstract class StructurePiece {
                     this.rotation = BlockRotation.NONE;
             }
         }
+    }
+
+    public BlockRotation m_03338396() {
+        return this.rotation;
+    }
+
+    public C_16447690 m_86589445() {
+        return this.f_33663776;
     }
 
     public abstract static class BlockPicker {

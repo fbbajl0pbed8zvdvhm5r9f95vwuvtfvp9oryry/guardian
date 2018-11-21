@@ -21,7 +21,7 @@ public class CheckerboardBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Biome m_82587781(int i, int j, @Nullable Biome biome) {
+    public Biome m_82587781(int i, int j) {
         return this.biomes[Math.abs(((i >> this.size) + (j >> this.size)) % this.biomes.length)];
     }
 

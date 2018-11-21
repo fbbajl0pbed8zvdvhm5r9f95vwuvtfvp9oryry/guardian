@@ -56,8 +56,8 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
             e -= (1.6 - mobEntity.height) * 0.5;
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferBuilder = tessellator.getBuffer();
-            double i = MathHelper.m_59757993(entity.yaw, h * 0.5F, entity.lastYaw) * (float) (Math.PI / 180.0);
-            double j = MathHelper.m_59757993(entity.pitch, h * 0.5F, entity.lastPitch) * (float) (Math.PI / 180.0);
+            double i = MathHelper.m_59757993(h * 0.5F, entity.yaw, entity.lastYaw) * (float) (Math.PI / 180.0);
+            double j = MathHelper.m_59757993(h * 0.5F, entity.pitch, entity.lastPitch) * (float) (Math.PI / 180.0);
             double k = Math.cos(i);
             double l = Math.sin(i);
             double m = Math.sin(j);
@@ -71,7 +71,7 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
             double o = MathHelper.m_23874002(h, entity.lastX, entity.x) - k * 0.7 - l * 0.5 * n;
             double p = MathHelper.m_23874002(h, entity.lastY + entity.getEyeHeight() * 0.7, entity.y + entity.getEyeHeight() * 0.7) - m * 0.5 - 0.25;
             double q = MathHelper.m_23874002(h, entity.lastZ, entity.z) - l * 0.7 + k * 0.5 * n;
-            double r = MathHelper.m_59757993(mobEntity.bodyYaw, h, mobEntity.lastBodyYaw) * (float) (Math.PI / 180.0) + (Math.PI / 2);
+            double r = MathHelper.m_59757993(h, mobEntity.bodyYaw, mobEntity.lastBodyYaw) * (float) (Math.PI / 180.0) + (Math.PI / 2);
             k = Math.cos(r) * mobEntity.width * 0.4;
             l = Math.sin(r) * mobEntity.width * 0.4;
             double s = MathHelper.m_23874002(h, mobEntity.lastX, mobEntity.x) + k;

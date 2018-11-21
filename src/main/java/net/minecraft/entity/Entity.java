@@ -2551,7 +2551,7 @@ public abstract class Entity implements Nameable, CommandSource {
         int l = MathHelper.ceil(box.maxY);
         int m = MathHelper.floor(box.minZ);
         int n = MathHelper.ceil(box.maxZ);
-        if (!this.world.isAreaLoaded(i, k, m, j, l, n, true)) {
+        if (!this.world.isAreaLoaded(i, k, m, j, l, n)) {
             return false;
         }
 

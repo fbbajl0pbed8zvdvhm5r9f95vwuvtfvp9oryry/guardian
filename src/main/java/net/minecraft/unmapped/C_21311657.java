@@ -484,6 +484,59 @@ public class C_21311657 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                 )
         );
         biConsumer.accept(
+            BuiltInLootTables.PILLAGER_OUTPOST_CHEST,
+            LootTable.m_10529673()
+                .m_97892346(LootPool.m_03575317().m_57867773(RandomNumberBounds.between(0.0F, 1.0F)).m_37024736(ItemLootEntry.m_01509896(Items.CROSSBOW)))
+                .m_97892346(
+                    LootPool.m_03575317()
+                        .m_57867773(RandomNumberBounds.between(2.0F, 3.0F))
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.WHEAT).m_38569130(7).m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(3.0F, 5.0F)))
+                        )
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.POTATO)
+                                .m_38569130(5)
+                                .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(2.0F, 5.0F)))
+                        )
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.CARROT)
+                                .m_38569130(5)
+                                .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(3.0F, 5.0F)))
+                        )
+                )
+                .m_97892346(
+                    LootPool.m_03575317()
+                        .m_57867773(RandomNumberBounds.between(1.0F, 3.0F))
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Blocks.DARK_OAK_LOG).m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(2.0F, 3.0F)))
+                        )
+                )
+                .m_97892346(
+                    LootPool.m_03575317()
+                        .m_57867773(RandomNumberBounds.between(2.0F, 3.0F))
+                        .m_37024736(ItemLootEntry.m_01509896(Items.EXPERIENCE_BOTTLE).m_38569130(7))
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.STRING)
+                                .m_38569130(4)
+                                .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 6.0F)))
+                        )
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.ARROW).m_38569130(4).m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(2.0F, 7.0F)))
+                        )
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.TRIPWIRE_HOOK)
+                                .m_38569130(3)
+                                .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.IRON_INGOT)
+                                .m_38569130(3)
+                                .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_37024736(ItemLootEntry.m_01509896(Items.BOOK).m_38569130(1).m_09421508(EnchantRandomlyFunction.m_23200015()))
+                )
+        );
+        biConsumer.accept(
             BuiltInLootTables.SHIPWRECK_MAP,
             LootTable.m_10529673()
                 .m_97892346(

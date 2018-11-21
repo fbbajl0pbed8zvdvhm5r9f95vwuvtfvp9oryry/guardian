@@ -32,6 +32,11 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
+    public boolean isCube(BlockState blockState) {
+        return true;
+    }
+
+    @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.get(EYE) ? COMBINED_SHAPE : SHAPE;
     }

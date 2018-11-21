@@ -226,7 +226,8 @@ public class CloneCommand {
         CloneCommand.Mode mode
     ) throws CommandSyntaxException {
         StructureBox structureBox = new StructureBox(blockPos, blockPos2);
-        StructureBox structureBox2 = new StructureBox(blockPos3, blockPos3.add(structureBox.getDiagonal()));
+        BlockPos blockPos4 = blockPos3.add(structureBox.getDiagonal());
+        StructureBox structureBox2 = new StructureBox(blockPos3, blockPos4);
         if (!mode.allowsOverlap() && structureBox2.intersects(structureBox)) {
             throw OVERLAP_EXCEPTION.create();
         }
@@ -237,34 +238,34 @@ public class CloneCommand {
         }
 
         ServerWorld serverWorld = commandSourceStack.getWorld();
-        if (serverWorld.isAreaLoaded(structureBox) && serverWorld.isAreaLoaded(structureBox2)) {
+        if (serverWorld.isAreaLoaded(blockPos, blockPos2) && serverWorld.isAreaLoaded(blockPos3, blockPos4)) {
             List<CloneCommand.ClonedBlock> list = Lists.newArrayList();
             List<CloneCommand.ClonedBlock> list2 = Lists.newArrayList();
             List<CloneCommand.ClonedBlock> list3 = Lists.newArrayList();
             Deque<BlockPos> deque = Lists.newLinkedList();
-            BlockPos blockPos4 = new BlockPos(
+            BlockPos blockPos5 = new BlockPos(
                 structureBox2.minX - structureBox.minX, structureBox2.minY - structureBox.minY, structureBox2.minZ - structureBox.minZ
             );
 
             for (int j = structureBox.minZ; j <= structureBox.maxZ; j++) {
                 for (int k = structureBox.minY; k <= structureBox.maxY; k++) {
                     for (int l = structureBox.minX; l <= structureBox.maxX; l++) {
-                        BlockPos blockPos5 = new BlockPos(l, k, j);
-                        BlockPos blockPos6 = blockPos5.add(blockPos4);
-                        BlockPointer blockPointer = new BlockPointer(serverWorld, blockPos5, false);
+                        BlockPos blockPos6 = new BlockPos(l, k, j);
+                        BlockPos blockPos7 = blockPos6.add(blockPos5);
+                        BlockPointer blockPointer = new BlockPointer(serverWorld, blockPos6, false);
                         BlockState blockState = blockPointer.getState();
                         if (predicate.test(blockPointer)) {
-                            BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos5);
+                            BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos6);
                             if (blockEntity != null) {
                                 NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
-                                list2.add(new CloneCommand.ClonedBlock(blockPos6, blockState, nbtCompound));
-                                deque.addLast(blockPos5);
-                            } else if (!blockState.isSolidRender(serverWorld, blockPos5) && !blockState.isCube(serverWorld, blockPos5)) {
-                                list3.add(new CloneCommand.ClonedBlock(blockPos6, blockState, null));
-                                deque.addFirst(blockPos5);
+                                list2.add(new CloneCommand.ClonedBlock(blockPos7, blockState, nbtCompound));
+                                deque.addLast(blockPos6);
+                            } else if (!blockState.isSolidRender(serverWorld, blockPos6) && !blockState.isCube(serverWorld, blockPos6)) {
+                                list3.add(new CloneCommand.ClonedBlock(blockPos7, blockState, null));
+                                deque.addFirst(blockPos6);
                             } else {
-                                list.add(new CloneCommand.ClonedBlock(blockPos6, blockState, null));
-                                deque.addLast(blockPos5);
+                                list.add(new CloneCommand.ClonedBlock(blockPos7, blockState, null));
+                                deque.addLast(blockPos6);
                             }
                         }
                     }
@@ -272,17 +273,17 @@ public class CloneCommand {
             }
 
             if (mode == CloneCommand.Mode.MOVE) {
-                for (BlockPos blockPos7 : deque) {
-                    BlockEntity blockEntity2 = serverWorld.getBlockEntity(blockPos7);
+                for (BlockPos blockPos8 : deque) {
+                    BlockEntity blockEntity2 = serverWorld.getBlockEntity(blockPos8);
                     if (blockEntity2 instanceof Inventory) {
                         ((Inventory)blockEntity2).clear();
                     }
 
-                    serverWorld.setBlockState(blockPos7, Blocks.BARRIER.defaultState(), 2);
+                    serverWorld.setBlockState(blockPos8, Blocks.BARRIER.defaultState(), 2);
                 }
 
-                for (BlockPos blockPos8 : deque) {
-                    serverWorld.setBlockState(blockPos8, Blocks.AIR.defaultState(), 3);
+                for (BlockPos blockPos9 : deque) {
+                    serverWorld.setBlockState(blockPos9, Blocks.AIR.defaultState(), 3);
                 }
             }
 
@@ -326,7 +327,7 @@ public class CloneCommand {
                 serverWorld.onBlockChanged(clonedBlock4.dstPos, clonedBlock4.state.getBlock());
             }
 
-            serverWorld.getBlockTicks().copy(structureBox, blockPos4);
+            serverWorld.getBlockTicks().copy(structureBox, blockPos5);
             if (m == 0) {
                 throw CLONE_FAILED_EXCEPTION.create();
             }

@@ -326,7 +326,6 @@ public class MathHelper {
         return d - Math.floor(d);
     }
 
-    @Environment(EnvType.CLIENT)
     public static long hashCode(Vec3i vec3i) {
         return hashCode(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
@@ -408,6 +407,14 @@ public class MathHelper {
         return d * (1.5 - e * d * d);
     }
 
+    public static int idealHash(int i) {
+        i ^= i >>> 16;
+        i *= -2048144789;
+        i ^= i >>> 13;
+        i *= -1028477387;
+        return i ^ i >>> 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public static int toRgb(float f, float g, float h) {
         int i = (int)(f * 6.0F) % 6;
@@ -457,14 +464,6 @@ public class MathHelper {
         int jb = clamp((int)(o * 255.0F), 0, 255);
         int kb = clamp((int)(p * 255.0F), 0, 255);
         return ib << 16 | jb << 8 | kb;
-    }
-
-    public static int idealHash(int i) {
-        i ^= i >>> 16;
-        i *= -2048144789;
-        i ^= i >>> 13;
-        i *= -1028477387;
-        return i ^ i >>> 16;
     }
 
     public static int binarySearch(int i, int j, IntPredicate intPredicate) {

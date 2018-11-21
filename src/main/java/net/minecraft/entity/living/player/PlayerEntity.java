@@ -52,6 +52,7 @@ import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -414,8 +415,29 @@ public abstract class PlayerEntity extends LivingEntity {
             this.reducedDebugInfo = false;
         } else if (b == 22) {
             this.reducedDebugInfo = true;
+        } else if (b == 43) {
+            this.m_85569469(ParticleTypes.CLOUD);
         } else {
             super.doEvent(b);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private void m_85569469(ParticleOptions particleOptions) {
+        for (int i = 0; i < 5; i++) {
+            double d = this.random.nextGaussian() * 0.02;
+            double e = this.random.nextGaussian() * 0.02;
+            double f = this.random.nextGaussian() * 0.02;
+            this.world
+                .addParticle(
+                    particleOptions,
+                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.y + 1.0 + this.random.nextFloat() * this.height,
+                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    d,
+                    e,
+                    f
+                );
         }
     }
 
@@ -778,12 +800,16 @@ public abstract class PlayerEntity extends LivingEntity {
         if (nbtCompound.contains("ShoulderEntityRight", 10)) {
             this.setRightShoulderData(nbtCompound.getCompound("ShoulderEntityRight"));
         }
+
+        if (!this.world.isClient && this.world.m_53677758() != null && this.getEffects().keySet().contains(StatusEffects.BAD_OMEN)) {
+            this.world.m_53677758().m_35888662(this);
+        }
     }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1910);
+        nbtCompound.putInt("DataVersion", 1912);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -2060,6 +2086,22 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public boolean canUseMasterBlocks() {
         return this.abilities.creativeMode && this.getPermissions() >= 2;
+    }
+
+    @Override
+    protected void onStatusEffectApplied(StatusEffectInstance statusEffectInstance) {
+        super.onStatusEffectApplied(statusEffectInstance);
+        if (!this.world.isClient && this.world.m_53677758() != null && statusEffectInstance.getEffect() == StatusEffects.BAD_OMEN) {
+            this.world.m_53677758().m_35888662(this);
+        }
+    }
+
+    @Override
+    protected void onStatusEffectRemoved(StatusEffectInstance statusEffectInstance) {
+        super.onStatusEffectRemoved(statusEffectInstance);
+        if (!this.world.isClient && this.world.m_53677758() != null && statusEffectInstance.getEffect() == StatusEffects.BAD_OMEN) {
+            this.world.m_53677758().m_95935621(this);
+        }
     }
 
     public enum ChatVisibility {

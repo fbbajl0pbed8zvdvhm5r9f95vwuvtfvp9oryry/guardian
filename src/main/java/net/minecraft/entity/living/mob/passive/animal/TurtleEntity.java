@@ -55,7 +55,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.gen.structure.StructureBox;
 
 public class TurtleEntity extends AnimalEntity {
     private static final DataAttribute<BlockPos> HOME_POS = SyncedData.registerSerializer(TurtleEntity.class, DataSerializers.BLOCK_POS);
@@ -587,8 +586,7 @@ public class TurtleEntity extends AnimalEntity {
                     int i = MathHelper.floor(vec3d.x);
                     int j = MathHelper.floor(vec3d.z);
                     int k = 34;
-                    StructureBox structureBox = new StructureBox(i - 34, 0, j - 34, i + 34, 0, j + 34);
-                    if (!this.turtle.world.isAreaLoaded(structureBox)) {
+                    if (!this.turtle.world.isAreaLoaded(i - 34, 0, j - 34, i + 34, 0, j + 34)) {
                         vec3d = null;
                     }
                 }

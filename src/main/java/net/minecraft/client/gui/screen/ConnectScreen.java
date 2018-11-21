@@ -78,7 +78,7 @@ public class ConnectScreen extends Screen {
 
                     ConnectScreen.LOGGER.error("Couldn't connect to server", unknownHostException);
                     ConnectScreen.this.minecraft
-                        .submitAsync(
+                        .execute(
                             () -> ConnectScreen.this.minecraft
                                 .openScreen(
                                     new DisconnectedScreen(
@@ -94,7 +94,7 @@ public class ConnectScreen extends Screen {
                     ConnectScreen.LOGGER.error("Couldn't connect to server", exception);
                     String stringx = inetAddress == null ? exception.toString() : exception.toString().replaceAll(inetAddress + ":" + i, "");
                     ConnectScreen.this.minecraft
-                        .submitAsync(
+                        .execute(
                             () -> ConnectScreen.this.minecraft
                                 .openScreen(
                                     new DisconnectedScreen(

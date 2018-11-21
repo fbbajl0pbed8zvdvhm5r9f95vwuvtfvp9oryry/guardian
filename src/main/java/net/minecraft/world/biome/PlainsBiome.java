@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.unmapped.C_00684922;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.carver.AbstractWorldCarver;
@@ -50,6 +51,7 @@ public final class PlainsBiome extends Biome {
                 .setParent(null)
         );
         this.addStructure(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK));
+        this.addStructure(Feature.f_43553886, new C_00684922(0.004));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, Configuration.NONE);
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(AbstractWorldCarver.CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));
@@ -297,7 +299,6 @@ public final class PlainsBiome extends Biome {
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SLIME, 100, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 1, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.WITCH, 5, 1, 1));
-        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.PILLAGER, 1, 1, 1));
     }
 }
 

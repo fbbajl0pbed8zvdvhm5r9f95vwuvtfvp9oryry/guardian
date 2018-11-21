@@ -22,6 +22,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.Utils;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
@@ -116,7 +117,13 @@ public class Main {
         Thread thread = new Thread("Client Shutdown Thread") {
             @Override
             public void run() {
-                Minecraft.stopServer();
+                Minecraft minecraft = Minecraft.getInstance();
+                if (minecraft != null) {
+                    IntegratedServer integratedServer = minecraft.getServer();
+                    if (integratedServer != null) {
+                        integratedServer.stop(true);
+                    }
+                }
             }
         };
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));

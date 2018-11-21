@@ -41,41 +41,34 @@ public class ItemParticle extends Particle {
 
     @Override
     public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
-        float l = (this.spriteRow + this.offsetU / 4.0F) / 16.0F;
-        float m = l + 0.015609375F;
-        float n = (this.spriteColumn + this.offsetV / 4.0F) / 16.0F;
-        float o = n + 0.015609375F;
-        float p = 0.1F * this.size;
-        if (this.sprite != null) {
-            l = this.sprite.getU(this.offsetU / 4.0F * 16.0F);
-            m = this.sprite.getU((this.offsetU + 1.0F) / 4.0F * 16.0F);
-            n = this.sprite.getV(this.offsetV / 4.0F * 16.0F);
-            o = this.sprite.getV((this.offsetV + 1.0F) / 4.0F * 16.0F);
-        }
-
+        float l = 0.1F * this.size;
+        float m = this.sprite.getU(this.offsetU / 4.0F * 16.0F);
+        float n = this.sprite.getU((this.offsetU + 1.0F) / 4.0F * 16.0F);
+        float o = this.sprite.getV(this.offsetV / 4.0F * 16.0F);
+        float p = this.sprite.getV((this.offsetV + 1.0F) / 4.0F * 16.0F);
         float q = (float)(MathHelper.m_23874002(f, this.lastX, this.x) - lerpCameraX);
         float r = (float)(MathHelper.m_23874002(f, this.lastY, this.y) - lerpCameraY);
         float s = (float)(MathHelper.m_23874002(f, this.lastZ, this.z) - lerpCameraZ);
         int t = this.getLightColor(f);
         int u = t >> 16 & 65535;
         int v = t & 65535;
-        bufferBuilder.vertex(q - g * p - j * p, r - h * p, s - i * p - k * p)
-            .texture(l, o)
+        bufferBuilder.vertex(q - g * l - j * l, r - h * l, s - i * l - k * l)
+            .texture(m, p)
             .color(this.red, this.green, this.blue, 1.0F)
             .texture(u, v)
             .nextVertex();
-        bufferBuilder.vertex(q - g * p + j * p, r + h * p, s - i * p + k * p)
-            .texture(l, n)
-            .color(this.red, this.green, this.blue, 1.0F)
-            .texture(u, v)
-            .nextVertex();
-        bufferBuilder.vertex(q + g * p + j * p, r + h * p, s + i * p + k * p)
-            .texture(m, n)
-            .color(this.red, this.green, this.blue, 1.0F)
-            .texture(u, v)
-            .nextVertex();
-        bufferBuilder.vertex(q + g * p - j * p, r - h * p, s + i * p - k * p)
+        bufferBuilder.vertex(q - g * l + j * l, r + h * l, s - i * l + k * l)
             .texture(m, o)
+            .color(this.red, this.green, this.blue, 1.0F)
+            .texture(u, v)
+            .nextVertex();
+        bufferBuilder.vertex(q + g * l + j * l, r + h * l, s + i * l + k * l)
+            .texture(n, o)
+            .color(this.red, this.green, this.blue, 1.0F)
+            .texture(u, v)
+            .nextVertex();
+        bufferBuilder.vertex(q + g * l - j * l, r - h * l, s + i * l - k * l)
+            .texture(n, p)
             .color(this.red, this.green, this.blue, 1.0F)
             .texture(u, v)
             .nextVertex();

@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.BlockRotation;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.LootInventoryBlockEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
@@ -12,6 +11,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_16447690;
+import net.minecraft.unmapped.C_53712645;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -23,8 +24,8 @@ import net.minecraft.world.gen.structure.template.StructureTemplate;
 import net.minecraft.world.gen.structure.template.TemplateStructurePiece;
 
 public class EndCityPieces {
-    private static final StructurePlaceSettings OVERWRITE = new StructurePlaceSettings().setIgnoreEntities(true);
-    private static final StructurePlaceSettings INSERT = new StructurePlaceSettings().setIgnoreEntities(true).setIgnoredBlock(Blocks.AIR);
+    private static final StructurePlaceSettings OVERWRITE = new StructurePlaceSettings().setIgnoreEntities(true).m_70285938(C_53712645.f_97884617);
+    private static final StructurePlaceSettings INSERT = new StructurePlaceSettings().setIgnoreEntities(true).m_70285938(C_53712645.f_50724789);
     private static final EndCityPieces.SectionGenerator HOUSE_TOWER_GENERATOR = new EndCityPieces.SectionGenerator() {
         @Override
         public void init() {
@@ -249,10 +250,6 @@ public class EndCityPieces {
         }
     };
 
-    public static void register() {
-        StructureRegistry.registerPiece(EndCityPieces.EndCityPiece.class, "ECP");
-    }
-
     private static EndCityPieces.EndCityPiece createPiece(
         StructureManager structureManager, EndCityPieces.EndCityPiece endCityPiece, BlockPos blockPos, String string, BlockRotation blockRotation, boolean bl
     ) {
@@ -318,19 +315,24 @@ public class EndCityPieces {
     }
 
     public static class EndCityPiece extends TemplateStructurePiece {
-        private String name;
-        private BlockRotation rotation;
-        private boolean overwrite;
-
-        public EndCityPiece() {
-        }
+        private final String name;
+        private final BlockRotation rotation;
+        private final boolean overwrite;
 
         public EndCityPiece(StructureManager structureManager, String string, BlockPos blockPos, BlockRotation blockRotation, boolean bl) {
-            super(0);
+            super(C_16447690.f_80204517, 0);
             this.name = string;
             this.pos = blockPos;
             this.rotation = blockRotation;
             this.overwrite = bl;
+            this.load(structureManager);
+        }
+
+        public EndCityPiece(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_80204517, nbtCompound);
+            this.name = nbtCompound.getString("Template");
+            this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
+            this.overwrite = nbtCompound.getBoolean("OW");
             this.load(structureManager);
         }
 
@@ -346,15 +348,6 @@ public class EndCityPieces {
             nbtCompound.putString("Template", this.name);
             nbtCompound.putString("Rot", this.rotation.name());
             nbtCompound.putBoolean("OW", this.overwrite);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.name = nbtCompound.getString("Template");
-            this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
-            this.overwrite = nbtCompound.getBoolean("OW");
-            this.load(structureManager);
         }
 
         @Override

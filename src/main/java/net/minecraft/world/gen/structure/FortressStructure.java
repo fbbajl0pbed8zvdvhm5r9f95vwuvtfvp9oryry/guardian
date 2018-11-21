@@ -7,13 +7,11 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
-import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class FortressStructure extends StructureFeature<FlowerConfiguration> {
     private static final List<Biome.SpawnEntry> MONSTER_SPAWN_ENTRIES = Lists.newArrayList(
@@ -46,21 +44,13 @@ public class FortressStructure extends StructureFeature<FlowerConfiguration> {
             return false;
         }
 
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9));
         return abstractChunkGenerator.m_00739587(biome, Feature.FORTRESS);
     }
 
     @Override
-    public boolean canGenerateStructures(WorldAccess worldAccess) {
-        return worldAccess.getData().allowStructures();
-    }
-
-    @Override
-    public StructureStart createStructure(
-        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
-    ) {
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
-        return new FortressStructure.Start(worldAccess, worldGenRandom, i, j, biome);
+    public StructureFeature.C_84181435 createStructure() {
+        return FortressStructure.Start::new;
     }
 
     @Override
@@ -79,24 +69,25 @@ public class FortressStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     public static class Start extends StructureStart {
-        public Start() {
+        public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
+            super(structureFeature, i, j, biome, structureBox, k, l);
         }
 
-        public Start(WorldAccess worldAccess, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
-            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            FortressPieces.Start start = new FortressPieces.Start(worldGenRandom, (i << 4) + 2, (j << 4) + 2);
+        @Override
+        public void m_49330310(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
+            FortressPieces.Start start = new FortressPieces.Start(this.f_77382534, (i << 4) + 2, (j << 4) + 2);
             this.pieces.add(start);
-            start.addChildren(start, this.pieces, worldGenRandom);
+            start.addChildren(start, this.pieces, this.f_77382534);
             List<StructurePiece> list = start.children;
 
             while (!list.isEmpty()) {
-                int k = worldGenRandom.nextInt(list.size());
+                int k = this.f_77382534.nextInt(list.size());
                 StructurePiece structurePiece = list.remove(k);
-                structurePiece.addChildren(start, this.pieces, worldGenRandom);
+                structurePiece.addChildren(start, this.pieces, this.f_77382534);
             }
 
-            this.findBounds(worldAccess);
-            this.moveBetweenYCoords(worldAccess, worldGenRandom, 48, 70);
+            this.findBounds();
+            this.moveBetweenYCoords(this.f_77382534, 48, 70);
         }
     }
 }

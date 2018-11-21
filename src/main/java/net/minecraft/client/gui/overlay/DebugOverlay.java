@@ -143,7 +143,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w46a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w47a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
@@ -185,7 +185,7 @@ public class DebugOverlay extends GuiElement {
         World world = this.m_26087298();
         SavedForcedChunkData savedForcedChunkData = world.loadSavedData(dimensionType, SavedForcedChunkData::new, "chunks");
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w46a ("
+            "Minecraft 18w47a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -246,7 +246,7 @@ public class DebugOverlay extends GuiElement {
                     }
 
                     if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
-                        list.add("Biome: " + Registry.BIOME.getKey(worldChunk.getBiome(blockPos)));
+                        list.add("Biome: " + Registry.BIOME.getKey(worldChunk.m_60829861(blockPos)));
                         long l = 0L;
                         float h = 0.0F;
                         if (worldChunk2 != null) {

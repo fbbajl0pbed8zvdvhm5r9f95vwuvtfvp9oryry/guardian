@@ -1,6 +1,5 @@
 package net.minecraft.unmapped;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
@@ -26,11 +25,6 @@ public class C_86013664 extends C_39814277 {
 
     protected Identifier getTextureLocation(MonsterEntity monsterEntity) {
         return f_97727819;
-    }
-
-    protected void applyScale(MonsterEntity monsterEntity, float f) {
-        float g = 0.9375F;
-        GlStateManager.scale(0.9375F, 0.9375F, 0.9375F);
     }
 }
 

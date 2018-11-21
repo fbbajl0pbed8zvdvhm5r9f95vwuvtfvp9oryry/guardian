@@ -37,6 +37,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         this.baseColor = dyeColor;
     }
 
+    @Environment(EnvType.CLIENT)
     public void set(ItemStack itemStack, DyeColor dyeColor) {
         this.patternsNbt = null;
         NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");

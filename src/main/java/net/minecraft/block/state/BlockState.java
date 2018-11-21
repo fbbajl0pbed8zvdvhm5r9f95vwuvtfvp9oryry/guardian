@@ -2,11 +2,14 @@ package net.minecraft.block.state;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Map.Entry;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -339,6 +342,37 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
 
     public BlockSounds m_40112543() {
         return this.getBlock().getSounds(this);
+    }
+
+    public static <T> Dynamic<T> m_12177257(DynamicOps<T> dynamicOps, BlockState blockState) {
+        ImmutableMap<Property<?>, Comparable<?>> immutableMap = blockState.values();
+        T object;
+        if (immutableMap.isEmpty()) {
+            object = dynamicOps.createMap(
+                ImmutableMap.of(dynamicOps.createString("Name"), dynamicOps.createString(Registry.BLOCK.getKey(blockState.getBlock()).toString()))
+            );
+        } else {
+            object = dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("Name"),
+                    dynamicOps.createString(Registry.BLOCK.getKey(blockState.getBlock()).toString()),
+                    dynamicOps.createString("Properties"),
+                    dynamicOps.createMap(
+                        immutableMap.entrySet()
+                            .stream()
+                            .map(
+                                entry -> Pair.of(
+                                    dynamicOps.createString(entry.getKey().getName()),
+                                    dynamicOps.createString(State.m_99650571(entry.getKey(), entry.getValue()))
+                                )
+                            )
+                            .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond))
+                    )
+                )
+            );
+        }
+
+        return new Dynamic<>(dynamicOps, object);
     }
 
     public static <T> BlockState m_49083147(Dynamic<T> dynamic) {

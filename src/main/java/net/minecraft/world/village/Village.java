@@ -22,6 +22,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.GameProfileCache;
+import net.minecraft.unmapped.C_08779115;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -39,6 +40,7 @@ public class Village {
     private int ticks;
     private int populationSize;
     private int lastMatingTicks;
+    private int f_65633371 = 0;
     private final Map<String, Integer> playerReputations = Maps.newHashMap();
     private final List<Village.Attacker> attackers = Lists.newArrayList();
     private int golems;
@@ -152,6 +154,10 @@ public class Village {
 
     public boolean contains(BlockPos blockPos) {
         return this.center.squaredDistanceTo(blockPos) < this.radius * this.radius;
+    }
+
+    public boolean m_45915620(BlockPos blockPos, int i) {
+        return this.center.squaredDistanceTo(blockPos) < this.radius * this.radius + i;
     }
 
     public List<VillageDoor> getDoors() {
@@ -399,6 +405,8 @@ public class Village {
                 this.playerReputations.put(nbtCompound3.getString("Name"), nbtCompound3.getInt("S"));
             }
         }
+
+        this.f_65633371 = nbtCompound.getInt("RaidId");
     }
 
     public void writeNbt(NbtCompound nbtCompound) {
@@ -446,6 +454,7 @@ public class Village {
         }
 
         nbtCompound.put("Players", nbtList2);
+        nbtCompound.putInt("RaidId", this.f_65633371);
     }
 
     public void stopMating() {
@@ -460,6 +469,20 @@ public class Village {
         for (String string : this.playerReputations.keySet()) {
             this.updateReputation(string, i);
         }
+    }
+
+    public int m_63762983() {
+        return this.f_65633371;
+    }
+
+    public void m_42308774(int i) {
+        this.f_65633371 = i;
+        this.world.getVillages().markDirty();
+    }
+
+    @Nullable
+    public C_08779115 m_63063032() {
+        return this.world != null && this.world.m_53677758() != null ? this.world.m_53677758().m_32574934(this.f_65633371) : null;
     }
 
     class Attacker {

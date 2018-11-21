@@ -31,13 +31,8 @@ public class TheEndBiomeSource extends BiomeSource {
         this.islands = new SimplexNoise(this.random);
     }
 
-    @Nullable
     @Override
-    public Biome m_82587781(int i, int j, @Nullable Biome biome) {
-        return this.getBiome(i, j);
-    }
-
-    private Biome getBiome(int i, int j) {
+    public Biome m_82587781(int i, int j) {
         if ((long)i * i + (long)j * j <= 4096L) {
             return Biomes.SKY;
         } else {
@@ -64,7 +59,7 @@ public class TheEndBiomeSource extends BiomeSource {
                 long q = ChunkPos.toLong(o, p);
                 Biome biome = long2ObjectMap.get(q);
                 if (biome == null) {
-                    biome = this.getBiome(o, p);
+                    biome = this.m_82587781(o, p);
                     long2ObjectMap.put(q, biome);
                 }
 

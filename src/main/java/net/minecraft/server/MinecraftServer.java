@@ -122,7 +122,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     private int serverPort = -1;
     private final Map<DimensionType, ServerWorld> worlds = Maps.newIdentityHashMap();
     private PlayerManager playerManager;
-    private boolean running = true;
+    private volatile boolean running = true;
     private boolean stopped;
     private int ticks;
     protected final Proxy proxy;
@@ -523,8 +523,15 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         return this.running;
     }
 
-    public void stop() {
+    public void stop(boolean bl) {
         this.running = false;
+        if (bl) {
+            try {
+                this.thread.join();
+            } catch (InterruptedException interruptedException) {
+                LOGGER.error("Error while shutting down", interruptedException);
+            }
+        }
     }
 
     private boolean hasTimeLeft() {
@@ -537,7 +544,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w46a", 445));
+                this.status.setVersion(new ServerStatus.Version("18w47a", 446));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -881,7 +888,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
             Thread thread = new Thread("Server Shutdown Thread") {
                 @Override
                 public void run() {
-                    dedicatedServer.shutdown();
+                    dedicatedServer.stop(true);
                 }
             };
             thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
@@ -925,7 +932,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     }
 
     public String getGameVersion() {
-        return "18w46a";
+        return "18w47a";
     }
 
     public int getPlayerCount() {
@@ -1330,7 +1337,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
 
     public void reloadResources() {
         if (!this.isOnSameThread()) {
-            this.submitAsync(this::reloadResources);
+            this.execute(this::reloadResources);
         } else {
             this.getPlayerManager().saveAll();
             this.packRepository.reload();

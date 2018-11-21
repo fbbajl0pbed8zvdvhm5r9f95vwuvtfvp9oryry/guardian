@@ -27,9 +27,8 @@ public class BiomeCache {
         return this.entries.getUnchecked(new ChunkPos(i, j));
     }
 
-    public Biome getBiome(int i, int j, Biome biome) {
-        Biome biome2 = this.getEntry(i, j).getBiome(i, j);
-        return biome2 == null ? biome : biome2;
+    public Biome getBiome(int i, int j) {
+        return this.getEntry(i, j).getBiome(i, j);
     }
 
     public void tick() {

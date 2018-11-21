@@ -10,7 +10,7 @@ public class StopCommand {
         commandDispatcher.register(
             CommandManager.literal("stop").requires(commandSourceStack -> commandSourceStack.hasPermissions(4)).executes(commandContext -> {
                 commandContext.getSource().sendSuccess(new TranslatableText("commands.stop.stopping"), true);
-                commandContext.getSource().getServer().stop();
+                commandContext.getSource().getServer().stop(false);
                 return 1;
             })
         );

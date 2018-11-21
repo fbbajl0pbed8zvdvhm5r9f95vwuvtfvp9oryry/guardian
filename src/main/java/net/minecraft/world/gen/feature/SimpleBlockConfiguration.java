@@ -1,7 +1,9 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -24,6 +26,29 @@ public class SimpleBlockConfiguration implements Configuration {
 
     public SimpleBlockConfiguration(BlockState blockState, BlockState[] blockStates, BlockState[] blockStates2, BlockState[] blockStates3) {
         this(blockState, Lists.newArrayList(blockStates), Lists.newArrayList(blockStates2), Lists.newArrayList(blockStates3));
+    }
+
+    @Override
+    public <T> Dynamic<T> m_80269572(DynamicOps<T> dynamicOps) {
+        T object = BlockState.m_12177257(dynamicOps, this.state).getValue();
+        T object2 = dynamicOps.createList(this.placeOn.stream().map(blockState -> BlockState.m_12177257(dynamicOps, blockState).getValue()));
+        T object3 = dynamicOps.createList(this.placeIn.stream().map(blockState -> BlockState.m_12177257(dynamicOps, blockState).getValue()));
+        T object4 = dynamicOps.createList(this.placeUnder.stream().map(blockState -> BlockState.m_12177257(dynamicOps, blockState).getValue()));
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("to_place"),
+                    object,
+                    dynamicOps.createString("place_on"),
+                    object2,
+                    dynamicOps.createString("place_in"),
+                    object3,
+                    dynamicOps.createString("place_under"),
+                    object4
+                )
+            )
+        );
     }
 
     public static <T> SimpleBlockConfiguration m_26750314(Dynamic<T> dynamic) {

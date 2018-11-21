@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.util.Utils;
@@ -19,12 +18,9 @@ public class StructurePlaceSettings {
     private BlockPos pivot = new BlockPos(0, 0, 0);
     private boolean ignoreEntities;
     @Nullable
-    private Block ignoredBlock;
-    @Nullable
     private ChunkPos pos;
     @Nullable
     private StructureBox box;
-    private boolean removeStructureBlocks = true;
     private boolean keepLiquids = true;
     @Nullable
     private Random random;
@@ -42,16 +38,14 @@ public class StructurePlaceSettings {
         structurePlaceSettings.rotation = this.rotation;
         structurePlaceSettings.pivot = this.pivot;
         structurePlaceSettings.ignoreEntities = this.ignoreEntities;
-        structurePlaceSettings.ignoredBlock = this.ignoredBlock;
         structurePlaceSettings.pos = this.pos;
         structurePlaceSettings.box = this.box;
-        structurePlaceSettings.removeStructureBlocks = this.removeStructureBlocks;
         structurePlaceSettings.keepLiquids = this.keepLiquids;
         structurePlaceSettings.random = this.random;
         structurePlaceSettings.seed = this.seed;
         structurePlaceSettings.preferredPalette = this.preferredPalette;
         structurePlaceSettings.palette = this.palette;
-        structurePlaceSettings.f_67107768 = this.f_67107768;
+        structurePlaceSettings.f_67107768.addAll(this.f_67107768);
         structurePlaceSettings.f_69797843 = this.f_69797843;
         return structurePlaceSettings;
     }
@@ -76,11 +70,6 @@ public class StructurePlaceSettings {
         return this;
     }
 
-    public StructurePlaceSettings setIgnoredBlock(Block block) {
-        this.ignoredBlock = block;
-        return this;
-    }
-
     public StructurePlaceSettings setPos(ChunkPos chunkPos) {
         this.pos = chunkPos;
         return this;
@@ -101,6 +90,11 @@ public class StructurePlaceSettings {
         return this;
     }
 
+    public StructurePlaceSettings setKeepLiquids(boolean bl) {
+        this.f_69797843 = bl;
+        return this;
+    }
+
     public StructurePlaceSettings m_48218271() {
         this.f_67107768.clear();
         return this;
@@ -111,13 +105,13 @@ public class StructurePlaceSettings {
         return this;
     }
 
-    public BlockMirror getMirror() {
-        return this.mirror;
+    public StructurePlaceSettings m_88566111(StructureProcessor structureProcessor) {
+        this.f_67107768.remove(structureProcessor);
+        return this;
     }
 
-    public StructurePlaceSettings setKeepLiquids(boolean bl) {
-        this.removeStructureBlocks = bl;
-        return this;
+    public BlockMirror getMirror() {
+        return this.mirror;
     }
 
     public BlockRotation getRotation() {
@@ -143,11 +137,6 @@ public class StructurePlaceSettings {
     }
 
     @Nullable
-    public Block getIgnoredBlock() {
-        return this.ignoredBlock;
-    }
-
-    @Nullable
     public StructureBox getBox() {
         if (this.box == null && this.pos != null) {
             this.updateBox();
@@ -162,10 +151,6 @@ public class StructurePlaceSettings {
 
     public List<StructureProcessor> m_57365272() {
         return this.f_67107768;
-    }
-
-    public boolean removeStructureBlocks() {
-        return this.removeStructureBlocks;
     }
 
     void updateBox() {

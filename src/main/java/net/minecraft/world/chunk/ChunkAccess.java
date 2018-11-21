@@ -87,6 +87,12 @@ public interface ChunkAccess extends C_28364041 {
 
     void setStructures(Map<String, StructureStart> map);
 
+    default Biome m_60829861(BlockPos blockPos) {
+        int i = blockPos.getX() & 15;
+        int j = blockPos.getZ() & 15;
+        return this.getBiomes()[j << 4 | i];
+    }
+
     Biome[] getBiomes();
 
     void setDirty(boolean bl);
@@ -153,17 +159,5 @@ public interface ChunkAccess extends C_28364041 {
     boolean updatesHeightMaps();
 
     void setUpdateHeightMaps(boolean bl);
-
-    default boolean hasNoiseMask() {
-        return false;
-    }
-
-    default BitSet getNoiseMask() {
-        throw new RuntimeException("Meaningless in this context");
-    }
-
-    default void removeNoiseMask() {
-        throw new RuntimeException("Meaningless in this context");
-    }
 }
 

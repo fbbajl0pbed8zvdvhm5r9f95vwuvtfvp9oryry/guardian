@@ -22,6 +22,7 @@ import net.minecraft.block.state.property.ChestType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction8;
 import net.minecraft.world.World;
@@ -85,10 +86,11 @@ public class UpgradeData {
             boolean bl3 = set.contains(Direction.SOUTH);
             boolean bl4 = set.contains(Direction.NORTH);
             boolean bl5 = set.size() == 1;
-            int k = (worldChunk.chunkX << 4) + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 1);
-            int l = (worldChunk.chunkX << 4) + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 14);
-            int m = (worldChunk.chunkZ << 4) + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 1);
-            int n = (worldChunk.chunkZ << 4) + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 14);
+            ChunkPos chunkPos = worldChunk.getPos();
+            int k = chunkPos.getMinBlockPosX() + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 1);
+            int l = chunkPos.getMinBlockPosX() + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 14);
+            int m = chunkPos.getMinBlockPosZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 1);
+            int n = chunkPos.getMinBlockPosZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 14);
             Direction[] directions = Direction.values();
             BlockPos.Mutable mutable = new BlockPos.Mutable();
 
@@ -118,6 +120,7 @@ public class UpgradeData {
             BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
             BlockPos.PooledMutable pooledMutable2 = BlockPos.PooledMutable.origin();
         ) {
+            ChunkPos chunkPos = worldChunk.getPos();
             WorldAccess worldAccess = worldChunk.getWorld();
 
             for (int i = 0; i < 16; i++) {
@@ -132,13 +135,13 @@ public class UpgradeData {
                         int k = j & 15;
                         int l = j >> 8 & 15;
                         int m = j >> 4 & 15;
-                        pooledMutable.set(k + (worldChunk.chunkX << 4), l + (i << 4), m + (worldChunk.chunkZ << 4));
+                        pooledMutable.set(chunkPos.getMinBlockPosX() + k, (i << 4) + l, chunkPos.getMinBlockPosZ() + m);
                         BlockState blockState = palettedContainer.get(j);
                         BlockState blockState2 = blockState;
 
                         for (Direction direction : directions) {
                             pooledMutable2.set(pooledMutable).move(direction);
-                            if (pooledMutable.getX() >> 4 == worldChunk.chunkX && pooledMutable.getZ() >> 4 == worldChunk.chunkZ) {
+                            if (pooledMutable.getX() >> 4 == chunkPos.x && pooledMutable.getZ() >> 4 == chunkPos.z) {
                                 blockState2 = upgradeBlock(blockState2, direction, worldAccess, pooledMutable, pooledMutable2);
                             }
                         }
@@ -150,7 +153,7 @@ public class UpgradeData {
 
             for (int n = 0; n < this.index.length; n++) {
                 if (this.index[n] != null) {
-                    LOGGER.warn("Discarding update data for section {} for chunk ({} {})", n, worldChunk.chunkX, worldChunk.chunkZ);
+                    LOGGER.warn("Discarding update data for section {} for chunk ({} {})", n, chunkPos.x, chunkPos.z);
                 }
 
                 this.index[n] = null;

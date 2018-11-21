@@ -22,6 +22,7 @@ public class LocateCommand {
             CommandManager.literal("locate")
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(CommandManager.literal("Village").executes(commandContext -> locate(commandContext.getSource(), "Village")))
+                .then(CommandManager.literal("Pillager_Outpost").executes(commandContext -> locate(commandContext.getSource(), "Pillager_Outpost")))
                 .then(CommandManager.literal("Mineshaft").executes(commandContext -> locate(commandContext.getSource(), "Mineshaft")))
                 .then(CommandManager.literal("Mansion").executes(commandContext -> locate(commandContext.getSource(), "Mansion")))
                 .then(CommandManager.literal("Igloo").executes(commandContext -> locate(commandContext.getSource(), "Igloo")))

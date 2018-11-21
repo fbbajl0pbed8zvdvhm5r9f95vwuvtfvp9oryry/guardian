@@ -15,6 +15,7 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -229,9 +230,10 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
 
     @Nullable
     private static BlockPos findValidExitPos(WorldChunk worldChunk) {
-        BlockPos blockPos = new BlockPos(worldChunk.chunkX * 16, 30, worldChunk.chunkZ * 16);
+        ChunkPos chunkPos = worldChunk.getPos();
+        BlockPos blockPos = new BlockPos(chunkPos.getMinBlockPosX(), 30, chunkPos.getMinBlockPosZ());
         int i = worldChunk.getHighestSectionOffset() + 16 - 1;
-        BlockPos blockPos2 = new BlockPos(worldChunk.chunkX * 16 + 16 - 1, i, worldChunk.chunkZ * 16 + 16 - 1);
+        BlockPos blockPos2 = new BlockPos(chunkPos.getMaxBlockPosX(), i, chunkPos.getMaxBlockPosZ());
         BlockPos blockPos3 = null;
         double d = 0.0;
 

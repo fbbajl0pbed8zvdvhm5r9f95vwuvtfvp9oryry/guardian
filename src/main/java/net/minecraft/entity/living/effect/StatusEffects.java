@@ -97,6 +97,7 @@ public class StatusEffects {
     public static final StatusEffect SLOW_FALLING = m_74539530(28, "slow_falling", new StatusEffect(false, 16773073).setIcon(8, 0).setUsable());
     public static final StatusEffect CONDUIT_POWER = m_74539530(29, "conduit_power", new StatusEffect(false, 1950417).setIcon(9, 0).setUsable());
     public static final StatusEffect DOLPHINS_GRACE = m_74539530(30, "dolphins_grace", new StatusEffect(false, 8954814).setIcon(10, 0).setUsable());
+    public static final StatusEffect BAD_OMEN = m_74539530(31, "bad_omen", new StatusEffect(false, 745784).setIcon(8, 1));
 
     private static StatusEffect m_74539530(int i, String string, StatusEffect statusEffect) {
         return Registry.register(Registry.STATUS_EFFECT, i, string, statusEffect);

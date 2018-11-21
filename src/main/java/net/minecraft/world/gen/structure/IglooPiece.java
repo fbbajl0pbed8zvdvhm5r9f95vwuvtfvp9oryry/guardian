@@ -12,6 +12,8 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_16447690;
+import net.minecraft.unmapped.C_53712645;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
@@ -39,10 +41,6 @@ public class IglooPiece {
         new BlockPos(0, -3, -2)
     );
 
-    public static void register() {
-        StructureRegistry.registerPiece(IglooPiece.Igloo.class, "Iglu");
-    }
-
     public static void add(
         StructureManager structureManager,
         BlockPos blockPos,
@@ -64,18 +62,22 @@ public class IglooPiece {
     }
 
     public static class Igloo extends TemplateStructurePiece {
-        private Identifier templateLocation;
-        private BlockRotation rotation;
-
-        public Igloo() {
-        }
+        private final Identifier templateLocation;
+        private final BlockRotation rotation;
 
         public Igloo(StructureManager structureManager, Identifier identifier, BlockPos blockPos, BlockRotation blockRotation, int i) {
-            super(0);
+            super(C_16447690.f_84119119, 0);
             this.templateLocation = identifier;
             BlockPos blockPos2 = IglooPiece.OFFSETS.get(identifier);
             this.pos = blockPos.add(blockPos2.getX(), blockPos2.getY() - i, blockPos2.getZ());
             this.rotation = blockRotation;
+            this.loadTemplate(structureManager);
+        }
+
+        public Igloo(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_84119119, nbtCompound);
+            this.templateLocation = new Identifier(nbtCompound.getString("Template"));
+            this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
             this.loadTemplate(structureManager);
         }
 
@@ -84,7 +86,8 @@ public class IglooPiece {
             StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
                 .setRotation(this.rotation)
                 .setMirror(BlockMirror.NONE)
-                .setPivot(IglooPiece.PIVOTS.get(this.templateLocation));
+                .setPivot(IglooPiece.PIVOTS.get(this.templateLocation))
+                .m_70285938(C_53712645.f_97884617);
             this.setup(structureTemplate, this.pos, structurePlaceSettings);
         }
 
@@ -93,14 +96,6 @@ public class IglooPiece {
             super.writeNbt(nbtCompound);
             nbtCompound.putString("Template", this.templateLocation.toString());
             nbtCompound.putString("Rot", this.rotation.name());
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.templateLocation = new Identifier(nbtCompound.getString("Template"));
-            this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
-            this.loadTemplate(structureManager);
         }
 
         @Override
@@ -119,7 +114,8 @@ public class IglooPiece {
             StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
                 .setRotation(this.rotation)
                 .setMirror(BlockMirror.NONE)
-                .setPivot(IglooPiece.PIVOTS.get(this.templateLocation));
+                .setPivot(IglooPiece.PIVOTS.get(this.templateLocation))
+                .m_70285938(C_53712645.f_97884617);
             BlockPos blockPos = IglooPiece.OFFSETS.get(this.templateLocation);
             BlockPos blockPos2 = this.pos
                 .add(StructureTemplate.calculateRelativePos(structurePlaceSettings, new BlockPos(3 - blockPos.getX(), 0, 0 - blockPos.getZ())));

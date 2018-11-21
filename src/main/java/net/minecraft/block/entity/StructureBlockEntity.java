@@ -438,9 +438,7 @@ public class StructureBlockEntity extends BlockEntity {
                 .setMirror(this.mirror)
                 .setRotation(this.rotation)
                 .setIgnoreEntities(this.ignoreEntities)
-                .setPos(null)
-                .setIgnoredBlock(null)
-                .setKeepLiquids(false);
+                .setPos(null);
             if (this.integrity < 1.0F) {
                 structurePlaceSettings.m_48218271().m_70285938(new BlockRotProcessor(MathHelper.clamp(this.integrity, 0.0F, 1.0F))).setSeed(this.seed);
             }

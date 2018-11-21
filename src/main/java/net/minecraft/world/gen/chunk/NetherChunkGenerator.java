@@ -1,16 +1,13 @@
 package net.minecraft.world.gen.chunk;
 
-import java.util.BitSet;
 import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.unmapped.C_56080523;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.gen.chunk.settings.NetherGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 
@@ -22,33 +19,14 @@ public class NetherChunkGenerator extends C_56080523<NetherGeneratorSettings> {
     }
 
     @Override
-    protected void m_77550574(ChunkAccess chunkAccess) {
-        BitSet bitSet = chunkAccess.getNoiseMask();
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-        for (int i = 0; i < 16; i++) {
-            for (int j = 0; j < 16; j++) {
-                for (int k = 0; k < 256; k++) {
-                    mutable.set(i, k, j);
-                    if (bitSet.get(i | j << 4 | k << 8)) {
-                        chunkAccess.setBlockState(mutable, this.f_32998530, false);
-                    } else if (k < this.world.getSeaLevel() / 2 + 1) {
-                        chunkAccess.setBlockState(mutable, this.f_20712294, false);
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
-    protected void m_05656948(double[] ds, int i, int j, int k) {
+    protected void m_05656948(double[] ds, int i, int j) {
         double d = 684.412;
         double e = 2053.236;
         double f = 8.555150000000001;
         double g = 34.2206;
-        int l = -10;
-        int m = 3;
-        this.m_78706107(ds, i, j, k, 684.412, 2053.236, 8.555150000000001, 34.2206, 3, -10);
+        int k = -10;
+        int l = 3;
+        this.m_78706107(ds, i, j, 684.412, 2053.236, 8.555150000000001, 34.2206, 3, -10);
     }
 
     @Override
@@ -106,7 +84,7 @@ public class NetherChunkGenerator extends C_56080523<NetherGeneratorSettings> {
     }
 
     @Override
-    public int m_11324881(WorldView worldView) {
+    public int m_11324881() {
         return 32;
     }
 }

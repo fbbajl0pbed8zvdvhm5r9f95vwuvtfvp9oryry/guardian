@@ -58,7 +58,6 @@ public class ProtoChunk implements ChunkAccess {
     private final ProtoTickList<Fluid> fluidTicks;
     private long inhabitedTime;
     private final Map<GenerationStep.Carving, BitSet> carvingMasks = Maps.newHashMap();
-    private BitSet noiseMask;
     private boolean updateHeightMaps;
 
     public ProtoChunk(
@@ -111,7 +110,7 @@ public class ProtoChunk implements ChunkAccess {
 
     @Override
     public int getBlockLight(BlockPos blockPos) {
-        return this.getStatus().ordinal() < ChunkStatus.LIGHTED.ordinal() ? 0 : this.getBlockState(blockPos).getLight();
+        return this.source == null ? 0 : this.getBlockState(blockPos).getLight();
     }
 
     @Override
@@ -422,29 +421,6 @@ public class ProtoChunk implements ChunkAccess {
     public void removeBlockEntity(BlockPos blockPos) {
         this.blockEntities.remove(blockPos);
         this.pendingBlockEntities.remove(blockPos);
-    }
-
-    @Override
-    public boolean hasNoiseMask() {
-        return this.noiseMask != null;
-    }
-
-    @Override
-    public BitSet getNoiseMask() {
-        if (this.noiseMask == null) {
-            this.noiseMask = new BitSet(65536);
-        }
-
-        return this.noiseMask;
-    }
-
-    public void setNoiseMask(BitSet bitSet) {
-        this.noiseMask = bitSet;
-    }
-
-    @Override
-    public void removeNoiseMask() {
-        this.noiseMask = null;
     }
 
     @Override

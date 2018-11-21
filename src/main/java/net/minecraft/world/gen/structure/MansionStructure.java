@@ -11,12 +11,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class MansionStructure extends StructureFeature<FlowerConfiguration> {
     public MansionStructure(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
@@ -58,16 +58,8 @@ public class MansionStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    public boolean canGenerateStructures(WorldAccess worldAccess) {
-        return worldAccess.getData().allowStructures();
-    }
-
-    @Override
-    public StructureStart createStructure(
-        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
-    ) {
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
-        return new MansionStructure.Start(worldAccess, abstractChunkGenerator, worldGenRandom, i, j, biome);
+    public StructureFeature.C_84181435 createStructure() {
+        return MansionStructure.Start::new;
     }
 
     @Override
@@ -81,14 +73,13 @@ public class MansionStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     public static class Start extends StructureStart {
-        private boolean valid;
-
-        public Start() {
+        public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
+            super(structureFeature, i, j, biome, structureBox, k, l);
         }
 
-        public Start(WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
-            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
+        @Override
+        public void m_49330310(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
+            BlockRotation blockRotation = BlockRotation.values()[this.f_77382534.nextInt(BlockRotation.values().length)];
             int k = 5;
             int l = 5;
             if (blockRotation == BlockRotation.CLOCKWISE_90) {
@@ -105,15 +96,12 @@ public class MansionStructure extends StructureFeature<FlowerConfiguration> {
             int o = abstractChunkGenerator.m_07203520(i + 7 + k, j + 7, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
             int p = abstractChunkGenerator.m_07203520(i + 7 + k, j + 7 + l, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
             int q = Math.min(Math.min(m, n), Math.min(o, p));
-            if (q < 60) {
-                this.valid = false;
-            } else {
+            if (q >= 60) {
                 BlockPos blockPos = new BlockPos(i * 16 + 8, q + 1, j * 16 + 8);
                 List<MansionPieces.MansionPiece> list = Lists.newLinkedList();
-                MansionPieces.generateMansion(worldAccess.getStorage().getStructureManager(), blockPos, blockRotation, list, worldGenRandom);
+                MansionPieces.generateMansion(structureManager, blockPos, blockRotation, list, this.f_77382534);
                 this.pieces.addAll(list);
-                this.findBounds(worldAccess);
-                this.valid = true;
+                this.findBounds();
             }
         }
 
@@ -148,11 +136,6 @@ public class MansionStructure extends StructureFeature<FlowerConfiguration> {
                     }
                 }
             }
-        }
-
-        @Override
-        public boolean isValid() {
-            return this.valid;
         }
     }
 }

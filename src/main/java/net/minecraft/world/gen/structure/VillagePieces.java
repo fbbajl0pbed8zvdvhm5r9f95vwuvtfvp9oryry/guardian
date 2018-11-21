@@ -27,6 +27,7 @@ import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_16447690;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -38,22 +39,6 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class VillagePieces {
-    public static void register() {
-        StructureRegistry.registerPiece(VillagePieces.LibrarianHouse.class, "ViBH");
-        StructureRegistry.registerPiece(VillagePieces.DoubleFarm.class, "ViDF");
-        StructureRegistry.registerPiece(VillagePieces.Farm.class, "ViF");
-        StructureRegistry.registerPiece(VillagePieces.LampPost.class, "ViL");
-        StructureRegistry.registerPiece(VillagePieces.ButcherHouse.class, "ViPH");
-        StructureRegistry.registerPiece(VillagePieces.SmallHouse.class, "ViSH");
-        StructureRegistry.registerPiece(VillagePieces.FarmerHouse.class, "ViSmH");
-        StructureRegistry.registerPiece(VillagePieces.PriestHouse.class, "ViST");
-        StructureRegistry.registerPiece(VillagePieces.BlacksmithHouse.class, "ViS");
-        StructureRegistry.registerPiece(VillagePieces.Start.class, "ViStart");
-        StructureRegistry.registerPiece(VillagePieces.Road.class, "ViSR");
-        StructureRegistry.registerPiece(VillagePieces.LargeHouse.class, "ViTRH");
-        StructureRegistry.registerPiece(VillagePieces.Well.class, "ViW");
-    }
-
     public static List<VillagePieces.VillagePieceWeight> getPieceWeights(Random random, int i) {
         List<VillagePieces.VillagePieceWeight> list = Lists.newArrayList();
         list.add(new VillagePieces.VillagePieceWeight(VillagePieces.SmallHouse.class, 4, MathHelper.nextInt(random, 2 + i, 4 + i * 2)));
@@ -162,7 +147,7 @@ public class VillagePieces {
             }
         }
 
-        StructureBox structureBox = VillagePieces.LampPost.findSize(start, list, random, i, j, k, direction);
+        StructureBox structureBox = VillagePieces.LampPost.findSize(list, i, j, k, direction);
         return structureBox != null ? new VillagePieces.LampPost(start, l, random, structureBox, direction) : null;
     }
 
@@ -197,7 +182,7 @@ public class VillagePieces {
         if (Math.abs(i - start.getBounds().minX) <= 112 && Math.abs(k - start.getBounds().minZ) <= 112) {
             StructureBox structureBox = VillagePieces.Road.findSize(start, list, random, i, j, k, direction);
             if (structureBox != null && structureBox.minY > 10) {
-                StructurePiece structurePiece = new VillagePieces.Road(start, l, random, structureBox, direction);
+                StructurePiece structurePiece = new VillagePieces.Road(start, l, structureBox, direction);
                 list.add(structurePiece);
                 start.roadPieces.add(structurePiece);
                 return structurePiece;
@@ -212,13 +197,15 @@ public class VillagePieces {
     public static class BlacksmithHouse extends VillagePieces.VillagePiece {
         private boolean hasChest;
 
-        public BlacksmithHouse() {
-        }
-
         public BlacksmithHouse(VillagePieces.Start start, int i, Random random, StructureBox structureBox, Direction direction) {
-            super(start, i);
+            super(C_16447690.f_68686671, start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public BlacksmithHouse(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_68686671, nbtCompound);
+            this.hasChest = nbtCompound.getBoolean("Chest");
         }
 
         public static VillagePieces.BlacksmithHouse of(
@@ -234,12 +221,6 @@ public class VillagePieces {
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
             nbtCompound.putBoolean("Chest", this.hasChest);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.hasChest = nbtCompound.getBoolean("Chest");
         }
 
         @Override
@@ -335,13 +316,14 @@ public class VillagePieces {
     }
 
     public static class ButcherHouse extends VillagePieces.VillagePiece {
-        public ButcherHouse() {
-        }
-
         public ButcherHouse(VillagePieces.Start start, int i, Random random, StructureBox structureBox, Direction direction) {
-            super(start, i);
+            super(C_16447690.f_09972750, start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public ButcherHouse(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_09972750, nbtCompound);
         }
 
         public static VillagePieces.ButcherHouse of(
@@ -474,11 +456,8 @@ public class VillagePieces {
         private BlockState crop3;
         private BlockState crop4;
 
-        public DoubleFarm() {
-        }
-
         public DoubleFarm(VillagePieces.Start start, int i, Random random, StructureBox structureBox, Direction direction) {
-            super(start, i);
+            super(C_16447690.f_84264032, start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.crop1 = VillagePieces.Farm.pickCrop(random);
@@ -487,18 +466,8 @@ public class VillagePieces {
             this.crop4 = VillagePieces.Farm.pickCrop(random);
         }
 
-        @Override
-        protected void writeNbt(NbtCompound nbtCompound) {
-            super.writeNbt(nbtCompound);
-            nbtCompound.put("CA", NbtUtils.writeBlockState(this.crop1));
-            nbtCompound.put("CB", NbtUtils.writeBlockState(this.crop2));
-            nbtCompound.put("CC", NbtUtils.writeBlockState(this.crop3));
-            nbtCompound.put("CD", NbtUtils.writeBlockState(this.crop4));
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
+        public DoubleFarm(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_84264032, nbtCompound);
             this.crop1 = NbtUtils.readBlockState(nbtCompound.getCompound("CA"));
             this.crop2 = NbtUtils.readBlockState(nbtCompound.getCompound("CB"));
             this.crop3 = NbtUtils.readBlockState(nbtCompound.getCompound("CC"));
@@ -518,6 +487,15 @@ public class VillagePieces {
             if (!(this.crop4.getBlock() instanceof WheatBlock)) {
                 this.crop4 = Blocks.BEETROOTS.defaultState();
             }
+        }
+
+        @Override
+        protected void writeNbt(NbtCompound nbtCompound) {
+            super.writeNbt(nbtCompound);
+            nbtCompound.put("CA", NbtUtils.writeBlockState(this.crop1));
+            nbtCompound.put("CB", NbtUtils.writeBlockState(this.crop2));
+            nbtCompound.put("CC", NbtUtils.writeBlockState(this.crop3));
+            nbtCompound.put("CD", NbtUtils.writeBlockState(this.crop4));
         }
 
         public static VillagePieces.DoubleFarm of(
@@ -592,15 +570,18 @@ public class VillagePieces {
         private BlockState crop1;
         private BlockState crop2;
 
-        public Farm() {
-        }
-
         public Farm(VillagePieces.Start start, int i, Random random, StructureBox structureBox, Direction direction) {
-            super(start, i);
+            super(C_16447690.f_77328353, start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.crop1 = pickCrop(random);
             this.crop2 = pickCrop(random);
+        }
+
+        public Farm(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_77328353, nbtCompound);
+            this.crop1 = NbtUtils.readBlockState(nbtCompound.getCompound("CA"));
+            this.crop2 = NbtUtils.readBlockState(nbtCompound.getCompound("CB"));
         }
 
         @Override
@@ -608,13 +589,6 @@ public class VillagePieces {
             super.writeNbt(nbtCompound);
             nbtCompound.put("CA", NbtUtils.writeBlockState(this.crop1));
             nbtCompound.put("CB", NbtUtils.writeBlockState(this.crop2));
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.crop1 = NbtUtils.readBlockState(nbtCompound.getCompound("CA"));
-            this.crop2 = NbtUtils.readBlockState(nbtCompound.getCompound("CB"));
         }
 
         private static BlockState pickCrop(Random random) {
@@ -690,15 +664,18 @@ public class VillagePieces {
         private boolean lowCeiling;
         private int tablePosition;
 
-        public FarmerHouse() {
-        }
-
         public FarmerHouse(VillagePieces.Start start, int i, Random random, StructureBox structureBox, Direction direction) {
-            super(start, i);
+            super(C_16447690.f_24575067, start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.lowCeiling = random.nextBoolean();
             this.tablePosition = random.nextInt(3);
+        }
+
+        public FarmerHouse(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_24575067, nbtCompound);
+            this.tablePosition = nbtCompound.getInt("T");
+            this.lowCeiling = nbtCompound.getBoolean("C");
         }
 
         @Override
@@ -706,13 +683,6 @@ public class VillagePieces {
             super.writeNbt(nbtCompound);
             nbtCompound.putInt("T", this.tablePosition);
             nbtCompound.putBoolean("C", this.lowCeiling);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.tablePosition = nbtCompound.getInt("T");
-            this.lowCeiling = nbtCompound.getBoolean("C");
         }
 
         public static VillagePieces.FarmerHouse of(
@@ -808,16 +778,17 @@ public class VillagePieces {
     }
 
     public static class LampPost extends VillagePieces.VillagePiece {
-        public LampPost() {
-        }
-
         public LampPost(VillagePieces.Start start, int i, Random random, StructureBox structureBox, Direction direction) {
-            super(start, i);
+            super(C_16447690.f_29567470, start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
-        public static StructureBox findSize(VillagePieces.Start start, List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
+        public LampPost(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_29567470, nbtCompound);
+        }
+
+        public static StructureBox findSize(List<StructurePiece> list, int i, int j, int k, Direction direction) {
             StructureBox structureBox = StructureBox.orient(i, j, k, 0, 0, 0, 3, 4, 2, direction);
             return StructurePiece.getIntersectingPiece(list, structureBox) != null ? null : structureBox;
         }
@@ -848,13 +819,14 @@ public class VillagePieces {
     }
 
     public static class LargeHouse extends VillagePieces.VillagePiece {
-        public LargeHouse() {
-        }
-
         public LargeHouse(VillagePieces.Start start, int i, Random random, StructureBox structureBox, Direction direction) {
-            super(start, i);
+            super(C_16447690.f_09967899, start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public LargeHouse(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_09967899, nbtCompound);
         }
 
         public static VillagePieces.LargeHouse of(
@@ -1016,13 +988,14 @@ public class VillagePieces {
     }
 
     public static class LibrarianHouse extends VillagePieces.VillagePiece {
-        public LibrarianHouse() {
-        }
-
         public LibrarianHouse(VillagePieces.Start start, int i, Random random, StructureBox structureBox, Direction direction) {
-            super(start, i);
+            super(C_16447690.f_84175392, start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public LibrarianHouse(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_84175392, nbtCompound);
         }
 
         public static VillagePieces.LibrarianHouse of(
@@ -1154,13 +1127,14 @@ public class VillagePieces {
     }
 
     public static class PriestHouse extends VillagePieces.VillagePiece {
-        public PriestHouse() {
-        }
-
         public PriestHouse(VillagePieces.Start start, int i, Random random, StructureBox structureBox, Direction direction) {
-            super(start, i);
+            super(C_16447690.f_71180318, start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public PriestHouse(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_71180318, nbtCompound);
         }
 
         public static VillagePieces.PriestHouse of(
@@ -1286,29 +1260,25 @@ public class VillagePieces {
         }
     }
 
-    public static class Road extends VillagePieces.RoadPiece {
+    public static class Road extends VillagePieces.VillagePiece {
         private int length;
 
-        public Road() {
-        }
-
-        public Road(VillagePieces.Start start, int i, Random random, StructureBox structureBox, Direction direction) {
-            super(start, i);
+        public Road(VillagePieces.Start start, int i, StructureBox structureBox, Direction direction) {
+            super(C_16447690.f_61339536, start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.length = Math.max(structureBox.getSpanX(), structureBox.getSpanZ());
+        }
+
+        public Road(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_61339536, nbtCompound);
+            this.length = nbtCompound.getInt("Length");
         }
 
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
             nbtCompound.putInt("Length", this.length);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.length = nbtCompound.getInt("Length");
         }
 
         @Override
@@ -1509,38 +1479,25 @@ public class VillagePieces {
         }
     }
 
-    public abstract static class RoadPiece extends VillagePieces.VillagePiece {
-        public RoadPiece() {
-        }
-
-        protected RoadPiece(VillagePieces.Start start, int i) {
-            super(start, i);
-        }
-    }
-
     public static class SmallHouse extends VillagePieces.VillagePiece {
         private boolean terrace;
 
-        public SmallHouse() {
-        }
-
         public SmallHouse(VillagePieces.Start start, int i, Random random, StructureBox structureBox, Direction direction) {
-            super(start, i);
+            super(C_16447690.f_26613081, start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.terrace = random.nextBoolean();
+        }
+
+        public SmallHouse(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_26613081, nbtCompound);
+            this.terrace = nbtCompound.getBoolean("Terrace");
         }
 
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
             nbtCompound.putBoolean("Terrace", this.terrace);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.terrace = nbtCompound.getBoolean("Terrace");
         }
 
         public static VillagePieces.SmallHouse of(
@@ -1658,16 +1615,17 @@ public class VillagePieces {
         public List<StructurePiece> buildingPieces = Lists.newArrayList();
         public List<StructurePiece> roadPieces = Lists.newArrayList();
 
-        public Start() {
-        }
-
-        public Start(int i, Random random, int j, int k, List<VillagePieces.VillagePieceWeight> list, VillageConfiguration villageConfiguration) {
-            super(null, 0, random, j, k);
+        public Start(Random random, int i, int j, List<VillagePieces.VillagePieceWeight> list, VillageConfiguration villageConfiguration) {
+            super(C_16447690.f_42220048, null, 0, random, i, j);
             this.weights = list;
             this.size = villageConfiguration.size;
             this.variant = villageConfiguration.variant;
             this.setVariant(this.variant);
             this.zombie = random.nextInt(50) == 0;
+        }
+
+        public Start(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_16447690.f_42220048, nbtCompound);
         }
     }
 
@@ -1711,27 +1669,16 @@ public class VillagePieces {
         protected VillagePieces.Variant variant;
         protected boolean zombie;
 
-        public VillagePiece() {
-        }
-
-        protected VillagePiece(VillagePieces.Start start, int i) {
-            super(i);
+        protected VillagePiece(C_16447690 c_16447690, @Nullable VillagePieces.Start start, int i) {
+            super(c_16447690, i);
             if (start != null) {
                 this.variant = start.variant;
                 this.zombie = start.zombie;
             }
         }
 
-        @Override
-        protected void writeNbt(NbtCompound nbtCompound) {
-            nbtCompound.putInt("HPos", this.hpos);
-            nbtCompound.putInt("VCount", this.villageCount);
-            nbtCompound.putByte("Type", (byte)this.variant.getId());
-            nbtCompound.putBoolean("Zombie", this.zombie);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+        public VillagePiece(C_16447690 c_16447690, NbtCompound nbtCompound) {
+            super(c_16447690, nbtCompound);
             this.hpos = nbtCompound.getInt("HPos");
             this.villageCount = nbtCompound.getInt("VCount");
             this.variant = VillagePieces.Variant.byId(nbtCompound.getByte("Type"));
@@ -1740,6 +1687,14 @@ public class VillagePieces {
             }
 
             this.zombie = nbtCompound.getBoolean("Zombie");
+        }
+
+        @Override
+        protected void writeNbt(NbtCompound nbtCompound) {
+            nbtCompound.putInt("HPos", this.hpos);
+            nbtCompound.putInt("VCount", this.villageCount);
+            nbtCompound.putByte("Type", (byte)this.variant.getId());
+            nbtCompound.putBoolean("Zombie", this.zombie);
         }
 
         @Nullable
@@ -1985,17 +1940,22 @@ public class VillagePieces {
     }
 
     public static class Well extends VillagePieces.VillagePiece {
-        public Well() {
-        }
-
-        public Well(VillagePieces.Start start, int i, Random random, int j, int k) {
-            super(start, i);
+        public Well(C_16447690 c_16447690, @Nullable VillagePieces.Start start, int i, Random random, int j, int k) {
+            super(c_16447690, start, i);
             this.setFacing(Direction.Plane.HORIZONTAL.pick(random));
             if (this.getFacing().getAxis() == Direction.Axis.Z) {
                 this.bounds = new StructureBox(j, 64, k, j + 6 - 1, 78, k + 6 - 1);
             } else {
                 this.bounds = new StructureBox(j, 64, k, j + 6 - 1, 78, k + 6 - 1);
             }
+        }
+
+        public Well(C_16447690 c_16447690, NbtCompound nbtCompound) {
+            super(c_16447690, nbtCompound);
+        }
+
+        public Well(StructureManager structureManager, NbtCompound nbtCompound) {
+            this(C_16447690.f_59072890, nbtCompound);
         }
 
         @Override

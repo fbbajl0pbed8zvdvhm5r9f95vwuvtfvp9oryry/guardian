@@ -9,6 +9,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.unmapped.C_08779115;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -53,6 +54,7 @@ public class SavedVillageData extends SavedData {
 
         for (Village village : this.villages) {
             village.tick(this.ticks);
+            this.world.m_53677758().m_21528932(village);
         }
 
         this.removeEmptyVillages();
@@ -225,6 +227,20 @@ public class SavedVillageData extends SavedData {
 
         nbtCompound.put("Villages", nbtList);
         return nbtCompound;
+    }
+
+    public void m_39980271() {
+        for (Village village : this.villages) {
+            int i = village.m_63762983();
+            if (i > 0) {
+                C_08779115 c_08779115 = this.world.m_53677758().m_32574934(i);
+                if (c_08779115 != null) {
+                    c_08779115.m_70801010(village);
+                } else {
+                    village.m_42308774(0);
+                }
+            }
+        }
     }
 
     public static String getId(Dimension dimension) {

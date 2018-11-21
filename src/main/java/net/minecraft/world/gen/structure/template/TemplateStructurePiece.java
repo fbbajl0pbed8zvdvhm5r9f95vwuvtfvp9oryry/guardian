@@ -3,11 +3,13 @@ package net.minecraft.world.gen.structure.template;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Random;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.command.argument.BlockStateParser;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_16447690;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -18,17 +20,18 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class TemplateStructurePiece extends StructurePiece {
-    private static final StructurePlaceSettings DEFAULT_SETTINGS = new StructurePlaceSettings();
     private static final Logger f_56231300 = LogManager.getLogger();
     protected StructureTemplate template;
-    protected StructurePlaceSettings settings = DEFAULT_SETTINGS.setIgnoreEntities(true).setIgnoredBlock(Blocks.AIR);
+    protected StructurePlaceSettings settings = null;
     protected BlockPos pos;
 
-    public TemplateStructurePiece() {
+    public TemplateStructurePiece(C_16447690 c_16447690, int i) {
+        super(c_16447690, i);
     }
 
-    public TemplateStructurePiece(int i) {
-        super(i);
+    public TemplateStructurePiece(C_16447690 c_16447690, NbtCompound nbtCompound) {
+        super(c_16447690, nbtCompound);
+        this.pos = new BlockPos(nbtCompound.getInt("TPX"), nbtCompound.getInt("TPY"), nbtCompound.getInt("TPZ"));
     }
 
     protected void setup(StructureTemplate structureTemplate, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings) {
@@ -44,11 +47,6 @@ public abstract class TemplateStructurePiece extends StructurePiece {
         nbtCompound.putInt("TPX", this.pos.getX());
         nbtCompound.putInt("TPY", this.pos.getY());
         nbtCompound.putInt("TPZ", this.pos.getZ());
-    }
-
-    @Override
-    protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-        this.pos = new BlockPos(nbtCompound.getInt("TPX"), nbtCompound.getInt("TPY"), nbtCompound.getInt("TPZ"));
     }
 
     @Override
@@ -96,6 +94,11 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     public void move(int i, int j, int k) {
         super.move(i, j, k);
         this.pos = this.pos.add(i, j, k);
+    }
+
+    @Override
+    public BlockRotation m_03338396() {
+        return this.settings.getRotation();
     }
 }
 

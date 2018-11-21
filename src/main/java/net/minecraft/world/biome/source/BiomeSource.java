@@ -33,16 +33,14 @@ public abstract class BiomeSource implements Tickable {
     public void tick() {
     }
 
-    @Nullable
-    public Biome getBiome(BlockPos blockPos, @Nullable Biome biome) {
-        return this.m_82587781(blockPos.getX(), blockPos.getZ(), biome);
+    public Biome getBiome(BlockPos blockPos) {
+        return this.m_82587781(blockPos.getX(), blockPos.getZ());
     }
 
-    @Nullable
-    public abstract Biome m_82587781(int i, int j, @Nullable Biome biome);
+    public abstract Biome m_82587781(int i, int j);
 
     public Biome m_90158132(int i, int j) {
-        return this.m_82587781(i << 2, j << 2, null);
+        return this.m_82587781(i << 2, j << 2);
     }
 
     public Biome[] getBiomes(int i, int j, int k, int l) {

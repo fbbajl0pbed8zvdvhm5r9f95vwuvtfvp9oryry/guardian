@@ -14,6 +14,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.AttachFace;
 import net.minecraft.block.state.property.ConnectionSide;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_16447690;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
@@ -27,15 +28,16 @@ public class JungleTemplePiece extends TemplePiece {
     private boolean hasTrap2;
     private static final JungleTemplePiece.CobblestonePicker COBBLESTONE_PICKER = new JungleTemplePiece.CobblestonePicker();
 
-    public static void register() {
-        StructureRegistry.registerPiece(JungleTemplePiece.class, "TeJP");
-    }
-
-    public JungleTemplePiece() {
-    }
-
     public JungleTemplePiece(Random random, int i, int j) {
-        super(random, i, 64, j, 12, 10, 15);
+        super(C_16447690.f_15761769, random, i, 64, j, 12, 10, 15);
+    }
+
+    public JungleTemplePiece(StructureManager structureManager, NbtCompound nbtCompound) {
+        super(C_16447690.f_15761769, nbtCompound);
+        this.hasMainChest = nbtCompound.getBoolean("placedMainChest");
+        this.hasHiddenChest = nbtCompound.getBoolean("placedHiddenChest");
+        this.hasTrap1 = nbtCompound.getBoolean("placedTrap1");
+        this.hasTrap2 = nbtCompound.getBoolean("placedTrap2");
     }
 
     @Override
@@ -45,15 +47,6 @@ public class JungleTemplePiece extends TemplePiece {
         nbtCompound.putBoolean("placedHiddenChest", this.hasHiddenChest);
         nbtCompound.putBoolean("placedTrap1", this.hasTrap1);
         nbtCompound.putBoolean("placedTrap2", this.hasTrap2);
-    }
-
-    @Override
-    protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-        super.readNbt(nbtCompound, structureManager);
-        this.hasMainChest = nbtCompound.getBoolean("placedMainChest");
-        this.hasHiddenChest = nbtCompound.getBoolean("placedHiddenChest");
-        this.hasTrap1 = nbtCompound.getBoolean("placedTrap1");
-        this.hasTrap2 = nbtCompound.getBoolean("placedTrap2");
     }
 
     @Override

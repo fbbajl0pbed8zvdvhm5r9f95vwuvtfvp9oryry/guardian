@@ -175,7 +175,7 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public boolean isChunkLoaded(int i, int j, boolean bl) {
+    public boolean isChunkLoaded(int i, int j) {
         return this.hasChunkAt(i, j);
     }
 

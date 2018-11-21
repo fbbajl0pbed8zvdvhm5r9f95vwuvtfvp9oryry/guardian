@@ -15,8 +15,6 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class FallingBlock extends Block {
-    public static boolean fallImmediately;
-
     public FallingBlock(Block.Properties properties) {
         super(properties);
     }
@@ -44,15 +42,7 @@ public class FallingBlock extends Block {
     private void tryFall(World world, BlockPos blockPos) {
         if (canFallThrough(world.getBlockState(blockPos.down())) && blockPos.getY() >= 0) {
             int i = 32;
-            if (!fallImmediately && world.isAreaLoaded(blockPos.add(-32, -32, -32), blockPos.add(32, 32, 32))) {
-                if (!world.isClient) {
-                    FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(
-                        world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, world.getBlockState(blockPos)
-                    );
-                    this.beforeStartFalling(fallingBlockEntity);
-                    world.addEntity(fallingBlockEntity);
-                }
-            } else {
+            if (!world.isAreaLoaded(blockPos.add(-32, -32, -32), blockPos.add(32, 32, 32))) {
                 if (world.getBlockState(blockPos).getBlock() == this) {
                     world.removeBlock(blockPos);
                 }
@@ -66,6 +56,12 @@ public class FallingBlock extends Block {
                 if (blockPos2.getY() > 0) {
                     world.setBlockState(blockPos2.up(), this.defaultState());
                 }
+            } else if (!world.isClient) {
+                FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(
+                    world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, world.getBlockState(blockPos)
+                );
+                this.beforeStartFalling(fallingBlockEntity);
+                world.addEntity(fallingBlockEntity);
             }
         }
     }

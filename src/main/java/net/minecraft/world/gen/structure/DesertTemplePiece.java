@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_16447690;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
@@ -14,15 +15,16 @@ import net.minecraft.world.gen.structure.template.StructureManager;
 public class DesertTemplePiece extends TemplePiece {
     private final boolean[] hasChest = new boolean[4];
 
-    public static void register() {
-        StructureRegistry.registerPiece(DesertTemplePiece.class, "TeDP");
-    }
-
-    public DesertTemplePiece() {
-    }
-
     public DesertTemplePiece(Random random, int i, int j) {
-        super(random, i, 64, j, 21, 15, 21);
+        super(C_16447690.f_45028927, random, i, 64, j, 21, 15, 21);
+    }
+
+    public DesertTemplePiece(StructureManager structureManager, NbtCompound nbtCompound) {
+        super(C_16447690.f_45028927, nbtCompound);
+        this.hasChest[0] = nbtCompound.getBoolean("hasPlacedChest0");
+        this.hasChest[1] = nbtCompound.getBoolean("hasPlacedChest1");
+        this.hasChest[2] = nbtCompound.getBoolean("hasPlacedChest2");
+        this.hasChest[3] = nbtCompound.getBoolean("hasPlacedChest3");
     }
 
     @Override
@@ -32,15 +34,6 @@ public class DesertTemplePiece extends TemplePiece {
         nbtCompound.putBoolean("hasPlacedChest1", this.hasChest[1]);
         nbtCompound.putBoolean("hasPlacedChest2", this.hasChest[2]);
         nbtCompound.putBoolean("hasPlacedChest3", this.hasChest[3]);
-    }
-
-    @Override
-    protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-        super.readNbt(nbtCompound, structureManager);
-        this.hasChest[0] = nbtCompound.getBoolean("hasPlacedChest0");
-        this.hasChest[1] = nbtCompound.getBoolean("hasPlacedChest1");
-        this.hasChest[2] = nbtCompound.getBoolean("hasPlacedChest2");
-        this.hasChest[3] = nbtCompound.getBoolean("hasPlacedChest3");
     }
 
     @Override

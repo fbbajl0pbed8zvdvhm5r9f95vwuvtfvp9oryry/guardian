@@ -91,7 +91,7 @@ public class WorldRegion implements BlockBiomeView {
     public Biome getBiome(BlockPos blockPos) {
         int i = (blockPos.getX() >> 4) - this.chunkX;
         int j = (blockPos.getZ() >> 4) - this.chunkZ;
-        return this.chunks[i][j].getBiome(blockPos);
+        return this.chunks[i][j].m_60829861(blockPos);
     }
 
     @Override

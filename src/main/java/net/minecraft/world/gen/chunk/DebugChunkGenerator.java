@@ -31,20 +31,12 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
     }
 
     @Override
-    public void m_98587515(ChunkAccess chunkAccess) {
-    }
-
-    @Override
     public void m_64016995(ChunkAccess chunkAccess) {
         chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
     }
 
     @Override
-    protected void m_77550574(ChunkAccess chunkAccess) {
-    }
-
-    @Override
-    public void m_62068603(WorldGenRegion worldGenRegion, GenerationStep.Carving carving) {
+    public void m_62068603(ChunkAccess chunkAccess, GenerationStep.Carving carving) {
     }
 
     @Override
@@ -72,7 +64,7 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
     }
 
     @Override
-    protected void generate(int i, int j, ChunkAccess chunkAccess) {
+    public void m_77550574(WorldAccess worldAccess, ChunkAccess chunkAccess) {
     }
 
     @Override

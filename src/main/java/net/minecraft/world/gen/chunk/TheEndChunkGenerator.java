@@ -1,12 +1,9 @@
 package net.minecraft.world.gen.chunk;
 
-import java.util.BitSet;
 import net.minecraft.unmapped.C_56080523;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
 
 public class TheEndChunkGenerator extends C_56080523<TheEndGeneratorSettings> {
@@ -18,31 +15,14 @@ public class TheEndChunkGenerator extends C_56080523<TheEndGeneratorSettings> {
     }
 
     @Override
-    protected void m_77550574(ChunkAccess chunkAccess) {
-        BitSet bitSet = chunkAccess.getNoiseMask();
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-        for (int i = 0; i < 16; i++) {
-            for (int j = 0; j < 16; j++) {
-                for (int k = 0; k < 256; k++) {
-                    mutable.set(i, k, j);
-                    if (bitSet.get(i | j << 4 | k << 8)) {
-                        chunkAccess.setBlockState(mutable, this.f_32998530, false);
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
-    protected void m_05656948(double[] ds, int i, int j, int k) {
+    protected void m_05656948(double[] ds, int i, int j) {
         double d = 1368.824;
         double e = 684.412;
         double f = 17.110300000000002;
         double g = 4.277575000000001;
-        int l = 64;
-        int m = -3000;
-        this.m_78706107(ds, i, j, k, 1368.824, 684.412, 17.110300000000002, 4.277575000000001, 64, -3000);
+        int k = 64;
+        int l = -3000;
+        this.m_78706107(ds, i, j, 1368.824, 684.412, 17.110300000000002, 4.277575000000001, 64, -3000);
     }
 
     @Override
@@ -75,7 +55,7 @@ public class TheEndChunkGenerator extends C_56080523<TheEndGeneratorSettings> {
     }
 
     @Override
-    public int m_11324881(WorldView worldView) {
+    public int m_11324881() {
         return 0;
     }
 }

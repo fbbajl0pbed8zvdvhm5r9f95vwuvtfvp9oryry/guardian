@@ -12,6 +12,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkStatus;
@@ -24,12 +25,6 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class StructureFeature<C extends Configuration> extends Feature<C> {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final StructureStart INVALID = new StructureStart() {
-        @Override
-        public boolean isValid() {
-            return false;
-        }
-    };
 
     public StructureFeature(Function<Dynamic<?>, ? extends C> function) {
         super(function, false);
@@ -43,7 +38,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         BlockPos blockPos,
         C configuration
     ) {
-        if (!this.canGenerateStructures(worldAccess)) {
+        if (!worldAccess.getData().allowStructures()) {
             return false;
         }
 
@@ -56,9 +51,8 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         for (Long long_ : worldAccess.getChunkAt(i, j).getStructureReferences(this.getName())) {
             ChunkPos chunkPos = new ChunkPos(long_);
             StructureStart structureStart = worldAccess.getChunkAt(chunkPos.x, chunkPos.z).getStructureStart(this.getName());
-            if (structureStart != null && structureStart != INVALID) {
+            if (structureStart != null && structureStart != StructureStart.f_36001486) {
                 structureStart.postProcess(worldAccess, random, new StructureBox(k, l, k + 15, l + 15), new ChunkPos(i, j));
-                structureStart.postPlacement(new ChunkPos(i, j));
                 bl = true;
             }
         }
@@ -68,7 +62,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
 
     protected StructureStart findStructure(WorldAccess worldAccess, BlockPos blockPos, boolean bl) {
         for (StructureStart structureStart : this.getStructureReferences(worldAccess, blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
-            if (structureStart.isValid() && structureStart.getBounds().contains(blockPos)) {
+            if (structureStart.m_42672907() && structureStart.getBounds().contains(blockPos)) {
                 if (!bl) {
                     return structureStart;
                 }
@@ -81,15 +75,15 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
             }
         }
 
-        return INVALID;
+        return StructureStart.f_36001486;
     }
 
     public boolean isInsideBounds(WorldAccess worldAccess, BlockPos blockPos) {
-        return this.findStructure(worldAccess, blockPos, false).isValid();
+        return this.findStructure(worldAccess, blockPos, false).m_42672907();
     }
 
     public boolean isValid(WorldAccess worldAccess, BlockPos blockPos) {
-        return this.findStructure(worldAccess, blockPos, true).isValid();
+        return this.findStructure(worldAccess, blockPos, true).m_42672907();
     }
 
     @Nullable
@@ -115,7 +109,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
                         ChunkPos chunkPos = this.getPotentialFeatureChunkPos(abstractChunkGenerator, worldGenRandom, j, k, m, n);
                         StructureStart structureStart = world.getChunkAt(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS)
                             .getStructureStart(this.getName());
-                        if (structureStart != INVALID) {
+                        if (structureStart != StructureStart.f_36001486) {
                             if (bl && structureStart.canBeReferenced()) {
                                 structureStart.addReference();
                                 return structureStart.getLocatePos();
@@ -166,14 +160,14 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
 
     public abstract boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j);
 
-    public abstract boolean canGenerateStructures(WorldAccess worldAccess);
-
-    public abstract StructureStart createStructure(
-        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
-    );
+    public abstract StructureFeature.C_84181435 createStructure();
 
     public abstract String getName();
 
     public abstract int getLookupRange();
+
+    public interface C_84181435 {
+        StructureStart m_06989558(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l);
+    }
 }
 
