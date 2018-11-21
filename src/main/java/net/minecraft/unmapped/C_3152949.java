@@ -1,6 +1,8 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import java.util.Random;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -22,6 +24,20 @@ public class C_3152949<FC extends Configuration> {
 
     public C_3152949(Feature<FC> feature, Dynamic<?> dynamic) {
         this(feature, feature.m_5230417(dynamic));
+    }
+
+    public <T> Dynamic<T> m_4772523(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("name"),
+                    dynamicOps.createString(Registry.f_3193097.getKey(this.f_9334621).toString()),
+                    dynamicOps.createString("config"),
+                    this.f_2408151.m_0420110(dynamicOps).getValue()
+                )
+            )
+        );
     }
 
     public boolean m_4136252(

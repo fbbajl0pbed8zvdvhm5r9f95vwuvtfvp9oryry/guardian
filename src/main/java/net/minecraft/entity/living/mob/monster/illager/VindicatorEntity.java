@@ -10,16 +10,20 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.BreakDoorGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -28,7 +32,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_3095931;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -46,15 +52,17 @@ public class VindicatorEntity extends IllagerEntity {
     protected void initGoals() {
         super.initGoals();
         this.goalSelector.addGoal(0, new SwimGoal(this));
+        this.goalSelector.addGoal(1, new VindicatorEntity.C_3911882(this));
+        this.goalSelector.addGoal(2, new VindicatorEntity.C_6104869(this));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
-        this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
-        this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
-        this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, IllagerEntity.class).m_0133861());
+        this.targetSelector.addGoal(1, new RevengeGoal(this, C_3095931.class).m_0133861());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
         this.targetSelector.addGoal(4, new VindicatorEntity.TargetGoal(this));
+        this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
+        this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
+        this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
     }
 
     @Override
@@ -108,6 +116,7 @@ public class VindicatorEntity extends IllagerEntity {
         WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
     ) {
         EntityData entityData2 = super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
+        ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
         return entityData2;
@@ -156,6 +165,52 @@ public class VindicatorEntity extends IllagerEntity {
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_VINDICATION_ILLAGER_HURT;
+    }
+
+    @Override
+    public void m_9948230(int i, boolean bl) {
+    }
+
+    static class C_3911882 extends BreakDoorGoal {
+        public C_3911882(MobEntity mobEntity) {
+            super(mobEntity, 6);
+            this.setControls(1);
+        }
+
+        @Override
+        public boolean canStart() {
+            VindicatorEntity vindicatorEntity = (VindicatorEntity)this.mob;
+            return this.mob.world.getDifficulty() == Difficulty.HARD && vindicatorEntity.m_4690971() && vindicatorEntity.m_7319228() && super.canStart();
+        }
+    }
+
+    static class C_6104869 extends WanderThroughVillageAtNightGoal {
+        public C_6104869(PathFinderMobEntity pathFinderMobEntity) {
+            super(pathFinderMobEntity, 1.0, false);
+        }
+
+        @Override
+        public boolean canStart() {
+            VindicatorEntity vindicatorEntity = (VindicatorEntity)this.entity;
+            return vindicatorEntity.m_4690971() && vindicatorEntity.m_7319228() && super.canStart();
+        }
+
+        @Override
+        public void stop() {
+            if (this.entity.getNavigation().isDone() || this.entity.getSquaredDistanceTo(this.villageDoor.getPos()) < 4.0) {
+                this.doors.add(this.villageDoor);
+            }
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            if (this.entity.getNavigation().isDone()) {
+                return false;
+            }
+
+            float f = this.entity.width + 2.0F;
+            return this.entity.getSquaredDistanceTo(this.villageDoor.getPos()) > f * f;
+        }
     }
 
     static class TargetGoal extends ActiveTargetGoal<LivingEntity> {

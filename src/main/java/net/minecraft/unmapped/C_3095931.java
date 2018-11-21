@@ -1,0 +1,213 @@
+package net.minecraft.unmapped;
+
+import java.util.List;
+import java.util.function.Predicate;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.world.village.SavedVillageData;
+import net.minecraft.world.village.Village;
+
+public abstract class C_3095931 extends C_4118253 {
+    private static final Predicate<ItemEntity> f_0834915 = itemEntity -> !itemEntity.hasPickUpDelay()
+        && itemEntity.isAlive()
+        && ItemStack.matches(itemEntity.getItem(), C_1227692.f_8524986);
+    protected C_1227692 f_6951718;
+    private int f_8435476;
+    private boolean f_7090552;
+
+    protected C_3095931(EntityType<?> entityType, World world) {
+        super(entityType, world);
+    }
+
+    public abstract void m_9948230(int i, boolean bl);
+
+    public boolean m_4690971() {
+        return this.f_7090552;
+    }
+
+    public void m_7608998(boolean bl) {
+        this.f_7090552 = bl;
+    }
+
+    @Override
+    public void die(DamageSource damageSource) {
+        if (this.m_8653670() != null) {
+            if (this.m_5702226()) {
+                this.m_8653670().m_5604017(this.m_0438403());
+            }
+
+            this.m_8653670().m_6157037(this);
+        }
+
+        SavedVillageData savedVillageData = this.world.getVillages();
+        C_1227692 c_1227692 = null;
+        if (savedVillageData != null) {
+            Village village = savedVillageData.getNearestVillage(new BlockPos(this.x, this.y, this.z), 0);
+            if (village != null) {
+                c_1227692 = village.m_4758922();
+            }
+        }
+
+        if (this.m_5702226() && this.m_8653670() == null && c_1227692 == null) {
+            ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
+            if (!itemStack.isEmpty() && ItemStack.matches(itemStack, C_1227692.f_8524986) && damageSource.getAttacker() instanceof PlayerEntity) {
+                PlayerEntity playerEntity = (PlayerEntity)damageSource.getAttacker();
+                StatusEffectInstance statusEffectInstance = playerEntity.getEffectInstance(StatusEffects.f_3965771);
+                int i = 0;
+                if (statusEffectInstance != null) {
+                    i = statusEffectInstance.getAmplifier();
+                    if (i < 8) {
+                        i++;
+                    }
+
+                    playerEntity.removeEffect(StatusEffects.f_3965771);
+                }
+
+                StatusEffectInstance statusEffectInstance2 = new StatusEffectInstance(StatusEffects.f_3965771, 120000, i, false, false, true);
+                playerEntity.addStatusEffect(statusEffectInstance2);
+            }
+        }
+
+        super.die(damageSource);
+    }
+
+    protected boolean m_2709692() {
+        return true;
+    }
+
+    @Override
+    protected void initGoals() {
+        super.initGoals();
+        this.goalSelector.addGoal(2, new C_3095931.C_9064497<>(this));
+        this.goalSelector.addGoal(3, new C_1986021<>(this));
+    }
+
+    @Override
+    public boolean m_5378526() {
+        return this.m_7319228();
+    }
+
+    public void m_6656620(C_1227692 c_1227692) {
+        this.f_6951718 = c_1227692;
+    }
+
+    public C_1227692 m_8653670() {
+        return this.f_6951718;
+    }
+
+    public boolean m_7319228() {
+        return this.m_8653670() != null && this.m_8653670().m_4055726();
+    }
+
+    public void m_7222949(int i) {
+        this.f_8435476 = i;
+    }
+
+    public int m_0438403() {
+        return this.f_8435476;
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putInt("Wave", this.f_8435476);
+        nbtCompound.putBoolean("HasRaidGoal", this.f_7090552);
+        if (this.f_6951718 != null) {
+            nbtCompound.putInt("RaidId", this.f_6951718.m_5212719());
+        }
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.f_8435476 = nbtCompound.getInt("Wave");
+        this.f_7090552 = nbtCompound.getBoolean("HasRaidGoal");
+        if (nbtCompound.contains("RaidId", 3)) {
+            this.f_6951718 = this.world.m_4795166().m_1657673(nbtCompound.getInt("RaidId"));
+            if (this.f_6951718 != null) {
+                this.f_6951718.m_3503330(this.f_8435476, this, false);
+                if (this.m_5702226()) {
+                    this.f_6951718.m_4119707(this.f_8435476, this);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void updateInventory(ItemEntity itemEntity) {
+        ItemStack itemStack = itemEntity.getItem();
+        boolean bl = this.m_7319228() && this.m_8653670().m_5038015(this.m_0438403()) != null;
+        if (this.m_7319228() && !bl && ItemStack.matches(itemStack, C_1227692.f_8524986)) {
+            EquipmentSlot equipmentSlot = EquipmentSlot.HEAD;
+            ItemStack itemStack2 = this.getEquipment(equipmentSlot);
+            double d = this.m_9627415(equipmentSlot);
+            if (!itemStack2.isEmpty() && this.random.nextFloat() - 0.1F < d) {
+                this.dropItem(itemStack2);
+            }
+
+            this.setEquipment(equipmentSlot, itemStack);
+            this.sendPickup(itemEntity, itemStack.getSize());
+            itemEntity.remove();
+            this.m_8653670().m_4119707(this.m_0438403(), this);
+            this.m_4373755(true);
+        } else {
+            super.updateInventory(itemEntity);
+        }
+    }
+
+    @Override
+    public boolean isPersistent() {
+        return this.m_8653670() != null;
+    }
+
+    public class C_9064497<T extends C_3095931> extends Goal {
+        private final T f_0361325;
+
+        public C_9064497(T c_30959312) {
+            this.f_0361325 = c_30959312;
+            this.setControls(1);
+        }
+
+        @Override
+        public boolean canStart() {
+            C_1227692 c_1227692 = this.f_0361325.m_8653670();
+            if (!C_3095931.this.m_7319228()
+                || !this.f_0361325.m_2709692()
+                || ItemStack.matches(this.f_0361325.getEquipment(EquipmentSlot.HEAD), C_1227692.f_8524986)) {
+                return false;
+            }
+
+            if (c_1227692.m_5038015(this.f_0361325.m_0438403()) != null && c_1227692.m_5038015(this.f_0361325.m_0438403()).isAlive()) {
+                return false;
+            }
+
+            List<ItemEntity> list = this.f_0361325.world.getEntities(ItemEntity.class, this.f_0361325.getShape().grown(16.0, 8.0, 16.0), C_3095931.f_0834915);
+            if (!list.isEmpty()) {
+                this.f_0361325.getNavigation().moveTo(list.get(0), 1.2F);
+            }
+
+            return !list.isEmpty();
+        }
+
+        @Override
+        public void tick() {
+            if (this.f_0361325.getSquaredDistanceTo(this.f_0361325.getNavigation().getTarget()) < 2.0) {
+                List<ItemEntity> list = this.f_0361325.world.getEntities(ItemEntity.class, this.f_0361325.getShape().grown(4.0, 4.0, 4.0), C_3095931.f_0834915);
+                if (!list.isEmpty()) {
+                    this.f_0361325.updateInventory(list.get(0));
+                }
+            }
+        }
+    }
+}
+

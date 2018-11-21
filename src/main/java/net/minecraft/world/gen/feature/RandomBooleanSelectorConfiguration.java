@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import net.minecraft.unmapped.C_3152949;
 import net.minecraft.world.gen.Configuration;
 
@@ -19,6 +21,21 @@ public class RandomBooleanSelectorConfiguration implements Configuration {
 
     private static <FC extends Configuration> C_3152949<FC> m_5528514(Feature<FC> feature, Configuration configuration) {
         return new C_3152949<>(feature, (FC)configuration);
+    }
+
+    @Override
+    public <T> Dynamic<T> m_0420110(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("feature_true"),
+                    this.featureTrue.m_4772523(dynamicOps).getValue(),
+                    dynamicOps.createString("feature_false"),
+                    this.featureFalse.m_4772523(dynamicOps).getValue()
+                )
+            )
+        );
     }
 
     public static <T> RandomBooleanSelectorConfiguration m_5384775(Dynamic<T> dynamic) {

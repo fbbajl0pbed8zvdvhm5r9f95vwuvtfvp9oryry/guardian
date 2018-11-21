@@ -1,0 +1,570 @@
+package net.minecraft.unmapped;
+
+import com.google.common.collect.Sets;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.function.Predicate;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import net.minecraft.block.banner.BannerPattern;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.living.effect.StatusEffects;
+import net.minecraft.entity.living.mob.SpawnPlacement;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.DyeColor;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerBossEvent;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.NaturalSpawner;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.village.Village;
+
+public class C_1227692 {
+    public static final ItemStack f_8524986 = m_6291517();
+    @Nullable
+    private final Map<Integer, C_3095931> f_2767598;
+    @Nullable
+    private final Map<Integer, Set<C_3095931>> f_5060835;
+    private long f_2452206;
+    private BlockPos f_9301119 = BlockPos.ORIGIN;
+    private World f_9827613;
+    private boolean f_1108590 = false;
+    @Nullable
+    private Village f_3120150;
+    private boolean f_6487868;
+    private boolean f_9301512 = false;
+    private int f_6458465;
+    private int f_4434173;
+    private float f_7319614;
+    private int f_2378791;
+    private boolean f_6728524;
+    private int f_2369822;
+    private final ServerBossEvent f_5371194 = new ServerBossEvent(
+        new TranslatableText("event.minecraft.raid"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10
+    );
+    private int f_8396694;
+    private int f_3661625;
+    @Nullable
+    private Box f_6146573;
+    private final Random f_2849563 = new Random();
+
+    public C_1227692() {
+        this.f_2767598 = new HashMap<>();
+        this.f_5060835 = new HashMap<>();
+        this.f_2452206 = 0L;
+    }
+
+    public C_1227692(int i, World world, Village village) {
+        this();
+        this.f_6458465 = i;
+        this.f_9827613 = world;
+        this.m_5614406(world);
+        this.f_6728524 = true;
+        this.f_2378791 = 0;
+        this.f_2369822 = 0;
+        this.f_8396694 = 0;
+        this.f_4434173 = 0;
+        this.f_3661625 = 300;
+        if (village != null) {
+            this.m_9156027(village);
+            village.m_0427961(i);
+        }
+    }
+
+    @Nullable
+    public Box m_0328656() {
+        return this.f_6146573;
+    }
+
+    public boolean m_1706018() {
+        return this.f_6487868;
+    }
+
+    public int m_3194036() {
+        return this.f_2369822;
+    }
+
+    private Predicate<Entity> m_7003970() {
+        if (this.f_9301119 != BlockPos.ORIGIN) {
+            float f = this.f_3120150 != null ? this.f_3120150.getRadius() + 24 : 48.0F;
+            return EntityFilter.ALIVE.and(EntityFilter.withinRange(this.f_9301119.getX(), this.f_9301119.getY(), this.f_9301119.getZ(), f));
+        } else {
+            return EntityFilter.ALIVE.and(EntityFilter.withinRange(0.0, 128.0, 0.0, 192.0));
+        }
+    }
+
+    private void m_9090857() {
+        Set<ServerPlayerEntity> set = Sets.newHashSet();
+
+        for (ServerPlayerEntity serverPlayerEntity : this.f_9827613.getPlayers(ServerPlayerEntity.class, this.m_7003970())) {
+            this.f_5371194.addPlayer(serverPlayerEntity);
+            set.add(serverPlayerEntity);
+        }
+
+        Set<ServerPlayerEntity> set2 = Sets.newHashSet(this.f_5371194.getPlayers());
+        set2.removeAll(set);
+
+        for (ServerPlayerEntity serverPlayerEntity2 : set2) {
+            this.f_5371194.removePlayer(serverPlayerEntity2);
+        }
+    }
+
+    public int m_6393467() {
+        return 9;
+    }
+
+    public int m_7092487() {
+        return this.f_2378791;
+    }
+
+    public void m_7120020(PlayerEntity playerEntity) {
+        int i = this.m_6393467();
+        if (playerEntity.hasStatusEffect(StatusEffects.f_3965771)) {
+            this.f_2378791 = this.f_2378791 + playerEntity.getEffectInstance(StatusEffects.f_3965771).getAmplifier() + 1;
+            if (i < this.f_2378791) {
+                this.f_2378791 = i;
+            }
+        }
+
+        playerEntity.removeStatusEffect(StatusEffects.f_3965771);
+    }
+
+    public void m_5614406(World world) {
+        this.f_9827613 = world;
+    }
+
+    public void m_4718313() {
+        if (this.f_3120150 != null) {
+            this.f_3120150.m_0427961(0);
+        }
+
+        this.m_9156027(null);
+        this.f_1108590 = true;
+        this.f_5371194.clearPlayers();
+        if (this.f_9827613.getVillages() != null) {
+            this.f_9827613.getVillages().markDirty();
+        }
+    }
+
+    public boolean m_2020950() {
+        return this.f_1108590;
+    }
+
+    public void m_0322849() {
+        boolean bl = this.f_6728524;
+        if (this.f_9827613 != null && this.f_9301119 != null && this.f_3120150 != null && this.f_9827613.isChunkLoaded(this.f_9301119)) {
+            this.f_6728524 = true;
+        } else {
+            this.f_6728524 = false;
+        }
+
+        if (bl != this.f_6728524) {
+            this.f_5371194.setVisible(this.f_6728524);
+        }
+
+        if (this.f_3120150 == null && !this.f_6728524 && this.f_9827613.getTime() % 60L == 0L) {
+            this.f_3120150 = this.f_9827613.getVillages().getNearestVillage(this.f_9301119, 16);
+        }
+
+        if (this.f_6728524) {
+            this.f_2452206++;
+            if (this.f_3120150 != null && (this.f_6146573 == null || this.f_2452206 % 60L == 0L)) {
+                this.f_9301119 = this.f_3120150.getCenter();
+                this.f_6146573 = new Box(this.f_9301119).expand(this.f_3120150.getRadius()).expand(16.0);
+            }
+
+            if (this.f_2369822 > 0) {
+                this.f_6487868 = true;
+            }
+
+            if (this.f_3661625 > 0) {
+                this.f_3661625--;
+            }
+
+            int i = this.m_3540717();
+            if (i > 0 && this.f_2452206 % 20L == 0L) {
+                this.m_9090857();
+                if (i <= 2) {
+                    this.f_5371194
+                        .setName(
+                            new TranslatableText("event.minecraft.raid").append(" - ").append(new TranslatableText("event.minecraft.raid.mobs_remaining", i))
+                        );
+                } else {
+                    this.f_5371194.setName(new TranslatableText("event.minecraft.raid"));
+                }
+            }
+
+            boolean bl2 = false;
+
+            while (this.m_2900072()) {
+                BlockPos blockPos = this.m_0911180(this.f_9827613);
+                if (blockPos != null) {
+                    this.m_2541677(blockPos);
+                    if (!bl2) {
+                        this.m_5901076(blockPos);
+                        bl2 = true;
+                    }
+                }
+            }
+
+            if (this.m_1706018() && this.m_3194036() >= this.m_7092487() && i == 0) {
+                if (this.f_8396694 < 40) {
+                    this.f_8396694++;
+                } else {
+                    this.m_4718313();
+                }
+            }
+
+            this.m_4721438();
+        }
+    }
+
+    private void m_5901076(BlockPos blockPos) {
+        if (this.f_9827613 != null && this.f_3120150 != null) {
+            ServerWorld serverWorld = (ServerWorld)this.f_9827613;
+            float f = 13.0F;
+            int i = 64;
+
+            for (PlayerEntity playerEntity : serverWorld.players) {
+                Vec3d vec3d = new Vec3d(playerEntity.x, playerEntity.y, playerEntity.z);
+                Vec3d vec3d2 = new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                float g = MathHelper.sqrt((vec3d2.x - vec3d.x) * (vec3d2.x - vec3d.x) + (vec3d2.z - vec3d.z) * (vec3d2.z - vec3d.z));
+                double d = vec3d.x + 13.0F / g * (vec3d2.x - vec3d.x);
+                double e = vec3d.z + 13.0F / g * (vec3d2.z - vec3d.z);
+                if (!(g <= 64.0F) && !C_9200083.m_8367946(this.f_3120150, playerEntity)) {
+                    this.f_9827613.doEvent(null, 1042, new BlockPos(d, playerEntity.y, e), 0);
+                } else {
+                    ((ServerPlayerEntity)playerEntity)
+                        .networkHandler
+                        .sendPacket(new SoundEventS2CPacket(SoundEvents.f_0741161, SoundCategory.ANIMALS, d, playerEntity.y, e, 64.0F, 1.0F));
+                }
+            }
+        }
+    }
+
+    private void m_2541677(BlockPos blockPos) {
+        boolean bl = false;
+        int i = this.f_2369822 + 1;
+
+        for (C_1227692.C_5976307 c_5976307 : C_1227692.C_5976307.f_0851977) {
+            int j = m_8725966(c_5976307, this.f_2849563, i) + m_5951701(c_5976307, i);
+
+            for (int k = 0; k < j; k++) {
+                C_3095931 c_3095931 = c_5976307.f_0691239.create(this.f_9827613);
+                this.m_1938151(i, c_3095931, blockPos, false);
+                if (!bl && c_3095931.m_2709692()) {
+                    c_3095931.m_4373755(true);
+                    this.m_4119707(i, c_3095931);
+                    bl = true;
+                }
+
+                if (c_5976307.f_0691239 == EntityType.f_1709052 && i < 6) {
+                    C_5466985 c_5466985 = EntityType.f_8352723.create(this.f_9827613);
+                    this.m_1938151(i, c_5466985, blockPos, false);
+                    c_5466985.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
+                    c_5466985.startRiding(c_3095931);
+                }
+            }
+        }
+
+        this.f_2369822++;
+        this.m_4332539();
+        this.m_4721438();
+    }
+
+    public void m_1938151(int i, C_3095931 c_3095931, @Nullable BlockPos blockPos, boolean bl) {
+        c_3095931.m_6656620(this);
+        c_3095931.m_7222949(i);
+        c_3095931.m_7608998(true);
+        if (!bl && blockPos != null) {
+            c_3095931.setPosition(blockPos.getX() + 0.5, blockPos.getY() + 1, blockPos.getZ() + 0.5);
+            c_3095931.initialize(this.f_9827613, this.f_9827613.getLocalDifficulty(blockPos), C_6558498.f_4367401, null, null);
+            c_3095931.m_9948230(i, false);
+            c_3095931.onGround = true;
+            this.f_9827613.addEntity(c_3095931);
+        }
+
+        this.m_1392738(i, c_3095931);
+    }
+
+    private void m_4332539() {
+        this.f_5371194.setProgress(MathHelper.clamp(this.m_4732547() / this.f_7319614, 0.0F, 100.0F));
+    }
+
+    private float m_4732547() {
+        float f = 0.0F;
+
+        for (Set<C_3095931> set : this.f_5060835.values()) {
+            for (C_3095931 c_3095931 : set) {
+                f += c_3095931.getHealth();
+            }
+        }
+
+        return f;
+    }
+
+    private boolean m_2900072() {
+        return this.f_3661625 == 0 && this.f_2369822 < this.f_2378791 && this.f_4434173 < this.m_4545771();
+    }
+
+    private int m_4545771() {
+        return (this.f_9827613.getDifficulty().ordinal() + 1) * 3;
+    }
+
+    public int m_3540717() {
+        return this.f_5060835.values().stream().mapToInt(Set::size).sum();
+    }
+
+    public void m_6157037(@Nonnull C_3095931 c_3095931) {
+        Set<C_3095931> set = this.f_5060835.get(c_3095931.m_0438403());
+        if (set != null) {
+            boolean bl = set.remove(c_3095931);
+            if (!bl) {
+                throw new IllegalArgumentException("Couldn't remove raider from raid it wasn't a part of!");
+            }
+
+            this.f_4434173 = this.f_4434173 - C_1227692.C_5976307.m_5243605(c_3095931.getType());
+            this.m_4332539();
+            this.m_4721438();
+        }
+    }
+
+    private void m_4721438() {
+        if (this.f_9827613 != null) {
+            this.f_9827613.m_4795166().markDirty();
+        }
+    }
+
+    private static ItemStack m_6291517() {
+        ItemStack itemStack = new ItemStack(Items.WHITE_BANNER);
+        NbtCompound nbtCompound = itemStack.getOrCreateNbt("BlockEntityTag");
+        NbtList nbtList = new BannerPattern.C_9891595()
+            .m_7154110(BannerPattern.RHOMBUS_MIDDLE, DyeColor.CYAN)
+            .m_7154110(BannerPattern.STRIP_BOTTOM, DyeColor.SILVER)
+            .m_7154110(BannerPattern.STRIPE_CENTER, DyeColor.GRAY)
+            .m_7154110(BannerPattern.BORDER, DyeColor.SILVER)
+            .m_7154110(BannerPattern.STRIPE_MIDDLE, DyeColor.BLACK)
+            .m_7154110(BannerPattern.HALF_HORIZONTAL, DyeColor.SILVER)
+            .m_7154110(BannerPattern.CIRCLE_MIDDLE, DyeColor.SILVER)
+            .m_7154110(BannerPattern.BORDER, DyeColor.BLACK)
+            .m_3358210();
+        nbtCompound.put("Patterns", nbtList);
+        itemStack.setHoverName(new TranslatableText("block.minecraft.illager_banner").setFormatting(Formatting.GOLD));
+        return itemStack;
+    }
+
+    @Nullable
+    public C_3095931 m_5038015(int i) {
+        return this.f_2767598.get(i);
+    }
+
+    @Nullable
+    private BlockPos m_0911180(World world) {
+        BlockPos blockPos = this.f_3120150.getCenter();
+        float f = this.f_3120150.getRadius();
+        int i = 2;
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+        for (int j = 0; j < 20; j++) {
+            float g = world.random.nextFloat() * (float) (Math.PI * 2);
+            int k = blockPos.getX() + (int)(MathHelper.cos(g) * f * 2.0F) + world.random.nextInt(5);
+            int l = blockPos.getZ() + (int)(MathHelper.sin(g) * f * 2.0F) + world.random.nextInt(5);
+            int m = world.getHeight(HeightMap.Type.WORLD_SURFACE, k, l);
+            mutable.set(k, m, l);
+            if (!this.f_3120150.contains(mutable)
+                && world.isChunkLoaded(mutable)
+                && NaturalSpawner.isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, world, mutable, EntityType.f_8352723)) {
+                return mutable;
+            }
+        }
+
+        return null;
+    }
+
+    private void m_1392738(int i, C_3095931 c_3095931) {
+        this.m_3503330(i, c_3095931, true);
+    }
+
+    public void m_3503330(int i, C_3095931 c_3095931, boolean bl) {
+        this.f_5060835.computeIfAbsent(i, integer -> new HashSet<>());
+        this.f_5060835.get(i).add(c_3095931);
+        this.f_4434173 = this.f_4434173 + C_1227692.C_5976307.m_5243605(c_3095931.getType());
+        if (bl) {
+            this.f_7319614 = this.f_7319614 + c_3095931.getHealth();
+        }
+
+        this.m_4332539();
+        this.m_4721438();
+    }
+
+    public void m_4119707(int i, C_3095931 c_3095931) {
+        this.f_2767598.put(i, c_3095931);
+    }
+
+    public void m_5604017(int i) {
+        this.f_2767598.remove(i);
+    }
+
+    public Village m_4126644() {
+        return this.f_3120150;
+    }
+
+    public void m_9156027(Village village) {
+        this.f_3120150 = village;
+        this.f_9301119 = null;
+        if (village != null) {
+            this.f_9301119 = village.getCenter();
+        }
+    }
+
+    public BlockPos m_7023110() {
+        return this.f_9301119;
+    }
+
+    public int m_5212719() {
+        return this.f_6458465;
+    }
+
+    private static int m_8725966(C_1227692.C_5976307 c_5976307, Random random, int i) {
+        if (c_5976307.f_5595139 > i) {
+            return 0;
+        }
+
+        switch (c_5976307) {
+            case f_6453660:
+                return MathHelper.floor(0.125F * i + 1.875F);
+            case f_8440298:
+                return MathHelper.floor(0.667F * i + 0.334F);
+            case f_6167806:
+                return i == 9 ? 1 : 0;
+            case f_3226903:
+                if (i == 3) {
+                    return 1;
+                } else {
+                    if (i > 3) {
+                        return random.nextInt(2);
+                    }
+
+                    return 0;
+                }
+            case f_1677367:
+                return i >= 3 ? 1 : 0;
+            default:
+                return 1;
+        }
+    }
+
+    private static int m_5951701(C_1227692.C_5976307 c_5976307, int i) {
+        if (c_5976307.f_5595139 > i) {
+            return 0;
+        }
+
+        int j;
+        switch (c_5976307) {
+            case f_6453660:
+            case f_8440298:
+                j = 2;
+                break;
+            case f_6167806:
+            case f_3226903:
+            default:
+                return 0;
+            case f_1677367:
+                j = 1;
+        }
+
+        return j > 0 ? new Random().nextInt(j) : 0;
+    }
+
+    public boolean m_4055726() {
+        return this.f_6728524;
+    }
+
+    public void m_5581595(NbtCompound nbtCompound) {
+        this.f_6458465 = nbtCompound.getInt("Id");
+        this.f_6487868 = nbtCompound.getBoolean("Started");
+        this.f_6728524 = nbtCompound.getBoolean("Active");
+        this.f_2452206 = nbtCompound.getLong("TicksActive");
+        this.f_1108590 = nbtCompound.getBoolean("MarkedForRemoval");
+        this.f_9301512 = nbtCompound.getBoolean("IgnoreDayRequirement");
+        this.f_2378791 = nbtCompound.getInt("BadOmenLevel");
+        this.f_2369822 = nbtCompound.getInt("GroupsSpawned");
+        this.f_3661625 = nbtCompound.getInt("PreRaidTicks");
+        this.f_8396694 = nbtCompound.getInt("PostRaidTicks");
+        this.f_7319614 = nbtCompound.getFloat("TotalHealth");
+        if (nbtCompound.contains("CX", 3)) {
+            this.f_9301119 = new BlockPos(nbtCompound.getInt("CX"), nbtCompound.getInt("CY"), nbtCompound.getInt("CZ"));
+        }
+    }
+
+    public NbtCompound m_2673280(NbtCompound nbtCompound) {
+        nbtCompound.putInt("Id", this.f_6458465);
+        nbtCompound.putBoolean("Started", this.f_6487868);
+        nbtCompound.putBoolean("Active", this.f_6728524);
+        nbtCompound.putLong("TicksActive", this.f_2452206);
+        nbtCompound.putBoolean("MarkedForRemoval", this.f_1108590);
+        nbtCompound.putBoolean("IgnoreDayRequirement", this.f_9301512);
+        nbtCompound.putInt("BadOmenLevel", this.f_2378791);
+        nbtCompound.putInt("GroupsSpawned", this.f_2369822);
+        nbtCompound.putInt("PreRaidTicks", this.f_3661625);
+        nbtCompound.putInt("PostRaidTicks", this.f_8396694);
+        nbtCompound.putFloat("TotalHealth", this.f_7319614);
+        if (this.f_9301119 != null) {
+            nbtCompound.putInt("CX", this.f_9301119.getX());
+            nbtCompound.putInt("CY", this.f_9301119.getY());
+            nbtCompound.putInt("CZ", this.f_9301119.getZ());
+        }
+
+        return nbtCompound;
+    }
+
+    enum C_5976307 {
+        f_8440298(EntityType.VINDICATION_ILLAGER, 1, 2),
+        f_6167806(EntityType.EVOCATION_ILLAGER, 9, 5),
+        f_6453660(EntityType.f_8352723, 1, 1),
+        f_1677367(EntityType.WITCH, 3, 2),
+        f_3226903(EntityType.f_1709052, 3, 6);
+
+        private static final C_1227692.C_5976307[] f_0851977 = values();
+        private EntityType<? extends C_3095931> f_0691239;
+        private final int f_5595139;
+        private final int f_6121655;
+
+        C_5976307(EntityType<? extends C_3095931> entityType, int i, int j) {
+            this.f_0691239 = entityType;
+            this.f_5595139 = i;
+            this.f_6121655 = j;
+        }
+
+        public static int m_5243605(EntityType<?> entityType) {
+            for (C_1227692.C_5976307 c_5976307 : f_0851977) {
+                if (c_5976307.f_0691239 == entityType) {
+                    return c_5976307.f_6121655;
+                }
+            }
+
+            return -1;
+        }
+    }
+}
+

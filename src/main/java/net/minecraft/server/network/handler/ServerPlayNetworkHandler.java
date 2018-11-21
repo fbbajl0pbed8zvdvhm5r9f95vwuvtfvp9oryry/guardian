@@ -1029,7 +1029,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         this.server.getPlayerManager().remove(this.player);
         if (this.server.isSingleplayer() && this.player.getName().getString().equals(this.server.getUsername())) {
             LOGGER.info("Stopping singleplayer server as player logged out");
-            this.server.stop();
+            this.server.stop(false);
         }
     }
 

@@ -71,7 +71,7 @@ public class ServerChunkCache extends ChunkSource {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final int f_1100845 = (int)Math.pow(17.0, 2.0);
     public static final int f_8714914 = 33 + ChunkStatus.m_2492549();
-    private static final ChunkStatus[] f_3810208 = ChunkStatus.values();
+    private static final List<ChunkStatus> f_3810208 = ChunkStatus.m_3027297();
     private final ServerChunkCache.C_5673942 f_4636032;
     private final AbstractChunkGenerator<?> generator;
     private final ChunkStorage storage;
@@ -315,14 +315,21 @@ public class ServerChunkCache extends ChunkSource {
             return null;
         }
 
-        for (int k = f_3810208.length - 1; k >= ChunkStatus.DECORATED.ordinal(); k--) {
-            Optional<ChunkAccess> optional = chunkHolder.m_3248288(f_3810208[k]).getNow(ChunkHolder.f_3066090).left();
+        int k = f_3810208.size() - 1;
+
+        while (true) {
+            ChunkStatus chunkStatus = f_3810208.get(k);
+            Optional<ChunkAccess> optional = chunkHolder.m_3248288(chunkStatus).getNow(ChunkHolder.f_3066090).left();
             if (optional.isPresent()) {
                 return optional.get();
             }
-        }
 
-        return null;
+            if (chunkStatus == ChunkStatus.LIGHTED.m_4282424()) {
+                return null;
+            }
+
+            k--;
+        }
     }
 
     public World m_8827957() {
@@ -391,11 +398,11 @@ public class ServerChunkCache extends ChunkSource {
         ChunkStatus chunkStatus = chunkHolder.m_6053616();
         ChunkAccess chunkAccess = chunkHolder.m_1358760();
         if (chunkStatus != null) {
-            string = string + "St: §" + chunkStatus.ordinal() + chunkStatus + '§' + "r\n";
+            string = string + "St: §" + chunkStatus.m_0881561() + chunkStatus + '§' + "r\n";
         }
 
         if (chunkAccess != null) {
-            string = string + "Ch: §" + chunkAccess.getStatus().ordinal() + chunkAccess.getStatus() + '§' + "r\n";
+            string = string + "Ch: §" + chunkAccess.getStatus().m_0881561() + chunkAccess.getStatus() + '§' + "r\n";
         }
 
         ChunkHolder.C_7318955 c_7318955 = chunkHolder.m_1602626();
@@ -437,7 +444,7 @@ public class ServerChunkCache extends ChunkSource {
         return CompletableFuture.<Object>supplyAsync(() -> null, runnable -> this.m_9619660(chunkPos.toLong(), i, runnable))
             .thenComposeAsync(object -> completableFuture.thenComposeAsync(either -> either.map(list -> {
                 try {
-                    return chunkStatus.run(this, this.world, this.generator, (List<ChunkAccess>)list).thenApply(Either::left);
+                    return chunkStatus.run(this, this.generator, (List<ChunkAccess>)list).thenApply(Either::left);
                 } catch (Exception exception) {
                     CrashReport crashReport = CrashReport.of(exception, "Exception generating new chunk");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk to be generated");
@@ -490,7 +497,7 @@ public class ServerChunkCache extends ChunkSource {
     private ChunkStatus m_2515318(ChunkStatus chunkStatus, int i) {
         ChunkStatus chunkStatus2;
         if (i == 0) {
-            chunkStatus2 = f_3810208[chunkStatus.ordinal() - 1];
+            chunkStatus2 = chunkStatus.m_4282424();
         } else {
             chunkStatus2 = ChunkStatus.m_8278601(ChunkStatus.m_0650033(chunkStatus) + i);
         }

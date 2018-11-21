@@ -1726,7 +1726,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 } else if (serverListEntry != null && serverListEntry.getResourcePackStatus() != ServerListEntry.ResourcePackStatus.PROMPT) {
                     this.m_8398440(ResourcePackC2SPacket.Response.DECLINED);
                 } else {
-                    this.minecraft.submitAsync(() -> this.minecraft.openScreen(new ConfirmScreen((bl, i) -> {
+                    this.minecraft.execute(() -> this.minecraft.openScreen(new ConfirmScreen((bl, i) -> {
                         this.minecraft = Minecraft.getInstance();
                         ServerListEntry serverListEntryx = this.minecraft.getCurrentServerEntry();
                         if (bl) {

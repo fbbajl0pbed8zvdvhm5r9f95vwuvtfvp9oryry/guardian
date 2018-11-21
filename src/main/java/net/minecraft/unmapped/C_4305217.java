@@ -1,7 +1,6 @@
 package net.minecraft.unmapped;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -10,14 +9,12 @@ import net.minecraft.block.FaceShape;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootContextParameters;
 
@@ -63,14 +60,6 @@ public abstract class C_4305217 extends BlockWithBlockEntity {
         }
 
         return super.getDropItems(blockState, builder);
-    }
-
-    @Override
-    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof BannerBlockEntity) {
-            ((BannerBlockEntity)blockEntity).set(itemStack, this.f_0696320);
-        }
     }
 
     public DyeColor m_6707583() {

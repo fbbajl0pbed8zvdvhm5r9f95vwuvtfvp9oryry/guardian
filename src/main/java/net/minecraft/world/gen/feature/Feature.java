@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
+import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.Dynamic;
 import java.util.Collections;
 import java.util.List;
@@ -15,6 +16,8 @@ import net.minecraft.unmapped.C_2961955;
 import net.minecraft.unmapped.C_4064999;
 import net.minecraft.unmapped.C_5558078;
 import net.minecraft.unmapped.C_5683519;
+import net.minecraft.unmapped.C_8814697;
+import net.minecraft.unmapped.C_9211513;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
@@ -49,6 +52,7 @@ import net.minecraft.world.gen.structure.WithHutStructure;
 
 public abstract class Feature<FC extends Configuration> {
     public static final StructureFeature<VillageConfiguration> VILLAGE = m_3423227("village", new VillageStructure(VillageConfiguration::m_9197552));
+    public static final StructureFeature<C_8814697> f_1389645 = m_3423227("pillager_outpost", new C_9211513(C_8814697::m_7298334));
     public static final StructureFeature<MineshaftConfiguration> MINESHAFT = m_3423227("mineshaft", new MineshaftStructure(MineshaftConfiguration::m_4212176));
     public static final StructureFeature<FlowerConfiguration> MANSION = m_3423227("woodland_mansion", new MansionStructure(FlowerConfiguration::m_4910389));
     public static final StructureFeature<FlowerConfiguration> JUNGLE_TEMPLE = m_3423227(
@@ -176,6 +180,7 @@ public abstract class Feature<FC extends Configuration> {
     public static final BonusChestFeature f_9129678 = m_3423227("bonus_chest", new BonusChestFeature(FlowerConfiguration::m_4910389));
     public static final BiMap<String, StructureFeature<?>> DEFAULT_SPAWN_ENTRIES = Utils.make(HashBiMap.create(), hashBiMap -> {
         hashBiMap.put("Village".toLowerCase(Locale.ROOT), VILLAGE);
+        hashBiMap.put("Pillager_Outpost".toLowerCase(Locale.ROOT), f_1389645);
         hashBiMap.put("Mineshaft".toLowerCase(Locale.ROOT), MINESHAFT);
         hashBiMap.put("Mansion".toLowerCase(Locale.ROOT), MANSION);
         hashBiMap.put("Jungle_Pyramid".toLowerCase(Locale.ROOT), JUNGLE_TEMPLE);
@@ -190,6 +195,7 @@ public abstract class Feature<FC extends Configuration> {
         hashBiMap.put("EndCity".toLowerCase(Locale.ROOT), END_CITY);
         hashBiMap.put("Buried_Treasure".toLowerCase(Locale.ROOT), BURIED_TREASURE);
     });
+    public static final List<StructureFeature<?>> f_8194079 = ImmutableList.of(f_1389645);
     private final Function<Dynamic<?>, ? extends FC> f_7183920;
     protected final boolean notifyNeighbors;
 

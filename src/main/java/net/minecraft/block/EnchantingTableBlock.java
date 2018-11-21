@@ -27,6 +27,11 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public boolean isCube(BlockState blockState) {
+        return true;
+    }
+
+    @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPE;
     }

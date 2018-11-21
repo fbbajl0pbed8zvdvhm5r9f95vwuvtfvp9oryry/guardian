@@ -6,14 +6,13 @@ import java.util.function.Function;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class EndCityStructure extends StructureFeature<FlowerConfiguration> {
     public EndCityStructure(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
@@ -42,7 +41,7 @@ public class EndCityStructure extends StructureFeature<FlowerConfiguration> {
     public boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j) {
         ChunkPos chunkPos = this.getPotentialFeatureChunkPos(abstractChunkGenerator, random, i, j, 0, 0);
         if (i == chunkPos.x && j == chunkPos.z) {
-            Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+            Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9));
             if (!abstractChunkGenerator.m_6816261(biome, Feature.END_CITY)) {
                 return false;
             }
@@ -55,16 +54,8 @@ public class EndCityStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    public boolean canGenerateStructures(WorldAccess worldAccess) {
-        return worldAccess.getData().allowStructures();
-    }
-
-    @Override
-    public StructureStart createStructure(
-        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
-    ) {
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
-        return new EndCityStructure.Start(worldAccess, abstractChunkGenerator, worldGenRandom, i, j, biome);
+    public StructureFeature.C_5274331 createStructure() {
+        return EndCityStructure.Start::new;
     }
 
     @Override
@@ -99,28 +90,19 @@ public class EndCityStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     public static class Start extends StructureStart {
-        private boolean valid;
-
-        public Start() {
-        }
-
-        public Start(WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
-            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
-            int k = EndCityStructure.getY(i, j, abstractChunkGenerator);
-            if (k < 60) {
-                this.valid = false;
-            } else {
-                BlockPos blockPos = new BlockPos(i * 16 + 8, k, j * 16 + 8);
-                EndCityPieces.startHouseTower(worldAccess.getStorage().getStructureManager(), blockPos, blockRotation, this.pieces, worldGenRandom);
-                this.findBounds(worldAccess);
-                this.valid = true;
-            }
+        public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
+            super(structureFeature, i, j, biome, structureBox, k, l);
         }
 
         @Override
-        public boolean isValid() {
-            return this.valid;
+        public void m_6334195(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
+            BlockRotation blockRotation = BlockRotation.values()[this.f_8962140.nextInt(BlockRotation.values().length)];
+            int k = EndCityStructure.getY(i, j, abstractChunkGenerator);
+            if (k >= 60) {
+                BlockPos blockPos = new BlockPos(i * 16 + 8, k, j * 16 + 8);
+                EndCityPieces.startHouseTower(structureManager, blockPos, blockRotation, this.pieces, this.f_8962140);
+                this.findBounds();
+            }
         }
     }
 }

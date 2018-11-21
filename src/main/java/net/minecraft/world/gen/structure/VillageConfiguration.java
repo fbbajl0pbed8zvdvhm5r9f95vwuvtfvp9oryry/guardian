@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import net.minecraft.world.gen.Configuration;
 
 public class VillageConfiguration implements Configuration {
@@ -10,6 +12,21 @@ public class VillageConfiguration implements Configuration {
     public VillageConfiguration(int i, VillagePieces.Variant variant) {
         this.size = i;
         this.variant = variant;
+    }
+
+    @Override
+    public <T> Dynamic<T> m_0420110(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("size_modifier"),
+                    dynamicOps.createInt(this.size),
+                    dynamicOps.createString("type"),
+                    dynamicOps.createString(this.variant.m_8857497())
+                )
+            )
+        );
     }
 
     public static <T> VillageConfiguration m_9197552(Dynamic<T> dynamic) {

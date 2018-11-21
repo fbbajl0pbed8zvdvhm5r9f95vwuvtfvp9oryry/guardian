@@ -113,7 +113,7 @@ public class C_8446601 implements BlockBiomeView {
     public Biome getBiome(BlockPos blockPos) {
         int i = (blockPos.getX() >> 4) - this.f_7738038;
         int j = (blockPos.getZ() >> 4) - this.f_7676090;
-        return this.f_6670347[i][j].getBiome(blockPos);
+        return this.f_6670347[i][j].m_8916721(blockPos);
     }
 
     @Nullable

@@ -47,6 +47,7 @@ import net.minecraft.unmapped.C_3880928;
 import net.minecraft.unmapped.C_3933389;
 import net.minecraft.unmapped.C_3989423;
 import net.minecraft.unmapped.C_4054306;
+import net.minecraft.unmapped.C_4083925;
 import net.minecraft.unmapped.C_4177363;
 import net.minecraft.unmapped.C_4244535;
 import net.minecraft.unmapped.C_4416677;
@@ -140,7 +141,7 @@ public class DataFixes {
     private static final DataFixer DATA_FIXER = buildDataFixer();
 
     private static DataFixer buildDataFixer() {
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1910);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1912);
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(ForkJoinPool.commonPool());
     }
@@ -472,6 +473,8 @@ public class DataFixes {
         dataFixerBuilder.addFixer(new C_6926795(schema81, false));
         Schema schema82 = dataFixerBuilder.addSchema(1909, C_4244535::new);
         dataFixerBuilder.addFixer(new C_5756237(schema82, "Add jigsaw", TypeReferences.BLOCK_ENTITY));
+        Schema schema83 = dataFixerBuilder.addSchema(1911, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_4083925(schema83, false));
     }
 }
 

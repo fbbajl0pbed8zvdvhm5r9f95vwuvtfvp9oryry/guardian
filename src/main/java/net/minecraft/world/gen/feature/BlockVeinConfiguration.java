@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.world.gen.Configuration;
@@ -12,6 +14,21 @@ public class BlockVeinConfiguration implements Configuration {
     public BlockVeinConfiguration(BlockState blockState, int i) {
         this.block = blockState;
         this.size = i;
+    }
+
+    @Override
+    public <T> Dynamic<T> m_0420110(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("state"),
+                    BlockState.m_0532093(dynamicOps, this.block).getValue(),
+                    dynamicOps.createString("start_radius"),
+                    dynamicOps.createInt(this.size)
+                )
+            )
+        );
     }
 
     public static <T> BlockVeinConfiguration m_6436848(Dynamic<T> dynamic) {

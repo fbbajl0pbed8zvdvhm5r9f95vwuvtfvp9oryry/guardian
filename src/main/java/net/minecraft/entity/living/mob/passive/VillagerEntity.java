@@ -47,6 +47,7 @@ import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
+import net.minecraft.entity.living.mob.monster.illager.IllusionerEntity;
 import net.minecraft.entity.living.mob.monster.illager.VexEntity;
 import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -70,6 +71,8 @@ import net.minecraft.stat.Stats;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_1227692;
+import net.minecraft.unmapped.C_3677393;
 import net.minecraft.unmapped.C_5466985;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.Pair;
@@ -89,7 +92,7 @@ import net.minecraft.world.village.trade.Trader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class VillagerEntity extends PassiveEntity implements Npc, Trader {
+public class VillagerEntity extends PassiveEntity implements C_3677393, Npc, Trader {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DataAttribute<Integer> VILLAGER_DATA = SyncedData.registerSerializer(VillagerEntity.class, DataSerializers.INTEGER);
     private int profession;
@@ -324,6 +327,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, VindicatorEntity.class, 8.0F, 0.8, 0.8));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, VexEntity.class, 8.0F, 0.6, 0.6));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, C_5466985.class, 15.0F, 0.6, 0.6));
+        this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, IllusionerEntity.class, 12.0F, 0.6, 0.6));
         this.goalSelector.addGoal(1, new StopFollowingCustomerGoal(this));
         this.goalSelector.addGoal(1, new LookAtCustomerGoal(this));
         this.goalSelector.addGoal(2, new StayIndoorsGoal(this));
@@ -427,8 +431,12 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
             }
 
             if (!this.world.isClient && !this.traderOffers.isEmpty()) {
-                this.setCustomer(playerEntity);
-                playerEntity.openTraderMenu(this);
+                if (this.village.m_4758922() != null) {
+                    this.world.doEntityEvent(this, (byte)42);
+                } else {
+                    this.setCustomer(playerEntity);
+                    playerEntity.openTraderMenu(this);
+                }
             } else if (this.traderOffers.isEmpty()) {
                 return super.interactMob(playerEntity, interactionHand);
             }
@@ -540,6 +548,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     @Nullable
+    @Override
     public Village m_4423549() {
         return this.village;
     }
@@ -796,6 +805,20 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         return this.isBaby() ? 0.81F : 1.62F;
     }
 
+    @Nullable
+    @Override
+    public C_1227692 m_4732038() {
+        return this.village != null ? this.village.m_4758922() : null;
+    }
+
+    @Nullable
+    @Override
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        return this.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound, true);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -805,6 +828,8 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
             this.addParticles(ParticleTypes.ANGRY_VILLAGER);
         } else if (b == 14) {
             this.addParticles(ParticleTypes.HAPPY_VILLAGER);
+        } else if (b == 42) {
+            this.addParticles(ParticleTypes.SPLASH);
         } else {
             super.doEvent(b);
         }
@@ -827,14 +852,6 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                     f
                 );
         }
-    }
-
-    @Nullable
-    @Override
-    public EntityData initialize(
-        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
-    ) {
-        return this.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound, true);
     }
 
     public EntityData initialize(

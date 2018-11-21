@@ -67,12 +67,8 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
                 }
 
                 String string = I18n.translate(statusEffect.getTranslationKey());
-                if (statusEffectInstance.getAmplifier() == 1) {
-                    string = string + ' ' + I18n.translate("enchantment.level.2");
-                } else if (statusEffectInstance.getAmplifier() == 2) {
-                    string = string + ' ' + I18n.translate("enchantment.level.3");
-                } else if (statusEffectInstance.getAmplifier() == 3) {
-                    string = string + ' ' + I18n.translate("enchantment.level.4");
+                if (statusEffectInstance.getAmplifier() >= 1 && statusEffectInstance.getAmplifier() <= 9) {
+                    string = string + ' ' + I18n.translate("enchantment.level." + (statusEffectInstance.getAmplifier() + 1));
                 }
 
                 this.textRenderer.drawWithShadow(string, i + 10 + 18, j + 6, 16777215);

@@ -86,7 +86,7 @@ public class BeaconBlock extends BlockWithBlockEntity {
 
                 BlockState blockState = world.getBlockState(blockPos2);
                 if (blockState.getBlock() == Blocks.BEACON) {
-                    world.getServer().submitAsync(() -> {
+                    world.getServer().execute(() -> {
                         BlockEntity blockEntity = world.getBlockEntity(blockPos2);
                         if (blockEntity instanceof BeaconBlockEntity) {
                             ((BeaconBlockEntity)blockEntity).update();

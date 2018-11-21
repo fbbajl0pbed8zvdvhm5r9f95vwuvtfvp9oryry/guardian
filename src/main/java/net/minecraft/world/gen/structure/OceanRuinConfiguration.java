@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import net.minecraft.world.gen.Configuration;
 
 public class OceanRuinConfiguration implements Configuration {
@@ -12,6 +14,23 @@ public class OceanRuinConfiguration implements Configuration {
         this.type = type;
         this.largeProbability = f;
         this.clusterProbability = g;
+    }
+
+    @Override
+    public <T> Dynamic<T> m_0420110(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("biome_temp"),
+                    dynamicOps.createString(this.type.m_9026479()),
+                    dynamicOps.createString("large_probability"),
+                    dynamicOps.createFloat(this.largeProbability),
+                    dynamicOps.createString("cluster_probability"),
+                    dynamicOps.createFloat(this.clusterProbability)
+                )
+            )
+        );
     }
 
     public static <T> OceanRuinConfiguration m_5792798(Dynamic<T> dynamic) {

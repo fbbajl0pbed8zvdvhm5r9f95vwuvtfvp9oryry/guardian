@@ -1,8 +1,6 @@
 package net.minecraft.unmapped;
 
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -38,6 +36,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.BannerItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -46,7 +45,6 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.LiteralText;
-import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
@@ -54,12 +52,8 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.chunk.HeightMap;
 
 public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackMob {
-    private static final List<C_5466985.C_3134019> f_4224146 = Arrays.asList(
-        new C_5466985.C_3134019(EntityType.f_8352723, 55), new C_5466985.C_3134019(EntityType.VINDICATION_ILLAGER, 27)
-    );
     private static final DataAttribute<Boolean> f_0510908 = SyncedData.registerSerializer(C_5466985.class, DataSerializers.BOOLEAN);
     private final SimpleInventory f_4930266 = new SimpleInventory(new LiteralText("Inventory"), 5);
 
@@ -74,8 +68,8 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(3, new C_0392330<>(this, 1.0, 8.0F));
         this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
-        this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
-        this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
+        this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 15.0F, 1.0F));
+        this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 15.0F));
         this.targetSelector.addGoal(1, new RevengeGoal(this, IllagerEntity.class).m_0133861());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false));
@@ -89,6 +83,7 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(20.0);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(24.0);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(5.0);
+        this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(32.0);
     }
 
     @Override
@@ -195,28 +190,7 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
     ) {
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
-        if (c_6558498 == C_6558498.f_4203633) {
-            this.m_4373755(true);
-            this.m_4906657();
-            this.m_6531131();
-        }
-
         return super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
-    }
-
-    private void m_6531131() {
-        for (int i = 0; i < 4; i++) {
-            C_5466985.C_3134019 c_3134019 = WeightedPicker.pick(this.random, f_4224146);
-            MobEntity mobEntity = c_3134019.f_4224562.create(this.world);
-            if (mobEntity != null) {
-                double d = this.x + this.random.nextInt(5) - this.random.nextInt(5);
-                double e = this.z + this.random.nextInt(5) - this.random.nextInt(5);
-                BlockPos blockPos = mobEntity.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(d, this.y, e));
-                mobEntity.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-                mobEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(this)), C_6558498.f_7572657, null, null);
-                this.world.addEntity(mobEntity);
-            }
-        }
     }
 
     @Override
@@ -259,7 +233,7 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
 
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
-        AbstractArrowEntity abstractArrowEntity = this.m_6055198(livingEntity.getItemInUse(), f);
+        AbstractArrowEntity abstractArrowEntity = this.m_6055198(f);
         double d = livingEntity.x - this.x;
         double e = livingEntity.getShape().minY + livingEntity.height / 3.0F - abstractArrowEntity.y;
         double g = livingEntity.z - this.z;
@@ -270,35 +244,38 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
         C_3262860.m_4399522(this.getItemInMainHand(), false);
     }
 
-    protected AbstractArrowEntity m_6055198(ItemStack itemStack, float f) {
-        AbstractArrowEntity abstractArrowEntity = new ArrowEntity(this.world, this);
-        abstractArrowEntity.applyEnchantmentEffects(this, f);
-        abstractArrowEntity.m_4742221(true);
-        abstractArrowEntity.m_1866225(SoundEvents.f_7990246);
-        int i = EnchantmentHelper.getLevel(Enchantments.f_2307101, itemStack);
-        if (i > 0) {
-            abstractArrowEntity.m_2294085((byte)i);
-        }
+    protected AbstractArrowEntity m_6055198(float f) {
+        ArrowEntity arrowEntity = new ArrowEntity(this.world, this);
+        arrowEntity.m_4742221(true);
+        arrowEntity.m_1866225(SoundEvents.f_7990246);
+        arrowEntity.applyEnchantmentEffects(this, f);
+        return arrowEntity;
+    }
 
-        return abstractArrowEntity;
+    public SimpleInventory m_3152623() {
+        return this.f_4930266;
     }
 
     @Override
     protected void updateInventory(ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
-        Item item = itemStack.getItem();
-        if (this.m_2773822(item)) {
-            ItemStack itemStack2 = this.f_4930266.addItem(itemStack);
-            if (itemStack2.isEmpty()) {
-                itemEntity.remove();
-            } else {
-                itemStack.setSize(itemStack2.getSize());
+        if (itemStack.getItem() instanceof BannerItem) {
+            super.updateInventory(itemEntity);
+        } else {
+            Item item = itemStack.getItem();
+            if (this.m_2773822(item)) {
+                ItemStack itemStack2 = this.f_4930266.addItem(itemStack);
+                if (itemStack2.isEmpty()) {
+                    itemEntity.remove();
+                } else {
+                    itemStack.setSize(itemStack2.getSize());
+                }
             }
         }
     }
 
     private boolean m_2773822(Item item) {
-        return item == Items.DIAMOND;
+        return this.m_7319228() ? item == Items.WHITE_BANNER : false;
     }
 
     @Override
@@ -316,13 +293,27 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
         }
     }
 
-    public static class C_3134019 extends WeightedPicker.Entry {
-        public final EntityType<? extends C_4118253> f_4224562;
+    @Override
+    public void m_9948230(int i, boolean bl) {
+        if (i > 3) {
+            int j = 9;
+            if (this.random.nextInt(Math.max(10 - i, 1)) == 0) {
+                ItemStack itemStack = new ItemStack(Items.CROSSBOW);
+                Map<Enchantment, Integer> map = new HashMap<>();
+                if (i > 6) {
+                    map.put(Enchantments.f_1043930, 2);
+                }
 
-        public C_3134019(EntityType<? extends C_4118253> entityType, int i) {
-            super(i);
-            this.f_4224562 = entityType;
+                map.put(Enchantments.f_9443332, 1);
+                EnchantmentHelper.setEnchantments(map, itemStack);
+                this.setEquipment(EquipmentSlot.MAIN_HAND, itemStack);
+            }
         }
+    }
+
+    @Override
+    public boolean isPersistent() {
+        return super.isPersistent() && this.m_3152623().isEmpty();
     }
 }
 

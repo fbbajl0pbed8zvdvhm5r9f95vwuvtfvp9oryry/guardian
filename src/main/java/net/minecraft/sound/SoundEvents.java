@@ -488,6 +488,8 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_RABBIT_DEATH = m_5166394("entity.rabbit.death");
     public static final SoundEvent ENTITY_RABBIT_HURT = m_5166394("entity.rabbit.hurt");
     public static final SoundEvent ENTITY_RABBIT_JUMP = m_5166394("entity.rabbit.jump");
+    public static final SoundEvent f_0741161 = m_5166394("event.raid.horn_local");
+    public static final SoundEvent f_9134314 = m_5166394("event.raid.horn_distant");
     public static final SoundEvent RECORD_11 = m_5166394("music_disc.11");
     public static final SoundEvent RECORD_13 = m_5166394("music_disc.13");
     public static final SoundEvent RECORD_BLOCKS = m_5166394("music_disc.blocks");

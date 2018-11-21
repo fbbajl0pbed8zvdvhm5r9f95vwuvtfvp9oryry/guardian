@@ -99,20 +99,19 @@ public class OverworldBiomeSource extends BiomeSource {
         this.biomes = layers[1];
     }
 
-    @Nullable
     @Override
-    public Biome m_6425571(int i, int j, @Nullable Biome biome) {
-        return this.cache.getBiome(i, j, biome);
+    public Biome m_6425571(int i, int j) {
+        return this.cache.getBiome(i, j);
     }
 
     @Override
     public Biome m_3282501(int i, int j) {
-        return this.noiseBiomes.m_5697353(i, j, Biomes.DEFAULT);
+        return this.noiseBiomes.m_5697353(i, j);
     }
 
     @Override
     public Biome[] getBiomes(int i, int j, int k, int l, boolean bl) {
-        return bl && k == 16 && l == 16 && (i & 15) == 0 && (j & 15) == 0 ? this.cache.getBiomes(i, j) : this.biomes.getArea(i, j, k, l, Biomes.DEFAULT);
+        return bl && k == 16 && l == 16 && (i & 15) == 0 && (j & 15) == 0 ? this.cache.getBiomes(i, j) : this.biomes.getArea(i, j, k, l);
     }
 
     @Override
@@ -124,7 +123,7 @@ public class OverworldBiomeSource extends BiomeSource {
         int p = n - l + 1;
         int q = o - m + 1;
         Set<Biome> set = Sets.newHashSet();
-        Collections.addAll(set, this.noiseBiomes.getArea(l, m, p, q, null));
+        Collections.addAll(set, this.noiseBiomes.getArea(l, m, p, q));
         return set;
     }
 
@@ -137,7 +136,7 @@ public class OverworldBiomeSource extends BiomeSource {
         int o = j + k >> 2;
         int p = n - l + 1;
         int q = o - m + 1;
-        Biome[] biomes = this.noiseBiomes.getArea(l, m, p, q, null);
+        Biome[] biomes = this.noiseBiomes.getArea(l, m, p, q);
         BlockPos blockPos = null;
         int r = 0;
 

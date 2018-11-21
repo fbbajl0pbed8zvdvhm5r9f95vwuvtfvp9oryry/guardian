@@ -7,14 +7,21 @@ import net.minecraft.entity.MobType;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
+import net.minecraft.unmapped.C_3095931;
 import net.minecraft.unmapped.C_4118253;
 import net.minecraft.world.World;
 
-public abstract class IllagerEntity extends C_4118253 {
-    private static final DataAttribute<Byte> AGGRESSIVE = SyncedData.registerSerializer(IllagerEntity.class, DataSerializers.BYTE);
+public abstract class IllagerEntity extends C_3095931 {
+    protected static final DataAttribute<Byte> AGGRESSIVE = SyncedData.registerSerializer(IllagerEntity.class, DataSerializers.BYTE);
 
     protected IllagerEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
+    }
+
+    @Override
+    protected void initGoals() {
+        super.initGoals();
+        this.goalSelector.addGoal(3, new C_4118253.C_5269810<>(this, 1.0, 0.595));
     }
 
     @Override

@@ -13,6 +13,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_5169260;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -39,24 +40,6 @@ public class FortressPieces {
         new FortressPieces.FortressPieceWeight(FortressPieces.NetherwartFarm.class, 5, 2)
     };
 
-    public static void register() {
-        StructureRegistry.registerPiece(FortressPieces.BridgeCrossing.class, "NeBCr");
-        StructureRegistry.registerPiece(FortressPieces.BridgeEnd.class, "NeBEF");
-        StructureRegistry.registerPiece(FortressPieces.StraightBridge.class, "NeBS");
-        StructureRegistry.registerPiece(FortressPieces.StairsCorridor.class, "NeCCS");
-        StructureRegistry.registerPiece(FortressPieces.CorridorBalcony.class, "NeCTB");
-        StructureRegistry.registerPiece(FortressPieces.CastleEntrance.class, "NeCE");
-        StructureRegistry.registerPiece(FortressPieces.SmallCorridorCrossing.class, "NeSCSC");
-        StructureRegistry.registerPiece(FortressPieces.SmallCorridorLeftTurn.class, "NeSCLT");
-        StructureRegistry.registerPiece(FortressPieces.SmallCorridor.class, "NeSC");
-        StructureRegistry.registerPiece(FortressPieces.SmallCorridorRightTurn.class, "NeSCRT");
-        StructureRegistry.registerPiece(FortressPieces.NetherwartFarm.class, "NeCSR");
-        StructureRegistry.registerPiece(FortressPieces.BlazeSpawner.class, "NeMT");
-        StructureRegistry.registerPiece(FortressPieces.LargeCrossing.class, "NeRC");
-        StructureRegistry.registerPiece(FortressPieces.BridgeStairs.class, "NeSR");
-        StructureRegistry.registerPiece(FortressPieces.Start.class, "NeStart");
-    }
-
     private static FortressPieces.FortressPiece createPiece(
         FortressPieces.FortressPieceWeight fortressPieceWeight, List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
     ) {
@@ -65,29 +48,29 @@ public class FortressPieces {
         if (class_ == FortressPieces.StraightBridge.class) {
             fortressPiece = FortressPieces.StraightBridge.of(list, random, i, j, k, direction, l);
         } else if (class_ == FortressPieces.BridgeCrossing.class) {
-            fortressPiece = FortressPieces.BridgeCrossing.of(list, random, i, j, k, direction, l);
+            fortressPiece = FortressPieces.BridgeCrossing.of(list, i, j, k, direction, l);
         } else if (class_ == FortressPieces.LargeCrossing.class) {
-            fortressPiece = FortressPieces.LargeCrossing.of(list, random, i, j, k, direction, l);
+            fortressPiece = FortressPieces.LargeCrossing.of(list, i, j, k, direction, l);
         } else if (class_ == FortressPieces.BridgeStairs.class) {
-            fortressPiece = FortressPieces.BridgeStairs.of(list, random, i, j, k, l, direction);
+            fortressPiece = FortressPieces.BridgeStairs.of(list, i, j, k, l, direction);
         } else if (class_ == FortressPieces.BlazeSpawner.class) {
-            fortressPiece = FortressPieces.BlazeSpawner.of(list, random, i, j, k, l, direction);
+            fortressPiece = FortressPieces.BlazeSpawner.of(list, i, j, k, l, direction);
         } else if (class_ == FortressPieces.CastleEntrance.class) {
             fortressPiece = FortressPieces.CastleEntrance.of(list, random, i, j, k, direction, l);
         } else if (class_ == FortressPieces.SmallCorridor.class) {
-            fortressPiece = FortressPieces.SmallCorridor.of(list, random, i, j, k, direction, l);
+            fortressPiece = FortressPieces.SmallCorridor.of(list, i, j, k, direction, l);
         } else if (class_ == FortressPieces.SmallCorridorRightTurn.class) {
             fortressPiece = FortressPieces.SmallCorridorRightTurn.of(list, random, i, j, k, direction, l);
         } else if (class_ == FortressPieces.SmallCorridorLeftTurn.class) {
             fortressPiece = FortressPieces.SmallCorridorLeftTurn.of(list, random, i, j, k, direction, l);
         } else if (class_ == FortressPieces.StairsCorridor.class) {
-            fortressPiece = FortressPieces.StairsCorridor.of(list, random, i, j, k, direction, l);
+            fortressPiece = FortressPieces.StairsCorridor.of(list, i, j, k, direction, l);
         } else if (class_ == FortressPieces.CorridorBalcony.class) {
-            fortressPiece = FortressPieces.CorridorBalcony.of(list, random, i, j, k, direction, l);
+            fortressPiece = FortressPieces.CorridorBalcony.of(list, i, j, k, direction, l);
         } else if (class_ == FortressPieces.SmallCorridorCrossing.class) {
-            fortressPiece = FortressPieces.SmallCorridorCrossing.of(list, random, i, j, k, direction, l);
+            fortressPiece = FortressPieces.SmallCorridorCrossing.of(list, i, j, k, direction, l);
         } else if (class_ == FortressPieces.NetherwartFarm.class) {
-            fortressPiece = FortressPieces.NetherwartFarm.of(list, random, i, j, k, direction, l);
+            fortressPiece = FortressPieces.NetherwartFarm.of(list, i, j, k, direction, l);
         }
 
         return fortressPiece;
@@ -96,18 +79,14 @@ public class FortressPieces {
     public static class BlazeSpawner extends FortressPieces.FortressPiece {
         private boolean shouldGenerateMobSpawner;
 
-        public BlazeSpawner() {
-        }
-
-        public BlazeSpawner(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public BlazeSpawner(int i, StructureBox structureBox, Direction direction) {
+            super(C_5169260.NETHER_FORTRESS_MONSTER_THRONE, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
+        public BlazeSpawner(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_MONSTER_THRONE, nbtCompound);
             this.shouldGenerateMobSpawner = nbtCompound.getBoolean("Mob");
         }
 
@@ -117,10 +96,10 @@ public class FortressPieces {
             nbtCompound.putBoolean("Mob", this.shouldGenerateMobSpawner);
         }
 
-        public static FortressPieces.BlazeSpawner of(List<StructurePiece> list, Random random, int i, int j, int k, int l, Direction direction) {
+        public static FortressPieces.BlazeSpawner of(List<StructurePiece> list, int i, int j, int k, int l, Direction direction) {
             StructureBox structureBox = StructureBox.orient(i, j, k, -2, 0, 0, 7, 8, 9, direction);
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
-                ? new FortressPieces.BlazeSpawner(l, random, structureBox, direction)
+                ? new FortressPieces.BlazeSpawner(l, structureBox, direction)
                 : null;
         }
 
@@ -186,23 +165,28 @@ public class FortressPieces {
     }
 
     public static class BridgeCrossing extends FortressPieces.FortressPiece {
-        public BridgeCrossing() {
-        }
-
-        public BridgeCrossing(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public BridgeCrossing(int i, StructureBox structureBox, Direction direction) {
+            super(C_5169260.NETHER_FORTRESS_BRIDGE_CROSSING, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         protected BridgeCrossing(Random random, int i, int j) {
-            super(0);
+            super(C_5169260.NETHER_FORTRESS_BRIDGE_CROSSING, 0);
             this.setFacing(Direction.Plane.HORIZONTAL.pick(random));
             if (this.getFacing().getAxis() == Direction.Axis.Z) {
                 this.bounds = new StructureBox(i, 64, j, i + 19 - 1, 73, j + 19 - 1);
             } else {
                 this.bounds = new StructureBox(i, 64, j, i + 19 - 1, 73, j + 19 - 1);
             }
+        }
+
+        protected BridgeCrossing(C_5169260 c_5169260, NbtCompound nbtCompound) {
+            super(c_5169260, nbtCompound);
+        }
+
+        public BridgeCrossing(StructureManager structureManager, NbtCompound nbtCompound) {
+            this(C_5169260.NETHER_FORTRESS_BRIDGE_CROSSING, nbtCompound);
         }
 
         @Override
@@ -212,10 +196,10 @@ public class FortressPieces {
             this.generatePieceRight((FortressPieces.Start)structurePiece, list, random, 3, 8, false);
         }
 
-        public static FortressPieces.BridgeCrossing of(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
+        public static FortressPieces.BridgeCrossing of(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
             StructureBox structureBox = StructureBox.orient(i, j, k, -8, -3, 0, 19, 10, 19, direction);
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
-                ? new FortressPieces.BridgeCrossing(l, random, structureBox, direction)
+                ? new FortressPieces.BridgeCrossing(l, structureBox, direction)
                 : null;
         }
 
@@ -274,16 +258,18 @@ public class FortressPieces {
     }
 
     public static class BridgeEnd extends FortressPieces.FortressPiece {
-        private int seed;
-
-        public BridgeEnd() {
-        }
+        private final int seed;
 
         public BridgeEnd(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_5169260.NETHER_FORTRESS_BRIDGE_END_FILLER, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.seed = random.nextInt();
+        }
+
+        public BridgeEnd(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_BRIDGE_END_FILLER, nbtCompound);
+            this.seed = nbtCompound.getInt("Seed");
         }
 
         public static FortressPieces.BridgeEnd of(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
@@ -291,12 +277,6 @@ public class FortressPieces {
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
                 ? new FortressPieces.BridgeEnd(l, random, structureBox, direction)
                 : null;
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
-            this.seed = nbtCompound.getInt("Seed");
         }
 
         @Override
@@ -344,13 +324,14 @@ public class FortressPieces {
     }
 
     public static class BridgeStairs extends FortressPieces.FortressPiece {
-        public BridgeStairs() {
-        }
-
-        public BridgeStairs(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public BridgeStairs(int i, StructureBox structureBox, Direction direction) {
+            super(C_5169260.NETHER_FORTRESS_STAIRS_ROOM, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public BridgeStairs(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_STAIRS_ROOM, nbtCompound);
         }
 
         @Override
@@ -358,10 +339,10 @@ public class FortressPieces {
             this.generatePieceRight((FortressPieces.Start)structurePiece, list, random, 6, 2, false);
         }
 
-        public static FortressPieces.BridgeStairs of(List<StructurePiece> list, Random random, int i, int j, int k, int l, Direction direction) {
+        public static FortressPieces.BridgeStairs of(List<StructurePiece> list, int i, int j, int k, int l, Direction direction) {
             StructureBox structureBox = StructureBox.orient(i, j, k, -2, 0, 0, 7, 11, 7, direction);
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
-                ? new FortressPieces.BridgeStairs(l, random, structureBox, direction)
+                ? new FortressPieces.BridgeStairs(l, structureBox, direction)
                 : null;
         }
 
@@ -400,13 +381,14 @@ public class FortressPieces {
     }
 
     public static class CastleEntrance extends FortressPieces.FortressPiece {
-        public CastleEntrance() {
-        }
-
         public CastleEntrance(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_5169260.NETHER_FORTRESS_CASTLE_ENTRANCE, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public CastleEntrance(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_ENTRANCE, nbtCompound);
         }
 
         @Override
@@ -524,13 +506,14 @@ public class FortressPieces {
     }
 
     public static class CorridorBalcony extends FortressPieces.FortressPiece {
-        public CorridorBalcony() {
-        }
-
-        public CorridorBalcony(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public CorridorBalcony(int i, StructureBox structureBox, Direction direction) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public CorridorBalcony(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, nbtCompound);
         }
 
         @Override
@@ -545,10 +528,10 @@ public class FortressPieces {
             this.generatePieceRight((FortressPieces.Start)structurePiece, list, random, 0, i, random.nextInt(8) > 0);
         }
 
-        public static FortressPieces.CorridorBalcony of(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
+        public static FortressPieces.CorridorBalcony of(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
             StructureBox structureBox = StructureBox.orient(i, j, k, -3, 0, 0, 9, 7, 9, direction);
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
-                ? new FortressPieces.CorridorBalcony(l, random, structureBox, direction)
+                ? new FortressPieces.CorridorBalcony(l, structureBox, direction)
                 : null;
         }
 
@@ -593,15 +576,12 @@ public class FortressPieces {
     }
 
     abstract static class FortressPiece extends StructurePiece {
-        public FortressPiece() {
+        protected FortressPiece(C_5169260 c_5169260, int i) {
+            super(c_5169260, i);
         }
 
-        protected FortressPiece(int i) {
-            super(i);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+        public FortressPiece(C_5169260 c_5169260, NbtCompound nbtCompound) {
+            super(c_5169260, nbtCompound);
         }
 
         @Override
@@ -865,13 +845,14 @@ public class FortressPieces {
     }
 
     public static class LargeCrossing extends FortressPieces.FortressPiece {
-        public LargeCrossing() {
-        }
-
-        public LargeCrossing(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public LargeCrossing(int i, StructureBox structureBox, Direction direction) {
+            super(C_5169260.NETHER_FORTRESS_ROOM_CROSSING, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public LargeCrossing(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_ROOM_CROSSING, nbtCompound);
         }
 
         @Override
@@ -881,10 +862,10 @@ public class FortressPieces {
             this.generatePieceRight((FortressPieces.Start)structurePiece, list, random, 0, 2, false);
         }
 
-        public static FortressPieces.LargeCrossing of(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
+        public static FortressPieces.LargeCrossing of(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
             StructureBox structureBox = StructureBox.orient(i, j, k, -2, 0, 0, 7, 9, 7, direction);
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
-                ? new FortressPieces.LargeCrossing(l, random, structureBox, direction)
+                ? new FortressPieces.LargeCrossing(l, structureBox, direction)
                 : null;
         }
 
@@ -922,13 +903,14 @@ public class FortressPieces {
     }
 
     public static class NetherwartFarm extends FortressPieces.FortressPiece {
-        public NetherwartFarm() {
-        }
-
-        public NetherwartFarm(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public NetherwartFarm(int i, StructureBox structureBox, Direction direction) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_STALK_ROOM, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public NetherwartFarm(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_STALK_ROOM, nbtCompound);
         }
 
         @Override
@@ -937,10 +919,10 @@ public class FortressPieces {
             this.generatePieceForward((FortressPieces.Start)structurePiece, list, random, 5, 11, true);
         }
 
-        public static FortressPieces.NetherwartFarm of(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
+        public static FortressPieces.NetherwartFarm of(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
             StructureBox structureBox = StructureBox.orient(i, j, k, -5, -3, 0, 13, 14, 13, direction);
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
-                ? new FortressPieces.NetherwartFarm(l, random, structureBox, direction)
+                ? new FortressPieces.NetherwartFarm(l, structureBox, direction)
                 : null;
         }
 
@@ -1084,13 +1066,14 @@ public class FortressPieces {
     }
 
     public static class SmallCorridor extends FortressPieces.FortressPiece {
-        public SmallCorridor() {
-        }
-
-        public SmallCorridor(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public SmallCorridor(int i, StructureBox structureBox, Direction direction) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public SmallCorridor(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, nbtCompound);
         }
 
         @Override
@@ -1098,10 +1081,10 @@ public class FortressPieces {
             this.generatePieceForward((FortressPieces.Start)structurePiece, list, random, 1, 0, true);
         }
 
-        public static FortressPieces.SmallCorridor of(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
+        public static FortressPieces.SmallCorridor of(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
             StructureBox structureBox = StructureBox.orient(i, j, k, -1, 0, 0, 5, 7, 5, direction);
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
-                ? new FortressPieces.SmallCorridor(l, random, structureBox, direction)
+                ? new FortressPieces.SmallCorridor(l, structureBox, direction)
                 : null;
         }
 
@@ -1129,13 +1112,14 @@ public class FortressPieces {
     }
 
     public static class SmallCorridorCrossing extends FortressPieces.FortressPiece {
-        public SmallCorridorCrossing() {
-        }
-
-        public SmallCorridorCrossing(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public SmallCorridorCrossing(int i, StructureBox structureBox, Direction direction) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public SmallCorridorCrossing(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, nbtCompound);
         }
 
         @Override
@@ -1145,10 +1129,10 @@ public class FortressPieces {
             this.generatePieceRight((FortressPieces.Start)structurePiece, list, random, 0, 1, true);
         }
 
-        public static FortressPieces.SmallCorridorCrossing of(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
+        public static FortressPieces.SmallCorridorCrossing of(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
             StructureBox structureBox = StructureBox.orient(i, j, k, -1, 0, 0, 5, 7, 5, direction);
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
-                ? new FortressPieces.SmallCorridorCrossing(l, random, structureBox, direction)
+                ? new FortressPieces.SmallCorridorCrossing(l, structureBox, direction)
                 : null;
         }
 
@@ -1175,19 +1159,15 @@ public class FortressPieces {
     public static class SmallCorridorLeftTurn extends FortressPieces.FortressPiece {
         private boolean hasChest;
 
-        public SmallCorridorLeftTurn() {
-        }
-
         public SmallCorridorLeftTurn(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.hasChest = random.nextInt(3) == 0;
         }
 
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
+        public SmallCorridorLeftTurn(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, nbtCompound);
             this.hasChest = nbtCompound.getBoolean("Chest");
         }
 
@@ -1242,19 +1222,15 @@ public class FortressPieces {
     public static class SmallCorridorRightTurn extends FortressPieces.FortressPiece {
         private boolean hasLootChest;
 
-        public SmallCorridorRightTurn() {
-        }
-
         public SmallCorridorRightTurn(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.hasLootChest = random.nextInt(3) == 0;
         }
 
-        @Override
-        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-            super.readNbt(nbtCompound, structureManager);
+        public SmallCorridorRightTurn(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, nbtCompound);
             this.hasLootChest = nbtCompound.getBoolean("Chest");
         }
 
@@ -1307,13 +1283,14 @@ public class FortressPieces {
     }
 
     public static class StairsCorridor extends FortressPieces.FortressPiece {
-        public StairsCorridor() {
-        }
-
-        public StairsCorridor(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public StairsCorridor(int i, StructureBox structureBox, Direction direction) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public StairsCorridor(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, nbtCompound);
         }
 
         @Override
@@ -1321,10 +1298,10 @@ public class FortressPieces {
             this.generatePieceForward((FortressPieces.Start)structurePiece, list, random, 1, 0, true);
         }
 
-        public static FortressPieces.StairsCorridor of(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
+        public static FortressPieces.StairsCorridor of(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
             StructureBox structureBox = StructureBox.orient(i, j, k, -1, -7, 0, 5, 14, 10, direction);
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
-                ? new FortressPieces.StairsCorridor(l, random, structureBox, direction)
+                ? new FortressPieces.StairsCorridor(l, structureBox, direction)
                 : null;
         }
 
@@ -1376,9 +1353,6 @@ public class FortressPieces {
         public List<FortressPieces.FortressPieceWeight> castlePieces;
         public List<StructurePiece> children = Lists.newArrayList();
 
-        public Start() {
-        }
-
         public Start(Random random, int i, int j) {
             super(random, i, j);
             this.bridgePieces = Lists.newArrayList();
@@ -1395,16 +1369,21 @@ public class FortressPieces {
                 this.castlePieces.add(fortressPieceWeight2);
             }
         }
+
+        public Start(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_START, nbtCompound);
+        }
     }
 
     public static class StraightBridge extends FortressPieces.FortressPiece {
-        public StraightBridge() {
-        }
-
         public StraightBridge(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+            super(C_5169260.NETHER_FORTRESS_BRIDGE_STRAIGHT, i);
             this.setFacing(direction);
             this.bounds = structureBox;
+        }
+
+        public StraightBridge(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(C_5169260.NETHER_FORTRESS_BRIDGE_STRAIGHT, nbtCompound);
         }
 
         @Override

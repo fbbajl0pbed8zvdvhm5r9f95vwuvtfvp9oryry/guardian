@@ -39,7 +39,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
 import net.minecraft.world.chunk.ChunkSource;
@@ -55,6 +56,7 @@ import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.structure.LegacyStructureDataHandler;
 import net.minecraft.world.gen.structure.StructureRegistry;
 import net.minecraft.world.gen.structure.StructureStart;
+import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.storage.DimensionDataStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
 import net.minecraft.world.tick.ProtoTickList;
@@ -103,8 +105,8 @@ public class AnvilChunkStorage implements ChunkStorage {
         }
 
         nbtCompound2 = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound2, Math.max(1493, k));
-        if (k < 1910) {
-            nbtCompound2.putInt("DataVersion", 1910);
+        if (k < 1912) {
+            nbtCompound2.putInt("DataVersion", 1912);
             this.queueChunkSave(new ChunkPos(i, j), nbtCompound2);
         }
 
@@ -121,6 +123,9 @@ public class AnvilChunkStorage implements ChunkStorage {
     @Override
     public ProtoChunk loadProtoChunk(WorldAccess worldAccess, int i, int j) {
         try {
+            StructureManager structureManager = worldAccess.getStorage().getStructureManager();
+            AbstractChunkGenerator<?> abstractChunkGenerator = worldAccess.getChunkSource().getGenerator();
+            BiomeSource biomeSource = abstractChunkGenerator.getBiomeSource();
             NbtCompound nbtCompound = this.getChunkNbt(worldAccess, i, j);
             if (nbtCompound == null) {
                 return null;
@@ -148,18 +153,12 @@ public class AnvilChunkStorage implements ChunkStorage {
                 for (int m = 0; m < is.length; m++) {
                     biomes[m] = Registry.BIOME.get(is[m]);
                     if (biomes[m] == null) {
-                        biomes[m] = worldAccess.getChunkSource()
-                            .getGenerator()
-                            .getBiomeSource()
-                            .getBiome(mutable.set((m & 15) + (i << 4), 0, (m >> 4 & 15) + (j << 4)), Biomes.PLAINS);
+                        biomes[m] = biomeSource.getBiome(mutable.set((m & 15) + (i << 4), 0, (m >> 4 & 15) + (j << 4)));
                     }
                 }
             } else {
                 for (int n = 0; n < biomes.length; n++) {
-                    biomes[n] = worldAccess.getChunkSource()
-                        .getGenerator()
-                        .getBiomeSource()
-                        .getBiome(mutable.set((n & 15) + (i << 4), 0, (n >> 4 & 15) + (j << 4)), Biomes.PLAINS);
+                    biomes[n] = biomeSource.getBiome(mutable.set((n & 15) + (i << 4), 0, (n >> 4 & 15) + (j << 4)));
                 }
             }
 
@@ -214,25 +213,20 @@ public class AnvilChunkStorage implements ChunkStorage {
 
             chunkAccess.setUpdateHeightMaps(bl2);
             NbtCompound nbtCompound3 = nbtCompound2.getCompound("Heightmaps");
-            if (chunkType == ChunkStatus.ChunkType.WORLD_CHUNK) {
-                for (HeightMap.Type type : HeightMap.Type.values()) {
-                    if (type.m_3603213()) {
-                        String string = type.getId();
-                        if (nbtCompound3.contains(string, 12)) {
-                            chunkAccess.setHeightMap(type, nbtCompound3.getLongArray(string));
-                        } else {
-                            chunkAccess.getHeightMap(type).populate();
-                        }
+
+            for (HeightMap.Type type : HeightMap.Type.values()) {
+                String string = type.getId();
+                if (nbtCompound3.contains(string, 12)) {
+                    if (chunkType == ChunkStatus.ChunkType.PROTO_CHUNK || type.m_3603213()) {
+                        chunkAccess.setHeightMap(type, nbtCompound3.getLongArray(string));
                     }
-                }
-            } else {
-                for (String string2 : nbtCompound3.getKeys()) {
-                    chunkAccess.setHeightMap(HeightMap.Type.byId(string2), nbtCompound3.getLongArray(string2));
+                } else if (chunkType == ChunkStatus.ChunkType.WORLD_CHUNK && type.m_3603213()) {
+                    chunkAccess.getHeightMap(type).populate();
                 }
             }
 
             NbtCompound nbtCompound4 = nbtCompound2.getCompound("Structures");
-            chunkAccess.setStructures(this.createStructureStartsFromNbt(worldAccess, nbtCompound4));
+            chunkAccess.setStructures(this.createStructureStartsFromNbt(abstractChunkGenerator, structureManager, biomeSource, nbtCompound4));
             chunkAccess.setStructureReferences(this.createStructureReferencesFromNbt(nbtCompound4));
             if (nbtCompound2.getBoolean("shouldSave")) {
                 chunkAccess.setDirty(true);
@@ -276,16 +270,11 @@ public class AnvilChunkStorage implements ChunkStorage {
                 }
             }
 
-            byte[] bs = nbtCompound2.getByteArray("NoiseMask");
-            if (bs.length > 0) {
-                protoChunk2.setNoiseMask(BitSet.valueOf(bs));
-            }
-
             NbtCompound nbtCompound6 = nbtCompound2.getCompound("CarvingMasks");
 
-            for (String string3 : nbtCompound6.getKeys()) {
-                GenerationStep.Carving carving = GenerationStep.Carving.valueOf(string3);
-                protoChunk2.setCarvingMask(carving, BitSet.valueOf(nbtCompound6.getByteArray(string3)));
+            for (String string2 : nbtCompound6.getKeys()) {
+                GenerationStep.Carving carving = GenerationStep.Carving.valueOf(string2);
+                protoChunk2.setCarvingMask(carving, BitSet.valueOf(nbtCompound6.getByteArray(string2)));
             }
 
             return protoChunk2;
@@ -304,7 +293,7 @@ public class AnvilChunkStorage implements ChunkStorage {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1910);
+            nbtCompound.putInt("DataVersion", 1912);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess.getStatus().getChunkType() != ChunkStatus.ChunkType.WORLD_CHUNK) {
@@ -313,7 +302,7 @@ public class AnvilChunkStorage implements ChunkStorage {
                     return;
                 }
 
-                if (chunkAccess.getStatus() == ChunkStatus.EMPTY && chunkAccess.getStructureStarts().values().stream().noneMatch(StructureStart::isValid)) {
+                if (chunkAccess.getStatus() == ChunkStatus.EMPTY && chunkAccess.getStructureStarts().values().stream().noneMatch(StructureStart::m_7468581)) {
                     return;
                 }
             }
@@ -401,10 +390,6 @@ public class AnvilChunkStorage implements ChunkStorage {
                 }
 
                 nbtCompound2.put("Lights", writeShortListToNbt(protoChunk.getPackedLights()));
-                if (chunkAccess.hasNoiseMask()) {
-                    nbtCompound2.putByteArray("NoiseMask", chunkAccess.getNoiseMask().toByteArray());
-                }
-
                 NbtCompound nbtCompound8 = new NbtCompound();
 
                 for (GenerationStep.Carving carving : GenerationStep.Carving.values()) {
@@ -625,12 +610,14 @@ public class AnvilChunkStorage implements ChunkStorage {
         return nbtCompound;
     }
 
-    private Map<String, StructureStart> createStructureStartsFromNbt(WorldAccess worldAccess, NbtCompound nbtCompound) {
+    private Map<String, StructureStart> createStructureStartsFromNbt(
+        AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, BiomeSource biomeSource, NbtCompound nbtCompound
+    ) {
         Map<String, StructureStart> map = Maps.newHashMap();
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Starts");
 
         for (String string : nbtCompound2.getKeys()) {
-            map.put(string, StructureRegistry.getStartFromNbt(nbtCompound2.getCompound(string), worldAccess));
+            map.put(string, StructureRegistry.getPieceFromNbt(abstractChunkGenerator, structureManager, biomeSource, nbtCompound2.getCompound(string)));
         }
 
         return map;

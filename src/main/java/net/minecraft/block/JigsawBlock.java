@@ -13,6 +13,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.structure.template.StructureTemplate;
 
 public class JigsawBlock extends FacingBlock implements BlockEntityProvider {
     protected JigsawBlock(Block.Properties properties) {
@@ -60,6 +61,11 @@ public class JigsawBlock extends FacingBlock implements BlockEntityProvider {
         } else {
             return false;
         }
+    }
+
+    public static boolean m_2075320(StructureTemplate.StructureBlock structureBlock, StructureTemplate.StructureBlock structureBlock2) {
+        return structureBlock.state.get(FACING) == structureBlock2.state.get(FACING).getOpposite()
+            && structureBlock.nbt.getString("attachement_type").equals(structureBlock2.nbt.getString("attachement_type"));
     }
 }
 

@@ -7,10 +7,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
-import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
@@ -40,11 +38,8 @@ public class OceanRuinStructure extends TempleFeature<OceanRuinConfiguration> {
     }
 
     @Override
-    public StructureStart createStructure(
-        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
-    ) {
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
-        return new OceanRuinStructure.Start(worldAccess, abstractChunkGenerator, worldGenRandom, i, j, biome);
+    public StructureFeature.C_5274331 createStructure() {
+        return OceanRuinStructure.Start::new;
     }
 
     @Override
@@ -53,19 +48,19 @@ public class OceanRuinStructure extends TempleFeature<OceanRuinConfiguration> {
     }
 
     public static class Start extends StructureStart {
-        public Start() {
+        public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
+            super(structureFeature, i, j, biome, structureBox, k, l);
         }
 
-        public Start(WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
-            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
+        @Override
+        public void m_6334195(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
             OceanRuinConfiguration oceanRuinConfiguration = abstractChunkGenerator.m_0567507(biome, Feature.OCEAN_RUIN);
             int k = i * 16;
             int l = j * 16;
             BlockPos blockPos = new BlockPos(k, 90, l);
-            BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
-            StructureManager structureManager = worldAccess.getStorage().getStructureManager();
-            OceanRuinPieces.addPieces(structureManager, blockPos, blockRotation, this.pieces, worldGenRandom, oceanRuinConfiguration);
-            this.findBounds(worldAccess);
+            BlockRotation blockRotation = BlockRotation.values()[this.f_8962140.nextInt(BlockRotation.values().length)];
+            OceanRuinPieces.addPieces(structureManager, blockPos, blockRotation, this.pieces, this.f_8962140, oceanRuinConfiguration);
+            this.findBounds();
         }
     }
 

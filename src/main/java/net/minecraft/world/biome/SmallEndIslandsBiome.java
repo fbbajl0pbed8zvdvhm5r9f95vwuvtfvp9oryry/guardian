@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.unmapped.C_2799107;
-import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
@@ -31,10 +30,6 @@ public final class SmallEndIslandsBiome extends Biome {
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
             configureFeature(Feature.END_ISLAND, new C_2799107(false, ImmutableList.of(), null), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.END_CITY, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 4, 4));
     }

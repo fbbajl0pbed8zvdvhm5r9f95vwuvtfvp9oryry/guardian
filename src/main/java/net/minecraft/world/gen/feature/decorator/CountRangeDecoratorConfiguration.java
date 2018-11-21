@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature.decorator;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 
 public class CountRangeDecoratorConfiguration implements DecoratorConfiguration {
     public final int count;
@@ -13,6 +15,25 @@ public class CountRangeDecoratorConfiguration implements DecoratorConfiguration 
         this.bottomOffset = j;
         this.topOffset = k;
         this.max = l;
+    }
+
+    @Override
+    public <T> Dynamic<T> m_2732983(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("count"),
+                    dynamicOps.createInt(this.count),
+                    dynamicOps.createString("bottom_offset"),
+                    dynamicOps.createInt(this.bottomOffset),
+                    dynamicOps.createString("top_offset"),
+                    dynamicOps.createInt(this.topOffset),
+                    dynamicOps.createString("maximum"),
+                    dynamicOps.createInt(this.max)
+                )
+            )
+        );
     }
 
     public static CountRangeDecoratorConfiguration m_8141887(Dynamic<?> dynamic) {

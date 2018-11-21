@@ -77,7 +77,7 @@ public class RealmsBridge extends RealmsScreen {
     }
 
     public static String getVersionString() {
-        return "18w46a";
+        return "18w47a";
     }
 }
 

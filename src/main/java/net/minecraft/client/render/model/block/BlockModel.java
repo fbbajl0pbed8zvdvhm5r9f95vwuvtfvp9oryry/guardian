@@ -193,11 +193,11 @@ public class BlockModel implements Model {
     }
 
     public BakedModel bake(ModelBakery modelBakery, BlockModel blockModel, Function<Identifier, TextureAtlasSprite> function, ModelState modelState) {
+        TextureAtlasSprite textureAtlasSprite = function.apply(new Identifier(this.getTexture("particle")));
         if (this.getRoot() == ModelBakery.BLOCK_ENTITY_MARKER) {
-            return new BuiltInModel(this.getTransformations(), this.getItemOverrides(modelBakery, blockModel));
+            return new BuiltInModel(this.getTransformations(), this.getItemOverrides(modelBakery, blockModel), textureAtlasSprite);
         }
 
-        TextureAtlasSprite textureAtlasSprite = function.apply(new Identifier(this.getTexture("particle")));
         BasicBakedModel.Builder builder = new BasicBakedModel.Builder(this, this.getItemOverrides(modelBakery, blockModel)).particleIcon(textureAtlasSprite);
 
         for (BlockElement blockElement : this.getElements()) {

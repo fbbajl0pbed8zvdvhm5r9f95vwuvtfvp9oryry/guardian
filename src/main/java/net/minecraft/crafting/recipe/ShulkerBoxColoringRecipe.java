@@ -52,7 +52,7 @@ public class ShulkerBoxColoringRecipe extends CustomRecipe {
     @Override
     public ItemStack getResult(Inventory inventory) {
         ItemStack itemStack = ItemStack.EMPTY;
-        DyeItem dyeItem = (DyeItem)Items.BONE_MEAL;
+        DyeItem dyeItem = (DyeItem)Items.WHITE_DYE;
 
         for (int i = 0; i < inventory.getSize(); i++) {
             ItemStack itemStack2 = inventory.getItem(i);

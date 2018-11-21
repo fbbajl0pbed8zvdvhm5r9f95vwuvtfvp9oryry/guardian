@@ -35,7 +35,7 @@ public final class NaturalSpawner {
     public static void tick(MobCategory mobCategory, World world, WorldChunk worldChunk, BlockPos blockPos) {
         AbstractChunkGenerator<?> abstractChunkGenerator = world.getChunkSource().getGenerator();
         int i = 0;
-        BlockPos blockPos2 = getRandomPosInChunk(world, worldChunk);
+        BlockPos blockPos2 = getRandomPosInChunk(world, worldChunk.getPos());
         int j = blockPos2.getX();
         int k = blockPos2.getY();
         int l = blockPos2.getZ();
@@ -130,9 +130,9 @@ public final class NaturalSpawner {
         return list != null && !list.isEmpty() ? list.contains(spawnEntry) : false;
     }
 
-    private static BlockPos getRandomPosInChunk(World world, WorldChunk worldChunk) {
-        int i = worldChunk.chunkX * 16 + world.random.nextInt(16);
-        int j = worldChunk.chunkZ * 16 + world.random.nextInt(16);
+    private static BlockPos getRandomPosInChunk(World world, ChunkPos chunkPos) {
+        int i = chunkPos.getMinBlockPosX() + world.random.nextInt(16);
+        int j = chunkPos.getMinBlockPosZ() + world.random.nextInt(16);
         int k = world.random.nextInt(256);
         return new BlockPos(i, k, j);
     }

@@ -65,8 +65,6 @@ public class WorldChunk implements ChunkAccess {
     private boolean loaded;
     private final World world;
     private final Map<HeightMap.Type, HeightMap> heightMaps = Maps.newEnumMap(HeightMap.Type.class);
-    public final int chunkX;
-    public final int chunkZ;
     private final UpgradeData upgradeData;
     private final Map<BlockPos, BlockEntity> blockEntities = Maps.newHashMap();
     private final TypeInstanceMultiMap<Entity>[] entities;
@@ -117,8 +115,6 @@ public class WorldChunk implements ChunkAccess {
     ) {
         this.entities = new TypeInstanceMultiMap[16];
         this.world = world;
-        this.chunkX = i;
-        this.chunkZ = j;
         this.pos = new ChunkPos(i, j);
         this.upgradeData = upgradeData;
 
@@ -347,8 +343,8 @@ public class WorldChunk implements ChunkAccess {
         this.lastSaveHadEntities = true;
         int i = MathHelper.floor(entity.x / 16.0);
         int j = MathHelper.floor(entity.z / 16.0);
-        if (i != this.chunkX || j != this.chunkZ) {
-            LOGGER.warn("Wrong location! ({}, {}) should be ({}, {}), {}", i, j, this.chunkX, this.chunkZ, entity);
+        if (i != this.pos.x || j != this.pos.z) {
+            LOGGER.warn("Wrong location! ({}, {}) should be ({}, {}), {}", i, j, this.pos.x, this.pos.z, entity);
             entity.remove();
         }
 
@@ -362,9 +358,9 @@ public class WorldChunk implements ChunkAccess {
         }
 
         entity.inChunk = true;
-        entity.chunkX = this.chunkX;
+        entity.chunkX = this.pos.x;
         entity.chunkY = k;
-        entity.chunkZ = this.chunkZ;
+        entity.chunkZ = this.pos.z;
         this.entities[k].add(entity);
     }
 
@@ -621,12 +617,6 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
-    public Biome getBiome(BlockPos blockPos) {
-        int i = blockPos.getX() & 15;
-        int j = blockPos.getZ() & 15;
-        return this.biomes[j << 4 | i];
-    }
-
     @Override
     public Biome[] getBiomes() {
         return this.biomes;
@@ -636,13 +626,13 @@ public class WorldChunk implements ChunkAccess {
         return this.loaded;
     }
 
-    public World getWorld() {
-        return this.world;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setLoaded(boolean bl) {
         this.loaded = bl;
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 
     @Override
@@ -671,7 +661,9 @@ public class WorldChunk implements ChunkAccess {
     @Override
     public Stream<BlockPos> getLights() {
         return StreamSupport.stream(
-                BlockPos.Mutable.iterateRegion(this.chunkX << 4, 0, this.chunkZ << 4, (this.chunkX + 1 << 4) - 1, 255, (this.chunkZ + 1 << 4) - 1)
+                BlockPos.Mutable.iterateRegion(
+                        this.pos.getMinBlockPosX(), 0, this.pos.getMinBlockPosZ(), this.pos.getMaxBlockPosX(), 255, this.pos.getMaxBlockPosZ()
+                    )
                     .spliterator(),
                 false
             )

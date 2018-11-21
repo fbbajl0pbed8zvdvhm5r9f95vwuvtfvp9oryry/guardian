@@ -2,11 +2,11 @@ package net.minecraft.world.gen.structure;
 
 import java.util.Random;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_5169260;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.gen.structure.template.StructureManager;
 
 public abstract class TemplePiece extends StructurePiece {
     protected int width;
@@ -14,11 +14,8 @@ public abstract class TemplePiece extends StructurePiece {
     protected int depth;
     protected int hPos = -1;
 
-    public TemplePiece() {
-    }
-
-    protected TemplePiece(Random random, int i, int j, int k, int l, int m, int n) {
-        super(0);
+    protected TemplePiece(C_5169260 c_5169260, Random random, int i, int j, int k, int l, int m, int n) {
+        super(c_5169260, 0);
         this.width = l;
         this.height = m;
         this.depth = n;
@@ -30,20 +27,20 @@ public abstract class TemplePiece extends StructurePiece {
         }
     }
 
+    protected TemplePiece(C_5169260 c_5169260, NbtCompound nbtCompound) {
+        super(c_5169260, nbtCompound);
+        this.width = nbtCompound.getInt("Width");
+        this.height = nbtCompound.getInt("Height");
+        this.depth = nbtCompound.getInt("Depth");
+        this.hPos = nbtCompound.getInt("HPos");
+    }
+
     @Override
     protected void writeNbt(NbtCompound nbtCompound) {
         nbtCompound.putInt("Width", this.width);
         nbtCompound.putInt("Height", this.height);
         nbtCompound.putInt("Depth", this.depth);
         nbtCompound.putInt("HPos", this.hPos);
-    }
-
-    @Override
-    protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-        this.width = nbtCompound.getInt("Width");
-        this.height = nbtCompound.getInt("Height");
-        this.depth = nbtCompound.getInt("Depth");
-        this.hPos = nbtCompound.getInt("HPos");
     }
 
     protected boolean updateHPos(WorldAccess worldAccess, StructureBox structureBox, int i) {

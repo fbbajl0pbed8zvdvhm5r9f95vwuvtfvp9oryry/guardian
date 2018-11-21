@@ -1,6 +1,5 @@
 package net.minecraft.client.render.entity;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
@@ -19,7 +18,7 @@ public class IllusionerRenderer extends C_8380747 {
     private static final Identifier ILLUSIONER_LOCATION = new Identifier("textures/entity/illager/illusioner.png");
 
     public IllusionerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new IllagerModel(0.0F, 0.0F, 64, 64), 0.5F);
+        super(entityRenderDispatcher);
         this.addLayer(new ItemInHandLayer(this) {
             @Override
             public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
@@ -38,11 +37,6 @@ public class IllusionerRenderer extends C_8380747 {
 
     protected Identifier getTextureLocation(MonsterEntity monsterEntity) {
         return ILLUSIONER_LOCATION;
-    }
-
-    protected void applyScale(MonsterEntity monsterEntity, float f) {
-        float g = 0.9375F;
-        GlStateManager.scalef(0.9375F, 0.9375F, 0.9375F);
     }
 
     public void render(MonsterEntity monsterEntity, double d, double e, double f, float g, float h) {

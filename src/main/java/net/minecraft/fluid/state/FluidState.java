@@ -1,10 +1,14 @@
 package net.minecraft.fluid.state;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Map.Entry;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -104,6 +108,37 @@ public interface FluidState extends State<FluidState> {
 
     default boolean canBeReplaced(Fluid fluid, Direction direction) {
         return this.getFluid().canBeReplaced(this, fluid, direction);
+    }
+
+    static <T> Dynamic<T> m_7590702(DynamicOps<T> dynamicOps, FluidState fluidState) {
+        ImmutableMap<Property<?>, Comparable<?>> immutableMap = fluidState.values();
+        T object;
+        if (immutableMap.isEmpty()) {
+            object = dynamicOps.createMap(
+                ImmutableMap.of(dynamicOps.createString("Name"), dynamicOps.createString(Registry.FLUID.getKey(fluidState.getFluid()).toString()))
+            );
+        } else {
+            object = dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("Name"),
+                    dynamicOps.createString(Registry.FLUID.getKey(fluidState.getFluid()).toString()),
+                    dynamicOps.createString("Properties"),
+                    dynamicOps.createMap(
+                        immutableMap.entrySet()
+                            .stream()
+                            .map(
+                                entry -> Pair.of(
+                                    dynamicOps.createString(entry.getKey().getName()),
+                                    dynamicOps.createString(State.m_5455144(entry.getKey(), entry.getValue()))
+                                )
+                            )
+                            .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond))
+                    )
+                )
+            );
+        }
+
+        return new Dynamic<>(dynamicOps, object);
     }
 
     static <T> FluidState m_5067797(Dynamic<T> dynamic) {

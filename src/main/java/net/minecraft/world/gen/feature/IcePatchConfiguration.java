@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import net.minecraft.world.gen.Configuration;
 
 public class IcePatchConfiguration implements Configuration {
@@ -8,6 +10,11 @@ public class IcePatchConfiguration implements Configuration {
 
     public IcePatchConfiguration(int i) {
         this.radius = i;
+    }
+
+    @Override
+    public <T> Dynamic<T> m_0420110(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("radius"), dynamicOps.createInt(this.radius))));
     }
 
     public static <T> IcePatchConfiguration m_6873574(Dynamic<T> dynamic) {

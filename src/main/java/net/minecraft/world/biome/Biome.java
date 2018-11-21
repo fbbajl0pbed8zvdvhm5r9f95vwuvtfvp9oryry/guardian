@@ -25,6 +25,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_3152949;
+import net.minecraft.unmapped.C_8814697;
 import net.minecraft.unmapped.C_9291716;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.Utils;
@@ -151,6 +152,10 @@ public abstract class Biome {
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
             configureFeature(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.f_1389645, new C_8814697(0.004), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
@@ -369,11 +374,6 @@ public abstract class Biome {
         }
     }
 
-    public static Biome byId(int i, Biome biome) {
-        Biome biome2 = Registry.BIOME.get(i);
-        return biome2 == null ? biome : biome2;
-    }
-
     public final float getDepth() {
         return this.depth;
     }
@@ -382,17 +382,17 @@ public abstract class Biome {
         return this.downfall;
     }
 
+    @Environment(EnvType.CLIENT)
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
+    }
+
     public String getTranslationKey() {
         if (this.key == null) {
             this.key = Utils.makeTranslationKey("biome", Registry.BIOME.getKey(this));
         }
 
         return this.key;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Text getName() {
-        return new TranslatableText(this.getTranslationKey());
     }
 
     public final float getScale() {

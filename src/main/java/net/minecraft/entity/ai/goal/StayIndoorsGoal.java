@@ -2,6 +2,8 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.unmapped.C_1227692;
+import net.minecraft.unmapped.C_3677393;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
@@ -22,6 +24,18 @@ public class StayIndoorsGoal extends Goal {
     @Override
     public boolean canStart() {
         BlockPos blockPos = new BlockPos(this.entity);
+        if (this.entity instanceof C_3677393) {
+            C_3677393 c_3677393 = (C_3677393)this.entity;
+            C_1227692 c_1227692 = c_3677393.m_4732038();
+            if (c_1227692 != null && c_1227692.m_1706018()) {
+                Village village = c_3677393.m_4423549();
+                this.door = village.getNearestTickingDoor(blockPos);
+                if (village != null && this.door != null && !this.m_4411749()) {
+                    return true;
+                }
+            }
+        }
+
         if ((
                 !this.entity.world.isSunny()
                     || this.entity.world.isRaining() && this.entity.world.getBiome(blockPos).getPrecipitation() != Biome.Precipitation.RAIN
@@ -31,20 +45,24 @@ public class StayIndoorsGoal extends Goal {
                 return false;
             }
 
-            if (this.x != -1 && this.entity.squaredDistanceTo(this.x, this.entity.y, this.y) < 4.0) {
+            if (this.m_4411749()) {
                 return false;
             }
 
-            Village village = this.entity.world.getVillages().getNearestVillage(blockPos, 14);
-            if (village == null) {
+            Village village2 = this.entity.world.getVillages().getNearestVillage(blockPos, 14);
+            if (village2 == null) {
                 return false;
             }
 
-            this.door = village.getNearestTickingDoor(blockPos);
+            this.door = village2.getNearestTickingDoor(blockPos);
             return this.door != null;
         } else {
             return false;
         }
+    }
+
+    private boolean m_4411749() {
+        return this.x != -1 && this.entity.squaredDistanceTo(this.x, this.entity.y, this.y) < 4.0;
     }
 
     @Override

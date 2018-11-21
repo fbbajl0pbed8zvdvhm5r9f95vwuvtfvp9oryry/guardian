@@ -5,7 +5,6 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.Configuration;
@@ -38,7 +37,7 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
     public boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j) {
         ChunkPos chunkPos = this.getPotentialFeatureChunkPos(abstractChunkGenerator, random, i, j, 0, 0);
         if (i == chunkPos.x && j == chunkPos.z) {
-            Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos(i * 16 + 9, 0, j * 16 + 9), null);
+            Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos(i * 16 + 9, 0, j * 16 + 9));
             if (abstractChunkGenerator.m_6816261(biome, this)) {
                 return true;
             }
@@ -53,11 +52,6 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
 
     protected int getSeparation(AbstractChunkGenerator<?> abstractChunkGenerator) {
         return abstractChunkGenerator.m_0080754().m_5008134();
-    }
-
-    @Override
-    public boolean canGenerateStructures(WorldAccess worldAccess) {
-        return worldAccess.getData().allowStructures();
     }
 
     protected abstract int getRandomSalt();

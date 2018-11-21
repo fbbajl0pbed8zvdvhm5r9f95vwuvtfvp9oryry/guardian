@@ -1,9 +1,7 @@
 package net.minecraft.world.gen.chunk;
 
 import com.google.common.collect.Lists;
-import java.util.BitSet;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -22,9 +20,7 @@ import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
-import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.WorldGenRegion;
-import net.minecraft.world.gen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.spawner.PhantomSpawner;
@@ -93,50 +89,6 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
 
     @Override
     public void m_6667540(ChunkAccess chunkAccess) {
-        this.m_6318238(chunkAccess);
-        chunkAccess.removeNoiseMask();
-    }
-
-    @Override
-    protected void m_6318238(ChunkAccess chunkAccess) {
-        BlockState[] blockStates = this.config.getBlocks();
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-        for (int i = 0; i < blockStates.length; i++) {
-            BlockState blockState = blockStates[i];
-            if (blockState != null) {
-                for (int j = 0; j < 16; j++) {
-                    for (int k = 0; k < 16; k++) {
-                        chunkAccess.setBlockState(mutable.set(j, i, k), blockState, false);
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
-    public void m_1530121(WorldGenRegion worldGenRegion, GenerationStep.Carving carving) {
-        int i = 8;
-        int j = worldGenRegion.getChunkX();
-        int k = worldGenRegion.getChunkZ();
-        BitSet bitSet = new BitSet(65536);
-        WorldGenRandom worldGenRandom = new WorldGenRandom();
-
-        for (int l = j - 8; l <= j + 8; l++) {
-            for (int m = k - 8; m <= k + 8; m++) {
-                List<ConfiguredWorldCarver<?>> list = this.biome.getCarvers(GenerationStep.Carving.AIR);
-                ListIterator<ConfiguredWorldCarver<?>> listIterator = list.listIterator();
-
-                while (listIterator.hasNext()) {
-                    int n = listIterator.nextIndex();
-                    ConfiguredWorldCarver<?> configuredWorldCarver = listIterator.next();
-                    worldGenRandom.setLargeFeatureSeed(worldGenRegion.getWorld().getSeed() + n, l, m);
-                    if (configuredWorldCarver.m_7393265(worldGenRegion, worldGenRandom, l, m)) {
-                        configuredWorldCarver.m_6117100(worldGenRegion, worldGenRandom, l, m, j, k, bitSet);
-                    }
-                }
-            }
-        }
     }
 
     @Override
@@ -146,35 +98,30 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     }
 
     @Override
-    public void m_4129669(WorldGenRegion worldGenRegion) {
-        int i = worldGenRegion.getChunkX();
-        int j = worldGenRegion.getChunkZ();
-        int k = i * 16;
-        int l = j * 16;
-        BlockPos blockPos = new BlockPos(k, 0, l);
-        WorldGenRandom worldGenRandom = new WorldGenRandom();
-        long m = worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
-
-        for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
-            this.biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
-        }
+    protected Biome m_0947745(ChunkAccess chunkAccess) {
+        return this.biome;
     }
 
     @Override
-    protected void generate(int i, int j, ChunkAccess chunkAccess) {
-        BitSet bitSet = chunkAccess.getNoiseMask();
+    protected Biome m_6245897(WorldGenRegion worldGenRegion, int i, int j) {
+        return this.biome;
+    }
+
+    @Override
+    public void m_6318238(WorldAccess worldAccess, ChunkAccess chunkAccess) {
         BlockState[] blockStates = this.config.getBlocks();
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
         HeightMap heightMap = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
         HeightMap heightMap2 = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
 
-        for (int k = 0; k < blockStates.length; k++) {
-            BlockState blockState = blockStates[k];
+        for (int i = 0; i < blockStates.length; i++) {
+            BlockState blockState = blockStates[i];
             if (blockState != null) {
-                for (int l = 0; l < 16; l++) {
-                    for (int m = 0; m < 16; m++) {
-                        bitSet.set(l | m << 4 | k << 8);
-                        heightMap.update(l, k, m, blockState);
-                        heightMap2.update(l, k, m, blockState);
+                for (int j = 0; j < 16; j++) {
+                    for (int k = 0; k < 16; k++) {
+                        chunkAccess.setBlockState(mutable.set(j, i, k), blockState, false);
+                        heightMap.update(j, i, k, blockState);
+                        heightMap2.update(j, i, k, blockState);
                     }
                 }
             }

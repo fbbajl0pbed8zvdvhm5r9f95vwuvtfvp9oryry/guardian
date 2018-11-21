@@ -8,6 +8,7 @@ import net.minecraft.block.state.property.StairShape;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_5169260;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -19,15 +20,14 @@ public class SwapHutPiece extends TemplePiece {
     private boolean hasWitch;
     private boolean f_6761212;
 
-    public static void register() {
-        StructureRegistry.registerPiece(SwapHutPiece.class, "TeSH");
-    }
-
-    public SwapHutPiece() {
-    }
-
     public SwapHutPiece(Random random, int i, int j) {
-        super(random, i, 64, j, 7, 7, 9);
+        super(C_5169260.SWAMPLAND_HUT, random, i, 64, j, 7, 7, 9);
+    }
+
+    public SwapHutPiece(StructureManager structureManager, NbtCompound nbtCompound) {
+        super(C_5169260.SWAMPLAND_HUT, nbtCompound);
+        this.hasWitch = nbtCompound.getBoolean("Witch");
+        this.f_6761212 = nbtCompound.getBoolean("Cat");
     }
 
     @Override
@@ -35,13 +35,6 @@ public class SwapHutPiece extends TemplePiece {
         super.writeNbt(nbtCompound);
         nbtCompound.putBoolean("Witch", this.hasWitch);
         nbtCompound.putBoolean("Cat", this.f_6761212);
-    }
-
-    @Override
-    protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
-        super.readNbt(nbtCompound, structureManager);
-        this.hasWitch = nbtCompound.getBoolean("Witch");
-        this.f_6761212 = nbtCompound.getBoolean("Cat");
     }
 
     @Override

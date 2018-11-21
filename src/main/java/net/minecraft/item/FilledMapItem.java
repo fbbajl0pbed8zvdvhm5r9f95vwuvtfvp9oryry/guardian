@@ -22,6 +22,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionResult;
@@ -104,6 +105,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                             Multiset<MapColor> multiset = LinkedHashMultiset.create();
                             WorldChunk worldChunk = world.getChunk(new BlockPos(s, 0, t));
                             if (!worldChunk.isEmpty()) {
+                                ChunkPos chunkPos = worldChunk.getPos();
                                 int u = s & 15;
                                 int v = t & 15;
                                 int w = 0;
@@ -130,7 +132,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                 blockState3 = Blocks.BEDROCK.defaultState();
                                             } else {
                                                 do {
-                                                    mutable.set((worldChunk.chunkX << 4) + y + u, --ab, (worldChunk.chunkZ << 4) + z + v);
+                                                    mutable.set(chunkPos.getMinBlockPosX() + y + u, --ab, chunkPos.getMinBlockPosZ() + z + v);
                                                     blockState3 = worldChunk.getBlockState(mutable);
                                                 } while (blockState3.getMapColor(world, mutable) == MapColor.AIR && ab > 0);
 
@@ -149,7 +151,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                 }
                                             }
 
-                                            savedMapData.checkBanners(world, (worldChunk.chunkX << 4) + y + u, (worldChunk.chunkZ << 4) + z + v);
+                                            savedMapData.checkBanners(world, chunkPos.getMinBlockPosX() + y + u, chunkPos.getMinBlockPosZ() + z + v);
                                             e += (double)ab / (i * i);
                                             multiset.add(blockState3.getMapColor(world, mutable));
                                         }

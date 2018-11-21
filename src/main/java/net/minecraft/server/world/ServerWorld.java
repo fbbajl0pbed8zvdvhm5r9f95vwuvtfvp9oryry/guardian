@@ -47,6 +47,7 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_5142493;
+import net.minecraft.unmapped.C_9200083;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -129,16 +130,27 @@ public class ServerWorld extends World {
     }
 
     public ServerWorld init() {
-        String string = SavedVillageData.getId(this.dimension);
-        SavedVillageData savedVillageData = this.loadSavedData(DimensionType.OVERWORLD, SavedVillageData::new, string);
+        String string = C_9200083.m_2403263(this.dimension);
+        C_9200083 c_9200083 = this.loadSavedData(this.dimension.getType(), C_9200083::new, string);
+        if (c_9200083 == null) {
+            this.f_0417735 = new C_9200083(this);
+            this.setSavedData(this.dimension.getType(), string, this.f_0417735);
+        } else {
+            this.f_0417735 = c_9200083;
+            this.f_0417735.m_5077646(this);
+        }
+
+        String string2 = SavedVillageData.getId(this.dimension);
+        SavedVillageData savedVillageData = this.loadSavedData(DimensionType.OVERWORLD, SavedVillageData::new, string2);
         if (savedVillageData == null) {
             this.villages = new SavedVillageData(this);
-            this.setSavedData(DimensionType.OVERWORLD, string, this.villages);
+            this.setSavedData(DimensionType.OVERWORLD, string2, this.villages);
         } else {
             this.villages = savedVillageData;
             this.villages.setWorld(this);
         }
 
+        this.villages.m_1187681();
         SavedScoreboardData savedScoreboardData = this.loadSavedData(DimensionType.OVERWORLD, SavedScoreboardData::new, "scoreboard");
         if (savedScoreboardData == null) {
             savedScoreboardData = new SavedScoreboardData();
@@ -194,6 +206,8 @@ public class ServerWorld extends World {
         this.villageSiege.tick();
         this.m_6826177().swap("portalForcer");
         this.portalForcer.tick(this.getTime());
+        this.m_6826177().swap("raid");
+        this.f_0417735.m_2469882();
         this.m_6826177().pop();
         this.doBlockEvents();
         this.ticking = false;
@@ -283,7 +297,7 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public boolean isChunkLoaded(int i, int j, boolean bl) {
+    public boolean isChunkLoaded(int i, int j) {
         return this.hasChunkAt(i, j);
     }
 
@@ -334,7 +348,7 @@ public class ServerWorld extends World {
             if (entity.removed) {
                 int j = entity.chunkX;
                 int k = entity.chunkZ;
-                if (entity.inChunk && this.isChunkLoaded(j, k, true)) {
+                if (entity.inChunk && this.isChunkLoaded(j, k)) {
                     this.getChunkAt(j, k).removeEntity(entity);
                 }
 

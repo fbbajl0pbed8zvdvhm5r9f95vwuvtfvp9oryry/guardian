@@ -46,7 +46,7 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
         if (entity != null && tridentEntity.isNoClip()) {
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferBuilder = tessellator.getBuffer();
-            double i = MathHelper.m_0266501(entity.yaw, h * 0.5F, entity.lastYaw) * (float) (Math.PI / 180.0);
+            double i = MathHelper.m_0266501(h * 0.5F, entity.yaw, entity.lastYaw) * (float) (Math.PI / 180.0);
             double j = Math.cos(i);
             double k = Math.sin(i);
             double l = MathHelper.m_4848186(h, entity.lastX, entity.x);

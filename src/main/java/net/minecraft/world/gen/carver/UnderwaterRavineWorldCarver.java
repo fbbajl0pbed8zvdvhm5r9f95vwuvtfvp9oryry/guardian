@@ -4,17 +4,14 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.Dynamic;
 import java.util.BitSet;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
 public class UnderwaterRavineWorldCarver extends RavineWorldCarver {
-    private final float[] buffer = new float[1024];
-
     public UnderwaterRavineWorldCarver(Function<Dynamic<?>, ? extends ProbabilityFeatureConfiguration> function) {
         super(function);
         this.replaceable = ImmutableSet.of(
@@ -58,51 +55,29 @@ public class UnderwaterRavineWorldCarver extends RavineWorldCarver {
     }
 
     @Override
-    public boolean m_5339150(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
-        return random.nextFloat() <= probabilityFeatureConfiguration.probability;
+    protected boolean hasLiquid(ChunkAccess chunkAccess, int i, int j, int k, int l, int m, int n, int o, int p) {
+        return false;
     }
 
     @Override
-    protected boolean carve(WorldAccess worldAccess, long l, int i, int j, double d, double e, double f, double g, double h, BitSet bitSet) {
-        Random random = new Random(l + i + j);
-        double k = i * 16 + 8;
-        double m = j * 16 + 8;
-        if (!(d < k - 16.0 - g * 2.0) && !(f < m - 16.0 - g * 2.0) && !(d > k + 16.0 + g * 2.0) && !(f > m + 16.0 + g * 2.0)) {
-            int n = Math.max(MathHelper.floor(d - g) - i * 16 - 1, 0);
-            int o = Math.min(MathHelper.floor(d + g) - i * 16 + 1, 16);
-            int p = Math.max(MathHelper.floor(e - h) - 1, 1);
-            int q = Math.min(MathHelper.floor(e + h) + 1, 248);
-            int r = Math.max(MathHelper.floor(f - g) - j * 16 - 1, 0);
-            int s = Math.min(MathHelper.floor(f + g) - j * 16 + 1, 16);
-            if (n <= o && p <= q && r <= s) {
-                boolean bl = false;
-                BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-                for (int t = n; t < o; t++) {
-                    int u = t + i * 16;
-                    double v = (u + 0.5 - d) / g;
-
-                    for (int w = r; w < s; w++) {
-                        int x = w + j * 16;
-                        double y = (x + 0.5 - f) / g;
-                        if (v * v + y * y < 1.0) {
-                            for (int z = q; z > p; z--) {
-                                double ab = (z - 1 + 0.5 - e) / h;
-                                if ((v * v + y * y) * this.buffer[z - 1] + ab * ab / 6.0 < 1.0) {
-                                    bl = UnderwaterCaveWorldCarver.m_9506374(this, worldAccess, i, j, bitSet, random, mutable, t, u, w, x, z);
-                                }
-                            }
-                        }
-                    }
-                }
-
-                return bl;
-            } else {
-                return false;
-            }
-        } else {
-            return false;
-        }
+    protected boolean m_5342910(
+        ChunkAccess chunkAccess,
+        BitSet bitSet,
+        Random random,
+        BlockPos.Mutable mutable,
+        BlockPos.Mutable mutable2,
+        BlockPos.Mutable mutable3,
+        int i,
+        int j,
+        int k,
+        int l,
+        int m,
+        int n,
+        int o,
+        int p,
+        AtomicBoolean atomicBoolean
+    ) {
+        return UnderwaterCaveWorldCarver.m_9506374(this, chunkAccess, bitSet, random, mutable, i, j, k, l, m, n, o, p);
     }
 }
 

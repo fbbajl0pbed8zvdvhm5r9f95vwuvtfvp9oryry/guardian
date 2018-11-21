@@ -7,12 +7,11 @@ import java.util.Random;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class MineshaftStructure extends StructureFeature<MineshaftConfiguration> {
     public MineshaftStructure(Function<Dynamic<?>, ? extends MineshaftConfiguration> function) {
@@ -22,7 +21,7 @@ public class MineshaftStructure extends StructureFeature<MineshaftConfiguration>
     @Override
     public boolean isFeatureChunk(AbstractChunkGenerator<?> abstractChunkGenerator, Random random, int i, int j) {
         ((WorldGenRandom)random).setLargeFeatureSeed(abstractChunkGenerator.getSeed(), i, j);
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9));
         if (abstractChunkGenerator.m_6816261(biome, Feature.MINESHAFT)) {
             MineshaftConfiguration mineshaftConfiguration = abstractChunkGenerator.m_0567507(biome, Feature.MINESHAFT);
             double d = mineshaftConfiguration.probability;
@@ -33,16 +32,8 @@ public class MineshaftStructure extends StructureFeature<MineshaftConfiguration>
     }
 
     @Override
-    public boolean canGenerateStructures(WorldAccess worldAccess) {
-        return worldAccess.getData().allowStructures();
-    }
-
-    @Override
-    public StructureStart createStructure(
-        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
-    ) {
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
-        return new MineshaftStructure.Start(worldAccess, abstractChunkGenerator, worldGenRandom, i, j, biome);
+    public StructureFeature.C_5274331 createStructure() {
+        return MineshaftStructure.Start::new;
     }
 
     @Override
@@ -56,29 +47,27 @@ public class MineshaftStructure extends StructureFeature<MineshaftConfiguration>
     }
 
     public static class Start extends StructureStart {
-        private MineshaftStructure.Variant variant;
-
-        public Start() {
+        public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
+            super(structureFeature, i, j, biome, structureBox, k, l);
         }
 
-        public Start(WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
-            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
+        @Override
+        public void m_6334195(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
             MineshaftConfiguration mineshaftConfiguration = abstractChunkGenerator.m_0567507(biome, Feature.MINESHAFT);
-            this.variant = mineshaftConfiguration.variant;
-            MineshaftPieces.Room room = new MineshaftPieces.Room(0, worldGenRandom, (i << 4) + 2, (j << 4) + 2, this.variant);
+            MineshaftPieces.Room room = new MineshaftPieces.Room(0, this.f_8962140, (i << 4) + 2, (j << 4) + 2, mineshaftConfiguration.variant);
             this.pieces.add(room);
-            room.addChildren(room, this.pieces, worldGenRandom);
-            this.findBounds(worldAccess);
+            room.addChildren(room, this.pieces, this.f_8962140);
+            this.findBounds();
             if (mineshaftConfiguration.variant == MineshaftStructure.Variant.MESA) {
                 int k = -5;
-                int l = worldAccess.getSeaLevel() - this.bounds.maxY + this.bounds.getSpanY() / 2 - -5;
+                int l = abstractChunkGenerator.m_6907383() - this.bounds.maxY + this.bounds.getSpanY() / 2 - -5;
                 this.bounds.move(0, l, 0);
 
                 for (StructurePiece structurePiece : this.pieces) {
                     structurePiece.move(0, l, 0);
                 }
             } else {
-                this.moveBelowSeaLevel(worldAccess, worldGenRandom, 10);
+                this.moveBelowSeaLevel(abstractChunkGenerator.m_6907383(), this.f_8962140, 10);
             }
         }
     }

@@ -20,7 +20,7 @@ public class FixedBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Biome m_6425571(int i, int j, @Nullable Biome biome) {
+    public Biome m_6425571(int i, int j) {
         return this.biome;
     }
 

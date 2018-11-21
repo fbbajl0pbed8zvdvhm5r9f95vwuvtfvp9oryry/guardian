@@ -2,6 +2,7 @@ package net.minecraft.server.world;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.unmapped.C_5142493;
+import net.minecraft.unmapped.C_9200083;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
 import net.minecraft.world.dimension.DimensionType;
@@ -60,16 +61,27 @@ public class ReadOnlyServerWorld extends ServerWorld {
     }
 
     public ReadOnlyServerWorld init() {
-        String string = SavedVillageData.getId(this.dimension);
-        SavedVillageData savedVillageData = this.loadSavedData(DimensionType.OVERWORLD, SavedVillageData::new, string);
+        String string = C_9200083.m_2403263(this.dimension);
+        C_9200083 c_9200083 = this.loadSavedData(this.dimension.getType(), C_9200083::new, string);
+        if (c_9200083 == null) {
+            this.f_0417735 = new C_9200083(this);
+            this.setSavedData(this.dimension.getType(), string, this.f_0417735);
+        } else {
+            this.f_0417735 = c_9200083;
+            this.f_0417735.m_5077646(this);
+        }
+
+        String string2 = SavedVillageData.getId(this.dimension);
+        SavedVillageData savedVillageData = this.loadSavedData(DimensionType.OVERWORLD, SavedVillageData::new, string2);
         if (savedVillageData == null) {
             this.villages = new SavedVillageData(this);
-            this.setSavedData(DimensionType.OVERWORLD, string, this.villages);
+            this.setSavedData(DimensionType.OVERWORLD, string2, this.villages);
         } else {
             this.villages = savedVillageData;
             this.villages.setWorld(this);
         }
 
+        this.villages.m_1187681();
         return this;
     }
 

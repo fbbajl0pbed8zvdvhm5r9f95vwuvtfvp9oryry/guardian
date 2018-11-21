@@ -1,5 +1,9 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Lists;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
 import net.minecraft.util.math.Direction;
 
 public enum BlockRotation {
@@ -76,6 +80,17 @@ public enum BlockRotation {
             default:
                 return i;
         }
+    }
+
+    public static BlockRotation m_3125837(Random random) {
+        BlockRotation[] blockRotations = values();
+        return blockRotations[random.nextInt(blockRotations.length)];
+    }
+
+    public static List<BlockRotation> m_4336834(Random random) {
+        List<BlockRotation> list = Lists.newArrayList(values());
+        Collections.shuffle(list, random);
+        return list;
     }
 }
 

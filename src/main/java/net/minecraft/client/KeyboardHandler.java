@@ -295,7 +295,7 @@ public class KeyboardHandler {
                         this.minecraft.window.getWidth(),
                         this.minecraft.window.getHeight(),
                         this.minecraft.getRenderTarget(),
-                        text -> this.minecraft.submitAsync(() -> this.minecraft.gui.getChat().addMessage(text))
+                        text -> this.minecraft.execute(() -> this.minecraft.gui.getChat().addMessage(text))
                     );
                     return;
                 }

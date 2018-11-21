@@ -1,6 +1,8 @@
 package net.minecraft.world.gen.feature.decorator;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 
 public class CountDepthDecoratorConfiguration implements DecoratorConfiguration {
     public final int count;
@@ -11,6 +13,23 @@ public class CountDepthDecoratorConfiguration implements DecoratorConfiguration 
         this.count = i;
         this.baseLine = j;
         this.spread = k;
+    }
+
+    @Override
+    public <T> Dynamic<T> m_2732983(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("count"),
+                    dynamicOps.createInt(this.count),
+                    dynamicOps.createString("baseline"),
+                    dynamicOps.createInt(this.baseLine),
+                    dynamicOps.createString("spread"),
+                    dynamicOps.createInt(this.spread)
+                )
+            )
+        );
     }
 
     public static CountDepthDecoratorConfiguration m_7025407(Dynamic<?> dynamic) {

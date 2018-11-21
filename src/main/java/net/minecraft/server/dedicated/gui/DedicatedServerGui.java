@@ -48,16 +48,7 @@ public class DedicatedServerGui extends JComponent {
         jFrame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent windowEvent) {
-                dedicatedServer.stop();
-
-                while (!dedicatedServer.hasStopped()) {
-                    try {
-                        Thread.sleep(100L);
-                    } catch (InterruptedException interruptedException) {
-                        interruptedException.printStackTrace();
-                    }
-                }
-
+                dedicatedServer.stop(true);
                 System.exit(0);
             }
         });

@@ -1,26 +1,20 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.entity.EntityType;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class OceanMonumentStructure extends StructureFeature<FlowerConfiguration> {
     private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.GUARDIAN, 1, 2, 4));
@@ -70,16 +64,8 @@ public class OceanMonumentStructure extends StructureFeature<FlowerConfiguration
     }
 
     @Override
-    public boolean canGenerateStructures(WorldAccess worldAccess) {
-        return worldAccess.getData().allowStructures();
-    }
-
-    @Override
-    public StructureStart createStructure(
-        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
-    ) {
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
-        return new OceanMonumentStructure.Start(worldAccess, worldGenRandom, i, j, biome);
+    public StructureFeature.C_5274331 createStructure() {
+        return OceanMonumentStructure.Start::new;
     }
 
     @Override
@@ -98,23 +84,23 @@ public class OceanMonumentStructure extends StructureFeature<FlowerConfiguration
     }
 
     public static class Start extends StructureStart {
-        private final Set<ChunkPos> placedMonuments = Sets.newHashSet();
         private boolean initialized;
 
-        public Start() {
+        public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
+            super(structureFeature, i, j, biome, structureBox, k, l);
         }
 
-        public Start(WorldAccess worldAccess, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
-            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
-            this.init(worldAccess, worldGenRandom, i, j);
+        @Override
+        public void m_6334195(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
+            this.m_8073858(i, j);
         }
 
-        private void init(BlockView blockView, Random random, int i, int j) {
+        private void m_8073858(int i, int j) {
             int k = i * 16 - 29;
             int l = j * 16 - 29;
-            Direction direction = Direction.Plane.HORIZONTAL.pick(random);
-            this.pieces.add(new OceanMonumentPieces.OceanMonument(random, k, l, direction));
-            this.findBounds(blockView);
+            Direction direction = Direction.Plane.HORIZONTAL.pick(this.f_8962140);
+            this.pieces.add(new OceanMonumentPieces.OceanMonument(this.f_8962140, k, l, direction));
+            this.findBounds();
             this.initialized = true;
         }
 
@@ -122,44 +108,10 @@ public class OceanMonumentStructure extends StructureFeature<FlowerConfiguration
         public void postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (!this.initialized) {
                 this.pieces.clear();
-                this.init(worldAccess, random, this.getChunkX(), this.getChunkZ());
+                this.m_8073858(this.getChunkX(), this.getChunkZ());
             }
 
             super.postProcess(worldAccess, random, structureBox, chunkPos);
-        }
-
-        @Override
-        public void postPlacement(ChunkPos chunkPos) {
-            super.postPlacement(chunkPos);
-            this.placedMonuments.add(chunkPos);
-        }
-
-        @Override
-        public void writeValidityNbt(NbtCompound nbtCompound) {
-            super.writeValidityNbt(nbtCompound);
-            NbtList nbtList = new NbtList();
-
-            for (ChunkPos chunkPos : this.placedMonuments) {
-                NbtCompound nbtCompound2 = new NbtCompound();
-                nbtCompound2.putInt("X", chunkPos.x);
-                nbtCompound2.putInt("Z", chunkPos.z);
-                nbtList.add(nbtCompound2);
-            }
-
-            nbtCompound.put("Processed", nbtList);
-        }
-
-        @Override
-        public void readValidityNbt(NbtCompound nbtCompound) {
-            super.readValidityNbt(nbtCompound);
-            if (nbtCompound.contains("Processed", 9)) {
-                NbtList nbtList = nbtCompound.getList("Processed", 10);
-
-                for (int i = 0; i < nbtList.size(); i++) {
-                    NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                    this.placedMonuments.add(new ChunkPos(nbtCompound2.getInt("X"), nbtCompound2.getInt("Z")));
-                }
-            }
         }
     }
 }

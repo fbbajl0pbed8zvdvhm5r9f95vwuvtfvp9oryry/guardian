@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.unmapped.C_8814697;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.carver.AbstractWorldCarver;
@@ -46,6 +47,7 @@ public final class DesertBiome extends Biome {
                 .setParent(null)
         );
         this.addStructure(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.SANDSTONE));
+        this.addStructure(Feature.f_1389645, new C_8814697(0.004));
         this.addStructure(Feature.DESERT_TEMPLE, Configuration.NONE);
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, Configuration.NONE);
@@ -265,7 +267,6 @@ public final class DesertBiome extends Biome {
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE, 19, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE_VILLAGER, 1, 1, 1));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.HUSK, 80, 4, 4));
-        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.f_8352723, 1, 1, 1));
     }
 }
 

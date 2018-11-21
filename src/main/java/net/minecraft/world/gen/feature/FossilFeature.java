@@ -6,6 +6,7 @@ import java.util.function.Function;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_5922123;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
@@ -62,7 +63,11 @@ public class FossilFeature extends Feature<FlowerConfiguration> {
         StructureBox structureBox = new StructureBox(
             chunkPos.getMinBlockPosX(), 0, chunkPos.getMinBlockPosZ(), chunkPos.getMaxBlockPosX(), 256, chunkPos.getMaxBlockPosZ()
         );
-        StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings().setRotation(blockRotation).setBox(structureBox).setRandom(random2);
+        StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
+            .setRotation(blockRotation)
+            .setBox(structureBox)
+            .setRandom(random2)
+            .m_7252936(C_5922123.f_6656145);
         BlockPos blockPos2 = structureTemplate.getSize(blockRotation);
         int j = random2.nextInt(16 - blockPos2.getX());
         int k = random2.nextInt(16 - blockPos2.getZ());
@@ -76,9 +81,12 @@ public class FossilFeature extends Feature<FlowerConfiguration> {
 
         int o = Math.max(l - 15 - random2.nextInt(10), 10);
         BlockPos blockPos3 = structureTemplate.getZeroPositionWithTransform(blockPos.add(j, o, k), BlockMirror.NONE, blockRotation);
-        structurePlaceSettings.m_0260519().m_7252936(new BlockRotProcessor(0.9F));
+        BlockRotProcessor blockRotProcessor = new BlockRotProcessor(0.9F);
+        structurePlaceSettings.m_0260519().m_7252936(blockRotProcessor);
         structureTemplate.place(worldAccess, blockPos3, structurePlaceSettings, 4);
-        structurePlaceSettings.m_0260519().m_7252936(new BlockRotProcessor(0.1F));
+        structurePlaceSettings.m_6699630(blockRotProcessor);
+        BlockRotProcessor blockRotProcessor2 = new BlockRotProcessor(0.1F);
+        structurePlaceSettings.m_0260519().m_7252936(blockRotProcessor2);
         structureTemplate2.place(worldAccess, blockPos3, structurePlaceSettings, 4);
         return true;
     }

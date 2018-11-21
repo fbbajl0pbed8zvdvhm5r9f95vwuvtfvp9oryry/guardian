@@ -1,6 +1,8 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 
@@ -15,6 +17,25 @@ public class C_7604176 implements DecoratorConfiguration {
         this.f_5348897 = d;
         this.f_5125955 = e;
         this.f_6863579 = type;
+    }
+
+    @Override
+    public <T> Dynamic<T> m_2732983(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("noise_to_count_ratio"),
+                    dynamicOps.createInt(this.f_0754083),
+                    dynamicOps.createString("noise_factor"),
+                    dynamicOps.createDouble(this.f_5348897),
+                    dynamicOps.createString("noise_offset"),
+                    dynamicOps.createDouble(this.f_5125955),
+                    dynamicOps.createString("heightmap"),
+                    dynamicOps.createString(this.f_6863579.getId())
+                )
+            )
+        );
     }
 
     public static C_7604176 m_6226255(Dynamic<?> dynamic) {

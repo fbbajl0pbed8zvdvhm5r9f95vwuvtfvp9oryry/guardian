@@ -4,19 +4,18 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.Dynamic;
 import java.util.BitSet;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
 public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
     public UnderwaterCaveWorldCarver(Function<Dynamic<?>, ? extends ProbabilityFeatureConfiguration> function) {
-        super(function);
+        super(function, 256);
         this.replaceable = ImmutableSet.of(
             Blocks.STONE,
             Blocks.GRANITE,
@@ -59,75 +58,58 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
     }
 
     @Override
-    public boolean m_5339150(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
-        return random.nextFloat() <= probabilityFeatureConfiguration.probability;
+    protected boolean hasLiquid(ChunkAccess chunkAccess, int i, int j, int k, int l, int m, int n, int o, int p) {
+        return false;
     }
 
     @Override
-    protected boolean carve(WorldAccess worldAccess, long l, int i, int j, double d, double e, double f, double g, double h, BitSet bitSet) {
-        Random random = new Random(l + i + j);
-        double k = i * 16 + 8;
-        double m = j * 16 + 8;
-        if (!(d < k - 16.0 - g * 2.0) && !(f < m - 16.0 - g * 2.0) && !(d > k + 16.0 + g * 2.0) && !(f > m + 16.0 + g * 2.0)) {
-            int n = Math.max(MathHelper.floor(d - g) - i * 16 - 1, 0);
-            int o = Math.min(MathHelper.floor(d + g) - i * 16 + 1, 16);
-            int p = Math.max(MathHelper.floor(e - h) - 1, 1);
-            int q = Math.min(MathHelper.floor(e + h) + 1, 248);
-            int r = Math.max(MathHelper.floor(f - g) - j * 16 - 1, 0);
-            int s = Math.min(MathHelper.floor(f + g) - j * 16 + 1, 16);
-            boolean bl = false;
-            BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-            for (int t = n; t < o; t++) {
-                int u = t + i * 16;
-                double v = (u + 0.5 - d) / g;
-
-                for (int w = r; w < s; w++) {
-                    int x = w + j * 16;
-                    double y = (x + 0.5 - f) / g;
-                    if (!(v * v + y * y >= 1.0)) {
-                        for (int z = q; z > p; z--) {
-                            double ab = (z - 0.5 - e) / h;
-                            if (!(ab <= -0.7) && !(v * v + ab * ab + y * y >= 1.0)) {
-                                bl |= m_9506374(this, worldAccess, i, j, bitSet, random, mutable, t, u, w, x, z);
-                            }
-                        }
-                    }
-                }
-            }
-
-            return bl;
-        } else {
-            return false;
-        }
-    }
-
-    protected static boolean m_9506374(
-        AbstractWorldCarver<?> abstractWorldCarver,
-        WorldAccess worldAccess,
-        int i,
-        int j,
+    protected boolean m_5342910(
+        ChunkAccess chunkAccess,
         BitSet bitSet,
         Random random,
         BlockPos.Mutable mutable,
+        BlockPos.Mutable mutable2,
+        BlockPos.Mutable mutable3,
+        int i,
+        int j,
         int k,
         int l,
         int m,
         int n,
-        int o
+        int o,
+        int p,
+        AtomicBoolean atomicBoolean
     ) {
-        if (o >= worldAccess.getSeaLevel()) {
+        return m_9506374(this, chunkAccess, bitSet, random, mutable, i, j, k, l, m, n, o, p);
+    }
+
+    protected static boolean m_9506374(
+        AbstractWorldCarver<?> abstractWorldCarver,
+        ChunkAccess chunkAccess,
+        BitSet bitSet,
+        Random random,
+        BlockPos.Mutable mutable,
+        int i,
+        int j,
+        int k,
+        int l,
+        int m,
+        int n,
+        int o,
+        int p
+    ) {
+        if (o >= i) {
             return false;
         }
 
-        int p = k | m << 4 | o << 8;
-        if (bitSet.get(p)) {
+        int q = n | p << 4 | o << 8;
+        if (bitSet.get(q)) {
             return false;
         }
 
-        bitSet.set(p);
-        mutable.set(l, o, n);
-        BlockState blockState = worldAccess.getBlockState(mutable);
+        bitSet.set(q);
+        mutable.set(l, o, m);
+        BlockState blockState = chunkAccess.getBlockState(mutable);
         if (!abstractWorldCarver.canReplace(blockState)) {
             return false;
         }
@@ -135,35 +117,35 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
         if (o == 10) {
             float f = random.nextFloat();
             if (f < 0.25) {
-                worldAccess.setBlockState(mutable, Blocks.MAGMA.defaultState(), 2);
-                worldAccess.getBlockTicks().scheduleTick(mutable, Blocks.MAGMA, 0);
+                chunkAccess.setBlockState(mutable, Blocks.MAGMA.defaultState(), false);
+                chunkAccess.getBlockTicks().scheduleTick(mutable, Blocks.MAGMA, 0);
             } else {
-                worldAccess.setBlockState(mutable, Blocks.OBSIDIAN.defaultState(), 2);
+                chunkAccess.setBlockState(mutable, Blocks.OBSIDIAN.defaultState(), false);
             }
 
             return true;
         } else {
             if (o < 10) {
-                worldAccess.setBlockState(mutable, Blocks.LAVA.defaultState(), 2);
+                chunkAccess.setBlockState(mutable, Blocks.LAVA.defaultState(), false);
                 return false;
             }
 
             boolean bl = false;
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                int q = l + direction.getOffsetX();
-                int r = n + direction.getOffsetZ();
-                if (q >> 4 != i || r >> 4 != j || worldAccess.getBlockState(mutable.set(q, o, r)).isAir()) {
-                    worldAccess.setBlockState(mutable, WATER.getLegacyBlockState(), 2);
-                    worldAccess.getFluidTicks().scheduleTick(mutable, WATER.getFluid(), 0);
+                int r = l + direction.getOffsetX();
+                int s = m + direction.getOffsetZ();
+                if (r >> 4 != j || s >> 4 != k || chunkAccess.getBlockState(mutable.set(r, o, s)).isAir()) {
+                    chunkAccess.setBlockState(mutable, WATER.getLegacyBlockState(), false);
+                    chunkAccess.getFluidTicks().scheduleTick(mutable, WATER.getFluid(), 0);
                     bl = true;
                     break;
                 }
             }
 
-            mutable.set(l, o, n);
+            mutable.set(l, o, m);
             if (!bl) {
-                worldAccess.setBlockState(mutable, WATER.getLegacyBlockState(), 2);
+                chunkAccess.setBlockState(mutable, WATER.getLegacyBlockState(), false);
                 return true;
             } else {
                 return true;

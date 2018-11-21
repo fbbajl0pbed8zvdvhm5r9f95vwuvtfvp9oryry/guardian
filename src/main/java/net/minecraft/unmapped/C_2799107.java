@@ -1,8 +1,11 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
@@ -19,6 +22,27 @@ public class C_2799107 implements Configuration {
         this.f_8513783 = bl;
         this.f_4527547 = list;
         this.f_4326497 = blockPos;
+    }
+
+    @Override
+    public <T> Dynamic<T> m_0420110(DynamicOps<T> dynamicOps) {
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("crystalInvulnerable"),
+                    dynamicOps.createBoolean(this.f_8513783),
+                    dynamicOps.createString("spikes"),
+                    dynamicOps.createList(this.f_4527547.stream().map(c_2547748 -> c_2547748.m_8864395(dynamicOps).getValue())),
+                    dynamicOps.createString("crystalBeamTarget"),
+                    this.f_4326497 == null
+                        ? dynamicOps.createList(Stream.empty())
+                        : dynamicOps.createList(
+                            IntStream.of(this.f_4326497.getX(), this.f_4326497.getY(), this.f_4326497.getZ()).mapToObj(dynamicOps::createInt)
+                        )
+                )
+            )
+        );
     }
 
     public static <T> C_2799107 m_4538967(Dynamic<T> dynamic) {

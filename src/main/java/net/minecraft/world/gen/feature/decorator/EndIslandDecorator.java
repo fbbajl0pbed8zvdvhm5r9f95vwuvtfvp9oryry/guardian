@@ -3,8 +3,11 @@ package net.minecraft.world.gen.feature.decorator;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -155,6 +158,16 @@ public class EndIslandDecorator extends Feature<C_2799107> {
 
         public Box m_9269918() {
             return this.f_3527244;
+        }
+
+        <T> Dynamic<T> m_8864395(DynamicOps<T> dynamicOps) {
+            Builder<T, T> builder = ImmutableMap.builder();
+            builder.put(dynamicOps.createString("centerX"), dynamicOps.createInt(this.f_1565504));
+            builder.put(dynamicOps.createString("centerZ"), dynamicOps.createInt(this.f_8751483));
+            builder.put(dynamicOps.createString("radius"), dynamicOps.createInt(this.f_7337916));
+            builder.put(dynamicOps.createString("height"), dynamicOps.createInt(this.f_6110661));
+            builder.put(dynamicOps.createString("guarded"), dynamicOps.createBoolean(this.f_5869724));
+            return new Dynamic<>(dynamicOps, dynamicOps.createMap(builder.build()));
         }
 
         public static <T> EndIslandDecorator.C_2547748 m_5009190(Dynamic<T> dynamic) {

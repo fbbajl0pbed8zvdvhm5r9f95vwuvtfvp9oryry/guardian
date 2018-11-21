@@ -34,10 +34,12 @@ import net.minecraft.potion.Potions;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_3095931;
+import net.minecraft.unmapped.C_4147749;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-public class WitchEntity extends MonsterEntity implements RangedAttackMob {
+public class WitchEntity extends C_3095931 implements RangedAttackMob {
     private static final UUID DRINKING_SPEED_PENALTY_UUID = UUID.fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E");
     private static final AttributeModifier DRINKING_SPEED_PENALTY = new AttributeModifier(
             DRINKING_SPEED_PENALTY_UUID, "Drinking speed penalty", -0.25, AttributeModifier.C_7000130.f_2317834
@@ -53,13 +55,16 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     protected void initGoals() {
+        super.initGoals();
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
         this.goalSelector.addGoal(2, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(3, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new RevengeGoal(this));
-        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+        this.targetSelector.addGoal(1, new RevengeGoal(this, C_3095931.class));
+        this.targetSelector
+            .addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, playerEntity -> playerEntity != null && this.m_7319228()));
+        this.targetSelector.addGoal(2, new C_4147749<>(this, C_3095931.class, true));
     }
 
     @Override
@@ -224,6 +229,15 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public void setAggressive(boolean bl) {
+    }
+
+    @Override
+    public void m_9948230(int i, boolean bl) {
+    }
+
+    @Override
+    protected boolean m_2709692() {
+        return false;
     }
 }
 

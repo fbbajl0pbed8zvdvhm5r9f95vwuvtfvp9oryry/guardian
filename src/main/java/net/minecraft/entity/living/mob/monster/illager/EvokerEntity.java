@@ -138,6 +138,10 @@ public class EvokerEntity extends IllagerSpellcaster {
         return SoundEvents.ENTITY_EVOCATION_ILLAGER_CAST_SPELL;
     }
 
+    @Override
+    public void m_9948230(int i, boolean bl) {
+    }
+
     class FangsSpellGoal extends IllagerSpellcaster.SpellGoal {
         private FangsSpellGoal() {
         }

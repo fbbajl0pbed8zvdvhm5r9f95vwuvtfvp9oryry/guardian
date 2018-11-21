@@ -1,8 +1,8 @@
 package net.minecraft.world.gen.chunk;
 
-import java.util.BitSet;
 import java.util.List;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.unmapped.C_8133245;
 import net.minecraft.unmapped.C_8737174;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
@@ -10,10 +10,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -34,31 +32,13 @@ public class OverworldChunkGenerator extends C_8737174<OverworldGeneratorSetting
     private final PerlinNoise f_3015534;
     private final boolean f_2876389;
     private final PhantomSpawner phantomSpawner = new PhantomSpawner();
+    private final C_8133245 f_4202050 = new C_8133245();
 
     public OverworldChunkGenerator(WorldAccess worldAccess, BiomeSource biomeSource, OverworldGeneratorSettings overworldGeneratorSettings) {
         super(worldAccess, biomeSource, 4, 8, 256, overworldGeneratorSettings, true);
         this.f_4890978.consumeCount(2620);
         this.f_3015534 = new PerlinNoise(this.f_4890978, 16);
         this.f_2876389 = worldAccess.getData().getGeneratorType() == WorldGeneratorType.AMPLIFIED;
-    }
-
-    @Override
-    protected void m_6318238(ChunkAccess chunkAccess) {
-        BitSet bitSet = chunkAccess.getNoiseMask();
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-        for (int i = 0; i < 16; i++) {
-            for (int j = 0; j < 16; j++) {
-                for (int k = 0; k < 256; k++) {
-                    mutable.set(i, k, j);
-                    if (bitSet.get(i | j << 4 | k << 8)) {
-                        chunkAccess.setBlockState(mutable, this.f_7860996, false);
-                    } else if (k < this.world.getSeaLevel()) {
-                        chunkAccess.setBlockState(mutable, this.f_2634872, false);
-                    }
-                }
-            }
-        }
     }
 
     @Override
@@ -72,14 +52,14 @@ public class OverworldChunkGenerator extends C_8737174<OverworldGeneratorSetting
     }
 
     @Override
-    protected void m_0245893(double[] ds, int i, int j, int k) {
+    protected void m_0245893(double[] ds, int i, int j) {
         double d = 684.412F;
         double e = 684.412F;
         double f = 8.555149841308594;
         double g = 4.277574920654297;
-        int l = -10;
-        int m = 3;
-        this.m_9321027(ds, i, j, k, 684.412F, 684.412F, 8.555149841308594, 4.277574920654297, 3, -10);
+        int k = -10;
+        int l = 3;
+        this.m_9321027(ds, i, j, 684.412F, 684.412F, 8.555149841308594, 4.277574920654297, 3, -10);
     }
 
     @Override
@@ -162,8 +142,14 @@ public class OverworldChunkGenerator extends C_8737174<OverworldGeneratorSetting
             if (mobCategory == MobCategory.CREATURE) {
                 return Feature.WITCH_HUT.m_9055656();
             }
-        } else if (mobCategory == MobCategory.MONSTER && Feature.OCEAN_MONUMENT.isInsideBounds(this.world, blockPos)) {
-            return Feature.OCEAN_MONUMENT.getSpawnEntries();
+        } else if (mobCategory == MobCategory.MONSTER) {
+            if (Feature.f_1389645.isInsideBounds(this.world, blockPos)) {
+                return Feature.f_1389645.getSpawnEntries();
+            }
+
+            if (Feature.OCEAN_MONUMENT.isInsideBounds(this.world, blockPos)) {
+                return Feature.OCEAN_MONUMENT.getSpawnEntries();
+            }
         }
 
         return super.m_6970926(mobCategory, blockPos);
@@ -172,6 +158,7 @@ public class OverworldChunkGenerator extends C_8737174<OverworldGeneratorSetting
     @Override
     public void m_2645757(World world, boolean bl, boolean bl2) {
         this.phantomSpawner.tick(world, bl, bl2);
+        this.f_4202050.m_5402306(world, bl, bl2);
     }
 
     @Override
@@ -180,8 +167,8 @@ public class OverworldChunkGenerator extends C_8737174<OverworldGeneratorSetting
     }
 
     @Override
-    public int m_6907383(WorldView worldView) {
-        return worldView.getSeaLevel() - 1;
+    public int m_6907383() {
+        return 63;
     }
 }
 

@@ -16,10 +16,12 @@ import net.minecraft.util.math.Direction;
 public class BuiltInModel implements BakedModel {
     private final ModelTransformations transformations;
     private final ItemOverrides overrides;
+    private final TextureAtlasSprite f_6963052;
 
-    public BuiltInModel(ModelTransformations modelTransformations, ItemOverrides itemOverrides) {
+    public BuiltInModel(ModelTransformations modelTransformations, ItemOverrides itemOverrides, TextureAtlasSprite textureAtlasSprite) {
         this.transformations = modelTransformations;
         this.overrides = itemOverrides;
+        this.f_6963052 = textureAtlasSprite;
     }
 
     @Override
@@ -44,7 +46,7 @@ public class BuiltInModel implements BakedModel {
 
     @Override
     public TextureAtlasSprite getParticleIcon() {
-        return null;
+        return this.f_6963052;
     }
 
     @Override

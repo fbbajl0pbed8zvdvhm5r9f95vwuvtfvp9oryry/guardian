@@ -10,14 +10,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
-import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
     private boolean positionsFound;
@@ -56,24 +54,18 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     @Override
-    public boolean canGenerateStructures(WorldAccess worldAccess) {
-        return worldAccess.getData().allowStructures();
-    }
+    public StructureFeature.C_5274331 createStructure() {
+        return (structureFeature, i, j, biome, structureBox, k, l) -> {
+            int m = 0;
+            StrongholdStructure.Start start = new StrongholdStructure.Start(this, i, j, biome, StructureBox.infinite(), k, l + m++);
 
-    @Override
-    public StructureStart createStructure(
-        WorldAccess worldAccess, AbstractChunkGenerator<?> abstractChunkGenerator, WorldGenRandom worldGenRandom, int i, int j
-    ) {
-        Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
-        int k = 0;
-        StrongholdStructure.Start start = new StrongholdStructure.Start(worldAccess, worldGenRandom, i, j, biome, k++);
+            while (start.getPieces().isEmpty() || ((StrongholdPieces.Start)start.getPieces().get(0)).endPortalRoom == null) {
+                start = new StrongholdStructure.Start(this, i, j, biome, StructureBox.infinite(), k, l + m++);
+            }
 
-        while (start.getPieces().isEmpty() || ((StrongholdPieces.Start)start.getPieces().get(0)).endPortalRoom == null) {
-            start = new StrongholdStructure.Start(worldAccess, worldGenRandom, i, j, biome, k++);
-        }
-
-        this.f_7790822.add(start);
-        return start;
+            this.f_7790822.add(start);
+            return start;
+        };
     }
 
     @Override
@@ -180,25 +172,26 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
     }
 
     public static class Start extends StructureStart {
-        public Start() {
+        public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
+            super(structureFeature, i, j, biome, structureBox, k, l);
         }
 
-        public Start(WorldAccess worldAccess, WorldGenRandom worldGenRandom, int i, int j, Biome biome, int k) {
-            super(i, j, biome, worldGenRandom, worldAccess.getSeed() + k);
+        @Override
+        public void m_6334195(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
             StrongholdPieces.resetWeights();
-            StrongholdPieces.Start start = new StrongholdPieces.Start(0, worldGenRandom, (i << 4) + 2, (j << 4) + 2);
+            StrongholdPieces.Start start = new StrongholdPieces.Start(this.f_8962140, (i << 4) + 2, (j << 4) + 2);
             this.pieces.add(start);
-            start.addChildren(start, this.pieces, worldGenRandom);
+            start.addChildren(start, this.pieces, this.f_8962140);
             List<StructurePiece> list = start.children;
 
             while (!list.isEmpty()) {
-                int l = worldGenRandom.nextInt(list.size());
-                StructurePiece structurePiece = list.remove(l);
-                structurePiece.addChildren(start, this.pieces, worldGenRandom);
+                int k = this.f_8962140.nextInt(list.size());
+                StructurePiece structurePiece = list.remove(k);
+                structurePiece.addChildren(start, this.pieces, this.f_8962140);
             }
 
-            this.findBounds(worldAccess);
-            this.moveBelowSeaLevel(worldAccess, worldGenRandom, 10);
+            this.findBounds();
+            this.moveBelowSeaLevel(abstractChunkGenerator.m_6907383(), this.f_8962140, 10);
         }
     }
 }
