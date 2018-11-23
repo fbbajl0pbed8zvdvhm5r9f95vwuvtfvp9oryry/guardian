@@ -29,7 +29,7 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
     private int bits;
     private final ReentrantLock lock = new ReentrantLock();
 
-    private void acquire() {
+    public void acquire() {
         if (this.lock.isLocked() && !this.lock.isHeldByCurrentThread()) {
             String string = Thread.getAllStackTraces()
                 .keySet()
@@ -50,7 +50,7 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
         this.lock.lock();
     }
 
-    private void release() {
+    public void release() {
         this.lock.unlock();
     }
 
@@ -111,6 +111,10 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
         T object2 = this.m_7724367(getIndex(i, j, k), object);
         this.release();
         return object2;
+    }
+
+    public T m_0612898(int i, int j, int k, T object) {
+        return this.m_7724367(getIndex(i, j, k), object);
     }
 
     protected T m_7724367(int i, T object) {

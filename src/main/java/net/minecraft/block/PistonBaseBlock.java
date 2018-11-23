@@ -76,6 +76,11 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
+    public boolean isSolid(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
+
+    @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
         if (!world.isClient) {
             this.checkExtended(world, blockPos, blockState);

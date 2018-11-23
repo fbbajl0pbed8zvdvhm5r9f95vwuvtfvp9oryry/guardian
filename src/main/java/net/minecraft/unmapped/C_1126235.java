@@ -11,7 +11,7 @@ public abstract class C_1126235 {
     private int f_8132522;
     private volatile boolean f_4774877;
 
-    protected C_1126235(int i, int j, final int k) {
+    protected C_1126235(int i, final int j, final int k) {
         if (i >= 254) {
             throw new IllegalArgumentException("Level count must be < 254.");
         }
@@ -20,7 +20,14 @@ public abstract class C_1126235 {
         this.f_4837674 = new LongLinkedOpenHashSet[i];
 
         for (int l = 0; l < i; l++) {
-            this.f_4837674[l] = new LongLinkedOpenHashSet(j, 0.5F);
+            this.f_4837674[l] = new LongLinkedOpenHashSet(j, 0.5F) {
+                @Override
+                protected void rehash(int i) {
+                    if (i > j) {
+                        super.rehash(i);
+                    }
+                }
+            };
         }
 
         this.f_1993126 = new Long2ByteOpenHashMap(k, 0.5F) {

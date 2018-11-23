@@ -1,5 +1,6 @@
 package net.minecraft.server.network.handler;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.network.Connection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
@@ -22,12 +23,12 @@ public class RemoteHandshakeNetworkHandler implements ServerHandshakePacketHandl
         switch (handshakeC2SPacket.getUsername()) {
             case LOGIN:
                 this.connection.setProtocol(NetworkProtocol.LOGIN);
-                if (handshakeC2SPacket.getVersion() > 446) {
-                    Text text = new TranslatableText("multiplayer.disconnect.outdated_server", "18w47a");
+                if (handshakeC2SPacket.getVersion() > SharedConstants.m_0171173().getProtocolVersion()) {
+                    Text text = new TranslatableText("multiplayer.disconnect.outdated_server", SharedConstants.m_0171173().getName());
                     this.connection.send(new LoginFailS2CPacket(text));
                     this.connection.disconnect(text);
-                } else if (handshakeC2SPacket.getVersion() < 446) {
-                    Text text2 = new TranslatableText("multiplayer.disconnect.outdated_client", "18w47a");
+                } else if (handshakeC2SPacket.getVersion() < SharedConstants.m_0171173().getProtocolVersion()) {
+                    Text text2 = new TranslatableText("multiplayer.disconnect.outdated_client", SharedConstants.m_0171173().getName());
                     this.connection.send(new LoginFailS2CPacket(text2));
                     this.connection.disconnect(text2);
                 } else {

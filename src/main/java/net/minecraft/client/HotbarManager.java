@@ -5,6 +5,7 @@ import com.mojang.datafixers.DataFixer;
 import java.io.File;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
@@ -52,7 +53,7 @@ public class HotbarManager {
     public void save() {
         try {
             NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1912);
+            nbtCompound.putInt("DataVersion", SharedConstants.m_0171173().getWorldVersion());
 
             for (int i = 0; i < 9; i++) {
                 nbtCompound.put(String.valueOf(i), this.get(i).toNbt());

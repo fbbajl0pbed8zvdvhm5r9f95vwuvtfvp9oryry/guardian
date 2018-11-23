@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
@@ -44,7 +45,7 @@ public class SavedDataStorage {
                 File file = this.storage.getDataFile(this.dimension, string);
                 if (file != null && file.exists()) {
                     savedData = function.apply(string);
-                    savedData.readNbt(fixData(this.storage, this.dimension, string, 1912).getCompound("data"));
+                    savedData.readNbt(fixData(this.storage, this.dimension, string, SharedConstants.m_0171173().getWorldVersion()).getCompound("data"));
                     this.savedDataById.put(string, savedData);
                 }
             } catch (Exception exception) {
@@ -138,7 +139,7 @@ public class SavedDataStorage {
                 if (file != null) {
                     NbtCompound nbtCompound = new NbtCompound();
                     nbtCompound.put("data", savedData.writeNbt(new NbtCompound()));
-                    nbtCompound.putInt("DataVersion", 1912);
+                    nbtCompound.putInt("DataVersion", SharedConstants.m_0171173().getWorldVersion());
                     FileOutputStream fileOutputStream = new FileOutputStream(file);
                     NbtIo.writeCompressed(nbtCompound, fileOutputStream);
                     fileOutputStream.close();

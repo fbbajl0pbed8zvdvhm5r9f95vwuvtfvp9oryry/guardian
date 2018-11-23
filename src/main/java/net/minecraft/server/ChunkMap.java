@@ -8,7 +8,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -31,7 +30,6 @@ public class ChunkMap extends C_5079592 implements C_1531917, AutoCloseable {
     private final Queue<Runnable> f_8934829 = Queues.newConcurrentLinkedQueue();
     private final BlockingQueue<Runnable> f_4214071;
     private final ExecutorService f_8402192;
-    private volatile CompletableFuture<Void> f_3197379 = CompletableFuture.completedFuture(null);
     private final Consumer<Collection<Runnable>> f_3522464;
 
     public ChunkMap(C_4983465 c_4983465, Consumer<Collection<Runnable>> consumer, boolean bl) {
@@ -48,8 +46,8 @@ public class ChunkMap extends C_5079592 implements C_1531917, AutoCloseable {
         );
     }
 
-    protected CompletableFuture<Void> m_9888070() {
-        if (this.f_3197379.isDone() && (!this.f_8934829.isEmpty() || !this.f_8783648.isEmpty() || !this.f_8795470.isEmpty() || super.m_9257012())) {
+    protected void m_9888070() {
+        if (!this.f_8934829.isEmpty() || !this.f_8783648.isEmpty() || !this.f_8795470.isEmpty() || super.m_9257012()) {
             Queue<Runnable> queue = new ArrayDeque<>(this.f_8934829.size());
 
             Runnable runnable;
@@ -69,10 +67,8 @@ public class ChunkMap extends C_5079592 implements C_1531917, AutoCloseable {
 
             this.m_6588904(Integer.MAX_VALUE, true, true);
             list.forEach(this.f_8402192::execute);
-            this.f_3197379 = CompletableFuture.runAsync(() -> this.f_3522464.accept(queue), this.f_8402192);
+            this.f_8402192.execute(() -> this.f_3522464.accept(queue));
         }
-
-        return this.f_3197379;
     }
 
     @Override

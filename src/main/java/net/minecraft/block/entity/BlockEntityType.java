@@ -71,7 +71,9 @@ public class BlockEntityType<T extends BlockEntity> {
         Type<?> type = null;
 
         try {
-            type = DataFixes.getDataFixer().getSchema(DataFixUtils.makeKey(1912)).getChoiceType(TypeReferences.BLOCK_ENTITY, string);
+            type = DataFixes.getDataFixer()
+                .getSchema(DataFixUtils.makeKey(SharedConstants.m_0171173().getWorldVersion()))
+                .getChoiceType(TypeReferences.BLOCK_ENTITY, string);
         } catch (IllegalStateException illegalStateException) {
             if (SharedConstants.isDevelopment) {
                 throw illegalStateException;

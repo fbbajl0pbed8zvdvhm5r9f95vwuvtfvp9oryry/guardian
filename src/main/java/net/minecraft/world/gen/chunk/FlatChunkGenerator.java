@@ -6,7 +6,6 @@ import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.unmapped.C_1379403;
 import net.minecraft.unmapped.C_3152949;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -111,8 +110,8 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     public void m_6318238(WorldAccess worldAccess, ChunkAccess chunkAccess) {
         BlockState[] blockStates = this.config.getBlocks();
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        HeightMap heightMap = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
-        HeightMap heightMap2 = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+        HeightMap heightMap = ((ProtoChunk)chunkAccess).getHeightMap(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
+        HeightMap heightMap2 = ((ProtoChunk)chunkAccess).getHeightMap(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
 
         for (int i = 0; i < blockStates.length; i++) {
             BlockState blockState = blockStates[i];
@@ -134,7 +133,7 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
 
         for (int k = blockStates.length - 1; k >= 0; k--) {
             BlockState blockState = blockStates[k];
-            if (blockState != null && type.m_0461588().test(blockState, C_1379403.f_4875439, BlockPos.ORIGIN)) {
+            if (blockState != null && type.m_0461588().test(blockState)) {
                 return k + 1;
             }
         }

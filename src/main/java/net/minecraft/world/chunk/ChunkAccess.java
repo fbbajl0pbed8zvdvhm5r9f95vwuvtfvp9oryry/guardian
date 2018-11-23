@@ -72,10 +72,9 @@ public interface ChunkAccess extends C_0983367 {
 
     Collection<Entry<HeightMap.Type, HeightMap>> getHeightMapTypes();
 
-    @Nullable
-    HeightMap getHeightMap(HeightMap.Type type);
-
     void setHeightMap(HeightMap.Type type, long[] ls);
+
+    HeightMap getHeightMap(HeightMap.Type type);
 
     int getHeight(HeightMap.Type type, int i, int j);
 
@@ -125,10 +124,6 @@ public interface ChunkAccess extends C_0983367 {
     }
 
     default void setBiomes(Biome[] biomes) {
-        throw new UnsupportedOperationException();
-    }
-
-    default void addHeightMaps(HeightMap.Type... types) {
         throw new UnsupportedOperationException();
     }
 

@@ -3,6 +3,8 @@ package net.minecraft.realms;
 import java.lang.reflect.Constructor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
+import net.minecraft.Version;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.LiteralText;
@@ -71,13 +73,17 @@ public class RealmsBridge extends RealmsScreen {
                 new C_9764232(
                     () -> Minecraft.getInstance().openScreen(this.previousScreen),
                     new LiteralText(""),
-                    new TranslatableText("realms.missing.snapshot.error.text")
+                    new TranslatableText(SharedConstants.m_0171173().isStable() ? "realms.missing.module.error.text" : "realms.missing.snapshot.error.text")
                 )
             );
     }
 
     public static String getVersionString() {
-        return "18w47a";
+        return SharedConstants.m_0171173().getName();
+    }
+
+    public static Version getCurrentVersion() {
+        return SharedConstants.m_0171173();
     }
 }
 

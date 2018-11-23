@@ -31,6 +31,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.advancement.criterion.Criterion;
 import net.minecraft.advancement.criterion.CriterionProgress;
 import net.minecraft.advancement.criterion.CriterionTrigger;
@@ -131,7 +132,9 @@ public class PlayerAdvancements {
                     dynamic = dynamic.set("DataVersion", dynamic.createInt(1343));
                 }
 
-                dynamic = this.server.getDataFixerUpper().update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.getInt("DataVersion"), 1912);
+                dynamic = this.server
+                    .getDataFixerUpper()
+                    .update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.getInt("DataVersion"), SharedConstants.m_0171173().getWorldVersion());
                 dynamic = dynamic.remove("DataVersion");
                 Map<Identifier, AdvancementProgress> map = GSON.getAdapter(TYPE_TOKEN).fromJsonTree(dynamic.getValue());
                 if (map == null) {
@@ -175,7 +178,7 @@ public class PlayerAdvancements {
         }
 
         JsonElement jsonElement = GSON.toJsonTree(map);
-        jsonElement.getAsJsonObject().addProperty("DataVersion", 1912);
+        jsonElement.getAsJsonObject().addProperty("DataVersion", SharedConstants.m_0171173().getWorldVersion());
 
         try (
             OutputStream outputStream = new FileOutputStream(this.file);

@@ -94,7 +94,7 @@ public abstract class C_3095931 extends C_4118253 {
 
     @Override
     public boolean m_5378526() {
-        return this.m_7319228();
+        return !this.m_7319228();
     }
 
     public void m_6656620(C_1227692 c_1227692) {

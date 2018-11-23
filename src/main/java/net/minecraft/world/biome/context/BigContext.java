@@ -16,6 +16,19 @@ public interface BigContext<R extends Area> extends Context {
         return this.createResult(pixelTransformer);
     }
 
-    int pickInt(int... is);
+    default int m_7551845(int i, int j) {
+        return this.nextInt(2) == 0 ? i : j;
+    }
+
+    default int m_3526220(int i, int j, int k, int l) {
+        int m = this.nextInt(4);
+        if (m == 0) {
+            return i;
+        } else if (m == 1) {
+            return j;
+        } else {
+            return m == 2 ? k : l;
+        }
+    }
 }
 

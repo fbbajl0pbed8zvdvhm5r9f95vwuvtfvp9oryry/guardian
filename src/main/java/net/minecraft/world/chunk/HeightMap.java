@@ -1,23 +1,22 @@
 package net.minecraft.world.chunk;
 
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectList;
+import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Map;
-import javax.annotation.Nullable;
+import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockPredicate;
-import net.minecraft.world.BlockTagPredicate;
-import net.minecraft.world.NotLiquidPredicate;
-import net.minecraft.world.NotMotionBlockingNotLiquidPredicate;
-import net.minecraft.world.NotMotionBlockingPredicate;
-import net.minecraft.world.Predicate;
-import net.minecraft.world.Predicates;
 
 public class HeightMap {
+    private static final Predicate<BlockState> f_4698801 = blockState -> true;
+    private static final Predicate<BlockState> f_7628602 = blockState -> blockState.getMaterial().blocksMovement();
     private final BitStorage data = new BitStorage(9, 256);
     private final Predicate<BlockState> isOpaque;
     private final ChunkAccess chunk;
@@ -27,53 +26,73 @@ public class HeightMap {
         this.chunk = chunkAccess;
     }
 
-    public HeightMap populate() {
-        int i = this.chunk.getHighestSectionOffset() + 16;
+    public static void m_7564007(ChunkAccess chunkAccess, Set<HeightMap.Type> set) {
+        int i = set.size();
+        ObjectList<HeightMap> objectList = new ObjectArrayList<>(i);
+        ObjectListIterator<HeightMap> objectListIterator = objectList.iterator();
+        int j = chunkAccess.getHighestSectionOffset() + 16;
 
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
-            for (int j = 0; j < 16; j++) {
-                for (int k = 0; k < 16; k++) {
-                    this.set(j, k, this.update(pooledMutable, j, k, this.isOpaque, i));
+            for (int k = 0; k < 16; k++) {
+                for (int l = 0; l < 16; l++) {
+                    for (HeightMap.Type type : set) {
+                        objectList.add(chunkAccess.getHeightMap(type));
+                    }
+
+                    for (int m = j - 1; m >= 0; m--) {
+                        pooledMutable.set(k, m, l);
+                        BlockState blockState = chunkAccess.getBlockState(pooledMutable);
+                        if (blockState.getBlock() != Blocks.AIR) {
+                            while (objectListIterator.hasNext()) {
+                                HeightMap heightMap = objectListIterator.next();
+                                if (heightMap.isOpaque.test(blockState)) {
+                                    heightMap.set(k, l, m + 1);
+                                    objectListIterator.remove();
+                                }
+                            }
+
+                            if (objectList.isEmpty()) {
+                                break;
+                            }
+
+                            objectListIterator.back(i);
+                        }
+                    }
                 }
             }
         }
-
-        return this;
     }
 
-    public boolean update(int i, int j, int k, @Nullable BlockState blockState) {
+    public boolean update(int i, int j, int k, BlockState blockState) {
         int l = this.get(i, k);
         if (j <= l - 2) {
             return false;
         }
 
-        if (this.isOpaque.test(blockState, this.chunk, new BlockPos(i, j, k))) {
+        if (this.isOpaque.test(blockState)) {
             if (j >= l) {
                 this.set(i, k, j + 1);
                 return true;
             }
         } else if (l - 1 == j) {
-            this.set(i, k, this.update(null, i, k, this.isOpaque, j));
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+            for (int m = j - 1; m >= 0; m--) {
+                mutable.set(i, m, k);
+                if (this.isOpaque.test(this.chunk.getBlockState(mutable))) {
+                    this.set(i, k, m + 1);
+                    break;
+                }
+
+                if (m == 0) {
+                    this.set(i, k, 0);
+                }
+            }
+
             return true;
         }
 
         return false;
-    }
-
-    private int update(@Nullable BlockPos.Mutable mutable, int i, int j, Predicate<BlockState> predicate, int k) {
-        if (mutable == null) {
-            mutable = new BlockPos.Mutable();
-        }
-
-        for (int l = k - 1; l >= 0; l--) {
-            mutable.set(i, l, j);
-            BlockState blockState = this.chunk.getBlockState(mutable);
-            if (predicate.test(blockState, this.chunk, mutable)) {
-                return l + 1;
-            }
-        }
-
-        return 0;
     }
 
     public int get(int i, int j) {
@@ -101,32 +120,33 @@ public class HeightMap {
     }
 
     public enum Type {
-        WORLD_SURFACE_WORLDGEN("WORLD_SURFACE_WG", HeightMap.Usage.WORLDGEN, BlockPredicate.of(Blocks.AIR)),
-        OCEAN_FLOOR_WORLDGEN("OCEAN_FLOOR_WG", HeightMap.Usage.WORLDGEN, BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance()),
-        MOTION_BLOCKING("MOTION_BLOCKING", HeightMap.Usage.f_5972482, BlockPredicate.of(Blocks.AIR), NotMotionBlockingNotLiquidPredicate.getInstance()),
+        WORLD_SURFACE_WORLDGEN("WORLD_SURFACE_WG", HeightMap.Usage.WORLDGEN, HeightMap.f_4698801),
+        WORLD_SURFACE("WORLD_SURFACE", HeightMap.Usage.LIVE_WORLD, HeightMap.f_4698801),
+        OCEAN_FLOOR_WORLDGEN("OCEAN_FLOOR_WG", HeightMap.Usage.WORLDGEN, HeightMap.f_7628602),
+        OCEAN_FLOOR("OCEAN_FLOOR", HeightMap.Usage.LIVE_WORLD, HeightMap.f_7628602),
+        MOTION_BLOCKING(
+            "MOTION_BLOCKING", HeightMap.Usage.f_5972482, blockState -> blockState.getMaterial().blocksMovement() || !blockState.getFluidState().isEmpty()
+        ),
         MOTION_BLOCKING_NO_LEAVES(
             "MOTION_BLOCKING_NO_LEAVES",
             HeightMap.Usage.LIVE_WORLD,
-            BlockPredicate.of(Blocks.AIR),
-            BlockTagPredicate.of(BlockTags.LEAVES),
-            NotMotionBlockingNotLiquidPredicate.getInstance()
-        ),
-        OCEAN_FLOOR("OCEAN_FLOOR", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance()),
-        WORLD_SURFACE("WORLD_SURFACE", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR));
+            blockState -> (blockState.getMaterial().blocksMovement() || !blockState.getFluidState().isEmpty())
+                && !(blockState.getBlock() instanceof LeavesBlock)
+        );
 
-        private final Predicate<BlockState> f_3754701;
         private final String id;
         private final HeightMap.Usage usage;
+        private final Predicate<BlockState> f_3754701;
         private static final Map<String, HeightMap.Type> BY_ID = Utils.make(Maps.newHashMap(), hashMap -> {
             for (HeightMap.Type type : values()) {
                 hashMap.put(type.id, type);
             }
         });
 
-        Type(String string, HeightMap.Usage usage, Predicate<BlockState>... predicates) {
+        Type(String string, HeightMap.Usage usage, Predicate<BlockState> predicate) {
             this.id = string;
-            this.f_3754701 = Predicates.not(Predicates.or(predicates));
             this.usage = usage;
+            this.f_3754701 = predicate;
         }
 
         public String getId() {

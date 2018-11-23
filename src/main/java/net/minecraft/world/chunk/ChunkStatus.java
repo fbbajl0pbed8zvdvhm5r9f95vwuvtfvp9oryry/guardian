@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
@@ -84,10 +85,12 @@ public class ChunkStatus {
         (serverChunkCache, world, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1530121(chunkAccess, GenerationStep.Carving.AIR)
     );
     public static final ChunkStatus LIQUID_CARVED = m_4232696(
-        "liquid_carvers", CARVED, 0, true, ChunkStatus.ChunkType.PROTO_CHUNK, (serverChunkCache, world, abstractChunkGenerator, list, chunkAccess) -> {
-            abstractChunkGenerator.m_1530121(chunkAccess, GenerationStep.Carving.LIQUID);
-            chunkAccess.addHeightMaps(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
-        }
+        "liquid_carvers",
+        CARVED,
+        0,
+        true,
+        ChunkStatus.ChunkType.PROTO_CHUNK,
+        (serverChunkCache, world, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1530121(chunkAccess, GenerationStep.Carving.LIQUID)
     );
     public static final ChunkStatus DECORATED = m_4232696(
         "features",
@@ -95,7 +98,13 @@ public class ChunkStatus {
         8,
         true,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (serverChunkCache, world, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_4129669(new WorldGenRegion(world, list))
+        (serverChunkCache, world, abstractChunkGenerator, list, chunkAccess) -> {
+            HeightMap.m_7564007(
+                chunkAccess,
+                EnumSet.of(HeightMap.Type.MOTION_BLOCKING, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, HeightMap.Type.OCEAN_FLOOR, HeightMap.Type.WORLD_SURFACE)
+            );
+            abstractChunkGenerator.m_4129669(new WorldGenRegion(world, list));
+        }
     );
     public static final ChunkStatus LIGHTED = m_0735529(
         "light", DECORATED, 1, true, ChunkStatus.ChunkType.PROTO_CHUNK, (chunkStatus, serverChunkCache, world, abstractChunkGenerator, list, chunkAccess) -> {
@@ -135,22 +144,8 @@ public class ChunkStatus {
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (serverChunkCache, world, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1060834(new WorldGenRegion(world, list))
     );
-    public static final ChunkStatus FINALIZED = m_0735529(
-        "heightmaps",
-        MOBS_SPAWNED,
-        0,
-        true,
-        ChunkStatus.ChunkType.PROTO_CHUNK,
-        (chunkStatus, serverChunkCache, world, abstractChunkGenerator, list, chunkAccess) -> {
-            if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
-                ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
-                chunkAccess.addHeightMaps(
-                    HeightMap.Type.MOTION_BLOCKING, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, HeightMap.Type.OCEAN_FLOOR, HeightMap.Type.WORLD_SURFACE
-                );
-            }
-
-            return CompletableFuture.completedFuture(chunkAccess);
-        }
+    public static final ChunkStatus FINALIZED = m_4232696(
+        "heightmaps", MOBS_SPAWNED, 0, true, ChunkStatus.ChunkType.PROTO_CHUNK, (serverChunkCache, world, abstractChunkGenerator, list, chunkAccess) -> {}
     );
     public static final ChunkStatus FULL_CHUNK = m_0735529(
         "full",

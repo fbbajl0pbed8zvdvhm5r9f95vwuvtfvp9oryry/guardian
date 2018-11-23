@@ -3,6 +3,7 @@ package net.minecraft.world;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
@@ -12,7 +13,7 @@ import net.minecraft.entity.EntityFilter;
 import net.minecraft.util.math.Box;
 
 public interface EntityView {
-    List<Entity> getEntities(@Nullable Entity entity, Box box, @Nullable java.util.function.Predicate<? super Entity> predicate);
+    List<Entity> getEntities(@Nullable Entity entity, Box box, @Nullable Predicate<? super Entity> predicate);
 
     default List<Entity> getEntities(@Nullable Entity entity, Box box) {
         return this.getEntities(entity, box, EntityFilter.NOT_SPECTATOR);

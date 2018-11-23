@@ -206,7 +206,12 @@ public class WorldGenRegion implements WorldAccess {
         NbtCompound nbtCompound = chunkAccess.getPendingBlockEntity(blockPos);
         if (nbtCompound != null) {
             if ("DUMMY".equals(nbtCompound.getString("id"))) {
-                blockEntity = ((BlockEntityProvider)this.getBlockState(blockPos).getBlock()).createBlockEntity(this.world);
+                Block block = this.getBlockState(blockPos).getBlock();
+                if (!(block instanceof BlockEntityProvider)) {
+                    return null;
+                }
+
+                blockEntity = ((BlockEntityProvider)block).createBlockEntity(this.world);
             } else {
                 blockEntity = BlockEntity.fromNbt(nbtCompound);
             }

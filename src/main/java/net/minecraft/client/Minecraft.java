@@ -39,6 +39,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
@@ -295,7 +296,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.resourcePacks = new ResourcePacks(new File(this.gameDir, "server-resource-packs"), runArgs.location.getAssetIndex());
         this.packRepository = new PackRepository<>((string, bl, supplier, pack, packMetadataSection, position) -> {
             Supplier<Pack> supplier2;
-            if (packMetadataSection.getFormat() < 4) {
+            if (packMetadataSection.getFormat() < SharedConstants.m_0171173().getPackVersion()) {
                 supplier2 = () -> new LegacyResourcePackAdapter((Pack)supplier.get(), LegacyResourcePackAdapter.PATCHES);
             } else {
                 supplier2 = supplier;
@@ -393,7 +394,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
 
         this.screenManager = new C_0391467(this);
-        this.window = this.screenManager.m_4807316(windowOptions, this.options.fullscreenResolution, "Minecraft 18w47a");
+        this.window = this.screenManager.m_4807316(windowOptions, this.options.fullscreenResolution, "Minecraft " + SharedConstants.m_0171173().getName());
         this.onFocusChange(true);
 
         try {

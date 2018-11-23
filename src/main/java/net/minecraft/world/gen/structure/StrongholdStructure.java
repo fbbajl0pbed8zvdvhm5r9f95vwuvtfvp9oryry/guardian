@@ -55,17 +55,7 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
 
     @Override
     public StructureFeature.C_5274331 createStructure() {
-        return (structureFeature, i, j, biome, structureBox, k, l) -> {
-            int m = 0;
-            StrongholdStructure.Start start = new StrongholdStructure.Start(this, i, j, biome, StructureBox.infinite(), k, l + m++);
-
-            while (start.getPieces().isEmpty() || ((StrongholdPieces.Start)start.getPieces().get(0)).endPortalRoom == null) {
-                start = new StrongholdStructure.Start(this, i, j, biome, StructureBox.infinite(), k, l + m++);
-            }
-
-            this.f_7790822.add(start);
-            return start;
-        };
+        return StrongholdStructure.Start::new;
     }
 
     @Override
@@ -178,20 +168,30 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
 
         @Override
         public void m_6334195(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
-            StrongholdPieces.resetWeights();
-            StrongholdPieces.Start start = new StrongholdPieces.Start(this.f_8962140, (i << 4) + 2, (j << 4) + 2);
-            this.pieces.add(start);
-            start.addChildren(start, this.pieces, this.f_8962140);
-            List<StructurePiece> list = start.children;
+            int k = 0;
+            long l = abstractChunkGenerator.getSeed();
 
-            while (!list.isEmpty()) {
-                int k = this.f_8962140.nextInt(list.size());
-                StructurePiece structurePiece = list.remove(k);
-                structurePiece.addChildren(start, this.pieces, this.f_8962140);
-            }
+            StrongholdPieces.Start start;
+            do {
+                this.bounds = StructureBox.infinite();
+                this.f_8962140.setLargeFeatureSeed(l + k++, i, j);
+                StrongholdPieces.resetWeights();
+                start = new StrongholdPieces.Start(this.f_8962140, (i << 4) + 2, (j << 4) + 2);
+                this.pieces.add(start);
+                start.addChildren(start, this.pieces, this.f_8962140);
+                List<StructurePiece> list = start.children;
 
-            this.findBounds();
-            this.moveBelowSeaLevel(abstractChunkGenerator.m_6907383(), this.f_8962140, 10);
+                while (!list.isEmpty()) {
+                    int m = this.f_8962140.nextInt(list.size());
+                    StructurePiece structurePiece = list.remove(m);
+                    structurePiece.addChildren(start, this.pieces, this.f_8962140);
+                }
+
+                this.findBounds();
+                this.moveBelowSeaLevel(abstractChunkGenerator.m_6907383(), this.f_8962140, 10);
+            } while (this.pieces.isEmpty() || start.endPortalRoom == null);
+
+            ((StrongholdStructure)this.m_6405011()).f_7790822.add(this);
         }
     }
 }

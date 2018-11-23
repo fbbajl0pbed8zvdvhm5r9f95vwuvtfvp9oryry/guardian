@@ -2,6 +2,7 @@ package net.minecraft.world;
 
 import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -55,7 +56,7 @@ public interface WorldAccess extends WorldView, C_3994775, SavedDataAccess {
         return this.getEntities(class_, box, EntityFilter.NOT_SPECTATOR);
     }
 
-    <T extends Entity> List<T> getEntities(Class<? extends T> class_, Box box, @Nullable java.util.function.Predicate<? super T> predicate);
+    <T extends Entity> List<T> getEntities(Class<? extends T> class_, Box box, @Nullable Predicate<? super T> predicate);
 
     World getWorld();
 

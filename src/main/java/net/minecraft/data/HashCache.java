@@ -2,12 +2,14 @@ package net.minecraft.data;
 
 import com.google.common.base.Charsets;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import java.io.IOException;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -22,6 +24,7 @@ public class HashCache {
     private int hits;
     private final Map<Path, String> oldCache = Maps.newHashMap();
     private final Map<Path, String> newCache = Maps.newHashMap();
+    private final Set<Path> f_0991227 = Sets.newHashSet();
 
     public HashCache(Path path, String string) throws IOException {
         this.path = path;
@@ -75,9 +78,13 @@ public class HashCache {
         return this.oldCache.containsKey(path);
     }
 
+    public void m_1230480(Path path) {
+        this.f_0991227.add(path);
+    }
+
     private void clean() throws IOException {
         this.output().forEach(path -> {
-            if (this.containsKey(path)) {
+            if (this.containsKey(path) && !this.f_0991227.contains(path)) {
                 try {
                     Files.delete(path);
                 } catch (IOException iOException) {

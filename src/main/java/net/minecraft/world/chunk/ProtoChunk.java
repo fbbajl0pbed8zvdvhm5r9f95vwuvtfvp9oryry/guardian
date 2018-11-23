@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -143,30 +144,84 @@ public class ProtoChunk implements ChunkAccess {
         int j = blockPos.getY();
         int k = blockPos.getZ();
         if (j >= 0 && j < 256) {
+            if (this.sections[j >> 4] == WorldChunk.EMPTY && blockState.getBlock() == Blocks.AIR) {
+                return blockState;
+            }
+
             if (blockState.getLight() > 0) {
                 this.lights.add(new BlockPos((i & 15) + this.getPos().getMinBlockPosX(), j, (k & 15) + this.getPos().getMinBlockPosZ()));
             }
 
-            if (this.sections[j >> 4] == WorldChunk.EMPTY) {
-                if (blockState.getBlock() == Blocks.AIR) {
-                    return blockState;
+            WorldChunkSection worldChunkSection = this.m_8282101(j >> 4);
+            BlockState blockState2 = worldChunkSection.m_4472638(i & 15, j & 15, k & 15, blockState);
+            if (!this.getStatus().updateHeightMaps()) {
+                HeightMap heightMap = this.heightMaps.get(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
+                HeightMap heightMap2 = this.heightMaps.get(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+                if (heightMap == null || heightMap2 == null) {
+                    EnumSet<HeightMap.Type> enumSet = EnumSet.noneOf(HeightMap.Type.class);
+                    if (heightMap == null) {
+                        enumSet.add(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
+                    }
+
+                    if (heightMap2 == null) {
+                        enumSet.add(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+                    }
+
+                    HeightMap.m_7564007(this, enumSet);
+                    heightMap = this.heightMaps.get(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
+                    heightMap2 = this.heightMaps.get(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
                 }
 
-                this.sections[j >> 4] = new WorldChunkSection(j >> 4 << 4);
-            }
+                heightMap.update(i & 15, j, k & 15, blockState);
+                heightMap2.update(i & 15, j, k & 15, blockState);
+            } else {
+                HeightMap heightMap3 = this.heightMaps.get(HeightMap.Type.MOTION_BLOCKING);
+                HeightMap heightMap4 = this.heightMaps.get(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES);
+                HeightMap heightMap5 = this.heightMaps.get(HeightMap.Type.OCEAN_FLOOR);
+                HeightMap heightMap6 = this.heightMaps.get(HeightMap.Type.WORLD_SURFACE);
+                if (heightMap3 == null || heightMap4 == null || heightMap5 == null || heightMap6 == null) {
+                    EnumSet<HeightMap.Type> enumSet2 = EnumSet.noneOf(HeightMap.Type.class);
+                    if (heightMap3 == null) {
+                        enumSet2.add(HeightMap.Type.MOTION_BLOCKING);
+                    }
 
-            BlockState blockState2 = this.sections[j >> 4].setBlockState(i & 15, j & 15, k & 15, blockState);
-            if (this.getStatus().updateHeightMaps()) {
-                this.populateHeightMap(HeightMap.Type.MOTION_BLOCKING).update(i & 15, j, k & 15, blockState);
-                this.populateHeightMap(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES).update(i & 15, j, k & 15, blockState);
-                this.populateHeightMap(HeightMap.Type.OCEAN_FLOOR).update(i & 15, j, k & 15, blockState);
-                this.populateHeightMap(HeightMap.Type.WORLD_SURFACE).update(i & 15, j, k & 15, blockState);
+                    if (heightMap4 == null) {
+                        enumSet2.add(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES);
+                    }
+
+                    if (heightMap5 == null) {
+                        enumSet2.add(HeightMap.Type.OCEAN_FLOOR);
+                    }
+
+                    if (heightMap6 == null) {
+                        enumSet2.add(HeightMap.Type.WORLD_SURFACE);
+                    }
+
+                    HeightMap.m_7564007(this, enumSet2);
+                    heightMap3 = this.heightMaps.get(HeightMap.Type.MOTION_BLOCKING);
+                    heightMap4 = this.heightMaps.get(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES);
+                    heightMap5 = this.heightMaps.get(HeightMap.Type.OCEAN_FLOOR);
+                    heightMap6 = this.heightMaps.get(HeightMap.Type.WORLD_SURFACE);
+                }
+
+                heightMap3.update(i & 15, j, k & 15, blockState);
+                heightMap4.update(i & 15, j, k & 15, blockState);
+                heightMap5.update(i & 15, j, k & 15, blockState);
+                heightMap6.update(i & 15, j, k & 15, blockState);
             }
 
             return blockState2;
         } else {
             return Blocks.VOID_AIR.defaultState();
         }
+    }
+
+    public WorldChunkSection m_8282101(int i) {
+        if (this.sections[i] == WorldChunk.EMPTY) {
+            this.sections[i] = new WorldChunkSection(i << 4);
+        }
+
+        return this.sections[i];
     }
 
     @Override
@@ -253,37 +308,21 @@ public class ProtoChunk implements ChunkAccess {
         return Collections.unmodifiableSet(this.heightMaps.entrySet());
     }
 
-    @Nullable
-    @Override
-    public HeightMap getHeightMap(HeightMap.Type type) {
-        return this.heightMaps.get(type);
-    }
-
     @Override
     public void setHeightMap(HeightMap.Type type, long[] ls) {
-        this.populateHeightMap(type).setRawData(ls);
+        this.getHeightMap(type).setRawData(ls);
     }
 
     @Override
-    public void addHeightMaps(HeightMap.Type... types) {
-        for (HeightMap.Type type : types) {
-            this.addHeightMap(type).populate();
-        }
-    }
-
-    public HeightMap addHeightMap(HeightMap.Type type) {
+    public HeightMap getHeightMap(HeightMap.Type type) {
         return this.heightMaps.computeIfAbsent(type, typex -> new HeightMap(this, typex));
-    }
-
-    private HeightMap populateHeightMap(HeightMap.Type type) {
-        return this.heightMaps.computeIfAbsent(type, typex -> new HeightMap(this, typex).populate());
     }
 
     @Override
     public int getHeight(HeightMap.Type type, int i, int j) {
         HeightMap heightMap = this.heightMaps.get(type);
         if (heightMap == null) {
-            this.addHeightMaps(type);
+            HeightMap.m_7564007(this, EnumSet.of(type));
             heightMap = this.heightMaps.get(type);
         }
 

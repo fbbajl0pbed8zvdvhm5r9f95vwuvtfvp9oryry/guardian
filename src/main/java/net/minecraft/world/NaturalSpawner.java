@@ -35,27 +35,27 @@ public final class NaturalSpawner {
     public static void tick(MobCategory mobCategory, World world, WorldChunk worldChunk, BlockPos blockPos) {
         AbstractChunkGenerator<?> abstractChunkGenerator = world.getChunkSource().getGenerator();
         int i = 0;
-        BlockPos blockPos2 = getRandomPosInChunk(world, worldChunk.getPos());
+        BlockPos blockPos2 = getRandomPosInChunk(world, worldChunk);
         int j = blockPos2.getX();
         int k = blockPos2.getY();
         int l = blockPos2.getZ();
-        BlockState blockState = worldChunk.getBlockState(blockPos2);
-        if (!blockState.isSolid(worldChunk, blockPos2)) {
-            BlockPos.Mutable mutable = new BlockPos.Mutable();
+        if (k >= 1) {
+            BlockState blockState = worldChunk.getBlockState(blockPos2);
+            if (!blockState.isSolid(worldChunk, blockPos2)) {
+                BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-            for (int m = 0; m < 15; m++) {
-                int n = j;
-                int o = l;
-                int p = 6;
-                Biome.SpawnEntry spawnEntry = null;
-                EntityData entityData = null;
-                int q = MathHelper.ceil(Math.random() * 4.0);
-                int r = 0;
+                for (int m = 0; m < 3; m++) {
+                    int n = j;
+                    int o = l;
+                    int p = 6;
+                    Biome.SpawnEntry spawnEntry = null;
+                    EntityData entityData = null;
+                    int q = MathHelper.ceil(Math.random() * 4.0);
+                    int r = 0;
 
-                for (int s = 0; s < q; s++) {
-                    n += world.random.nextInt(6) - world.random.nextInt(6);
-                    o += world.random.nextInt(6) - world.random.nextInt(6);
-                    if (worldChunk.getHeight(HeightMap.Type.WORLD_SURFACE, n, o) >= k - 1) {
+                    for (int s = 0; s < q; s++) {
+                        n += world.random.nextInt(6) - world.random.nextInt(6);
+                        o += world.random.nextInt(6) - world.random.nextInt(6);
                         mutable.set(n, k, o);
                         float f = n + 0.5F;
                         float g = o + 0.5F;
@@ -127,14 +127,16 @@ public final class NaturalSpawner {
 
     private static boolean m_5998513(AbstractChunkGenerator<?> abstractChunkGenerator, MobCategory mobCategory, Biome.SpawnEntry spawnEntry, BlockPos blockPos) {
         List<Biome.SpawnEntry> list = abstractChunkGenerator.m_6970926(mobCategory, blockPos);
-        return list != null && !list.isEmpty() ? list.contains(spawnEntry) : false;
+        return list.isEmpty() ? false : list.contains(spawnEntry);
     }
 
-    private static BlockPos getRandomPosInChunk(World world, ChunkPos chunkPos) {
+    private static BlockPos getRandomPosInChunk(World world, WorldChunk worldChunk) {
+        ChunkPos chunkPos = worldChunk.getPos();
         int i = chunkPos.getMinBlockPosX() + world.random.nextInt(16);
         int j = chunkPos.getMinBlockPosZ() + world.random.nextInt(16);
-        int k = world.random.nextInt(256);
-        return new BlockPos(i, k, j);
+        int k = worldChunk.getHeight(HeightMap.Type.WORLD_SURFACE, i, j) + 1;
+        int l = world.random.nextInt(k + 1);
+        return new BlockPos(i, l, j);
     }
 
     public static boolean canSpawnInside(BlockView blockView, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
@@ -163,14 +165,14 @@ public final class NaturalSpawner {
                 case ON_GROUND:
                 default:
                     BlockState blockState2 = worldView.getBlockState(blockPos3);
-                    if (blockState2.isFullBlock(worldView, blockPos3) || entityType != null && SpawnPlacement.isValidBlock(entityType, blockState2)) {
+                    if (!blockState2.isFullBlock(worldView, blockPos3) && !SpawnPlacement.isValidBlock(entityType, blockState2)) {
+                        return false;
+                    } else {
                         Block block = blockState2.getBlock();
                         boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
                         return bl
                             && canSpawnInside(worldView, blockPos, blockState, fluidState)
                             && canSpawnInside(worldView, blockPos2, worldView.getBlockState(blockPos2), worldView.getFluidState(blockPos2));
-                    } else {
-                        return false;
                     }
             }
         } else {

@@ -15,6 +15,9 @@ import net.minecraft.world.gen.structure.template.StructureProcessor;
 
 public class C_6553606 {
     public static final C_6553606 f_1431785 = new C_6553606(new Identifier("empty"), new Identifier("empty"), ImmutableList.of(), C_6553606.C_2272876.f_0822411);
+    public static final C_6553606 f_0028916 = new C_6553606(
+        new Identifier("invalid"), new Identifier("invalid"), ImmutableList.of(), C_6553606.C_2272876.f_0822411
+    );
     private final Identifier f_5266335;
     private final List<C_3694724> f_9674240;
     private final Identifier f_7892077;

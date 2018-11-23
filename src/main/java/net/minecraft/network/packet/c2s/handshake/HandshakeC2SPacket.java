@@ -3,6 +3,7 @@ package net.minecraft.network.packet.c2s.handshake;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -19,7 +20,7 @@ public class HandshakeC2SPacket implements Packet<ServerHandshakePacketHandler> 
 
     @Environment(EnvType.CLIENT)
     public HandshakeC2SPacket(String string, int i, NetworkProtocol networkProtocol) {
-        this.version = 446;
+        this.version = SharedConstants.m_0171173().getProtocolVersion();
         this.address = string;
         this.port = i;
         this.username = networkProtocol;

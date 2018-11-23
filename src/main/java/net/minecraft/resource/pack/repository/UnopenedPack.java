@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.resource.pack.Pack;
 import net.minecraft.resource.pack.PackCompatibility;
 import net.minecraft.resource.pack.metadata.PackMetadataSection;
@@ -23,7 +24,7 @@ import org.apache.logging.log4j.Logger;
 public class UnopenedPack {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final PackMetadataSection DEFAULT_METADATA = new PackMetadataSection(
-        new TranslatableText("resourcePack.broken_assets").setFormatting(Formatting.RED, Formatting.ITALIC), 4
+        new TranslatableText("resourcePack.broken_assets").setFormatting(Formatting.RED, Formatting.ITALIC), SharedConstants.m_0171173().getPackVersion()
     );
     private final String id;
     private final Supplier<Pack> builder;

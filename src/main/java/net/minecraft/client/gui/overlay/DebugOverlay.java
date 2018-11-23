@@ -14,6 +14,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.FrameTimeLogger;
@@ -143,7 +144,13 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w47a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft "
+                    + SharedConstants.m_0171173().getName()
+                    + " ("
+                    + this.minecraft.getGameVersion()
+                    + "/"
+                    + ClientBrandRetriever.getClientModName()
+                    + ")",
                 this.minecraft.fpsDebugInfo,
                 string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
@@ -185,7 +192,9 @@ public class DebugOverlay extends GuiElement {
         World world = this.m_4326044();
         SavedForcedChunkData savedForcedChunkData = world.loadSavedData(dimensionType, SavedForcedChunkData::new, "chunks");
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w47a ("
+            "Minecraft "
+                + SharedConstants.m_0171173().getName()
+                + " ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()

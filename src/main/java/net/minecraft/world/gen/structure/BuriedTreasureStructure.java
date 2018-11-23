@@ -59,7 +59,7 @@ public class BuriedTreasureStructure extends StructureFeature<BuriedTreasureConf
 
         @Override
         public BlockPos getLocatePos() {
-            return new BlockPos((this.chunkX << 4) + 9, 0, (this.chunkZ << 4) + 9);
+            return new BlockPos((this.getChunkX() << 4) + 9, 0, (this.getChunkZ() << 4) + 9);
         }
     }
 }

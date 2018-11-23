@@ -9,7 +9,7 @@ public enum ZoomLayer implements AreaTransformer1 {
     FUZZY {
         @Override
         protected int getModeOrRandom(BigContext<?> bigContext, int i, int j, int k, int l) {
-            return bigContext.pickInt(i, j, k, l);
+            return bigContext.m_3526220(i, j, k, l);
         }
     };
 
@@ -37,13 +37,13 @@ public enum ZoomLayer implements AreaTransformer1 {
         }
 
         int n = area.get(this.m_7957872(i), this.m_3624568(j + 1));
-        int o = bigContext.pickInt(k, n);
+        int o = bigContext.m_7551845(k, n);
         if (l == 0 && m == 1) {
             return o;
         }
 
         int p = area.get(this.m_7957872(i + 1), this.m_3624568(j));
-        int q = bigContext.pickInt(k, p);
+        int q = bigContext.m_7551845(k, p);
         if (l == 1 && m == 0) {
             return q;
         }
@@ -72,7 +72,7 @@ public enum ZoomLayer implements AreaTransformer1 {
         } else if (j == l && i != k) {
             return j;
         } else {
-            return k == l && i != j ? k : bigContext.pickInt(i, j, k, l);
+            return k == l && i != j ? k : bigContext.m_3526220(i, j, k, l);
         }
     }
 }
