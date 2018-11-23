@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
@@ -605,7 +606,7 @@ public class StructureTemplate {
 
         nbtCompound.put("entities", nbtList5);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
-        nbtCompound.putInt("DataVersion", 1912);
+        nbtCompound.putInt("DataVersion", SharedConstants.m_66841122().m_58732114());
         return nbtCompound;
     }
 

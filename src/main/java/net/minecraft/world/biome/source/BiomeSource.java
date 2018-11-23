@@ -9,13 +9,12 @@ import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.structure.StructureFeature;
 
-public abstract class BiomeSource implements Tickable {
+public abstract class BiomeSource {
     private static final List<Biome> BIOMES_FOR_SPAWNPOINT = Lists.newArrayList(
         Biomes.FOREST, Biomes.PLAINS, Biomes.TAIGA, Biomes.TAIGA_HILLS, Biomes.FOREST_HILLS, Biomes.JUNGLE, Biomes.JUNGLE_HILLS
     );
@@ -27,10 +26,6 @@ public abstract class BiomeSource implements Tickable {
 
     public List<Biome> getBiomesForSpawnPoint() {
         return BIOMES_FOR_SPAWNPOINT;
-    }
-
-    @Override
-    public void tick() {
     }
 
     public Biome getBiome(BlockPos blockPos) {

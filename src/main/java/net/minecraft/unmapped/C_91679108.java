@@ -169,18 +169,12 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
 
     @Override
     public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
-        int i = MathHelper.floor(this.x);
-        int j = MathHelper.floor(this.getShape().minY);
-        int k = MathHelper.floor(this.z);
-        BlockPos blockPos = new BlockPos(i, j, k);
-        Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-        if (block != Blocks.GRASS_BLOCK && block != Blocks.SAND) {
-            return false;
-        } else {
-            return worldAccess.getLight(LightType.BLOCK, blockPos) <= 8 && worldAccess.getLight(LightType.SKY, blockPos) >= 10
-                ? super.canSpawn(worldAccess, c_31453009)
-                : false;
-        }
+        return worldAccess.getLight(LightType.BLOCK, new BlockPos(this.x, this.y, this.z)) > 8 ? false : super.canSpawn(worldAccess, c_31453009);
+    }
+
+    @Override
+    public int getLimitPerChunk() {
+        return 1;
     }
 
     @Nullable

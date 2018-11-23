@@ -9,6 +9,7 @@ import com.mojang.datafixers.schemas.Schema;
 import java.util.Objects;
 import java.util.concurrent.ForkJoinPool;
 import java.util.function.BiFunction;
+import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.unmapped.C_00119465;
 import net.minecraft.unmapped.C_02338495;
@@ -141,7 +142,7 @@ public class DataFixes {
     private static final DataFixer DATA_FIXER = buildDataFixer();
 
     private static DataFixer buildDataFixer() {
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(1912);
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(SharedConstants.m_66841122().m_58732114());
         addFixes(dataFixerBuilder);
         return dataFixerBuilder.build(ForkJoinPool.commonPool());
     }

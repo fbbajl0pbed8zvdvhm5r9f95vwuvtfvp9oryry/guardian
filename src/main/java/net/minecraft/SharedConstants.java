@@ -5,12 +5,14 @@ import com.mojang.datafixers.types.constant.NamespacedStringType;
 import io.netty.util.ResourceLeakDetector;
 import io.netty.util.ResourceLeakDetector.Level;
 import net.minecraft.command.CommandExceptions;
+import net.minecraft.unmapped.C_94094483;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class SharedConstants {
     public static final Level NETTY_LEAK_DETECTION_LEVEL = Level.DISABLED;
     public static boolean isDevelopment;
     public static final char[] INVALID_FILE_CHARS = new char[]{'/', '\n', '\r', '\t', '\u0000', '\f', '`', '?', '*', '\\', '<', '>', '|', '"', ':'};
+    private static Version f_00062916;
 
     public static boolean isValidChatChar(char c) {
         return c != 167 && c >= ' ' && c != 127;
@@ -26,6 +28,14 @@ public class SharedConstants {
         }
 
         return stringBuilder.toString();
+    }
+
+    public static Version m_66841122() {
+        if (f_00062916 == null) {
+            f_00062916 = C_94094483.m_36908319();
+        }
+
+        return f_00062916;
     }
 
     static {

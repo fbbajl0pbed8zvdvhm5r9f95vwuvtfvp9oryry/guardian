@@ -1113,6 +1113,7 @@ public class StrongholdPieces {
 
     public static class Start extends StrongholdPieces.SpiralStaircase {
         public StrongholdPieces.StrongholdPieceWeight previous;
+        @Nullable
         public StrongholdPieces.EndPortalRoom endPortalRoom;
         public List<StructurePiece> children = Lists.newArrayList();
 

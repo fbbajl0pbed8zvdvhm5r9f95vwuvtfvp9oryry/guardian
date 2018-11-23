@@ -8,7 +8,6 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.unmapped.C_53420757;
-import net.minecraft.unmapped.C_83927892;
 import net.minecraft.world.World;
 
 public abstract class IllagerEntity extends C_53420757 {
@@ -16,12 +15,6 @@ public abstract class IllagerEntity extends C_53420757 {
 
     protected IllagerEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
-    }
-
-    @Override
-    protected void initGoals() {
-        super.initGoals();
-        this.goalSelector.addGoal(3, new C_83927892.C_97246172<>(this, 1.0, 0.595));
     }
 
     @Override

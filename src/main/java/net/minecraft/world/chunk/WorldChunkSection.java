@@ -39,8 +39,26 @@ public class WorldChunkSection {
         return this.blockStates.get(i, j, k).getFluidState();
     }
 
-    public BlockState setBlockState(int i, int j, int k, BlockState blockState) {
-        BlockState blockState2 = this.blockStates.set(i, j, k, blockState);
+    public void m_16509431() {
+        this.blockStates.acquire();
+    }
+
+    public void m_74073473() {
+        this.blockStates.release();
+    }
+
+    public BlockState m_35240085(int i, int j, int k, BlockState blockState) {
+        return this.setBlockState(i, j, k, blockState, true);
+    }
+
+    public BlockState setBlockState(int i, int j, int k, BlockState blockState, boolean bl) {
+        BlockState blockState2;
+        if (bl) {
+            blockState2 = this.blockStates.set(i, j, k, blockState);
+        } else {
+            blockState2 = this.blockStates.m_12824698(i, j, k, blockState);
+        }
+
         FluidState fluidState = blockState2.getFluidState();
         FluidState fluidState2 = blockState.getFluidState();
         if (!blockState2.isAir()) {

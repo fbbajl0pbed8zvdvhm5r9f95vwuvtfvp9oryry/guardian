@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
@@ -299,7 +300,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scale(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 18w47a";
+        String string = "Minecraft " + SharedConstants.m_66841122().m_95938431();
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {

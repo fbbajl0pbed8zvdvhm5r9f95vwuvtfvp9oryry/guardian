@@ -181,7 +181,6 @@ public class ServerWorld extends World {
             this.getData().setDifficulty(Difficulty.HARD);
         }
 
-        this.chunkSource.getGenerator().getBiomeSource().tick();
         if (this.canSkipNight()) {
             if (this.getGameRules().getBoolean("doDaylightCycle")) {
                 long l = this.data.getTimeOfDay() + 24000L;

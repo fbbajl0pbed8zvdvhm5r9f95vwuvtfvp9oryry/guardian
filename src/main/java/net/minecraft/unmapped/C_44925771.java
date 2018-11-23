@@ -4,8 +4,8 @@ import java.util.Random;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.noise.SimplexNoise;
 
-public class C_44925771 {
-    private final int[] f_30964648 = new int[256];
+public final class C_44925771 {
+    private final byte[] f_30964648;
     public double f_84486225;
     public double f_55687024;
     public double f_20923414;
@@ -14,17 +14,17 @@ public class C_44925771 {
         this.f_84486225 = random.nextDouble() * 256.0;
         this.f_55687024 = random.nextDouble() * 256.0;
         this.f_20923414 = random.nextDouble() * 256.0;
-        int i = 0;
+        this.f_30964648 = new byte[256];
 
-        while (i < 256) {
-            this.f_30964648[i] = i++;
+        for (int i = 0; i < 256; i++) {
+            this.f_30964648[i] = (byte)i;
         }
 
         for (int j = 0; j < 256; j++) {
             int k = random.nextInt(256 - j);
-            int l = this.f_30964648[j];
+            byte b = this.f_30964648[j];
             this.f_30964648[j] = this.f_30964648[j + k];
-            this.f_30964648[j + k] = l;
+            this.f_30964648[j + k] = b;
         }
     }
 
@@ -35,22 +35,21 @@ public class C_44925771 {
         int l = MathHelper.floor(i);
         int m = MathHelper.floor(j);
         int n = MathHelper.floor(k);
-        int o = l & 0xFF;
-        int p = m & 0xFF;
-        int q = n & 0xFF;
-        double r = i - l;
-        double s = j - m;
-        double t = k - n;
-        double u = MathHelper.m_14867786(r);
-        double v = MathHelper.m_14867786(s);
-        double w = MathHelper.m_14867786(t);
+        double o = i - l;
+        double p = j - m;
+        double q = k - n;
+        double r = MathHelper.m_14867786(o);
+        double s = MathHelper.m_14867786(p);
+        double t = MathHelper.m_14867786(q);
+        double v;
         if (g != 0.0) {
-            double x = Math.min(h, s);
-            double y = s - Math.floor(x / g) * g;
-            return this.m_03782443(o, p, q, r, y, t, u, v, w);
+            double u = Math.min(h, p);
+            v = MathHelper.floor(u / g) * g;
         } else {
-            return this.m_03782443(o, p, q, r, s, t, u, v, w);
+            v = 0.0;
         }
+
+        return this.m_03782443(l, m, n, o, p - v, q, r, s, t);
     }
 
     private static double m_97555593(int i, double d, double e, double f) {
@@ -59,7 +58,7 @@ public class C_44925771 {
     }
 
     private int m_45555122(int i) {
-        return this.f_30964648[i & 0xFF];
+        return this.f_30964648[i & 0xFF] & 0xFF;
     }
 
     public double m_03782443(int i, int j, int k, double d, double e, double f, double g, double h, double l) {

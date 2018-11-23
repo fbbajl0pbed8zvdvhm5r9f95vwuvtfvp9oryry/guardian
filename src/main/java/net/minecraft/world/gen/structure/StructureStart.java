@@ -26,9 +26,9 @@ public abstract class StructureStart {
     private final StructureFeature<?> f_26164508;
     protected final List<StructurePiece> pieces = Lists.newArrayList();
     protected StructureBox bounds;
-    protected int chunkX;
-    protected int chunkZ;
-    private Biome biome;
+    private final int chunkX;
+    private final int chunkZ;
+    private final Biome biome;
     private int references;
     protected final WorldGenRandom f_77382534;
 

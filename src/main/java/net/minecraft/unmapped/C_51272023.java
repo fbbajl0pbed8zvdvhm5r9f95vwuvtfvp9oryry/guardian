@@ -1,6 +1,5 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
@@ -67,9 +66,7 @@ public class C_51272023 {
                 BlockPos blockPos2 = structureBlock.pos.offset(direction);
                 C_79288707 c_79288707 = f_79681339.m_18263858(new Identifier(structureBlock.nbt.getString("target_pool")));
                 C_79288707 c_792887072 = f_79681339.m_18263858(c_79288707.m_64637527());
-                if (c_79288707.m_83321369() == 0) {
-                    f_16502490.warn("Empty or none existent pool : {}", structureBlock.nbt.getString("target_pool"));
-                } else {
+                if (c_79288707 != C_79288707.f_31880446 && (c_79288707.m_83321369() != 0 || c_79288707 == C_79288707.f_42630042)) {
                     StructureBox structureBox = c_63984096.m_66276247(structureManager, blockPos, blockRotation);
                     if (i == j
                         || !m_68090104(
@@ -105,6 +102,8 @@ public class C_51272023 {
                             j
                         );
                     }
+                } else {
+                    f_16502490.warn("Empty or none existent pool: {}", structureBlock.nbt.getString("target_pool"));
                 }
             }
         }
@@ -233,7 +232,7 @@ public class C_51272023 {
     }
 
     static {
-        f_79681339.m_22534828(new C_79288707(new Identifier("empty"), new Identifier("empty"), ImmutableList.of(), C_79288707.C_47227365.RIGID));
+        f_79681339.m_22534828(C_79288707.f_42630042);
     }
 
     public interface C_47345405 {

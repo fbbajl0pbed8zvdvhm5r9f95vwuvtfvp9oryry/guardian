@@ -17,7 +17,7 @@ public class C_34728256 {
 
     public C_79288707 m_18263858(Identifier identifier) {
         C_79288707 c_79288707 = this.f_37047281.get(identifier);
-        return c_79288707 != null ? c_79288707 : C_79288707.f_42630042;
+        return c_79288707 != null ? c_79288707 : C_79288707.f_31880446;
     }
 }
 

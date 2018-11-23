@@ -24,6 +24,11 @@ public class SoulSandBlock extends Block {
     }
 
     @Override
+    public boolean isFullBlock(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return true;
+    }
+
+    @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         entity.velocityX *= 0.4;
         entity.velocityZ *= 0.4;

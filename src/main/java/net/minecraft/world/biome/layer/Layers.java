@@ -111,12 +111,8 @@ public class Layers {
     }
 
     public static Layer[] init(long l, WorldGeneratorType worldGeneratorType, OverworldGeneratorSettings overworldGeneratorSettings) {
-        int i = 1;
-        int[] is = new int[1];
-        ImmutableList<AreaFactory<LazyArea>> immutableList = init(worldGeneratorType, overworldGeneratorSettings, m -> {
-            is[0]++;
-            return new LazyAreaContext(1, is[0], l, m);
-        });
+        int i = 25;
+        ImmutableList<AreaFactory<LazyArea>> immutableList = init(worldGeneratorType, overworldGeneratorSettings, m -> new LazyAreaContext(25, l, m));
         Layer layer = new Layer(immutableList.get(0));
         Layer layer2 = new Layer(immutableList.get(1));
         Layer layer3 = new Layer(immutableList.get(2));

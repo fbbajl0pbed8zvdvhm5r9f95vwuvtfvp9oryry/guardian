@@ -17,6 +17,9 @@ public class C_79288707 {
     public static final C_79288707 f_42630042 = new C_79288707(
         new Identifier("empty"), new Identifier("empty"), ImmutableList.of(), C_79288707.C_47227365.RIGID
     );
+    public static final C_79288707 f_31880446 = new C_79288707(
+        new Identifier("invalid"), new Identifier("invalid"), ImmutableList.of(), C_79288707.C_47227365.RIGID
+    );
     private final Identifier f_10463994;
     private final List<C_63984096> f_08312371;
     private final Identifier f_49787879;

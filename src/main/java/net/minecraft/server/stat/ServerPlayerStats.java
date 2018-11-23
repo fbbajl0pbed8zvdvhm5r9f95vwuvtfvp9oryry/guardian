@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
@@ -168,7 +169,7 @@ public class ServerPlayerStats extends PlayerStats {
 
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", 1912);
+        jsonObject2.addProperty("DataVersion", SharedConstants.m_66841122().m_58732114());
         return jsonObject2.toString();
     }
 

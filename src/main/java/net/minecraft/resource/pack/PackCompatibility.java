@@ -2,6 +2,7 @@ package net.minecraft.resource.pack;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
@@ -23,10 +24,10 @@ public enum PackCompatibility {
     }
 
     public static PackCompatibility of(int i) {
-        if (i < 4) {
+        if (i < SharedConstants.m_66841122().m_68482527()) {
             return TOO_OLD;
         } else {
-            return i > 4 ? TOO_NEW : COMPATIBLE;
+            return i > SharedConstants.m_66841122().m_68482527() ? TOO_NEW : COMPATIBLE;
         }
     }
 

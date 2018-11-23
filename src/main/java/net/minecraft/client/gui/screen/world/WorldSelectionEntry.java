@@ -12,6 +12,7 @@ import java.util.Date;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ConfirmScreen;
@@ -137,7 +138,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                                     + I18n.translate("selectWorld.tooltip.fromNewerVersion2")
                             );
                     }
-                } else {
+                } else if (!SharedConstants.m_66841122().m_60739663()) {
                     GuiElement.drawTexture(n, m, 64.0F, p, 32, 32, 256.0F, 256.0F);
                     if (o < 32) {
                         this.screen
@@ -174,7 +175,9 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
     public void select() {
         if (this.info.isOutdated() || this.info.isOldCustomizedWorld()) {
             String string = I18n.translate("selectWorld.backupQuestion");
-            String string2 = I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "18w47a");
+            String string2 = I18n.translate(
+                "selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), SharedConstants.m_66841122().m_95938431()
+            );
             if (this.info.isOldCustomizedWorld()) {
                 string = I18n.translate("selectWorld.backupQuestion.customized");
                 string2 = I18n.translate("selectWorld.backupWarning.customized");

@@ -39,6 +39,7 @@ import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.FrameTimeLogger;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -544,7 +545,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w47a", 446));
+                this.status.setVersion(new ServerStatus.Version(SharedConstants.m_66841122().m_95938431(), SharedConstants.m_66841122().m_88448894()));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -932,7 +933,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     }
 
     public String getGameVersion() {
-        return "18w47a";
+        return SharedConstants.m_66841122().m_95938431();
     }
 
     public int getPlayerCount() {

@@ -178,11 +178,16 @@ public class WorldChunk implements ChunkAccess {
 
         for (Entry<HeightMap.Type, HeightMap> entry : protoChunk.getHeightMapTypes()) {
             if (entry.getKey().m_00067108()) {
-                this.heightMaps.computeIfAbsent(entry.getKey(), type -> new HeightMap(this, type)).setRawData(entry.getValue().getRawData());
+                this.getHeightMap(entry.getKey()).setRawData(entry.getValue().getRawData());
             }
         }
 
         this.dirty = true;
+    }
+
+    @Override
+    public HeightMap getHeightMap(HeightMap.Type type) {
+        return this.heightMaps.computeIfAbsent(type, typex -> new HeightMap(this, typex));
     }
 
     @Override
@@ -272,7 +277,7 @@ public class WorldChunk implements ChunkAccess {
         }
 
         boolean bl2 = worldChunkSection.isEmpty();
-        BlockState blockState2 = worldChunkSection.setBlockState(i, j & 15, k, blockState);
+        BlockState blockState2 = worldChunkSection.m_35240085(i, j & 15, k, blockState);
         if (blockState2 == blockState) {
             return null;
         }
@@ -567,6 +572,11 @@ public class WorldChunk implements ChunkAccess {
         return true;
     }
 
+    @Override
+    public Biome[] getBiomes() {
+        return this.biomes;
+    }
+
     @Environment(EnvType.CLIENT)
     public void update(PacketByteBuf packetByteBuf, NbtCompound nbtCompound, int i, boolean bl) {
         if (bl) {
@@ -617,13 +627,12 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
-    @Override
-    public Biome[] getBiomes() {
-        return this.biomes;
-    }
-
     public boolean isLoaded() {
         return this.loaded;
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 
     @Environment(EnvType.CLIENT)
@@ -631,18 +640,9 @@ public class WorldChunk implements ChunkAccess {
         this.loaded = bl;
     }
 
-    public World getWorld() {
-        return this.world;
-    }
-
     @Override
     public Collection<Entry<HeightMap.Type, HeightMap>> getHeightMapTypes() {
         return Collections.unmodifiableSet(this.heightMaps.entrySet());
-    }
-
-    @Override
-    public HeightMap getHeightMap(HeightMap.Type type) {
-        return this.heightMaps.get(type);
     }
 
     public Map<BlockPos, BlockEntity> getBlockEntities() {

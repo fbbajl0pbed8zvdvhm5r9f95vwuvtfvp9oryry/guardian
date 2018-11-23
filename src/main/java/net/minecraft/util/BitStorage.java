@@ -29,9 +29,9 @@ public class BitStorage {
         Validate.inclusiveBetween(0L, this.size - 1, i);
         Validate.inclusiveBetween(0L, this.mask, j);
         int k = i * this.bits;
-        int l = k / 64;
-        int m = ((i + 1) * this.bits - 1) / 64;
-        int n = k % 64;
+        int l = k >> 6;
+        int m = (i + 1) * this.bits - 1 >> 6;
+        int n = k ^ l << 6;
         int o = 0;
         o |= (int)(this.data[l] >>> n & this.mask);
         this.data[l] = this.data[l] & ~(this.mask << n) | (j & this.mask) << n;
@@ -49,9 +49,9 @@ public class BitStorage {
         Validate.inclusiveBetween(0L, this.size - 1, i);
         Validate.inclusiveBetween(0L, this.mask, j);
         int k = i * this.bits;
-        int l = k / 64;
-        int m = ((i + 1) * this.bits - 1) / 64;
-        int n = k % 64;
+        int l = k >> 6;
+        int m = (i + 1) * this.bits - 1 >> 6;
+        int n = k ^ l << 6;
         this.data[l] = this.data[l] & ~(this.mask << n) | (j & this.mask) << n;
         if (l != m) {
             int o = 64 - n;
@@ -63,9 +63,9 @@ public class BitStorage {
     public int get(int i) {
         Validate.inclusiveBetween(0L, this.size - 1, i);
         int j = i * this.bits;
-        int k = j / 64;
-        int l = ((i + 1) * this.bits - 1) / 64;
-        int m = j % 64;
+        int k = j >> 6;
+        int l = (i + 1) * this.bits - 1 >> 6;
+        int m = j ^ k << 6;
         if (k == l) {
             return (int)(this.data[k] >>> m & this.mask);
         }

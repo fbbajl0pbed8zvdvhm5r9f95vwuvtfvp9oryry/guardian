@@ -12,11 +12,13 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.BitSet;
+import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
@@ -105,8 +107,8 @@ public class AnvilChunkStorage implements ChunkStorage {
         }
 
         nbtCompound2 = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound2, Math.max(1493, k));
-        if (k < 1912) {
-            nbtCompound2.putInt("DataVersion", 1912);
+        if (k < SharedConstants.m_66841122().m_58732114()) {
+            nbtCompound2.putInt("DataVersion", SharedConstants.m_66841122().m_58732114());
             this.queueChunkSave(new ChunkPos(i, j), nbtCompound2);
         }
 
@@ -213,6 +215,7 @@ public class AnvilChunkStorage implements ChunkStorage {
 
             chunkAccess.setUpdateHeightMaps(bl2);
             NbtCompound nbtCompound3 = nbtCompound2.getCompound("Heightmaps");
+            EnumSet<HeightMap.Type> enumSet = EnumSet.noneOf(HeightMap.Type.class);
 
             for (HeightMap.Type type : HeightMap.Type.values()) {
                 String string = type.getId();
@@ -221,10 +224,11 @@ public class AnvilChunkStorage implements ChunkStorage {
                         chunkAccess.setHeightMap(type, nbtCompound3.getLongArray(string));
                     }
                 } else if (chunkType == ChunkStatus.ChunkType.WORLD_CHUNK && type.m_00067108()) {
-                    chunkAccess.getHeightMap(type).populate();
+                    enumSet.add(type);
                 }
             }
 
+            HeightMap.m_45632978(chunkAccess, enumSet);
             NbtCompound nbtCompound4 = nbtCompound2.getCompound("Structures");
             chunkAccess.setStructures(this.createStructureStartsFromNbt(abstractChunkGenerator, structureManager, biomeSource, nbtCompound4));
             chunkAccess.setStructureReferences(this.createStructureReferencesFromNbt(nbtCompound4));
@@ -293,7 +297,7 @@ public class AnvilChunkStorage implements ChunkStorage {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1912);
+            nbtCompound.putInt("DataVersion", SharedConstants.m_66841122().m_58732114());
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess.getStatus().getChunkType() != ChunkStatus.ChunkType.WORLD_CHUNK) {

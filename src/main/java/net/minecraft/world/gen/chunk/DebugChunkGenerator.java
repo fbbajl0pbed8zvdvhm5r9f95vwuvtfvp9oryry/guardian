@@ -32,7 +32,6 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
 
     @Override
     public void m_64016995(ChunkAccess chunkAccess) {
-        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
     }
 
     @Override

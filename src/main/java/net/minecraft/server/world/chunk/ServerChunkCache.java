@@ -347,7 +347,7 @@ public class ServerChunkCache extends ChunkSource {
             return true;
         }
 
-        if (256 - this.m_78572278() > 0 && this.f_90434733 < this.f_72340793.size()) {
+        if (64 - this.m_78572278() > 0 && this.f_90434733 < this.f_72340793.size()) {
             Long2ObjectLinkedOpenHashMap<List<Runnable>> long2ObjectLinkedOpenHashMap = this.f_72340793.get(this.f_90434733);
             List<Runnable> list = long2ObjectLinkedOpenHashMap.removeFirst();
 

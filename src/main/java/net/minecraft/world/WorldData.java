@@ -12,6 +12,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
@@ -81,7 +82,7 @@ public class WorldData {
 
     protected WorldData() {
         this.dataFixer = null;
-        this.playerDataVersion = 1912;
+        this.playerDataVersion = SharedConstants.m_66841122().m_58732114();
         this.setGeneratorOptions(new NbtCompound());
     }
 
@@ -244,7 +245,7 @@ public class WorldData {
 
     public WorldData(WorldSettings worldSettings, String string) {
         this.dataFixer = null;
-        this.playerDataVersion = 1912;
+        this.playerDataVersion = SharedConstants.m_66841122().m_58732114();
         this.setSettings(worldSettings);
         this.name = string;
         this.difficulty = DEFAULT_DIFFICULTY;
@@ -274,11 +275,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "18w47a");
-        nbtCompound3.putInt("Id", 1912);
-        nbtCompound3.putBoolean("Snapshot", true);
+        nbtCompound3.putString("Name", SharedConstants.m_66841122().m_95938431());
+        nbtCompound3.putInt("Id", SharedConstants.m_66841122().m_58732114());
+        nbtCompound3.putBoolean("Snapshot", !SharedConstants.m_66841122().m_60739663());
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1912);
+        nbtCompound.putInt("DataVersion", SharedConstants.m_66841122().m_58732114());
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getName());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -389,7 +390,7 @@ public class WorldData {
 
     private void upgradePlayerData() {
         if (!this.upgradedPlayerData && this.playerData != null) {
-            if (this.playerDataVersion < 1912) {
+            if (this.playerDataVersion < SharedConstants.m_66841122().m_58732114()) {
                 if (this.dataFixer == null) {
                     throw new NullPointerException("Fixer Upper not set inside LevelData, and the player tag is not upgraded.");
                 }

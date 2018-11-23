@@ -18,6 +18,7 @@ import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.ProtoChunk;
+import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
@@ -45,8 +46,8 @@ public abstract class C_56080523<T extends BaseChunkGeneratorSettings> extends A
     private final int f_98344979;
     private final int f_01144286;
     protected final WorldGenRandom f_57077007;
-    private final PerlinNoise f_84154581;
     private final PerlinNoise f_91649629;
+    private final PerlinNoise f_84154581;
     private final PerlinNoise f_86205790;
     private final C_03642095 f_67765142;
     protected final BlockState f_32998530;
@@ -62,16 +63,35 @@ public abstract class C_56080523<T extends BaseChunkGeneratorSettings> extends A
         this.f_98344979 = k / this.f_86610457;
         this.f_01144286 = 16 / this.f_63109795;
         this.f_57077007 = new WorldGenRandom(this.seed);
-        this.f_84154581 = new PerlinNoise(this.f_57077007, 16);
         this.f_91649629 = new PerlinNoise(this.f_57077007, 16);
+        this.f_84154581 = new PerlinNoise(this.f_57077007, 16);
         this.f_86205790 = new PerlinNoise(this.f_57077007, 8);
         this.f_67765142 = bl ? new PerlinSimplexNoise(this.f_57077007, 4) : new PerlinNoise(this.f_57077007, 4);
     }
 
     private double m_16191179(int i, int j, int k, double d, double e, double f, double g) {
-        double h = this.f_84154581.m_30672920(i * d, j * e, k * d, e, j * e, false);
-        double l = this.f_91649629.m_30672920(i * d, j * e, k * d, e, j * e, false);
-        double m = this.f_86205790.m_30672920(i * f, j * g, k * f, g, j * g, false);
+        double h = 0.0;
+        double l = 0.0;
+        double m = 0.0;
+        double n = 1.0;
+
+        for (int o = 0; o < 16; o++) {
+            double p = PerlinNoise.m_56636088(i * d * n);
+            double q = PerlinNoise.m_56636088(j * e * n);
+            double r = PerlinNoise.m_56636088(k * d * n);
+            double s = e * n;
+            h += this.f_91649629.m_72972050(o).m_68123058(p, q, r, s, j * s) / n;
+            l += this.f_84154581.m_72972050(o).m_68123058(p, q, r, s, j * s) / n;
+            if (o < 8) {
+                m += this.f_86205790
+                        .m_72972050(o)
+                        .m_68123058(PerlinNoise.m_56636088(i * f * n), PerlinNoise.m_56636088(j * g * n), PerlinNoise.m_56636088(k * f * n), g * n, j * g * n)
+                    / n;
+            }
+
+            n /= 2.0;
+        }
+
         return MathHelper.clampedLerp(h / 512.0, l / 512.0, (m / 10.0 + 1.0) / 2.0);
     }
 
@@ -146,7 +166,7 @@ public abstract class C_56080523<T extends BaseChunkGeneratorSettings> extends A
                         blockState = this.f_20712294;
                     }
 
-                    if (type.m_55058504().test(blockState, C_84658683.INSTANCE, BlockPos.ORIGIN)) {
+                    if (type.m_55058504().test(blockState)) {
                         return y + 1;
                     }
                 }
@@ -277,8 +297,9 @@ public abstract class C_56080523<T extends BaseChunkGeneratorSettings> extends A
             ds[1][q] = new double[this.f_98344979 + 1];
         }
 
-        HeightMap heightMap = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
-        HeightMap heightMap2 = ((ProtoChunk)chunkAccess).addHeightMap(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+        ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
+        HeightMap heightMap = protoChunk.getHeightMap(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
+        HeightMap heightMap2 = protoChunk.getHeightMap(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         ObjectListIterator<C_11783614> objectListIterator = objectList.iterator();
         ObjectListIterator<C_68695494> objectListIterator2 = objectList2.iterator();
@@ -289,6 +310,9 @@ public abstract class C_56080523<T extends BaseChunkGeneratorSettings> extends A
             }
 
             for (int t = 0; t < this.f_01144286; t++) {
+                WorldChunkSection worldChunkSection = protoChunk.m_45008824(15);
+                worldChunkSection.m_16509431();
+
                 for (int u = this.f_98344979 - 1; u >= 0; u--) {
                     double d = ds[0][t][u];
                     double e = ds[0][t + 1][u];
@@ -300,65 +324,81 @@ public abstract class C_56080523<T extends BaseChunkGeneratorSettings> extends A
                     double x = ds[1][t + 1][u + 1];
 
                     for (int y = this.f_86610457 - 1; y >= 0; y--) {
-                        double z = (double)y / this.f_86610457;
-                        double ab = MathHelper.m_23874002(z, d, h);
-                        double bb = MathHelper.m_23874002(z, f, w);
-                        double cb = MathHelper.m_23874002(z, e, v);
-                        double db = MathHelper.m_23874002(z, g, x);
+                        int z = u * this.f_86610457 + y;
+                        int ab = z & 15;
+                        int bb = z >> 4;
+                        if (worldChunkSection.getOffsetY() >> 4 != bb) {
+                            worldChunkSection.m_74073473();
+                            worldChunkSection = protoChunk.m_45008824(bb);
+                            worldChunkSection.m_16509431();
+                        }
 
-                        for (int eb = 0; eb < this.f_63109795; eb++) {
-                            double fb = (double)eb / this.f_63109795;
-                            double gb = MathHelper.m_23874002(fb, ab, bb);
-                            double hb = MathHelper.m_23874002(fb, cb, db);
+                        double cb = (double)y / this.f_86610457;
+                        double db = MathHelper.m_23874002(cb, d, h);
+                        double eb = MathHelper.m_23874002(cb, f, w);
+                        double fb = MathHelper.m_23874002(cb, e, v);
+                        double gb = MathHelper.m_23874002(cb, g, x);
 
-                            for (int ib = 0; ib < this.f_63109795; ib++) {
-                                double jb = (double)ib / this.f_63109795;
-                                double kb = MathHelper.m_23874002(jb, gb, hb);
-                                int lb = l + r * this.f_63109795 + eb;
-                                int mb = u * this.f_86610457 + y;
-                                int nb = m + t * this.f_63109795 + ib;
-                                double ob = MathHelper.clamp(kb / 200.0, -1.0, 1.0);
-                                ob = ob / 2.0 - ob * ob * ob / 24.0;
+                        for (int hb = 0; hb < this.f_63109795; hb++) {
+                            int ib = l + r * this.f_63109795 + hb;
+                            int jb = ib & 15;
+                            double kb = (double)hb / this.f_63109795;
+                            double lb = MathHelper.m_23874002(kb, db, eb);
+                            double mb = MathHelper.m_23874002(kb, fb, gb);
+
+                            for (int nb = 0; nb < this.f_63109795; nb++) {
+                                int ob = m + t * this.f_63109795 + nb;
+                                int pb = ob & 15;
+                                double qb = (double)nb / this.f_63109795;
+                                double rb = MathHelper.m_23874002(qb, lb, mb);
+                                double sb = MathHelper.clamp(rb / 200.0, -1.0, 1.0);
+                                sb = sb / 2.0 - sb * sb * sb / 24.0;
 
                                 while (objectListIterator.hasNext()) {
                                     C_11783614 c_117836142 = objectListIterator.next();
                                     StructureBox structureBox = c_117836142.getBounds();
-                                    int pb = Math.max(0, Math.max(structureBox.minX - lb, lb - structureBox.maxX));
-                                    int qb = mb - (structureBox.minY + c_117836142.m_30064379());
-                                    int rb = Math.max(0, Math.max(structureBox.minZ - nb, nb - structureBox.maxZ));
-                                    ob += m_90567444(pb, qb, rb) * 0.8;
+                                    int tb = Math.max(0, Math.max(structureBox.minX - ib, ib - structureBox.maxX));
+                                    int ub = z - (structureBox.minY + c_117836142.m_30064379());
+                                    int vb = Math.max(0, Math.max(structureBox.minZ - ob, ob - structureBox.maxZ));
+                                    sb += m_90567444(tb, ub, vb) * 0.8;
                                 }
 
                                 objectListIterator.back(objectList.size());
 
                                 while (objectListIterator2.hasNext()) {
                                     C_68695494 c_686954942 = objectListIterator2.next();
-                                    int sb = lb - c_686954942.m_76371300();
-                                    int tb = mb - c_686954942.m_63194268();
-                                    int ub = nb - c_686954942.m_51404117();
-                                    ob += m_90567444(sb, tb, ub) * 0.4;
+                                    int wb = ib - c_686954942.m_76371300();
+                                    int xb = z - c_686954942.m_63194268();
+                                    int yb = ob - c_686954942.m_51404117();
+                                    sb += m_90567444(wb, xb, yb) * 0.4;
                                 }
 
                                 objectListIterator2.back(objectList2.size());
                                 BlockState blockState;
-                                if (ob > 0.0) {
+                                if (sb > 0.0) {
                                     blockState = this.f_32998530;
-                                } else if (mb < i) {
+                                } else if (z < i) {
                                     blockState = this.f_20712294;
                                 } else {
                                     blockState = f_90637483;
                                 }
 
                                 if (blockState != f_90637483) {
-                                    mutable.set(lb, mb, nb);
-                                    chunkAccess.setBlockState(mutable, blockState, false);
-                                    heightMap.update(lb & 15, mb, nb & 15, blockState);
-                                    heightMap2.update(lb & 15, mb, nb & 15, blockState);
+                                    if (blockState.getLight() != 0) {
+                                        mutable.set(ib, z, ob);
+                                        protoChunk.addLight(mutable);
+                                    }
+
+                                    worldChunkSection.setBlockState(jb, ab, pb, blockState, false);
+                                    heightMap.update(jb, z, pb, blockState);
+                                    heightMap2.update(jb, z, pb, blockState);
                                 }
                             }
                         }
                     }
                 }
+
+                worldChunkSection.m_74073473();
             }
 
             double[][] es = ds[0];

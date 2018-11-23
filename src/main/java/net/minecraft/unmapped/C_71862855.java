@@ -3,6 +3,8 @@ package net.minecraft.unmapped;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -44,25 +46,47 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
             int j = this.f_12982914.getZ() >> 4;
             int k = this.f_10105491.getX() >> 4;
             int n = this.f_10105491.getZ() >> 4;
-            BlockView blockView = this.f_44876715.m_16648713(i, j);
-            BlockView blockView2;
-            if (i == k && j == n) {
-                blockView2 = blockView;
-            } else {
-                blockView2 = this.f_44876715.m_16648713(k, n);
-            }
-
-            int o = Integer.signum(this.f_10105491.getX() - this.f_12982914.getX());
-            int p = Integer.signum(this.f_10105491.getY() - this.f_12982914.getY());
-            int q = Integer.signum(this.f_10105491.getZ() - this.f_12982914.getZ());
-            Direction direction = Direction.m_03449521(this.f_79519424.set(o, p, q));
-            if (direction != null && blockView != null && blockView2 != null) {
-                BlockState blockState = blockView.getBlockState(this.f_12982914);
-                BlockState blockState2 = blockView2.getBlockState(this.f_10105491);
-                return blockState2.m_60929363(direction, blockState, this.f_44876715.m_18984568(), this.f_10105491, this.f_12982914);
-            } else {
+            BlockView blockView = this.f_44876715.m_16648713(k, n);
+            if (blockView == null) {
                 return 16;
             }
+
+            BlockState blockState = blockView.getBlockState(this.f_10105491);
+            BlockView blockView2 = this.f_44876715.m_18984568();
+            int o = blockState.getOpacity(blockView2, this.f_10105491);
+            if (!blockState.m_10025167() && o >= 15) {
+                return 16;
+            }
+
+            BlockView blockView3;
+            if (i == k && j == n) {
+                blockView3 = blockView;
+            } else {
+                blockView3 = this.f_44876715.m_16648713(i, j);
+            }
+
+            if (blockView3 == null) {
+                return 16;
+            }
+
+            int p = Integer.signum(this.f_10105491.getX() - this.f_12982914.getX());
+            int q = Integer.signum(this.f_10105491.getY() - this.f_12982914.getY());
+            int r = Integer.signum(this.f_10105491.getZ() - this.f_12982914.getZ());
+            Direction direction = Direction.m_03449521(this.f_79519424.set(p, q, r));
+            if (direction == null) {
+                return 16;
+            }
+
+            BlockState blockState2 = blockView3.getBlockState(this.f_12982914);
+            boolean bl = blockState2.hasAmbientOcclusion() && blockState2.m_10025167();
+            boolean bl2 = blockState.hasAmbientOcclusion() && blockState.m_10025167();
+            if (!bl && !bl2) {
+                return o;
+            }
+
+            VoxelShape voxelShape = bl ? blockState2.getOcclusionShape(blockView2, this.f_12982914) : VoxelShapes.empty();
+            VoxelShape voxelShape2 = bl2 ? blockState.getOcclusionShape(blockView2, this.f_10105491) : VoxelShapes.empty();
+            return VoxelShapes.adjacentSidesCoverSquare(voxelShape, voxelShape2, direction) ? 16 : o;
         } else {
             return 0;
         }

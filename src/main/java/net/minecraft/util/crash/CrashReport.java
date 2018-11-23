@@ -15,6 +15,7 @@ import java.util.concurrent.CompletionException;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.util.Utils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
@@ -38,7 +39,7 @@ public class CrashReport {
     }
 
     private void fillSystemDetails() {
-        this.systemDetails.add("Minecraft Version", () -> "18w47a");
+        this.systemDetails.add("Minecraft Version", () -> SharedConstants.m_66841122().m_95938431());
         this.systemDetails
             .add(
                 "Operating System",

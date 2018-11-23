@@ -186,10 +186,6 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void addHeightMaps(HeightMap.Type... types) {
-    }
-
-    @Override
     public Stream<BlockPos> getLights() {
         return this.delegate.getLights();
     }

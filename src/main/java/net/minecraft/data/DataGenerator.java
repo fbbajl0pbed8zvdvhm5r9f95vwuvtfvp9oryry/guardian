@@ -32,6 +32,7 @@ public class DataGenerator {
 
     public void run() throws IOException {
         HashCache hashCache = new HashCache(this.output, "cache");
+        hashCache.m_82104174(this.getOutput().resolve("version.json"));
         Stopwatch stopwatch = Stopwatch.createUnstarted();
 
         for (DataProvider dataProvider : this.providers) {

@@ -10,7 +10,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.BiomeCache;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.layer.Layer;
 import net.minecraft.world.biome.layer.Layers;
@@ -19,7 +18,6 @@ import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 import net.minecraft.world.gen.structure.StructureFeature;
 
 public class OverworldBiomeSource extends BiomeSource {
-    private final BiomeCache cache = new BiomeCache(this);
     private final Layer noiseBiomes;
     private final Layer biomes;
     private final Biome[] possibleBiomes = new Biome[]{
@@ -101,7 +99,7 @@ public class OverworldBiomeSource extends BiomeSource {
 
     @Override
     public Biome m_82587781(int i, int j) {
-        return this.cache.getBiome(i, j);
+        return this.biomes.m_99192961(i, j);
     }
 
     @Override
@@ -111,7 +109,7 @@ public class OverworldBiomeSource extends BiomeSource {
 
     @Override
     public Biome[] getBiomes(int i, int j, int k, int l, boolean bl) {
-        return bl && k == 16 && l == 16 && (i & 15) == 0 && (j & 15) == 0 ? this.cache.getBiomes(i, j) : this.biomes.getArea(i, j, k, l);
+        return this.biomes.getArea(i, j, k, l);
     }
 
     @Override
@@ -177,11 +175,6 @@ public class OverworldBiomeSource extends BiomeSource {
         }
 
         return this.surfaceBlocks;
-    }
-
-    @Override
-    public void tick() {
-        this.cache.tick();
     }
 }
 

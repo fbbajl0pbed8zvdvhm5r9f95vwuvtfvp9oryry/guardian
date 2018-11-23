@@ -2,6 +2,7 @@ package net.minecraft.world;
 
 import java.util.Collections;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
@@ -72,12 +73,12 @@ public interface WorldView extends BlockBiomeView {
 
     @Nullable
     default PlayerEntity getNearestPlayer(double d, double e, double f, double g, boolean bl) {
-        java.util.function.Predicate<Entity> predicate = bl ? EntityFilter.NOT_SPECTATOR_NOT_CREATIVE : EntityFilter.NOT_SPECTATOR;
+        Predicate<Entity> predicate = bl ? EntityFilter.NOT_SPECTATOR_NOT_CREATIVE : EntityFilter.NOT_SPECTATOR;
         return this.getNearestPlayer(d, e, f, g, predicate);
     }
 
     @Nullable
-    PlayerEntity getNearestPlayer(double d, double e, double f, double g, java.util.function.Predicate<Entity> predicate);
+    PlayerEntity getNearestPlayer(double d, double e, double f, double g, Predicate<Entity> predicate);
 
     int getAmbientDarkness();
 
@@ -110,8 +111,7 @@ public interface WorldView extends BlockBiomeView {
         WorldBorder worldBorder = this.getWorldBorder();
         boolean bl2 = worldBorder.getMinX() < i && j < worldBorder.getMaxX() && worldBorder.getMinZ() < m && n < worldBorder.getMaxZ();
         VoxelSet voxelSet = new BitSetVoxelSet(j - i, l - k, n - m);
-        java.util.function.Predicate<VoxelShape> predicate = voxelShape2x -> !voxelShape2x.isEmpty()
-            && VoxelShapes.overlap(voxelShape, voxelShape2x, BooleanOp.AND);
+        Predicate<VoxelShape> predicate = voxelShape2x -> !voxelShape2x.isEmpty() && VoxelShapes.overlap(voxelShape, voxelShape2x, BooleanOp.AND);
         C_76113457 c_76113457 = C_76113457.m_90894710(entity);
         Stream<VoxelShape> stream = StreamSupport.stream(BlockPos.Mutable.iterateRegionMutable(i, k, m, j - 1, l - 1, n - 1).spliterator(), false)
             .map(mutable -> {

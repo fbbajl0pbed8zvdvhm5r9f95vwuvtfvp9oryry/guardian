@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -1431,7 +1432,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         ChunkPos chunkPos = worldChunk.getPos();
         boolean bl = this.isRaining();
         int j = chunkPos.getMinBlockPosX();
-        int k = chunkPos.getMinBlockPosX();
+        int k = chunkPos.getMinBlockPosZ();
         this.profiler.push("thunder");
         if (bl && this.isThundering() && this.random.nextInt(100000) == 0) {
             BlockPos blockPos = this.m_51422411(this.m_55996492(j, 0, k, 15));
@@ -1595,7 +1596,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     }
 
     @Override
-    public List<Entity> getEntities(@Nullable Entity entity, Box box, @Nullable java.util.function.Predicate<? super Entity> predicate) {
+    public List<Entity> getEntities(@Nullable Entity entity, Box box, @Nullable Predicate<? super Entity> predicate) {
         List<Entity> list = Lists.newArrayList();
         int i = MathHelper.floor((box.minX - 2.0) / 16.0);
         int j = MathHelper.floor((box.maxX + 2.0) / 16.0);
@@ -1613,7 +1614,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return list;
     }
 
-    public <T extends Entity> List<T> getEntities(Class<? extends T> class_, java.util.function.Predicate<? super T> predicate) {
+    public <T extends Entity> List<T> getEntities(Class<? extends T> class_, Predicate<? super T> predicate) {
         List<T> list = Lists.newArrayList();
 
         for (Entity entity : this.entities) {
@@ -1625,7 +1626,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return list;
     }
 
-    public <T extends Entity> List<T> getPlayers(Class<? extends T> class_, java.util.function.Predicate<? super T> predicate) {
+    public <T extends Entity> List<T> getPlayers(Class<? extends T> class_, Predicate<? super T> predicate) {
         List<T> list = Lists.newArrayList();
 
         for (Entity entity : this.players) {
@@ -1638,7 +1639,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     }
 
     @Override
-    public <T extends Entity> List<T> getEntities(Class<? extends T> class_, Box box, @Nullable java.util.function.Predicate<? super T> predicate) {
+    public <T extends Entity> List<T> getEntities(Class<? extends T> class_, Box box, @Nullable Predicate<? super T> predicate) {
         int i = MathHelper.floor((box.minX - 2.0) / 16.0);
         int j = MathHelper.ceil((box.maxX + 2.0) / 16.0);
         int k = MathHelper.floor((box.minZ - 2.0) / 16.0);
@@ -1814,7 +1815,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
 
     @Nullable
     @Override
-    public PlayerEntity getNearestPlayer(double d, double e, double f, double g, java.util.function.Predicate<Entity> predicate) {
+    public PlayerEntity getNearestPlayer(double d, double e, double f, double g, Predicate<Entity> predicate) {
         double h = -1.0;
         PlayerEntity playerEntity = null;
 
@@ -1890,13 +1891,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
 
     @Nullable
     public PlayerEntity getNearestPlayer(
-        double d,
-        double e,
-        double f,
-        double g,
-        double h,
-        @Nullable Function<PlayerEntity, Double> function,
-        @Nullable java.util.function.Predicate<PlayerEntity> predicate
+        double d, double e, double f, double g, double h, @Nullable Function<PlayerEntity, Double> function, @Nullable Predicate<PlayerEntity> predicate
     ) {
         double i = -1.0;
         PlayerEntity playerEntity = null;
@@ -2298,7 +2293,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     }
 
     @Override
-    public boolean m_75931367(BlockPos blockPos, java.util.function.Predicate<BlockState> predicate) {
+    public boolean m_75931367(BlockPos blockPos, Predicate<BlockState> predicate) {
         return predicate.test(this.getBlockState(blockPos));
     }
 
