@@ -1,10 +1,10 @@
 package net.minecraft.realms;
 
+import com.mojang.bridge.game.GameVersion;
 import java.lang.reflect.Constructor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Version;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.LiteralText;
@@ -73,16 +73,16 @@ public class RealmsBridge extends RealmsScreen {
                 new C_52910124(
                     () -> Minecraft.getInstance().openScreen(this.parent),
                     new LiteralText(""),
-                    new TranslatableText(SharedConstants.m_66841122().m_60739663() ? "realms.missing.module.error.text" : "realms.missing.snapshot.error.text")
+                    new TranslatableText(SharedConstants.m_66841122().isStable() ? "realms.missing.module.error.text" : "realms.missing.snapshot.error.text")
                 )
             );
     }
 
     public static String m_58806805() {
-        return SharedConstants.m_66841122().m_95938431();
+        return SharedConstants.m_66841122().getName();
     }
 
-    public static Version m_32064902() {
+    public static GameVersion m_32064902() {
         return SharedConstants.m_66841122();
     }
 }

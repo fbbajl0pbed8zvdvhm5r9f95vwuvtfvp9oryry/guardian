@@ -53,7 +53,7 @@ public class HotbarManager {
     public void save() {
         try {
             NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putInt("DataVersion", SharedConstants.m_66841122().m_58732114());
+            nbtCompound.putInt("DataVersion", SharedConstants.m_66841122().getWorldVersion());
 
             for (int i = 0; i < 9; i++) {
                 nbtCompound.put(String.valueOf(i), this.get(i).toNbt());

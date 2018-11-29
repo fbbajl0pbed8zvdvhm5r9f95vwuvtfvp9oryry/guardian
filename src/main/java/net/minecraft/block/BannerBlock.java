@@ -5,8 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 
 public abstract class BannerBlock extends BlockWithBlockEntity {
@@ -26,11 +24,6 @@ public abstract class BannerBlock extends BlockWithBlockEntity {
     @Override
     public BlockEntity createBlockEntity(BlockView blockView) {
         return new SkullBlockEntity();
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
     }
 
     @Environment(EnvType.CLIENT)

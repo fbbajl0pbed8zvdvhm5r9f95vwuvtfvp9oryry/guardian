@@ -72,7 +72,7 @@ public class BaseCoralWallFanBlock extends BaseCoralFanBlock {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
         BlockState blockState2 = worldView.getBlockState(blockPos2);
-        return blockState2.getFaceShape(worldView, blockPos2, direction) == FaceShape.SOLID && !isExceptionForAttachment(blockState2.getBlock());
+        return Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), direction) && !isExceptionForAttachment(blockState2.getBlock());
     }
 
     @Nullable

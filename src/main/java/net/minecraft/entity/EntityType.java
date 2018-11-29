@@ -532,7 +532,7 @@ public class EntityType<T extends Entity> {
             if (this.serializable) {
                 try {
                     type = DataFixes.getDataFixer()
-                        .getSchema(DataFixUtils.makeKey(SharedConstants.m_66841122().m_58732114()))
+                        .getSchema(DataFixUtils.makeKey(SharedConstants.m_66841122().getWorldVersion()))
                         .getChoiceType(TypeReferences.ENTITY_TREE, string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {

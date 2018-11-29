@@ -145,7 +145,7 @@ public class DebugOverlay extends GuiElement {
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
                 "Minecraft "
-                    + SharedConstants.m_66841122().m_95938431()
+                    + SharedConstants.m_66841122().getName()
                     + " ("
                     + this.minecraft.getGameVersion()
                     + "/"
@@ -193,7 +193,7 @@ public class DebugOverlay extends GuiElement {
         SavedForcedChunkData savedForcedChunkData = world.loadSavedData(dimensionType, SavedForcedChunkData::new, "chunks");
         List<String> list = Lists.newArrayList(
             "Minecraft "
-                + SharedConstants.m_66841122().m_95938431()
+                + SharedConstants.m_66841122().getName()
                 + " ("
                 + this.minecraft.getGameVersion()
                 + "/"

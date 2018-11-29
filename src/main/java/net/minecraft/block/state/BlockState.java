@@ -16,7 +16,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
-import net.minecraft.block.FaceShape;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
@@ -285,10 +284,6 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().m_20883305(this, blockView, blockPos);
     }
 
-    public FaceShape getFaceShape(BlockView blockView, BlockPos blockPos, Direction direction) {
-        return this.getBlock().getFaceShape(blockView, this, blockPos, direction);
-    }
-
     public BlockState updateShape(Direction direction, BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2) {
         return this.getBlock().updateShape(this, direction, blockState, worldAccess, blockPos, blockPos2);
     }
@@ -321,13 +316,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().ticksRandomly(this);
     }
 
-    public BlockSounds m_40112543() {
-        return this.getBlock().getSounds(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockPos blockPos) {
         return this.getBlock().getSeed(this, blockPos);
+    }
+
+    public BlockSounds m_40112543() {
+        return this.getBlock().getSounds(this);
     }
 
     public static <T> Dynamic<T> m_12177257(DynamicOps<T> dynamicOps, BlockState blockState) {

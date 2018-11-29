@@ -8,6 +8,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -46,10 +47,10 @@ public class WallBlock extends PaneBlock {
         return false;
     }
 
-    private boolean shouldConnectTo(BlockState blockState, FaceShape faceShape) {
+    private boolean m_71853799(BlockState blockState, boolean bl, Direction direction) {
         Block block = blockState.getBlock();
-        boolean bl = faceShape == FaceShape.MIDDLE_POLE_THICK || faceShape == FaceShape.MIDDLE_POLE && block instanceof FenceGateBlock;
-        return !isExceptionForConnection(block) && faceShape == FaceShape.SOLID || bl;
+        boolean bl2 = block.is(BlockTags.WALLS) || block instanceof FenceGateBlock && FenceGateBlock.m_26120570(blockState, direction);
+        return !isExceptionForConnection(block) && bl || bl2;
     }
 
     public static boolean isExceptionForConnection(Block block) {
@@ -76,10 +77,10 @@ public class WallBlock extends PaneBlock {
         BlockState blockState2 = worldView.getBlockState(blockPos3);
         BlockState blockState3 = worldView.getBlockState(blockPos4);
         BlockState blockState4 = worldView.getBlockState(blockPos5);
-        boolean bl = this.shouldConnectTo(blockState, blockState.getFaceShape(worldView, blockPos2, Direction.SOUTH));
-        boolean bl2 = this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldView, blockPos3, Direction.WEST));
-        boolean bl3 = this.shouldConnectTo(blockState3, blockState3.getFaceShape(worldView, blockPos4, Direction.NORTH));
-        boolean bl4 = this.shouldConnectTo(blockState4, blockState4.getFaceShape(worldView, blockPos5, Direction.EAST));
+        boolean bl = this.m_71853799(blockState, Block.isFaceFull(blockState.getCollisionShape(worldView, blockPos2), Direction.SOUTH), Direction.SOUTH);
+        boolean bl2 = this.m_71853799(blockState2, Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos3), Direction.WEST), Direction.WEST);
+        boolean bl3 = this.m_71853799(blockState3, Block.isFaceFull(blockState3.getCollisionShape(worldView, blockPos4), Direction.NORTH), Direction.NORTH);
+        boolean bl4 = this.m_71853799(blockState4, Block.isFaceFull(blockState4.getCollisionShape(worldView, blockPos5), Direction.EAST), Direction.EAST);
         boolean bl5 = (!bl || bl2 || !bl3 || bl4) && (bl || !bl2 || bl3 || !bl4);
         return this.defaultState()
             .set(UP, bl5 || !worldView.isAir(blockPos.up()))
@@ -102,17 +103,18 @@ public class WallBlock extends PaneBlock {
             return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         }
 
+        Direction direction2 = direction.getOpposite();
         boolean bl = direction == Direction.NORTH
-            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
+            ? this.m_71853799(blockState2, Block.isFaceFull(blockState2.getCollisionShape(worldAccess, blockPos2), direction2), direction2)
             : blockState.get(NORTH);
         boolean bl2 = direction == Direction.EAST
-            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
+            ? this.m_71853799(blockState2, Block.isFaceFull(blockState2.getCollisionShape(worldAccess, blockPos2), direction2), direction2)
             : blockState.get(EAST);
         boolean bl3 = direction == Direction.SOUTH
-            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
+            ? this.m_71853799(blockState2, Block.isFaceFull(blockState2.getCollisionShape(worldAccess, blockPos2), direction2), direction2)
             : blockState.get(SOUTH);
         boolean bl4 = direction == Direction.WEST
-            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
+            ? this.m_71853799(blockState2, Block.isFaceFull(blockState2.getCollisionShape(worldAccess, blockPos2), direction2), direction2)
             : blockState.get(WEST);
         boolean bl5 = (!bl || bl2 || !bl3 || bl4) && (bl || !bl2 || bl3 || !bl4);
         return blockState.set(UP, bl5 || !worldAccess.isAir(blockPos.up())).set(NORTH, bl).set(EAST, bl2).set(SOUTH, bl3).set(WEST, bl4);
@@ -121,11 +123,6 @@ public class WallBlock extends PaneBlock {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(UP, NORTH, EAST, WEST, SOUTH, WATERLOGGED);
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return direction != Direction.UP && direction != Direction.DOWN ? FaceShape.MIDDLE_POLE_THICK : FaceShape.CENTER_BIG;
     }
 }
 

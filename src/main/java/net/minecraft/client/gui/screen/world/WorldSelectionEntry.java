@@ -138,7 +138,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                                     + I18n.translate("selectWorld.tooltip.fromNewerVersion2")
                             );
                     }
-                } else if (!SharedConstants.m_66841122().m_60739663()) {
+                } else if (!SharedConstants.m_66841122().isStable()) {
                     GuiElement.drawTexture(n, m, 64.0F, p, 32, 32, 256.0F, 256.0F);
                     if (o < 32) {
                         this.screen
@@ -176,7 +176,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
         if (this.info.isOutdated() || this.info.isOldCustomizedWorld()) {
             String string = I18n.translate("selectWorld.backupQuestion");
             String string2 = I18n.translate(
-                "selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), SharedConstants.m_66841122().m_95938431()
+                "selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), SharedConstants.m_66841122().getName()
             );
             if (this.info.isOldCustomizedWorld()) {
                 string = I18n.translate("selectWorld.backupQuestion.customized");

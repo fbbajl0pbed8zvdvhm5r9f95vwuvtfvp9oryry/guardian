@@ -34,9 +34,6 @@ public class RecipeSerializers {
     public static final RecipeSerializers.SimpleSerializer<FireworksStarFadeRecipe> FIREWORKS_STAR_FADE = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_firework_star_fade", FireworksStarFadeRecipe::new)
     );
-    public static final RecipeSerializers.SimpleSerializer<RepairRecipe> REPAIR = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_repairitem", RepairRecipe::new)
-    );
     public static final RecipeSerializers.SimpleSerializer<TippedArrowRecipe> TIPPED_ARROW = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_tippedarrow", TippedArrowRecipe::new)
     );

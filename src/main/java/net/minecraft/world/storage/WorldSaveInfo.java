@@ -86,11 +86,11 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean markInWorldList() {
-        return this.isTooNew() || !SharedConstants.m_66841122().m_60739663() && !this.versionSnapshot || this.isOutdated() || this.isOldCustomizedWorld();
+        return this.isTooNew() || !SharedConstants.m_66841122().isStable() && !this.versionSnapshot || this.isOutdated() || this.isOldCustomizedWorld();
     }
 
     public boolean isTooNew() {
-        return this.versionId > SharedConstants.m_66841122().m_58732114();
+        return this.versionId > SharedConstants.m_66841122().getWorldVersion();
     }
 
     public boolean isOldCustomizedWorld() {
@@ -98,7 +98,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean isOutdated() {
-        return this.versionId < SharedConstants.m_66841122().m_58732114();
+        return this.versionId < SharedConstants.m_66841122().getWorldVersion();
     }
 }
 

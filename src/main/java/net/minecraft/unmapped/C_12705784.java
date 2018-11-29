@@ -14,6 +14,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -21,8 +22,7 @@ import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
 import net.minecraft.world.gen.structure.template.StructureProcessor;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
 
-public class C_12705784 extends C_92240005 {
-    public static final Identifier f_96824520 = new Identifier("single_pool_element");
+public class C_12705784 extends C_63984096 {
     protected final Identifier f_07842949;
     protected final ImmutableList<StructureProcessor> f_73075243;
 
@@ -33,6 +33,17 @@ public class C_12705784 extends C_92240005 {
 
     public C_12705784(String string) {
         this(string, ImmutableList.of());
+    }
+
+    public C_12705784(Dynamic<?> dynamic) {
+        this(
+            dynamic.getString("location"),
+            dynamic.get("processors")
+                .flatMap(Dynamic::getStream)
+                .orElse(Stream.empty())
+                .<StructureProcessor>map(dynamicx -> C_70705804.m_66802779(dynamicx, Registry.STRUCTURE_PROCESSOR, "processor_type", C_21732297.f_40589825))
+                .collect(ImmutableList.toImmutableList())
+        );
     }
 
     public List<StructureTemplate.StructureBlock> m_17965998(StructureManager structureManager, BlockPos blockPos, BlockRotation blockRotation, boolean bl) {
@@ -82,7 +93,7 @@ public class C_12705784 extends C_92240005 {
         for (StructureTemplate.StructureBlock structureBlock : StructureTemplate.m_30298255(
             worldAccess, blockPos, structurePlaceSettings, this.m_17965998(structureManager, blockPos, blockRotation, false)
         )) {
-            this.m_44288338(worldAccess, structureBlock, blockPos, blockRotation, random, structureBox);
+            this.m_30512293(worldAccess, structureBlock, blockPos, blockRotation, random, structureBox);
         }
 
         return true;
@@ -95,15 +106,15 @@ public class C_12705784 extends C_92240005 {
         structurePlaceSettings.setKeepLiquids(true);
         structurePlaceSettings.setIgnoreEntities(false);
         structurePlaceSettings.m_70285938(C_53712645.f_50724789);
-        structurePlaceSettings.m_70285938(new C_95901371());
+        structurePlaceSettings.m_70285938(C_95901371.f_92798144);
         this.f_73075243.forEach(structurePlaceSettings::m_70285938);
         this.m_16441734().m_50260950().forEach(structurePlaceSettings::m_70285938);
         return structurePlaceSettings;
     }
 
     @Override
-    public Identifier m_01367857() {
-        return f_96824520;
+    public C_83888515 m_88585108() {
+        return C_83888515.f_40111254;
     }
 
     @Override
@@ -114,35 +125,11 @@ public class C_12705784 extends C_92240005 {
                 ImmutableMap.of(
                     dynamicOps.createString("location"),
                     dynamicOps.createString(this.f_07842949.toString()),
-                    dynamicOps.createString("projection"),
-                    dynamicOps.createString(this.m_16441734().m_44738987()),
                     dynamicOps.createString("processors"),
-                    dynamicOps.createList(
-                        this.f_73075243
-                            .stream()
-                            .map(
-                                structureProcessor -> {
-                                    T object = structureProcessor.m_07504851(dynamicOps).getValue();
-                                    return dynamicOps.mergeInto(
-                                        object, dynamicOps.createString("processor_type"), dynamicOps.createString(structureProcessor.m_20390895().toString())
-                                    );
-                                }
-                            )
-                    )
+                    dynamicOps.createList(this.f_73075243.stream().map(structureProcessor -> structureProcessor.m_24490983(dynamicOps).getValue()))
                 )
             )
         );
-    }
-
-    public static <T> C_12705784 m_62908842(Dynamic<T> dynamic) {
-        ImmutableList<StructureProcessor> immutableList = dynamic.get("processors")
-            .flatMap(Dynamic::getStream)
-            .orElse(Stream.empty())
-            .map(C_07513939::m_21215787)
-            .collect(ImmutableList.toImmutableList());
-        C_12705784 c_12705784 = new C_12705784(dynamic.getString("location"), immutableList);
-        c_12705784.m_59702951(C_79288707.C_47227365.m_40613316(dynamic.getString("projection")));
-        return c_12705784;
     }
 }
 

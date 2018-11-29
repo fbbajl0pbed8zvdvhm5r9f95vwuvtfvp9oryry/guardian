@@ -2,6 +2,7 @@ package net.minecraft.world;
 
 import java.util.Arrays;
 import java.util.Comparator;
+import javax.annotation.Nullable;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
@@ -30,6 +31,17 @@ public enum Difficulty {
 
     public static Difficulty byId(int i) {
         return BY_ID[i % BY_ID.length];
+    }
+
+    @Nullable
+    public static Difficulty m_74944145(String string) {
+        for (Difficulty difficulty : values()) {
+            if (difficulty.key.equals(string)) {
+                return difficulty;
+            }
+        }
+
+        return null;
     }
 
     public String getKey() {

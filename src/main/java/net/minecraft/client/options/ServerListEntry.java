@@ -15,8 +15,8 @@ public class ServerListEntry {
     public String status;
     public String motd;
     public long ping;
-    public int protocol = SharedConstants.m_66841122().m_88448894();
-    public String version = SharedConstants.m_66841122().m_95938431();
+    public int protocol = SharedConstants.m_66841122().getProtocolVersion();
+    public String version = SharedConstants.m_66841122().getName();
     public boolean loaded;
     public String onlinePlayers;
     private ServerListEntry.ResourcePackStatus resourcePackStatus = ServerListEntry.ResourcePackStatus.PROMPT;

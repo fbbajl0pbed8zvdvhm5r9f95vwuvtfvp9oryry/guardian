@@ -1,5 +1,6 @@
 package net.minecraft.world.gen;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -94,6 +95,7 @@ public class WorldGeneratorType {
         return this.versioned;
     }
 
+    @Nullable
     public static WorldGeneratorType byKey(String string) {
         for (WorldGeneratorType worldGeneratorType : BY_ID) {
             if (worldGeneratorType != null && worldGeneratorType.key.equalsIgnoreCase(string)) {

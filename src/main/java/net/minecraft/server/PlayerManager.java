@@ -86,17 +86,17 @@ public abstract class PlayerManager {
     private final Map<UUID, PlayerAdvancements> advancements = Maps.newHashMap();
     private PlayerDataStorage dataStorage;
     private boolean enforceWhitelist;
-    protected int maxPlayerCount;
+    protected final int maxPlayerCount;
     private int viewDistance;
     private GameMode defaultGameMode;
     private boolean allowCommands;
     private int pingUpdateTime;
 
-    public PlayerManager(MinecraftServer minecraftServer) {
+    public PlayerManager(MinecraftServer minecraftServer, int i) {
         this.server = minecraftServer;
+        this.maxPlayerCount = i;
         this.getBans().setEnabled(true);
         this.getIpBans().setEnabled(true);
-        this.maxPlayerCount = 8;
     }
 
     public void onLogin(Connection connection, ServerPlayerEntity serverPlayerEntity) {

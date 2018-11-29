@@ -38,6 +38,7 @@ public interface C_16447690 {
     C_16447690 f_09967899 = m_71018949(VillagePieces.LargeHouse::new, "ViTRH");
     C_16447690 f_59072890 = m_71018949(VillagePieces.Well::new, "ViW");
     C_16447690 f_37999130 = m_71018949(C_92911798.C_35259543::new, "PCP");
+    C_16447690 f_13037250 = m_71018949(C_14859655.C_32401198::new, "NVi");
     C_16447690 f_76320707 = m_71018949(FortressPieces.BridgeCrossing::new, "NeBCr");
     C_16447690 f_23400080 = m_71018949(FortressPieces.BridgeEnd::new, "NeBEF");
     C_16447690 f_19282321 = m_71018949(FortressPieces.StraightBridge::new, "NeBS");
@@ -87,7 +88,6 @@ public interface C_16447690 {
     C_16447690 f_74108504 = m_71018949(MansionPieces.MansionPiece::new, "WMP");
     C_16447690 f_11602386 = m_71018949(C_29814673.C_80458775::new, "BTP");
     C_16447690 f_84884621 = m_71018949(ShipwreckPieces.Shipwreck::new, "Shipwreck");
-    C_16447690 f_74946196 = m_71018949(C_11783614::new, "pool_element");
 
     StructurePiece m_71535421(StructureManager structureManager, NbtCompound nbtCompound);
 

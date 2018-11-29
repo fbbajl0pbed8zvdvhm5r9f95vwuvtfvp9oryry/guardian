@@ -24,10 +24,10 @@ public enum PackCompatibility {
     }
 
     public static PackCompatibility of(int i) {
-        if (i < SharedConstants.m_66841122().m_68482527()) {
+        if (i < SharedConstants.m_66841122().getPackVersion()) {
             return TOO_OLD;
         } else {
-            return i > SharedConstants.m_66841122().m_68482527() ? TOO_NEW : COMPATIBLE;
+            return i > SharedConstants.m_66841122().getPackVersion() ? TOO_NEW : COMPATIBLE;
         }
     }
 

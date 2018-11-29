@@ -246,7 +246,7 @@ public final class NbtUtils {
     }
 
     public static NbtCompound fix(DataFixer dataFixer, TypeReference typeReference, NbtCompound nbtCompound, int i) {
-        return fix(dataFixer, typeReference, nbtCompound, i, SharedConstants.m_66841122().m_58732114());
+        return fix(dataFixer, typeReference, nbtCompound, i, SharedConstants.m_66841122().getWorldVersion());
     }
 
     public static NbtCompound fix(DataFixer dataFixer, TypeReference typeReference, NbtCompound nbtCompound, int i, int j) {

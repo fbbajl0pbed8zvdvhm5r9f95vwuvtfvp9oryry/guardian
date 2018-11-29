@@ -368,6 +368,10 @@ public enum Direction implements StringSerializable {
             return this.name;
         }
 
+        public static Direction.Axis m_52709828(Random random) {
+            return values()[random.nextInt(values().length)];
+        }
+
         public boolean test(@Nullable Direction direction) {
             return direction != null && direction.getAxis() == this;
         }

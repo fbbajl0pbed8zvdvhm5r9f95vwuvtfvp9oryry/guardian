@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class Language implements Comparable<Language> {
+public class Language implements com.mojang.bridge.game.Language, Comparable<Language> {
     private final String code;
     private final String name;
     private final String region;
@@ -17,8 +17,19 @@ public class Language implements Comparable<Language> {
         this.bidirectional = bl;
     }
 
+    @Override
     public String getCode() {
         return this.code;
+    }
+
+    @Override
+    public String getName() {
+        return this.region;
+    }
+
+    @Override
+    public String getRegion() {
+        return this.name;
     }
 
     public boolean isBidirectional() {

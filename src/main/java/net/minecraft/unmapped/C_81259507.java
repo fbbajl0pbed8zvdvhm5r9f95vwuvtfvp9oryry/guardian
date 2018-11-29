@@ -6,16 +6,17 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.BlockRotation;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
 
-public class C_81259507 extends C_92240005 {
-    public static final Identifier f_35352737 = new Identifier("empty_pool_element");
+public class C_81259507 extends C_63984096 {
     public static final C_81259507 f_31301275 = new C_81259507();
+
+    private C_81259507() {
+    }
 
     @Override
     public List<StructureTemplate.StructureBlock> m_60532257(StructureManager structureManager, BlockPos blockPos, BlockRotation blockRotation, Random random) {
@@ -33,17 +34,13 @@ public class C_81259507 extends C_92240005 {
     }
 
     @Override
-    public Identifier m_01367857() {
-        return f_35352737;
+    public C_83888515 m_88585108() {
+        return C_83888515.f_83009047;
     }
 
     @Override
     public <T> Dynamic<T> m_35565132(DynamicOps<T> dynamicOps) {
         return new Dynamic<>(dynamicOps, dynamicOps.emptyMap());
-    }
-
-    public static <T> C_81259507 m_95628360(Dynamic<T> dynamic) {
-        return f_31301275;
     }
 }
 

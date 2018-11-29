@@ -15,7 +15,7 @@ public class IntegratedPlayerManager extends PlayerManager {
     private NbtCompound playerData;
 
     public IntegratedPlayerManager(IntegratedServer integratedServer) {
-        super(integratedServer);
+        super(integratedServer, 8);
         this.updateViewDistance(10);
     }
 

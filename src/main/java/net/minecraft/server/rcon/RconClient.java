@@ -17,7 +17,7 @@ public class RconClient extends RconBase {
     private final byte[] packetBuffer = new byte[1460];
     private final String password;
 
-    RconClient(DedicatedServerAccess dedicatedServerAccess, Socket socket) {
+    RconClient(DedicatedServerAccess dedicatedServerAccess, String string, Socket socket) {
         super(dedicatedServerAccess, "RCON Client");
         this.socket = socket;
 
@@ -27,7 +27,7 @@ public class RconClient extends RconBase {
             this.running = false;
         }
 
-        this.password = dedicatedServerAccess.getStringProperty("rcon.password", "");
+        this.password = string;
         this.info("Rcon connection from: " + socket.getInetAddress());
     }
 

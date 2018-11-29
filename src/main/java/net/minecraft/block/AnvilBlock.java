@@ -42,11 +42,6 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
-
-    @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         return this.defaultState().set(FACING, blockPlaceContext.getFacing().clockwiseY());
     }

@@ -4,8 +4,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BaseCoralWallFanBlock;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FaceShape;
 import net.minecraft.block.Fertilizable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -36,7 +36,7 @@ public class BoneMealItem extends Item {
             return InteractionResult.SUCCESS;
         } else {
             BlockState blockState = world.getBlockState(blockPos);
-            boolean bl = blockState.getFaceShape(world, blockPos, itemUseContext.getFace()) == FaceShape.SOLID;
+            boolean bl = Block.isFaceFull(blockState.getCollisionShape(world, blockPos), itemUseContext.getFace());
             if (bl && growUnderwaterPlant(itemUseContext.getItem(), world, blockPos2, itemUseContext.getFace())) {
                 if (!world.isClient) {
                     world.doEvent(2005, blockPos2, 0);

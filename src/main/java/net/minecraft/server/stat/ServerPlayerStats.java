@@ -169,7 +169,7 @@ public class ServerPlayerStats extends PlayerStats {
 
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", SharedConstants.m_66841122().m_58732114());
+        jsonObject2.addProperty("DataVersion", SharedConstants.m_66841122().getWorldVersion());
         return jsonObject2.toString();
     }
 

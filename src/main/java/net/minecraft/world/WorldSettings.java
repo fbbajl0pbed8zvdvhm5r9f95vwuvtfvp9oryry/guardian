@@ -72,10 +72,6 @@ public final class WorldSettings {
         return this.allowCommands;
     }
 
-    public static GameMode getGameMode(int i) {
-        return GameMode.byId(i);
-    }
-
     public JsonElement getGeneratorOptions() {
         return this.generatorOptions;
     }

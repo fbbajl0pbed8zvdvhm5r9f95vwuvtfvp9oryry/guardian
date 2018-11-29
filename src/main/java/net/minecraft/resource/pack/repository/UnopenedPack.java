@@ -24,7 +24,7 @@ import org.apache.logging.log4j.Logger;
 public class UnopenedPack {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final PackMetadataSection DEFAULT_METADATA = new PackMetadataSection(
-        new TranslatableText("resourcePack.broken_assets").setFormatting(Formatting.RED, Formatting.ITALIC), SharedConstants.m_66841122().m_68482527()
+        new TranslatableText("resourcePack.broken_assets").setFormatting(Formatting.RED, Formatting.ITALIC), SharedConstants.m_66841122().getPackVersion()
     );
     private final String id;
     private final Supplier<Pack> builder;

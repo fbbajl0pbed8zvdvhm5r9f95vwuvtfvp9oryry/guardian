@@ -152,6 +152,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_22463526;
 import net.minecraft.unmapped.C_43624480;
 import net.minecraft.unmapped.C_46916402;
+import net.minecraft.unmapped.C_56360206;
 import net.minecraft.unmapped.C_63290426;
 import net.minecraft.unmapped.C_67120990;
 import net.minecraft.unmapped.C_74621486;
@@ -275,6 +276,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     private ModelManager modelManager;
     private BlockRenderDispatcher blockRenderer;
     private final ToastGui toasts;
+    private final C_56360206 f_46043779 = new C_56360206(this);
     private volatile boolean running = true;
     public String fpsDebugInfo = "";
     public boolean smartCull = true;
@@ -296,7 +298,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.resourcePacks = new ResourcePacks(new File(this.gameDir, "server-resource-packs"), runArgs.location.getAssetIndex());
         this.packRepository = new PackRepository<>((string, bl, supplier, pack, packMetadataSection, position) -> {
             Supplier<Pack> supplier2;
-            if (packMetadataSection.getFormat() < SharedConstants.m_66841122().m_68482527()) {
+            if (packMetadataSection.getFormat() < SharedConstants.m_66841122().getPackVersion()) {
                 supplier2 = () -> new LegacyResourcePackAdapter((Pack)supplier.get(), LegacyResourcePackAdapter.PATCHES);
             } else {
                 supplier2 = supplier;
@@ -394,7 +396,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
 
         this.screenManager = new C_77704617(this);
-        this.window = this.screenManager.m_61158324(windowOptions, this.options.fullscreenResolution, "Minecraft " + SharedConstants.m_66841122().m_95938431());
+        this.window = this.screenManager.m_61158324(windowOptions, this.options.fullscreenResolution, "Minecraft " + SharedConstants.m_66841122().getName());
         this.onFocusChange(true);
 
         try {
@@ -1472,6 +1474,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             this.gui.resetPlayerTabOverlay();
             this.setCurrentServerEntry(null);
             this.isIntegratedServerRunning = false;
+            this.f_46043779.m_87511964();
         }
 
         this.world = clientWorld;
@@ -1805,10 +1808,6 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         return f_08985350;
     }
 
-    public boolean isSnooperEnabled() {
-        return this.options.snooperEnabled;
-    }
-
     public void setCurrentServerEntry(ServerListEntry serverListEntry) {
         this.currentServerEntry = serverListEntry;
     }
@@ -2031,6 +2030,10 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
 
     public C_74621486 m_04248554() {
         return this.profiler;
+    }
+
+    public C_56360206 m_10931271() {
+        return this.f_46043779;
     }
 }
 

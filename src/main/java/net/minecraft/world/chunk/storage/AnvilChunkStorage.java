@@ -107,8 +107,8 @@ public class AnvilChunkStorage implements ChunkStorage {
         }
 
         nbtCompound2 = NbtUtils.fix(this.dfu, DataFixTypes.CHUNK, nbtCompound2, Math.max(1493, k));
-        if (k < SharedConstants.m_66841122().m_58732114()) {
-            nbtCompound2.putInt("DataVersion", SharedConstants.m_66841122().m_58732114());
+        if (k < SharedConstants.m_66841122().getWorldVersion()) {
+            nbtCompound2.putInt("DataVersion", SharedConstants.m_66841122().getWorldVersion());
             this.queueChunkSave(new ChunkPos(i, j), nbtCompound2);
         }
 
@@ -297,7 +297,7 @@ public class AnvilChunkStorage implements ChunkStorage {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", SharedConstants.m_66841122().m_58732114());
+            nbtCompound.putInt("DataVersion", SharedConstants.m_66841122().getWorldVersion());
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess.getStatus().getChunkType() != ChunkStatus.ChunkType.WORLD_CHUNK) {

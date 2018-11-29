@@ -233,11 +233,6 @@ public class PortalBlock extends Block {
         );
     }
 
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
-
     public static class PortalBuilder {
         private final WorldAccess world;
         private final Direction.Axis axis;

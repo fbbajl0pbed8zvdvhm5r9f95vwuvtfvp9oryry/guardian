@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.LeadItem;
 import net.minecraft.state.StateDefinition;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -37,10 +38,11 @@ public class FenceBlock extends PaneBlock {
         return false;
     }
 
-    public boolean shouldConnectTo(BlockState blockState, FaceShape faceShape) {
+    public boolean shouldConnectTo(BlockState blockState, boolean bl, Direction direction) {
         Block block = blockState.getBlock();
-        boolean bl = faceShape == FaceShape.MIDDLE_POLE && (blockState.getMaterial() == this.material || block instanceof FenceGateBlock);
-        return !shouldConnectTo(block) && faceShape == FaceShape.SOLID || bl;
+        boolean bl2 = block.is(BlockTags.FENCES) && blockState.getMaterial() == this.material;
+        boolean bl3 = block instanceof FenceGateBlock && FenceGateBlock.m_26120570(blockState, direction);
+        return !shouldConnectTo(block) && bl || bl2 || bl3;
     }
 
     public static boolean shouldConnectTo(Block block) {
@@ -88,10 +90,15 @@ public class FenceBlock extends PaneBlock {
         BlockState blockState3 = blockView.getBlockState(blockPos4);
         BlockState blockState4 = blockView.getBlockState(blockPos5);
         return super.getPlacementState(blockPlaceContext)
-            .set(NORTH, this.shouldConnectTo(blockState, blockState.getFaceShape(blockView, blockPos2, Direction.SOUTH)))
-            .set(EAST, this.shouldConnectTo(blockState2, blockState2.getFaceShape(blockView, blockPos3, Direction.WEST)))
-            .set(SOUTH, this.shouldConnectTo(blockState3, blockState3.getFaceShape(blockView, blockPos4, Direction.NORTH)))
-            .set(WEST, this.shouldConnectTo(blockState4, blockState4.getFaceShape(blockView, blockPos5, Direction.EAST)))
+            .set(
+                NORTH, this.shouldConnectTo(blockState, Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos2), Direction.SOUTH), Direction.SOUTH)
+            )
+            .set(EAST, this.shouldConnectTo(blockState2, Block.isFaceFull(blockState2.getCollisionShape(blockView, blockPos3), Direction.WEST), Direction.WEST))
+            .set(
+                SOUTH,
+                this.shouldConnectTo(blockState3, Block.isFaceFull(blockState3.getCollisionShape(blockView, blockPos4), Direction.NORTH), Direction.NORTH)
+            )
+            .set(WEST, this.shouldConnectTo(blockState4, Block.isFaceFull(blockState4.getCollisionShape(blockView, blockPos5), Direction.EAST), Direction.EAST))
             .set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
@@ -106,7 +113,9 @@ public class FenceBlock extends PaneBlock {
         return direction.getAxis().getPlane() == Direction.Plane.HORIZONTAL
             ? blockState.set(
                 PROPERTIES_BY_DIRECTION.get(direction),
-                this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
+                this.shouldConnectTo(
+                    blockState2, Block.isFaceFull(blockState2.getCollisionShape(worldAccess, blockPos2), direction.getOpposite()), direction.getOpposite()
+                )
             )
             : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
@@ -114,11 +123,6 @@ public class FenceBlock extends PaneBlock {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, EAST, WEST, SOUTH, WATERLOGGED);
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return direction != Direction.UP && direction != Direction.DOWN ? FaceShape.MIDDLE_POLE : FaceShape.CENTER;
     }
 }
 

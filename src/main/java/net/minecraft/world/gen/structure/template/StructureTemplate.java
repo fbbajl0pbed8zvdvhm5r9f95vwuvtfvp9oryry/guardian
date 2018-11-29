@@ -606,7 +606,7 @@ public class StructureTemplate {
 
         nbtCompound.put("entities", nbtList5);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
-        nbtCompound.putInt("DataVersion", SharedConstants.m_66841122().m_58732114());
+        nbtCompound.putInt("DataVersion", SharedConstants.m_66841122().getWorldVersion());
         return nbtCompound;
     }
 

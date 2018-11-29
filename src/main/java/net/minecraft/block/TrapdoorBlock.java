@@ -158,14 +158,6 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements C_95330409 {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return (direction == Direction.UP && blockState.get(HALF) == StairHalf.TOP || direction == Direction.DOWN && blockState.get(HALF) == StairHalf.BOTTOM)
-                && !blockState.get(OPEN)
-            ? FaceShape.SOLID
-            : FaceShape.UNDEFINED;
-    }
-
-    @Override
     public FluidState getFluidState(BlockState blockState) {
         return blockState.get(WATERLOGGED) ? Fluids.WATER.asSource(false) : super.getFluidState(blockState);
     }

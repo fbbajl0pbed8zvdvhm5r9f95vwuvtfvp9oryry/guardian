@@ -12,7 +12,14 @@ public class BuiltInLootTables {
     public static final Identifier SPAWN_BONUS_CHEST = register("chests/spawn_bonus_chest");
     public static final Identifier END_CITY_TREASURE = register("chests/end_city_treasure");
     public static final Identifier SIMPLE_DUNGEON_CHEST = register("chests/simple_dungeon");
-    public static final Identifier VILLAGE_BLACKSMITH = register("chests/village_blacksmith");
+    public static final Identifier VILLAGE_BLACKSMITH = register("chests/village/village_weaponsmith");
+    public static final Identifier VILLAGE_VILLAGE_CARTOGRAPHER_CHEST = register("chests/village/village_cartographer");
+    public static final Identifier VILLAGE_VILLAGE_TANNERY_CHEST = register("chests/village/village_tannery");
+    public static final Identifier VILLAGE_VILLAGE_DESERT_HOUSE_CHEST = register("chests/village/village_desert_house");
+    public static final Identifier VILLAGE_VILLAGE_PLAINS_HOUSE_CHEST = register("chests/village/village_plains_house");
+    public static final Identifier VILLAGE_VILLAGE_TAIGA_HOUSE_CHEST = register("chests/village/village_taiga_house");
+    public static final Identifier VILLAGE_VILLAGE_SNOWY_HOUSE_CHEST = register("chests/village/village_snowy_house");
+    public static final Identifier VILLAGE_VILLAGE_SAVANNA_HOUSE_CHEST = register("chests/village/village_savanna_house");
     public static final Identifier ABANDONED_MINESHAFT = register("chests/abandoned_mineshaft");
     public static final Identifier NETHER_BRIDGE = register("chests/nether_bridge");
     public static final Identifier STRONGHOLD_LIBRARY = register("chests/stronghold_library");

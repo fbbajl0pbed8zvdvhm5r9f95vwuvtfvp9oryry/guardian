@@ -20,7 +20,7 @@ public class HandshakeC2SPacket implements Packet<ServerHandshakePacketHandler> 
 
     @Environment(EnvType.CLIENT)
     public HandshakeC2SPacket(String string, int i, NetworkProtocol networkProtocol) {
-        this.version = SharedConstants.m_66841122().m_88448894();
+        this.version = SharedConstants.m_66841122().getProtocolVersion();
         this.address = string;
         this.port = i;
         this.username = networkProtocol;

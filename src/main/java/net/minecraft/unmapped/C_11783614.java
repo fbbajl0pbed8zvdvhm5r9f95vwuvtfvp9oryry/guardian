@@ -6,25 +6,25 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.StructurePiece;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
-public class C_11783614 extends StructurePiece {
+public abstract class C_11783614 extends StructurePiece {
     protected C_63984096 f_80070690;
     protected BlockPos f_37914176;
     private int f_92228016;
     protected BlockRotation f_38996438;
     private final List<C_68695494> f_77081851 = Lists.newArrayList();
 
-    public C_11783614(StructureManager structureManager, C_63984096 c_63984096, BlockPos blockPos, int i, BlockRotation blockRotation) {
-        super(C_16447690.f_74946196, 0);
+    public C_11783614(C_16447690 c_16447690, StructureManager structureManager, C_63984096 c_63984096, BlockPos blockPos, int i, BlockRotation blockRotation) {
+        super(c_16447690, 0);
         this.f_80070690 = c_63984096;
         this.f_37914176 = blockPos;
         this.f_92228016 = i;
@@ -32,12 +32,13 @@ public class C_11783614 extends StructurePiece {
         this.bounds = c_63984096.m_66276247(structureManager, blockPos, blockRotation);
     }
 
-    public C_11783614(StructureManager structureManager, NbtCompound nbtCompound) {
-        super(C_16447690.f_74946196, nbtCompound);
+    public C_11783614(StructureManager structureManager, NbtCompound nbtCompound, C_16447690 c_16447690) {
+        super(c_16447690, nbtCompound);
         this.f_37914176 = new BlockPos(nbtCompound.getInt("PosX"), nbtCompound.getInt("PosY"), nbtCompound.getInt("PosZ"));
         this.f_92228016 = nbtCompound.getInt("ground_level_delta");
-        NbtCompound nbtCompound2 = nbtCompound.getCompound("pool_element");
-        this.f_80070690 = C_23048496.m_44142161(new Dynamic<>(NbtOps.INSTANCE, nbtCompound2));
+        this.f_80070690 = C_70705804.m_66802779(
+            new Dynamic<>(NbtOps.INSTANCE, nbtCompound.getCompound("pool_element")), Registry.STRUCTURE_POOL_ELEMENT, "element_type", C_81259507.f_31301275
+        );
         this.f_38996438 = BlockRotation.valueOf(nbtCompound.getString("rotation"));
         this.bounds = this.f_80070690.m_66276247(structureManager, this.f_37914176, this.f_38996438);
         NbtList nbtList = nbtCompound.getList("junctions", 10);
@@ -51,12 +52,7 @@ public class C_11783614 extends StructurePiece {
         nbtCompound.putInt("PosY", this.f_37914176.getY());
         nbtCompound.putInt("PosZ", this.f_37914176.getZ());
         nbtCompound.putInt("ground_level_delta", this.f_92228016);
-        NbtElement nbtElement = this.f_80070690.m_35565132(NbtOps.INSTANCE).getValue();
-        nbtCompound.put(
-            "pool_element",
-            NbtOps.INSTANCE
-                .mergeInto(nbtElement, NbtOps.INSTANCE.createString("element_type"), NbtOps.INSTANCE.createString(this.f_80070690.m_01367857().toString()))
-        );
+        nbtCompound.put("pool_element", this.f_80070690.m_00885649(NbtOps.INSTANCE).getValue());
         nbtCompound.putString("rotation", this.f_38996438.name());
         NbtList nbtList = new NbtList();
 

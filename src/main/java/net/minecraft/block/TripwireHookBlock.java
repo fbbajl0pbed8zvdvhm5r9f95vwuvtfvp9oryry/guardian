@@ -58,7 +58,7 @@ public class TripwireHookBlock extends Block {
         boolean bl = isExceptionForAttachment(blockState2.getBlock());
         return !bl
             && direction.getAxis().isHorizontal()
-            && blockState2.getFaceShape(worldView, blockPos2, direction) == FaceShape.SOLID
+            && Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), direction)
             && !blockState2.isSignalSource();
     }
 
@@ -244,11 +244,6 @@ public class TripwireHookBlock extends Block {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, POWERED, ATTACHED);
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
     }
 }
 

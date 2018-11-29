@@ -37,6 +37,7 @@ dependencies {
     implementation("net.java.dev.jna:jna:4.4.0")
     implementation("net.java.dev.jna:platform:3.4.0")
     implementation("com.ibm.icu:icu4j-core-mojang:51.2")
+    implementation("com.mojang:javabridge:1.0.22")
     implementation("net.sf.jopt-simple:jopt-simple:5.0.3")
     implementation("com.paulscode:codecjorbis:20101023")
     implementation("com.paulscode:codecwav:20101023")

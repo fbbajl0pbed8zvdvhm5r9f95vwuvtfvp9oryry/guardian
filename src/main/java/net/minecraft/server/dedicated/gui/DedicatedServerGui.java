@@ -1,5 +1,6 @@
 package net.minecraft.server.dedicated.gui;
 
+import com.google.common.collect.Lists;
 import com.mojang.util.QueueLogAppender;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -8,6 +9,8 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.Collection;
+import java.util.concurrent.atomic.AtomicBoolean;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JList;
@@ -32,15 +35,18 @@ public class DedicatedServerGui extends JComponent {
     private static final Logger LOGGER = LogManager.getLogger();
     private final DedicatedServer server;
     private Thread consoleUpdateThread;
+    private final Collection<Runnable> f_13628999 = Lists.newArrayList();
+    private final AtomicBoolean f_08130978 = new AtomicBoolean();
 
-    public static void create(final DedicatedServer dedicatedServer) {
+    public static DedicatedServerGui create(final DedicatedServer dedicatedServer) {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception var3) {
         }
 
-        DedicatedServerGui dedicatedServerGui = new DedicatedServerGui(dedicatedServer);
-        JFrame jFrame = new JFrame("Minecraft server");
+        final JFrame jFrame = new JFrame("Minecraft server");
+        final DedicatedServerGui dedicatedServerGui = new DedicatedServerGui(dedicatedServer);
+        jFrame.setDefaultCloseOperation(2);
         jFrame.add(dedicatedServerGui);
         jFrame.pack();
         jFrame.setLocationRelativeTo(null);
@@ -48,14 +54,19 @@ public class DedicatedServerGui extends JComponent {
         jFrame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent windowEvent) {
-                dedicatedServer.stop(true);
-                System.exit(0);
+                if (!dedicatedServerGui.f_08130978.getAndSet(true)) {
+                    jFrame.setTitle("Minecraft server - shutting down!");
+                    dedicatedServer.stop(true);
+                    dedicatedServerGui.m_14854915();
+                }
             }
         });
+        dedicatedServerGui.m_14002850(jFrame::dispose);
         dedicatedServerGui.start();
+        return dedicatedServerGui;
     }
 
-    public DedicatedServerGui(DedicatedServer dedicatedServer) {
+    private DedicatedServerGui(DedicatedServer dedicatedServer) {
         this.server = dedicatedServer;
         this.setPreferredSize(new Dimension(854, 480));
         this.setLayout(new BorderLayout());
@@ -68,9 +79,15 @@ public class DedicatedServerGui extends JComponent {
         }
     }
 
+    public void m_14002850(Runnable runnable) {
+        this.f_13628999.add(runnable);
+    }
+
     private JComponent createStatsPanel() throws Exception {
         JPanel jPanel = new JPanel(new BorderLayout());
-        jPanel.add(new PlayerStatsGui(this.server), "North");
+        PlayerStatsGui playerStatsGui = new PlayerStatsGui(this.server);
+        this.f_13628999.add(playerStatsGui::m_13492262);
+        jPanel.add(playerStatsGui, "North");
         jPanel.add(this.createPlaysPanel(), "Center");
         jPanel.setBorder(new TitledBorder(new EtchedBorder(), "Stats"));
         return jPanel;
@@ -119,6 +136,16 @@ public class DedicatedServerGui extends JComponent {
 
     public void start() {
         this.consoleUpdateThread.start();
+    }
+
+    public void m_22576446() {
+        if (!this.f_08130978.getAndSet(true)) {
+            this.m_14854915();
+        }
+    }
+
+    private void m_14854915() {
+        this.f_13628999.forEach(Runnable::run);
     }
 
     public void appendToConsole(JTextArea jTextArea, JScrollPane jScrollPane, String string) {

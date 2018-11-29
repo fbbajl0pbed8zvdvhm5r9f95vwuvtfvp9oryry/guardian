@@ -102,10 +102,5 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(POWER, INVERTED);
     }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
-    }
 }
 

@@ -365,11 +365,6 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return blockState.get(FACING) != direction.getOpposite() && blockState.get(EXTENDED) ? FaceShape.UNDEFINED : FaceShape.SOLID;
-    }
-
-    @Override
     public boolean isCube(BlockState blockState) {
         return blockState.get(EXTENDED);
     }

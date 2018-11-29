@@ -324,15 +324,5 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        Direction direction2 = blockState.get(FACING);
-        ShulkerBoxBlockEntity.AnimationStage animationStage = ((ShulkerBoxBlockEntity)blockView.getBlockEntity(blockPos)).getAnimationStage();
-        return animationStage != ShulkerBoxBlockEntity.AnimationStage.CLOSED
-                && (animationStage != ShulkerBoxBlockEntity.AnimationStage.OPENED || direction2 != direction.getOpposite() && direction2 != direction)
-            ? FaceShape.UNDEFINED
-            : FaceShape.SOLID;
-    }
 }
 

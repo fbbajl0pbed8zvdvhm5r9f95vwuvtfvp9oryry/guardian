@@ -211,10 +211,5 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     public boolean hasAmbientOcclusion(BlockState blockState) {
         return true;
     }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
-    }
 }
 

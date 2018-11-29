@@ -63,10 +63,5 @@ public class TorchBlock extends Block {
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
     }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
 }
 

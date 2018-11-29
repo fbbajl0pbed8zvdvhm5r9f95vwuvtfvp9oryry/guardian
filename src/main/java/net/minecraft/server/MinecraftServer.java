@@ -22,6 +22,8 @@ import java.net.Proxy;
 import java.net.URLEncoder;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -36,6 +38,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
+import joptsimple.OptionParser;
+import joptsimple.OptionSet;
+import joptsimple.OptionSpec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
@@ -73,6 +78,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_36465616;
 import net.minecraft.unmapped.C_63795010;
+import net.minecraft.unmapped.C_74804493;
 import net.minecraft.unmapped.C_78821150;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
@@ -545,7 +551,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
             if (this.init()) {
                 this.nextTickTime = Utils.getTimeMillis();
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version(SharedConstants.m_66841122().m_95938431(), SharedConstants.m_66841122().m_88448894()));
+                this.status.setVersion(new ServerStatus.Version(SharedConstants.m_66841122().getName(), SharedConstants.m_66841122().getProtocolVersion()));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -803,86 +809,65 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     }
 
     public static void main(String[] strings) {
-        Bootstrap.init();
+        OptionParser optionParser = new OptionParser();
+        OptionSpec<Void> optionSpec = optionParser.accepts("nogui");
+        OptionSpec<Void> optionSpec2 = optionParser.accepts("initSettings", "Initializes 'server.properties' and 'eula.txt', then quits");
+        OptionSpec<Void> optionSpec3 = optionParser.accepts("demo");
+        OptionSpec<Void> optionSpec4 = optionParser.accepts("bonusChest");
+        OptionSpec<Void> optionSpec5 = optionParser.accepts("forceUpgrade");
+        OptionSpec<Void> optionSpec6 = optionParser.accepts("help").forHelp();
+        OptionSpec<String> optionSpec7 = optionParser.accepts("singleplayer").withRequiredArg();
+        OptionSpec<String> optionSpec8 = optionParser.accepts("universe").withRequiredArg().defaultsTo(".");
+        OptionSpec<String> optionSpec9 = optionParser.accepts("world").withRequiredArg();
+        OptionSpec<Integer> optionSpec10 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(25565);
+        OptionSpec<String> optionSpec11 = optionParser.nonOptions();
 
         try {
-            boolean bl = true;
-            String string = null;
-            String string2 = ".";
-            String string3 = null;
-            boolean bl2 = false;
-            boolean bl3 = false;
-            boolean bl4 = false;
-            int i = -1;
-
-            for (int j = 0; j < strings.length; j++) {
-                String string4 = strings[j];
-                String string5 = j == strings.length - 1 ? null : strings[j + 1];
-                boolean bl5 = false;
-                if ("nogui".equals(string4) || "--nogui".equals(string4)) {
-                    bl = false;
-                } else if ("--port".equals(string4) && string5 != null) {
-                    bl5 = true;
-
-                    try {
-                        i = Integer.parseInt(string5);
-                    } catch (NumberFormatException var15) {
-                    }
-                } else if ("--singleplayer".equals(string4) && string5 != null) {
-                    bl5 = true;
-                    string = string5;
-                } else if ("--universe".equals(string4) && string5 != null) {
-                    bl5 = true;
-                    string2 = string5;
-                } else if ("--world".equals(string4) && string5 != null) {
-                    bl5 = true;
-                    string3 = string5;
-                } else if ("--demo".equals(string4)) {
-                    bl2 = true;
-                } else if ("--bonusChest".equals(string4)) {
-                    bl3 = true;
-                } else if ("--forceUpgrade".equals(string4)) {
-                    bl4 = true;
-                }
-
-                if (bl5) {
-                    j++;
-                }
+            OptionSet optionSet = optionParser.parse(strings);
+            if (optionSet.has(optionSpec6)) {
+                optionParser.printHelpOn(System.err);
+                return;
             }
 
+            Path path = Paths.get("server.properties");
+            C_74804493 c_74804493 = new C_74804493(path);
+            c_74804493.m_76695027();
+            Path path2 = Paths.get("eula.txt");
+            Eula eula = new Eula(path2);
+            if (optionSet.has(optionSpec2)) {
+                LOGGER.info("Initialized '" + path.toAbsolutePath().toString() + "' and '" + path2.toAbsolutePath().toString() + "'");
+                return;
+            }
+
+            if (!eula.isAccepted()) {
+                LOGGER.info("You need to agree to the EULA in order to run the server. Go to eula.txt for more info.");
+                return;
+            }
+
+            Bootstrap.init();
+            String string = optionSet.valueOf(optionSpec8);
             YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(Proxy.NO_PROXY, UUID.randomUUID().toString());
             MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
             GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
-            GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(string2, USER_CACHE_FILE.getName()));
+            GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(string, USER_CACHE_FILE.getName()));
             final DedicatedServer dedicatedServer = new DedicatedServer(
-                new File(string2), DataFixes.getDataFixer(), yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache
+                new File(string),
+                c_74804493,
+                DataFixes.getDataFixer(),
+                yggdrasilAuthenticationService,
+                minecraftSessionService,
+                gameProfileRepository,
+                gameProfileCache
             );
-            if (string != null) {
-                dedicatedServer.setUsername(string);
-            }
-
-            if (string3 != null) {
-                dedicatedServer.setWorldSaveName(string3);
-            }
-
-            if (i >= 0) {
-                dedicatedServer.setServerPort(i);
-            }
-
-            if (bl2) {
-                dedicatedServer.setDemo(true);
-            }
-
-            if (bl3) {
-                dedicatedServer.enableBonusChest(true);
-            }
-
+            dedicatedServer.setUsername(optionSet.valueOf(optionSpec7));
+            dedicatedServer.setWorldSaveName(optionSet.valueOf(optionSpec9));
+            dedicatedServer.setServerPort(optionSet.valueOf(optionSpec10));
+            dedicatedServer.setDemo(optionSet.has(optionSpec3));
+            dedicatedServer.enableBonusChest(optionSet.has(optionSpec4));
+            dedicatedServer.setForceUpgrade(optionSet.has(optionSpec5));
+            boolean bl = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec11).contains("nogui");
             if (bl && !GraphicsEnvironment.isHeadless()) {
                 dedicatedServer.createGui();
-            }
-
-            if (bl4) {
-                dedicatedServer.setForceUpgrade(true);
             }
 
             dedicatedServer.start();
@@ -933,7 +918,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     }
 
     public String getGameVersion() {
-        return SharedConstants.m_66841122().m_95938431();
+        return SharedConstants.m_66841122().getName();
     }
 
     public int getPlayerCount() {
@@ -1128,10 +1113,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         snooper.putDynamic("worlds", i);
     }
 
-    public boolean isSnooperEnabled() {
-        return true;
-    }
-
     public abstract boolean isDedicated();
 
     public boolean isOnlineMode() {
@@ -1226,13 +1207,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         return this.connection;
     }
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract boolean publish(GameMode gameMode, boolean bl, int i);
@@ -1245,13 +1226,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.profiling = true;
     }
 
+    public int getSpawnProtectionRadius() {
+        return 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
-    }
-
-    public int getSpawnProtectionRadius() {
-        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1393,13 +1374,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         return this.packRepository;
     }
 
+    public CommandManager getCommandHandler() {
+        return this.commandHandler;
+    }
+
     @Environment(EnvType.CLIENT)
     public Text getProgressType() {
         return this.progressType;
-    }
-
-    public CommandManager getCommandHandler() {
-        return this.commandHandler;
     }
 
     public CommandSourceStack createCommandSourceStack() {
@@ -1458,11 +1439,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.enforceWhitelist = bl;
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getAverageTickTime() {
-        return this.averageTickTime;
-    }
-
     public int getPermissions(GameProfile gameProfile) {
         if (this.getPlayerManager().isOp(gameProfile)) {
             OpEntry opEntry = this.getPlayerManager().getOps().get(gameProfile);
@@ -1484,13 +1460,18 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         }
     }
 
-    public C_78821150 m_87981447() {
-        return this.profiler;
+    @Environment(EnvType.CLIENT)
+    public float getAverageTickTime() {
+        return this.averageTickTime;
     }
 
     @Environment(EnvType.CLIENT)
     public FrameTimeLogger m_14131051() {
         return this.f_18532875;
+    }
+
+    public C_78821150 m_87981447() {
+        return this.profiler;
     }
 }
 

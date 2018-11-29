@@ -9,6 +9,7 @@ import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BedPart;
 import net.minecraft.client.render.block.BlockLayer;
@@ -38,7 +39,15 @@ import net.minecraft.world.biome.Biomes;
 public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvider {
     public static final EnumProperty<BedPart> PART = net.minecraft.state.property.Properties.BED_PART;
     public static final BooleanProperty OCCUPIED = net.minecraft.state.property.Properties.OCCUPIED;
-    protected static final VoxelShape SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 9.0, 16.0);
+    protected static final VoxelShape f_15727873 = Block.block(0.0, 3.0, 0.0, 16.0, 9.0, 16.0);
+    protected static final VoxelShape f_98563681 = Block.block(0.0, 0.0, 0.0, 3.0, 3.0, 3.0);
+    protected static final VoxelShape f_52202834 = Block.block(0.0, 0.0, 13.0, 3.0, 3.0, 16.0);
+    protected static final VoxelShape f_82211270 = Block.block(13.0, 0.0, 0.0, 16.0, 3.0, 3.0);
+    protected static final VoxelShape f_13941959 = Block.block(13.0, 0.0, 13.0, 16.0, 3.0, 16.0);
+    protected static final VoxelShape f_07630343 = VoxelShapes.or(f_15727873, VoxelShapes.or(f_98563681, f_82211270));
+    protected static final VoxelShape f_43105172 = VoxelShapes.or(f_15727873, VoxelShapes.or(f_52202834, f_13941959));
+    protected static final VoxelShape f_53168933 = VoxelShapes.or(f_15727873, VoxelShapes.or(f_98563681, f_52202834));
+    protected static final VoxelShape f_49284540 = VoxelShapes.or(f_15727873, VoxelShapes.or(f_82211270, f_13941959));
     private final DyeColor color;
 
     public BedBlock(DyeColor dyeColor, Block.Properties properties) {
@@ -207,7 +216,18 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return SHAPE;
+        Direction direction = blockState.get(FACING);
+        Direction direction2 = blockState.get(PART) == BedPart.HEAD ? direction : direction.getOpposite();
+        switch (direction2) {
+            case NORTH:
+                return f_07630343;
+            case SOUTH:
+                return f_43105172;
+            case WEST:
+                return f_53168933;
+            default:
+                return f_49284540;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -269,11 +289,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
-
-    @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, PART, OCCUPIED);
     }
@@ -294,11 +309,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
     }
 
-    @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
@@ -309,6 +319,11 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.offset(blockState.get(FACING), blockState.get(PART) == BedPart.HEAD ? 0 : 1);
         return MathHelper.hashCode(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());
+    }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        return false;
     }
 }
 

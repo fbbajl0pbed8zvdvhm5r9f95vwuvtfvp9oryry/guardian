@@ -162,13 +162,8 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         builder.add(FACING, OPEN, POWERED, IN_WALL);
     }
 
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        if (direction != Direction.UP && direction != Direction.DOWN) {
-            return blockState.get(FACING).getAxis() == direction.clockwiseY().getAxis() ? FaceShape.MIDDLE_POLE : FaceShape.UNDEFINED;
-        } else {
-            return FaceShape.UNDEFINED;
-        }
+    public static boolean m_26120570(BlockState blockState, Direction direction) {
+        return blockState.get(FACING).getAxis() == direction.clockwiseY().getAxis();
     }
 }
 

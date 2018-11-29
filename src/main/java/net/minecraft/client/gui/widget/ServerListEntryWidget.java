@@ -74,8 +74,8 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_4189950
             });
         }
 
-        boolean bl2 = this.entry.protocol > SharedConstants.m_66841122().m_88448894();
-        boolean bl3 = this.entry.protocol < SharedConstants.m_66841122().m_88448894();
+        boolean bl2 = this.entry.protocol > SharedConstants.m_66841122().getProtocolVersion();
+        boolean bl3 = this.entry.protocol < SharedConstants.m_66841122().getProtocolVersion();
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, n + 32 + 3, m + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, i - 32 - 2);

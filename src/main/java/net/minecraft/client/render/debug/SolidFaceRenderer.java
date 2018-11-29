@@ -6,8 +6,8 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FaceShape;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -69,7 +69,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                     float p = 0.0F;
                     float q = 0.0F;
                     float r = 0.5F;
-                    if (blockState.getFaceShape(blockView, blockPos, Direction.WEST) == FaceShape.SOLID) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.WEST)) {
                         Tessellator tessellator = Tessellator.getInstance();
                         BufferBuilder bufferBuilder = tessellator.getBuffer();
                         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
@@ -80,7 +80,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                         tessellator.end();
                     }
 
-                    if (blockState.getFaceShape(blockView, blockPos, Direction.SOUTH) == FaceShape.SOLID) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.SOUTH)) {
                         Tessellator tessellator2 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder2 = tessellator2.getBuffer();
                         bufferBuilder2.begin(5, DefaultVertexFormat.POSITION_COLOR);
@@ -91,7 +91,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                         tessellator2.end();
                     }
 
-                    if (blockState.getFaceShape(blockView, blockPos, Direction.EAST) == FaceShape.SOLID) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.EAST)) {
                         Tessellator tessellator3 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder3 = tessellator3.getBuffer();
                         bufferBuilder3.begin(5, DefaultVertexFormat.POSITION_COLOR);
@@ -102,7 +102,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                         tessellator3.end();
                     }
 
-                    if (blockState.getFaceShape(blockView, blockPos, Direction.NORTH) == FaceShape.SOLID) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.NORTH)) {
                         Tessellator tessellator4 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder4 = tessellator4.getBuffer();
                         bufferBuilder4.begin(5, DefaultVertexFormat.POSITION_COLOR);
@@ -113,7 +113,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                         tessellator4.end();
                     }
 
-                    if (blockState.getFaceShape(blockView, blockPos, Direction.DOWN) == FaceShape.SOLID) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.DOWN)) {
                         Tessellator tessellator5 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder5 = tessellator5.getBuffer();
                         bufferBuilder5.begin(5, DefaultVertexFormat.POSITION_COLOR);
@@ -124,7 +124,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                         tessellator5.end();
                     }
 
-                    if (blockState.getFaceShape(blockView, blockPos, Direction.UP) == FaceShape.SOLID) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.UP)) {
                         Tessellator tessellator6 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder6 = tessellator6.getBuffer();
                         bufferBuilder6.begin(5, DefaultVertexFormat.POSITION_COLOR);

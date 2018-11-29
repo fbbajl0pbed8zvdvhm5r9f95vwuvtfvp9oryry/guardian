@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.dedicated.DedicatedServer;
-import net.minecraft.server.dedicated.ServerProperties;
 import net.minecraft.text.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -267,8 +266,8 @@ public class UserConverter {
         }
     }
 
-    public static boolean convertPlayers(final DedicatedServer dedicatedServer, ServerProperties serverProperties) {
-        final File file = getWorldPlayersDir(serverProperties);
+    public static boolean convertPlayers(final DedicatedServer dedicatedServer) {
+        final File file = getWorldPlayersDir(dedicatedServer);
         final File file2 = new File(file.getParentFile(), "playerdata");
         final File file3 = new File(file.getParentFile(), "unknownplayers");
         if (file.exists() && file.isDirectory()) {
@@ -359,12 +358,12 @@ public class UserConverter {
         }
     }
 
-    public static boolean areUsersConverted(ServerProperties serverProperties) {
-        boolean bl = areUserListsConverted(serverProperties);
-        return bl && arePlayersConverted(serverProperties);
+    public static boolean areUsersConverted(MinecraftServer minecraftServer) {
+        boolean bl = areUserListsConverted();
+        return bl && arePlayersConverted(minecraftServer);
     }
 
-    private static boolean areUserListsConverted(ServerProperties serverProperties) {
+    private static boolean areUserListsConverted() {
         boolean bl = false;
         if (PLAYER_BANS_FILE.exists() && PLAYER_BANS_FILE.isFile()) {
             bl = true;
@@ -410,8 +409,8 @@ public class UserConverter {
         return false;
     }
 
-    private static boolean arePlayersConverted(ServerProperties serverProperties) {
-        File file = getWorldPlayersDir(serverProperties);
+    private static boolean arePlayersConverted(MinecraftServer minecraftServer) {
+        File file = getWorldPlayersDir(minecraftServer);
         if (!file.exists() || !file.isDirectory() || file.list().length <= 0 && file.delete()) {
             return true;
         }
@@ -422,8 +421,8 @@ public class UserConverter {
         return false;
     }
 
-    private static File getWorldPlayersDir(ServerProperties serverProperties) {
-        String string = serverProperties.getString("level-name", "world");
+    private static File getWorldPlayersDir(MinecraftServer minecraftServer) {
+        String string = minecraftServer.getWorldSaveName();
         File file = new File(string);
         return new File(file, "players");
     }

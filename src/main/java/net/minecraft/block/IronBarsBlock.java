@@ -33,10 +33,10 @@ public class IronBarsBlock extends PaneBlock {
         BlockState blockState3 = blockView.getBlockState(blockPos4);
         BlockState blockState4 = blockView.getBlockState(blockPos5);
         return this.defaultState()
-            .set(NORTH, this.shouldConnectTo(blockState, blockState.getFaceShape(blockView, blockPos2, Direction.SOUTH)))
-            .set(SOUTH, this.shouldConnectTo(blockState2, blockState2.getFaceShape(blockView, blockPos3, Direction.NORTH)))
-            .set(WEST, this.shouldConnectTo(blockState3, blockState3.getFaceShape(blockView, blockPos4, Direction.EAST)))
-            .set(EAST, this.shouldConnectTo(blockState4, blockState4.getFaceShape(blockView, blockPos5, Direction.WEST)))
+            .set(NORTH, this.shouldConnectTo(blockState, Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos2), Direction.SOUTH)))
+            .set(SOUTH, this.shouldConnectTo(blockState2, Block.isFaceFull(blockState2.getCollisionShape(blockView, blockPos3), Direction.NORTH)))
+            .set(WEST, this.shouldConnectTo(blockState3, Block.isFaceFull(blockState3.getCollisionShape(blockView, blockPos4), Direction.EAST)))
+            .set(EAST, this.shouldConnectTo(blockState4, Block.isFaceFull(blockState4.getCollisionShape(blockView, blockPos5), Direction.WEST)))
             .set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
@@ -51,7 +51,7 @@ public class IronBarsBlock extends PaneBlock {
         return direction.getAxis().isHorizontal()
             ? blockState.set(
                 PROPERTIES_BY_DIRECTION.get(direction),
-                this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
+                this.shouldConnectTo(blockState2, Block.isFaceFull(blockState2.getCollisionShape(worldAccess, blockPos2), direction.getOpposite()))
             )
             : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
@@ -72,9 +72,9 @@ public class IronBarsBlock extends PaneBlock {
         return super.shouldNotRender(blockState, blockState2, direction);
     }
 
-    public final boolean shouldConnectTo(BlockState blockState, FaceShape faceShape) {
+    public final boolean shouldConnectTo(BlockState blockState, boolean bl) {
         Block block = blockState.getBlock();
-        return !isExceptionForConnection(block) && faceShape == FaceShape.SOLID || faceShape == FaceShape.MIDDLE_POLE_THIN;
+        return !isExceptionForConnection(block) && bl || block instanceof IronBarsBlock;
     }
 
     public static boolean isExceptionForConnection(Block block) {
@@ -103,11 +103,6 @@ public class IronBarsBlock extends PaneBlock {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, EAST, WEST, SOUTH, WATERLOGGED);
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return direction != Direction.UP && direction != Direction.DOWN ? FaceShape.MIDDLE_POLE_THIN : FaceShape.CENTER_SMALL;
     }
 }
 

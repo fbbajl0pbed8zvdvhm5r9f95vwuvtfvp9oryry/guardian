@@ -48,7 +48,7 @@ public class LadderBlock extends Block implements C_95330409 {
     private boolean canAttach(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockState blockState = blockView.getBlockState(blockPos);
         boolean bl = isExceptionForAttachment(blockState.getBlock());
-        return !bl && blockState.getFaceShape(blockView, blockPos, direction) == FaceShape.SOLID && !blockState.isSignalSource();
+        return !bl && Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), direction) && !blockState.isSignalSource();
     }
 
     @Override
@@ -117,11 +117,6 @@ public class LadderBlock extends Block implements C_95330409 {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, WATERLOGGED);
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
     }
 
     @Override

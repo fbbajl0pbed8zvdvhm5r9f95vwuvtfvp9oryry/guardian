@@ -15,7 +15,7 @@ public class PlayerBanEntry extends BanEntry<GameProfile> {
     }
 
     public PlayerBanEntry(GameProfile gameProfile, @Nullable Date date, @Nullable String string, @Nullable Date date2, @Nullable String string2) {
-        super(gameProfile, date2, string, date2, string2);
+        super(gameProfile, date, string, date2, string2);
     }
 
     public PlayerBanEntry(JsonObject jsonObject) {

@@ -179,11 +179,6 @@ public class BubbleColumnBlock extends Block implements Bucketable {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
-
-    @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.INVISIBLE;
     }

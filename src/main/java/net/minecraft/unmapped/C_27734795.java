@@ -7,12 +7,10 @@ import com.mojang.datafixers.types.DynamicOps;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.UUID;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.JigsawBlock;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
@@ -22,8 +20,7 @@ import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
 
-public class C_27734795 extends C_92240005 {
-    public static final Identifier f_58587853 = new Identifier("feature_pool_element");
+public class C_27734795 extends C_63984096 {
     private final C_62232938<?> f_55672445;
     private final NbtCompound f_46979592;
 
@@ -33,7 +30,10 @@ public class C_27734795 extends C_92240005 {
         this.f_46979592.putString("target_pool", "minecraft:empty");
         this.f_46979592.putString("attachement_type", "minecraft:bottom");
         this.f_46979592.putString("final_state", "minecraft:air");
-        this.f_46979592.putString("uuid", UUID.randomUUID().toString());
+    }
+
+    public <T> C_27734795(Dynamic<T> dynamic) {
+        this(C_62232938.m_87897846(dynamic.get("feature").orElseGet(dynamic::emptyMap)));
     }
 
     public BlockPos m_49703991(StructureManager structureManager, BlockRotation blockRotation) {
@@ -73,14 +73,9 @@ public class C_27734795 extends C_92240005 {
         );
     }
 
-    public static <T> C_63984096 m_29245937(Dynamic<T> dynamic) {
-        C_62232938<?> c_62232938 = C_62232938.m_87897846(dynamic.get("feature").orElseGet(dynamic::emptyMap));
-        return new C_27734795(c_62232938);
-    }
-
     @Override
-    public Identifier m_01367857() {
-        return f_58587853;
+    public C_83888515 m_88585108() {
+        return C_83888515.f_85062386;
     }
 }
 

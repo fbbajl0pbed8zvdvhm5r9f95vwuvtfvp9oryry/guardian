@@ -26,6 +26,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_00684922;
 import net.minecraft.unmapped.C_62232938;
+import net.minecraft.unmapped.C_72373046;
 import net.minecraft.unmapped.C_94348168;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.Utils;
@@ -195,6 +196,10 @@ public abstract class Biome {
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
             configureFeature(Feature.BURIED_TREASURE, new BuriedTreasureConfiguration(0.01F), FeatureDecorator.NOPE, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.f_47228604, new C_72373046("village/plains/town_centers", 6), FeatureDecorator.NOPE, DecoratorConfiguration.NONE)
         );
     }
 

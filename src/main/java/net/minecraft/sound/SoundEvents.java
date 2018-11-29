@@ -259,6 +259,7 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_GRAVEL_HIT = m_06861784("block.gravel.hit");
     public static final SoundEvent BLOCK_GRAVEL_PLACE = m_06861784("block.gravel.place");
     public static final SoundEvent BLOCK_GRAVEL_STEP = m_06861784("block.gravel.step");
+    public static final SoundEvent BLOCK_GRINDSTONE_USE = m_06861784("block.grindstone.use");
     public static final SoundEvent ENTITY_GUARDIAN_AMBIENT = m_06861784("entity.guardian.ambient");
     public static final SoundEvent ENTITY_GUARDIAN_AMBIENT_LAND = m_06861784("entity.guardian.ambient_land");
     public static final SoundEvent ENTITY_GUARDIAN_ATTACK = m_06861784("entity.guardian.attack");

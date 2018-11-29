@@ -99,7 +99,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version " + SharedConstants.m_66841122().m_95938431());
+        LOGGER.info("Starting integrated minecraft server version " + SharedConstants.m_66841122().getName());
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -239,11 +239,6 @@ public class IntegratedServer extends MinecraftServer {
     public void populateSnooper(Snooper snooper) {
         super.populateSnooper(snooper);
         snooper.putDynamic("snooper_partner", this.minecraft.getSnooper().getToken());
-    }
-
-    @Override
-    public boolean isSnooperEnabled() {
-        return Minecraft.getInstance().isSnooperEnabled();
     }
 
     @Override
