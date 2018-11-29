@@ -1,0 +1,14 @@
+{
+    size: [1, 2, 1],
+    data: [
+        {pos: [0, 0, 0], state: "minecraft:jigsaw{facing:down}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 1, 0], state: "minecraft:air"}
+    ],
+    entities: [
+        {blockPos: [0, 1, 0], pos: [0.44000000000005457d, 1.0d, 0.5d], nbt: {AbsorptionAmount: 0.0f, Age: 0, Air: 300s, ArmorDropChances: [0.085f, 0.085f, 0.085f, 0.085f], ArmorItems: [{}, {}, {}, {}], Attributes: [{Base: 20.0d, Name: "generic.maxHealth"}, {Base: 0.0d, Name: "generic.knockbackResistance"}, {Base: 0.5d, Name: "generic.movementSpeed"}, {Base: 0.0d, Name: "generic.armor"}, {Base: 0.0d, Name: "generic.armorToughness"}, {Base: 16.0d, Name: "generic.followRange"}, {Base: 0.0d, Name: "generic.attackKnockback"}], CanPickUpLoot: 1b, Career: 2, CareerLevel: 1, DeathTime: 0s, Dimension: 0, FallDistance: 0.0f, FallFlying: 0b, Fire: -1s, ForcedAge: 0, HandDropChances: [0.085f, 0.085f], HandItems: [{}, {}], Health: 20.0f, HurtByTimestamp: 0, HurtTime: 0s, Inventory: [], Invulnerable: 0b, Leashed: 0b, LeftHanded: 0b, Motion: [0.0d, -0.0784000015258789d, 0.0d], OnGround: 1b, PersistenceRequired: 0b, PortalCooldown: 0, Pos: [-1736.56d, 6.0d, 486.5d], Profession: 1, Riches: 0, Rotation: [0.0f, 0.0f], UUIDLeast: -8415792805589359913L, UUIDMost: -1891629784183191703L, Willing: 0b, id: "minecraft:villager"}}
+    ],
+    palette: [
+        "minecraft:jigsaw{facing:down}",
+        "minecraft:air"
+    ]
+}

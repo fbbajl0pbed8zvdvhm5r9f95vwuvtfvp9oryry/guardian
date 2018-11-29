@@ -109,7 +109,7 @@ public class VineBlock extends Block {
 
     private boolean canGrowOn(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockState blockState = blockView.getBlockState(blockPos);
-        return blockState.getFaceShape(blockView, blockPos, direction.getOpposite()) == FaceShape.SOLID && !canGrowOn(blockState.getBlock());
+        return Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), direction.getOpposite()) && !canGrowOn(blockState.getBlock());
     }
 
     protected static boolean canGrowOn(Block block) {
@@ -356,11 +356,6 @@ public class VineBlock extends Block {
 
     public static BooleanProperty getPropertyForDirection(Direction direction) {
         return PROPERTIES.get(direction);
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
     }
 }
 

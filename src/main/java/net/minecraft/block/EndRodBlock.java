@@ -92,10 +92,5 @@ public class EndRodBlock extends FacingBlock {
     public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
         return PistonMoveBehavior.NORMAL;
     }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
 }
 

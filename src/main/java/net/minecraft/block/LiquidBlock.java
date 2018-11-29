@@ -187,11 +187,6 @@ public class LiquidBlock extends Block implements Bucketable {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
-
-    @Override
     public Fluid takeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
         if (blockState.get(LEVEL) == 0) {
             worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);

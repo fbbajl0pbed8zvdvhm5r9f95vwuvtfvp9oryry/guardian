@@ -107,30 +107,6 @@ public class StairsBlock extends Block implements C_1435238 {
         return blockState.get(SHAPE).ordinal() * 4 + blockState.get(FACING).getIdHorizontal();
     }
 
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        if (direction.getAxis() == Direction.Axis.Y) {
-            return direction == Direction.UP == (blockState.get(HALF) == StairHalf.TOP) ? FaceShape.SOLID : FaceShape.UNDEFINED;
-        }
-
-        StairShape stairShape = blockState.get(SHAPE);
-        if (stairShape != StairShape.OUTER_LEFT && stairShape != StairShape.OUTER_RIGHT) {
-            Direction direction2 = blockState.get(FACING);
-            switch (stairShape) {
-                case STRAIGHT:
-                    return direction2 == direction ? FaceShape.SOLID : FaceShape.UNDEFINED;
-                case INNER_LEFT:
-                    return direction2 != direction && direction2 != direction.clockwiseY() ? FaceShape.UNDEFINED : FaceShape.SOLID;
-                case INNER_RIGHT:
-                    return direction2 != direction && direction2 != direction.counterClockwiseY() ? FaceShape.UNDEFINED : FaceShape.SOLID;
-                default:
-                    return FaceShape.UNDEFINED;
-            }
-        } else {
-            return FaceShape.UNDEFINED;
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
@@ -314,8 +290,6 @@ public class StairsBlock extends Block implements C_1435238 {
             case FRONT_BACK:
                 if (direction.getAxis() == Direction.Axis.X) {
                     switch (stairShape) {
-                        case STRAIGHT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180);
                         case INNER_LEFT:
                             return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairShape.INNER_LEFT);
                         case INNER_RIGHT:
@@ -324,6 +298,8 @@ public class StairsBlock extends Block implements C_1435238 {
                             return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairShape.OUTER_RIGHT);
                         case OUTER_RIGHT:
                             return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairShape.OUTER_LEFT);
+                        case STRAIGHT:
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180);
                     }
                 }
         }

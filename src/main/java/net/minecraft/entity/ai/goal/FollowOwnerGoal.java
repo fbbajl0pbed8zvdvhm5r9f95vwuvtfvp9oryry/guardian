@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.block.FaceShape;
+import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.pathing.AirPathNavigation;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
@@ -112,7 +112,7 @@ public class FollowOwnerGoal extends Goal {
     protected boolean canTeleportTo(int i, int j, int k, int l, int m) {
         BlockPos blockPos = new BlockPos(i + l, k - 1, j + m);
         BlockState blockState = this.world.getBlockState(blockPos);
-        return blockState.getFaceShape(this.world, blockPos, Direction.DOWN) == FaceShape.SOLID
+        return Block.isFaceFull(blockState.getCollisionShape(this.world, blockPos), Direction.DOWN)
             && blockState.canSpawn(this.pet)
             && this.world.isAir(blockPos.up())
             && this.world.isAir(blockPos.up(2));

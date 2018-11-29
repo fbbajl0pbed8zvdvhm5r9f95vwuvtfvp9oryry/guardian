@@ -24,6 +24,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_3146632;
 import net.minecraft.unmapped.C_3152949;
 import net.minecraft.unmapped.C_8814697;
 import net.minecraft.unmapped.C_9291716;
@@ -201,6 +202,10 @@ public abstract class Biome {
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
             configureFeature(Feature.BURIED_TREASURE, new BuriedTreasureConfiguration(0.01F), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.f_3430537, new C_3146632("village/plains/town_centers", 6), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
         );
     }
 

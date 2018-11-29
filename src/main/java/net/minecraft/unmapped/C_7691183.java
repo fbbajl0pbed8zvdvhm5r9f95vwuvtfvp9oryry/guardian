@@ -2,18 +2,18 @@ package net.minecraft.unmapped;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.mojang.bridge.game.GameVersion;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.UUID;
-import net.minecraft.Version;
 import net.minecraft.util.JsonUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class C_7691183 implements Version {
+public class C_7691183 implements GameVersion {
     private static final Logger f_7487020 = LogManager.getLogger();
     private final String f_0478879;
     private final String f_0587859;
@@ -26,10 +26,10 @@ public class C_7691183 implements Version {
 
     public C_7691183() {
         this.f_0478879 = UUID.randomUUID().toString().replaceAll("-", "");
-        this.f_0587859 = "18w47b";
+        this.f_0587859 = "18w48a";
         this.f_1682480 = false;
-        this.f_8459649 = 1913;
-        this.f_0176069 = 447;
+        this.f_8459649 = 1914;
+        this.f_0176069 = 448;
         this.f_0826832 = 4;
         this.f_0915136 = new Date();
         this.f_7035257 = "1.14";
@@ -46,7 +46,7 @@ public class C_7691183 implements Version {
         this.f_0915136 = Date.from(ZonedDateTime.parse(JsonUtils.getString(jsonObject, "build_time")).toInstant());
     }
 
-    public static Version m_3290895() {
+    public static GameVersion m_3290895() {
         try (InputStream inputStream = C_7691183.class.getResourceAsStream("/version.json")) {
             if (inputStream == null) {
                 f_7487020.warn("Missing version information!");

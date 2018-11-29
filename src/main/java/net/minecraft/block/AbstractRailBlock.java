@@ -8,7 +8,6 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.state.property.Property;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -39,11 +38,6 @@ public abstract class AbstractRailBlock extends Block {
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         RailShape railShape = blockState.getBlock() == this ? blockState.get(this.getShapeProperty()) : null;
         return railShape != null && railShape.isAscending() ? ASCENDING_SHAPE : FLAT_SHAPE;
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
     }
 
     @Override

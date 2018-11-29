@@ -92,11 +92,11 @@ public class C_6097556 {
 
     public static class C_5161810 extends C_5110042 {
         public C_5161810(StructureManager structureManager, C_3694724 c_3694724, BlockPos blockPos, int i, BlockRotation blockRotation) {
-            super(structureManager, c_3694724, blockPos, i, blockRotation);
+            super(C_5169260.PILLAGER_OUTPOST, structureManager, c_3694724, blockPos, i, blockRotation);
         }
 
         public C_5161810(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(structureManager, nbtCompound);
+            super(structureManager, nbtCompound, C_5169260.PILLAGER_OUTPOST);
         }
     }
 }

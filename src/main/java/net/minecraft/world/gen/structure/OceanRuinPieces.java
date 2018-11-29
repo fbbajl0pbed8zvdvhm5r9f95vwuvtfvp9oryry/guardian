@@ -273,7 +273,7 @@ public class OceanRuinPieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            this.settings.m_0260519().m_7252936(new BlockRotProcessor(this.integrity));
+            this.settings.m_0260519().m_7252936(new BlockRotProcessor(this.integrity)).m_7252936(C_5922123.f_6656145);
             int i = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, this.pos.getX(), this.pos.getZ());
             this.pos = new BlockPos(this.pos.getX(), i, this.pos.getZ());
             BlockPos blockPos = StructureTemplate.transform(

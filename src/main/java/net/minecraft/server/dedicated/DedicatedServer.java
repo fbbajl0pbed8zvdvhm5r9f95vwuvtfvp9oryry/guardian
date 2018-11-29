@@ -1,5 +1,6 @@
 package net.minecraft.server.dedicated;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfileRepository;
@@ -17,9 +18,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
-import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -27,7 +28,6 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Items;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.Console;
-import net.minecraft.server.Eula;
 import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.UserConverter;
@@ -37,6 +37,8 @@ import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
+import net.minecraft.unmapped.C_5804195;
+import net.minecraft.unmapped.C_7217989;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.Utils;
@@ -47,7 +49,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldSettings;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
 import org.apache.logging.log4j.LogManager;
@@ -58,16 +59,16 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
     private final List<PendingCommand> pendingCommands = Collections.synchronizedList(Lists.newArrayList());
     private QueryResponseHandler queryResponseHandler;
-    private final Console console = new Console(this);
+    private final Console console;
     private RconServer rconServer;
-    private ServerProperties properties;
-    private Eula eula;
-    private boolean generateStructures;
+    private C_5804195 f_4697789;
     private GameMode defaultGameMode;
-    private boolean hasGui;
+    @Nullable
+    private DedicatedServerGui f_2982344;
 
     public DedicatedServer(
         File file,
+        C_5804195 c_5804195,
         DataFixer dataFixer,
         YggdrasilAuthenticationService yggdrasilAuthenticationService,
         MinecraftSessionService minecraftSessionService,
@@ -84,6 +85,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             gameProfileRepository,
             gameProfileCache
         );
+        this.f_4697789 = c_5804195;
+        this.console = new Console(this);
         new Thread("Server Infinisleeper") {
             {
                 this.setDaemon(true);
@@ -129,40 +132,25 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         }
 
         LOGGER.info("Loading properties");
-        this.properties = new ServerProperties(new File("server.properties"));
-        this.eula = new Eula(new File("eula.txt"));
-        if (!this.eula.isAccepted()) {
-            LOGGER.info("You need to agree to the EULA in order to run the server. Go to eula.txt for more info.");
-            this.eula.write();
-            return false;
-        }
-
+        C_7217989 c_7217989 = this.f_4697789.m_3201597();
         if (this.isSingleplayer()) {
             this.setServerIp("127.0.0.1");
         } else {
-            this.setOnlineMode(this.properties.getBoolean("online-mode", true));
-            this.setPreventProxyConnections(this.properties.getBoolean("prevent-proxy-connections", false));
-            this.setServerIp(this.properties.getString("server-ip", ""));
+            this.setOnlineMode(c_7217989.f_7857009);
+            this.setPreventProxyConnections(c_7217989.f_3438127);
+            this.setServerIp(c_7217989.f_5576790);
         }
 
-        this.setSpawnAnimals(this.properties.getBoolean("spawn-animals", true));
-        this.setSpawnNpcs(this.properties.getBoolean("spawn-npcs", true));
-        this.setPvpEnabled(this.properties.getBoolean("pvp", true));
-        this.setFlightEnabled(this.properties.getBoolean("allow-flight", false));
-        this.setResourcePack(this.properties.getString("resource-pack", ""), this.getResourcePackHashFromProperties());
-        this.setMotd(this.properties.getString("motd", "A Minecraft Server"));
-        this.setForceGameMode(this.properties.getBoolean("force-gamemode", false));
-        this.setPlayerIdleTimeout(this.properties.getInt("player-idle-timeout", 0));
-        this.setEnforceWhitelist(this.properties.getBoolean("enforce-whitelist", false));
-        if (this.properties.getInt("difficulty", 1) < 0) {
-            this.properties.set("difficulty", 0);
-        } else if (this.properties.getInt("difficulty", 1) > 3) {
-            this.properties.set("difficulty", 3);
-        }
-
-        this.generateStructures = this.properties.getBoolean("generate-structures", true);
-        int i = this.properties.getInt("gamemode", GameMode.SURVIVAL.getId());
-        this.defaultGameMode = WorldSettings.getGameMode(i);
+        this.setSpawnAnimals(c_7217989.f_2709014);
+        this.setSpawnNpcs(c_7217989.f_1502920);
+        this.setPvpEnabled(c_7217989.f_5781204);
+        this.setFlightEnabled(c_7217989.f_0512351);
+        this.setResourcePack(c_7217989.f_7413122, this.getResourcePackHashFromProperties());
+        this.setMotd(c_7217989.f_7713064);
+        this.setForceGameMode(c_7217989.f_9329588);
+        super.setPlayerIdleTimeout((Integer)c_7217989.f_7568242.get());
+        this.setEnforceWhitelist(c_7217989.f_3657132);
+        this.defaultGameMode = c_7217989.f_0834337;
         LOGGER.info("Default game type: {}", this.defaultGameMode);
         InetAddress inetAddress = null;
         if (!this.getServerIp().isEmpty()) {
@@ -170,7 +158,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         }
 
         if (this.getServerPort() < 0) {
-            this.setServerPort(this.properties.getInt("server-port", 25565));
+            this.setServerPort(c_7217989.f_4623113);
         }
 
         LOGGER.info("Generating keypair");
@@ -195,23 +183,22 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             LOGGER.warn("To change this, set \"online-mode\" to \"true\" in the server.properties file.");
         }
 
+        if (this.getWorldSaveName() == null) {
+            this.setWorldSaveName(c_7217989.f_0140319);
+        }
+
         if (this.convertUsers()) {
             this.getGameProfileCache().save();
         }
 
-        if (!UserConverter.areUsersConverted(this.properties)) {
+        if (!UserConverter.areUsersConverted(this)) {
             return false;
         }
 
         this.setPlayerManager(new DedicatedPlayerManager(this));
         long l = Utils.getTimeNanos();
-        if (this.getWorldSaveName() == null) {
-            this.setWorldSaveName(this.properties.getString("level-name", "world"));
-        }
-
-        String string = this.properties.getString("level-seed", "");
-        String string2 = this.properties.getString("level-type", "DEFAULT");
-        String string3 = this.properties.getString("generator-settings", "");
+        String string = c_7217989.f_1404981;
+        String string2 = c_7217989.f_6585886;
         long m = new Random().nextLong();
         if (!string.isEmpty()) {
             try {
@@ -224,47 +211,34 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             }
         }
 
-        WorldGeneratorType worldGeneratorType = WorldGeneratorType.byKey(string2);
-        if (worldGeneratorType == null) {
-            worldGeneratorType = WorldGeneratorType.DEFAULT;
-        }
-
-        this.areCommandBlocksEnabled();
-        this.getOpPermissionLevel();
-        this.isSnooperEnabled();
-        this.getNetworkCompressionThreshold();
-        this.setWorldHeight(this.properties.getInt("max-build-height", 256));
-        this.setWorldHeight((this.getWorldHeight() + 8) / 16 * 16);
-        this.setWorldHeight(MathHelper.clamp(this.getWorldHeight(), 64, 256));
-        this.properties.set("max-build-height", this.getWorldHeight());
+        WorldGeneratorType worldGeneratorType = c_7217989.f_0231995;
+        this.setWorldHeight(c_7217989.f_8852294);
         SkullBlockEntity.setPlayerCache(this.getGameProfileCache());
         SkullBlockEntity.setSessionService(this.getSessionService());
         GameProfileCache.setOnlineMode(this.isOnlineMode());
         LOGGER.info("Preparing level \"{}\"", this.getWorldSaveName());
         JsonObject jsonObject = new JsonObject();
         if (worldGeneratorType == WorldGeneratorType.FLAT) {
-            jsonObject.addProperty("flat_world_options", string3);
-        } else if (!string3.isEmpty()) {
-            jsonObject = JsonUtils.getJsonObject(string3);
+            jsonObject.addProperty("flat_world_options", string2);
+        } else if (!string2.isEmpty()) {
+            jsonObject = JsonUtils.getJsonObject(string2);
         }
 
         this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), m, worldGeneratorType, jsonObject);
         long o = Utils.getTimeNanos() - l;
-        String string4 = String.format(Locale.ROOT, "%.3fs", o / 1.0E9);
-        LOGGER.info("Done ({})! For help, type \"help\"", string4);
-        if (this.properties.has("announce-player-achievements")) {
-            this.getGameRules().set("announceAdvancements", this.properties.getBoolean("announce-player-achievements", true) ? "true" : "false", this);
-            this.properties.remove("announce-player-achievements");
-            this.properties.save();
+        String string3 = String.format(Locale.ROOT, "%.3fs", o / 1.0E9);
+        LOGGER.info("Done ({})! For help, type \"help\"", string3);
+        if (c_7217989.f_2582513 != null) {
+            this.getGameRules().set("announceAdvancements", c_7217989.f_2582513 ? "true" : "false", this);
         }
 
-        if (this.properties.getBoolean("enable-query", false)) {
+        if (c_7217989.f_7264373) {
             LOGGER.info("Starting GS4 status listener");
             this.queryResponseHandler = new QueryResponseHandler(this);
             this.queryResponseHandler.start();
         }
 
-        if (this.properties.getBoolean("enable-rcon", false)) {
+        if (c_7217989.f_4511096) {
             LOGGER.info("Starting remote control listener");
             this.rconServer = new RconServer(this);
             this.rconServer.start();
@@ -283,22 +257,25 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     public String getResourcePackHashFromProperties() {
-        if (this.properties.has("resource-pack-hash")) {
-            if (this.properties.has("resource-pack-sha1")) {
+        C_7217989 c_7217989 = this.f_4697789.m_3201597();
+        String string;
+        if (!c_7217989.f_3483270.isEmpty()) {
+            string = c_7217989.f_3483270;
+            if (!Strings.isNullOrEmpty(c_7217989.f_6974953)) {
                 LOGGER.warn("resource-pack-hash is deprecated and found along side resource-pack-sha1. resource-pack-hash will be ignored.");
-            } else {
-                LOGGER.warn("resource-pack-hash is deprecated. Please use resource-pack-sha1 instead.");
-                this.properties.getString("resource-pack-sha1", this.properties.getString("resource-pack-hash", ""));
-                this.properties.remove("resource-pack-hash");
             }
+        } else if (!Strings.isNullOrEmpty(c_7217989.f_6974953)) {
+            LOGGER.warn("resource-pack-hash is deprecated. Please use resource-pack-sha1 instead.");
+            string = c_7217989.f_6974953;
+        } else {
+            string = "";
         }
 
-        String string = this.properties.getString("resource-pack-sha1", "");
         if (!string.isEmpty() && !SHA1.matcher(string).matches()) {
             LOGGER.warn("Invalid sha1 for ressource-pack-sha1");
         }
 
-        if (!this.properties.getString("resource-pack", "").isEmpty() && string.isEmpty()) {
+        if (!c_7217989.f_7413122.isEmpty() && string.isEmpty()) {
             LOGGER.warn(
                 "You specified a resource pack without providing a sha1 hash. Pack will be updated on the client only if you change the name of the pack."
             );
@@ -314,8 +291,13 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
+    public C_7217989 m_0987704() {
+        return this.f_4697789.m_3201597();
+    }
+
+    @Override
     public boolean shouldGenerateStructures() {
-        return this.generateStructures;
+        return this.m_0987704().f_7216400;
     }
 
     @Override
@@ -325,12 +307,12 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public Difficulty getDefaultDifficulty() {
-        return Difficulty.byId(this.properties.getInt("difficulty", Difficulty.NORMAL.getId()));
+        return this.m_0987704().f_2431137;
     }
 
     @Override
     public boolean isHardcore() {
-        return this.properties.getBoolean("hardcore", false);
+        return this.m_0987704().f_6928532;
     }
 
     @Override
@@ -346,7 +328,9 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     protected void exit() {
-        System.exit(0);
+        if (this.f_2982344 != null) {
+            this.f_2982344.m_7772937();
+        }
     }
 
     @Override
@@ -357,12 +341,12 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public boolean isNetherAllowed() {
-        return this.properties.getBoolean("allow-nether", true);
+        return this.m_0987704().f_2925962;
     }
 
     @Override
     public boolean isMonsterSpawningEnabled() {
-        return this.properties.getBoolean("spawn-monsters", true);
+        return this.m_0987704().f_2659193;
     }
 
     @Override
@@ -370,14 +354,6 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         snooper.putDynamic("whitelist_enabled", this.getPlayerManager().isWhitelistEnforced());
         snooper.putDynamic("whitelist_count", this.getPlayerManager().getWhitelistNames().length);
         super.populateSnooper(snooper);
-    }
-
-    @Override
-    public boolean isSnooperEnabled() {
-        if (this.properties.getBoolean("snooper-enabled", true)) {
-        }
-
-        return false;
     }
 
     public void queueCommand(String string, CommandSourceStack commandSourceStack) {
@@ -398,7 +374,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public boolean useNativeTransport() {
-        return this.properties.getBoolean("use-native-transport", true);
+        return this.m_0987704().f_4248181;
     }
 
     public DedicatedPlayerManager getPlayerManager() {
@@ -408,36 +384,6 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public boolean isPublished() {
         return true;
-    }
-
-    @Override
-    public int getIntProperty(String string, int i) {
-        return this.properties.getInt(string, i);
-    }
-
-    @Override
-    public String getStringProperty(String string, String string2) {
-        return this.properties.getString(string, string2);
-    }
-
-    public boolean getBooleanProperty(String string, boolean bl) {
-        return this.properties.getBoolean(string, bl);
-    }
-
-    @Override
-    public void setProperty(String string, Object object) {
-        this.properties.set(string, object);
-    }
-
-    @Override
-    public void saveProperties() {
-        this.properties.save();
-    }
-
-    @Override
-    public String getPropertiesFilePath() {
-        File file = this.properties.getFile();
-        return file != null ? file.getAbsolutePath() : "No settings file";
     }
 
     @Override
@@ -456,13 +402,14 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     public void createGui() {
-        DedicatedServerGui.create(this);
-        this.hasGui = true;
+        if (this.f_2982344 == null) {
+            this.f_2982344 = DedicatedServerGui.create(this);
+        }
     }
 
     @Override
     public boolean hasGui() {
-        return this.hasGui;
+        return this.f_2982344 != null;
     }
 
     @Override
@@ -472,12 +419,12 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public boolean areCommandBlocksEnabled() {
-        return this.properties.getBoolean("enable-command-block", false);
+        return this.m_0987704().f_3987028;
     }
 
     @Override
     public int getSpawnProtectionRadius() {
-        return this.properties.getInt("spawn-protection", super.getSpawnProtectionRadius());
+        return this.m_0987704().f_1068398;
     }
 
     @Override
@@ -507,41 +454,33 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public int getOpPermissionLevel() {
-        return this.properties.getInt("op-permission-level", 4);
+        return this.m_0987704().f_2700040;
     }
 
     @Override
     public void setPlayerIdleTimeout(int i) {
         super.setPlayerIdleTimeout(i);
-        this.properties.set("player-idle-timeout", i);
-        this.saveProperties();
+        this.f_4697789.m_8326920(c_7217989 -> (C_7217989)c_7217989.f_7568242.m_8169709(i));
     }
 
     @Override
     public boolean broadcastRconToOps() {
-        return this.properties.getBoolean("broadcast-rcon-to-ops", true);
+        return this.m_0987704().f_0995523;
     }
 
     @Override
     public boolean sendCommandSuccessToOps() {
-        return this.properties.getBoolean("broadcast-console-to-ops", true);
+        return this.m_0987704().f_1480326;
     }
 
     @Override
     public int getMaxWorldSize() {
-        int i = this.properties.getInt("max-world-size", super.getMaxWorldSize());
-        if (i < 1) {
-            i = 1;
-        } else if (i > super.getMaxWorldSize()) {
-            i = super.getMaxWorldSize();
-        }
-
-        return i;
+        return this.m_0987704().f_0337427;
     }
 
     @Override
     public int getNetworkCompressionThreshold() {
-        return this.properties.getInt("network-compression-threshold", super.getNetworkCompressionThreshold());
+        return this.m_0987704().f_3621517;
     }
 
     protected boolean convertUsers() {
@@ -597,7 +536,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
                 this.sleep();
             }
 
-            bl5 = UserConverter.convertPlayers(this, this.properties);
+            bl5 = UserConverter.convertPlayers(this);
         }
 
         return bl || bl2 || bl3 || bl4 || bl5;
@@ -611,7 +550,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     public long getMaxTickTime() {
-        return this.properties.getOrDefault("max-tick-time", TimeUnit.MINUTES.toMillis(1L));
+        return this.m_0987704().f_9488544;
     }
 
     @Override
@@ -624,6 +563,10 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.console.destroy();
         this.getCommandHandler().run(this.console.createCommandSourceStack(), string);
         return this.console.getTextAsString();
+    }
+
+    public void m_0341894(boolean bl) {
+        this.f_4697789.m_8326920(c_7217989 -> (C_7217989)c_7217989.f_8826001.m_8169709(bl));
     }
 }
 

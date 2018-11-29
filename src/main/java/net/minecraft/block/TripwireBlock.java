@@ -206,10 +206,5 @@ public class TripwireBlock extends Block {
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(POWERED, ATTACHED, DISARMED, NORTH, EAST, WEST, SOUTH);
     }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
 }
 

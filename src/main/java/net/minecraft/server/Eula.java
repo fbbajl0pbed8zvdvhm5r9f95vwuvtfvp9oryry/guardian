@@ -1,63 +1,51 @@
 package net.minecraft.server;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Properties;
 import net.minecraft.SharedConstants;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Eula {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final File file;
+    private final Path file;
     private final boolean accepted;
 
-    public Eula(File file) {
-        this.file = file;
-        this.accepted = SharedConstants.isDevelopment || this.load(file);
+    public Eula(Path path) {
+        this.file = path;
+        this.accepted = SharedConstants.isDevelopment || this.load();
     }
 
-    private boolean load(File file) {
-        FileInputStream fileInputStream = null;
-        boolean bl = false;
-
-        try {
+    private boolean load() {
+        try (InputStream inputStream = Files.newInputStream(this.file)) {
             Properties properties = new Properties();
-            fileInputStream = new FileInputStream(file);
-            properties.load(fileInputStream);
-            bl = Boolean.parseBoolean(properties.getProperty("eula", "false"));
+            properties.load(inputStream);
+            return Boolean.parseBoolean(properties.getProperty("eula", "false"));
         } catch (Exception exception) {
-            LOGGER.warn("Failed to load {}", file);
+            LOGGER.warn("Failed to load {}", this.file);
             this.write();
-        } finally {
-            IOUtils.closeQuietly(fileInputStream);
+            return false;
         }
-
-        return bl;
     }
 
     public boolean isAccepted() {
         return this.accepted;
     }
 
-    public void write() {
+    private void write() {
         if (!SharedConstants.isDevelopment) {
-            FileOutputStream fileOutputStream = null;
-
-            try {
+            try (OutputStream outputStream = Files.newOutputStream(this.file)) {
                 Properties properties = new Properties();
-                fileOutputStream = new FileOutputStream(this.file);
                 properties.setProperty("eula", "false");
                 properties.store(
-                    fileOutputStream,
+                    outputStream,
                     "By changing the setting below to TRUE you are indicating your agreement to our EULA (https://account.mojang.com/documents/minecraft_eula)."
                 );
             } catch (Exception exception) {
                 LOGGER.warn("Failed to save {}", this.file, exception);
-            } finally {
-                IOUtils.closeQuietly(fileOutputStream);
             }
         }
     }

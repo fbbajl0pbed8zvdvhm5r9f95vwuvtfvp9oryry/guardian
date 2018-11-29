@@ -12,7 +12,6 @@ import java.util.Map.Entry;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.block.FaceShape;
 import net.minecraft.block.LiquidBlockContainer;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.material.Material;
@@ -120,7 +119,7 @@ public abstract class FlowingFluid extends Fluid {
         }
 
         boolean bl = Block.isExceptionForAttachment(block) || block instanceof StairsBlock;
-        return !bl && blockState.getFaceShape(blockView, blockPos, direction) == FaceShape.SOLID;
+        return !bl && Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), direction);
     }
 
     protected void spread(WorldAccess worldAccess, BlockPos blockPos, FluidState fluidState) {

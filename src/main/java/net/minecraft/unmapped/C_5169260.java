@@ -38,6 +38,7 @@ public interface C_5169260 {
     C_5169260 VILLAGE_TWO_ROOM_HOUSE = setPieceId(VillagePieces.LargeHouse::new, "ViTRH");
     C_5169260 VILLAGE_WELL = setPieceId(VillagePieces.Well::new, "ViW");
     C_5169260 PILLAGER_OUTPOST = setPieceId(C_6097556.C_5161810::new, "PCP");
+    C_5169260 NEW_VILLAGE = setPieceId(C_4268960.C_6104376::new, "NVi");
     C_5169260 NETHER_FORTRESS_BRIDGE_CROSSING = setPieceId(FortressPieces.BridgeCrossing::new, "NeBCr");
     C_5169260 NETHER_FORTRESS_BRIDGE_END_FILLER = setPieceId(FortressPieces.BridgeEnd::new, "NeBEF");
     C_5169260 NETHER_FORTRESS_BRIDGE_STRAIGHT = setPieceId(FortressPieces.StraightBridge::new, "NeBS");
@@ -87,7 +88,6 @@ public interface C_5169260 {
     C_5169260 WOODLAND_MANSION_PIECE = setPieceId(MansionPieces.MansionPiece::new, "WMP");
     C_5169260 BURIED_TREASURE_PIECE = setPieceId(C_4319761.C_8388614::new, "BTP");
     C_5169260 SHIPWRECK_PIECE = setPieceId(ShipwreckPieces.Shipwreck::new, "Shipwreck");
-    C_5169260 POOL_ELEMENT = setPieceId(C_5110042::new, "pool_element");
 
     StructurePiece load(StructureManager structureManager, NbtCompound nbtCompound);
 

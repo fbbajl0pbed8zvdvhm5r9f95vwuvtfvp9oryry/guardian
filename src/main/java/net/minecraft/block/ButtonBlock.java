@@ -184,10 +184,5 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, POWERED, FACE);
     }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
 }
 

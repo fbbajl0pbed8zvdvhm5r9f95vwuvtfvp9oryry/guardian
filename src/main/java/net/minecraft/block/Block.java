@@ -335,7 +335,7 @@ public class Block implements ItemLike {
 
     @Deprecated
     public boolean hasAmbientOcclusion(BlockState blockState) {
-        return this.hasCollision && blockState.getBlock().getRenderLayer() == BlockLayer.SOLID;
+        return this.hasCollision && this.getRenderLayer() == BlockLayer.SOLID;
     }
 
     @Deprecated
@@ -378,11 +378,6 @@ public class Block implements ItemLike {
     @Environment(EnvType.CLIENT)
     public boolean shouldNotRender(BlockState blockState, BlockState blockState2, Direction direction) {
         return false;
-    }
-
-    @Deprecated
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.SOLID;
     }
 
     @Deprecated
@@ -461,11 +456,11 @@ public class Block implements ItemLike {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    public void onBroken(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
     }
 
-    public void onBroken(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+    @Environment(EnvType.CLIENT)
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
     @Deprecated
@@ -686,17 +681,17 @@ public class Block implements ItemLike {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
+    @Environment(EnvType.CLIENT)
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
+    }
+
     public String getTranslationKey() {
         if (this.key == null) {
             this.key = Utils.makeTranslationKey("block", Registry.BLOCK.getKey(this));
         }
 
         return this.key;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Text getName() {
-        return new TranslatableText(this.getTranslationKey());
     }
 
     @Deprecated
@@ -709,27 +704,27 @@ public class Block implements ItemLike {
         return this.material.getPistonMoveBehavior();
     }
 
+    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
+        entity.takeFallDamage(f, 1.0F);
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.blocksAmbientLight(blockView, blockPos) ? 0.2F : 1.0F;
     }
 
-    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
-        entity.takeFallDamage(f, 1.0F);
-    }
-
     public void beforeCollision(BlockView blockView, Entity entity) {
         entity.velocityY = 0.0;
+    }
+
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(this));
     }
 
     @Environment(EnvType.CLIENT)
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
-    }
-
-    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        defaultedList.add(new ItemStack(this));
     }
 
     @Deprecated
@@ -741,14 +736,14 @@ public class Block implements ItemLike {
         return this.slipperiness;
     }
 
-    public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
-        world.doEvent(playerEntity, 2001, blockPos, serialize(blockState));
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         return MathHelper.hashCode(blockPos);
+    }
+
+    public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
+        world.doEvent(playerEntity, 2001, blockPos, serialize(blockState));
     }
 
     public void randomPrecipitationTick(World world, BlockPos blockPos) {
@@ -820,12 +815,12 @@ public class Block implements ItemLike {
         return "Block{" + Registry.BLOCK.getKey(this) + "}";
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, @Nullable BlockView blockView, List<Text> list, TooltipFlag tooltipFlag) {
-    }
-
     public static boolean isStone(Block block) {
         return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void addHoverText(ItemStack itemStack, @Nullable BlockView blockView, List<Text> list, TooltipFlag tooltipFlag) {
     }
 
     public static boolean isDirt(Block block) {

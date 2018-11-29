@@ -46,11 +46,6 @@ public class LanternBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
-
-    @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(HANGING);
     }
@@ -70,7 +65,7 @@ public class LanternBlock extends Block {
             return false;
         }
 
-        boolean bl = blockState2.getFaceShape(worldView, blockPos2, direction.getOpposite()) == FaceShape.SOLID
+        boolean bl = Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), direction.getOpposite())
             || block.is(BlockTags.f_1995398)
             || block.is(BlockTags.f_7578940);
         return direction == Direction.UP ? block == Blocks.HOPPER || bl : !isExceptionForAttachment(block) && bl;

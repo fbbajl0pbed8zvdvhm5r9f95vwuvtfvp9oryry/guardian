@@ -1,10 +1,10 @@
 package net.minecraft.realms;
 
+import com.mojang.bridge.game.GameVersion;
 import java.lang.reflect.Constructor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Version;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.LiteralText;
@@ -82,7 +82,7 @@ public class RealmsBridge extends RealmsScreen {
         return SharedConstants.m_0171173().getName();
     }
 
-    public static Version getCurrentVersion() {
+    public static GameVersion getCurrentVersion() {
         return SharedConstants.m_0171173();
     }
 }

@@ -19,13 +19,15 @@ public class PlayerStatsGui extends JComponent {
     private int memoryUsage;
     private final String[] lines = new String[11];
     private final MinecraftServer server;
+    private final Timer f_5110879;
 
     public PlayerStatsGui(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
         this.setPreferredSize(new Dimension(456, 246));
         this.setMinimumSize(new Dimension(456, 246));
         this.setMaximumSize(new Dimension(456, 246));
-        new Timer(500, actionEvent -> this.update()).start();
+        this.f_5110879 = new Timer(500, actionEvent -> this.update());
+        this.f_5110879.start();
         this.setBackground(Color.BLACK);
     }
 
@@ -66,6 +68,10 @@ public class PlayerStatsGui extends JComponent {
                 graphics.drawString(string, 32, 116 + k * 16);
             }
         }
+    }
+
+    public void m_7443605() {
+        this.f_5110879.stop();
     }
 }
 

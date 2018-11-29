@@ -9,7 +9,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
@@ -55,11 +54,6 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
     }
 }
 

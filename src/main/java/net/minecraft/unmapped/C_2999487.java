@@ -7,12 +7,10 @@ import com.mojang.datafixers.types.DynamicOps;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.UUID;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.JigsawBlock;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
@@ -22,8 +20,7 @@ import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
 
-public class C_2999487 extends C_5182797 {
-    public static final Identifier f_3563361 = new Identifier("feature_pool_element");
+public class C_2999487 extends C_3694724 {
     private final C_3152949<?> f_5087922;
     private final NbtCompound f_4669078;
 
@@ -33,7 +30,10 @@ public class C_2999487 extends C_5182797 {
         this.f_4669078.putString("target_pool", "minecraft:empty");
         this.f_4669078.putString("attachement_type", "minecraft:bottom");
         this.f_4669078.putString("final_state", "minecraft:air");
-        this.f_4669078.putString("uuid", UUID.randomUUID().toString());
+    }
+
+    public <T> C_2999487(Dynamic<T> dynamic) {
+        this(C_3152949.m_3680612(dynamic.get("feature").orElseGet(dynamic::emptyMap)));
     }
 
     public BlockPos m_0153161(StructureManager structureManager, BlockRotation blockRotation) {
@@ -73,14 +73,9 @@ public class C_2999487 extends C_5182797 {
         );
     }
 
-    public static <T> C_3694724 m_0116070(Dynamic<T> dynamic) {
-        C_3152949<?> c_3152949 = C_3152949.m_3680612(dynamic.get("feature").orElseGet(dynamic::emptyMap));
-        return new C_2999487(c_3152949);
-    }
-
     @Override
-    public Identifier m_8816793() {
-        return f_3563361;
+    public C_3914457 m_5490993() {
+        return C_3914457.FEATURE;
     }
 }
 

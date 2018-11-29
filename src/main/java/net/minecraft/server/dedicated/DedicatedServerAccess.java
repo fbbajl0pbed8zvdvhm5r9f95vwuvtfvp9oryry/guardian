@@ -1,15 +1,9 @@
 package net.minecraft.server.dedicated;
 
+import net.minecraft.unmapped.C_7217989;
+
 public interface DedicatedServerAccess {
-    int getIntProperty(String string, int i);
-
-    String getStringProperty(String string, String string2);
-
-    void setProperty(String string, Object object);
-
-    void saveProperties();
-
-    String getPropertiesFilePath();
+    C_7217989 m_0987704();
 
     String getIp();
 

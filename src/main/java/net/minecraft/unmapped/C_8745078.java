@@ -8,15 +8,14 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.block.BlockRotation;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
 
-public class C_8745078 extends C_5182797 {
-    public static final Identifier f_4940938 = new Identifier("list_pool_element");
+public class C_8745078 extends C_3694724 {
     private final List<C_3694724> f_1671349;
 
     public C_8745078(List<C_3694724> list) {
@@ -25,6 +24,16 @@ public class C_8745078 extends C_5182797 {
         }
 
         this.f_1671349 = list;
+    }
+
+    public C_8745078(Dynamic<?> dynamic) {
+        this(
+            dynamic.get("elements")
+                .flatMap(Dynamic::getStream)
+                .orElseGet(Stream::empty)
+                .<C_3694724>map(dynamicx -> C_6023402.m_4300857(dynamicx, Registry.f_4129840, "element_type", C_2181907.f_7456984))
+                .collect(Collectors.toList())
+        );
     }
 
     @Override
@@ -56,8 +65,8 @@ public class C_8745078 extends C_5182797 {
     }
 
     @Override
-    public Identifier m_8816793() {
-        return f_4940938;
+    public C_3914457 m_5490993() {
+        return C_3914457.LIST;
     }
 
     @Override
@@ -68,20 +77,8 @@ public class C_8745078 extends C_5182797 {
 
     @Override
     public <T> Dynamic<T> m_8115780(DynamicOps<T> dynamicOps) {
-        T object = dynamicOps.createList(this.f_1671349.stream().map(c_3694724 -> {
-            T objectx = c_3694724.m_8115780(dynamicOps).getValue();
-            return dynamicOps.mergeInto(objectx, dynamicOps.createString("element_type"), dynamicOps.createString(c_3694724.m_8816793().toString()));
-        }));
+        T object = dynamicOps.createList(this.f_1671349.stream().map(c_3694724 -> c_3694724.m_1494537(dynamicOps).getValue()));
         return new Dynamic<>(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("elements"), object)));
-    }
-
-    public static <T> C_8745078 m_2546493(Dynamic<T> dynamic) {
-        List<C_3694724> list = dynamic.get("elements")
-            .flatMap(Dynamic::getStream)
-            .orElseGet(Stream::empty)
-            .map(C_9319469::m_6293788)
-            .collect(Collectors.toList());
-        return new C_8745078(list);
     }
 }
 

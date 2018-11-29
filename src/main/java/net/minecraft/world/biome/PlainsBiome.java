@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.unmapped.C_3146632;
 import net.minecraft.unmapped.C_8814697;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
@@ -31,8 +32,6 @@ import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguratio
 import net.minecraft.world.gen.feature.decorator.NoiseDecoratorConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
-import net.minecraft.world.gen.structure.VillageConfiguration;
-import net.minecraft.world.gen.structure.VillagePieces;
 import net.minecraft.world.gen.surface.SurfaceBuilder;
 
 public final class PlainsBiome extends Biome {
@@ -50,7 +49,7 @@ public final class PlainsBiome extends Biome {
                 .setWaterFogColor(329011)
                 .setParent(null)
         );
-        this.addStructure(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK));
+        this.addStructure(Feature.f_3430537, new C_3146632("village/plains/town_centers", 6));
         this.addStructure(Feature.f_1389645, new C_8814697(0.004));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, Configuration.NONE);

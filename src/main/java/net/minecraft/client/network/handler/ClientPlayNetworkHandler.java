@@ -298,6 +298,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private final Random random = new Random();
     private CommandDispatcher<SuggestionProvider> commands = new CommandDispatcher<>();
     private final CraftingManager craftingManager = new CraftingManager();
+    private final UUID f_4261580 = UUID.randomUUID();
 
     public ClientPlayNetworkHandler(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile) {
         this.minecraft = minecraft;
@@ -345,6 +346,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     CustomPayloadC2SPacket.BRAND, new PacketByteBuf(Unpooled.buffer()).writeString(ClientBrandRetriever.getClientModName())
                 )
             );
+        this.minecraft.m_6539151().m_4565421();
     }
 
     @Override
@@ -2139,6 +2141,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         return this.onlinePlayers.values();
     }
 
+    @Nullable
     public PlayerInfo getOnlinePlayer(UUID uUID) {
         return this.onlinePlayers.get(uUID);
     }
@@ -2176,6 +2179,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     public DebugQueryHandler getDebugQueryHandler() {
         return this.debugQueryHandler;
+    }
+
+    public UUID m_3595819() {
+        return this.f_4261580;
     }
 }
 

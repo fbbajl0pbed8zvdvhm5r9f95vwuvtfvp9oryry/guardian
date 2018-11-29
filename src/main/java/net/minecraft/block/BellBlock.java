@@ -93,7 +93,7 @@ public class BellBlock extends BlockWithBlockEntity {
             return false;
         }
 
-        boolean bl = blockState2.getFaceShape(worldView, blockPos2, direction.getOpposite()) == FaceShape.SOLID;
+        boolean bl = Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), direction.getOpposite());
         return direction == Direction.UP ? block == Blocks.HOPPER || bl : !isExceptionForAttachment(block) && bl;
     }
 
@@ -116,11 +116,6 @@ public class BellBlock extends BlockWithBlockEntity {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, ATTACHMENT);
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
     }
 
     @Nullable

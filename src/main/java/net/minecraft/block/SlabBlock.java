@@ -59,18 +59,6 @@ public class SlabBlock extends Block implements C_1435238 {
         return blockState.get(HALF) == SlabType.DOUBLE || blockState.get(HALF) == SlabType.TOP;
     }
 
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        SlabType slabType = blockState.get(HALF);
-        if (slabType == SlabType.DOUBLE) {
-            return FaceShape.SOLID;
-        } else if (direction == Direction.UP && slabType == SlabType.TOP) {
-            return FaceShape.SOLID;
-        } else {
-            return direction == Direction.DOWN && slabType == SlabType.BOTTOM ? FaceShape.SOLID : FaceShape.UNDEFINED;
-        }
-    }
-
     @Nullable
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {

@@ -80,6 +80,7 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_2749474;
+import net.minecraft.unmapped.C_6412111;
 import net.minecraft.unmapped.C_7032605;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -623,6 +624,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.minecraft.openScreen(new AnvilScreen(this.inventory, this.world));
         } else if ("minecraft:loom".equals(string)) {
             this.minecraft.openScreen(new C_7032605(this.inventory));
+        } else if ("minecraft:grindstone".equals(string)) {
+            this.minecraft.openScreen(new C_6412111(this.inventory, this.world));
         }
     }
 

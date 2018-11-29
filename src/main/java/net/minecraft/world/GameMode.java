@@ -1,7 +1,5 @@
 package net.minecraft.world;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerAbilities;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -79,7 +77,6 @@ public enum GameMode {
         return gameMode;
     }
 
-    @Environment(EnvType.CLIENT)
     public static GameMode byKey(String string) {
         return byKeyOrDefault(string, SURVIVAL);
     }

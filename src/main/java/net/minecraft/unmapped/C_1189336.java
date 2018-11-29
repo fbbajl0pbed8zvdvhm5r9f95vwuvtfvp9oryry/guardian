@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
 import javax.annotation.Nullable;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.chunk.HeightMap;
@@ -12,14 +11,17 @@ import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
 import net.minecraft.world.gen.structure.template.StructureProcessor;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
 
-public class C_1189336 implements StructureProcessor {
-    public static final Identifier f_3682045 = new Identifier("gravity");
+public class C_1189336 extends StructureProcessor {
     private final HeightMap.Type f_2170327;
     private final int f_2212115;
 
     public C_1189336(HeightMap.Type type, int i) {
         this.f_2170327 = type;
         this.f_2212115 = i;
+    }
+
+    public C_1189336(Dynamic<?> dynamic) {
+        this(HeightMap.Type.byId(dynamic.getString("heightmap", HeightMap.Type.WORLD_SURFACE_WORLDGEN.getId())), dynamic.getInt("offset", 0));
     }
 
     @Nullable
@@ -39,12 +41,12 @@ public class C_1189336 implements StructureProcessor {
     }
 
     @Override
-    public Identifier m_8707162() {
-        return f_3682045;
+    protected C_8763705 m_7373238() {
+        return C_8763705.GRAVITY;
     }
 
     @Override
-    public <T> Dynamic<T> m_9690836(DynamicOps<T> dynamicOps) {
+    protected <T> Dynamic<T> m_9690836(DynamicOps<T> dynamicOps) {
         return new Dynamic<>(
             dynamicOps,
             dynamicOps.createMap(
@@ -56,12 +58,6 @@ public class C_1189336 implements StructureProcessor {
                 )
             )
         );
-    }
-
-    public static <T> C_1189336 m_7358739(Dynamic<T> dynamic) {
-        HeightMap.Type type = HeightMap.Type.byId(dynamic.getString("heightmap", HeightMap.Type.WORLD_SURFACE_WORLDGEN.getId()));
-        int i = dynamic.getInt("offset", 0);
-        return new C_1189336(type, i);
     }
 }
 

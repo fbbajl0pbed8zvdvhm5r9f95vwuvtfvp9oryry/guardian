@@ -50,11 +50,6 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
-
-    @Override
     public FluidState getFluidState(BlockState blockState) {
         return Fluids.WATER.asSource(false);
     }

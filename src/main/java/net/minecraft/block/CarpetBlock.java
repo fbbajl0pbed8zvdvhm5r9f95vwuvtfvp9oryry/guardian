@@ -40,10 +40,5 @@ public class CarpetBlock extends Block {
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return !worldView.isAir(blockPos.down());
     }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
-    }
 }
 

@@ -11,10 +11,10 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.server.dedicated.DedicatedServerAccess;
+import net.minecraft.unmapped.C_7217989;
 
 public class RconServer extends RconBase {
     private int port;
-    private final int serverPort;
     private String serverIp;
     private ServerSocket listener;
     private final String password;
@@ -22,21 +22,10 @@ public class RconServer extends RconBase {
 
     public RconServer(DedicatedServerAccess dedicatedServerAccess) {
         super(dedicatedServerAccess, "RCON Listener");
-        this.port = dedicatedServerAccess.getIntProperty("rcon.port", 0);
-        this.password = dedicatedServerAccess.getStringProperty("rcon.password", "");
+        C_7217989 c_7217989 = dedicatedServerAccess.m_0987704();
+        this.port = c_7217989.f_2775230;
+        this.password = c_7217989.f_7722824;
         this.serverIp = dedicatedServerAccess.getIp();
-        this.serverPort = dedicatedServerAccess.getPort();
-        if (0 == this.port) {
-            this.port = this.serverPort + 10;
-            this.info("Setting default rcon port to " + this.port);
-            dedicatedServerAccess.setProperty("rcon.port", this.port);
-            if (this.password.isEmpty()) {
-                dedicatedServerAccess.setProperty("rcon.password", "");
-            }
-
-            dedicatedServerAccess.saveProperties();
-        }
-
         if (this.serverIp.isEmpty()) {
             this.serverIp = "0.0.0.0";
         }
@@ -69,7 +58,7 @@ public class RconServer extends RconBase {
                 try {
                     Socket socket = this.listener.accept();
                     socket.setSoTimeout(500);
-                    RconClient rconClient = new RconClient(this.server, socket);
+                    RconClient rconClient = new RconClient(this.server, this.password, socket);
                     rconClient.start();
                     this.clients.put(socket.getRemoteSocketAddress(), rconClient);
                     this.removeStoppedClients();
@@ -89,9 +78,9 @@ public class RconServer extends RconBase {
     @Override
     public void start() {
         if (this.password.isEmpty()) {
-            this.warn("No rcon password set in '" + this.server.getPropertiesFilePath() + "', rcon disabled!");
+            this.warn("No rcon password set in server.properties, rcon disabled!");
         } else if (0 >= this.port || 65535 < this.port) {
-            this.warn("Invalid rcon port " + this.port + " found in '" + this.server.getPropertiesFilePath() + "', rcon disabled!");
+            this.warn("Invalid rcon port " + this.port + " found in server.properties, rcon disabled!");
         } else if (!this.running) {
             try {
                 this.listener = new ServerSocket(this.port, 0, InetAddress.getByName(this.serverIp));

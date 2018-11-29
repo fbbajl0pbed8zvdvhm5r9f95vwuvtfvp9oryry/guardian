@@ -39,7 +39,7 @@ public class QueryResponseHandler extends RconBase {
 
     public QueryResponseHandler(DedicatedServerAccess dedicatedServerAccess) {
         super(dedicatedServerAccess, "Query Listener");
-        this.queryPort = dedicatedServerAccess.getIntProperty("query.port", 0);
+        this.queryPort = dedicatedServerAccess.m_0987704().f_9117033;
         this.ip = dedicatedServerAccess.getIp();
         this.port = dedicatedServerAccess.getPort();
         this.motd = dedicatedServerAccess.getMotd();
@@ -56,21 +56,8 @@ public class QueryResponseHandler extends RconBase {
                 InetAddress inetAddress = InetAddress.getLocalHost();
                 this.hostIp = inetAddress.getHostAddress();
             } catch (UnknownHostException unknownHostException) {
-                this.warn(
-                    "Unable to determine local host IP, please set server-ip in '"
-                        + dedicatedServerAccess.getPropertiesFilePath()
-                        + "' : "
-                        + unknownHostException.getMessage()
-                );
+                this.warn("Unable to determine local host IP, please set server-ip in server.properties: " + unknownHostException.getMessage());
             }
-        }
-
-        if (0 == this.queryPort) {
-            this.queryPort = this.port;
-            this.info("Setting default query port to " + this.queryPort);
-            dedicatedServerAccess.setProperty("query.port", this.queryPort);
-            dedicatedServerAccess.setProperty("debug", false);
-            dedicatedServerAccess.saveProperties();
         }
 
         this.f_2928450 = Maps.newHashMap();
@@ -247,7 +234,7 @@ public class QueryResponseHandler extends RconBase {
                     super.start();
                 }
             } else {
-                this.warn("Invalid query port " + this.queryPort + " found in '" + this.server.getPropertiesFilePath() + "' (queries disabled)");
+                this.warn("Invalid query port " + this.queryPort + " found in server.properties (queries disabled)");
             }
         }
     }

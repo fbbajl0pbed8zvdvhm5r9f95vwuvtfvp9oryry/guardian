@@ -9,7 +9,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FaceShape;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -267,7 +266,7 @@ public class ClientWorld extends World {
             fluidState.randomDisplayTick(this, mutable, random);
             ParticleOptions particleOptions = fluidState.getDripParticle();
             if (particleOptions != null && this.random.nextInt(10) == 0) {
-                boolean bl2 = blockState.getFaceShape(this, mutable, Direction.DOWN) == FaceShape.SOLID;
+                boolean bl2 = Block.isFaceFull(blockState.getCollisionShape(this, mutable), Direction.DOWN);
                 BlockPos blockPos = mutable.down();
                 this.addDripParticles(blockPos, this.getBlockState(blockPos), particleOptions, bl2);
             }

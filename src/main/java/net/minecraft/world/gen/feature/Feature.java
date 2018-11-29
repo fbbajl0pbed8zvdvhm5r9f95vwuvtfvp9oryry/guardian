@@ -13,10 +13,13 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.unmapped.C_2799107;
 import net.minecraft.unmapped.C_2961955;
+import net.minecraft.unmapped.C_3146632;
 import net.minecraft.unmapped.C_4064999;
+import net.minecraft.unmapped.C_4541275;
 import net.minecraft.unmapped.C_5558078;
 import net.minecraft.unmapped.C_5683519;
 import net.minecraft.unmapped.C_8814697;
+import net.minecraft.unmapped.C_8824243;
 import net.minecraft.unmapped.C_9211513;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
@@ -74,6 +77,7 @@ public abstract class Feature<FC extends Configuration> {
     public static final StructureFeature<BuriedTreasureConfiguration> BURIED_TREASURE = m_3423227(
         "buried_treasure", new BuriedTreasureStructure(BuriedTreasureConfiguration::m_2041228)
     );
+    public static final StructureFeature<C_3146632> f_3430537 = m_3423227("new_village", new C_4541275(C_3146632::m_3483410));
     public static final Feature<FlowerConfiguration> LARGE_OAK_TREE = m_3423227("fancy_tree", new LargeOakTreeFeature(FlowerConfiguration::m_4910389, false));
     public static final Feature<FlowerConfiguration> BIRCH_TREE = m_3423227("birch_tree", new BirchTreeFeature(FlowerConfiguration::m_4910389, false, false));
     public static final Feature<FlowerConfiguration> SUPER_BIRCH_TREE = m_3423227(
@@ -138,6 +142,7 @@ public abstract class Feature<FC extends Configuration> {
     public static final Feature<FlowerConfiguration> BLUE_ICE = m_3423227("blue_ice", new BlueIceFeature(FlowerConfiguration::m_4910389));
     public static final Feature<IcebergConfiguration> ICEBERG = m_3423227("iceberg", new IcebergFeature(IcebergConfiguration::m_3467617));
     public static final Feature<BlockVeinConfiguration> FOREST_ROCK = m_3423227("forest_rock", new BlockVeinFeature(BlockVeinConfiguration::m_6436848));
+    public static final Feature<FlowerConfiguration> f_8606200 = m_3423227("hay_pile", new C_8824243(FlowerConfiguration::m_4910389));
     public static final Feature<BushConfiguration> BUSH = m_3423227("bush", new BushFeature(BushConfiguration::m_5882372));
     public static final Feature<DiskConfiguration> DISK = m_3423227("disk", new DiskReplaceFeature(DiskConfiguration::m_9700552));
     public static final Feature<DoublePlantConfiguration> DOUBLE_PLANT = m_3423227("double_plant", new DoublePlantFeature(DoublePlantConfiguration::m_8239264));
@@ -194,8 +199,9 @@ public abstract class Feature<FC extends Configuration> {
         hashBiMap.put("Fortress".toLowerCase(Locale.ROOT), FORTRESS);
         hashBiMap.put("EndCity".toLowerCase(Locale.ROOT), END_CITY);
         hashBiMap.put("Buried_Treasure".toLowerCase(Locale.ROOT), BURIED_TREASURE);
+        hashBiMap.put("New_Village".toLowerCase(Locale.ROOT), f_3430537);
     });
-    public static final List<StructureFeature<?>> f_8194079 = ImmutableList.of(f_1389645);
+    public static final List<StructureFeature<?>> f_8194079 = ImmutableList.of(f_1389645, f_3430537);
     private final Function<Dynamic<?>, ? extends FC> f_7183920;
     protected final boolean notifyNeighbors;
 

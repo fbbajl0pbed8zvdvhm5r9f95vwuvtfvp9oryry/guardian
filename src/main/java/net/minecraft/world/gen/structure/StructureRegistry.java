@@ -33,6 +33,7 @@ public class StructureRegistry {
     public static final StructureFeature<?> f_9561822 = registerStart("Mansion", Feature.MANSION);
     public static final StructureFeature<?> f_2803863 = registerStart("Buried_Treasure", Feature.BURIED_TREASURE);
     public static final StructureFeature<?> f_0631728 = registerStart("Shipwreck", Feature.SHIPWRECK);
+    public static final StructureFeature<?> f_3070541 = registerStart("New_Village", Feature.f_3430537);
 
     private static StructureFeature<?> registerStart(String string, StructureFeature<?> structureFeature) {
         return Registry.register(Registry.f_5714330, string.toLowerCase(Locale.ROOT), structureFeature);

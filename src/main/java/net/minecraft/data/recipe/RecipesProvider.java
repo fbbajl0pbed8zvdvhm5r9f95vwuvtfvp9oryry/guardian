@@ -4051,6 +4051,14 @@ public class RecipesProvider implements DataProvider {
             .m_9416427("I I")
             .m_9422627("has_bamboo", this.m_6256906(Blocks.BAMBOO))
             .m_5257642(consumer);
+        C_3944992.m_5320595(Blocks.GRINDSTONE)
+            .m_4915488('I', Items.STICK)
+            .m_4915488('-', Blocks.STONE_SLAB)
+            .m_7322304('#', ItemTags.PLANKS)
+            .m_9416427("I-I")
+            .m_9416427("# #")
+            .m_9422627("has_stone_slab", this.m_6256906(Blocks.STONE_SLAB))
+            .m_5257642(consumer);
         C_5668481.m_6582269(RecipeSerializers.DYE_ARMOR).m_3522366(consumer, "armor_dye");
         C_5668481.m_6582269(RecipeSerializers.BANNER_DUPLICATE).m_3522366(consumer, "banner_duplicate");
         C_5668481.m_6582269(RecipeSerializers.CLONE_BOOK).m_3522366(consumer, "book_cloning");
@@ -4059,7 +4067,6 @@ public class RecipesProvider implements DataProvider {
         C_5668481.m_6582269(RecipeSerializers.FIREWORKS_STAR_FADE).m_3522366(consumer, "firework_star_fade");
         C_5668481.m_6582269(RecipeSerializers.CLONE_MAP).m_3522366(consumer, "map_cloning");
         C_5668481.m_6582269(RecipeSerializers.UPSCALE_MAP).m_3522366(consumer, "map_extending");
-        C_5668481.m_6582269(RecipeSerializers.REPAIR).m_3522366(consumer, "repair_item");
         C_5668481.m_6582269(RecipeSerializers.SHIELD_DECORATION).m_3522366(consumer, "shield_decoration");
         C_5668481.m_6582269(RecipeSerializers.SHULKER_BOX_COLORING).m_3522366(consumer, "shulker_box_coloring");
         C_5668481.m_6582269(RecipeSerializers.TIPPED_ARROW).m_3522366(consumer, "tipped_arrow");

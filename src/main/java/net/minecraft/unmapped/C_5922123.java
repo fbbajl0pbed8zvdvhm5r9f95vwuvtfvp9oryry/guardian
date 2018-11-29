@@ -9,15 +9,13 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
 import net.minecraft.world.gen.structure.template.StructureProcessor;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
 
-public class C_5922123 implements StructureProcessor {
-    public static final Identifier f_1293293 = new Identifier("block_ignore");
+public class C_5922123 extends StructureProcessor {
     public static final C_5922123 f_5983717 = new C_5922123(ImmutableList.of(Blocks.STRUCTURE_BLOCK));
     public static final C_5922123 f_5649806 = new C_5922123(ImmutableList.of(Blocks.AIR));
     public static final C_5922123 f_6656145 = new C_5922123(ImmutableList.of(Blocks.AIR, Blocks.STRUCTURE_BLOCK));
@@ -25,6 +23,16 @@ public class C_5922123 implements StructureProcessor {
 
     public C_5922123(ImmutableList<Block> immutableList) {
         this.f_3395761 = immutableList;
+    }
+
+    public C_5922123(Dynamic<?> dynamic) {
+        this(
+            dynamic.get("blocks")
+                .flatMap(Dynamic::getStream)
+                .orElse(Stream.empty())
+                .<Block>map(dynamicx -> BlockState.m_3594061(dynamicx).getBlock())
+                .collect(ImmutableList.toImmutableList())
+        );
     }
 
     @Nullable
@@ -40,12 +48,12 @@ public class C_5922123 implements StructureProcessor {
     }
 
     @Override
-    public Identifier m_8707162() {
-        return f_1293293;
+    protected C_8763705 m_7373238() {
+        return C_8763705.BLOCK_IGNORE;
     }
 
     @Override
-    public <T> Dynamic<T> m_9690836(DynamicOps<T> dynamicOps) {
+    protected <T> Dynamic<T> m_9690836(DynamicOps<T> dynamicOps) {
         return new Dynamic<>(
             dynamicOps,
             dynamicOps.createMap(
@@ -55,15 +63,6 @@ public class C_5922123 implements StructureProcessor {
                 )
             )
         );
-    }
-
-    public static <T> C_5922123 m_9715452(Dynamic<T> dynamic) {
-        ImmutableList<Block> immutableList = dynamic.get("blocks")
-            .flatMap(Dynamic::getStream)
-            .orElse(Stream.empty())
-            .<Block>map(dynamicx -> BlockState.m_3594061(dynamicx).getBlock())
-            .collect(ImmutableList.toImmutableList());
-        return new C_5922123(immutableList);
     }
 }
 

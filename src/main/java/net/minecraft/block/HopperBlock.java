@@ -205,11 +205,6 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return direction == Direction.UP ? FaceShape.BOWL : FaceShape.UNDEFINED;
-    }
-
-    @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof HopperBlockEntity) {

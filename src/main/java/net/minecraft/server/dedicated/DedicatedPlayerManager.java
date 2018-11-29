@@ -3,6 +3,7 @@ package net.minecraft.server.dedicated;
 import com.mojang.authlib.GameProfile;
 import java.io.IOException;
 import net.minecraft.server.PlayerManager;
+import net.minecraft.unmapped.C_7217989;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -10,10 +11,10 @@ public class DedicatedPlayerManager extends PlayerManager {
     private static final Logger LOGGER = LogManager.getLogger();
 
     public DedicatedPlayerManager(DedicatedServer dedicatedServer) {
-        super(dedicatedServer);
-        this.updateViewDistance(dedicatedServer.getIntProperty("view-distance", 10));
-        this.maxPlayerCount = dedicatedServer.getIntProperty("max-players", 20);
-        this.setEnforceWhitelist(dedicatedServer.getBooleanProperty("white-list", false));
+        super(dedicatedServer, dedicatedServer.m_0987704().f_8002583);
+        C_7217989 c_7217989 = dedicatedServer.m_0987704();
+        this.updateViewDistance(c_7217989.f_9445835);
+        super.setEnforceWhitelist((Boolean)c_7217989.f_8826001.get());
         if (!dedicatedServer.isSingleplayer()) {
             this.getBans().setEnabled(true);
             this.getIpBans().setEnabled(true);
@@ -34,8 +35,7 @@ public class DedicatedPlayerManager extends PlayerManager {
     @Override
     public void setEnforceWhitelist(boolean bl) {
         super.setEnforceWhitelist(bl);
-        this.getServer().setProperty("white-list", bl);
-        this.getServer().saveProperties();
+        this.getServer().m_0341894(bl);
     }
 
     @Override

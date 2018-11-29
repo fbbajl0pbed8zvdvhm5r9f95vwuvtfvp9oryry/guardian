@@ -33,7 +33,10 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
 import net.minecraft.unmapped.C_3564615;
+import net.minecraft.unmapped.C_3914457;
 import net.minecraft.unmapped.C_5169260;
+import net.minecraft.unmapped.C_5703211;
+import net.minecraft.unmapped.C_8763705;
 import net.minecraft.util.IdObjectIterable;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -84,6 +87,9 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     public static final DefaultedIdRegistry<ChunkStatus> f_3397741 = m_5840002("chunk_status", new DefaultedIdRegistry<>("empty"), () -> ChunkStatus.EMPTY);
     public static final Registry<StructureFeature<?>> f_5714330 = m_5840002("structure_feature", new IdRegistry<>(), () -> StructureRegistry.f_7713891);
     public static final Registry<C_5169260> f_9534225 = m_5840002("structure_piece", new IdRegistry<>(), () -> C_5169260.MINE_SHAFT_ROOM);
+    public static final Registry<C_5703211> f_9533145 = m_5840002("rule_test", new IdRegistry<>(), () -> C_5703211.ALWAYS_TRUE_TEST);
+    public static final Registry<C_8763705> f_2367048 = m_5840002("structure_processor", new IdRegistry<>(), () -> C_8763705.BLOCK_IGNORE);
+    public static final Registry<C_3914457> f_4129840 = m_5840002("structure_pool_element", new IdRegistry<>(), () -> C_3914457.EMPTY);
     public static final Registry<StatType<?>> STAT = register("stat_type", new IdRegistry<>());
 
     private static <T> void m_8888841(String string, Supplier<T> supplier) {

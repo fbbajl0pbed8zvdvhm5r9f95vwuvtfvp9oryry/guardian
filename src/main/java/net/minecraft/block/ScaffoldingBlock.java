@@ -66,11 +66,6 @@ public class ScaffoldingBlock extends Block implements C_1435238 {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return direction == Direction.UP ? FaceShape.SOLID : FaceShape.UNDEFINED;
-    }
-
-    @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockPos blockPos = blockPlaceContext.getPos();
         World world = blockPlaceContext.getWorld();
@@ -144,7 +139,7 @@ public class ScaffoldingBlock extends Block implements C_1435238 {
             return Direction.DOWN;
         }
 
-        if (blockState.getFaceShape(blockView, blockPos, Direction.UP) == FaceShape.SOLID) {
+        if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.UP)) {
             return Direction.DOWN;
         }
 

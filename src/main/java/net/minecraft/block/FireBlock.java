@@ -338,11 +338,6 @@ public class FireBlock extends Block {
         builder.add(AGE, NORTH, EAST, SOUTH, WEST, UP);
     }
 
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
-
     public void setFlammable(Block block, int i, int j) {
         this.flammability.put(block, i);
         this.burnChance.put(block, j);

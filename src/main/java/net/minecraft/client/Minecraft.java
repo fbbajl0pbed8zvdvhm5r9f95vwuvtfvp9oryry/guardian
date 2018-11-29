@@ -151,6 +151,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0391467;
 import net.minecraft.unmapped.C_0774272;
+import net.minecraft.unmapped.C_2448930;
 import net.minecraft.unmapped.C_4933903;
 import net.minecraft.unmapped.C_5142493;
 import net.minecraft.unmapped.C_5385410;
@@ -275,6 +276,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     private ModelManager modelManager;
     private BlockRenderDispatcher blockRenderer;
     private final ToastGui toasts;
+    private final C_2448930 f_0083440 = new C_2448930(this);
     private volatile boolean running = true;
     public String fpsDebugInfo = "";
     public boolean smartCull = true;
@@ -1472,6 +1474,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             this.gui.resetPlayerTabOverlay();
             this.setCurrentServerEntry(null);
             this.isIntegratedServerRunning = false;
+            this.f_0083440.m_8644879();
         }
 
         this.world = clientWorld;
@@ -1805,10 +1808,6 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         return f_2113756;
     }
 
-    public boolean isSnooperEnabled() {
-        return this.options.snooperEnabled;
-    }
-
     public void setCurrentServerEntry(ServerListEntry serverListEntry) {
         this.currentServerEntry = serverListEntry;
     }
@@ -2031,6 +2030,10 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
 
     public C_5142493 m_2080361() {
         return this.profiler;
+    }
+
+    public C_2448930 m_6539151() {
+        return this.f_0083440;
     }
 }
 

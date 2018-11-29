@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockWithBlockEntity;
-import net.minecraft.block.FaceShape;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -13,7 +12,6 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootContextParameters;
@@ -35,11 +33,6 @@ public abstract class C_4305217 extends BlockWithBlockEntity {
     @Override
     public BlockEntity createBlockEntity(BlockView blockView) {
         return new BannerBlockEntity(this.f_0696320);
-    }
-
-    @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
     }
 
     @Environment(EnvType.CLIENT)

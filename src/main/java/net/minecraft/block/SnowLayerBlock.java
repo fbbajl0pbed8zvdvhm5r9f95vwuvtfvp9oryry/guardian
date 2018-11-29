@@ -53,11 +53,6 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
-    }
-
-    @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPES[blockState.get(LAYERS)];
     }
@@ -76,12 +71,11 @@ public class SnowLayerBlock extends Block {
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockState blockState2 = worldView.getBlockState(blockPos.down());
         Block block = blockState2.getBlock();
-        if (block != Blocks.ICE && block != Blocks.PACKED_ICE && block != Blocks.BARRIER) {
-            FaceShape faceShape = blockState2.getFaceShape(worldView, blockPos.down(), Direction.UP);
-            return faceShape == FaceShape.SOLID || blockState2.is(BlockTags.LEAVES) || block == this && blockState2.get(LAYERS) == 8;
-        } else {
-            return false;
-        }
+        return block != Blocks.ICE && block != Blocks.PACKED_ICE && block != Blocks.BARRIER
+            ? Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos.down()), Direction.UP)
+                || blockState2.is(BlockTags.LEAVES)
+                || block == this && blockState2.get(LAYERS) == 8
+            : false;
     }
 
     @Override

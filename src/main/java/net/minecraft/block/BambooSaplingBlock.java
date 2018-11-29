@@ -39,11 +39,6 @@ public class BambooSaplingBlock extends Block implements Fertilizable {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
-
-    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (random.nextInt(3) == 0 && world.isAir(blockPos.up()) && world.getLight(blockPos.up(), 0) >= 9) {
             this.m_6781130(world, blockPos);

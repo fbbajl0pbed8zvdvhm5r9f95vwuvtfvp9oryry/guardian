@@ -39,11 +39,6 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
-
-    @Override
     public boolean propagatesSkyLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return true;
     }

@@ -242,11 +242,6 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isSnooperEnabled() {
-        return Minecraft.getInstance().isSnooperEnabled();
-    }
-
-    @Override
     public boolean publish(GameMode gameMode, boolean bl, int i) {
         try {
             this.getConnection().bind(null, i);

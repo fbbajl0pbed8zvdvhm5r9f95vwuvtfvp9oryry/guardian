@@ -27,7 +27,7 @@ public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
             return false;
         }
 
-        boolean bl = blockState2.getFaceShape(worldView, blockPos2, direction.getOpposite()) == FaceShape.SOLID;
+        boolean bl = Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), direction.getOpposite());
         return direction == Direction.UP ? block == Blocks.HOPPER || bl : !isExceptionForAttachment(block) && bl;
     }
 

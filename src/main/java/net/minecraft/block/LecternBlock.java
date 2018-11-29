@@ -47,11 +47,6 @@ public class LecternBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
-    }
-
-    @Override
     public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
         return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }

@@ -19,11 +19,14 @@ public class C_6553606 {
         new Identifier("invalid"), new Identifier("invalid"), ImmutableList.of(), C_6553606.C_2272876.f_0822411
     );
     private final Identifier f_5266335;
+    private final ImmutableList<Pair<C_3694724, Integer>> f_2643420;
     private final List<C_3694724> f_9674240;
     private final Identifier f_7892077;
+    private final C_6553606.C_2272876 f_6582259;
 
     public C_6553606(Identifier identifier, Identifier identifier2, ImmutableList<Pair<C_3694724, Integer>> immutableList, C_6553606.C_2272876 c_2272876) {
         this.f_5266335 = identifier;
+        this.f_2643420 = immutableList;
         this.f_9674240 = Lists.newArrayList();
 
         for (Pair<C_3694724, Integer> pair : immutableList) {
@@ -33,6 +36,7 @@ public class C_6553606 {
         }
 
         this.f_7892077 = identifier2;
+        this.f_6582259 = c_2272876;
     }
 
     public C_3694724 m_1921861(int i) {
