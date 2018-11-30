@@ -56,8 +56,8 @@ public class C_41635789 extends C_64770101<C_41635789> {
     public final boolean f_22614349;
     public final boolean f_66447764;
     public final int f_47522989;
-    public final C_64770101.C_17436636 f_65259950;
-    public final C_64770101.C_17436636 f_85256598;
+    public final C_64770101<C_41635789>.C_17436636<Integer> f_65259950;
+    public final C_64770101<C_41635789>.C_17436636<Boolean> f_85256598;
 
     public C_41635789(Properties properties) {
         super(properties);

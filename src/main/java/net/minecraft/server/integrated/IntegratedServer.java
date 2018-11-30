@@ -76,7 +76,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    protected void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, JsonElement jsonElement) {
+    public void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, JsonElement jsonElement) {
         this.convertWorld(string);
         WorldStorage worldStorage = this.getWorldStorageSource().get(string, this);
         this.findResourcePack(this.getWorldSaveName(), worldStorage);
@@ -98,7 +98,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    protected boolean init() throws IOException {
+    public boolean init() throws IOException {
         LOGGER.info("Starting integrated minecraft server version " + SharedConstants.m_66841122().getName());
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
@@ -115,7 +115,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    protected void tick(BooleanSupplier booleanSupplier) {
+    public void tick(BooleanSupplier booleanSupplier) {
         boolean bl = this.paused;
         this.paused = Minecraft.getInstance().getNetworkHandler() != null && Minecraft.getInstance().isPaused();
         if (!bl && this.paused) {
@@ -197,7 +197,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    protected void onServerCrashed(CrashReport crashReport) {
+    public void onServerCrashed(CrashReport crashReport) {
         this.minecraft.integratedServerCrashed(crashReport);
     }
 
