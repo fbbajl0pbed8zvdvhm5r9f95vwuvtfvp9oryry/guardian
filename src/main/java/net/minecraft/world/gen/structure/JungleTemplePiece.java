@@ -29,11 +29,11 @@ public class JungleTemplePiece extends TemplePiece {
     private static final JungleTemplePiece.CobblestonePicker COBBLESTONE_PICKER = new JungleTemplePiece.CobblestonePicker();
 
     public JungleTemplePiece(Random random, int i, int j) {
-        super(C_5169260.JUNGLE_PYRAMID_PIECE, random, i, 64, j, 12, 10, 15);
+        super(C_5169260.f_5693391, random, i, 64, j, 12, 10, 15);
     }
 
     public JungleTemplePiece(StructureManager structureManager, NbtCompound nbtCompound) {
-        super(C_5169260.JUNGLE_PYRAMID_PIECE, nbtCompound);
+        super(C_5169260.f_5693391, nbtCompound);
         this.hasMainChest = nbtCompound.getBoolean("placedMainChest");
         this.hasHiddenChest = nbtCompound.getBoolean("placedHiddenChest");
         this.hasTrap1 = nbtCompound.getBoolean("placedTrap1");

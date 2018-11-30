@@ -16,11 +16,11 @@ public class DesertTemplePiece extends TemplePiece {
     private final boolean[] hasChest = new boolean[4];
 
     public DesertTemplePiece(Random random, int i, int j) {
-        super(C_5169260.DESERT_PYRAMID_PIECE, random, i, 64, j, 21, 15, 21);
+        super(C_5169260.f_9902894, random, i, 64, j, 21, 15, 21);
     }
 
     public DesertTemplePiece(StructureManager structureManager, NbtCompound nbtCompound) {
-        super(C_5169260.DESERT_PYRAMID_PIECE, nbtCompound);
+        super(C_5169260.f_9902894, nbtCompound);
         this.hasChest[0] = nbtCompound.getBoolean("hasPlacedChest0");
         this.hasChest[1] = nbtCompound.getBoolean("hasPlacedChest1");
         this.hasChest[2] = nbtCompound.getBoolean("hasPlacedChest2");

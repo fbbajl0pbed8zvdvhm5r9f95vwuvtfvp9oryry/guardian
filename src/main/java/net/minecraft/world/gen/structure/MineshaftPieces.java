@@ -79,7 +79,7 @@ public class MineshaftPieces {
         private int sections;
 
         public Corridor(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.MINE_SHAFT_CORRIDOR, nbtCompound);
+            super(C_5169260.f_9838524, nbtCompound);
             this.hasRails = nbtCompound.getBoolean("hr");
             this.hasCobwebs = nbtCompound.getBoolean("sc");
             this.hasSpiderSpawner = nbtCompound.getBoolean("hps");
@@ -96,7 +96,7 @@ public class MineshaftPieces {
         }
 
         public Corridor(int i, Random random, StructureBox structureBox, Direction direction, MineshaftStructure.Variant variant) {
-            super(C_5169260.MINE_SHAFT_CORRIDOR, i, variant);
+            super(C_5169260.f_9838524, i, variant);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.hasRails = random.nextInt(3) == 0;
@@ -421,7 +421,7 @@ public class MineshaftPieces {
         private boolean hasTwoFloors;
 
         public Crossing(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.MINE_SHAFT_CROSSING, nbtCompound);
+            super(C_5169260.f_0557876, nbtCompound);
             this.hasTwoFloors = nbtCompound.getBoolean("tf");
             this.direction = Direction.byIdHorizontal(nbtCompound.getInt("D"));
         }
@@ -434,7 +434,7 @@ public class MineshaftPieces {
         }
 
         public Crossing(int i, StructureBox structureBox, @Nullable Direction direction, MineshaftStructure.Variant variant) {
-            super(C_5169260.MINE_SHAFT_CROSSING, i, variant);
+            super(C_5169260.f_0557876, i, variant);
             this.direction = direction;
             this.bounds = structureBox;
             this.hasTwoFloors = structureBox.getSpanY() > 3;
@@ -728,13 +728,13 @@ public class MineshaftPieces {
         private final List<StructureBox> entrances = Lists.newLinkedList();
 
         public Room(int i, Random random, int j, int k, MineshaftStructure.Variant variant) {
-            super(C_5169260.MINE_SHAFT_ROOM, i, variant);
+            super(C_5169260.f_8545714, i, variant);
             this.variant = variant;
             this.bounds = new StructureBox(j, 50, k, j + 7 + random.nextInt(6), 54 + random.nextInt(6), k + 7 + random.nextInt(6));
         }
 
         public Room(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.MINE_SHAFT_ROOM, nbtCompound);
+            super(C_5169260.f_8545714, nbtCompound);
             NbtList nbtList = nbtCompound.getList("Entrances", 11);
 
             for (int i = 0; i < nbtList.size(); i++) {
@@ -933,13 +933,13 @@ public class MineshaftPieces {
 
     public static class Stairs extends MineshaftPieces.MineshaftPiece {
         public Stairs(int i, StructureBox structureBox, Direction direction, MineshaftStructure.Variant variant) {
-            super(C_5169260.MINE_SHAFT_STAIRS, i, variant);
+            super(C_5169260.f_9443340, i, variant);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         public Stairs(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.MINE_SHAFT_STAIRS, nbtCompound);
+            super(C_5169260.f_9443340, nbtCompound);
         }
 
         public static StructureBox findSize(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {

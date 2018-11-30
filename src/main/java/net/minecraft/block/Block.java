@@ -406,7 +406,7 @@ public class Block implements ItemLike {
     }
 
     public static boolean isShapeFullBlock(VoxelShape voxelShape) {
-        return !VoxelShapes.overlap(VoxelShapes.block(), voxelShape, BooleanOp.NOT_SAME);
+        return !VoxelShapes.overlap(VoxelShapes.block(), voxelShape, BooleanOp.NOT_EQUALS);
     }
 
     @Deprecated

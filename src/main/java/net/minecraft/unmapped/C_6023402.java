@@ -9,13 +9,13 @@ import org.apache.logging.log4j.Logger;
 public interface C_6023402<T> {
     Logger f_6404239 = LogManager.getLogger();
 
-    T m_9730134(Dynamic<?> dynamic);
+    T deserialize(Dynamic<?> dynamic);
 
     static <T, V, U extends C_6023402<V>> V m_4300857(Dynamic<T> dynamic, Registry<U> registry, String string, V object) {
         U c_6023402 = (U)registry.getOrDefault(new Identifier(dynamic.getString(string)));
         V object2;
         if (c_6023402 != null) {
-            object2 = c_6023402.m_9730134(dynamic);
+            object2 = c_6023402.deserialize(dynamic);
         } else {
             f_6404239.error("Unknown type {}, replacing with {}", dynamic.getString(string), object);
             object2 = object;

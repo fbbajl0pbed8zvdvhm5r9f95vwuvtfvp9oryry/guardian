@@ -36,7 +36,7 @@ public class BlockRotProcessor extends StructureProcessor {
 
     @Override
     protected C_8763705 m_7373238() {
-        return C_8763705.BLOCK_ROT;
+        return C_8763705.f_6111528;
     }
 
     @Override

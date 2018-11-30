@@ -77,7 +77,7 @@ public class ShipwreckPieces {
         private final boolean beached;
 
         public Shipwreck(StructureManager structureManager, Identifier identifier, BlockPos blockPos, BlockRotation blockRotation, boolean bl) {
-            super(C_5169260.SHIPWRECK_PIECE, 0);
+            super(C_5169260.f_5727176, 0);
             this.pos = blockPos;
             this.rotation = blockRotation;
             this.templateLocation = identifier;
@@ -86,7 +86,7 @@ public class ShipwreckPieces {
         }
 
         public Shipwreck(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.SHIPWRECK_PIECE, nbtCompound);
+            super(C_5169260.f_5727176, nbtCompound);
             this.templateLocation = new Identifier(nbtCompound.getString("Template"));
             this.beached = nbtCompound.getBoolean("isBeached");
             this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));

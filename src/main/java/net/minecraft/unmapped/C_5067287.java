@@ -49,7 +49,7 @@ public class C_5067287 extends StructureProcessor {
 
     @Override
     protected C_8763705 m_7373238() {
-        return C_8763705.RULE;
+        return C_8763705.f_5336621;
     }
 
     @Override

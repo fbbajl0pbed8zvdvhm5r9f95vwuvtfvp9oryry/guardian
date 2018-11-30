@@ -26,7 +26,7 @@ public class C_1530617 extends C_9760061 {
 
     @Override
     protected C_5703211 m_2147460() {
-        return C_5703211.RANDOM_BLOCKSTATE_TEST;
+        return C_5703211.f_1508252;
     }
 
     @Override

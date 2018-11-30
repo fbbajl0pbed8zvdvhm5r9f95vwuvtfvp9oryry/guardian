@@ -26,11 +26,11 @@ public class C_4268960 {
 
     public static class C_6104376 extends C_5110042 {
         public C_6104376(StructureManager structureManager, C_3694724 c_3694724, BlockPos blockPos, int i, BlockRotation blockRotation) {
-            super(C_5169260.NEW_VILLAGE, structureManager, c_3694724, blockPos, i, blockRotation);
+            super(C_5169260.f_6518443, structureManager, c_3694724, blockPos, i, blockRotation);
         }
 
         public C_6104376(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(structureManager, nbtCompound, C_5169260.NEW_VILLAGE);
+            super(structureManager, nbtCompound, C_5169260.f_6518443);
         }
     }
 }

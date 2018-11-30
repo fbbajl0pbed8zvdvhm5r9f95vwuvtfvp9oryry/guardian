@@ -320,7 +320,7 @@ public class EndCityPieces {
         private final boolean overwrite;
 
         public EndCityPiece(StructureManager structureManager, String string, BlockPos blockPos, BlockRotation blockRotation, boolean bl) {
-            super(C_5169260.END_CITY_PIECE, 0);
+            super(C_5169260.f_5271823, 0);
             this.name = string;
             this.pos = blockPos;
             this.rotation = blockRotation;
@@ -329,7 +329,7 @@ public class EndCityPieces {
         }
 
         public EndCityPiece(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.END_CITY_PIECE, nbtCompound);
+            super(C_5169260.f_5271823, nbtCompound);
             this.name = nbtCompound.getString("Template");
             this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
             this.overwrite = nbtCompound.getBoolean("OW");

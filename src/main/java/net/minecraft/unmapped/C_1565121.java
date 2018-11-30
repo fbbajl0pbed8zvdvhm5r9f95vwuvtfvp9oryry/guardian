@@ -20,7 +20,7 @@ public class C_1565121 extends C_1033325 {
     protected C_4108241 m_1011385(C_4108241[] c_4108241s) {
         switch (c_4108241s.length) {
             case 0:
-                return ALWAYS_FALSE;
+                return f_6335482;
             case 1:
                 return c_4108241s[0];
             case 2:

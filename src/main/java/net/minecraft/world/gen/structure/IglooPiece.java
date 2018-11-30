@@ -66,7 +66,7 @@ public class IglooPiece {
         private final BlockRotation rotation;
 
         public Igloo(StructureManager structureManager, Identifier identifier, BlockPos blockPos, BlockRotation blockRotation, int i) {
-            super(C_5169260.IGLOO, 0);
+            super(C_5169260.f_5318918, 0);
             this.templateLocation = identifier;
             BlockPos blockPos2 = IglooPiece.OFFSETS.get(identifier);
             this.pos = blockPos.add(blockPos2.getX(), blockPos2.getY() - i, blockPos2.getZ());
@@ -75,7 +75,7 @@ public class IglooPiece {
         }
 
         public Igloo(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.IGLOO, nbtCompound);
+            super(C_5169260.f_5318918, nbtCompound);
             this.templateLocation = new Identifier(nbtCompound.getString("Template"));
             this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
             this.loadTemplate(structureManager);

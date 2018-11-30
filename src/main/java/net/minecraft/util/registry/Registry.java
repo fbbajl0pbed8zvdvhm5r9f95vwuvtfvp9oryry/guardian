@@ -86,10 +86,10 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     public static final Registry<Identifier> CUSTOM_STAT = m_5840002("custom_stat", new IdRegistry<>(), () -> Stats.JUMPS);
     public static final DefaultedIdRegistry<ChunkStatus> f_3397741 = m_5840002("chunk_status", new DefaultedIdRegistry<>("empty"), () -> ChunkStatus.EMPTY);
     public static final Registry<StructureFeature<?>> f_5714330 = m_5840002("structure_feature", new IdRegistry<>(), () -> StructureRegistry.f_7713891);
-    public static final Registry<C_5169260> f_9534225 = m_5840002("structure_piece", new IdRegistry<>(), () -> C_5169260.MINE_SHAFT_ROOM);
-    public static final Registry<C_5703211> f_9533145 = m_5840002("rule_test", new IdRegistry<>(), () -> C_5703211.ALWAYS_TRUE_TEST);
-    public static final Registry<C_8763705> f_2367048 = m_5840002("structure_processor", new IdRegistry<>(), () -> C_8763705.BLOCK_IGNORE);
-    public static final Registry<C_3914457> f_4129840 = m_5840002("structure_pool_element", new IdRegistry<>(), () -> C_3914457.EMPTY);
+    public static final Registry<C_5169260> f_9534225 = m_5840002("structure_piece", new IdRegistry<>(), () -> C_5169260.f_8545714);
+    public static final Registry<C_5703211> f_9533145 = m_5840002("rule_test", new IdRegistry<>(), () -> C_5703211.f_1581076);
+    public static final Registry<C_8763705> f_2367048 = m_5840002("structure_processor", new IdRegistry<>(), () -> C_8763705.f_4867946);
+    public static final Registry<C_3914457> f_4129840 = m_5840002("structure_pool_element", new IdRegistry<>(), () -> C_3914457.f_3634746);
     public static final Registry<StatType<?>> STAT = register("stat_type", new IdRegistry<>());
 
     private static <T> void m_8888841(String string, Supplier<T> supplier) {

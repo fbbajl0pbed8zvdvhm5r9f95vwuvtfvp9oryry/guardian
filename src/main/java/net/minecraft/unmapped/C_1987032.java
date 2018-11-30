@@ -29,7 +29,7 @@ public class C_1987032 extends StructureProcessor {
 
     @Override
     protected C_8763705 m_7373238() {
-        return C_8763705.NOP;
+        return C_8763705.f_2312531;
     }
 
     @Override

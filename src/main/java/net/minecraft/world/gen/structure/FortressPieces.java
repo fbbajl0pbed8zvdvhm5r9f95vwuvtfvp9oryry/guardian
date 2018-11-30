@@ -80,13 +80,13 @@ public class FortressPieces {
         private boolean shouldGenerateMobSpawner;
 
         public BlazeSpawner(int i, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_MONSTER_THRONE, i);
+            super(C_5169260.f_9449616, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         public BlazeSpawner(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_MONSTER_THRONE, nbtCompound);
+            super(C_5169260.f_9449616, nbtCompound);
             this.shouldGenerateMobSpawner = nbtCompound.getBoolean("Mob");
         }
 
@@ -166,13 +166,13 @@ public class FortressPieces {
 
     public static class BridgeCrossing extends FortressPieces.FortressPiece {
         public BridgeCrossing(int i, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_BRIDGE_CROSSING, i);
+            super(C_5169260.f_4538593, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         protected BridgeCrossing(Random random, int i, int j) {
-            super(C_5169260.NETHER_FORTRESS_BRIDGE_CROSSING, 0);
+            super(C_5169260.f_4538593, 0);
             this.setFacing(Direction.Plane.HORIZONTAL.pick(random));
             if (this.getFacing().getAxis() == Direction.Axis.Z) {
                 this.bounds = new StructureBox(i, 64, j, i + 19 - 1, 73, j + 19 - 1);
@@ -186,7 +186,7 @@ public class FortressPieces {
         }
 
         public BridgeCrossing(StructureManager structureManager, NbtCompound nbtCompound) {
-            this(C_5169260.NETHER_FORTRESS_BRIDGE_CROSSING, nbtCompound);
+            this(C_5169260.f_4538593, nbtCompound);
         }
 
         @Override
@@ -261,14 +261,14 @@ public class FortressPieces {
         private final int seed;
 
         public BridgeEnd(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_BRIDGE_END_FILLER, i);
+            super(C_5169260.f_8999476, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.seed = random.nextInt();
         }
 
         public BridgeEnd(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_BRIDGE_END_FILLER, nbtCompound);
+            super(C_5169260.f_8999476, nbtCompound);
             this.seed = nbtCompound.getInt("Seed");
         }
 
@@ -325,13 +325,13 @@ public class FortressPieces {
 
     public static class BridgeStairs extends FortressPieces.FortressPiece {
         public BridgeStairs(int i, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_STAIRS_ROOM, i);
+            super(C_5169260.f_6181208, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         public BridgeStairs(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_STAIRS_ROOM, nbtCompound);
+            super(C_5169260.f_6181208, nbtCompound);
         }
 
         @Override
@@ -382,13 +382,13 @@ public class FortressPieces {
 
     public static class CastleEntrance extends FortressPieces.FortressPiece {
         public CastleEntrance(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_ENTRANCE, i);
+            super(C_5169260.f_9959387, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         public CastleEntrance(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_ENTRANCE, nbtCompound);
+            super(C_5169260.f_9959387, nbtCompound);
         }
 
         @Override
@@ -507,13 +507,13 @@ public class FortressPieces {
 
     public static class CorridorBalcony extends FortressPieces.FortressPiece {
         public CorridorBalcony(int i, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, i);
+            super(C_5169260.f_2788218, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         public CorridorBalcony(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, nbtCompound);
+            super(C_5169260.f_2788218, nbtCompound);
         }
 
         @Override
@@ -846,13 +846,13 @@ public class FortressPieces {
 
     public static class LargeCrossing extends FortressPieces.FortressPiece {
         public LargeCrossing(int i, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_ROOM_CROSSING, i);
+            super(C_5169260.f_0485690, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         public LargeCrossing(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_ROOM_CROSSING, nbtCompound);
+            super(C_5169260.f_0485690, nbtCompound);
         }
 
         @Override
@@ -904,13 +904,13 @@ public class FortressPieces {
 
     public static class NetherwartFarm extends FortressPieces.FortressPiece {
         public NetherwartFarm(int i, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_STALK_ROOM, i);
+            super(C_5169260.f_8527771, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         public NetherwartFarm(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_STALK_ROOM, nbtCompound);
+            super(C_5169260.f_8527771, nbtCompound);
         }
 
         @Override
@@ -1067,13 +1067,13 @@ public class FortressPieces {
 
     public static class SmallCorridor extends FortressPieces.FortressPiece {
         public SmallCorridor(int i, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, i);
+            super(C_5169260.f_5480857, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         public SmallCorridor(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, nbtCompound);
+            super(C_5169260.f_5480857, nbtCompound);
         }
 
         @Override
@@ -1113,13 +1113,13 @@ public class FortressPieces {
 
     public static class SmallCorridorCrossing extends FortressPieces.FortressPiece {
         public SmallCorridorCrossing(int i, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, i);
+            super(C_5169260.f_2119511, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         public SmallCorridorCrossing(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, nbtCompound);
+            super(C_5169260.f_2119511, nbtCompound);
         }
 
         @Override
@@ -1160,14 +1160,14 @@ public class FortressPieces {
         private boolean hasChest;
 
         public SmallCorridorLeftTurn(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, i);
+            super(C_5169260.f_9612333, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.hasChest = random.nextInt(3) == 0;
         }
 
         public SmallCorridorLeftTurn(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, nbtCompound);
+            super(C_5169260.f_9612333, nbtCompound);
             this.hasChest = nbtCompound.getBoolean("Chest");
         }
 
@@ -1223,14 +1223,14 @@ public class FortressPieces {
         private boolean hasLootChest;
 
         public SmallCorridorRightTurn(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, i);
+            super(C_5169260.f_9403463, i);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.hasLootChest = random.nextInt(3) == 0;
         }
 
         public SmallCorridorRightTurn(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, nbtCompound);
+            super(C_5169260.f_9403463, nbtCompound);
             this.hasLootChest = nbtCompound.getBoolean("Chest");
         }
 
@@ -1284,13 +1284,13 @@ public class FortressPieces {
 
     public static class StairsCorridor extends FortressPieces.FortressPiece {
         public StairsCorridor(int i, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, i);
+            super(C_5169260.f_6852628, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         public StairsCorridor(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, nbtCompound);
+            super(C_5169260.f_6852628, nbtCompound);
         }
 
         @Override
@@ -1371,19 +1371,19 @@ public class FortressPieces {
         }
 
         public Start(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_START, nbtCompound);
+            super(C_5169260.f_5200687, nbtCompound);
         }
     }
 
     public static class StraightBridge extends FortressPieces.FortressPiece {
         public StraightBridge(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(C_5169260.NETHER_FORTRESS_BRIDGE_STRAIGHT, i);
+            super(C_5169260.f_9383571, i);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         public StraightBridge(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.NETHER_FORTRESS_BRIDGE_STRAIGHT, nbtCompound);
+            super(C_5169260.f_9383571, nbtCompound);
         }
 
         @Override

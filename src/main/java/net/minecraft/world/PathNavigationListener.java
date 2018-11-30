@@ -48,7 +48,7 @@ public class PathNavigationListener implements WorldEventListener {
     protected boolean blockShapeChanged(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
         VoxelShape voxelShape = blockState.getCollisionShape(blockView, blockPos);
         VoxelShape voxelShape2 = blockState2.getCollisionShape(blockView, blockPos);
-        return VoxelShapes.overlap(voxelShape, voxelShape2, BooleanOp.NOT_SAME);
+        return VoxelShapes.overlap(voxelShape, voxelShape2, BooleanOp.NOT_EQUALS);
     }
 
     @Override

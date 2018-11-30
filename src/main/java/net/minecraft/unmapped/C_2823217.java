@@ -58,10 +58,10 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
     private static final LootEntityProperty.C_4630898 f_7051493 = C_9871839.m_5398114(
         ItemPredicate.Builder.item().m_5936219(new EnchantmentPredicate(Enchantments.SILK_TOUCH, NumberPredicate.Ints.ofAtLeast(1)))
     );
-    private static final LootEntityProperty.C_4630898 f_0597977 = f_7051493.invert();
+    private static final LootEntityProperty.C_4630898 f_0597977 = f_7051493.m_7027678();
     private static final LootEntityProperty.C_4630898 f_1279821 = C_9871839.m_5398114(ItemPredicate.Builder.item().of(Items.SHEARS));
     private static final LootEntityProperty.C_4630898 f_2531399 = f_1279821.m_8399160(f_7051493);
-    private static final LootEntityProperty.C_4630898 f_4591632 = f_2531399.invert();
+    private static final LootEntityProperty.C_4630898 f_4591632 = f_2531399.m_7027678();
     private static final Set<Item> f_9302761 = Stream.of(
             Blocks.DRAGON_EGG,
             Blocks.BEACON,

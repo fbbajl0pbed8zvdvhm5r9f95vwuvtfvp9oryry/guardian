@@ -14,7 +14,7 @@ public class DedicatedPlayerManager extends PlayerManager {
         super(dedicatedServer, dedicatedServer.m_0987704().f_8002583);
         C_7217989 c_7217989 = dedicatedServer.m_0987704();
         this.updateViewDistance(c_7217989.f_9445835);
-        super.setEnforceWhitelist((Boolean)c_7217989.f_8826001.get());
+        super.setEnforceWhitelist(c_7217989.f_8826001.get());
         if (!dedicatedServer.isSingleplayer()) {
             this.getBans().setEnabled(true);
             this.getIpBans().setEnabled(true);

@@ -107,7 +107,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    protected boolean init() throws IOException {
+    public boolean init() throws IOException {
         Thread thread = new Thread("Server console handler") {
             @Override
             public void run() {
@@ -148,7 +148,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.setResourcePack(c_7217989.f_7413122, this.getResourcePackHashFromProperties());
         this.setMotd(c_7217989.f_7713064);
         this.setForceGameMode(c_7217989.f_9329588);
-        super.setPlayerIdleTimeout((Integer)c_7217989.f_7568242.get());
+        super.setPlayerIdleTimeout(c_7217989.f_7568242.get());
         this.setEnforceWhitelist(c_7217989.f_3657132);
         this.defaultGameMode = c_7217989.f_0834337;
         LOGGER.info("Default game type: {}", this.defaultGameMode);
@@ -327,14 +327,14 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    protected void exit() {
+    public void exit() {
         if (this.f_2982344 != null) {
             this.f_2982344.m_7772937();
         }
     }
 
     @Override
-    protected void tickWorlds(BooleanSupplier booleanSupplier) {
+    public void tickWorlds(BooleanSupplier booleanSupplier) {
         super.tickWorlds(booleanSupplier);
         this.runPendingCommands();
     }
@@ -460,7 +460,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public void setPlayerIdleTimeout(int i) {
         super.setPlayerIdleTimeout(i);
-        this.f_4697789.m_8326920(c_7217989 -> (C_7217989)c_7217989.f_7568242.m_8169709(i));
+        this.f_4697789.m_8326920(c_7217989 -> c_7217989.f_7568242.m_8169709(i));
     }
 
     @Override
@@ -566,7 +566,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     public void m_0341894(boolean bl) {
-        this.f_4697789.m_8326920(c_7217989 -> (C_7217989)c_7217989.f_8826001.m_8169709(bl));
+        this.f_4697789.m_8326920(c_7217989 -> c_7217989.f_8826001.m_8169709(bl));
     }
 }
 

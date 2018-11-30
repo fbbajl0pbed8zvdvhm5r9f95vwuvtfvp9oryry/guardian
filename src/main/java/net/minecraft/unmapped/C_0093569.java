@@ -28,7 +28,7 @@ public class C_0093569 extends C_9760061 {
 
     @Override
     protected C_5703211 m_2147460() {
-        return C_5703211.TAG_TEST;
+        return C_5703211.f_7529788;
     }
 
     @Override

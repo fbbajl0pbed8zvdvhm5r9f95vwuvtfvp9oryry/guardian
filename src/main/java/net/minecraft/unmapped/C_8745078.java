@@ -66,7 +66,7 @@ public class C_8745078 extends C_3694724 {
 
     @Override
     public C_3914457 m_5490993() {
-        return C_3914457.LIST;
+        return C_3914457.f_8182907;
     }
 
     @Override

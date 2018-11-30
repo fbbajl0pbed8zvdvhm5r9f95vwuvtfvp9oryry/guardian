@@ -395,7 +395,7 @@ public class MansionPieces {
         }
 
         public MansionPiece(StructureManager structureManager, String string, BlockPos blockPos, BlockRotation blockRotation, BlockMirror blockMirror) {
-            super(C_5169260.WOODLAND_MANSION_PIECE, 0);
+            super(C_5169260.f_3748710, 0);
             this.name = string;
             this.pos = blockPos;
             this.rotation = blockRotation;
@@ -404,7 +404,7 @@ public class MansionPieces {
         }
 
         public MansionPiece(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.WOODLAND_MANSION_PIECE, nbtCompound);
+            super(C_5169260.f_3748710, nbtCompound);
             this.name = nbtCompound.getString("Template");
             this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
             this.mirror = BlockMirror.valueOf(nbtCompound.getString("Mi"));

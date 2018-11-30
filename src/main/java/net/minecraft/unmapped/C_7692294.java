@@ -48,7 +48,7 @@ public class C_7692294 extends StructureProcessor {
 
     @Override
     protected C_8763705 m_7373238() {
-        return C_8763705.JIGSAW_REPLACEMENT;
+        return C_8763705.f_5175848;
     }
 
     @Override

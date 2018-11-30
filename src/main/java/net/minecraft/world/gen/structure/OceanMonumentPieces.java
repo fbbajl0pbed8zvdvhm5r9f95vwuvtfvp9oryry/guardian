@@ -22,11 +22,11 @@ import net.minecraft.world.gen.structure.template.StructureManager;
 public class OceanMonumentPieces {
     public static class CoreRoom extends OceanMonumentPieces.OceanMonumentPiece {
         public CoreRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
-            super(C_5169260.OCEAN_MONUMENT_CORE_ROOM, 1, direction, pieceDefinition, 2, 2, 2);
+            super(C_5169260.f_0374803, 1, direction, pieceDefinition, 2, 2, 2);
         }
 
         public CoreRoom(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_CORE_ROOM, nbtCompound);
+            super(C_5169260.f_0374803, nbtCompound);
         }
 
         @Override
@@ -101,11 +101,11 @@ public class OceanMonumentPieces {
 
     public static class DoubleHeightRoom extends OceanMonumentPieces.OceanMonumentPiece {
         public DoubleHeightRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
-            super(C_5169260.OCEAN_MONUMENT_DOUBLE_Y_ROOM, 1, direction, pieceDefinition, 1, 2, 1);
+            super(C_5169260.f_0894284, 1, direction, pieceDefinition, 1, 2, 1);
         }
 
         public DoubleHeightRoom(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_DOUBLE_Y_ROOM, nbtCompound);
+            super(C_5169260.f_0894284, nbtCompound);
         }
 
         @Override
@@ -200,11 +200,11 @@ public class OceanMonumentPieces {
 
     public static class DoubleHeightWidthXRoom extends OceanMonumentPieces.OceanMonumentPiece {
         public DoubleHeightWidthXRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
-            super(C_5169260.OCEAN_MONUMENT_DOUBLE_XY_ROOM, 1, direction, pieceDefinition, 2, 2, 1);
+            super(C_5169260.f_5014515, 1, direction, pieceDefinition, 2, 2, 1);
         }
 
         public DoubleHeightWidthXRoom(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_DOUBLE_XY_ROOM, nbtCompound);
+            super(C_5169260.f_5014515, nbtCompound);
         }
 
         @Override
@@ -342,11 +342,11 @@ public class OceanMonumentPieces {
 
     public static class DoubleHeightWidthZRoom extends OceanMonumentPieces.OceanMonumentPiece {
         public DoubleHeightWidthZRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
-            super(C_5169260.OCEAN_MONUMENT_DOUBLE_YZ_ROOM, 1, direction, pieceDefinition, 1, 2, 2);
+            super(C_5169260.f_8415280, 1, direction, pieceDefinition, 1, 2, 2);
         }
 
         public DoubleHeightWidthZRoom(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_DOUBLE_YZ_ROOM, nbtCompound);
+            super(C_5169260.f_8415280, nbtCompound);
         }
 
         @Override
@@ -482,11 +482,11 @@ public class OceanMonumentPieces {
 
     public static class DoubleWidthXRoom extends OceanMonumentPieces.OceanMonumentPiece {
         public DoubleWidthXRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
-            super(C_5169260.OCEAN_MONUMENT_DOUBLE_X_ROOM, 1, direction, pieceDefinition, 2, 1, 1);
+            super(C_5169260.f_5808526, 1, direction, pieceDefinition, 2, 1, 1);
         }
 
         public DoubleWidthXRoom(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_DOUBLE_X_ROOM, nbtCompound);
+            super(C_5169260.f_5808526, nbtCompound);
         }
 
         @Override
@@ -570,11 +570,11 @@ public class OceanMonumentPieces {
 
     public static class DoubleWidthZRoom extends OceanMonumentPieces.OceanMonumentPiece {
         public DoubleWidthZRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
-            super(C_5169260.OCEAN_MONUMENT_DOUBLE_Z_ROOM, 1, direction, pieceDefinition, 1, 1, 2);
+            super(C_5169260.f_8205089, 1, direction, pieceDefinition, 1, 1, 2);
         }
 
         public DoubleWidthZRoom(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_DOUBLE_Z_ROOM, nbtCompound);
+            super(C_5169260.f_8205089, nbtCompound);
         }
 
         @Override
@@ -682,11 +682,11 @@ public class OceanMonumentPieces {
 
     public static class MonumentEntry extends OceanMonumentPieces.OceanMonumentPiece {
         public MonumentEntry(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
-            super(C_5169260.OCEAN_MONUMENT_ENTRY_ROOM, 1, direction, pieceDefinition, 1, 1, 1);
+            super(C_5169260.f_2830762, 1, direction, pieceDefinition, 1, 1, 1);
         }
 
         public MonumentEntry(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_ENTRY_ROOM, nbtCompound);
+            super(C_5169260.f_2830762, nbtCompound);
         }
 
         @Override
@@ -722,7 +722,7 @@ public class OceanMonumentPieces {
         private final List<OceanMonumentPieces.OceanMonumentPiece> children = Lists.newArrayList();
 
         public OceanMonument(Random random, int i, int j, Direction direction) {
-            super(C_5169260.OCEAN_MONUMENT_BUILDING, 0);
+            super(C_5169260.f_9881286, 0);
             this.setFacing(direction);
             Direction direction2 = this.getFacing();
             if (direction2.getAxis() == Direction.Axis.Z) {
@@ -779,7 +779,7 @@ public class OceanMonumentPieces {
         }
 
         public OceanMonument(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_BUILDING, nbtCompound);
+            super(C_5169260.f_9881286, nbtCompound);
         }
 
         private List<OceanMonumentPieces.PieceDefinition> createPieceLayout(Random random) {
@@ -1408,11 +1408,11 @@ public class OceanMonumentPieces {
 
     public static class Penthouse extends OceanMonumentPieces.OceanMonumentPiece {
         public Penthouse(Direction direction, StructureBox structureBox) {
-            super(C_5169260.OCEAN_MONUMENT_PENTHOUSE, direction, structureBox);
+            super(C_5169260.f_4532576, direction, structureBox);
         }
 
         public Penthouse(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_PENTHOUSE, nbtCompound);
+            super(C_5169260.f_4532576, nbtCompound);
         }
 
         @Override
@@ -1528,12 +1528,12 @@ public class OceanMonumentPieces {
         private int design;
 
         public SimpleRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
-            super(C_5169260.OCEAN_MONUMENT_SIMPLE_ROOM, 1, direction, pieceDefinition, 1, 1, 1);
+            super(C_5169260.f_9452511, 1, direction, pieceDefinition, 1, 1, 1);
             this.design = random.nextInt(3);
         }
 
         public SimpleRoom(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_SIMPLE_ROOM, nbtCompound);
+            super(C_5169260.f_9452511, nbtCompound);
         }
 
         @Override
@@ -1713,11 +1713,11 @@ public class OceanMonumentPieces {
 
     public static class SimpleTopRoom extends OceanMonumentPieces.OceanMonumentPiece {
         public SimpleTopRoom(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition) {
-            super(C_5169260.OCEAN_MONUMENT_SIMPLE_TOP_ROOM, 1, direction, pieceDefinition, 1, 1, 1);
+            super(C_5169260.f_8048168, 1, direction, pieceDefinition, 1, 1, 1);
         }
 
         public SimpleTopRoom(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_SIMPLE_TOP_ROOM, nbtCompound);
+            super(C_5169260.f_8048168, nbtCompound);
         }
 
         @Override
@@ -1788,12 +1788,12 @@ public class OceanMonumentPieces {
         private int design;
 
         public WingRoom(Direction direction, StructureBox structureBox, int i) {
-            super(C_5169260.OCEAN_MONUMENT_WING_ROOM, direction, structureBox);
+            super(C_5169260.f_1321482, direction, structureBox);
             this.design = i & 1;
         }
 
         public WingRoom(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_MONUMENT_WING_ROOM, nbtCompound);
+            super(C_5169260.f_1321482, nbtCompound);
         }
 
         @Override

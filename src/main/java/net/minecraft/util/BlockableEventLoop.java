@@ -13,7 +13,7 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class BlockableEventLoop<R extends Runnable> implements Executor {
     private static final Logger LOGGER = LogManager.getLogger();
-    public final Queue<R> tasks = Queues.newConcurrentLinkedQueue();
+    protected final Queue<R> tasks = Queues.newConcurrentLinkedQueue();
 
     @Environment(EnvType.CLIENT)
     public <V> CompletableFuture<V> submit(Supplier<V> supplier) {
@@ -43,9 +43,9 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Executor
         }
     }
 
-    public abstract R wrapTask(Runnable runnable);
+    protected abstract R wrapTask(Runnable runnable);
 
-    public boolean runNextTask() {
+    protected boolean runNextTask() {
         R runnable = this.tasks.poll();
         if (runnable == null) {
             return false;

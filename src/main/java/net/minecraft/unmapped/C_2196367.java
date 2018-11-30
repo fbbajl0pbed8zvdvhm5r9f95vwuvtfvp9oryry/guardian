@@ -12,11 +12,11 @@ public class C_2196367 extends C_1033325 {
     protected C_4108241 m_1011385(C_4108241[] c_4108241s) {
         switch (c_4108241s.length) {
             case 0:
-                return ALWAYS_TRUE;
+                return f_7108876;
             case 1:
                 return c_4108241s[0];
             case 2:
-                return c_4108241s[0].and(c_4108241s[1]);
+                return c_4108241s[0].m_8928835(c_4108241s[1]);
             default:
                 return (lootContext, consumer) -> {
                     for (C_4108241 c_4108241 : c_4108241s) {

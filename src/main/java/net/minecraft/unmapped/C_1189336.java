@@ -42,7 +42,7 @@ public class C_1189336 extends StructureProcessor {
 
     @Override
     protected C_8763705 m_7373238() {
-        return C_8763705.GRAVITY;
+        return C_8763705.f_3688866;
     }
 
     @Override

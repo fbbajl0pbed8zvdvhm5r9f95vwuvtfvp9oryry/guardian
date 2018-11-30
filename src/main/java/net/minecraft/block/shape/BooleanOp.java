@@ -7,10 +7,10 @@ public interface BooleanOp {
     BooleanOp NOT_FIRST = (bl, bl2) -> !bl;
     BooleanOp ONLY_FIRST = (bl, bl2) -> bl && !bl2;
     BooleanOp NOT_SECOND = (bl, bl2) -> !bl2;
-    BooleanOp NOT_SAME = (bl, bl2) -> bl != bl2;
+    BooleanOp NOT_EQUALS = (bl, bl2) -> bl != bl2;
     BooleanOp NOT_AND = (bl, bl2) -> !bl || !bl2;
     BooleanOp AND = (bl, bl2) -> bl && bl2;
-    BooleanOp SAME = (bl, bl2) -> bl == bl2;
+    BooleanOp EQUALS = (bl, bl2) -> bl == bl2;
     BooleanOp SECOND = (bl, bl2) -> bl2;
     BooleanOp CAUSES = (bl, bl2) -> !bl || bl2;
     BooleanOp FIRST = (bl, bl2) -> bl;

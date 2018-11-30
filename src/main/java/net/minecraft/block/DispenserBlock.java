@@ -93,7 +93,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
         } else {
             ItemStack itemStack = dispenserBlockEntity.getItem(i);
             DispenseBehavior dispenseBehavior = this.getDispenseBehavior(itemStack);
-            if (dispenseBehavior != DispenseBehavior.NOOP) {
+            if (dispenseBehavior != DispenseBehavior.NONE) {
                 dispenserBlockEntity.setItem(i, dispenseBehavior.dispense(blockSource, itemStack));
             }
         }

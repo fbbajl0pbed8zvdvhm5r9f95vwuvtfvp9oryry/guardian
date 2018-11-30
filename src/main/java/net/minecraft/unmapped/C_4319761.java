@@ -17,12 +17,12 @@ import net.minecraft.world.gen.structure.template.StructureManager;
 public class C_4319761 {
     public static class C_8388614 extends StructurePiece {
         public C_8388614(BlockPos blockPos) {
-            super(C_5169260.BURIED_TREASURE_PIECE, 0);
+            super(C_5169260.f_7684624, 0);
             this.bounds = new StructureBox(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX(), blockPos.getY(), blockPos.getZ());
         }
 
         public C_8388614(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.BURIED_TREASURE_PIECE, nbtCompound);
+            super(C_5169260.f_7684624, nbtCompound);
         }
 
         @Override

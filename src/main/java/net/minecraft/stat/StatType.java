@@ -39,7 +39,7 @@ public class StatType<T> implements Iterable<Stat<T>> {
     }
 
     public Stat<T> get(T object) {
-        return this.get(object, StatFormatter.DEFAULT);
+        return this.get(object, StatFormatter.NUMBER);
     }
 
     @Environment(EnvType.CLIENT)

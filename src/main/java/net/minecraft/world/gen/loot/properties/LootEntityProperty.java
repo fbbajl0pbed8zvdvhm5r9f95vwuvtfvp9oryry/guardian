@@ -16,7 +16,7 @@ public interface LootEntityProperty extends C_7908918, Predicate<LootContext> {
     interface C_4630898 {
         LootEntityProperty build();
 
-        default LootEntityProperty.C_4630898 invert() {
+        default LootEntityProperty.C_4630898 m_7027678() {
             return C_1019343.m_8939612(this);
         }
 

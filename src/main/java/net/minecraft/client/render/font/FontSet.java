@@ -62,7 +62,7 @@ public class FontSet implements AutoCloseable {
                 if (glyphInfo != null) {
                     set.add(glyphProvider2);
                     if (glyphInfo != MissingGlyph.INSTANCE) {
-                        this.glyphsByWidth.computeIfAbsent(MathHelper.ceil(glyphInfo.getAdvance(false)), i -> new CharArrayList()).add(c);
+                        this.glyphsByWidth.computeIfAbsent(MathHelper.ceil(glyphInfo.getWidth(false)), i -> new CharArrayList()).add(c);
                     }
                     break;
                 }
@@ -120,7 +120,7 @@ public class FontSet implements AutoCloseable {
     }
 
     public BakedGlyph getRandomGlyph(GlyphInfo glyphInfo) {
-        CharList charList = this.glyphsByWidth.get(MathHelper.ceil(glyphInfo.getAdvance(false)));
+        CharList charList = this.glyphsByWidth.get(MathHelper.ceil(glyphInfo.getWidth(false)));
         return charList != null && !charList.isEmpty() ? this.getGlyph(charList.get(RANDOM.nextInt(charList.size()))) : this.missingGlyph;
     }
 }

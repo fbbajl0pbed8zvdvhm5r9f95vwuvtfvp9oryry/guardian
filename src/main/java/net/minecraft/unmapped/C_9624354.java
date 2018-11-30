@@ -87,11 +87,11 @@ public abstract class C_9624354<T extends C_9624354<T>> {
         return object2;
     }
 
-    protected <V> C_9624354.C_4021190 m_1737442(String string, Function<String, V> function, Function<V, String> function2, V object) {
+    protected <V> C_9624354<T>.C_4021190<V> m_1737442(String string, Function<String, V> function, Function<V, String> function2, V object) {
         String string2 = this.m_1927982(string);
         V object2 = MoreObjects.firstNonNull(string2 != null ? function.apply(string2) : null, object);
         this.f_7932004.put(string, function2.apply(object2));
-        return new C_9624354.C_4021190(string, object2, function2);
+        return new C_9624354.C_4021190<>(string, object2, function2);
     }
 
     protected <V> V m_7702346(String string, Function<String, V> function, UnaryOperator<V> unaryOperator, Function<V, String> function2, V object) {
@@ -105,7 +105,7 @@ public abstract class C_9624354<T extends C_9624354<T>> {
         return this.m_6428016(string, function, Objects::toString, object);
     }
 
-    protected <V> C_9624354.C_4021190 m_2592952(String string, Function<String, V> function, V object) {
+    protected <V> C_9624354<T>.C_4021190<V> m_2592952(String string, Function<String, V> function, V object) {
         return this.m_1737442(string, function, Objects::toString, object);
     }
 
@@ -122,7 +122,7 @@ public abstract class C_9624354<T extends C_9624354<T>> {
         return this.m_3810096(string, m_7214171(Integer::parseInt), i);
     }
 
-    protected C_9624354.C_4021190 m_6255839(String string, int i) {
+    protected C_9624354<T>.C_4021190<Integer> m_6255839(String string, int i) {
         return this.m_2592952(string, m_7214171(Integer::parseInt), i);
     }
 
@@ -138,7 +138,7 @@ public abstract class C_9624354<T extends C_9624354<T>> {
         return this.m_3810096(string, Boolean::valueOf, bl);
     }
 
-    protected C_9624354.C_4021190 m_2788375(String string, boolean bl) {
+    protected C_9624354<T>.C_4021190<Boolean> m_2788375(String string, boolean bl) {
         return this.m_2592952(string, Boolean::valueOf, bl);
     }
 

@@ -157,7 +157,7 @@ public class TextRenderer implements AutoCloseable {
                     this.drawGlyph(bakedGlyph, bl3, bl4, s, f + t, g + t, bufferBuilder, m, n, o, p);
                 }
 
-                float u = glyphInfo.getAdvance(bl3);
+                float u = glyphInfo.getWidth(bl3);
                 float v = bl ? 1.0F : 0.0F;
                 if (bl6) {
                     list.add(
@@ -216,7 +216,7 @@ public class TextRenderer implements AutoCloseable {
                     bl = false;
                 }
             } else {
-                f += this.fonts.getGlyphInfo(c).getAdvance(bl);
+                f += this.fonts.getGlyphInfo(c).getWidth(bl);
             }
         }
 
@@ -224,7 +224,7 @@ public class TextRenderer implements AutoCloseable {
     }
 
     public float getWidth(char c) {
-        return c == 167 ? 0.0F : this.fonts.getGlyphInfo(c).getAdvance(false);
+        return c == 167 ? 0.0F : this.fonts.getGlyphInfo(c).getWidth(false);
     }
 
     public String trim(String string, int i) {

@@ -12,7 +12,7 @@ public interface StatFormatter {
     DecimalFormat DECIMAL_FORMAT = Utils.make(
         new DecimalFormat("########0.00"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
     );
-    StatFormatter DEFAULT = NumberFormat.getIntegerInstance(Locale.US)::format;
+    StatFormatter NUMBER = NumberFormat.getIntegerInstance(Locale.US)::format;
     StatFormatter DIVIDE_BY_TEN = i -> DECIMAL_FORMAT.format(i * 0.1);
     StatFormatter DISTANCE = i -> {
         double d = i / 100.0;

@@ -207,7 +207,7 @@ public class OceanRuinPieces {
             OceanRuinStructure.Type type,
             boolean bl
         ) {
-            super(C_5169260.OCEAN_RUIN, 0);
+            super(C_5169260.f_1174156, 0);
             this.templateLocation = identifier;
             this.pos = blockPos;
             this.rotation = blockRotation;
@@ -218,7 +218,7 @@ public class OceanRuinPieces {
         }
 
         public OceanRuin(StructureManager structureManager, NbtCompound nbtCompound) {
-            super(C_5169260.OCEAN_RUIN, nbtCompound);
+            super(C_5169260.f_1174156, nbtCompound);
             this.templateLocation = new Identifier(nbtCompound.getString("Template"));
             this.rotation = BlockRotation.valueOf(nbtCompound.getString("Rot"));
             this.integrity = nbtCompound.getFloat("Integrity");

@@ -214,9 +214,9 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.resourceManager.addListener(this.advancements);
     }
 
-    public abstract boolean init() throws IOException;
+    protected abstract boolean init() throws IOException;
 
-    public void convertWorld(String string) {
+    protected void convertWorld(String string) {
         if (this.getWorldStorageSource().needsConversion(string)) {
             LOGGER.info("Converting map!");
             this.setLoadingStage(new TranslatableText("menu.convertingLevel"));
@@ -294,7 +294,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         return this.loadingStage;
     }
 
-    public void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, JsonElement jsonElement) {
+    protected void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, JsonElement jsonElement) {
         this.convertWorld(string);
         this.setLoadingStage(new TranslatableText("menu.loadingLevel"));
         WorldStorage worldStorage = this.getWorldStorageSource().get(string, this);
@@ -325,7 +325,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.prepareWorlds(dimensionDataStorage);
     }
 
-    public void initWorlds(WorldStorage worldStorage, DimensionDataStorage dimensionDataStorage, WorldData worldData, WorldSettings worldSettings) {
+    protected void initWorlds(WorldStorage worldStorage, DimensionDataStorage dimensionDataStorage, WorldData worldData, WorldSettings worldSettings) {
         if (this.isDemo()) {
             this.worlds
                 .put(
@@ -367,7 +367,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         }
     }
 
-    public void loadDataPacks(File file, WorldData worldData) {
+    protected void loadDataPacks(File file, WorldData worldData) {
         this.packRepository.addSource(new DataPacks());
         this.packSource = new DirectoryRepositorySource(new File(file, "datapacks"));
         this.packRepository.addSource(this.packSource);
@@ -387,7 +387,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.reloadDataPacks(worldData);
     }
 
-    public void prepareWorlds(DimensionDataStorage dimensionDataStorage) {
+    protected void prepareWorlds(DimensionDataStorage dimensionDataStorage) {
         this.setLoadingStage(new TranslatableText("menu.generatingTerrain"));
         ServerWorld serverWorld = this.getWorld(DimensionType.OVERWORLD);
         LOGGER.info("Preparing start region for dimension " + DimensionType.getKey(serverWorld.dimension.getType()));
@@ -437,7 +437,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.clearProgress();
     }
 
-    public void findResourcePack(String string, WorldStorage worldStorage) {
+    protected void findResourcePack(String string, WorldStorage worldStorage) {
         File file = new File(worldStorage.getDirectory(), "resources.zip");
         if (file.isFile()) {
             try {
@@ -469,7 +469,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.progressType = null;
     }
 
-    public void saveWorlds(boolean bl, boolean bl2) {
+    protected void saveWorlds(boolean bl, boolean bl2) {
         for (ServerWorld serverWorld : this.getWorlds()) {
             if (serverWorld != null) {
                 if (!bl) {
@@ -485,7 +485,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         }
     }
 
-    public void shutdown() {
+    protected void shutdown() {
         LOGGER.info("Stopping server");
         if (this.getConnection() != null) {
             this.getConnection().close();
@@ -617,7 +617,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     }
 
     @Override
-    protected boolean runNextTask() {
+    public boolean runNextTask() {
         if (this.hasTimeLeft()) {
             for (ServerWorld serverWorld : this.getWorlds()) {
                 if (serverWorld.getChunkSource().m_9134099()) {
@@ -683,13 +683,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         return this.getWorldStorageSource().getFile(this.getWorldSaveName(), "icon.png");
     }
 
-    public void onServerCrashed(CrashReport crashReport) {
+    protected void onServerCrashed(CrashReport crashReport) {
     }
 
-    public void exit() {
+    protected void exit() {
     }
 
-    public void tick(BooleanSupplier booleanSupplier) {
+    protected void tick(BooleanSupplier booleanSupplier) {
         long l = Utils.getTimeNanos();
         this.ticks++;
         if (this.profiling) {
@@ -739,7 +739,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.profiler.stop();
     }
 
-    public void tickWorlds(BooleanSupplier booleanSupplier) {
+    protected void tickWorlds(BooleanSupplier booleanSupplier) {
         this.profiler.push("commandFunctions");
         this.getFunctions().tick();
         this.profiler.swap("levels");
@@ -819,7 +819,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         OptionSpec<String> optionSpec7 = optionParser.accepts("singleplayer").withRequiredArg();
         OptionSpec<String> optionSpec8 = optionParser.accepts("universe").withRequiredArg().defaultsTo(".");
         OptionSpec<String> optionSpec9 = optionParser.accepts("world").withRequiredArg();
-        OptionSpec<Integer> optionSpec10 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(25565);
+        OptionSpec<Integer> optionSpec10 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(-1);
         OptionSpec<String> optionSpec11 = optionParser.nonOptions();
 
         try {
@@ -1046,7 +1046,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         }
     }
 
-    public boolean isMonsterSpawningEnabled() {
+    protected boolean isMonsterSpawningEnabled() {
         return true;
     }
 

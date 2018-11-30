@@ -21,11 +21,11 @@ public class SwapHutPiece extends TemplePiece {
     private boolean f_6761212;
 
     public SwapHutPiece(Random random, int i, int j) {
-        super(C_5169260.SWAMPLAND_HUT, random, i, 64, j, 7, 7, 9);
+        super(C_5169260.f_4194972, random, i, 64, j, 7, 7, 9);
     }
 
     public SwapHutPiece(StructureManager structureManager, NbtCompound nbtCompound) {
-        super(C_5169260.SWAMPLAND_HUT, nbtCompound);
+        super(C_5169260.f_4194972, nbtCompound);
         this.hasWitch = nbtCompound.getBoolean("Witch");
         this.f_6761212 = nbtCompound.getBoolean("Cat");
     }

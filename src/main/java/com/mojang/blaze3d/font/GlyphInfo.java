@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 public interface GlyphInfo {
     float getAdvance();
 
-    default float getAdvance(boolean bl) {
+    default float getWidth(boolean bl) {
         return this.getAdvance() + (bl ? this.getBoldOffset() : 0.0F);
     }
 
