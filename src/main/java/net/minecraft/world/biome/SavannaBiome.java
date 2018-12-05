@@ -6,6 +6,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.unmapped.C_00684922;
+import net.minecraft.unmapped.C_72373046;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.carver.AbstractWorldCarver;
@@ -30,8 +31,6 @@ import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
-import net.minecraft.world.gen.structure.VillageConfiguration;
-import net.minecraft.world.gen.structure.VillagePieces;
 import net.minecraft.world.gen.surface.SurfaceBuilder;
 
 public final class SavannaBiome extends Biome {
@@ -49,7 +48,7 @@ public final class SavannaBiome extends Biome {
                 .setWaterFogColor(329011)
                 .setParent(null)
         );
-        this.addStructure(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.ACACIA));
+        this.addStructure(Feature.f_47228604, new C_72373046("village/savanna/town_centers", 6));
         this.addStructure(Feature.f_43553886, new C_00684922(0.004));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, Configuration.NONE);

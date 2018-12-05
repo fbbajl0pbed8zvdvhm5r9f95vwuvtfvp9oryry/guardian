@@ -288,6 +288,10 @@ public final class SnowyTaigaMountainsBiome extends Biome {
             )
         );
         this.addFeature(
+            GenerationStep.Decoration.VEGETAL_DECORATION,
+            configureFeature(Feature.SWEET_BERRY_BUSH, Configuration.NONE, FeatureDecorator.CHANCE_HEIGHTMAP_DOUBLE, new ChanceDecoratorConfiguration(12))
+        );
+        this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
             configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, FeatureDecorator.NOPE, DecoratorConfiguration.NONE)
         );

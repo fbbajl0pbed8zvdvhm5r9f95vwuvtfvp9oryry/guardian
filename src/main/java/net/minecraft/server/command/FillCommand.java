@@ -17,11 +17,11 @@ import net.minecraft.command.argument.BlockArgument;
 import net.minecraft.command.argument.BlockInput;
 import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.BlockPredicateArgument;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.Clearable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.structure.StructureBox;
 
@@ -173,10 +173,7 @@ public class FillCommand {
                 BlockInput blockInput2 = mode.filter.filter(structureBox, blockPos, blockInput, serverWorld);
                 if (blockInput2 != null) {
                     BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
-                    if (blockEntity != null && blockEntity instanceof Inventory) {
-                        ((Inventory)blockEntity).clear();
-                    }
-
+                    Clearable.clearObject(blockEntity);
                     if (blockInput2.set(serverWorld, blockPos, 2)) {
                         list.add(blockPos.immutable());
                         j++;

@@ -65,7 +65,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
                 if (!itemStack.isEmpty()) {
                     world.doEvent(1010, blockPos, 0);
                     world.playGlobalSound(blockPos, null);
-                    jukeboxBlockEntity.setRecord(ItemStack.EMPTY);
+                    jukeboxBlockEntity.clear();
                     float f = 0.7F;
                     double d = world.random.nextFloat() * 0.7F + 0.15F;
                     double e = world.random.nextFloat() * 0.7F + 0.060000002F + 0.6;

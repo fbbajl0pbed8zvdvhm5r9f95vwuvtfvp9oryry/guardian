@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster;
 
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -119,7 +120,10 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     @Override
-    public void onCobwebCollision() {
+    public void onCobwebCollision(BlockState blockState, float f, float g, float h) {
+        if (blockState.getBlock() != Blocks.WEB) {
+            super.onCobwebCollision(blockState, f, g, h);
+        }
     }
 
     @Override

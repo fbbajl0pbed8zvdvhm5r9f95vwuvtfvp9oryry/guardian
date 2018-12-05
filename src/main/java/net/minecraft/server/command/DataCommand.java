@@ -153,7 +153,7 @@ public class DataCommand {
                                 CommandManager.literal("set")
                                     .then(
                                         c_96001417.m_79633592(
-                                            (commandContext, nbtCompound, nbtPath, list) -> nbtPath.getOrCreate(nbtCompound, Iterables.getLast(list))
+                                            (commandContext, nbtCompound, nbtPath, list) -> nbtPath.getOrCreate(nbtCompound, Iterables.getLast(list).copy())
                                         )
                                     )
                             )
@@ -197,7 +197,7 @@ public class DataCommand {
             int j = (i < 0 ? nbtCollection.size() + i : i) + (bl ? 1 : 0);
 
             for (NbtElement nbtElement2 : list) {
-                nbtCollection.addUnchecked(j, nbtElement2);
+                nbtCollection.addUnchecked(j, nbtElement2.copy());
             }
         }
 

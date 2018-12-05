@@ -431,7 +431,7 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, Tr
             }
 
             if (!this.world.isClient && !this.traderOffers.isEmpty()) {
-                if (this.village.m_63063032() != null) {
+                if (this.village != null && this.village.m_63063032() != null && this.village.m_63063032().m_28392676()) {
                     this.world.doEntityEvent(this, (byte)42);
                 } else {
                     this.setCustomer(playerEntity);

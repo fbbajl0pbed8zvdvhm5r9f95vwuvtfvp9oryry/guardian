@@ -2,13 +2,16 @@ package net.minecraft.unmapped;
 
 import java.util.List;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
+import net.minecraft.entity.living.mob.GolemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -24,6 +27,7 @@ public abstract class C_53420757 extends C_83927892 {
     protected C_08779115 f_81606332;
     private int f_79037119;
     private boolean f_21837298;
+    private int f_29823092 = 0;
 
     protected C_53420757(EntityType<?> entityType, World world) {
         super(entityType, world);
@@ -40,15 +44,69 @@ public abstract class C_53420757 extends C_83927892 {
     }
 
     @Override
-    public void die(DamageSource damageSource) {
-        if (this.m_69952107() != null) {
-            if (this.m_02004831()) {
-                this.m_69952107().m_04660367(this.m_41289701());
+    public void mobTick() {
+        if (!this.world.isClient) {
+            C_08779115 c_08779115 = this.m_69952107();
+            if (c_08779115 == null) {
+                if (this.world.getTime() % 20L == 0L) {
+                    C_08779115 c_087791152 = this.m_36995964();
+                    if (c_087791152 != null && C_21270082.m_99861624(this, this.f_81606332)) {
+                        c_087791152.m_87564583(c_087791152.m_75460739(), this, null, true);
+                    }
+                }
+            } else {
+                LivingEntity livingEntity = this.getAttackTarget();
+                if (livingEntity instanceof PlayerEntity || livingEntity instanceof GolemEntity) {
+                    this.farFromPlayerTicks = 0;
+                }
             }
-
-            this.m_69952107().m_53871735(this);
         }
 
+        super.mobTick();
+    }
+
+    @Override
+    protected void m_76327181() {
+        this.farFromPlayerTicks += 2;
+    }
+
+    @Override
+    public void die(DamageSource damageSource) {
+        if (!this.world.isClient) {
+            if (this.m_69952107() != null) {
+                if (this.m_02004831()) {
+                    this.m_69952107().m_04660367(this.m_41289701());
+                }
+
+                this.m_69952107().m_53871735(this, false);
+            }
+
+            if (this.m_02004831() && this.m_69952107() == null && this.m_36995964() == null) {
+                ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
+                if (!itemStack.isEmpty() && ItemStack.matches(itemStack, C_08779115.f_23281850) && damageSource.getAttacker() instanceof PlayerEntity) {
+                    PlayerEntity playerEntity = (PlayerEntity)damageSource.getAttacker();
+                    StatusEffectInstance statusEffectInstance = playerEntity.getEffectInstance(StatusEffects.BAD_OMEN);
+                    int i = 0;
+                    if (statusEffectInstance != null) {
+                        i = statusEffectInstance.getAmplifier();
+                        if (i < 8) {
+                            i++;
+                        }
+
+                        playerEntity.removeEffect(StatusEffects.BAD_OMEN);
+                    }
+
+                    StatusEffectInstance statusEffectInstance2 = new StatusEffectInstance(StatusEffects.BAD_OMEN, 120000, i, false, false, true);
+                    playerEntity.addStatusEffect(statusEffectInstance2);
+                }
+            }
+        }
+
+        super.die(damageSource);
+    }
+
+    @Nullable
+    private C_08779115 m_36995964() {
         SavedVillageData savedVillageData = this.world.getVillages();
         C_08779115 c_08779115 = null;
         if (savedVillageData != null) {
@@ -58,27 +116,7 @@ public abstract class C_53420757 extends C_83927892 {
             }
         }
 
-        if (this.m_02004831() && this.m_69952107() == null && c_08779115 == null) {
-            ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
-            if (!itemStack.isEmpty() && ItemStack.matches(itemStack, C_08779115.f_23281850) && damageSource.getAttacker() instanceof PlayerEntity) {
-                PlayerEntity playerEntity = (PlayerEntity)damageSource.getAttacker();
-                StatusEffectInstance statusEffectInstance = playerEntity.getEffectInstance(StatusEffects.BAD_OMEN);
-                int i = 0;
-                if (statusEffectInstance != null) {
-                    i = statusEffectInstance.getAmplifier();
-                    if (i < 8) {
-                        i++;
-                    }
-
-                    playerEntity.removeEffect(StatusEffects.BAD_OMEN);
-                }
-
-                StatusEffectInstance statusEffectInstance2 = new StatusEffectInstance(StatusEffects.BAD_OMEN, 120000, i, false, false, true);
-                playerEntity.addStatusEffect(statusEffectInstance2);
-            }
-        }
-
-        super.die(damageSource);
+        return c_08779115 != null && c_08779115.m_28392676() ? c_08779115 : null;
     }
 
     protected boolean m_86542243() {
@@ -167,7 +205,20 @@ public abstract class C_53420757 extends C_83927892 {
 
     @Override
     public boolean isPersistent() {
-        return this.m_69952107() != null;
+        return this.m_69952107() != null || super.isPersistent();
+    }
+
+    @Override
+    public boolean canDespawn(double d) {
+        return this.m_69952107() != null || super.canDespawn(d);
+    }
+
+    public int m_01928800() {
+        return this.f_29823092;
+    }
+
+    public void m_66663730(int i) {
+        this.f_29823092 = i;
     }
 
     public class C_35567021<T extends C_53420757> extends Goal {

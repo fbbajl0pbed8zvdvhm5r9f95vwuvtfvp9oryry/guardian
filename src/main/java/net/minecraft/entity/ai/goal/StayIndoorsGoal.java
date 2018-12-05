@@ -27,7 +27,7 @@ public class StayIndoorsGoal extends Goal {
         if (this.entity instanceof C_93958940) {
             C_93958940 c_93958940 = (C_93958940)this.entity;
             C_08779115 c_08779115 = c_93958940.m_75949317();
-            if (c_08779115 != null && c_08779115.m_61269073()) {
+            if (c_08779115 != null && c_08779115.m_28392676()) {
                 Village village = c_93958940.m_89151864();
                 this.door = village.getNearestTickingDoor(blockPos);
                 if (village != null && this.door != null && !this.m_10998187()) {

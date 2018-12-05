@@ -79,6 +79,7 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
     public GameProfile getProfile() {
         return this.profile;
     }

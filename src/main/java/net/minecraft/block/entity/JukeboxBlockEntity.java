@@ -2,8 +2,9 @@ package net.minecraft.block.entity;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.Clearable;
 
-public class JukeboxBlockEntity extends BlockEntity {
+public class JukeboxBlockEntity extends BlockEntity implements Clearable {
     private ItemStack record = ItemStack.EMPTY;
 
     public JukeboxBlockEntity() {
@@ -35,6 +36,11 @@ public class JukeboxBlockEntity extends BlockEntity {
     public void setRecord(ItemStack itemStack) {
         this.record = itemStack;
         this.markDirty();
+    }
+
+    @Override
+    public void clear() {
+        this.setRecord(ItemStack.EMPTY);
     }
 }
 

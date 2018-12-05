@@ -74,11 +74,6 @@ public class VindicatorEntity extends IllagerEntity {
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(5.0);
     }
 
-    @Override
-    protected void registerSyncedData() {
-        super.registerSyncedData();
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isAggressive() {
         return this.isAggressive(1);
@@ -183,6 +178,12 @@ public class VindicatorEntity extends IllagerEntity {
         }
 
         @Override
+        public void start() {
+            super.start();
+            this.entity.m_43992679(0);
+        }
+
+        @Override
         public void stop() {
             if (this.entity.getNavigation().isDone() || this.entity.getSquaredDistanceTo(this.villageDoor.getPos()) < 4.0) {
                 this.doors.add(this.villageDoor);
@@ -211,6 +212,12 @@ public class VindicatorEntity extends IllagerEntity {
             VindicatorEntity vindicatorEntity = (VindicatorEntity)this.mob;
             return this.mob.world.getDifficulty() == Difficulty.HARD && vindicatorEntity.m_32492631() && vindicatorEntity.m_68664768() && super.canStart();
         }
+
+        @Override
+        public void start() {
+            super.start();
+            this.mob.m_43992679(0);
+        }
     }
 
     static class TargetGoal extends ActiveTargetGoal<LivingEntity> {
@@ -221,6 +228,12 @@ public class VindicatorEntity extends IllagerEntity {
         @Override
         public boolean canStart() {
             return ((VindicatorEntity)this.mob).isJohnny && super.canStart();
+        }
+
+        @Override
+        public void start() {
+            super.start();
+            this.mob.m_43992679(0);
         }
     }
 }

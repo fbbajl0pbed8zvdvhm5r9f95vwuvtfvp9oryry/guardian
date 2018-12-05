@@ -11,8 +11,11 @@ import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class PumpkinPatchFeature extends Feature<FlowerConfiguration> {
-    public PumpkinPatchFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+    protected final BlockState f_83692759;
+
+    public PumpkinPatchFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function, BlockState blockState) {
         super(function);
+        this.f_83692759 = blockState;
     }
 
     public boolean place(
@@ -23,14 +26,13 @@ public class PumpkinPatchFeature extends Feature<FlowerConfiguration> {
         FlowerConfiguration flowerConfiguration
     ) {
         int i = 0;
-        BlockState blockState = Blocks.PUMPKIN.defaultState();
 
         for (int j = 0; j < 64; j++) {
             BlockPos blockPos2 = blockPos.add(
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
             if (worldAccess.isAir(blockPos2) && worldAccess.getBlockState(blockPos2.down()).getBlock() == Blocks.GRASS_BLOCK) {
-                worldAccess.setBlockState(blockPos2, blockState, 2);
+                worldAccess.setBlockState(blockPos2, this.f_83692759, 2);
                 i++;
             }
         }

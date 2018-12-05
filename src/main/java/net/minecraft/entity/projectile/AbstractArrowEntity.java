@@ -578,7 +578,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
     @Nullable
     public Entity getEntity() {
-        return this.shooter != null && this.world instanceof ServerWorld ? ((ServerWorld)this.world).getEntity(this.shooter) : null;
+        return this.shooter != null && this.world instanceof ServerWorld ? this.world.getEntity(this.shooter) : null;
     }
 
     @Override

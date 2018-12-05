@@ -5,6 +5,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.types.constant.NamespacedStringType;
 import io.netty.util.ResourceLeakDetector;
 import io.netty.util.ResourceLeakDetector.Level;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.command.CommandExceptions;
 import net.minecraft.unmapped.C_94094483;
 import net.minecraft.util.datafix.NamespacedSchema;
@@ -26,6 +28,25 @@ public class SharedConstants {
             if (isValidChatChar(c)) {
                 stringBuilder.append(c);
             }
+        }
+
+        return stringBuilder.toString();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static String m_54343197(String string) {
+        StringBuilder stringBuilder = new StringBuilder();
+        int i = 0;
+
+        while (i < string.length()) {
+            int j = string.codePointAt(i);
+            if (!Character.isSupplementaryCodePoint(j)) {
+                stringBuilder.appendCodePoint(j);
+            } else {
+                stringBuilder.append('�');
+            }
+
+            i = string.offsetByCodePoints(i, 1);
         }
 
         return stringBuilder.toString();

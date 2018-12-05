@@ -235,6 +235,7 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
         abstractArrowEntity.dispense(d, e + h * 0.2F, g, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
         this.playSound(SoundEvents.ITEM_CROSSBOW_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
         this.world.addEntity(abstractArrowEntity);
+        this.farFromPlayerTicks = 0;
         C_83676245.m_88175886(this.getItemInMainHand(), false);
     }
 
@@ -290,8 +291,8 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     @Override
     public void m_26849191(int i, boolean bl) {
         if (i > 3) {
-            int j = 9;
-            if (this.random.nextInt(Math.max(10 - i, 1)) == 0) {
+            int j = 5;
+            if (this.random.nextInt(Math.max(6 - i, 1)) == 0) {
                 ItemStack itemStack = new ItemStack(Items.CROSSBOW);
                 Map<Enchantment, Integer> map = new HashMap<>();
                 if (i > 6) {
@@ -308,6 +309,11 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     @Override
     public boolean isPersistent() {
         return super.isPersistent() && this.m_20193145().isEmpty();
+    }
+
+    @Override
+    public boolean canDespawn(double d) {
+        return super.canDespawn(d) && this.m_20193145().isEmpty();
     }
 }
 

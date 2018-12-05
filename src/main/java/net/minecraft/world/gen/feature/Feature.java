@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.function.Function;
+import net.minecraft.block.BerryBushBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.unmapped.C_00684922;
@@ -16,11 +17,14 @@ import net.minecraft.unmapped.C_02496452;
 import net.minecraft.unmapped.C_03355248;
 import net.minecraft.unmapped.C_04375631;
 import net.minecraft.unmapped.C_09995215;
+import net.minecraft.unmapped.C_17256484;
 import net.minecraft.unmapped.C_24859560;
-import net.minecraft.unmapped.C_45793309;
 import net.minecraft.unmapped.C_49209036;
+import net.minecraft.unmapped.C_58481516;
 import net.minecraft.unmapped.C_72373046;
+import net.minecraft.unmapped.C_74685066;
 import net.minecraft.unmapped.C_92943935;
+import net.minecraft.unmapped.C_96969832;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
@@ -135,7 +139,9 @@ public abstract class Feature<FC extends Configuration> {
         "glowstone_blob", new GlowstoneClusterFeature(FlowerConfiguration::m_09962017)
     );
     public static final Feature<FlowerConfiguration> MELON_PATCH = m_38513235("melon", new MelonPatchFeature(FlowerConfiguration::m_09962017));
-    public static final Feature<FlowerConfiguration> PUMPKIN_PATCH = m_38513235("pumpkin", new PumpkinPatchFeature(FlowerConfiguration::m_09962017));
+    public static final Feature<FlowerConfiguration> PUMPKIN_PATCH = m_38513235(
+        "pumpkin", new PumpkinPatchFeature(FlowerConfiguration::m_09962017, Blocks.PUMPKIN.defaultState())
+    );
     public static final Feature<FlowerConfiguration> SUGAR_CANE = m_38513235("reed", new SugarcaneFeature(FlowerConfiguration::m_09962017));
     public static final Feature<FlowerConfiguration> FREEZE_TOP_LAYER = m_38513235(
         "freeze_top_layer", new SnowAndFreezeFeature(FlowerConfiguration::m_09962017)
@@ -146,7 +152,10 @@ public abstract class Feature<FC extends Configuration> {
     public static final Feature<FlowerConfiguration> BLUE_ICE = m_38513235("blue_ice", new BlueIceFeature(FlowerConfiguration::m_09962017));
     public static final Feature<IcebergConfiguration> ICEBERG = m_38513235("iceberg", new IcebergFeature(IcebergConfiguration::m_32390919));
     public static final Feature<BlockVeinConfiguration> FOREST_ROCK = m_38513235("forest_rock", new BlockVeinFeature(BlockVeinConfiguration::m_18974468));
-    public static final Feature<FlowerConfiguration> HAY_PILE = m_38513235("hay_pile", new C_45793309(FlowerConfiguration::m_09962017));
+    public static final Feature<FlowerConfiguration> HAY_PILE = m_38513235("hay_pile", new C_17256484(FlowerConfiguration::m_09962017));
+    public static final Feature<FlowerConfiguration> SNOW_PILE = m_38513235("snow_pile", new C_58481516(FlowerConfiguration::m_09962017));
+    public static final Feature<FlowerConfiguration> ICE_PILE = m_38513235("ice_pile", new C_96969832(FlowerConfiguration::m_09962017));
+    public static final Feature<FlowerConfiguration> MELON_PILE = m_38513235("melon_pile", new C_74685066(FlowerConfiguration::m_09962017));
     public static final Feature<BushConfiguration> BUSH = m_38513235("bush", new BushFeature(BushConfiguration::m_24116224));
     public static final Feature<DiskConfiguration> DISK = m_38513235("disk", new DiskReplaceFeature(DiskConfiguration::m_43689114));
     public static final Feature<DoublePlantConfiguration> DOUBLE_PLANT = m_38513235(
@@ -192,6 +201,9 @@ public abstract class Feature<FC extends Configuration> {
     public static final Feature<ProbabilityFeatureConfiguration> BAMBOO = m_38513235("bamboo", new C_02496452(ProbabilityFeatureConfiguration::m_03790762));
     public static final Feature<ConfiguredFeature> DECORATED = m_38513235("decorated", new C_04375631(ConfiguredFeature::m_94258540));
     public static final Feature<ConfiguredFeature> STRUCTURES = m_38513235("decorated_flower", new C_09995215(ConfiguredFeature::m_94258540));
+    public static final Feature<FlowerConfiguration> SWEET_BERRY_BUSH = m_38513235(
+        "sweet_berry_bush", new PumpkinPatchFeature(FlowerConfiguration::m_09962017, Blocks.SWEET_BERRY_BUSH.defaultState().set(BerryBushBlock.AGE, 3))
+    );
     public static final BonusChestFeature f_51636534 = m_38513235("bonus_chest", new BonusChestFeature(FlowerConfiguration::m_09962017));
     public static final BiMap<String, StructureFeature<?>> DEFAULT_SPAWN_ENTRIES = Utils.make(HashBiMap.create(), hashBiMap -> {
         hashBiMap.put("Village".toLowerCase(Locale.ROOT), VILLAGE);

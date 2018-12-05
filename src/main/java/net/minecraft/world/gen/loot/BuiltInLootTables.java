@@ -13,7 +13,11 @@ public class BuiltInLootTables {
     public static final Identifier END_CITY_TREASURE = register("chests/end_city_treasure");
     public static final Identifier SIMPLE_DUNGEON_CHEST = register("chests/simple_dungeon");
     public static final Identifier VILLAGE_BLACKSMITH = register("chests/village/village_weaponsmith");
+    public static final Identifier VILLAGE_VILLAGE_ARMORER_CHEST = register("chests/village/village_armorer");
     public static final Identifier VILLAGE_VILLAGE_CARTOGRAPHER_CHEST = register("chests/village/village_cartographer");
+    public static final Identifier VILLAGE_VILLAGE_MASON_CHEST = register("chests/village/village_mason");
+    public static final Identifier VILLAGE_VILLAGE_SHEPHERD_CHEST = register("chests/village/village_shepherd");
+    public static final Identifier VILLAGE_VILLAGE_BUTCHER_CHEST = register("chests/village/village_butcher");
     public static final Identifier VILLAGE_VILLAGE_TANNERY_CHEST = register("chests/village/village_tannery");
     public static final Identifier VILLAGE_VILLAGE_DESERT_HOUSE_CHEST = register("chests/village/village_desert_house");
     public static final Identifier VILLAGE_VILLAGE_PLAINS_HOUSE_CHEST = register("chests/village/village_plains_house");

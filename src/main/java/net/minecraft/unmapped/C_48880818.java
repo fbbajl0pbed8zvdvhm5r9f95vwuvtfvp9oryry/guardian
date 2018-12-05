@@ -46,7 +46,8 @@ public class C_48880818 extends LootItemFunction {
             );
         NbtCompound nbtCompound = new NbtCompound();
         InventoryHelper.toNbt(nbtCompound, defaultedList);
-        itemStack.getOrCreateNbt().put("BlockEntityTag", nbtCompound);
+        NbtCompound nbtCompound2 = itemStack.getOrCreateNbt();
+        nbtCompound2.put("BlockEntityTag", nbtCompound.merge(nbtCompound2.getCompound("BlockEntityTag")));
         return itemStack;
     }
 

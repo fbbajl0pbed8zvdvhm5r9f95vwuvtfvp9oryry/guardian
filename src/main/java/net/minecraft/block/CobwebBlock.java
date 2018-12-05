@@ -13,7 +13,7 @@ public class CobwebBlock extends Block {
 
     @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
-        entity.onCobwebCollision();
+        entity.onCobwebCollision(blockState, 0.25F, 0.05F, 0.25F);
     }
 
     @Override

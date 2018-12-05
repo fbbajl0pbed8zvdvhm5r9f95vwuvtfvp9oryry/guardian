@@ -1,0 +1,20 @@
+package net.minecraft.unmapped;
+
+import com.mojang.datafixers.Dynamic;
+import java.util.function.Function;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
+
+public class C_58481516 extends C_45793309 {
+    public C_58481516(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+        super(function);
+    }
+
+    @Override
+    protected BlockState m_63748909(WorldAccess worldAccess) {
+        return Blocks.SNOW.defaultState();
+    }
+}
+

@@ -2,9 +2,10 @@ package net.minecraft.inventory;
 
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.unmapped.Clearable;
 import net.minecraft.world.Nameable;
 
-public interface Inventory extends Nameable {
+public interface Inventory extends Clearable, Nameable {
     int getSize();
 
     boolean isEmpty();
@@ -34,8 +35,6 @@ public interface Inventory extends Nameable {
     void setData(int i, int j);
 
     int getDataSize();
-
-    void clear();
 
     default int getHeight() {
         return 0;

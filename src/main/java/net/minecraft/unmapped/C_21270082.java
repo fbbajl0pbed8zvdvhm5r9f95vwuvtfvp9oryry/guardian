@@ -5,12 +5,14 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.saveddata.SavedData;
@@ -78,7 +80,7 @@ public class C_21270082 extends SavedData {
             Entry<PlayerEntity, Integer> entry = iterator.next();
             PlayerEntity playerEntity = entry.getKey();
             int i = entry.getValue();
-            if (m_51465624(village, playerEntity)) {
+            if (!this.m_21159600() && m_51465624(village, playerEntity)) {
                 this.m_46413596(village, playerEntity);
             }
 
@@ -89,8 +91,19 @@ public class C_21270082 extends SavedData {
         }
     }
 
-    public static boolean m_51465624(Village village, PlayerEntity playerEntity) {
-        return village.m_45915620(new BlockPos(playerEntity.x, playerEntity.y, playerEntity.z), 24);
+    public static boolean m_99861624(C_53420757 c_53420757, C_08779115 c_08779115) {
+        return c_53420757.isAlive()
+            && !c_53420757.removed
+            && c_53420757.getDespawnTimer() <= 2400
+            && c_53420757.world.getDimension().getType() == c_08779115.m_69684036().getDimension().getType();
+    }
+
+    private boolean m_21159600() {
+        return this.f_01605761 != null && this.f_01605761.getDifficulty() == Difficulty.PEACEFUL;
+    }
+
+    public static boolean m_51465624(Village village, LivingEntity livingEntity) {
+        return village.m_45915620(new BlockPos(livingEntity.x, livingEntity.y, livingEntity.z), 24);
     }
 
     public void m_35888662(PlayerEntity playerEntity) {

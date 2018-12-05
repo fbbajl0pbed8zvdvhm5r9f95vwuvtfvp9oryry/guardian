@@ -13,12 +13,8 @@ import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.StructureFeature;
 import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.gen.structure.template.StructureManager;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class C_03355248 extends StructureFeature<C_72373046> {
-    private static final Logger f_55175466 = LogManager.getLogger();
-
     public C_03355248(Function<Dynamic<?>, ? extends C_72373046> function) {
         super(function);
     }

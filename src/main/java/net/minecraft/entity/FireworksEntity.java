@@ -1,7 +1,13 @@
 package net.minecraft.entity;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -13,6 +19,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
@@ -21,8 +29,9 @@ import net.minecraft.world.World;
 
 public class FireworksEntity extends Entity {
     private static final DataAttribute<ItemStack> FIREWORKS_ITEM = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.ITEM_STACK);
-    private static final DataAttribute<Integer> ATTACHED_ENTITY_ID = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Optional<UUID>> ATTACHED_ENTITY_ID = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.UUID);
     private static final DataAttribute<Boolean> f_07002958 = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.BOOLEAN);
+    private static final Predicate<Entity> f_77573722 = EntityFilter.NOT_SPECTATOR.and(EntityFilter.ALIVE.and(Entity::hasCollision));
     private int age;
     private int maxAge;
     private LivingEntity attachedEntity;
@@ -35,7 +44,7 @@ public class FireworksEntity extends Entity {
     @Override
     protected void registerSyncedData() {
         this.syncedData.register(FIREWORKS_ITEM, ItemStack.EMPTY);
-        this.syncedData.register(ATTACHED_ENTITY_ID, 0);
+        this.syncedData.register(ATTACHED_ENTITY_ID, Optional.empty());
         this.syncedData.register(f_07002958, false);
     }
 
@@ -70,7 +79,7 @@ public class FireworksEntity extends Entity {
 
     public FireworksEntity(World world, ItemStack itemStack, LivingEntity livingEntity) {
         this(world, livingEntity.x, livingEntity.y, livingEntity.z, itemStack);
-        this.syncedData.set(ATTACHED_ENTITY_ID, livingEntity.getNetworkId());
+        this.syncedData.set(ATTACHED_ENTITY_ID, Optional.of(livingEntity.getUuid()));
         this.attachedEntity = livingEntity;
     }
 
@@ -127,7 +136,8 @@ public class FireworksEntity extends Entity {
         super.tick();
         if (this.isAttachedToEntity()) {
             if (this.attachedEntity == null) {
-                Entity entity = this.world.getEntity(this.syncedData.get(ATTACHED_ENTITY_ID));
+                UUID uUID = this.syncedData.get(ATTACHED_ENTITY_ID).orElse(null);
+                Entity entity = this.world.getEntity(uUID);
                 if (entity instanceof LivingEntity) {
                     this.attachedEntity = (LivingEntity)entity;
                 }
@@ -156,6 +166,24 @@ public class FireworksEntity extends Entity {
             }
 
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+        }
+
+        Vec3d vec3d2 = new Vec3d(this.x, this.y, this.z);
+        Vec3d vec3d3 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        HitResult hitResult = this.world.rayTrace(vec3d2, vec3d3, RayTraceFluidContext.NEVER, true, false);
+        vec3d2 = new Vec3d(this.x, this.y, this.z);
+        vec3d3 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        if (hitResult != null) {
+            vec3d3 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
+        }
+
+        Entity entity2 = this.m_09326273(vec3d2, vec3d3);
+        if (entity2 != null) {
+            hitResult = new HitResult(entity2);
+            if (!this.noClip) {
+                this.m_79790225(hitResult);
+                this.velocityDirty = true;
+            }
         }
 
         float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
@@ -199,10 +227,51 @@ public class FireworksEntity extends Entity {
         }
 
         if (!this.world.isClient && this.age > this.maxAge) {
-            this.world.doEntityEvent(this, (byte)17);
-            this.explode();
-            this.remove();
+            this.m_30191994();
         }
+    }
+
+    private void m_30191994() {
+        this.world.doEntityEvent(this, (byte)17);
+        this.explode();
+        this.remove();
+    }
+
+    protected void m_79790225(HitResult hitResult) {
+        if (hitResult.entity != null) {
+            if (!this.world.isClient) {
+                this.m_30191994();
+            }
+        } else {
+            BlockPos blockPos = hitResult.getPos();
+            BlockState blockState = this.world.getBlockState(blockPos);
+            if (!blockState.isAir()) {
+                blockState.onEntityCollision(this.world, blockPos, this);
+            }
+
+            this.m_30191994();
+        }
+    }
+
+    @Nullable
+    protected Entity m_09326273(Vec3d vec3d, Vec3d vec3d2) {
+        Entity entity = null;
+        List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0), f_77573722);
+        double d = 0.0;
+
+        for (Entity entity2 : list) {
+            Box box = entity2.getShape().expand(0.3F);
+            HitResult hitResult = box.clip(vec3d, vec3d2);
+            if (hitResult != null) {
+                double e = vec3d.squaredDistanceTo(hitResult.facePos);
+                if (e < d || d == 0.0) {
+                    entity = entity2;
+                    d = e;
+                }
+            }
+        }
+
+        return entity;
     }
 
     private void explode() {
@@ -211,12 +280,12 @@ public class FireworksEntity extends Entity {
         NbtCompound nbtCompound = itemStack.isEmpty() ? null : itemStack.getNbt("Fireworks");
         NbtList nbtList = nbtCompound != null ? nbtCompound.getList("Explosions", 10) : null;
         if (nbtList != null && !nbtList.isEmpty()) {
-            f = 5 + nbtList.size() * 2;
+            f = 5.0F + nbtList.size() * 2;
         }
 
         if (f > 0.0F) {
             if (this.attachedEntity != null) {
-                this.attachedEntity.takeDamage(DamageSource.FIREWORKS, 5 + nbtList.size() * 2);
+                this.attachedEntity.takeDamage(DamageSource.FIREWORKS, 5.0F + nbtList.size() * 2);
             }
 
             double d = 5.0;
@@ -250,24 +319,12 @@ public class FireworksEntity extends Entity {
         }
     }
 
-    public boolean isAttachedToEntity() {
-        return this.syncedData.get(ATTACHED_ENTITY_ID) > 0;
+    private boolean isAttachedToEntity() {
+        return this.syncedData.get(ATTACHED_ENTITY_ID).orElse(null) != null;
     }
 
     private boolean m_56927515() {
         return this.syncedData.get(f_07002958);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void doEvent(byte b) {
-        if (b == 17 && this.world.isClient) {
-            ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
-            NbtCompound nbtCompound = itemStack.isEmpty() ? null : itemStack.getNbt("Fireworks");
-            this.world.addFireworksParticle(this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ, nbtCompound);
-        }
-
-        super.doEvent(b);
     }
 
     @Override
@@ -280,6 +337,18 @@ public class FireworksEntity extends Entity {
         }
 
         nbtCompound.putBoolean("ShotAtAngle", this.syncedData.get(f_07002958));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte b) {
+        if (b == 17 && this.world.isClient) {
+            ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
+            NbtCompound nbtCompound = itemStack.isEmpty() ? null : itemStack.getNbt("Fireworks");
+            this.world.addFireworksParticle(this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ, nbtCompound);
+        }
+
+        super.doEvent(b);
     }
 
     @Override

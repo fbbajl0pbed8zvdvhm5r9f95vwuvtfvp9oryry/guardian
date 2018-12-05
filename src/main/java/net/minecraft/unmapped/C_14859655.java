@@ -19,6 +19,8 @@ public class C_14859655 {
         C_72373046 c_72373046
     ) {
         C_96172760.m_54160792();
+        C_99168861.m_86631171();
+        C_13661200.m_95098985();
         C_51272023.m_00687008(
             c_72373046.f_05545296, c_72373046.f_87494105, C_14859655.C_32401198::new, abstractChunkGenerator, structureManager, blockPos, list, worldGenRandom
         );

@@ -127,6 +127,9 @@ public abstract class Entity implements Nameable, CommandSource {
     public boolean colliding;
     public boolean damaged;
     protected boolean inCobweb;
+    protected float f_40806524;
+    protected float f_42281669;
+    protected float f_66337932;
     private boolean outsideWorldBorder;
     public boolean removed;
     public float width;
@@ -527,9 +530,9 @@ public abstract class Entity implements Nameable, CommandSource {
             double p = this.z;
             if (this.inCobweb) {
                 this.inCobweb = false;
-                d *= 0.25;
-                e *= 0.05F;
-                f *= 0.25;
+                d *= this.f_40806524;
+                e *= this.f_42281669;
+                f *= this.f_66337932;
                 this.velocityX = 0.0;
                 this.velocityY = 0.0;
                 this.velocityZ = 0.0;
@@ -1976,9 +1979,12 @@ public abstract class Entity implements Nameable, CommandSource {
         return true;
     }
 
-    public void onCobwebCollision() {
+    public void onCobwebCollision(BlockState blockState, float f, float g, float h) {
         this.inCobweb = true;
         this.fallDistance = 0.0F;
+        this.f_40806524 = f;
+        this.f_42281669 = g;
+        this.f_66337932 = h;
     }
 
     private static void removeClickEvents(Text text) {

@@ -73,6 +73,8 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     public void tick() {
         if (!this.minecraft.interactionManager.hasCreativeInventory()) {
             this.minecraft.openScreen(new SurvivalInventoryScreen(this.minecraft.player));
+        } else if (this.searchField != null) {
+            this.searchField.tick();
         }
     }
 
@@ -228,7 +230,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         int i = this.x;
         super.checkStatusEffects();
         if (this.searchField != null && this.x != i) {
-            this.searchField.x = this.x + 82;
+            this.searchField.m_36306336(this.x + 82);
         }
     }
 

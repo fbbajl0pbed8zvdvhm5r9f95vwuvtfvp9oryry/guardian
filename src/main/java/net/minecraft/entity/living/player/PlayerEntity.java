@@ -1642,9 +1642,9 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public void onCobwebCollision() {
+    public void onCobwebCollision(BlockState blockState, float f, float g, float h) {
         if (!this.abilities.flying) {
-            super.onCobwebCollision();
+            super.onCobwebCollision(blockState, f, g, h);
         }
     }
 

@@ -809,6 +809,7 @@ public class ServerWorld extends World {
     }
 
     @Nullable
+    @Override
     public Entity getEntity(UUID uUID) {
         return this.entitiesByUuid.get(uUID);
     }

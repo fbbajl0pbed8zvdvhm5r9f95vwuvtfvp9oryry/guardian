@@ -72,6 +72,7 @@ public final class Material {
     public static final Material PACKED_ICE = new Material.Builder(MapColor.ICE).build();
     public static final Material SAND = new Material.Builder(MapColor.SAND).build();
     public static final Material SPONGE = new Material.Builder(MapColor.YELLOW).build();
+    public static final Material f_90102680 = new Material.Builder(MapColor.PURPLE).build();
     public static final Material WOOD = new Material.Builder(MapColor.WOOD).flammable().build();
     public static final Material f_57532026 = new Material.Builder(MapColor.WOOD).flammable().destroyedWhenMoved().notBlocksMotion().build();
     public static final Material BARRIER = new Material.Builder(MapColor.WOOD).flammable().destroyedWhenMoved().build();
