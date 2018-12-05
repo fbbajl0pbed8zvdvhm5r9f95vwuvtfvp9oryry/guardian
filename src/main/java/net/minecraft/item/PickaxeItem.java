@@ -1,6 +1,6 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Sets;
+import com.google.common.collect.ImmutableSet;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -8,7 +8,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 
 public class PickaxeItem extends MinerItem {
-    private static final Set<Block> EFFECTIVE_BLOCKS = Sets.newHashSet(
+    private static final Set<Block> EFFECTIVE_BLOCKS = ImmutableSet.of(
         Blocks.ACTIVATOR_RAIL,
         Blocks.COAL_ORE,
         Blocks.COBBLESTONE,
@@ -71,7 +71,24 @@ public class PickaxeItem extends MinerItem {
         Blocks.ANDESITE_SLAB,
         Blocks.RED_NETHER_BRICK_SLAB,
         Blocks.POLISHED_ANDESITE_SLAB,
-        Blocks.DIORITE_SLAB
+        Blocks.DIORITE_SLAB,
+        Blocks.SHULKER_BOX,
+        Blocks.BLACK_SHULKER_BOX,
+        Blocks.BLUE_SHULKER_BOX,
+        Blocks.BROWN_SHULKER_BOX,
+        Blocks.CYAN_SHULKER_BOX,
+        Blocks.GRAY_SHULKER_BOX,
+        Blocks.GREEN_SHULKER_BOX,
+        Blocks.LIGHT_BLUE_SHULKER_BOX,
+        Blocks.SILVER_SHULKER_BOX,
+        Blocks.LIME_SHULKER_BOX,
+        Blocks.MAGENTA_SHULKER_BOX,
+        Blocks.ORANGE_SHULKER_BOX,
+        Blocks.PINK_SHULKER_BOX,
+        Blocks.PURPLE_SHULKER_BOX,
+        Blocks.RED_SHULKER_BOX,
+        Blocks.WHITE_SHULKER_BOX,
+        Blocks.YELLOW_SHULKER_BOX
     );
 
     protected PickaxeItem(Tier tier, int i, float f, Item.Properties properties) {

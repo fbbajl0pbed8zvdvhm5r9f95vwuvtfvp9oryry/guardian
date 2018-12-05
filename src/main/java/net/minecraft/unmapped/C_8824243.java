@@ -3,7 +3,6 @@ package net.minecraft.unmapped;
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.function.Function;
-import net.minecraft.block.AxisBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -15,7 +14,7 @@ import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
 
-public class C_8824243 extends Feature<FlowerConfiguration> {
+public abstract class C_8824243 extends Feature<FlowerConfiguration> {
     public C_8824243(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
         super(function);
     }
@@ -55,9 +54,10 @@ public class C_8824243 extends Feature<FlowerConfiguration> {
 
     private void m_6020720(WorldAccess worldAccess, BlockPos blockPos) {
         if (worldAccess.isAir(blockPos) && this.m_0532222(worldAccess, blockPos)) {
-            Direction.Axis axis = Direction.Axis.m_9832270(worldAccess.getRandom());
-            worldAccess.setBlockState(blockPos, Blocks.HAY.defaultState().set(AxisBlock.AXIS, axis), 4);
+            worldAccess.setBlockState(blockPos, this.m_0578791(worldAccess), 4);
         }
     }
+
+    protected abstract BlockState m_0578791(WorldAccess worldAccess);
 }
 

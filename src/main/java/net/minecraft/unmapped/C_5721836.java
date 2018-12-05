@@ -4,6 +4,7 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
@@ -16,12 +17,13 @@ public class C_5721836 {
     public String m_3274570(long l, GLFWErrorCallbackI gLFWErrorCallbackI) {
         GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback(gLFWErrorCallbackI);
         String string = GLFW.glfwGetClipboardString(l);
+        string = string != null ? SharedConstants.m_1029670(string) : "";
         GLFWErrorCallback gLFWErrorCallback2 = GLFW.glfwSetErrorCallback(gLFWErrorCallback);
         if (gLFWErrorCallback2 != null) {
             gLFWErrorCallback2.free();
         }
 
-        return string == null ? "" : string;
+        return string;
     }
 
     private void m_9974002(long l, ByteBuffer byteBuffer, String string) {

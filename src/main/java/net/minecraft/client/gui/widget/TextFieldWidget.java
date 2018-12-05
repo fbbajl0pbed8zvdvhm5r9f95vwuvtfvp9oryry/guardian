@@ -23,8 +23,8 @@ import net.minecraft.util.math.MathHelper;
 public class TextFieldWidget extends GuiElement implements GuiEventListener {
     private final int id;
     private final TextRenderer textRenderer;
-    public int x;
-    public int y;
+    private int x;
+    private int y;
     private final int width;
     private final int height;
     private String text = "";
@@ -34,6 +34,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
     private boolean focusUnlocked = true;
     private boolean focused;
     private boolean editable = true;
+    private boolean f_0008695 = false;
     private int firstCharacterIndex;
     private int selectionStart;
     private int selectionEnd;
@@ -125,7 +126,8 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
 
         if (this.filter.test(string2)) {
             this.text = string2;
-            this.moveCursor(i - this.selectionEnd + l);
+            this.setSelectionStart(i + l);
+            this.setSelectionEnd(this.selectionStart);
             this.onTextChanged(this.id, this.text);
         }
     }
@@ -133,6 +135,14 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
     public void onTextChanged(int i, String string) {
         if (this.responder != null) {
             this.responder.accept(i, string);
+        }
+    }
+
+    private void m_3825263(int i) {
+        if (Screen.isControlDown()) {
+            this.eraseWords(i);
+        } else {
+            this.eraseCharacters(i);
         }
     }
 
@@ -214,12 +224,15 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
     }
 
     public void moveCursor(int i) {
-        this.setCursor(this.selectionEnd + i);
+        this.setCursor(this.selectionStart + i);
     }
 
     public void setCursor(int i) {
         this.setSelectionStart(i);
-        this.setSelectionEnd(this.selectionStart);
+        if (!this.f_0008695) {
+            this.setSelectionEnd(this.selectionStart);
+        }
+
         this.onTextChanged(this.id, this.text);
     }
 
@@ -237,108 +250,79 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        if (!this.isVisible() || !this.isFocused()) {
-            return false;
-        }
-
-        if (Screen.isSelectAll(i)) {
-            this.setCursorToEnd();
-            this.setSelectionEnd(0);
-            return true;
-        }
-
-        if (Screen.isCopy(i)) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
-            return true;
-        }
-
-        if (Screen.isPaste(i)) {
-            if (this.editable) {
-                this.write(Minecraft.getInstance().keyboardHandler.getClipboard());
+        if (this.isVisible() && this.isFocused()) {
+            this.f_0008695 = Screen.isShiftDown();
+            if (Screen.isSelectAll(i)) {
+                this.setCursorToEnd();
+                this.setSelectionEnd(0);
+                return true;
             }
 
-            return true;
-        } else if (Screen.isCut(i)) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
-            if (this.editable) {
-                this.write("");
+            if (Screen.isCopy(i)) {
+                Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
+                return true;
             }
 
-            return true;
-        } else {
-            switch (i) {
-                case 259:
-                    if (Screen.isControlDown()) {
+            if (Screen.isPaste(i)) {
+                if (this.editable) {
+                    this.write(Minecraft.getInstance().keyboardHandler.getClipboard());
+                }
+
+                return true;
+            } else if (Screen.isCut(i)) {
+                Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
+                if (this.editable) {
+                    this.write("");
+                }
+
+                return true;
+            } else {
+                switch (i) {
+                    case 259:
                         if (this.editable) {
-                            this.eraseWords(-1);
+                            this.m_3825263(-1);
                         }
-                    } else if (this.editable) {
-                        this.eraseCharacters(-1);
-                    }
 
-                    return true;
-                case 260:
-                case 264:
-                case 265:
-                case 266:
-                case 267:
-                default:
-                    return i != 256;
-                case 261:
-                    if (Screen.isControlDown()) {
+                        return true;
+                    case 260:
+                    case 264:
+                    case 265:
+                    case 266:
+                    case 267:
+                    default:
+                        return i != 256;
+                    case 261:
                         if (this.editable) {
-                            this.eraseWords(1);
+                            this.m_3825263(1);
                         }
-                    } else if (this.editable) {
-                        this.eraseCharacters(1);
-                    }
 
-                    return true;
-                case 262:
-                    if (Screen.isShiftDown()) {
+                        return true;
+                    case 262:
                         if (Screen.isControlDown()) {
-                            this.setSelectionEnd(this.getWordSkipPosition(1, this.getSelectionEnd()));
+                            this.setCursor(this.getWordSkipPosition(1));
                         } else {
-                            this.setSelectionEnd(this.getSelectionEnd() + 1);
+                            this.moveCursor(1);
                         }
-                    } else if (Screen.isControlDown()) {
-                        this.setCursor(this.getWordSkipPosition(1));
-                    } else {
-                        this.moveCursor(1);
-                    }
 
-                    return true;
-                case 263:
-                    if (Screen.isShiftDown()) {
+                        return true;
+                    case 263:
                         if (Screen.isControlDown()) {
-                            this.setSelectionEnd(this.getWordSkipPosition(-1, this.getSelectionEnd()));
+                            this.setCursor(this.getWordSkipPosition(-1));
                         } else {
-                            this.setSelectionEnd(this.getSelectionEnd() - 1);
+                            this.moveCursor(-1);
                         }
-                    } else if (Screen.isControlDown()) {
-                        this.setCursor(this.getWordSkipPosition(-1));
-                    } else {
-                        this.moveCursor(-1);
-                    }
 
-                    return true;
-                case 268:
-                    if (Screen.isShiftDown()) {
-                        this.setSelectionEnd(0);
-                    } else {
+                        return true;
+                    case 268:
                         this.setCursorToStart();
-                    }
-
-                    return true;
-                case 269:
-                    if (Screen.isShiftDown()) {
-                        this.setSelectionEnd(this.text.length());
-                    } else {
+                        return true;
+                    case 269:
                         this.setCursorToEnd();
-                    }
-
-                    return true;
+                        return true;
+                }
             }
+        } else {
+            return false;
         }
     }
 
@@ -419,7 +403,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
             }
 
             if (!string.isEmpty() && bl && l < string.length()) {
-                p = this.textRenderer.drawWithShadow(this.formatter.apply(string.substring(l), this.selectionStart), p, o, k);
+                this.textRenderer.drawWithShadow(this.formatter.apply(string.substring(l), this.selectionStart), p, o, k);
             }
 
             if (!bl3 && this.suggestion != null) {
@@ -536,25 +520,13 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
         this.editable = bl;
     }
 
-    public int getSelectionEnd() {
-        return this.selectionEnd;
-    }
-
     public int getInnerWidth() {
         return this.hasBorder() ? this.width - 8 : this.width;
     }
 
     public void setSelectionEnd(int i) {
         int j = this.text.length();
-        if (i > j) {
-            i = j;
-        }
-
-        if (i < 0) {
-            i = 0;
-        }
-
-        this.selectionEnd = i;
+        this.selectionEnd = MathHelper.clamp(i, 0, j);
         if (this.textRenderer != null) {
             if (this.firstCharacterIndex > j) {
                 this.firstCharacterIndex = j;
@@ -563,14 +535,14 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
             int k = this.getInnerWidth();
             String string = this.textRenderer.trim(this.text.substring(this.firstCharacterIndex), k);
             int l = string.length() + this.firstCharacterIndex;
-            if (i == this.firstCharacterIndex) {
+            if (this.selectionEnd == this.firstCharacterIndex) {
                 this.firstCharacterIndex = this.firstCharacterIndex - this.textRenderer.trim(this.text, k, true).length();
             }
 
-            if (i > l) {
-                this.firstCharacterIndex += i - l;
-            } else if (i <= this.firstCharacterIndex) {
-                this.firstCharacterIndex = this.firstCharacterIndex - (this.firstCharacterIndex - i);
+            if (this.selectionEnd > l) {
+                this.firstCharacterIndex = this.firstCharacterIndex + (this.selectionEnd - l);
+            } else if (this.selectionEnd <= this.firstCharacterIndex) {
+                this.firstCharacterIndex = this.firstCharacterIndex - (this.firstCharacterIndex - this.selectionEnd);
             }
 
             this.firstCharacterIndex = MathHelper.clamp(this.firstCharacterIndex, 0, j);
@@ -595,6 +567,10 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
 
     public int getScreenX(int i) {
         return i > this.text.length() ? this.x : this.x + this.textRenderer.getWidth(this.text.substring(0, i));
+    }
+
+    public void m_4623095(int i) {
+        this.x = i;
     }
 }
 

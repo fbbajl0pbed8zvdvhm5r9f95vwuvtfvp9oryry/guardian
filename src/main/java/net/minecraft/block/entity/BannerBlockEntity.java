@@ -68,6 +68,10 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return this.customName;
     }
 
+    public void m_2749655(Text text) {
+        this.customName = text;
+    }
+
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
@@ -116,6 +120,19 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     public static int getPatternCount(ItemStack itemStack) {
         NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         return nbtCompound != null && nbtCompound.contains("Patterns") ? nbtCompound.getList("Patterns", 10).size() : 0;
+    }
+
+    public static void removeLastPattern(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
+        if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
+            NbtList nbtList = nbtCompound.getList("Patterns", 10);
+            if (!nbtList.isEmpty()) {
+                nbtList.remove(nbtList.size() - 1);
+                if (nbtList.isEmpty()) {
+                    itemStack.removeNbt("BlockEntityTag");
+                }
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -168,19 +185,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         }
     }
 
-    public static void removeLastPattern(ItemStack itemStack) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
-        if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
-            NbtList nbtList = nbtCompound.getList("Patterns", 10);
-            if (!nbtList.isEmpty()) {
-                nbtList.remove(nbtList.size() - 1);
-                if (nbtList.isEmpty()) {
-                    itemStack.removeNbt("BlockEntityTag");
-                }
-            }
-        }
-    }
-
+    @Environment(EnvType.CLIENT)
     public ItemStack getPickItem(BlockState blockState) {
         ItemStack itemStack = new ItemStack(StandingBannerBlock.byColor(this.getBaseColor(() -> blockState)));
         if (this.patternsNbt != null && !this.patternsNbt.isEmpty()) {

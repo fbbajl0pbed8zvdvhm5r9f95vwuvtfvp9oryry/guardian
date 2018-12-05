@@ -1438,57 +1438,58 @@ public class Blocks {
     );
     public static final Block OBSERVER = register("observer", new ObserverBlock(Block.Properties.of(Material.STONE).strength(3.0F)));
     public static final Block SHULKER_BOX = register(
-        "shulker_box", new ShulkerBoxBlock(null, Block.Properties.of(Material.STONE, MapColor.PURPLE).strength(2.0F).dynamicShape())
+        "shulker_box", new ShulkerBoxBlock(null, Block.Properties.of(Material.f_9760903).strength(2.0F).dynamicShape())
     );
     public static final Block WHITE_SHULKER_BOX = register(
-        "white_shulker_box", new ShulkerBoxBlock(DyeColor.WHITE, Block.Properties.of(Material.STONE, MapColor.WHITE).strength(2.0F).dynamicShape())
+        "white_shulker_box", new ShulkerBoxBlock(DyeColor.WHITE, Block.Properties.of(Material.f_9760903, MapColor.WHITE).strength(2.0F).dynamicShape())
     );
     public static final Block ORANGE_SHULKER_BOX = register(
-        "orange_shulker_box", new ShulkerBoxBlock(DyeColor.ORANGE, Block.Properties.of(Material.STONE, MapColor.ORANGE).strength(2.0F).dynamicShape())
+        "orange_shulker_box", new ShulkerBoxBlock(DyeColor.ORANGE, Block.Properties.of(Material.f_9760903, MapColor.ORANGE).strength(2.0F).dynamicShape())
     );
     public static final Block MAGENTA_SHULKER_BOX = register(
-        "magenta_shulker_box", new ShulkerBoxBlock(DyeColor.MAGENTA, Block.Properties.of(Material.STONE, MapColor.MAGENTA).strength(2.0F).dynamicShape())
+        "magenta_shulker_box", new ShulkerBoxBlock(DyeColor.MAGENTA, Block.Properties.of(Material.f_9760903, MapColor.MAGENTA).strength(2.0F).dynamicShape())
     );
     public static final Block LIGHT_BLUE_SHULKER_BOX = register(
         "light_blue_shulker_box",
-        new ShulkerBoxBlock(DyeColor.LIGHT_BLUE, Block.Properties.of(Material.STONE, MapColor.LIGHT_BLUE).strength(2.0F).dynamicShape())
+        new ShulkerBoxBlock(DyeColor.LIGHT_BLUE, Block.Properties.of(Material.f_9760903, MapColor.LIGHT_BLUE).strength(2.0F).dynamicShape())
     );
     public static final Block YELLOW_SHULKER_BOX = register(
-        "yellow_shulker_box", new ShulkerBoxBlock(DyeColor.YELLOW, Block.Properties.of(Material.STONE, MapColor.YELLOW).strength(2.0F).dynamicShape())
+        "yellow_shulker_box", new ShulkerBoxBlock(DyeColor.YELLOW, Block.Properties.of(Material.f_9760903, MapColor.YELLOW).strength(2.0F).dynamicShape())
     );
     public static final Block LIME_SHULKER_BOX = register(
-        "lime_shulker_box", new ShulkerBoxBlock(DyeColor.LIME, Block.Properties.of(Material.STONE, MapColor.LIME).strength(2.0F).dynamicShape())
+        "lime_shulker_box", new ShulkerBoxBlock(DyeColor.LIME, Block.Properties.of(Material.f_9760903, MapColor.LIME).strength(2.0F).dynamicShape())
     );
     public static final Block PINK_SHULKER_BOX = register(
-        "pink_shulker_box", new ShulkerBoxBlock(DyeColor.PINK, Block.Properties.of(Material.STONE, MapColor.PINK).strength(2.0F).dynamicShape())
+        "pink_shulker_box", new ShulkerBoxBlock(DyeColor.PINK, Block.Properties.of(Material.f_9760903, MapColor.PINK).strength(2.0F).dynamicShape())
     );
     public static final Block GRAY_SHULKER_BOX = register(
-        "gray_shulker_box", new ShulkerBoxBlock(DyeColor.GRAY, Block.Properties.of(Material.STONE, MapColor.GRAY).strength(2.0F).dynamicShape())
+        "gray_shulker_box", new ShulkerBoxBlock(DyeColor.GRAY, Block.Properties.of(Material.f_9760903, MapColor.GRAY).strength(2.0F).dynamicShape())
     );
     public static final Block SILVER_SHULKER_BOX = register(
-        "light_gray_shulker_box", new ShulkerBoxBlock(DyeColor.SILVER, Block.Properties.of(Material.STONE, MapColor.LIGHT_GRAY).strength(2.0F).dynamicShape())
+        "light_gray_shulker_box",
+        new ShulkerBoxBlock(DyeColor.SILVER, Block.Properties.of(Material.f_9760903, MapColor.LIGHT_GRAY).strength(2.0F).dynamicShape())
     );
     public static final Block CYAN_SHULKER_BOX = register(
-        "cyan_shulker_box", new ShulkerBoxBlock(DyeColor.CYAN, Block.Properties.of(Material.STONE, MapColor.CYAN).strength(2.0F).dynamicShape())
+        "cyan_shulker_box", new ShulkerBoxBlock(DyeColor.CYAN, Block.Properties.of(Material.f_9760903, MapColor.CYAN).strength(2.0F).dynamicShape())
     );
     public static final Block PURPLE_SHULKER_BOX = register(
         "purple_shulker_box",
-        new ShulkerBoxBlock(DyeColor.PURPLE, Block.Properties.of(Material.STONE, MapColor.PURPLE_TERRACOTTA).strength(2.0F).dynamicShape())
+        new ShulkerBoxBlock(DyeColor.PURPLE, Block.Properties.of(Material.f_9760903, MapColor.PURPLE_TERRACOTTA).strength(2.0F).dynamicShape())
     );
     public static final Block BLUE_SHULKER_BOX = register(
-        "blue_shulker_box", new ShulkerBoxBlock(DyeColor.BLUE, Block.Properties.of(Material.STONE, MapColor.BLUE).strength(2.0F).dynamicShape())
+        "blue_shulker_box", new ShulkerBoxBlock(DyeColor.BLUE, Block.Properties.of(Material.f_9760903, MapColor.BLUE).strength(2.0F).dynamicShape())
     );
     public static final Block BROWN_SHULKER_BOX = register(
-        "brown_shulker_box", new ShulkerBoxBlock(DyeColor.BROWN, Block.Properties.of(Material.STONE, MapColor.BROWN).strength(2.0F).dynamicShape())
+        "brown_shulker_box", new ShulkerBoxBlock(DyeColor.BROWN, Block.Properties.of(Material.f_9760903, MapColor.BROWN).strength(2.0F).dynamicShape())
     );
     public static final Block GREEN_SHULKER_BOX = register(
-        "green_shulker_box", new ShulkerBoxBlock(DyeColor.GREEN, Block.Properties.of(Material.STONE, MapColor.GREEN).strength(2.0F).dynamicShape())
+        "green_shulker_box", new ShulkerBoxBlock(DyeColor.GREEN, Block.Properties.of(Material.f_9760903, MapColor.GREEN).strength(2.0F).dynamicShape())
     );
     public static final Block RED_SHULKER_BOX = register(
-        "red_shulker_box", new ShulkerBoxBlock(DyeColor.RED, Block.Properties.of(Material.STONE, MapColor.RED).strength(2.0F).dynamicShape())
+        "red_shulker_box", new ShulkerBoxBlock(DyeColor.RED, Block.Properties.of(Material.f_9760903, MapColor.RED).strength(2.0F).dynamicShape())
     );
     public static final Block BLACK_SHULKER_BOX = register(
-        "black_shulker_box", new ShulkerBoxBlock(DyeColor.BLACK, Block.Properties.of(Material.STONE, MapColor.BLACK).strength(2.0F).dynamicShape())
+        "black_shulker_box", new ShulkerBoxBlock(DyeColor.BLACK, Block.Properties.of(Material.f_9760903, MapColor.BLACK).strength(2.0F).dynamicShape())
     );
     public static final Block WHITE_GLAZED_TERRACOTTA = register(
         "white_glazed_terracotta", new GlazedTerracottaBlock(Block.Properties.of(Material.STONE, DyeColor.WHITE).strength(1.4F))
@@ -1915,6 +1916,9 @@ public class Blocks {
     public static final Block BELL = register("bell", new BellBlock(Block.Properties.of(Material.IRON, MapColor.GOLD).strength(5.0F).sounds(BlockSounds.ANVIL)));
     public static final Block LANTERN = register(
         "lantern", new LanternBlock(Block.Properties.of(Material.IRON).strength(3.5F).sounds(BlockSounds.METAL).lightLevel(15))
+    );
+    public static final Block SWEET_BERRY_BUSH = register(
+        "sweet_berry_bush", new BerryBushBlock(Block.Properties.of(Material.PLANT).ticksRandomly().noCollision())
     );
     public static final Block STRUCTURE_BLOCK = register(
         "structure_block", new StructureBlock(Block.Properties.of(Material.IRON, MapColor.LIGHT_GRAY).strength(-1.0F, 3600000.0F).m_3557228())

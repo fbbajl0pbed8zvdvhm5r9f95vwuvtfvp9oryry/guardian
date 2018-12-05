@@ -313,7 +313,7 @@ public class AreaEffectCloudEntity extends Entity {
     @Nullable
     public LivingEntity getOwner() {
         if (this.owner == null && this.ownerUuid != null && this.world instanceof ServerWorld) {
-            Entity entity = ((ServerWorld)this.world).getEntity(this.ownerUuid);
+            Entity entity = this.world.getEntity(this.ownerUuid);
             if (entity instanceof LivingEntity) {
                 this.owner = (LivingEntity)entity;
             }

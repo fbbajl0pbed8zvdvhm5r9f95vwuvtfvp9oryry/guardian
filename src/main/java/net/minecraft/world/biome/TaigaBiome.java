@@ -287,6 +287,10 @@ public final class TaigaBiome extends Biome {
             )
         );
         this.addFeature(
+            GenerationStep.Decoration.VEGETAL_DECORATION,
+            configureFeature(Feature.f_6261781, Configuration.NONE, FeatureDecorator.f_0467156, new CountDecoratorConfiguration(1))
+        );
+        this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
             configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
         );

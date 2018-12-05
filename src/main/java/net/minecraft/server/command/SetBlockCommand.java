@@ -10,11 +10,11 @@ import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.command.argument.BlockArgument;
 import net.minecraft.command.argument.BlockInput;
 import net.minecraft.command.argument.BlockPosArgument;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.Clearable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.structure.StructureBox;
 
@@ -95,10 +95,7 @@ public class SetBlockCommand {
             bl = !blockInput.getState().isAir();
         } else {
             BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
-            if (blockEntity instanceof Inventory) {
-                ((Inventory)blockEntity).clear();
-            }
-
+            Clearable.clearObject(blockEntity);
             bl = true;
         }
 

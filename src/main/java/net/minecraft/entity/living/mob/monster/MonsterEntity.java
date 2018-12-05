@@ -30,12 +30,15 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     @Override
     public void mobTick() {
         this.updateArmSwing();
+        this.m_5632965();
+        super.mobTick();
+    }
+
+    protected void m_5632965() {
         float f = this.getBrightness();
         if (f > 0.5F) {
             this.farFromPlayerTicks += 2;
         }
-
-        super.mobTick();
     }
 
     @Override

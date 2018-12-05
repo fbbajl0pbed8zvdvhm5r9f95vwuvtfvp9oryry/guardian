@@ -1007,6 +1007,106 @@ public class C_8601446 implements Consumer<BiConsumer<Identifier, LootTable.C_77
                 )
         );
         biConsumer.accept(
+            BuiltInLootTables.f_8745731,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(RandomNumberBounds.between(1.0F, 5.0F))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.CLAY_BALL).m_3937490(1).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(ItemLootEntry.m_5494999(Items.FLOWER_POT).m_3937490(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Blocks.STONE).m_3937490(2))
+                        .m_1067004(ItemLootEntry.m_5494999(Blocks.STONE_BRICKS).m_3937490(2))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.BREAD).m_3937490(4).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 4.0F)))
+                        )
+                        .m_1067004(ItemLootEntry.m_5494999(Items.YELLOW_DYE).m_3937490(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Blocks.SMOOTH_STONE).m_3937490(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.EMERALD).m_3937490(1))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.f_4122510,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(RandomNumberBounds.between(1.0F, 5.0F))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.IRON_INGOT)
+                                .m_3937490(2)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.BREAD).m_3937490(4).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 4.0F)))
+                        )
+                        .m_1067004(ItemLootEntry.m_5494999(Items.IRON_HELMET).m_3937490(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.EMERALD).m_3937490(1))
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.f_6915446,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(RandomNumberBounds.between(1.0F, 5.0F))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Blocks.WHITE_WOOL)
+                                .m_3937490(6)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 8.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Blocks.BLACK_WOOL)
+                                .m_3937490(3)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Blocks.GRAY_WOOL)
+                                .m_3937490(2)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Blocks.BROWN_WOOL)
+                                .m_3937490(2)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Blocks.LIGHT_GRAY_WOOL)
+                                .m_3937490(2)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(ItemLootEntry.m_5494999(Items.EMERALD).m_3937490(1))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.SHEARS).m_3937490(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.WHEAT).m_3937490(6).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 6.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
+            BuiltInLootTables.f_1007073,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(RandomNumberBounds.between(1.0F, 5.0F))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.EMERALD).m_3937490(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.PORKCHOP).m_3937490(6).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.WHEAT).m_3937490(6).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.BEEF).m_3937490(6).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.MUTTON).m_3937490(6).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.COAL).m_3937490(3).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
             BuiltInLootTables.f_3575988,
             LootTable.m_5881852()
                 .m_0503544(
@@ -1123,7 +1223,7 @@ public class C_8601446 implements Consumer<BiConsumer<Identifier, LootTable.C_77
                                 .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 5.0F)))
                         )
                         .m_1067004(
-                            ItemLootEntry.m_5494999(Items.EMERALD).m_3937490(2).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 7.0F)))
+                            ItemLootEntry.m_5494999(Items.EMERALD).m_3937490(2).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 4.0F)))
                         )
                         .m_1067004(
                             ItemLootEntry.m_5494999(Blocks.ACACIA_SAPLING)

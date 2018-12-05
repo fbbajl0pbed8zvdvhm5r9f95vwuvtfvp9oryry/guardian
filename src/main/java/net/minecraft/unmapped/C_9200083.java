@@ -5,12 +5,14 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.saveddata.SavedData;
@@ -78,7 +80,7 @@ public class C_9200083 extends SavedData {
             Entry<PlayerEntity, Integer> entry = iterator.next();
             PlayerEntity playerEntity = entry.getKey();
             int i = entry.getValue();
-            if (m_8367946(village, playerEntity)) {
+            if (!this.m_2726405() && m_8367946(village, playerEntity)) {
                 this.m_7813885(village, playerEntity);
             }
 
@@ -89,8 +91,19 @@ public class C_9200083 extends SavedData {
         }
     }
 
-    public static boolean m_8367946(Village village, PlayerEntity playerEntity) {
-        return village.m_8453347(new BlockPos(playerEntity.x, playerEntity.y, playerEntity.z), 24);
+    public static boolean m_9047128(C_3095931 c_3095931, C_1227692 c_1227692) {
+        return c_3095931.isAlive()
+            && !c_3095931.removed
+            && c_3095931.getDespawnTimer() <= 2400
+            && c_3095931.world.getDimension().getType() == c_1227692.m_4278414().getDimension().getType();
+    }
+
+    private boolean m_2726405() {
+        return this.f_0533156 != null && this.f_0533156.getDifficulty() == Difficulty.PEACEFUL;
+    }
+
+    public static boolean m_8367946(Village village, LivingEntity livingEntity) {
+        return village.m_8453347(new BlockPos(livingEntity.x, livingEntity.y, livingEntity.z), 24);
     }
 
     public void m_1484245(PlayerEntity playerEntity) {

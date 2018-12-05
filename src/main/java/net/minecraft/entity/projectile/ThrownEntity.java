@@ -275,7 +275,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     @Nullable
     public LivingEntity getThrower() {
         if (this.thrower == null && this.throwerUuid != null && this.world instanceof ServerWorld) {
-            Entity entity = ((ServerWorld)this.world).getEntity(this.throwerUuid);
+            Entity entity = this.world.getEntity(this.throwerUuid);
             if (entity instanceof LivingEntity) {
                 this.thrower = (LivingEntity)entity;
             } else {

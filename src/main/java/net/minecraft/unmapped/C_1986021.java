@@ -12,7 +12,7 @@ import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.village.Village;
 
 public class C_1986021<T extends C_3095931> extends Goal {
-    private T f_9688929;
+    private final T f_9688929;
 
     public C_1986021(T c_3095931) {
         this.f_9688929 = c_3095931;
@@ -67,7 +67,11 @@ public class C_1986021<T extends C_3095931> extends Goal {
         if (village != null) {
             List<C_3095931> list = this.f_9688929
                 .world
-                .getEntities(C_3095931.class, box == null ? this.f_9688929.getShape().expand(16.0) : box, c_3095931x -> !c_3095931x.m_7319228());
+                .getEntities(
+                    C_3095931.class,
+                    box == null ? this.f_9688929.getShape().expand(16.0) : box,
+                    c_3095931x -> !c_3095931x.m_7319228() && C_9200083.m_9047128(c_3095931x, c_1227692)
+                );
             set.addAll(list);
 
             for (C_3095931 c_3095931 : set) {

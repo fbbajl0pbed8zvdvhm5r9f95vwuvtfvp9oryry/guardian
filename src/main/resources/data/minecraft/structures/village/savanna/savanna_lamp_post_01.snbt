@@ -1,0 +1,12 @@
+{
+    size: [1, 2, 1],
+    data: [
+        {pos: [0, 0, 0], state: "minecraft:acacia_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
+        {pos: [0, 1, 0], state: "minecraft:torch"}
+    ],
+    entities: [],
+    palette: [
+        "minecraft:acacia_fence{east:false,waterlogged:false,south:false,north:false,west:false}",
+        "minecraft:torch"
+    ]
+}

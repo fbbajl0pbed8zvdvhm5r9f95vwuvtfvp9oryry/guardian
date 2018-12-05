@@ -22,12 +22,12 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.unmapped.Clearable;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -190,10 +190,7 @@ public class StructureTemplate {
                     BlockState blockState = structureBlock.state.mirror(structurePlaceSettings.getMirror()).rotate(structurePlaceSettings.getRotation());
                     if (structureBlock.nbt != null) {
                         BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos2);
-                        if (blockEntity instanceof Inventory) {
-                            ((Inventory)blockEntity).clear();
-                        }
-
+                        Clearable.clearObject(blockEntity);
                         worldAccess.setBlockState(blockPos2, Blocks.BARRIER.defaultState(), 4);
                     }
 
@@ -561,7 +558,7 @@ public class StructureTemplate {
 
                 for (int l = 1; l < this.blocks.size(); l++) {
                     StructureTemplate.SimplePalette simplePalette2 = list.get(l);
-                    simplePalette2.addMapping(this.blocks.get(j).get(j).state, k);
+                    simplePalette2.addMapping(this.blocks.get(l).get(j).state, k);
                 }
             }
 

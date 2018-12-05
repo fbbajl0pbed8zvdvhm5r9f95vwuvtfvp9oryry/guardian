@@ -1,6 +1,5 @@
 package net.minecraft.unmapped;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -10,15 +9,11 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.gen.loot.LootContext;
-import net.minecraft.world.gen.loot.LootContextParameters;
 
 public abstract class C_4305217 extends BlockWithBlockEntity {
     private final DyeColor f_0696320;
-    public static final Identifier f_2656875 = new Identifier("self");
 
     protected C_4305217(DyeColor dyeColor, Block.Properties properties) {
         super(properties);
@@ -42,17 +37,6 @@ public abstract class C_4305217 extends BlockWithBlockEntity {
         return blockEntity instanceof BannerBlockEntity
             ? ((BannerBlockEntity)blockEntity).getPickItem(blockState)
             : super.getPickItem(blockView, blockPos, blockState);
-    }
-
-    @Override
-    public List<ItemStack> getDropItems(BlockState blockState, LootContext.Builder builder) {
-        BlockEntity blockEntity = builder.getOptionalParameter(LootContextParameters.BLOCK_ENTITY);
-        if (blockEntity instanceof BannerBlockEntity) {
-            BannerBlockEntity bannerBlockEntity = (BannerBlockEntity)blockEntity;
-            builder = builder.setDynamicDrop(f_2656875, (lootContext, consumer) -> consumer.accept(bannerBlockEntity.getPickItem(blockState)));
-        }
-
-        return super.getDropItems(blockState, builder);
     }
 
     public DyeColor m_6707583() {

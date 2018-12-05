@@ -371,7 +371,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    public void onCobwebCollision() {
+    public void onCobwebCollision(BlockState blockState, float f, float g, float h) {
     }
 
     @Override

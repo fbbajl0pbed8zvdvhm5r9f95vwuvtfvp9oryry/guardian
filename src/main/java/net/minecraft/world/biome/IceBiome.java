@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.unmapped.C_3146632;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.carver.AbstractWorldCarver;
@@ -44,6 +45,7 @@ public final class IceBiome extends Biome {
                 .setWaterFogColor(329011)
                 .setParent(null)
         );
+        this.addStructure(Feature.f_3430537, new C_3146632("village/snowy/town_centers", 6));
         this.addStructure(Feature.IGLOO, Configuration.NONE);
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, Configuration.NONE);

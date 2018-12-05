@@ -14,6 +14,7 @@ import net.minecraft.advancement.criterion.ItemPredicate;
 import net.minecraft.advancement.criterion.NumberPredicate;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.BeetrootsBlock;
+import net.minecraft.block.BerryBushBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.BushBlock;
@@ -22,13 +23,11 @@ import net.minecraft.block.CocoaBlock;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.NetherWartBlock;
-import net.minecraft.block.PlayerFloorSkullBlock;
 import net.minecraft.block.PotatoesBlock;
 import net.minecraft.block.SeaPickleBlock;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.SnowLayerBlock;
-import net.minecraft.block.StandingBannerBlock;
 import net.minecraft.block.StemBlock;
 import net.minecraft.block.TntBlock;
 import net.minecraft.block.WheatBlock;
@@ -204,13 +203,7 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
             );
     }
 
-    private static LootTable.C_7790605 m_1611341(Block block, Identifier identifier) {
-        return m_3229080(
-            block, LootTable.m_5881852().m_0503544(LootPool.m_1751991().m_1978498(C_8416772.m_4862033(1)).m_1067004(C_4516181.m_2555964(identifier)))
-        );
-    }
-
-    private static LootTable.C_7790605 m_2621657(Block block) {
+    private static LootTable.C_7790605 m_0086745(Block block) {
         return LootTable.m_5881852()
             .m_0503544(
                 m_2437258(
@@ -220,7 +213,29 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
                         .m_1067004(
                             ItemLootEntry.m_5494999(block)
                                 .m_3536775(C_1686718.m_1610405(C_1686718.C_1099333.f_2801309))
+                                .m_3536775(
+                                    C_2678349.m_2391877(C_2678349.C_1106435.f_0822108)
+                                        .m_5928329("Lock", "BlockEntityTag.Lock")
+                                        .m_5928329("LootTable", "BlockEntityTag.LootTable")
+                                        .m_5928329("LootTableSeed", "BlockEntityTag.LootTableSeed")
+                                )
                                 .m_3536775(C_4751074.m_3076380().m_4597537(C_4516181.m_2555964(ShulkerBoxBlock.f_9006369)))
+                        )
+                )
+            );
+    }
+
+    private static LootTable.C_7790605 m_8616849(Block block) {
+        return LootTable.m_5881852()
+            .m_0503544(
+                m_2437258(
+                    block,
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(block)
+                                .m_3536775(C_1686718.m_1610405(C_1686718.C_1099333.f_2801309))
+                                .m_3536775(C_2678349.m_2391877(C_2678349.C_1106435.f_0822108).m_5928329("Patterns", "BlockEntityTag.Patterns"))
                         )
                 )
             );
@@ -864,40 +879,53 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
         this.m_0222726(Blocks.STONECUTTER, C_2823217::m_0195010);
         this.m_0222726(Blocks.BELL, C_2823217::m_9364358);
         this.m_0222726(Blocks.LANTERN, C_2823217::m_9364358);
-        this.m_0222726(Blocks.SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.BLACK_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.BLUE_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.BROWN_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.CYAN_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.GRAY_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.GREEN_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.LIGHT_BLUE_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.SILVER_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.LIME_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.MAGENTA_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.ORANGE_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.PINK_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.PURPLE_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.RED_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.WHITE_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.YELLOW_SHULKER_BOX, C_2823217::m_2621657);
-        this.m_0222726(Blocks.BLACK_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.BLUE_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.BROWN_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.CYAN_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.GRAY_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.GREEN_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.LIGHT_BLUE_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.LIGHT_GRAY_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.LIME_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.MAGENTA_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.ORANGE_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.PINK_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.PURPLE_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.RED_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.WHITE_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.YELLOW_BANNER, blockx -> m_1611341(blockx, StandingBannerBlock.f_2656875));
-        this.m_0222726(Blocks.PLAYER_HEAD, blockx -> m_1611341(blockx, PlayerFloorSkullBlock.f_6077848));
+        this.m_0222726(Blocks.SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.BLACK_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.BLUE_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.BROWN_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.CYAN_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.GRAY_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.GREEN_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.LIGHT_BLUE_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.SILVER_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.LIME_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.MAGENTA_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.ORANGE_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.PINK_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.PURPLE_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.RED_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.WHITE_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.YELLOW_SHULKER_BOX, C_2823217::m_0086745);
+        this.m_0222726(Blocks.BLACK_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.BLUE_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.BROWN_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.CYAN_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.GRAY_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.GREEN_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.LIGHT_BLUE_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.LIGHT_GRAY_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.LIME_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.MAGENTA_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.ORANGE_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.PINK_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.PURPLE_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.RED_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.WHITE_BANNER, C_2823217::m_8616849);
+        this.m_0222726(Blocks.YELLOW_BANNER, C_2823217::m_8616849);
+        this.m_0222726(
+            Blocks.PLAYER_HEAD,
+            blockx -> LootTable.m_5881852()
+                .m_0503544(
+                    m_2437258(
+                        blockx,
+                        LootPool.m_1751991()
+                            .m_1978498(C_8416772.m_4862033(1))
+                            .m_1067004(
+                                ItemLootEntry.m_5494999(blockx).m_3536775(C_2678349.m_2391877(C_2678349.C_1106435.f_0822108).m_5928329("Owner", "SkullOwner"))
+                            )
+                    )
+                )
+        );
         this.m_0222726(Blocks.BIRCH_LEAVES, blockx -> m_3297809(blockx, Blocks.BIRCH_SAPLING, f_7312667));
         this.m_0222726(Blocks.ACACIA_LEAVES, blockx -> m_3297809(blockx, Blocks.ACACIA_SAPLING, f_7312667));
         this.m_0222726(Blocks.JUNGLE_LEAVES, blockx -> m_3297809(blockx, Blocks.JUNGLE_SAPLING, f_8370086));
@@ -938,6 +966,27 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
                         LootPool.m_1751991()
                             .m_3259801(c_46308984)
                             .m_1067004(ItemLootEntry.m_5494999(Items.POISONOUS_POTATO).m_3259801(RandomChanceCondition.m_7878467(0.02F)))
+                    )
+            )
+        );
+        this.m_0222726(
+            Blocks.SWEET_BERRY_BUSH,
+            blockx -> m_3229080(
+                blockx,
+                LootTable.m_5881852()
+                    .m_0503544(
+                        LootPool.m_1751991()
+                            .m_3259801(C_6865611.m_5085280(Blocks.SWEET_BERRY_BUSH).m_8940967(BerryBushBlock.AGE, 3))
+                            .m_1067004(ItemLootEntry.m_5494999(Items.SWEET_BERRIES))
+                            .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(2.0F, 3.0F)))
+                            .m_3536775(C_9352069.m_1951026(Enchantments.FORTUNE))
+                    )
+                    .m_0503544(
+                        LootPool.m_1751991()
+                            .m_3259801(C_6865611.m_5085280(Blocks.SWEET_BERRY_BUSH).m_8940967(BerryBushBlock.AGE, 2))
+                            .m_1067004(ItemLootEntry.m_5494999(Items.SWEET_BERRIES))
+                            .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 2.0F)))
+                            .m_3536775(C_9352069.m_1951026(Enchantments.FORTUNE))
                     )
             )
         );

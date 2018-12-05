@@ -18,6 +18,7 @@ import net.minecraft.unmapped.C_0546124;
 import net.minecraft.unmapped.C_1686718;
 import net.minecraft.unmapped.C_2036903;
 import net.minecraft.unmapped.C_2363830;
+import net.minecraft.unmapped.C_2678349;
 import net.minecraft.unmapped.C_4454841;
 import net.minecraft.unmapped.C_4751074;
 import net.minecraft.unmapped.C_5859706;
@@ -108,6 +109,7 @@ public class LootItemFunctions {
         registerSerializer(new C_2363830.C_6031240());
         registerSerializer(new C_2036903.C_6970688());
         registerSerializer(new C_6787792.C_7457762());
+        registerSerializer(new C_2678349.C_9316872());
     }
 
     public static class Serializer implements JsonDeserializer<LootItemCondition>, JsonSerializer<LootItemCondition> {

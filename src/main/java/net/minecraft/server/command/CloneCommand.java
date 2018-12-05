@@ -15,12 +15,12 @@ import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.BlockPredicateArgument;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.Clearable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.structure.StructureBox;
 
@@ -275,10 +275,7 @@ public class CloneCommand {
             if (mode == CloneCommand.Mode.MOVE) {
                 for (BlockPos blockPos8 : deque) {
                     BlockEntity blockEntity2 = serverWorld.getBlockEntity(blockPos8);
-                    if (blockEntity2 instanceof Inventory) {
-                        ((Inventory)blockEntity2).clear();
-                    }
-
+                    Clearable.clearObject(blockEntity2);
                     serverWorld.setBlockState(blockPos8, Blocks.BARRIER.defaultState(), 2);
                 }
 
@@ -295,10 +292,7 @@ public class CloneCommand {
 
             for (CloneCommand.ClonedBlock clonedBlock : list5) {
                 BlockEntity blockEntity3 = serverWorld.getBlockEntity(clonedBlock.dstPos);
-                if (blockEntity3 instanceof Inventory) {
-                    ((Inventory)blockEntity3).clear();
-                }
-
+                Clearable.clearObject(blockEntity3);
                 serverWorld.setBlockState(clonedBlock.dstPos, Blocks.BARRIER.defaultState(), 2);
             }
 

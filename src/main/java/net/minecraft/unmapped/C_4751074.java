@@ -42,7 +42,8 @@ public class C_4751074 extends LootItemFunction {
             .forEach(lootPoolEntry -> lootPoolEntry.expand(lootContext, c_2686562 -> c_2686562.m_9680062(LootTable.m_5439937(defaultedList::add), lootContext)));
         NbtCompound nbtCompound = new NbtCompound();
         InventoryHelper.toNbt(nbtCompound, defaultedList);
-        itemStack.getOrCreateNbt().put("BlockEntityTag", nbtCompound);
+        NbtCompound nbtCompound2 = itemStack.getOrCreateNbt();
+        nbtCompound2.put("BlockEntityTag", nbtCompound.merge(nbtCompound2.getCompound("BlockEntityTag")));
         return itemStack;
     }
 
