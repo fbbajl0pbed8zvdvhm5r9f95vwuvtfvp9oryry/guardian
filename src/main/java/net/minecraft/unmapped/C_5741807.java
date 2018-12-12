@@ -75,7 +75,7 @@ public class C_5741807 extends InventoryMenu {
 
                 C_5741807.this.f_0600436.setItem(0, ItemStack.EMPTY);
                 C_5741807.this.f_0600436.setItem(1, ItemStack.EMPTY);
-                world.doEvent(1043, blockPos, 0);
+                world.doEvent(1042, blockPos, 0);
                 return itemStack;
             }
 

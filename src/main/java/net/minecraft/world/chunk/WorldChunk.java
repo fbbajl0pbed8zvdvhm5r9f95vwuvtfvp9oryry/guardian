@@ -833,7 +833,7 @@ public class WorldChunk implements ChunkAccess {
     }
 
     @Override
-    public void setSource(ChunkSource chunkSource) {
+    public void m_0379505(C_5079592 c_5079592) {
     }
 
     @Override

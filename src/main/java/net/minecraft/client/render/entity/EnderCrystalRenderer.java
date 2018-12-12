@@ -14,8 +14,8 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class EnderCrystalRenderer extends EntityRenderer<EnderCrystalEntity> {
     private static final Identifier ENDER_CRYSTAL_LOCATION = new Identifier("textures/entity/end_crystal/end_crystal.png");
-    private final Model model = new EnderCrystalModel(0.0F, true);
-    private final Model modelWithBase = new EnderCrystalModel(0.0F, false);
+    private final Model<EnderCrystalEntity> model = new EnderCrystalModel<>(0.0F, true);
+    private final Model<EnderCrystalEntity> modelWithBase = new EnderCrystalModel<>(0.0F, false);
 
     public EnderCrystalRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);

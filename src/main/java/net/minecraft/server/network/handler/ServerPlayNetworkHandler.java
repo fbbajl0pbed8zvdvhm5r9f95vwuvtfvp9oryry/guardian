@@ -38,7 +38,6 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.BeaconMenu;
-import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -118,6 +117,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_8588874;
 import net.minecraft.unmapped.C_8654054;
+import net.minecraft.unmapped.C_9208451;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
@@ -399,6 +399,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             this.player.getRecipeBook().setFilteringCraftable(recipeBookUpdateC2SPacket.isFilteringCraftable());
             this.player.getRecipeBook().setFurnaceGuiOpen(recipeBookUpdateC2SPacket.isFurnaceGuiOpen());
             this.player.getRecipeBook().setFurnaceFilteringCraftable(recipeBookUpdateC2SPacket.isFurnaceFilteringCraftable());
+            this.player.getRecipeBook().m_5796094(recipeBookUpdateC2SPacket.m_5381862());
+            this.player.getRecipeBook().m_7944264(recipeBookUpdateC2SPacket.m_7611388());
+            this.player.getRecipeBook().m_7012081(recipeBookUpdateC2SPacket.m_6580952());
+            this.player.getRecipeBook().m_5200571(recipeBookUpdateC2SPacket.m_6341094());
         }
     }
 
@@ -1299,7 +1303,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         this.player.updateLastActionTime();
         if (!this.player.isSpectator() && this.player.menu.networkId == placeRecipeC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
             Recipe recipe = this.server.getCraftingManager().getRecipe(placeRecipeC2SPacket.getRecipe());
-            if (this.player.menu instanceof FurnaceMenu) {
+            if (this.player.menu instanceof C_9208451) {
                 new C_8654054().clickRecipe(this.player, recipe, placeRecipeC2SPacket.hasShiftDown());
             } else {
                 new RecipePlacementHelper().clickRecipe(this.player, recipe, placeRecipeC2SPacket.hasShiftDown());

@@ -4,6 +4,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.unmapped.C_5886288;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.carver.AbstractWorldCarver;
@@ -13,7 +14,6 @@ import net.minecraft.world.gen.feature.LiquidFallConfiguration;
 import net.minecraft.world.gen.feature.LiquidPocketConfiguration;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 import net.minecraft.world.gen.feature.VeinConfiguration;
-import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceRangeDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.CountDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.CountRangeDecoratorConfiguration;
@@ -47,18 +47,7 @@ public final class HellBiome extends Biome {
                 new CountRangeDecoratorConfiguration(20, 8, 16, 256)
             )
         );
-        this.addFeature(
-            GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(
-                Feature.BUSH, new BushConfiguration(Blocks.BROWN_MUSHROOM.defaultState()), FeatureDecorator.f_1582764, new ChanceDecoratorConfiguration(4)
-            )
-        );
-        this.addFeature(
-            GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(
-                Feature.BUSH, new BushConfiguration(Blocks.RED_MUSHROOM.defaultState()), FeatureDecorator.f_1582764, new ChanceDecoratorConfiguration(8)
-            )
-        );
+        C_5886288.m_9333235(this);
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_DECORATION,
             configureFeature(Feature.FORTRESS, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)

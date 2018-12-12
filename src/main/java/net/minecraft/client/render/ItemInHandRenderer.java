@@ -229,7 +229,7 @@ public class ItemInHandRenderer {
         GlStateManager.rotatef(200.0F, 1.0F, 0.0F, 0.0F);
         GlStateManager.rotatef(h * -135.0F, 0.0F, 1.0F, 0.0F);
         GlStateManager.translatef(h * 5.6F, 0.0F, 0.0F);
-        PlayerRenderer playerRenderer = (PlayerRenderer)this.dispatcher.<ClientPlayerEntity>getRenderer(clientPlayerEntity);
+        PlayerRenderer playerRenderer = this.dispatcher.getRenderer(clientPlayerEntity);
         GlStateManager.disableCull();
         if (bl) {
             playerRenderer.renderRightHand(clientPlayerEntity);

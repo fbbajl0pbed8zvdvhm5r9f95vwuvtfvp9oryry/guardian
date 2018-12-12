@@ -30,26 +30,22 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 
 @Environment(EnvType.CLIENT)
-public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
+public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity, PlayerModel<ClientPlayerEntity>> {
     public PlayerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         this(entityRenderDispatcher, false);
     }
 
     public PlayerRenderer(EntityRenderDispatcher entityRenderDispatcher, boolean bl) {
-        super(entityRenderDispatcher, new PlayerModel(0.0F, bl), 0.5F);
-        this.addLayer(new ArmorLayer(this));
-        this.addLayer(new ItemInHandLayer(this));
-        this.addLayer(new StuckArrowLayer(this));
+        super(entityRenderDispatcher, new PlayerModel<>(0.0F, bl), 0.5F);
+        this.addLayer(new ArmorLayer<>(this, new HumanoidModel(0.5F), new HumanoidModel(1.0F)));
+        this.addLayer(new ItemInHandLayer<>(this));
+        this.addLayer(new StuckArrowLayer<>(this));
         this.addLayer(new Deadmou5Layer(this));
         this.addLayer(new CapeLayer(this));
-        this.addLayer(new WornSkullLayer(this.getModel().head));
-        this.addLayer(new ElytraLayer(this));
-        this.addLayer(new ParrotOnShoulderLayer(entityRenderDispatcher));
-        this.addLayer(new SpinAttackLayer(this));
-    }
-
-    public PlayerModel getModel() {
-        return (PlayerModel)super.getModel();
+        this.addLayer(new WornSkullLayer<>(this));
+        this.addLayer(new ElytraLayer<>(this));
+        this.addLayer(new ParrotOnShoulderLayer<>(this));
+        this.addLayer(new SpinAttackLayer<>(this));
     }
 
     public void render(ClientPlayerEntity clientPlayerEntity, double d, double e, double f, float g, float h) {
@@ -67,7 +63,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
     }
 
     private void setModelStatus(ClientPlayerEntity clientPlayerEntity) {
-        PlayerModel playerModel = this.getModel();
+        PlayerModel<ClientPlayerEntity> playerModel = this.getModel();
         if (clientPlayerEntity.isSpectator()) {
             playerModel.setVisible(false);
             playerModel.head.visible = true;
@@ -156,13 +152,13 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         float f = 1.0F;
         GlStateManager.color3f(1.0F, 1.0F, 1.0F);
         float g = 0.0625F;
-        PlayerModel playerModel = this.getModel();
+        PlayerModel<ClientPlayerEntity> playerModel = this.getModel();
         this.setModelStatus(clientPlayerEntity);
         GlStateManager.enableBlend();
         playerModel.attackAnimationProgress = 0.0F;
         playerModel.sneaking = false;
         playerModel.swimAmount = 0.0F;
-        playerModel.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, clientPlayerEntity);
+        playerModel.setup(clientPlayerEntity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
         playerModel.rightArm.rotationX = 0.0F;
         playerModel.rightArm.render(0.0625F);
         playerModel.rightSleeve.rotationX = 0.0F;
@@ -174,13 +170,13 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         float f = 1.0F;
         GlStateManager.color3f(1.0F, 1.0F, 1.0F);
         float g = 0.0625F;
-        PlayerModel playerModel = this.getModel();
+        PlayerModel<ClientPlayerEntity> playerModel = this.getModel();
         this.setModelStatus(clientPlayerEntity);
         GlStateManager.enableBlend();
         playerModel.sneaking = false;
         playerModel.attackAnimationProgress = 0.0F;
         playerModel.swimAmount = 0.0F;
-        playerModel.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, clientPlayerEntity);
+        playerModel.setup(clientPlayerEntity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
         playerModel.leftArm.rotationX = 0.0F;
         playerModel.leftArm.render(0.0625F);
         playerModel.leftSleeve.rotationX = 0.0F;

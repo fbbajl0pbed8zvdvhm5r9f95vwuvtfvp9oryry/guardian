@@ -16,6 +16,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.village.SavedVillageData;
 import net.minecraft.world.village.Village;
@@ -86,16 +87,15 @@ public abstract class C_3095931 extends C_4118253 {
                 if (!itemStack.isEmpty() && ItemStack.matches(itemStack, C_1227692.f_8524986) && damageSource.getAttacker() instanceof PlayerEntity) {
                     PlayerEntity playerEntity = (PlayerEntity)damageSource.getAttacker();
                     StatusEffectInstance statusEffectInstance = playerEntity.getEffectInstance(StatusEffects.f_3965771);
-                    int i = 0;
+                    int i = C_1227692.m_9953814(this.random, this.m_5436218());
                     if (statusEffectInstance != null) {
-                        i = statusEffectInstance.getAmplifier();
-                        if (i < 8) {
-                            i++;
-                        }
-
+                        i += statusEffectInstance.getAmplifier();
                         playerEntity.removeEffect(StatusEffects.f_3965771);
+                    } else {
+                        i--;
                     }
 
+                    i = MathHelper.clamp(i, 0, 5);
                     StatusEffectInstance statusEffectInstance2 = new StatusEffectInstance(StatusEffects.f_3965771, 120000, i, false, false, true);
                     playerEntity.addStatusEffect(statusEffectInstance2);
                 }
@@ -117,10 +117,6 @@ public abstract class C_3095931 extends C_4118253 {
         }
 
         return c_1227692 != null && c_1227692.m_2915035() ? c_1227692 : null;
-    }
-
-    protected boolean m_2709692() {
-        return true;
     }
 
     @Override
@@ -204,13 +200,13 @@ public abstract class C_3095931 extends C_4118253 {
     }
 
     @Override
-    public boolean isPersistent() {
-        return this.m_8653670() != null || super.isPersistent();
+    public boolean canDespawn(double d) {
+        return this.m_8653670() != null || super.canDespawn(d);
     }
 
     @Override
-    public boolean canDespawn(double d) {
-        return this.m_8653670() != null || super.canDespawn(d);
+    public boolean m_1865126() {
+        return this.m_8653670() != null;
     }
 
     public int m_7494501() {

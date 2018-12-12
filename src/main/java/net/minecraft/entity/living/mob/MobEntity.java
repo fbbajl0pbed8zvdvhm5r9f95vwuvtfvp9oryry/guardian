@@ -557,10 +557,12 @@ public abstract class MobEntity extends LivingEntity {
         return true;
     }
 
+    protected boolean m_1865126() {
+        return false;
+    }
+
     protected void checkDespawn() {
-        if (this.persistent) {
-            this.farFromPlayerTicks = 0;
-        } else {
+        if (!this.isPersistent() && !this.m_1865126()) {
             Entity entity = this.world.getNearestPlayer(this, -1.0);
             if (entity != null) {
                 double d = entity.squaredDistanceTo(this);
@@ -574,6 +576,8 @@ public abstract class MobEntity extends LivingEntity {
                     this.farFromPlayerTicks = 0;
                 }
             }
+        } else {
+            this.farFromPlayerTicks = 0;
         }
     }
 
@@ -664,13 +668,13 @@ public abstract class MobEntity extends LivingEntity {
         return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && worldView.isUnobstructed(this, this.getShape());
     }
 
+    public int getLimitPerChunk() {
+        return 4;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
-    }
-
-    public int getLimitPerChunk() {
-        return 4;
     }
 
     public boolean m_9030885(int i) {

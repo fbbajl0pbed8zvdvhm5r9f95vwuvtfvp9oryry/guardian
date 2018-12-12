@@ -99,14 +99,14 @@ public abstract class C_1166271 extends C_2806874 {
         return !objectBidirectionalIterator.hasNext() ? Integer.MAX_VALUE : objectBidirectionalIterator.next().m_1084080();
     }
 
-    public boolean m_2237676() {
-        return this.m_4949222();
-    }
+    public boolean m_4302175(C_6792903 c_6792903) {
+        int i = Integer.MAX_VALUE - this.m_1026112(Integer.MAX_VALUE);
+        boolean bl = i != 0;
+        if (bl) {
+        }
 
-    public boolean m_4302175(ServerChunkCache serverChunkCache) {
-        boolean bl = this.m_1026112(Integer.MAX_VALUE) != Integer.MAX_VALUE;
         if (!this.f_9480356.isEmpty()) {
-            this.f_9480356.forEach(chunkHolder -> chunkHolder.m_1911196(serverChunkCache));
+            this.f_9480356.forEach(chunkHolder -> chunkHolder.m_1911196(c_6792903));
             this.f_9480356.clear();
             return true;
         } else {
@@ -130,16 +130,23 @@ public abstract class C_1166271 extends C_2806874 {
         }
     }
 
-    public void m_7723428(int i, ChunkPos chunkPos) {
-        this.m_2878012(chunkPos.toLong(), new C_1583565<>(C_0971125.f_4243322, i, chunkPos, this.f_2661612));
+    public <T> void m_9417472(C_0971125<T> c_0971125, ChunkPos chunkPos, int i, T object) {
+        this.m_2878012(chunkPos.toLong(), new C_1583565<>(c_0971125, i, object, this.f_2661612));
+    }
+
+    public <T> void m_9210055(C_0971125<T> c_0971125, ChunkPos chunkPos, int i, T object) {
+        this.m_2878012(chunkPos.toLong(), new C_1583565<>(c_0971125, 33 - i, object, this.f_2661612));
+    }
+
+    public <T> void m_4205187(C_0971125<T> c_0971125, ChunkPos chunkPos, int i, T object) {
+        ObjectSortedSet<C_1583565<?>> objectSortedSet = this.m_7393622(chunkPos.toLong());
+        C_1583565<T> c_1583565 = new C_1583565<>(c_0971125, 33 - i, object, this.f_2661612);
+        objectSortedSet.remove(c_1583565);
+        this.m_6041496(chunkPos.toLong(), this.m_9750437(objectSortedSet), false);
     }
 
     private ObjectSortedSet<C_1583565<?>> m_7393622(long l) {
         return this.f_1746220.computeIfAbsent(l, lx -> new ObjectAVLTreeSet<>());
-    }
-
-    public void m_7543068(ChunkPos chunkPos, int i) {
-        this.m_2878012(chunkPos.toLong(), new C_1583565<>(C_0971125.f_6381679, 33 - i, null, this.f_2661612));
     }
 
     protected void m_2619693(ChunkPos chunkPos, boolean bl) {

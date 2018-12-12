@@ -7,6 +7,8 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.api.EnvironmentInterface;
+import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -15,10 +17,12 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_5517963;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -27,7 +31,8 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
-public class FireworksEntity extends Entity {
+@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_5517963.class))
+public class FireworksEntity extends Entity implements C_5517963 {
     private static final DataAttribute<ItemStack> FIREWORKS_ITEM = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.ITEM_STACK);
     private static final DataAttribute<Optional<UUID>> ATTACHED_ENTITY_ID = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.UUID);
     private static final DataAttribute<Boolean> f_7887902 = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.BOOLEAN);
@@ -323,7 +328,7 @@ public class FireworksEntity extends Entity {
         return this.syncedData.get(ATTACHED_ENTITY_ID).orElse(null) != null;
     }
 
-    private boolean m_2132494() {
+    public boolean m_2132494() {
         return this.syncedData.get(f_7887902);
     }
 
@@ -368,6 +373,13 @@ public class FireworksEntity extends Entity {
     @Override
     public boolean canBePunched() {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack getStatusEffect() {
+        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
+        return itemStack.isEmpty() ? new ItemStack(Items.FIREWORKS) : itemStack;
     }
 }
 

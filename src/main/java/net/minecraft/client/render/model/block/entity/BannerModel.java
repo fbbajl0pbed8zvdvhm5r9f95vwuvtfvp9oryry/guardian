@@ -2,18 +2,18 @@ package net.minecraft.client.render.model.block.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.unmapped.C_8442284;
 
 @Environment(EnvType.CLIENT)
-public class BannerModel extends Model {
+public class BannerModel extends C_8442284 {
     private final ModelPart flag;
     private final ModelPart pole;
     private final ModelPart bar;
 
     public BannerModel() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.f_9972380 = 64;
+        this.f_9233444 = 64;
         this.flag = new ModelPart(this, 0, 0);
         this.flag.addBox(-10.0F, 0.0F, -2.0F, 20, 40, 1, 0.0F);
         this.pole = new ModelPart(this, 44, 0);

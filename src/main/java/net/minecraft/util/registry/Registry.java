@@ -32,10 +32,12 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
+import net.minecraft.unmapped.C_2686800;
 import net.minecraft.unmapped.C_3564615;
 import net.minecraft.unmapped.C_3914457;
 import net.minecraft.unmapped.C_5169260;
 import net.minecraft.unmapped.C_5703211;
+import net.minecraft.unmapped.C_7594746;
 import net.minecraft.unmapped.C_8763705;
 import net.minecraft.util.IdObjectIterable;
 import net.minecraft.world.biome.Biome;
@@ -91,6 +93,10 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     public static final Registry<C_8763705> f_2367048 = m_5840002("structure_processor", new IdRegistry<>(), () -> C_8763705.f_4867946);
     public static final Registry<C_3914457> f_4129840 = m_5840002("structure_pool_element", new IdRegistry<>(), () -> C_3914457.f_3634746);
     public static final Registry<StatType<?>> STAT = register("stat_type", new IdRegistry<>());
+    public static final DefaultedIdRegistry<C_7594746> f_0855735 = m_5840002("villager_type", new DefaultedIdRegistry<>("plains"), () -> C_7594746.f_6284939);
+    public static final DefaultedIdRegistry<C_2686800> f_6709405 = m_5840002(
+        "villager_profession", new DefaultedIdRegistry<>("none"), () -> C_2686800.f_1799754
+    );
 
     private static <T> void m_8888841(String string, Supplier<T> supplier) {
         f_7190678.put(new Identifier(string), supplier);

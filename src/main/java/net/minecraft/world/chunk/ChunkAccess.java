@@ -102,7 +102,7 @@ public interface ChunkAccess extends C_0983367 {
 
     void removeBlockEntity(BlockPos blockPos);
 
-    void setSource(ChunkSource chunkSource);
+    void m_0379505(C_5079592 c_5079592);
 
     default void markForPostProcessing(BlockPos blockPos) {
         LogManager.getLogger().warn("Trying to mark a block for PostProcessing @ {}, but this operation is not supported.", blockPos);

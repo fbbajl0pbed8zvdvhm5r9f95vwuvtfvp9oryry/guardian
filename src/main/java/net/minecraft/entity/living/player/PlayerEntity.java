@@ -92,6 +92,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -1642,9 +1643,9 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public void onCobwebCollision(BlockState blockState, float f, float g, float h) {
+    public void onCobwebCollision(BlockState blockState, Vec3d vec3d) {
         if (!this.abilities.flying) {
-            super.onCobwebCollision(blockState, f, g, h);
+            super.onCobwebCollision(blockState, vec3d);
         }
     }
 

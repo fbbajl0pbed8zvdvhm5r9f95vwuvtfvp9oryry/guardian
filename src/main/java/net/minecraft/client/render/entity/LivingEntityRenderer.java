@@ -12,6 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
+import net.minecraft.client.render.entity.layer.EntityRenderLayerParent;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.texture.DynamicTexture;
@@ -25,7 +26,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public abstract class LivingEntityRenderer<T extends LivingEntity> extends EntityRenderer<T> {
+public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Model<T>> extends EntityRenderer<T> implements EntityRenderLayerParent<T, M> {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DynamicTexture WHITE_TEXTURE = Utils.make(new DynamicTexture(16, 16, false), dynamicTexture -> {
         dynamicTexture.getPixels().untrack();
@@ -38,22 +39,23 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
 
         dynamicTexture.upload();
     });
-    protected Model model;
+    protected M model;
     protected FloatBuffer tintBuffer = MemoryTracker.createFloatBuffer(4);
-    protected List<EntityRenderLayer<T>> layers = Lists.newArrayList();
+    protected List<EntityRenderLayer<T, M>> layers = Lists.newArrayList();
     protected boolean solidRender;
 
-    public LivingEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
+    public LivingEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, M model, float f) {
         super(entityRenderDispatcher);
         this.model = model;
         this.shadowSize = f;
     }
 
-    protected <V extends LivingEntity, U extends EntityRenderLayer<V>> boolean addLayer(U entityRenderLayer) {
+    protected final boolean addLayer(EntityRenderLayer<T, M> entityRenderLayer) {
         return this.layers.add(entityRenderLayer);
     }
 
-    public Model getModel() {
+    @Override
+    public M getModel() {
         return this.model;
     }
 
@@ -124,7 +126,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
 
             GlStateManager.enableAlphaTest();
             this.model.prepare(livingEntity, q, p, h);
-            this.model.setupAnimation(q, p, n, k, m, o, livingEntity);
+            this.model.setup(livingEntity, q, p, n, k, m, o);
             if (this.solidRender) {
                 boolean bl = this.setupSolidState(livingEntity);
                 GlStateManager.enableColorMaterial();
@@ -348,7 +350,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         } else if (livingEntity.isDoingSpinAttack()) {
             GlStateManager.rotatef(-90.0F - livingEntity.pitch, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotatef((livingEntity.ticks + h) * -75.0F, 0.0F, 1.0F, 0.0F);
-        } else if (livingEntity.hasCustomName() || livingEntity instanceof PlayerEntity) {
+        } else if (livingEntity.m_4298313() || livingEntity instanceof PlayerEntity) {
             String string = Formatting.strip(livingEntity.getName().getString());
             if (string != null
                 && ("Dinnerbone".equals(string) || "Grumm".equals(string))
@@ -368,7 +370,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     }
 
     protected void renderLayers(T livingEntity, float f, float g, float h, float i, float j, float k, float l) {
-        for (EntityRenderLayer<T> entityRenderLayer : this.layers) {
+        for (EntityRenderLayer<T, M> entityRenderLayer : this.layers) {
             boolean bl = this.setupOverlayColor(livingEntity, h, entityRenderLayer.colorsWhenDamaged());
             entityRenderLayer.render(livingEntity, f, g, h, i, j, k, l);
             if (bl) {

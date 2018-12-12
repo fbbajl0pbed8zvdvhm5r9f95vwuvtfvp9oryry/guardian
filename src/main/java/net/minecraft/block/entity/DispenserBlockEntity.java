@@ -100,11 +100,6 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     }
 
     @Override
-    public int getMaxStackSize() {
-        return 64;
-    }
-
-    @Override
     public String getMenuType() {
         return "minecraft:dispenser";
     }

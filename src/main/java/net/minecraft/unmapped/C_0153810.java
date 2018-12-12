@@ -4,22 +4,17 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.entity.ItemRenderer;
-import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
+import net.minecraft.client.render.entity.layer.EntityRenderLayerParent;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class C_0153810 implements EntityRenderLayer<C_5999260> {
-    protected final LivingEntityRenderer<?> f_5579053;
-    private final ItemRenderer f_4617561;
-
-    public C_0153810(LivingEntityRenderer<?> livingEntityRenderer) {
-        this.f_5579053 = livingEntityRenderer;
-        this.f_4617561 = Minecraft.getInstance().getItemRenderer();
+public class C_0153810 extends EntityRenderLayer<C_5999260, C_7387076<C_5999260>> {
+    public C_0153810(EntityRenderLayerParent<C_5999260, C_7387076<C_5999260>> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
     public void render(C_5999260 c_5999260, float f, float g, float h, float i, float j, float k, float l) {
@@ -34,7 +29,7 @@ public class C_0153810 implements EntityRenderLayer<C_5999260> {
 
             GlStateManager.pushMatrix();
             GlStateManager.translatef(0.1F, n, m);
-            this.f_4617561.renderItemInHand(itemStack, c_5999260, ModelTransformations.Type.GROUND, false);
+            Minecraft.getInstance().getItemRenderer().renderItemInHand(itemStack, c_5999260, ModelTransformations.Type.GROUND, false);
             GlStateManager.popMatrix();
         }
     }

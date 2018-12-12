@@ -12,11 +12,10 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_4701521;
 import net.minecraft.util.DefaultedList;
 
-public class BarrelBlockEntity extends InventoryBlockEntity {
+public class BarrelBlockEntity extends LootInventoryBlockEntity {
     private DefaultedList<ItemStack> inventory = DefaultedList.of(27, ItemStack.EMPTY);
-    private Text f_3465443;
 
-    protected BarrelBlockEntity(BlockEntityType<?> blockEntityType) {
+    private BarrelBlockEntity(BlockEntityType<?> blockEntityType) {
         super(blockEntityType);
     }
 
@@ -28,8 +27,8 @@ public class BarrelBlockEntity extends InventoryBlockEntity {
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         InventoryHelper.toNbt(nbtCompound, this.inventory);
-        if (this.f_3465443 != null) {
-            nbtCompound.putString("CustomName", Text.Serializer.toJson(this.f_3465443));
+        if (this.customName != null) {
+            nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
         }
 
         return nbtCompound;
@@ -41,7 +40,7 @@ public class BarrelBlockEntity extends InventoryBlockEntity {
         this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
         InventoryHelper.fromNbt(nbtCompound, this.inventory);
         if (nbtCompound.contains("CustomName", 8)) {
-            this.f_3465443 = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
+            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
     }
 
@@ -85,47 +84,18 @@ public class BarrelBlockEntity extends InventoryBlockEntity {
     }
 
     @Override
-    public int getMaxStackSize() {
-        return 64;
-    }
-
-    @Override
-    public boolean isValid(PlayerEntity playerEntity) {
-        return this.world.getBlockEntity(this.pos) != this
-            ? false
-            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
-    }
-
-    @Override
-    public void onOpen(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public void onClose(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public boolean isItemAllowed(int i, ItemStack itemStack) {
-        return true;
-    }
-
-    @Override
-    public int getData(int i) {
-        return 0;
-    }
-
-    @Override
-    public void setData(int i, int j) {
-    }
-
-    @Override
-    public int getDataSize() {
-        return 5;
-    }
-
-    @Override
     public void clear() {
         this.inventory.clear();
+    }
+
+    @Override
+    protected DefaultedList<ItemStack> getInventory() {
+        return this.inventory;
+    }
+
+    @Override
+    protected void setInventory(DefaultedList<ItemStack> defaultedList) {
+        this.inventory = defaultedList;
     }
 
     @Override
@@ -140,16 +110,18 @@ public class BarrelBlockEntity extends InventoryBlockEntity {
 
     @Override
     public Text getName() {
-        return this.f_3465443 != null ? this.f_3465443 : new TranslatableText("container.barrel");
+        return this.customName != null ? this.customName : new TranslatableText("container.barrel");
+    }
+
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return this.customName;
     }
 
     @Override
-    public boolean hasCustomName() {
-        return this.f_3465443 != null;
-    }
-
-    public void m_0092047(@Nullable Text text) {
-        this.f_3465443 = text;
+    public void setCustomName(@Nullable Text text) {
+        this.customName = text;
     }
 }
 

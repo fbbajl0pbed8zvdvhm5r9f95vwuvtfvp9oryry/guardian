@@ -51,8 +51,8 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     }
 
     @Override
-    public boolean isPersistent() {
-        return this.getFromBucket() || super.isPersistent();
+    public boolean m_1865126() {
+        return this.getFromBucket();
     }
 
     @Override
@@ -65,7 +65,7 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
 
     @Override
     public boolean canDespawn(double d) {
-        return !this.getFromBucket() && !this.hasCustomName();
+        return !this.getFromBucket() && !this.m_4298313();
     }
 
     @Override
@@ -168,7 +168,7 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     }
 
     protected void m_1493218(ItemStack itemStack) {
-        if (this.hasCustomName()) {
+        if (this.m_4298313()) {
             itemStack.setHoverName(this.getCustomName());
         }
     }

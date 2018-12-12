@@ -9,12 +9,12 @@ import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class WitherRenderer extends MobRenderer<WitherEntity> {
+public class WitherRenderer extends MobRenderer<WitherEntity, WitherModel<WitherEntity>> {
     private static final Identifier WITHER_INVULNERABLE_LOCATION = new Identifier("textures/entity/wither/wither_invulnerable.png");
     private static final Identifier WITHER_LOCATION = new Identifier("textures/entity/wither/wither.png");
 
     public WitherRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new WitherModel(0.0F), 1.0F);
+        super(entityRenderDispatcher, new WitherModel<>(0.0F), 1.0F);
         this.addLayer(new WitherChargeLayer(this));
     }
 

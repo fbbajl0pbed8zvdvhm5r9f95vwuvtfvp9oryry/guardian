@@ -46,6 +46,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
@@ -110,7 +111,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
         this.setInvulnerabilityTimer(nbtCompound.getInt("Invul"));
-        if (this.hasCustomName()) {
+        if (this.m_4298313()) {
             this.bossBar.setName(this.getDisplayName());
         }
     }
@@ -371,7 +372,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    public void onCobwebCollision(BlockState blockState, float f, float g, float h) {
+    public void onCobwebCollision(BlockState blockState, Vec3d vec3d) {
     }
 
     @Override
@@ -576,6 +577,12 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public void setAggressive(boolean bl) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isAggressive() {
+        return false;
     }
 
     @Override

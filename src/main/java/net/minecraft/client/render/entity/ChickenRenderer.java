@@ -8,11 +8,11 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class ChickenRenderer extends MobRenderer<ChickenEntity> {
+public class ChickenRenderer extends MobRenderer<ChickenEntity, ChickenModel<ChickenEntity>> {
     private static final Identifier CHICKEN_LOCATION = new Identifier("textures/entity/chicken.png");
 
     public ChickenRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new ChickenModel(), 0.3F);
+        super(entityRenderDispatcher, new ChickenModel<>(), 0.3F);
     }
 
     protected Identifier getTextureLocation(ChickenEntity chickenEntity) {

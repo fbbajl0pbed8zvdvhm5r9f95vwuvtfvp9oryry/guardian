@@ -35,11 +35,16 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerBossEvent;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_0971125;
+import net.minecraft.unmapped.C_8987975;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Configuration;
@@ -146,15 +151,16 @@ public class DragonFight {
             this.ticksSincePlayersUpdate = 0;
         }
 
-        DragonFight.Arena arena = new DragonFight.Arena();
         if (!this.bossEvent.getPlayers().isEmpty()) {
-            if (this.shouldScanForLegacyFight && arena.isLoaded()) {
+            this.world.getChunkSource().m_2807050(C_0971125.f_1755838, new ChunkPos(0, 0), 8, C_8987975.f_8720562);
+            boolean bl = this.areChunksLoaded();
+            if (this.shouldScanForLegacyFight && bl) {
                 this.scanForLegacyFight();
                 this.shouldScanForLegacyFight = false;
             }
 
             if (this.respawnStage != null) {
-                if (this.respawnCrystals == null && arena.isLoaded()) {
+                if (this.respawnCrystals == null && bl) {
                     this.respawnStage = null;
                     this.respawnDragon();
                 }
@@ -163,16 +169,18 @@ public class DragonFight {
             }
 
             if (!this.dragonKilled) {
-                if ((this.dragonId == null || ++this.ticksSinceBossEventUpdate >= 1200) && arena.isLoaded()) {
+                if ((this.dragonId == null || ++this.ticksSinceBossEventUpdate >= 1200) && bl) {
                     this.findOrRespawnDragon();
                     this.ticksSinceBossEventUpdate = 0;
                 }
 
-                if (++this.ticksSinceCrystalsUpdate >= 100 && arena.isLoaded()) {
+                if (++this.ticksSinceCrystalsUpdate >= 100 && bl) {
                     this.updateAliveCrystalCount();
                     this.ticksSinceCrystalsUpdate = 0;
                 }
             }
+        } else {
+            this.world.getChunkSource().m_0228457(C_0971125.f_1755838, new ChunkPos(0, 0), 8, C_8987975.f_8720562);
         }
     }
 
@@ -241,7 +249,7 @@ public class DragonFight {
     private boolean hasActiveExitPortal() {
         for (int i = -8; i <= 8; i++) {
             for (int j = -8; j <= 8; j++) {
-                WorldChunk worldChunk = this.world.getChunkAt(i, j);
+                WorldChunk worldChunk = this.world.m_0668165(i, j);
 
                 for (BlockEntity blockEntity : worldChunk.getBlockEntities().values()) {
                     if (blockEntity instanceof EndPortalBlockEntity) {
@@ -258,7 +266,7 @@ public class DragonFight {
     private BlockPattern.Match findExitPortal() {
         for (int i = -8; i <= 8; i++) {
             for (int j = -8; j <= 8; j++) {
-                WorldChunk worldChunk = this.world.getChunkAt(i, j);
+                WorldChunk worldChunk = this.world.m_0668165(i, j);
 
                 for (BlockEntity blockEntity : worldChunk.getBlockEntities().values()) {
                     if (blockEntity instanceof EndPortalBlockEntity) {
@@ -293,38 +301,22 @@ public class DragonFight {
         return null;
     }
 
-    private boolean isArenaLoaded(int i, int j, int k, int l) {
-        if (this.areChunksLoaded(i, j, k, l)) {
-            return true;
-        }
+    private boolean areChunksLoaded() {
+        for (int i = -8; i <= 8; i++) {
+            for (int j = 8; j <= 8; j++) {
+                ChunkAccess chunkAccess = this.world.m_4529093(i, j, ChunkStatus.FULL_CHUNK, false);
+                if (!(chunkAccess instanceof WorldChunk)) {
+                    return false;
+                }
 
-        this.loadArenaChunks(i, j, k, l);
-        return false;
-    }
-
-    private boolean areChunksLoaded(int i, int j, int k, int l) {
-        boolean bl = true;
-
-        for (int m = i; m <= j; m++) {
-            for (int n = k; n <= l; n++) {
-                ChunkHolder.C_7318955 c_7318955 = this.world.getChunkAt(m, n).m_8000576();
-                bl &= c_7318955 != null && c_7318955.m_0692230(ChunkHolder.C_7318955.f_8197177);
+                ChunkHolder.C_7318955 c_7318955 = ((WorldChunk)chunkAccess).m_8000576();
+                if (!c_7318955.m_0692230(ChunkHolder.C_7318955.f_8197177)) {
+                    return false;
+                }
             }
         }
 
-        return bl;
-    }
-
-    private void loadArenaChunks(int i, int j, int k, int l) {
-        for (int m = i - 1; m <= j + 1; m++) {
-            this.world.getChunkAt(m, k - 1);
-            this.world.getChunkAt(m, l + 1);
-        }
-
-        for (int n = k - 1; n <= l + 1; n++) {
-            this.world.getChunkAt(i - 1, n);
-            this.world.getChunkAt(j + 1, n);
-        }
+        return true;
     }
 
     private void updatePlayers() {
@@ -424,7 +416,7 @@ public class DragonFight {
         if (enderDragonEntity.getUuid().equals(this.dragonId)) {
             this.bossEvent.setProgress(enderDragonEntity.getHealth() / enderDragonEntity.getMaxHealth());
             this.ticksSinceBossEventUpdate = 0;
-            if (enderDragonEntity.hasCustomName()) {
+            if (enderDragonEntity.m_4298313()) {
                 this.bossEvent.setName(enderDragonEntity.getDisplayName());
             }
         }
@@ -516,27 +508,6 @@ public class DragonFight {
                 enderCrystalEntity.setBeamTarget(null);
             }
         }
-    }
-
-    class Arena {
-        private DragonFight.ArenaStatus status = DragonFight.ArenaStatus.UNKNOWN;
-
-        private Arena() {
-        }
-
-        private boolean isLoaded() {
-            if (this.status == DragonFight.ArenaStatus.UNKNOWN) {
-                this.status = DragonFight.this.isArenaLoaded(-8, 8, -8, 8) ? DragonFight.ArenaStatus.LOADED : DragonFight.ArenaStatus.NOT_LOADED;
-            }
-
-            return this.status == DragonFight.ArenaStatus.LOADED;
-        }
-    }
-
-    enum ArenaStatus {
-        UNKNOWN,
-        NOT_LOADED,
-        LOADED;
     }
 }
 

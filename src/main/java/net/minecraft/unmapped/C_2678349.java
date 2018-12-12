@@ -199,7 +199,7 @@ public class C_2678349 extends LootItemFunction {
         f_9164710("replace") {
             @Override
             public void m_1214831(NbtElement nbtElement, NbtPathArgument.NbtPath nbtPath, List<NbtElement> list) throws CommandSyntaxException {
-                nbtPath.getOrCreate(nbtElement, Iterables.getLast(list).copy());
+                nbtPath.getOrCreate(nbtElement, Iterables.getLast(list)::copy);
             }
         },
         f_4180616("append") {

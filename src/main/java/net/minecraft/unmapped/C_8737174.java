@@ -265,7 +265,7 @@ public abstract class C_8737174<T extends BaseChunkGeneratorSettings> extends Ab
             while (longIterator.hasNext()) {
                 long n = longIterator.nextLong();
                 ChunkPos chunkPos2 = new ChunkPos(n);
-                ChunkAccess chunkAccess2 = worldAccess.getChunkAt(chunkPos2.x, chunkPos2.z);
+                ChunkAccess chunkAccess2 = worldAccess.m_0668165(chunkPos2.x, chunkPos2.z);
                 StructureStart structureStart = chunkAccess2.getStructureStart(string);
                 if (structureStart != null && structureStart.m_7468581()) {
                     for (StructurePiece structurePiece : structureStart.getPieces()) {

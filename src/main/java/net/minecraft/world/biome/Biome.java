@@ -19,14 +19,11 @@ import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.unmapped.C_3146632;
 import net.minecraft.unmapped.C_3152949;
-import net.minecraft.unmapped.C_8814697;
 import net.minecraft.unmapped.C_9291716;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.Utils;
@@ -51,15 +48,7 @@ import net.minecraft.world.gen.feature.FlowerFeature;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
-import net.minecraft.world.gen.structure.BuriedTreasureConfiguration;
-import net.minecraft.world.gen.structure.MineshaftConfiguration;
-import net.minecraft.world.gen.structure.MineshaftStructure;
-import net.minecraft.world.gen.structure.OceanRuinConfiguration;
-import net.minecraft.world.gen.structure.OceanRuinStructure;
-import net.minecraft.world.gen.structure.ShipwreckConfiguration;
 import net.minecraft.world.gen.structure.StructureFeature;
-import net.minecraft.world.gen.structure.VillageConfiguration;
-import net.minecraft.world.gen.structure.VillagePieces;
 import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 import net.minecraft.world.gen.surface.SurfaceBuilder;
 import net.minecraft.world.gen.surface.SurfaceBuilderConfiguration;
@@ -138,75 +127,6 @@ public abstract class Biome {
         } else {
             throw new IllegalStateException("You are missing parameters to build a proper biome for " + this.getClass().getSimpleName() + "\n" + builder);
         }
-    }
-
-    protected void addDefaultFeatures() {
-        this.addFeature(
-            GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
-            configureFeature(
-                Feature.MINESHAFT,
-                new MineshaftConfiguration(0.004F, MineshaftStructure.Variant.NORMAL),
-                FeatureDecorator.f_7270920,
-                DecoratorConfiguration.NONE
-            )
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.f_1389645, new C_8814697(0.004), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
-            configureFeature(Feature.STRONGHOLD, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.WITCH_HUT, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.DESERT_TEMPLE, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.JUNGLE_TEMPLE, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.IGLOO, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.SHIPWRECK, new ShipwreckConfiguration(false), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.OCEAN_MONUMENT, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.MANSION, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(
-                Feature.OCEAN_RUIN,
-                new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F),
-                FeatureDecorator.f_7270920,
-                DecoratorConfiguration.NONE
-            )
-        );
-        this.addFeature(
-            GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
-            configureFeature(Feature.BURIED_TREASURE, new BuriedTreasureConfiguration(0.01F), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.f_3430537, new C_3146632("village/plains/town_centers", 6), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
-        );
     }
 
     public boolean isMutated() {
@@ -589,11 +509,11 @@ public abstract class Biome {
     }
 
     public static class SpawnEntry extends WeightedPicker.Entry {
-        public EntityType<? extends MobEntity> type;
+        public EntityType<?> type;
         public int minGroupSize;
         public int maxGroupSize;
 
-        public SpawnEntry(EntityType<? extends MobEntity> entityType, int i, int j, int k) {
+        public SpawnEntry(EntityType<?> entityType, int i, int j, int k) {
             super(i);
             this.type = entityType;
             this.minGroupSize = j;

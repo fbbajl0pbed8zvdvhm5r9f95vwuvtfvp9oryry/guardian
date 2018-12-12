@@ -36,7 +36,7 @@ public class MapBanner {
         if (blockEntity instanceof BannerBlockEntity) {
             BannerBlockEntity bannerBlockEntity = (BannerBlockEntity)blockEntity;
             DyeColor dyeColor = bannerBlockEntity.getBaseColor(() -> blockView.getBlockState(blockPos));
-            Text text = bannerBlockEntity.hasCustomName() ? bannerBlockEntity.m_6138817() : null;
+            Text text = bannerBlockEntity.m_4298313() ? bannerBlockEntity.getCustomName() : null;
             return new MapBanner(blockPos, dyeColor, text);
         } else {
             return null;

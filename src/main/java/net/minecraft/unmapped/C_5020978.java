@@ -8,7 +8,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -166,7 +165,7 @@ public class C_5020978 implements CriterionTrigger<C_5020978.C_8698496> {
                 return true;
             }
 
-            Set<EntityType> set = new HashSet<>();
+            Set<EntityType<?>> set = Sets.newHashSet();
 
             for (Entity entity2 : collection) {
                 set.add(entity2.getType());

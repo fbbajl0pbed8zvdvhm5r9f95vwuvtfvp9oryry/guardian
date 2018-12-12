@@ -185,7 +185,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                 float f = (k % 2 - 0.5F) * i / 4.0F;
                 float g = (k / 2 - 0.5F) * i / 4.0F;
                 SlimeEntity slimeEntity = this.getType().create(this.world);
-                if (this.hasCustomName()) {
+                if (this.m_4298313()) {
                     slimeEntity.setCustomName(this.getCustomName());
                 }
 

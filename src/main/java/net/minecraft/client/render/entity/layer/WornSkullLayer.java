@@ -8,7 +8,7 @@ import net.minecraft.block.BannerBlock;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.entity.SkullRenderer;
-import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
@@ -20,22 +20,19 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.unmapped.C_3377290;
 import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
-public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
-    private final ModelPart model;
-
-    public WornSkullLayer(ModelPart modelPart) {
-        this.model = modelPart;
+public class WornSkullLayer<T extends LivingEntity, M extends Model<T> & C_3377290> extends EntityRenderLayer<T, M> {
+    public WornSkullLayer(EntityRenderLayerParent<T, M> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
-    @Override
-    public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+    public void render(T livingEntity, float f, float g, float h, float i, float j, float k, float l) {
         ItemStack itemStack = livingEntity.getEquipment(EquipmentSlot.HEAD);
         if (!itemStack.isEmpty()) {
             Item item = itemStack.getItem();
-            Minecraft minecraft = Minecraft.getInstance();
             GlStateManager.pushMatrix();
             if (livingEntity.isSneaking()) {
                 GlStateManager.translatef(0.0F, 0.2F, 0.0F);
@@ -50,7 +47,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
                 GlStateManager.translatef(0.0F, 16.0F * l, 0.0F);
             }
 
-            this.model.transform(0.0625F);
+            this.getModel().m_8111276(0.0625F);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof BannerBlock) {
                 float o = 1.1875F;
@@ -83,7 +80,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
                     GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
                 }
 
-                minecraft.getItemInHandRenderer().render(livingEntity, itemStack, ModelTransformations.Type.HEAD);
+                Minecraft.getInstance().getItemInHandRenderer().render(livingEntity, itemStack, ModelTransformations.Type.HEAD);
             }
 
             GlStateManager.popMatrix();

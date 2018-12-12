@@ -42,6 +42,7 @@ public class ExperienceBottleItem extends Item {
         );
         if (!world.isClient) {
             ExperienceBottleEntity experienceBottleEntity = new ExperienceBottleEntity(world, playerEntity);
+            experienceBottleEntity.m_1542175(itemStack);
             experienceBottleEntity.thrown(playerEntity, playerEntity.pitch, playerEntity.yaw, -20.0F, 0.7F, 1.0F);
             world.addEntity(experienceBottleEntity);
         }

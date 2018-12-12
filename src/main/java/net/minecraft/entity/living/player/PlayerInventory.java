@@ -522,16 +522,6 @@ public class PlayerInventory implements Inventory {
         return new TranslatableText("container.inventory");
     }
 
-    @Override
-    public boolean hasCustomName() {
-        return false;
-    }
-
-    @Override
-    public int getMaxStackSize() {
-        return 64;
-    }
-
     public boolean canMineBlock(BlockState blockState) {
         return this.getItem(this.selectedSlot).canMineBlock(blockState);
     }
@@ -604,8 +594,12 @@ public class PlayerInventory implements Inventory {
         return false;
     }
 
-    @Override
-    public void onOpen(PlayerEntity playerEntity) {
+    public void copy(PlayerInventory playerInventory) {
+        for (int i = 0; i < this.getSize(); i++) {
+            this.setItem(i, playerInventory.getItem(i));
+        }
+
+        this.selectedSlot = playerInventory.selectedSlot;
     }
 
     @Environment(EnvType.CLIENT)
@@ -619,37 +613,6 @@ public class PlayerInventory implements Inventory {
         }
 
         return false;
-    }
-
-    @Override
-    public void onClose(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public boolean isItemAllowed(int i, ItemStack itemStack) {
-        return true;
-    }
-
-    public void copy(PlayerInventory playerInventory) {
-        for (int i = 0; i < this.getSize(); i++) {
-            this.setItem(i, playerInventory.getItem(i));
-        }
-
-        this.selectedSlot = playerInventory.selectedSlot;
-    }
-
-    @Override
-    public int getData(int i) {
-        return 0;
-    }
-
-    @Override
-    public void setData(int i, int j) {
-    }
-
-    @Override
-    public int getDataSize() {
-        return 0;
     }
 
     @Override

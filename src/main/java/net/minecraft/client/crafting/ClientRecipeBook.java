@@ -12,16 +12,20 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.RecipeBook;
+import net.minecraft.crafting.recipe.BlastFurnaceRecipe;
+import net.minecraft.crafting.recipe.FurnaceRecipe;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.crafting.recipe.SmeltingRecipe;
+import net.minecraft.crafting.recipe.SmokerRecipe;
 import net.minecraft.inventory.menu.CraftingTableMenu;
-import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.FoodItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.unmapped.C_3882954;
+import net.minecraft.unmapped.C_8710623;
+import net.minecraft.unmapped.C_9208451;
 
 @Environment(EnvType.CLIENT)
 public class ClientRecipeBook extends RecipeBook {
@@ -62,24 +66,32 @@ public class ClientRecipeBook extends RecipeBook {
         RecipeCollection recipeCollection = new RecipeCollection();
         this.COLLECTIONS.add(recipeCollection);
         this.COLLECTIONS_BY_TAB.computeIfAbsent(recipeBookGroup, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
-        if (recipeBookGroup != RecipeBookGroup.FURNACE_BLOCKS
-            && recipeBookGroup != RecipeBookGroup.FURNACE_FOOD
-            && recipeBookGroup != RecipeBookGroup.FURNACE_MISC) {
-            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.SEARCH, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
-        } else {
+        if (recipeBookGroup == RecipeBookGroup.FURNACE_BLOCKS
+            || recipeBookGroup == RecipeBookGroup.FURNACE_FOOD
+            || recipeBookGroup == RecipeBookGroup.FURNACE_MISC) {
             this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.FURNACE_SEARCH, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
+        } else if (recipeBookGroup == RecipeBookGroup.f_1399794 || recipeBookGroup == RecipeBookGroup.f_8326630) {
+            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.f_3855748, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
+        } else if (recipeBookGroup == RecipeBookGroup.f_7171159) {
+            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.f_3179933, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
+        } else {
+            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.SEARCH, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
         }
 
         return recipeCollection;
     }
 
     private static RecipeBookGroup getTab(Recipe recipe) {
-        if (recipe instanceof SmeltingRecipe) {
+        if (recipe instanceof FurnaceRecipe) {
             if (recipe.getResult().getItem() instanceof FoodItem) {
                 return RecipeBookGroup.FURNACE_FOOD;
             } else {
                 return recipe.getResult().getItem() instanceof BlockItem ? RecipeBookGroup.FURNACE_BLOCKS : RecipeBookGroup.FURNACE_MISC;
             }
+        } else if (recipe instanceof BlastFurnaceRecipe) {
+            return recipe.getResult().getItem() instanceof BlockItem ? RecipeBookGroup.f_1399794 : RecipeBookGroup.f_8326630;
+        } else if (recipe instanceof SmokerRecipe) {
+            return RecipeBookGroup.f_7171159;
         } else {
             ItemStack itemStack = recipe.getResult();
             CreativeModeTab creativeModeTab = itemStack.getItem().getCreativeModeTab();
@@ -98,10 +110,14 @@ public class ClientRecipeBook extends RecipeBook {
             return Lists.newArrayList(
                 RecipeBookGroup.SEARCH, RecipeBookGroup.EQUIPMENT, RecipeBookGroup.BUILDING_BLOCKS, RecipeBookGroup.MISC, RecipeBookGroup.REDSTONE
             );
+        } else if (inventoryMenu instanceof C_9208451) {
+            return Lists.newArrayList(
+                RecipeBookGroup.FURNACE_SEARCH, RecipeBookGroup.FURNACE_FOOD, RecipeBookGroup.FURNACE_BLOCKS, RecipeBookGroup.FURNACE_MISC
+            );
+        } else if (inventoryMenu instanceof C_8710623) {
+            return Lists.newArrayList(RecipeBookGroup.f_3855748, RecipeBookGroup.f_1399794, RecipeBookGroup.f_8326630);
         } else {
-            return inventoryMenu instanceof FurnaceMenu
-                ? Lists.newArrayList(RecipeBookGroup.FURNACE_SEARCH, RecipeBookGroup.FURNACE_FOOD, RecipeBookGroup.FURNACE_BLOCKS, RecipeBookGroup.FURNACE_MISC)
-                : Lists.newArrayList();
+            return inventoryMenu instanceof C_3882954 ? Lists.newArrayList(RecipeBookGroup.f_3179933, RecipeBookGroup.f_7171159) : Lists.newArrayList();
         }
     }
 

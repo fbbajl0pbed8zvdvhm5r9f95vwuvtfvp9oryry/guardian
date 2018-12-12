@@ -15,7 +15,6 @@ import net.minecraft.block.WallSkullBlock;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.block.entity.DragonSkullModel;
 import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
 import net.minecraft.client.render.model.block.entity.SkullModel;
@@ -28,7 +27,7 @@ import net.minecraft.util.math.Direction;
 @Environment(EnvType.CLIENT)
 public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
     public static SkullRenderer INSTANCE;
-    private static final Map<FloorSkullBlock.Type, Model> MODELS = Utils.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<FloorSkullBlock.Type, SkullModel> MODELS = Utils.make(Maps.newHashMap(), hashMap -> {
         SkullModel skullModel = new SkullModel(0, 0, 64, 32);
         SkullModel skullModel2 = new HumanoidSkullModel();
         DragonSkullModel dragonSkullModel = new DragonSkullModel(0.0F);
@@ -66,7 +65,7 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
     public void render(
         float f, float g, float h, @Nullable Direction direction, float i, FloorSkullBlock.Type type, @Nullable GameProfile gameProfile, int j, float k
     ) {
-        Model model = MODELS.get(type);
+        SkullModel skullModel = MODELS.get(type);
         if (j >= 0) {
             this.bindTexture(MINING_PROGRESS_LOCATIONS[j]);
             GlStateManager.matrixMode(5890);
@@ -106,7 +105,7 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
             GlStateManager.setProfile(GlStateManager.q.PLAYER_SKIN);
         }
 
-        model.render(null, k, 0.0F, 0.0F, i, 0.0F, 0.0625F);
+        skullModel.m_6142526(k, 0.0F, 0.0F, i, 0.0F, 0.0625F);
         GlStateManager.popMatrix();
         if (j >= 0) {
             GlStateManager.matrixMode(5890);

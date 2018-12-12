@@ -232,6 +232,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
     }
 
     @Environment(EnvType.CLIENT)
+    @Override
     public boolean isAggressive() {
         return this.syncedData.get(AGGRESSIVE);
     }

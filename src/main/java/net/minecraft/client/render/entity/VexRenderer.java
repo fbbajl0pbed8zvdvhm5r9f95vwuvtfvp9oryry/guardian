@@ -8,7 +8,7 @@ import net.minecraft.entity.living.mob.monster.illager.VexEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class VexRenderer extends UndeadMobRenderer<VexEntity> {
+public class VexRenderer extends UndeadMobRenderer<VexEntity, VexModel> {
     private static final Identifier VEX_LOCATION = new Identifier("textures/entity/illager/vex.png");
     private static final Identifier VEX_CHARGING_LOCATION = new Identifier("textures/entity/illager/vex_charging.png");
 

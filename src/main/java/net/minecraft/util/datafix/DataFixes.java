@@ -29,9 +29,11 @@ import net.minecraft.unmapped.C_2191368;
 import net.minecraft.unmapped.C_2194777;
 import net.minecraft.unmapped.C_2271508;
 import net.minecraft.unmapped.C_2371978;
+import net.minecraft.unmapped.C_2424115;
 import net.minecraft.unmapped.C_2428791;
 import net.minecraft.unmapped.C_2492004;
 import net.minecraft.unmapped.C_2512127;
+import net.minecraft.unmapped.C_2665405;
 import net.minecraft.unmapped.C_2825543;
 import net.minecraft.unmapped.C_2945241;
 import net.minecraft.unmapped.C_2984396;
@@ -476,6 +478,11 @@ public class DataFixes {
         dataFixerBuilder.addFixer(new C_5756237(schema82, "Add jigsaw", TypeReferences.BLOCK_ENTITY));
         Schema schema83 = dataFixerBuilder.addSchema(1911, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_4083925(schema83, false));
+        Schema schema84 = dataFixerBuilder.addSchema(1917, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_2665405(schema84, false));
+        Schema schema85 = dataFixerBuilder.addSchema(1918, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_2424115(schema85, "minecraft:villager"));
+        dataFixerBuilder.addFixer(new C_2424115(schema85, "minecraft:zombie_villager"));
     }
 }
 

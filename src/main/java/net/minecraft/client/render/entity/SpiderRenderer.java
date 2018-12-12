@@ -8,11 +8,11 @@ import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SpiderRenderer<T extends SpiderEntity> extends MobRenderer<T> {
+public class SpiderRenderer<T extends SpiderEntity> extends MobRenderer<T, SpiderModel<T>> {
     private static final Identifier SPIDER_LOCATION = new Identifier("textures/entity/spider/spider.png");
 
     public SpiderRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SpiderModel(), 1.0F);
+        super(entityRenderDispatcher, new SpiderModel<>(), 1.0F);
         this.addLayer(new SpiderEyesLayer<>(this));
     }
 

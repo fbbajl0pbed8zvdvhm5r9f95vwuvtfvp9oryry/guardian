@@ -301,14 +301,14 @@ public class ModelBakery {
                     for (Pair<String, BlockModelDefinition> pair : list) {
                         BlockModelDefinition blockModelDefinition = pair.getSecond();
                         Map<BlockState, Model> map3 = Maps.newIdentityHashMap();
-                        Model model;
+                        Model model2;
                         if (blockModelDefinition.hasMultiPart()) {
-                            model = blockModelDefinition.getMultiPart();
+                            model2 = blockModelDefinition.getMultiPart();
                             immutableList.forEach(blockState -> {
-                                Model var10000 = map3.put(blockState, model);
+                                Model var10000 = map3.put(blockState, model2);
                             });
                         } else {
-                            model = null;
+                            model2 = null;
                         }
 
                         blockModelDefinition.getMultiVariants()
@@ -320,14 +320,14 @@ public class ModelBakery {
                                             .forEach(
                                                 blockState -> {
                                                     Model model2x = map3.put(blockState, multiVariant);
-                                                    if (model2x != null && model2x != model) {
+                                                    if (model2x != null && model2x != model2) {
                                                         map3.put(blockState, this.modelDefinitions.get(MISSING));
                                                         throw new RuntimeException(
                                                             "Overlapping definition with: "
                                                                 + blockModelDefinition.getMultiVariants()
                                                                     .entrySet()
                                                                     .stream()
-                                                                    .filter(entry -> entry.getValue() == model2x)
+                                                                    .filter(entry -> entry.getValue() == model2)
                                                                     .findFirst()
                                                                     .get()
                                                                     .getKey()
@@ -355,8 +355,21 @@ public class ModelBakery {
                         String.format("Exception loading blockstate definition: '%s': %s", identifier4, exception)
                     );
                 } finally {
-                    for (Entry<ModelIdentifier, BlockState> entry3 : map.entrySet()) {
-                        this.addAndLoadOverrides(entry3.getKey(), map2.getOrDefault(entry3.getValue(), this.modelDefinitions.get(MISSING)));
+                    Iterator var16 = map.entrySet().iterator();
+
+                    while (true) {
+                        if (!var16.hasNext()) {
+                            ;
+                        } else {
+                            Entry<ModelIdentifier, BlockState> entry3 = (Entry<ModelIdentifier, BlockState>)var16.next();
+                            Model model5 = map2.get(entry3.getValue());
+                            if (model5 == null) {
+                                LOGGER.warn("Exception loading blockstate definition: '{}' missing model for variant: '{}'", identifier4, entry3.getKey());
+                                model5 = this.modelDefinitions.get(MISSING);
+                            }
+
+                            this.addAndLoadOverrides(entry3.getKey(), model5);
+                        }
                     }
                 }
             }

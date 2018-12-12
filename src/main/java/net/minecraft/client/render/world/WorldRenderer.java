@@ -2224,9 +2224,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     );
                 break;
             case 1042:
-                this.world.playSound(blockPos, SoundEvents.f_9134314, SoundCategory.ANIMALS, 10.0F, 1.0F, false);
-                break;
-            case 1043:
                 this.world.playSound(blockPos, SoundEvents.f_8353318, SoundCategory.BLOCKS, 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2000:

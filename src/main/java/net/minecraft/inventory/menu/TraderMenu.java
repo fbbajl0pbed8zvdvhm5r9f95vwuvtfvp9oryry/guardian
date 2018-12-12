@@ -18,7 +18,7 @@ public class TraderMenu extends InventoryMenu {
     public TraderMenu(PlayerInventory playerInventory, Trader trader, World world) {
         this.trader = trader;
         this.world = world;
-        this.inventory = new TraderInventory(playerInventory.player, trader);
+        this.inventory = new TraderInventory(trader);
         this.addSlot(new InventorySlot(this.inventory, 0, 36, 53));
         this.addSlot(new InventorySlot(this.inventory, 1, 62, 53));
         this.addSlot(new TradeResultSlot(playerInventory.player, trader, this.inventory, 2, 120, 53));

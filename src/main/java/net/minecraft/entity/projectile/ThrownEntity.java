@@ -47,10 +47,6 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.throwerUuid = livingEntity.getUuid();
     }
 
-    @Override
-    protected void registerSyncedData() {
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double d) {

@@ -11,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BedBlockEntity;
+import net.minecraft.block.entity.BellBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.ConduitBlockEntity;
@@ -28,6 +29,7 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.entity.ShulkerModel;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_8955144;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -70,6 +72,7 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(ShulkerBoxBlockEntity.class, new ShulkerBoxRenderer(new ShulkerModel()));
         this.renderers.put(BedBlockEntity.class, new BedRenderer());
         this.renderers.put(ConduitBlockEntity.class, new ConduitRenderer());
+        this.renderers.put(BellBlockEntity.class, new C_8955144());
 
         for (BlockEntityRenderer<?> blockEntityRenderer : this.renderers.values()) {
             blockEntityRenderer.init(this);

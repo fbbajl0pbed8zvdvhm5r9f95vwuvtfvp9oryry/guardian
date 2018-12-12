@@ -9,12 +9,12 @@ import net.minecraft.unmapped.C_2384242;
 import net.minecraft.unmapped.C_3470630;
 
 @Environment(EnvType.CLIENT)
-public class PhantomRenderer extends MobRenderer<PhantomEntity> {
+public class PhantomRenderer extends MobRenderer<PhantomEntity, C_3470630<PhantomEntity>> {
     private static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/phantom.png");
 
     public PhantomRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new C_3470630(), 0.75F);
-        this.addLayer(new C_2384242(this));
+        super(entityRenderDispatcher, new C_3470630<>(), 0.75F);
+        this.addLayer(new C_2384242<>(this));
     }
 
     protected Identifier getTextureLocation(PhantomEntity phantomEntity) {

@@ -82,16 +82,12 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
         this.lootTableSeed = l;
     }
 
-    @Override
-    public boolean hasCustomName() {
-        return this.customName != null;
-    }
-
     public void setCustomName(@Nullable Text text) {
         this.customName = text;
     }
 
     @Nullable
+    @Override
     public Text getCustomName() {
         return this.customName;
     }
@@ -135,33 +131,6 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
         return this.world.getBlockEntity(this.pos) != this
             ? false
             : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
-    }
-
-    @Override
-    public void onOpen(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public void onClose(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public boolean isItemAllowed(int i, ItemStack itemStack) {
-        return true;
-    }
-
-    @Override
-    public int getData(int i) {
-        return 0;
-    }
-
-    @Override
-    public void setData(int i, int j) {
-    }
-
-    @Override
-    public int getDataSize() {
-        return 0;
     }
 
     @Override

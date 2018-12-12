@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class SpiderModel extends Model {
+public class SpiderModel<T extends Entity> extends Model<T> {
     private final ModelPart head;
     private final ModelPart neck;
     private final ModelPart body;
@@ -60,8 +60,8 @@ public class SpiderModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.head.render(k);
         this.neck.render(k);
         this.body.render(k);
@@ -76,7 +76,7 @@ public class SpiderModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.head.rotationX = j * (float) (Math.PI / 180.0);
         float l = (float) (Math.PI / 4);

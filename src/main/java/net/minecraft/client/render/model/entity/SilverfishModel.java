@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class SilverfishModel extends Model {
+public class SilverfishModel<T extends Entity> extends Model<T> {
     private final ModelPart[] body;
     private final ModelPart[] scales;
     private final float[] radii = new float[7];
@@ -50,8 +50,8 @@ public class SilverfishModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
 
         for (ModelPart modelPart : this.body) {
             modelPart.render(k);
@@ -63,7 +63,7 @@ public class SilverfishModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         for (int l = 0; l < this.body.length; l++) {
             this.body[l].rotationY = MathHelper.cos(h * 0.9F + l * 0.15F * (float) Math.PI) * (float) Math.PI * 0.05F * (1 + Math.abs(l - 2));
             this.body[l].x = MathHelper.sin(h * 0.9F + l * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(l - 2);

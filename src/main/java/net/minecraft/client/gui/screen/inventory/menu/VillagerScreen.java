@@ -17,12 +17,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class VillagerScreen extends InventoryMenuScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/villager.png");
     private final Trader trader;
     private VillagerScreen.PaginationButton buttonForward;
@@ -52,7 +49,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             @Override
             public void click(double d, double e) {
                 VillagerScreen.this.currentPage++;
-                TradeOffers tradeOffers = VillagerScreen.this.trader.getOffers(VillagerScreen.this.minecraft.player);
+                TradeOffers tradeOffers = VillagerScreen.this.trader.getOffers();
                 if (tradeOffers != null && VillagerScreen.this.currentPage >= tradeOffers.size()) {
                     VillagerScreen.this.currentPage = tradeOffers.size() - 1;
                 }
@@ -85,11 +82,9 @@ public class VillagerScreen extends InventoryMenuScreen {
     @Override
     public void tick() {
         super.tick();
-        TradeOffers tradeOffers = this.trader.getOffers(this.minecraft.player);
-        if (tradeOffers != null) {
-            this.buttonForward.active = this.currentPage < tradeOffers.size() - 1;
-            this.buttonBack.active = this.currentPage > 0;
-        }
+        TradeOffers tradeOffers = this.trader.getOffers();
+        this.buttonForward.active = this.currentPage < tradeOffers.size() - 1;
+        this.buttonBack.active = this.currentPage > 0;
     }
 
     @Override
@@ -99,8 +94,8 @@ public class VillagerScreen extends InventoryMenuScreen {
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        TradeOffers tradeOffers = this.trader.getOffers(this.minecraft.player);
-        if (tradeOffers != null && !tradeOffers.isEmpty()) {
+        TradeOffers tradeOffers = this.trader.getOffers();
+        if (!tradeOffers.isEmpty()) {
             int m = this.currentPage;
             if (m < 0 || m >= tradeOffers.size()) {
                 return;
@@ -121,8 +116,8 @@ public class VillagerScreen extends InventoryMenuScreen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         super.render(i, j, f);
-        TradeOffers tradeOffers = this.trader.getOffers(this.minecraft.player);
-        if (tradeOffers != null && !tradeOffers.isEmpty()) {
+        TradeOffers tradeOffers = this.trader.getOffers();
+        if (!tradeOffers.isEmpty()) {
             int k = (this.width - this.backgroundWidth) / 2;
             int l = (this.height - this.backgroundHeight) / 2;
             int m = this.currentPage;
@@ -150,9 +145,9 @@ public class VillagerScreen extends InventoryMenuScreen {
             GlStateManager.disableLighting();
             if (this.isMouseInRegion(36, 24, 16, 16, i, j) && !itemStack.isEmpty()) {
                 this.renderTooltip(itemStack, i, j);
-            } else if (!itemStack2.isEmpty() && this.isMouseInRegion(62, 24, 16, 16, i, j) && !itemStack2.isEmpty()) {
+            } else if (!itemStack2.isEmpty() && this.isMouseInRegion(62, 24, 16, 16, i, j)) {
                 this.renderTooltip(itemStack2, i, j);
-            } else if (!itemStack3.isEmpty() && this.isMouseInRegion(120, 24, 16, 16, i, j) && !itemStack3.isEmpty()) {
+            } else if (!itemStack3.isEmpty() && this.isMouseInRegion(120, 24, 16, 16, i, j)) {
                 this.renderTooltip(itemStack3, i, j);
             } else if (tradeOffer.isDisabled() && (this.isMouseInRegion(83, 21, 28, 21, i, j) || this.isMouseInRegion(83, 51, 28, 21, i, j))) {
                 this.renderTooltip(I18n.translate("merchant.deprecated"), i, j);

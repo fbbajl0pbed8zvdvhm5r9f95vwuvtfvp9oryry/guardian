@@ -8,7 +8,7 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class SlimeModel extends Model {
+public class SlimeModel<T extends Entity> extends Model<T> {
     private final ModelPart body;
     private final ModelPart rightEye;
     private final ModelPart leftEye;
@@ -34,8 +34,8 @@ public class SlimeModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         GlStateManager.translatef(0.0F, 0.001F, 0.0F);
         this.body.render(k);
         if (this.rightEye != null) {

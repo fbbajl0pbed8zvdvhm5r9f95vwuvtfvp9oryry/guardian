@@ -131,7 +131,7 @@ public class ClientWorld extends World {
                     }
                 }
 
-                WorldChunk worldChunk = this.getChunkAt(m, n);
+                WorldChunk worldChunk = this.m_0668165(m, n);
                 this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
                 int q = this.randomTickLCG >> 2;
                 int r = q & 15;
@@ -329,7 +329,7 @@ public class ClientWorld extends World {
             int j = entity.chunkX;
             int k = entity.chunkZ;
             if (entity.inChunk && this.isChunkLoaded(j, k)) {
-                this.getChunkAt(j, k).removeEntity(entity);
+                this.m_0668165(j, k).removeEntity(entity);
             }
         }
 
@@ -354,7 +354,7 @@ public class ClientWorld extends World {
                 int n = entity2.chunkX;
                 int o = entity2.chunkZ;
                 if (entity2.inChunk && this.isChunkLoaded(n, o)) {
-                    this.getChunkAt(n, o).removeEntity(entity2);
+                    this.m_0668165(n, o).removeEntity(entity2);
                 }
 
                 this.entities.remove(m--);

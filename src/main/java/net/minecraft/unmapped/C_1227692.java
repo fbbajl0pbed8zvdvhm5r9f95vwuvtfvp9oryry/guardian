@@ -320,12 +320,10 @@ public class C_1227692 {
                 float g = MathHelper.sqrt((vec3d2.x - vec3d.x) * (vec3d2.x - vec3d.x) + (vec3d2.z - vec3d.z) * (vec3d2.z - vec3d.z));
                 double d = vec3d.x + 13.0F / g * (vec3d2.x - vec3d.x);
                 double e = vec3d.z + 13.0F / g * (vec3d2.z - vec3d.z);
-                if (!(g <= 64.0F) && !C_9200083.m_8367946(this.f_3120150, playerEntity)) {
-                    this.f_9827613.doEvent(null, 1042, new BlockPos(d, playerEntity.y, e), 0);
-                } else {
+                if (g <= 64.0F || C_9200083.m_8367946(this.f_3120150, playerEntity)) {
                     ((ServerPlayerEntity)playerEntity)
                         .networkHandler
-                        .sendPacket(new SoundEventS2CPacket(SoundEvents.f_0741161, SoundCategory.ANIMALS, d, playerEntity.y, e, 64.0F, 1.0F));
+                        .sendPacket(new SoundEventS2CPacket(SoundEvents.f_3886059, SoundCategory.ANIMALS, d, playerEntity.y, e, 64.0F, 1.0F));
                 }
             }
         }
@@ -448,6 +446,15 @@ public class C_1227692 {
         return itemStack;
     }
 
+    public static int m_9953814(Random random, boolean bl) {
+        int i = random.nextInt(9);
+        if (i < 4 || !bl) {
+            return 1;
+        } else {
+            return i < 7 ? 2 : 3;
+        }
+    }
+
     @Nullable
     public C_3095931 m_5038015(int i) {
         return this.f_2767598.get(i);
@@ -510,6 +517,7 @@ public class C_1227692 {
         this.f_2767598.remove(i);
     }
 
+    @Nullable
     public Village m_4126644() {
         return this.f_3120150;
     }
@@ -621,10 +629,10 @@ public class C_1227692 {
 
     enum C_5976307 {
         f_8440298(EntityType.VINDICATION_ILLAGER, 1),
-        f_6167806(EntityType.EVOCATION_ILLAGER, 9),
+        f_6167806(EntityType.EVOCATION_ILLAGER, 10),
         f_6453660(EntityType.f_8352723, 1),
-        f_1677367(EntityType.WITCH, 3),
-        f_3226903(EntityType.f_1709052, 1);
+        f_1677367(EntityType.WITCH, 4),
+        f_3226903(EntityType.f_1709052, 2);
 
         private static final C_1227692.C_5976307[] f_0851977 = values();
         private final EntityType<? extends C_3095931> f_0691239;

@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_8673367;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -330,6 +331,28 @@ public class DataSerializers {
             return nbtCompound.copy();
         }
     };
+    public static final DataSerializer<C_8673367> f_9230179 = new DataSerializer<C_8673367>() {
+        public void write(PacketByteBuf packetByteBuf, C_8673367 c_8673367) {
+            packetByteBuf.writeVarInt(Registry.f_0855735.getId(c_8673367.m_8333445()));
+            packetByteBuf.writeVarInt(Registry.f_6709405.getId(c_8673367.m_9965113()));
+            packetByteBuf.writeVarInt(c_8673367.m_2418892());
+        }
+
+        public C_8673367 read(PacketByteBuf packetByteBuf) {
+            return new C_8673367(
+                Registry.f_0855735.get(packetByteBuf.readVarInt()), Registry.f_6709405.get(packetByteBuf.readVarInt()), packetByteBuf.readVarInt()
+            );
+        }
+
+        @Override
+        public DataAttribute<C_8673367> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+
+        public C_8673367 copy(C_8673367 c_8673367) {
+            return c_8673367;
+        }
+    };
 
     public static void register(DataSerializer<?> dataSerializer) {
         SERIALIZERS.add(dataSerializer);
@@ -361,6 +384,7 @@ public class DataSerializers {
         register(OPTIONAL_BLOCK_STATE);
         register(NBT_COMPOUND);
         register(PARTICLE_OPTIONS_SERIALIZER);
+        register(f_9230179);
     }
 }
 

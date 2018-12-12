@@ -6,28 +6,26 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.entity.MooshroomRenderer;
+import net.minecraft.client.render.model.entity.CowModel;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
+import net.minecraft.entity.living.mob.passive.PassiveEntity;
 
 @Environment(EnvType.CLIENT)
-public class MushroomLayer implements EntityRenderLayer<MooshroomEntity> {
-    private final MooshroomRenderer parent;
-
-    public MushroomLayer(MooshroomRenderer mooshroomRenderer) {
-        this.parent = mooshroomRenderer;
+public class MushroomLayer<T extends PassiveEntity> extends EntityRenderLayer<T, CowModel<T>> {
+    public MushroomLayer(EntityRenderLayerParent<T, CowModel<T>> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
-    public void render(MooshroomEntity mooshroomEntity, float f, float g, float h, float i, float j, float k, float l) {
-        if (!mooshroomEntity.isBaby() && !mooshroomEntity.isInvisible()) {
-            BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
-            this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
+    public void render(T passiveEntity, float f, float g, float h, float i, float j, float k, float l) {
+        if (!passiveEntity.isBaby() && !passiveEntity.isInvisible()) {
+            this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             GlStateManager.enableCull();
             GlStateManager.cullFace(GlStateManager.i.FRONT);
             GlStateManager.pushMatrix();
             GlStateManager.scalef(1.0F, -1.0F, 1.0F);
             GlStateManager.translatef(0.2F, 0.35F, 0.5F);
             GlStateManager.rotatef(42.0F, 0.0F, 1.0F, 0.0F);
+            BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
             GlStateManager.pushMatrix();
             GlStateManager.translatef(-0.5F, -0.5F, 0.5F);
             blockRenderDispatcher.renderAsItem(Blocks.RED_MUSHROOM.defaultState(), 1.0F);
@@ -40,7 +38,7 @@ public class MushroomLayer implements EntityRenderLayer<MooshroomEntity> {
             GlStateManager.popMatrix();
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            this.parent.getModel().getHead().transform(0.0625F);
+            this.getModel().getHead().transform(0.0625F);
             GlStateManager.scalef(1.0F, -1.0F, 1.0F);
             GlStateManager.translatef(0.0F, 0.7F, -0.2F);
             GlStateManager.rotatef(12.0F, 0.0F, 1.0F, 0.0F);

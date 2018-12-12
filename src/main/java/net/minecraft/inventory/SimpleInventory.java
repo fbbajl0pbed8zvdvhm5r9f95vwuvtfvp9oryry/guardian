@@ -124,18 +124,14 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
         return this.customName != null ? this.customName : this.name;
     }
 
+    @Nullable
     @Override
-    public boolean hasCustomName() {
-        return this.customName != null;
+    public Text getCustomName() {
+        return this.customName;
     }
 
     public void setCustomName(@Nullable Text text) {
         this.customName = text;
-    }
-
-    @Override
-    public int getMaxStackSize() {
-        return 64;
     }
 
     @Override
@@ -150,33 +146,6 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
         return true;
-    }
-
-    @Override
-    public void onOpen(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public void onClose(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public boolean isItemAllowed(int i, ItemStack itemStack) {
-        return true;
-    }
-
-    @Override
-    public int getData(int i) {
-        return 0;
-    }
-
-    @Override
-    public void setData(int i, int j) {
-    }
-
-    @Override
-    public int getDataSize() {
-        return 0;
     }
 
     @Override

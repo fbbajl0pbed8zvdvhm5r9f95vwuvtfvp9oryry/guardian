@@ -1,6 +1,5 @@
 package net.minecraft.client.render.entity;
 
-import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -15,14 +14,13 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRenderer<T> {
-    public MobRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
+public abstract class MobRenderer<T extends MobEntity, M extends Model<T>> extends LivingEntityRenderer<T, M> {
+    public MobRenderer(EntityRenderDispatcher entityRenderDispatcher, M model, float f) {
         super(entityRenderDispatcher, model, f);
     }
 
     protected boolean shouldRenderNameTag(T mobEntity) {
-        return super.shouldRenderNameTag(mobEntity)
-            && (mobEntity.shouldShowNameTag() || mobEntity.hasCustomName() && mobEntity == this.dispatcher.targetEntity);
+        return super.shouldRenderNameTag(mobEntity) && (mobEntity.shouldShowNameTag() || mobEntity.m_4298313() && mobEntity == this.dispatcher.targetEntity);
     }
 
     public boolean shouldRender(T mobEntity, Culler culler, double d, double e, double f) {
@@ -41,13 +39,6 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
         if (!this.solidRender) {
             this.renderRiders(mobEntity, d, e, f, g, h);
         }
-    }
-
-    public void setLightColor(T mobEntity) {
-        int i = mobEntity.getLightLevel();
-        int j = i % 65536;
-        int k = i / 65536;
-        GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, j, k);
     }
 
     protected void renderRiders(T mobEntity, double d, double e, double f, float g, float h) {

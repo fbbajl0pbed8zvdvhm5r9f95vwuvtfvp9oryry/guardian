@@ -10,7 +10,7 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class LeadKnotRenderer extends EntityRenderer<LeadKnotEntity> {
     private static final Identifier LEAD_KNOT_LOCATION = new Identifier("textures/entity/lead_knot.png");
-    private final LeashModel model = new LeashModel();
+    private final LeashModel<LeadKnotEntity> model = new LeashModel<>();
 
     public LeadKnotRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);

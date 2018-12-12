@@ -6,12 +6,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class ElytraModel extends Model {
+public class ElytraModel<T extends LivingEntity> extends Model<T> {
     private final ModelPart leftWing;
     private final ModelPart rightWing = new ModelPart(this, 22, 0);
 
@@ -22,11 +21,10 @@ public class ElytraModel extends Model {
         this.leftWing.addBox(0.0F, 0.0F, 0.0F, 10, 20, 2, 1.0F);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void render(T livingEntity, float f, float g, float h, float i, float j, float k) {
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableCull();
-        if (entity instanceof LivingEntity && ((LivingEntity)entity).isBaby()) {
+        if (livingEntity.isBaby()) {
             GlStateManager.pushMatrix();
             GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             GlStateManager.translatef(0.0F, 1.5F, -0.1F);
@@ -39,23 +37,22 @@ public class ElytraModel extends Model {
         }
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
+    public void setup(T livingEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(livingEntity, f, g, h, i, j, k);
         float l = (float) (Math.PI / 12);
         float m = (float) (-Math.PI / 12);
         float n = 0.0F;
         float o = 0.0F;
-        if (entity instanceof LivingEntity && ((LivingEntity)entity).isFallFlying()) {
+        if (livingEntity.isFallFlying()) {
             float p = 1.0F;
-            if (entity.velocityY < 0.0) {
-                Vec3d vec3d = new Vec3d(entity.velocityX, entity.velocityY, entity.velocityZ).normalize();
+            if (livingEntity.velocityY < 0.0) {
+                Vec3d vec3d = new Vec3d(livingEntity.velocityX, livingEntity.velocityY, livingEntity.velocityZ).normalize();
                 p = 1.0F - (float)Math.pow(-vec3d.y, 1.5);
             }
 
             l = p * (float) (Math.PI / 9) + (1.0F - p) * l;
             m = p * (float) (-Math.PI / 2) + (1.0F - p) * m;
-        } else if (entity.isSneaking()) {
+        } else if (livingEntity.isSneaking()) {
             l = (float) (Math.PI * 2.0 / 9.0);
             m = (float) (-Math.PI / 4);
             n = 3.0F;
@@ -64,8 +61,8 @@ public class ElytraModel extends Model {
 
         this.rightWing.x = 5.0F;
         this.rightWing.y = n;
-        if (entity instanceof ClientPlayerEntity) {
-            ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)entity;
+        if (livingEntity instanceof ClientPlayerEntity) {
+            ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)livingEntity;
             clientPlayerEntity.elytraPitch = (float)(clientPlayerEntity.elytraPitch + (l - clientPlayerEntity.elytraPitch) * 0.1);
             clientPlayerEntity.elytraYaw = (float)(clientPlayerEntity.elytraYaw + (o - clientPlayerEntity.elytraYaw) * 0.1);
             clientPlayerEntity.elytraRoll = (float)(clientPlayerEntity.elytraRoll + (m - clientPlayerEntity.elytraRoll) * 0.1);

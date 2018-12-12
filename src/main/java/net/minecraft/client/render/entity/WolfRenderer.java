@@ -9,13 +9,13 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class WolfRenderer extends MobRenderer<WolfEntity> {
+public class WolfRenderer extends MobRenderer<WolfEntity, WolfModel<WolfEntity>> {
     private static final Identifier WOLF_LOCATION = new Identifier("textures/entity/wolf/wolf.png");
     private static final Identifier TAME_WOLF_LOCATION = new Identifier("textures/entity/wolf/wolf_tame.png");
     private static final Identifier ANGRY_WOLF_LOCATION = new Identifier("textures/entity/wolf/wolf_angry.png");
 
     public WolfRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new WolfModel(), 0.5F);
+        super(entityRenderDispatcher, new WolfModel<>(), 0.5F);
         this.addLayer(new WolfCollarLayer(this));
     }
 

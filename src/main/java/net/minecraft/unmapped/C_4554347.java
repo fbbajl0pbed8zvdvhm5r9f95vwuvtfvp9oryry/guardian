@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class C_4554347 extends Model {
+public class C_4554347<T extends Entity> extends Model<T> {
     private final ModelPart f_8022568;
     private final ModelPart f_7507528;
     private final ModelPart f_2199688;
@@ -18,8 +18,8 @@ public class C_4554347 extends Model {
     private final ModelPart f_9275376;
 
     public C_4554347() {
-        this.textureWidth = 32;
-        this.textureHeight = 32;
+        this.f_9972380 = 32;
+        this.f_9233444 = 32;
         int i = 22;
         this.f_8022568 = new ModelPart(this, 0, 0);
         this.f_8022568.addBox(-1.0F, -2.0F, 0.0F, 2, 4, 7);
@@ -47,8 +47,8 @@ public class C_4554347 extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.f_8022568.render(k);
         this.f_2199688.render(k);
         this.f_9868797.render(k);
@@ -59,7 +59,7 @@ public class C_4554347 extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         float l = 1.0F;
         if (!entity.isInWater()) {
             l = 1.5F;

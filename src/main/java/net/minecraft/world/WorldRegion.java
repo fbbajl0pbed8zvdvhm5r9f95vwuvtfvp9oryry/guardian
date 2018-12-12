@@ -28,7 +28,7 @@ public class WorldRegion implements BlockBiomeView {
 
         for (int l = this.chunkX; l <= j; l++) {
             for (int m = this.chunkZ; m <= k; m++) {
-                this.chunks[l - this.chunkX][m - this.chunkZ] = world.getChunkAt(l, m);
+                this.chunks[l - this.chunkX][m - this.chunkZ] = world.m_0668165(l, m);
             }
         }
 

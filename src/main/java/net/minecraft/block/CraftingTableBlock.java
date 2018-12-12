@@ -54,11 +54,6 @@ public class CraftingTableBlock extends Block {
         }
 
         @Override
-        public boolean hasCustomName() {
-            return false;
-        }
-
-        @Override
         public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
             return new CraftingTableMenu(playerInventory, this.world, this.pos);
         }

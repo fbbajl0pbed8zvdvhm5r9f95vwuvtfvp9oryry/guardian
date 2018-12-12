@@ -225,7 +225,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
     }
 
     private static WorldChunk getChunk(World world, Vec3d vec3d) {
-        return world.getChunkAt(MathHelper.floor(vec3d.x / 16.0), MathHelper.floor(vec3d.z / 16.0));
+        return world.m_0668165(MathHelper.floor(vec3d.x / 16.0), MathHelper.floor(vec3d.z / 16.0));
     }
 
     @Nullable

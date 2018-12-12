@@ -21,6 +21,7 @@ import net.minecraft.unmapped.C_4064999;
 import net.minecraft.unmapped.C_4541275;
 import net.minecraft.unmapped.C_5558078;
 import net.minecraft.unmapped.C_5683519;
+import net.minecraft.unmapped.C_7751682;
 import net.minecraft.unmapped.C_8605372;
 import net.minecraft.unmapped.C_8814697;
 import net.minecraft.unmapped.C_9040139;
@@ -152,6 +153,7 @@ public abstract class Feature<FC extends Configuration> {
     public static final Feature<FlowerConfiguration> f_7358084 = m_3423227("snow_pile", new C_0170790(FlowerConfiguration::m_4910389));
     public static final Feature<FlowerConfiguration> f_1894495 = m_3423227("ice_pile", new C_9040139(FlowerConfiguration::m_4910389));
     public static final Feature<FlowerConfiguration> f_1956041 = m_3423227("melon_pile", new C_8605372(FlowerConfiguration::m_4910389));
+    public static final Feature<FlowerConfiguration> f_8354984 = m_3423227("pumpkin_pile", new C_7751682(FlowerConfiguration::m_4910389));
     public static final Feature<BushConfiguration> BUSH = m_3423227("bush", new BushFeature(BushConfiguration::m_5882372));
     public static final Feature<DiskConfiguration> DISK = m_3423227("disk", new DiskReplaceFeature(DiskConfiguration::m_9700552));
     public static final Feature<DoublePlantConfiguration> DOUBLE_PLANT = m_3423227("double_plant", new DoublePlantFeature(DoublePlantConfiguration::m_8239264));

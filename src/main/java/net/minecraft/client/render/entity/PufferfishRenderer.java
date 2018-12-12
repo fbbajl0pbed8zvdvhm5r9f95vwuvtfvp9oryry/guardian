@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.LargePufferfishModel;
 import net.minecraft.client.render.model.entity.MediumPufferfishModel;
 import net.minecraft.client.render.model.entity.SmallPufferfishModel;
@@ -12,15 +13,15 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class PufferfishRenderer extends MobRenderer<PufferfishEntity> {
+public class PufferfishRenderer extends MobRenderer<PufferfishEntity, Model<PufferfishEntity>> {
     private static final Identifier PUFFERFISH_LOCATION = new Identifier("textures/entity/fish/pufferfish.png");
     private int puffState;
-    private final SmallPufferfishModel smallModel = new SmallPufferfishModel();
-    private final MediumPufferfishModel mediumModel = new MediumPufferfishModel();
-    private final LargePufferfishModel largeModel = new LargePufferfishModel();
+    private final SmallPufferfishModel<PufferfishEntity> smallModel = new SmallPufferfishModel<>();
+    private final MediumPufferfishModel<PufferfishEntity> mediumModel = new MediumPufferfishModel<>();
+    private final LargePufferfishModel<PufferfishEntity> largeModel = new LargePufferfishModel<>();
 
     public PufferfishRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new LargePufferfishModel(), 0.1F);
+        super(entityRenderDispatcher, new LargePufferfishModel<>(), 0.1F);
         this.puffState = 3;
     }
 

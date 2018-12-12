@@ -5,13 +5,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class WolfModel extends Model {
+public class WolfModel<T extends WolfEntity> extends Model<T> {
     private final ModelPart head;
     private final ModelPart body;
     private final ModelPart backRightLeg;
@@ -53,10 +51,9 @@ public class WolfModel extends Model {
         this.head.setTextureCoords(0, 10).addBox(-0.5F, 0.0F, -5.0F, 3, 3, 4, 0.0F);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        super.render(entity, f, g, h, i, j, k);
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T wolfEntity, float f, float g, float h, float i, float j, float k) {
+        super.render(wolfEntity, f, g, h, i, j, k);
+        this.setup(wolfEntity, f, g, h, i, j, k);
         if (this.isBaby) {
             float l = 2.0F;
             GlStateManager.pushMatrix();
@@ -86,9 +83,7 @@ public class WolfModel extends Model {
         }
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        WolfEntity wolfEntity = (WolfEntity)livingEntity;
+    public void prepare(T wolfEntity, float f, float g, float h) {
         if (wolfEntity.isAngry()) {
             this.tail.rotationY = 0.0F;
         } else {
@@ -132,9 +127,8 @@ public class WolfModel extends Model {
         this.tail.rotationZ = wolfEntity.getShakeAngle(h, -0.2F);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
+    public void setup(T wolfEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(wolfEntity, f, g, h, i, j, k);
         this.head.rotationX = j * (float) (Math.PI / 180.0);
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.tail.rotationX = h;

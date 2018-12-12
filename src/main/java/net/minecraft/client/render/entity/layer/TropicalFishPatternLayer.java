@@ -3,31 +3,27 @@ package net.minecraft.client.render.entity.layer;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.TropicalFishRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.TropicalFishModelA;
 import net.minecraft.client.render.model.entity.TropicalFishModelB;
 import net.minecraft.entity.living.mob.water.TropicalFishEntity;
 
 @Environment(EnvType.CLIENT)
-public class TropicalFishPatternLayer implements EntityRenderLayer<TropicalFishEntity> {
-    private final TropicalFishRenderer renderer;
-    private final TropicalFishModelA modelA;
-    private final TropicalFishModelB modelB;
+public class TropicalFishPatternLayer extends EntityRenderLayer<TropicalFishEntity, Model<TropicalFishEntity>> {
+    private final TropicalFishModelA<TropicalFishEntity> f_5991478 = new TropicalFishModelA<>(0.008F);
+    private final TropicalFishModelB<TropicalFishEntity> modelB = new TropicalFishModelB<>(0.008F);
 
-    public TropicalFishPatternLayer(TropicalFishRenderer tropicalFishRenderer) {
-        this.renderer = tropicalFishRenderer;
-        this.modelA = new TropicalFishModelA(0.008F);
-        this.modelB = new TropicalFishModelB(0.008F);
+    public TropicalFishPatternLayer(EntityRenderLayerParent<TropicalFishEntity, Model<TropicalFishEntity>> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
     public void render(TropicalFishEntity tropicalFishEntity, float f, float g, float h, float i, float j, float k, float l) {
         if (!tropicalFishEntity.isInvisible()) {
-            Model model = tropicalFishEntity.m_4999705() == 0 ? this.modelA : this.modelB;
-            this.renderer.bindTexture(tropicalFishEntity.m_0504919());
+            Model<TropicalFishEntity> model = tropicalFishEntity.m_4999705() == 0 ? this.f_5991478 : this.modelB;
+            this.bindTexture(tropicalFishEntity.m_0504919());
             float[] fs = tropicalFishEntity.m_1563534();
             GlStateManager.color3f(fs[0], fs[1], fs[2]);
-            model.copyPropertiesFrom(this.renderer.getModel());
+            this.getModel().m_4059110(model);
             model.prepare(tropicalFishEntity, f, g, h);
             model.render(tropicalFishEntity, f, g, i, j, k, l);
         }

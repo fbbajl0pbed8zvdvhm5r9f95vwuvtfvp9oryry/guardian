@@ -16,6 +16,10 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
     private boolean filteringCraftable;
     private boolean furnaceGuiOpen;
     private boolean furnaceFilteringCraftable;
+    private boolean f_9253190;
+    private boolean f_9560421;
+    private boolean f_1704387;
+    private boolean f_2485903;
 
     public RecipeBookUpdateC2SPacket() {
     }
@@ -26,12 +30,16 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
     }
 
     @Environment(EnvType.CLIENT)
-    public RecipeBookUpdateC2SPacket(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+    public RecipeBookUpdateC2SPacket(boolean bl, boolean bl2, boolean bl3, boolean bl4, boolean bl5, boolean bl6) {
         this.purpose = RecipeBookUpdateC2SPacket.Purpose.SETTINGS;
         this.guiOpen = bl;
         this.filteringCraftable = bl2;
         this.furnaceGuiOpen = bl3;
         this.furnaceFilteringCraftable = bl4;
+        this.f_9253190 = bl5;
+        this.f_9560421 = bl6;
+        this.f_1704387 = bl5;
+        this.f_2485903 = bl6;
     }
 
     @Override
@@ -44,6 +52,10 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
             this.filteringCraftable = packetByteBuf.readBoolean();
             this.furnaceGuiOpen = packetByteBuf.readBoolean();
             this.furnaceFilteringCraftable = packetByteBuf.readBoolean();
+            this.f_9253190 = packetByteBuf.readBoolean();
+            this.f_9560421 = packetByteBuf.readBoolean();
+            this.f_1704387 = packetByteBuf.readBoolean();
+            this.f_2485903 = packetByteBuf.readBoolean();
         }
     }
 
@@ -57,6 +69,10 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
             packetByteBuf.writeBoolean(this.filteringCraftable);
             packetByteBuf.writeBoolean(this.furnaceGuiOpen);
             packetByteBuf.writeBoolean(this.furnaceFilteringCraftable);
+            packetByteBuf.writeBoolean(this.f_9253190);
+            packetByteBuf.writeBoolean(this.f_9560421);
+            packetByteBuf.writeBoolean(this.f_1704387);
+            packetByteBuf.writeBoolean(this.f_2485903);
         }
     }
 
@@ -86,6 +102,22 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
 
     public boolean isFurnaceFilteringCraftable() {
         return this.furnaceFilteringCraftable;
+    }
+
+    public boolean m_5381862() {
+        return this.f_9253190;
+    }
+
+    public boolean m_7611388() {
+        return this.f_9560421;
+    }
+
+    public boolean m_6580952() {
+        return this.f_1704387;
+    }
+
+    public boolean m_6341094() {
+        return this.f_2485903;
     }
 
     public enum Purpose {

@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.TropicalFishPatternLayer;
+import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.TropicalFishModelA;
 import net.minecraft.client.render.model.entity.TropicalFishModelB;
 import net.minecraft.entity.living.mob.water.TropicalFishEntity;
@@ -12,12 +13,12 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class TropicalFishRenderer extends MobRenderer<TropicalFishEntity> {
-    private final TropicalFishModelA modelA = new TropicalFishModelA();
-    private final TropicalFishModelB modelB = new TropicalFishModelB();
+public class TropicalFishRenderer extends MobRenderer<TropicalFishEntity, Model<TropicalFishEntity>> {
+    private final TropicalFishModelA<TropicalFishEntity> modelA = new TropicalFishModelA<>();
+    private final TropicalFishModelB<TropicalFishEntity> modelB = new TropicalFishModelB<>();
 
     public TropicalFishRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new TropicalFishModelA(), 0.15F);
+        super(entityRenderDispatcher, new TropicalFishModelA<>(), 0.15F);
         this.addLayer(new TropicalFishPatternLayer(this));
     }
 

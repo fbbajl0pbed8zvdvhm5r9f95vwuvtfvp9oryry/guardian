@@ -33,7 +33,7 @@ public class C_1686718 extends LootItemFunction {
         Object object = lootContext.m_9437712(this.f_8077170.f_9952380);
         if (object instanceof Nameable) {
             Nameable nameable = (Nameable)object;
-            if (nameable.hasCustomName()) {
+            if (nameable.m_4298313()) {
                 itemStack.setHoverName(nameable.getDisplayName());
             }
         }

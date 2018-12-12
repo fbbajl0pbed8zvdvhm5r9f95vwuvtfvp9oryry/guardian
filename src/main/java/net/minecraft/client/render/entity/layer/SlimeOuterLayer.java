@@ -3,28 +3,27 @@ package net.minecraft.client.render.entity.layer;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.SlimeRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.SlimeModel;
-import net.minecraft.entity.living.mob.monster.SlimeEntity;
+import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class SlimeOuterLayer implements EntityRenderLayer<SlimeEntity> {
-    private final SlimeRenderer parent;
-    private final Model model = new SlimeModel(0);
+public class SlimeOuterLayer<T extends Entity> extends EntityRenderLayer<T, SlimeModel<T>> {
+    private final Model<T> model = new SlimeModel<>(0);
 
-    public SlimeOuterLayer(SlimeRenderer slimeRenderer) {
-        this.parent = slimeRenderer;
+    public SlimeOuterLayer(EntityRenderLayerParent<T, SlimeModel<T>> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
-    public void render(SlimeEntity slimeEntity, float f, float g, float h, float i, float j, float k, float l) {
-        if (!slimeEntity.isInvisible()) {
+    @Override
+    public void render(T entity, float f, float g, float h, float i, float j, float k, float l) {
+        if (!entity.isInvisible()) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableNormalize();
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
-            this.model.copyPropertiesFrom(this.parent.getModel());
-            this.model.render(slimeEntity, f, g, i, j, k, l);
+            this.getModel().m_4059110(this.model);
+            this.model.render(entity, f, g, i, j, k, l);
             GlStateManager.disableBlend();
             GlStateManager.disableNormalize();
         }

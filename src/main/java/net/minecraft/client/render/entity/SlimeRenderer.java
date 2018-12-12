@@ -10,12 +10,12 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class SlimeRenderer extends MobRenderer<SlimeEntity> {
+public class SlimeRenderer extends MobRenderer<SlimeEntity, SlimeModel<SlimeEntity>> {
     private static final Identifier SLIME_LOCATION = new Identifier("textures/entity/slime/slime.png");
 
     public SlimeRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SlimeModel(16), 0.25F);
-        this.addLayer(new SlimeOuterLayer(this));
+        super(entityRenderDispatcher, new SlimeModel<>(16), 0.25F);
+        this.addLayer(new SlimeOuterLayer<>(this));
     }
 
     public void render(SlimeEntity slimeEntity, double d, double e, double f, float g, float h) {

@@ -76,17 +76,21 @@ import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.ItemInHandRenderer;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.block.BlockModelShaper;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
+import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.client.resource.pack.LegacyResourcePackAdapter;
 import net.minecraft.client.resource.pack.ResourcePacks;
@@ -463,7 +467,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.blockColors = BlockColors.create();
         this.itemColors = ItemColors.create(this.blockColors);
         this.itemRenderer = new ItemRenderer(this.textureManager, this.modelManager, this.itemColors);
-        this.entityRenderDispatcher = new EntityRenderDispatcher(this.textureManager, this.itemRenderer);
+        this.entityRenderDispatcher = new EntityRenderDispatcher(this.textureManager, this.itemRenderer, this.resourceManager);
         this.itemInHandRenderer = new ItemInHandRenderer(this);
         this.resourceManager.addListener(this.itemRenderer);
         this.gameRenderer = new GameRenderer(this, this.resourceManager);
@@ -493,6 +497,9 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.window.setVsync(this.options.vsync);
         this.window.setDefaultGlErrorCallback();
         this.worldRenderer.loadEntityOutline();
+        if (SharedConstants.isDevelopment) {
+            this.m_5563846();
+        }
     }
 
     private void initSearchRegistry() {
@@ -623,6 +630,55 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.languageManager.reload(list);
         if (this.worldRenderer != null) {
             this.worldRenderer.reload();
+        }
+    }
+
+    private void m_5563846() {
+        boolean bl = false;
+        BlockModelShaper blockModelShaper = this.getBlockRenderDispatcher().getModelShaper();
+        BakedModel bakedModel = blockModelShaper.getManager().getMissingModel();
+
+        for (Block block : Registry.BLOCK) {
+            for (BlockState blockState : block.stateDefinition().all()) {
+                if (blockState.getRenderType() == RenderType.MODEL) {
+                    BakedModel bakedModel2 = blockModelShaper.getModel(blockState);
+                    if (bakedModel2 == bakedModel) {
+                        LOGGER.debug("Missing model for: {}", blockState);
+                        bl = true;
+                    }
+                }
+            }
+        }
+
+        TextureAtlasSprite textureAtlasSprite = bakedModel.getParticleIcon();
+
+        for (Block block2 : Registry.BLOCK) {
+            for (BlockState blockState2 : block2.stateDefinition().all()) {
+                TextureAtlasSprite textureAtlasSprite2 = blockModelShaper.getParticleIcon(blockState2);
+                if (!blockState2.isAir() && textureAtlasSprite2 == textureAtlasSprite) {
+                    LOGGER.debug("Missing particle icon for: {}", blockState2);
+                    bl = true;
+                }
+            }
+        }
+
+        DefaultedList<ItemStack> defaultedList = DefaultedList.ofNull();
+
+        for (Item item : Registry.ITEM) {
+            defaultedList.clear();
+            item.addToCreativeMenu(CreativeModeTab.SEARCH, defaultedList);
+
+            for (ItemStack itemStack : defaultedList) {
+                String string = new TranslatableText(itemStack.getTranslationKey()).getString();
+                if (string.toLowerCase(Locale.ROOT).equals(string)) {
+                    LOGGER.debug("Missing translation for: {} {} {}", itemStack, itemStack.getTranslationKey(), itemStack.getItem());
+                    bl = true;
+                }
+            }
+        }
+
+        if (bl) {
+            throw new IllegalStateException("Your game data is foobar, fix the errors above!");
         }
     }
 

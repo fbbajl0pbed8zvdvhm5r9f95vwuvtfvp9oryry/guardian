@@ -11,7 +11,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class ShulkerBulletRenderer extends EntityRenderer<ShulkerBulletEntity> {
     private static final Identifier SPARK_LOCATION = new Identifier("textures/entity/shulker/spark.png");
-    private final ShulkerBulletModel model = new ShulkerBulletModel();
+    private final ShulkerBulletModel<ShulkerBulletEntity> model = new ShulkerBulletModel<>();
 
     public ShulkerBulletRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);

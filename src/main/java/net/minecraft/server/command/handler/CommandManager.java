@@ -1,8 +1,6 @@
 package net.minecraft.server.command.handler;
 
 import com.google.common.collect.Maps;
-import com.google.common.io.Files;
-import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -12,14 +10,10 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
-import java.io.File;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.function.Predicate;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.SuggestionProviders;
-import net.minecraft.command.serdes.ArgumentSerializers;
 import net.minecraft.network.packet.s2c.play.CommandsS2CPacket;
 import net.minecraft.server.command.AdvancementCommand;
 import net.minecraft.server.command.BossbarCommand;
@@ -182,18 +176,6 @@ public class CommandManager {
                 )
             );
         this.dispatcher.setConsumer((commandContext, blx, i) -> commandContext.getSource().onCommandComplete(commandContext, blx, i));
-    }
-
-    public void writeCommands(File file) {
-        try {
-            Files.write(
-                new GsonBuilder().setPrettyPrinting().create().toJson(ArgumentSerializers.serializeNodeToJson(this.dispatcher, this.dispatcher.getRoot())),
-                file,
-                StandardCharsets.UTF_8
-            );
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't write out command tree!", iOException);
-        }
     }
 
     public int run(CommandSourceStack commandSourceStack, String string) {

@@ -84,18 +84,6 @@ public abstract class InventoryMenu {
         return false;
     }
 
-    @Nullable
-    public InventorySlot getSlot(Inventory inventory, int i) {
-        for (int j = 0; j < this.slots.size(); j++) {
-            InventorySlot inventorySlot = this.slots.get(j);
-            if (inventorySlot.equals(inventory, i)) {
-                return inventorySlot;
-            }
-        }
-
-        return null;
-    }
-
     public InventorySlot getSlot(int i) {
         return this.slots.get(i);
     }
@@ -389,9 +377,6 @@ public abstract class InventoryMenu {
         this.getSlot(i).setItem(itemStack);
     }
 
-    public void setData(int i, int j) {
-    }
-
     @Environment(EnvType.CLIENT)
     public void setItems(List<ItemStack> list) {
         for (int i = 0; i < list.size(); i++) {
@@ -399,14 +384,17 @@ public abstract class InventoryMenu {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public short nextInteractionId(PlayerInventory playerInventory) {
-        this.nextInteractionId++;
-        return this.nextInteractionId;
+    public void setData(int i, int j) {
     }
 
     public boolean isSynced(PlayerEntity playerEntity) {
         return !this.restrictedPlayers.contains(playerEntity);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public short nextInteractionId(PlayerInventory playerInventory) {
+        this.nextInteractionId++;
+        return this.nextInteractionId;
     }
 
     public void setSynced(PlayerEntity playerEntity, boolean bl) {
@@ -494,17 +482,17 @@ public abstract class InventoryMenu {
         return i & 3;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int packClickData(int i, int j) {
-        return i & 3 | (j & 3) << 2;
-    }
-
     public static boolean isValidClickDragMode(int i, PlayerEntity playerEntity) {
         if (i == 0) {
             return true;
         } else {
             return i == 1 ? true : i == 2 && playerEntity.abilities.creativeMode;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int packClickData(int i, int j) {
+        return i & 3 | (j & 3) << 2;
     }
 
     protected void dropClickDragging() {

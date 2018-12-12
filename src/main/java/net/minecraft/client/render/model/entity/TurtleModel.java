@@ -4,18 +4,17 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class TurtleModel extends QuadrupedModel {
+public class TurtleModel<T extends TurtleEntity> extends QuadrupedModel<T> {
     private final ModelPart egg;
 
     public TurtleModel(float f) {
         super(12, f);
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.f_9972380 = 128;
+        this.f_9233444 = 64;
         this.head = new ModelPart(this, 3, 0);
         this.head.addBox(-3.0F, -1.0F, -3.0F, 6, 5, 6, 0.0F);
         this.head.setPos(0.0F, 19.0F, -10.0F);
@@ -41,10 +40,8 @@ public class TurtleModel extends QuadrupedModel {
         this.frontLeftLeg.setPos(5.0F, 21.0F, -4.0F);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
-        TurtleEntity turtleEntity = (TurtleEntity)entity;
+    public void render(T turtleEntity, float f, float g, float h, float i, float j, float k) {
+        this.setup(turtleEntity, f, g, h, i, j, k);
         if (this.isBaby) {
             float l = 6.0F;
             GlStateManager.pushMatrix();
@@ -79,10 +76,8 @@ public class TurtleModel extends QuadrupedModel {
         }
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
-        TurtleEntity turtleEntity = (TurtleEntity)entity;
+    public void setup(T turtleEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(turtleEntity, f, g, h, i, j, k);
         this.backRightLeg.rotationX = MathHelper.cos(f * 0.6662F * 0.6F) * 0.5F * g;
         this.backLeftLeg.rotationX = MathHelper.cos(f * 0.6662F * 0.6F + (float) Math.PI) * 0.5F * g;
         this.frontRightLeg.rotationZ = MathHelper.cos(f * 0.6662F * 0.6F + (float) Math.PI) * 0.5F * g;

@@ -2,10 +2,8 @@ package net.minecraft.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RecipeInputProvider;
-import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -16,19 +14,19 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
 import net.minecraft.world.World;
 
-public class FurnaceMenu extends AbstractRecipeMenu {
+public abstract class FurnaceMenu extends AbstractRecipeMenu {
     private final Inventory inventory;
-    private final World world;
+    protected final World world;
     private int cookTime;
     private int totalCookTime;
     private int fuelTime;
     private int totalFuelTime;
 
-    public FurnaceMenu(PlayerInventory playerInventory, Inventory inventory) {
+    FurnaceMenu(PlayerInventory playerInventory, Inventory inventory) {
         this.inventory = inventory;
         this.world = playerInventory.player.world;
         this.addSlot(new InventorySlot(inventory, 0, 56, 17));
-        this.addSlot(new FurnaceFuelSlot(inventory, 1, 56, 53));
+        this.addSlot(new FurnaceFuelSlot(this, inventory, 1, 56, 53));
         this.addSlot(new FurnaceResultSlot(playerInventory.player, inventory, 2, 116, 35));
 
         for (int i = 0; i < 3; i++) {
@@ -87,6 +85,16 @@ public class FurnaceMenu extends AbstractRecipeMenu {
     }
 
     @Override
+    public void setData(int i, int j) {
+        this.inventory.setData(i, j);
+    }
+
+    @Override
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.inventory.isValid(playerEntity);
+    }
+
+    @Override
     public void updateListeners() {
         super.updateListeners();
 
@@ -115,16 +123,6 @@ public class FurnaceMenu extends AbstractRecipeMenu {
     }
 
     @Override
-    public void setData(int i, int j) {
-        this.inventory.setData(i, j);
-    }
-
-    @Override
-    public boolean isValid(PlayerEntity playerEntity) {
-        return this.inventory.isValid(playerEntity);
-    }
-
-    @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
@@ -142,7 +140,7 @@ public class FurnaceMenu extends AbstractRecipeMenu {
                     if (!this.moveItem(itemStack2, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (FurnaceBlockEntity.isFuel(itemStack2)) {
+                } else if (this.m_5239256(itemStack2)) {
                     if (!this.moveItem(itemStack2, 1, 2, false)) {
                         return ItemStack.EMPTY;
                     }
@@ -173,14 +171,8 @@ public class FurnaceMenu extends AbstractRecipeMenu {
         return itemStack;
     }
 
-    private boolean isSmeltable(ItemStack itemStack) {
-        for (Recipe recipe : this.world.getCraftingManager().getRecipes()) {
-            if (recipe instanceof SmeltingRecipe && recipe.getIngredients().get(0).test(itemStack)) {
-                return true;
-            }
-        }
+    protected abstract boolean isSmeltable(ItemStack itemStack);
 
-        return false;
-    }
+    protected abstract boolean m_5239256(ItemStack itemStack);
 }
 

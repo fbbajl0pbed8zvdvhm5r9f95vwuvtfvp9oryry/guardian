@@ -84,7 +84,8 @@ public class OcelotEntity extends TameableEntity {
         hashMap.put(6, new Identifier("textures/entity/cat/persian.png"));
         hashMap.put(7, new Identifier("textures/entity/cat/ragdoll.png"));
         hashMap.put(8, new Identifier("textures/entity/cat/white.png"));
-        hashMap.put(9, new Identifier("textures/entity/cat/all_black.png"));
+        hashMap.put(9, new Identifier("textures/entity/cat/jellie.png"));
+        hashMap.put(10, new Identifier("textures/entity/cat/all_black.png"));
     });
     private OcelotEntity.C_6902510<PlayerEntity> fleeGoal;
     private TemptGoal temptGoal;
@@ -356,13 +357,13 @@ public class OcelotEntity extends TameableEntity {
     ) {
         entityData = super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
         if (worldAccess.getMoonSize() > 0.9F) {
-            this.setCatVariant(this.random.nextInt(10));
+            this.setCatVariant(this.random.nextInt(11));
         } else {
-            this.setCatVariant(this.random.nextInt(9));
+            this.setCatVariant(this.random.nextInt(10));
         }
 
         if (Feature.WITCH_HUT.isValid(worldAccess, new BlockPos(this))) {
-            this.setCatVariant(9);
+            this.setCatVariant(10);
             this.setPersistent();
         }
 

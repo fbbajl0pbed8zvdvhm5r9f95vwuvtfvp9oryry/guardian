@@ -1,5 +1,6 @@
 package net.minecraft.server.world;
 
+import java.util.concurrent.Executor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.unmapped.C_5142493;
 import net.minecraft.world.GameMode;
@@ -16,13 +17,14 @@ public class DemoServerWorld extends ServerWorld {
 
     public DemoServerWorld(
         MinecraftServer minecraftServer,
+        Executor executor,
         WorldStorage worldStorage,
         DimensionDataStorage dimensionDataStorage,
         WorldData worldData,
         DimensionType dimensionType,
         C_5142493 c_5142493
     ) {
-        super(minecraftServer, worldStorage, dimensionDataStorage, worldData, dimensionType, c_5142493);
+        super(minecraftServer, executor, worldStorage, dimensionDataStorage, worldData, dimensionType, c_5142493);
         this.data.setSettings(SETTINGS);
     }
 }

@@ -4,6 +4,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class CobwebBlock extends Block {
@@ -13,7 +14,7 @@ public class CobwebBlock extends Block {
 
     @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
-        entity.onCobwebCollision(blockState, 0.25F, 0.05F, 0.25F);
+        entity.onCobwebCollision(blockState, new Vec3d(0.25, 0.05F, 0.25));
     }
 
     @Override

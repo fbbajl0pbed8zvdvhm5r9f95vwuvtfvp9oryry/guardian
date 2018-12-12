@@ -5,13 +5,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class EnderDragonModel extends Model {
+public class EnderDragonModel extends Model<EnderDragonEntity> {
     private final ModelPart head;
     private final ModelPart neck;
     private final ModelPart jaw;
@@ -27,92 +25,70 @@ public class EnderDragonModel extends Model {
     private float tickDelta;
 
     public EnderDragonModel(float f) {
-        this.textureWidth = 256;
-        this.textureHeight = 256;
-        this.setTexturePos("body.body", 0, 0);
-        this.setTexturePos("wing.skin", -56, 88);
-        this.setTexturePos("wingtip.skin", -56, 144);
-        this.setTexturePos("rearleg.main", 0, 0);
-        this.setTexturePos("rearfoot.main", 112, 0);
-        this.setTexturePos("rearlegtip.main", 196, 0);
-        this.setTexturePos("head.upperhead", 112, 30);
-        this.setTexturePos("wing.bone", 112, 88);
-        this.setTexturePos("head.upperlip", 176, 44);
-        this.setTexturePos("jaw.jaw", 176, 65);
-        this.setTexturePos("frontleg.main", 112, 104);
-        this.setTexturePos("wingtip.bone", 112, 136);
-        this.setTexturePos("frontfoot.main", 144, 104);
-        this.setTexturePos("neck.box", 192, 104);
-        this.setTexturePos("frontlegtip.main", 226, 138);
-        this.setTexturePos("body.scale", 220, 53);
-        this.setTexturePos("head.scale", 0, 0);
-        this.setTexturePos("neck.scale", 48, 0);
-        this.setTexturePos("head.nostril", 112, 0);
+        this.f_9972380 = 256;
+        this.f_9233444 = 256;
         float g = -16.0F;
         this.head = new ModelPart(this, "head");
-        this.head.m_3364167("upperlip", -6.0F, -1.0F, -24.0F, 12, 5, 16);
-        this.head.m_3364167("upperhead", -8.0F, -8.0F, -10.0F, 16, 16, 16);
+        this.head.addBox("upperlip", -6.0F, -1.0F, -24.0F, 12, 5, 16, f, 176, 44);
+        this.head.addBox("upperhead", -8.0F, -8.0F, -10.0F, 16, 16, 16, f, 112, 30);
         this.head.flipped = true;
-        this.head.m_3364167("scale", -5.0F, -12.0F, -4.0F, 2, 4, 6);
-        this.head.m_3364167("nostril", -5.0F, -3.0F, -22.0F, 2, 2, 4);
+        this.head.addBox("scale", -5.0F, -12.0F, -4.0F, 2, 4, 6, f, 0, 0);
+        this.head.addBox("nostril", -5.0F, -3.0F, -22.0F, 2, 2, 4, f, 112, 0);
         this.head.flipped = false;
-        this.head.m_3364167("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6);
-        this.head.m_3364167("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4);
+        this.head.addBox("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6, f, 0, 0);
+        this.head.addBox("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4, f, 112, 0);
         this.jaw = new ModelPart(this, "jaw");
         this.jaw.setPos(0.0F, 4.0F, -8.0F);
-        this.jaw.m_3364167("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16);
+        this.jaw.addBox("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16, f, 176, 65);
         this.head.addChild(this.jaw);
         this.neck = new ModelPart(this, "neck");
-        this.neck.m_3364167("box", -5.0F, -5.0F, -5.0F, 10, 10, 10);
-        this.neck.m_3364167("scale", -1.0F, -9.0F, -3.0F, 2, 4, 6);
+        this.neck.addBox("box", -5.0F, -5.0F, -5.0F, 10, 10, 10, f, 192, 104);
+        this.neck.addBox("scale", -1.0F, -9.0F, -3.0F, 2, 4, 6, f, 48, 0);
         this.body = new ModelPart(this, "body");
         this.body.setPos(0.0F, 4.0F, 8.0F);
-        this.body.m_3364167("body", -12.0F, 0.0F, -16.0F, 24, 24, 64);
-        this.body.m_3364167("scale", -1.0F, -6.0F, -10.0F, 2, 6, 12);
-        this.body.m_3364167("scale", -1.0F, -6.0F, 10.0F, 2, 6, 12);
-        this.body.m_3364167("scale", -1.0F, -6.0F, 30.0F, 2, 6, 12);
+        this.body.addBox("body", -12.0F, 0.0F, -16.0F, 24, 24, 64, f, 0, 0);
+        this.body.addBox("scale", -1.0F, -6.0F, -10.0F, 2, 6, 12, f, 220, 53);
+        this.body.addBox("scale", -1.0F, -6.0F, 10.0F, 2, 6, 12, f, 220, 53);
+        this.body.addBox("scale", -1.0F, -6.0F, 30.0F, 2, 6, 12, f, 220, 53);
         this.wing = new ModelPart(this, "wing");
         this.wing.setPos(-12.0F, 5.0F, 2.0F);
-        this.wing.m_3364167("bone", -56.0F, -4.0F, -4.0F, 56, 8, 8);
-        this.wing.m_3364167("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56);
+        this.wing.addBox("bone", -56.0F, -4.0F, -4.0F, 56, 8, 8, f, 112, 88);
+        this.wing.addBox("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56, f, -56, 88);
         this.wingTip = new ModelPart(this, "wingtip");
         this.wingTip.setPos(-56.0F, 0.0F, 0.0F);
-        this.wingTip.m_3364167("bone", -56.0F, -2.0F, -2.0F, 56, 4, 4);
-        this.wingTip.m_3364167("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56);
+        this.wingTip.addBox("bone", -56.0F, -2.0F, -2.0F, 56, 4, 4, f, 112, 136);
+        this.wingTip.addBox("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56, f, -56, 144);
         this.wing.addChild(this.wingTip);
         this.frontLeg = new ModelPart(this, "frontleg");
         this.frontLeg.setPos(-12.0F, 20.0F, 2.0F);
-        this.frontLeg.m_3364167("main", -4.0F, -4.0F, -4.0F, 8, 24, 8);
+        this.frontLeg.addBox("main", -4.0F, -4.0F, -4.0F, 8, 24, 8, f, 112, 104);
         this.frontLegTip = new ModelPart(this, "frontlegtip");
         this.frontLegTip.setPos(0.0F, 20.0F, -1.0F);
-        this.frontLegTip.m_3364167("main", -3.0F, -1.0F, -3.0F, 6, 24, 6);
+        this.frontLegTip.addBox("main", -3.0F, -1.0F, -3.0F, 6, 24, 6, f, 226, 138);
         this.frontLeg.addChild(this.frontLegTip);
         this.frontFoot = new ModelPart(this, "frontfoot");
         this.frontFoot.setPos(0.0F, 23.0F, 0.0F);
-        this.frontFoot.m_3364167("main", -4.0F, 0.0F, -12.0F, 8, 4, 16);
+        this.frontFoot.addBox("main", -4.0F, 0.0F, -12.0F, 8, 4, 16, f, 144, 104);
         this.frontLegTip.addChild(this.frontFoot);
         this.rearLeg = new ModelPart(this, "rearleg");
         this.rearLeg.setPos(-16.0F, 16.0F, 42.0F);
-        this.rearLeg.m_3364167("main", -8.0F, -4.0F, -8.0F, 16, 32, 16);
+        this.rearLeg.addBox("main", -8.0F, -4.0F, -8.0F, 16, 32, 16, f, 0, 0);
         this.rearLegTip = new ModelPart(this, "rearlegtip");
         this.rearLegTip.setPos(0.0F, 32.0F, -4.0F);
-        this.rearLegTip.m_3364167("main", -6.0F, -2.0F, 0.0F, 12, 32, 12);
+        this.rearLegTip.addBox("main", -6.0F, -2.0F, 0.0F, 12, 32, 12, f, 196, 0);
         this.rearLeg.addChild(this.rearLegTip);
         this.rearFoot = new ModelPart(this, "rearfoot");
         this.rearFoot.setPos(0.0F, 31.0F, 4.0F);
-        this.rearFoot.m_3364167("main", -9.0F, 0.0F, -20.0F, 18, 6, 24);
+        this.rearFoot.addBox("main", -9.0F, 0.0F, -20.0F, 18, 6, 24, f, 112, 0);
         this.rearLegTip.addChild(this.rearFoot);
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+    public void prepare(EnderDragonEntity enderDragonEntity, float f, float g, float h) {
         this.tickDelta = h;
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void render(EnderDragonEntity enderDragonEntity, float f, float g, float h, float i, float j, float k) {
         GlStateManager.pushMatrix();
-        EnderDragonEntity enderDragonEntity = (EnderDragonEntity)entity;
         float l = MathHelper.m_0266501(this.tickDelta, enderDragonEntity.lastWingPosition, enderDragonEntity.wingPosition);
         this.jaw.rotationX = (float)(Math.sin(l * (float) (Math.PI * 2)) + 1.0) * 0.2F;
         float m = (float)(Math.sin(l * (float) (Math.PI * 2) - 1.0F) + 1.0);

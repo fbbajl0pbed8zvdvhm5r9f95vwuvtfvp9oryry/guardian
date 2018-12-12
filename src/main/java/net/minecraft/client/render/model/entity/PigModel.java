@@ -2,9 +2,10 @@ package net.minecraft.client.render.model.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class PigModel extends QuadrupedModel {
+public class PigModel<T extends Entity> extends QuadrupedModel<T> {
     public PigModel() {
         this(0.0F);
     }

@@ -4,12 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 
 @Environment(EnvType.CLIENT)
-public class IronGolemModel extends Model {
+public class IronGolemModel<T extends IronGolemEntity> extends Model<T> {
     private final ModelPart head;
     private final ModelPart body;
     public ModelPart rightArm;
@@ -51,9 +49,8 @@ public class IronGolemModel extends Model {
         this.leftLeg.addBox(-3.5F, -3.0F, -3.0F, 6, 16, 5, f);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T ironGolemEntity, float f, float g, float h, float i, float j, float k) {
+        this.setup(ironGolemEntity, f, g, h, i, j, k);
         this.head.render(k);
         this.body.render(k);
         this.rightLeg.render(k);
@@ -62,8 +59,7 @@ public class IronGolemModel extends Model {
         this.leftArm.render(k);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T ironGolemEntity, float f, float g, float h, float i, float j, float k) {
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.head.rotationX = j * (float) (Math.PI / 180.0);
         this.rightLeg.rotationX = -1.5F * this.getRotation(f, 13.0F) * g;
@@ -72,9 +68,7 @@ public class IronGolemModel extends Model {
         this.leftLeg.rotationY = 0.0F;
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        IronGolemEntity ironGolemEntity = (IronGolemEntity)livingEntity;
+    public void prepare(T ironGolemEntity, float f, float g, float h) {
         int i = ironGolemEntity.getAttackTicksLeft();
         if (i > 0) {
             this.rightArm.rotationX = -2.0F + 1.5F * this.getRotation(i - h, 10.0F);

@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_8546108;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
@@ -14,7 +15,7 @@ import org.apache.logging.log4j.Logger;
 
 public class BlockEntityType<T extends BlockEntity> {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final BlockEntityType<FurnaceBlockEntity> FURNACE = register("furnace", BlockEntityType.Builder.of(FurnaceBlockEntity::new));
+    public static final BlockEntityType<C_8546108> FURNACE = register("furnace", BlockEntityType.Builder.of(C_8546108::new));
     public static final BlockEntityType<ChestBlockEntity> CHEST = register("chest", BlockEntityType.Builder.of(ChestBlockEntity::new));
     public static final BlockEntityType<TrappedChestBlockEntity> TRAPPED_CHEST = register(
         "trapped_chest", BlockEntityType.Builder.of(TrappedChestBlockEntity::new)

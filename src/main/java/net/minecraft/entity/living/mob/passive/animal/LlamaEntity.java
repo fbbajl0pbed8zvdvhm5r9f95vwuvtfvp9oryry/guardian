@@ -487,6 +487,12 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     public void setAggressive(boolean bl) {
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isAggressive() {
+        return false;
+    }
+
     static class Data implements EntityData {
         public int variant;
 

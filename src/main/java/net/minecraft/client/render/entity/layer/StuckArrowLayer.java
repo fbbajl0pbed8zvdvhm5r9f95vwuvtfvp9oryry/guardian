@@ -5,8 +5,10 @@ import com.mojang.blaze3d.platform.Lighting;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.Box;
+import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
@@ -14,15 +16,15 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
-    private final LivingEntityRenderer<?> parent;
+public class StuckArrowLayer<T extends LivingEntity, M extends Model<T>> extends EntityRenderLayer<T, M> {
+    private final EntityRenderDispatcher f_5699324;
 
-    public StuckArrowLayer(LivingEntityRenderer<?> livingEntityRenderer) {
-        this.parent = livingEntityRenderer;
+    public StuckArrowLayer(LivingEntityRenderer<T, M> livingEntityRenderer) {
+        super(livingEntityRenderer);
+        this.f_5699324 = livingEntityRenderer.getDispatcher();
     }
 
-    @Override
-    public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+    public void render(T livingEntity, float f, float g, float h, float i, float j, float k, float l) {
         int m = livingEntity.getStuckArrows();
         if (m > 0) {
             Entity entity = new ArrowEntity(livingEntity.world, livingEntity.x, livingEntity.y, livingEntity.z);
@@ -31,7 +33,7 @@ public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
 
             for (int n = 0; n < m; n++) {
                 GlStateManager.pushMatrix();
-                ModelPart modelPart = this.parent.getModel().pickPart(random);
+                ModelPart modelPart = this.getModel().m_6342704(random);
                 Box box = modelPart.boxes.get(random.nextInt(modelPart.boxes.size()));
                 modelPart.transform(0.0625F);
                 float o = random.nextFloat();
@@ -55,7 +57,7 @@ public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
                 double d = 0.0;
                 double e = 0.0;
                 double v = 0.0;
-                this.parent.getDispatcher().render(entity, 0.0, 0.0, 0.0, 0.0F, h, false);
+                this.f_5699324.render(entity, 0.0, 0.0, 0.0, 0.0F, h, false);
                 GlStateManager.popMatrix();
             }
 

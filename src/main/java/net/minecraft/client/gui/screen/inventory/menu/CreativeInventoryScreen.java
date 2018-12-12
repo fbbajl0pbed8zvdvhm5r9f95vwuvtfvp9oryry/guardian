@@ -849,11 +849,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
 
         @Override
-        public boolean equals(Inventory inventory, int i) {
-            return this.slot.equals(inventory, i);
-        }
-
-        @Override
         public boolean isActive() {
             return this.slot.isActive();
         }

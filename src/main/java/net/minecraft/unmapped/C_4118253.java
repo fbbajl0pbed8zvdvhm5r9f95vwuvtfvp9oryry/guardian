@@ -59,11 +59,19 @@ public abstract class C_4118253 extends MonsterEntity {
         return -0.45;
     }
 
+    public boolean m_2709692() {
+        return true;
+    }
+
     @Nullable
     @Override
     public EntityData initialize(
         WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
     ) {
+        if (c_6558498 != C_6558498.f_7572657 && c_6558498 != C_6558498.f_4367401 && this.random.nextFloat() < 0.06F && this.m_2709692()) {
+            this.f_1713474 = true;
+        }
+
         if (this.m_5702226()) {
             this.setEquipment(EquipmentSlot.HEAD, C_1227692.f_8524986);
             this.setInventoryDropChances(EquipmentSlot.HEAD, 2.0F);
@@ -110,6 +118,10 @@ public abstract class C_4118253 extends MonsterEntity {
     public void m_4906657() {
         this.f_9618377 = new BlockPos(this).add(-500 + this.random.nextInt(1000), 0, -500 + this.random.nextInt(1000));
         this.f_8209375 = true;
+    }
+
+    protected boolean m_5436218() {
+        return this.f_8209375;
     }
 
     public static class C_5269810<T extends C_4118253> extends Goal {

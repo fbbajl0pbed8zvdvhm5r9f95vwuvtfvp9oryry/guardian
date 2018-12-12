@@ -1,5 +1,6 @@
 package net.minecraft.server.world;
 
+import java.util.concurrent.Executor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.unmapped.C_5142493;
 import net.minecraft.unmapped.C_9200083;
@@ -11,9 +12,22 @@ import net.minecraft.world.village.SavedVillageData;
 
 public class ReadOnlyServerWorld extends ServerWorld {
     public ReadOnlyServerWorld(
-        MinecraftServer minecraftServer, WorldStorage worldStorage, DimensionType dimensionType, ServerWorld serverWorld, C_5142493 c_5142493
+        MinecraftServer minecraftServer,
+        Executor executor,
+        WorldStorage worldStorage,
+        DimensionType dimensionType,
+        ServerWorld serverWorld,
+        C_5142493 c_5142493
     ) {
-        super(minecraftServer, worldStorage, serverWorld.getDimensionDataStorage(), new ReadOnlyWorldData(serverWorld.getData()), dimensionType, c_5142493);
+        super(
+            minecraftServer,
+            executor,
+            worldStorage,
+            serverWorld.getDimensionDataStorage(),
+            new ReadOnlyWorldData(serverWorld.getData()),
+            dimensionType,
+            c_5142493
+        );
         serverWorld.getWorldBorder().addListener(new WorldBorderListener() {
             @Override
             public void onSizeChanged(WorldBorder worldBorder, double d) {

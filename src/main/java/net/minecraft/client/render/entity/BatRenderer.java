@@ -9,7 +9,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BatRenderer extends MobRenderer<BatEntity> {
+public class BatRenderer extends MobRenderer<BatEntity, BatModel> {
     private static final Identifier BAT_LOCATION = new Identifier("textures/entity/bat.png");
 
     public BatRenderer(EntityRenderDispatcher entityRenderDispatcher) {

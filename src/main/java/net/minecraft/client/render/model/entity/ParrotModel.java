@@ -4,13 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class ParrotModel extends Model {
+public class ParrotModel extends Model<ParrotEntity> {
     private final ModelPart body;
     private final ModelPart tail;
     private final ModelPart leftWing;
@@ -22,11 +20,10 @@ public class ParrotModel extends Model {
     private final ModelPart feather;
     private final ModelPart leftLeg;
     private final ModelPart rightLeg;
-    private ParrotModel.State state = ParrotModel.State.STANDING;
 
     public ParrotModel() {
-        this.textureWidth = 32;
-        this.textureHeight = 32;
+        this.f_9972380 = 32;
+        this.f_9233444 = 32;
         this.body = new ModelPart(this, 2, 8);
         this.body.addBox(-1.5F, 0.0F, -1.5F, 3, 6, 3);
         this.body.setPos(0.0F, 16.5F, -3.0F);
@@ -66,69 +63,86 @@ public class ParrotModel extends Model {
         this.rightLeg.setPos(-1.0F, 22.0F, -1.05F);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.body.render(k);
-        this.leftWing.render(k);
-        this.rightWing.render(k);
-        this.tail.render(k);
-        this.head1.render(k);
-        this.leftLeg.render(k);
-        this.rightLeg.render(k);
+    public void render(ParrotEntity parrotEntity, float f, float g, float h, float i, float j, float k) {
+        this.m_6833993(k);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        float l = h * 0.3F;
-        this.head1.rotationX = j * (float) (Math.PI / 180.0);
-        this.head1.rotationY = i * (float) (Math.PI / 180.0);
+    public void setup(ParrotEntity parrotEntity, float f, float g, float h, float i, float j, float k) {
+        this.m_2318653(m_0192207(parrotEntity), parrotEntity.ticks, f, g, h, i, j);
+    }
+
+    public void prepare(ParrotEntity parrotEntity, float f, float g, float h) {
+        this.m_6857409(m_0192207(parrotEntity));
+    }
+
+    public void m_8306649(float f, float g, float h, float i, float j, int k) {
+        this.m_6857409(ParrotModel.State.f_4994253);
+        this.m_2318653(ParrotModel.State.f_4994253, k, f, g, 0.0F, h, i);
+        this.m_6833993(j);
+    }
+
+    private void m_6833993(float f) {
+        this.body.render(f);
+        this.leftWing.render(f);
+        this.rightWing.render(f);
+        this.tail.render(f);
+        this.head1.render(f);
+        this.leftLeg.render(f);
+        this.rightLeg.render(f);
+    }
+
+    private void m_2318653(ParrotModel.State state, int i, float f, float g, float h, float j, float k) {
+        this.head1.rotationX = k * (float) (Math.PI / 180.0);
+        this.head1.rotationY = j * (float) (Math.PI / 180.0);
         this.head1.rotationZ = 0.0F;
         this.head1.x = 0.0F;
         this.body.x = 0.0F;
         this.tail.x = 0.0F;
         this.rightWing.x = -1.5F;
         this.leftWing.x = 1.5F;
-        if (this.state != ParrotModel.State.SITTING) {
-            if (this.state == ParrotModel.State.PARTY) {
-                float m = MathHelper.cos(entity.ticks);
-                float n = MathHelper.sin(entity.ticks);
-                this.head1.x = m;
-                this.head1.y = 15.69F + n;
+        switch (state) {
+            case SITTING:
+                break;
+            case PARTY:
+                float l = MathHelper.cos(i);
+                float m = MathHelper.sin(i);
+                this.head1.x = l;
+                this.head1.y = 15.69F + m;
                 this.head1.rotationX = 0.0F;
                 this.head1.rotationY = 0.0F;
-                this.head1.rotationZ = MathHelper.sin(entity.ticks) * 0.4F;
-                this.body.x = m;
+                this.head1.rotationZ = MathHelper.sin(i) * 0.4F;
+                this.body.x = l;
+                this.body.y = 16.5F + m;
+                this.leftWing.rotationZ = -0.0873F - h;
+                this.leftWing.x = 1.5F + l;
+                this.leftWing.y = 16.94F + m;
+                this.rightWing.rotationZ = 0.0873F + h;
+                this.rightWing.x = -1.5F + l;
+                this.rightWing.y = 16.94F + m;
+                this.tail.x = l;
+                this.tail.y = 21.07F + m;
+                break;
+            case STANDING:
+                this.leftLeg.rotationX = this.leftLeg.rotationX + MathHelper.cos(f * 0.6662F) * 1.4F * g;
+                this.rightLeg.rotationX = this.rightLeg.rotationX + MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
+            case FLYING:
+            case f_4994253:
+            default:
+                float n = h * 0.3F;
+                this.head1.y = 15.69F + n;
+                this.tail.rotationX = 1.015F + MathHelper.cos(f * 0.6662F) * 0.3F * g;
+                this.tail.y = 21.07F + n;
                 this.body.y = 16.5F + n;
                 this.leftWing.rotationZ = -0.0873F - h;
-                this.leftWing.x = 1.5F + m;
                 this.leftWing.y = 16.94F + n;
                 this.rightWing.rotationZ = 0.0873F + h;
-                this.rightWing.x = -1.5F + m;
                 this.rightWing.y = 16.94F + n;
-                this.tail.x = m;
-                this.tail.y = 21.07F + n;
-            } else {
-                if (this.state == ParrotModel.State.STANDING) {
-                    this.leftLeg.rotationX = this.leftLeg.rotationX + MathHelper.cos(f * 0.6662F) * 1.4F * g;
-                    this.rightLeg.rotationX = this.rightLeg.rotationX + MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
-                }
-
-                this.head1.y = 15.69F + l;
-                this.tail.rotationX = 1.015F + MathHelper.cos(f * 0.6662F) * 0.3F * g;
-                this.tail.y = 21.07F + l;
-                this.body.y = 16.5F + l;
-                this.leftWing.rotationZ = -0.0873F - h;
-                this.leftWing.y = 16.94F + l;
-                this.rightWing.rotationZ = 0.0873F + h;
-                this.rightWing.y = 16.94F + l;
-                this.leftLeg.y = 22.0F + l;
-                this.rightLeg.y = 22.0F + l;
-            }
+                this.leftLeg.y = 22.0F + n;
+                this.rightLeg.y = 22.0F + n;
         }
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+    private void m_6857409(ParrotModel.State state) {
         this.feather.rotationX = -0.2214F;
         this.body.rotationX = 0.4937F;
         this.leftWing.rotationX = -0.6981F;
@@ -139,17 +153,11 @@ public class ParrotModel extends Model {
         this.rightLeg.rotationX = -0.0299F;
         this.leftLeg.y = 22.0F;
         this.rightLeg.y = 22.0F;
-        if (livingEntity instanceof ParrotEntity) {
-            ParrotEntity parrotEntity = (ParrotEntity)livingEntity;
-            if (parrotEntity.isPartyParrot()) {
-                this.leftLeg.rotationZ = (float) (-Math.PI / 9);
-                this.rightLeg.rotationZ = (float) (Math.PI / 9);
-                this.state = ParrotModel.State.PARTY;
-                return;
-            }
-
-            if (parrotEntity.isSitting()) {
-                float i = 1.9F;
+        this.leftLeg.rotationZ = 0.0F;
+        this.rightLeg.rotationZ = 0.0F;
+        switch (state) {
+            case SITTING:
+                float f = 1.9F;
                 this.head1.y = 17.59F;
                 this.tail.rotationX = 1.5388988F;
                 this.tail.y = 22.97F;
@@ -162,24 +170,32 @@ public class ParrotModel extends Model {
                 this.rightLeg.y += 1.9F;
                 this.leftLeg.rotationX += (float) (Math.PI / 2);
                 this.rightLeg.rotationX += (float) (Math.PI / 2);
-                this.state = ParrotModel.State.SITTING;
-            } else if (parrotEntity.isFlying()) {
+                break;
+            case PARTY:
+                this.leftLeg.rotationZ = (float) (-Math.PI / 9);
+                this.rightLeg.rotationZ = (float) (Math.PI / 9);
+            case STANDING:
+            case f_4994253:
+            default:
+                break;
+            case FLYING:
                 this.leftLeg.rotationX += (float) (Math.PI * 2.0 / 9.0);
                 this.rightLeg.rotationX += (float) (Math.PI * 2.0 / 9.0);
-                this.state = ParrotModel.State.FLYING;
-            } else {
-                this.state = ParrotModel.State.STANDING;
-            }
+        }
+    }
 
-            this.leftLeg.rotationZ = 0.0F;
-            this.rightLeg.rotationZ = 0.0F;
+    private static ParrotModel.State m_0192207(ParrotEntity parrotEntity) {
+        if (parrotEntity.isPartyParrot()) {
+            return ParrotModel.State.PARTY;
+        } else if (parrotEntity.isSitting()) {
+            return ParrotModel.State.SITTING;
         } else {
-            this.state = ParrotModel.State.f_4994253;
+            return parrotEntity.isFlying() ? ParrotModel.State.FLYING : ParrotModel.State.STANDING;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    enum State {
+    public enum State {
         FLYING,
         STANDING,
         SITTING,

@@ -6,37 +6,34 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.RenderType;
-import net.minecraft.client.render.entity.WitchRenderer;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.client.render.model.entity.WitchModel;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 @Environment(EnvType.CLIENT)
-public class WitchItemInHandLayer implements EntityRenderLayer<WitchEntity> {
-    private final WitchRenderer parent;
-
-    public WitchItemInHandLayer(WitchRenderer witchRenderer) {
-        this.parent = witchRenderer;
+public class WitchItemInHandLayer<T extends LivingEntity> extends EntityRenderLayer<T, WitchModel<T>> {
+    public WitchItemInHandLayer(EntityRenderLayerParent<T, WitchModel<T>> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
-    public void render(WitchEntity witchEntity, float f, float g, float h, float i, float j, float k, float l) {
-        ItemStack itemStack = witchEntity.getItemInMainHand();
+    public void render(T livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+        ItemStack itemStack = livingEntity.getItemInMainHand();
         if (!itemStack.isEmpty()) {
             GlStateManager.color3f(1.0F, 1.0F, 1.0F);
             GlStateManager.pushMatrix();
-            if (this.parent.getModel().isBaby) {
+            if (this.getModel().isBaby) {
                 GlStateManager.translatef(0.0F, 0.625F, 0.0F);
                 GlStateManager.rotatef(-20.0F, -1.0F, 0.0F, 0.0F);
                 float m = 0.5F;
                 GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             }
 
-            this.parent.getModel().getNose().transform(0.0625F);
+            this.getModel().getNose().transform(0.0625F);
             GlStateManager.translatef(-0.0625F, 0.53125F, 0.21875F);
             Item item = itemStack.getItem();
-            Minecraft minecraft = Minecraft.getInstance();
             if (Block.byItem(item).defaultState().getRenderType() == RenderType.ENTITYBLOCK_ANIMATED) {
                 GlStateManager.translatef(0.0F, 0.0625F, -0.25F);
                 GlStateManager.rotatef(30.0F, 1.0F, 0.0F, 0.0F);
@@ -61,7 +58,7 @@ public class WitchItemInHandLayer implements EntityRenderLayer<WitchEntity> {
 
             GlStateManager.rotatef(-15.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotatef(40.0F, 0.0F, 0.0F, 1.0F);
-            minecraft.getItemInHandRenderer().render(witchEntity, itemStack, ModelTransformations.Type.THIRD_PERSON_RIGHT_HAND);
+            Minecraft.getInstance().getItemInHandRenderer().render(livingEntity, itemStack, ModelTransformations.Type.THIRD_PERSON_RIGHT_HAND);
             GlStateManager.popMatrix();
         }
     }

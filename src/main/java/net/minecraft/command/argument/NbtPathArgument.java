@@ -181,12 +181,12 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
 
         @Override
-        public int m_3462676(NbtElement nbtElement, NbtElement nbtElement2) {
+        public int m_3462676(NbtElement nbtElement, Supplier<NbtElement> supplier) {
             if (nbtElement instanceof NbtCompound) {
                 NbtCompound nbtCompound = (NbtCompound)nbtElement;
-                NbtElement nbtElement3 = nbtCompound.get(this.f_0760340);
-                if (this.f_1362965.test(nbtElement3)) {
-                    nbtCompound.put(this.f_0760340, nbtElement2);
+                NbtElement nbtElement2 = nbtCompound.get(this.f_0760340);
+                if (this.f_1362965.test(nbtElement2)) {
+                    nbtCompound.put(this.f_0760340, supplier.get());
                     return 1;
                 }
             }
@@ -216,7 +216,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         NbtElement m_6374202();
 
-        int m_3462676(NbtElement nbtElement, NbtElement nbtElement2);
+        int m_3462676(NbtElement nbtElement, Supplier<NbtElement> supplier);
 
         int m_4136423(NbtElement nbtElement);
 
@@ -264,7 +264,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
 
         @Override
-        public int m_3462676(NbtElement nbtElement, NbtElement nbtElement2) {
+        public int m_3462676(NbtElement nbtElement, Supplier<NbtElement> supplier) {
             return 0;
         }
 
@@ -330,8 +330,8 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
 
         @Override
-        public int m_3462676(NbtElement nbtElement, NbtElement nbtElement2) {
-            return this.m_7722158(nbtElement, (nbtList, integer) -> nbtList.setUnchecked(integer, nbtElement2.copy()));
+        public int m_3462676(NbtElement nbtElement, Supplier<NbtElement> supplier) {
+            return this.m_7722158(nbtElement, (nbtList, integer) -> nbtList.setUnchecked(integer, supplier.get()));
         }
 
         @Override
@@ -373,7 +373,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
 
         @Override
-        public int m_3462676(NbtElement nbtElement, NbtElement nbtElement2) {
+        public int m_3462676(NbtElement nbtElement, Supplier<NbtElement> supplier) {
             if (!(nbtElement instanceof NbtCollection)) {
                 return 0;
             }
@@ -383,7 +383,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
             nbtCollection.clear();
 
             for (int j = 0; j < i; j++) {
-                nbtCollection.addUnchecked(j, nbtElement2.copy());
+                nbtCollection.addUnchecked(j, supplier.get());
             }
 
             return i;
@@ -434,13 +434,13 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
 
         @Override
-        public int m_3462676(NbtElement nbtElement, NbtElement nbtElement2) {
+        public int m_3462676(NbtElement nbtElement, Supplier<NbtElement> supplier) {
             if (nbtElement instanceof NbtCollection) {
                 NbtCollection<?> nbtCollection = (NbtCollection<?>)nbtElement;
                 int i = nbtCollection.size();
                 int j = this.index < 0 ? i + this.index : this.index;
                 if (0 <= j && j < i) {
-                    nbtCollection.setUnchecked(j, nbtElement2);
+                    nbtCollection.setUnchecked(j, supplier.get());
                     return 1;
                 }
             }
@@ -503,10 +503,10 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
 
         @Override
-        public int m_3462676(NbtElement nbtElement, NbtElement nbtElement2) {
+        public int m_3462676(NbtElement nbtElement, Supplier<NbtElement> supplier) {
             if (nbtElement instanceof NbtCompound) {
                 NbtCompound nbtCompound = (NbtCompound)nbtElement;
-                nbtCompound.put(this.name, nbtElement2);
+                nbtCompound.put(this.name, supplier.get());
                 return 1;
             } else {
                 return 0;
@@ -589,10 +589,10 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
             return list.stream().map(function).reduce(0, (integer, integer2) -> integer + integer2);
         }
 
-        public int getOrCreate(NbtElement nbtElement, NbtElement nbtElement2) throws CommandSyntaxException {
+        public int getOrCreate(NbtElement nbtElement, Supplier<NbtElement> supplier) throws CommandSyntaxException {
             List<NbtElement> list = this.m_2604923(nbtElement);
             NbtPathArgument.C_2948571 c_2948571 = this.nodes[this.nodes.length - 1];
-            int i = m_0804540(list, nbtElement2x -> c_2948571.m_3462676(nbtElement2x, nbtElement2));
+            int i = m_0804540(list, nbtElementx -> c_2948571.m_3462676(nbtElementx, supplier));
             if (i == 0) {
                 throw NbtPathArgument.f_3736572.create(this.original);
             } else {

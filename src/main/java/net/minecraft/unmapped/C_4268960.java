@@ -21,6 +21,8 @@ public class C_4268960 {
         C_1658361.m_8394232();
         C_2175867.m_1208987();
         C_8254487.m_2742110();
+        C_8196505.m_2547458();
+        C_8464022.m_0888822();
         C_6738509.m_2964124(
             c_3146632.f_6118841, c_3146632.f_5471751, C_4268960.C_6104376::new, abstractChunkGenerator, structureManager, blockPos, list, worldGenRandom
         );

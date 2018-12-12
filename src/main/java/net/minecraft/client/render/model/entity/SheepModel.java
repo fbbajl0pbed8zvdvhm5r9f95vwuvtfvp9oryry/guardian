@@ -3,12 +3,10 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 
 @Environment(EnvType.CLIENT)
-public class SheepModel extends QuadrupedModel {
+public class SheepModel<T extends SheepEntity> extends QuadrupedModel<T> {
     private float headAngle;
 
     public SheepModel() {
@@ -21,16 +19,14 @@ public class SheepModel extends QuadrupedModel {
         this.body.setPos(0.0F, 5.0F, 2.0F);
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        super.prepare(livingEntity, f, g, h);
-        this.head.y = 6.0F + ((SheepEntity)livingEntity).getNeckAngle(h) * 9.0F;
-        this.headAngle = ((SheepEntity)livingEntity).getHeadAngle(h);
+    public void prepare(T sheepEntity, float f, float g, float h) {
+        super.prepare(sheepEntity, f, g, h);
+        this.head.y = 6.0F + sheepEntity.getNeckAngle(h) * 9.0F;
+        this.headAngle = sheepEntity.getHeadAngle(h);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
+    public void setup(T sheepEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(sheepEntity, f, g, h, i, j, k);
         this.head.rotationX = this.headAngle;
     }
 }

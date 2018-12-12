@@ -224,6 +224,7 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
     }
 
     @Environment(EnvType.CLIENT)
+    @Override
     public boolean isAggressive() {
         return this.isAggressive(1);
     }

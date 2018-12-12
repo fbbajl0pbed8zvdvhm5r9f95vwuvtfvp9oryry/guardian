@@ -6,13 +6,18 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class BarrelBlock extends BlockWithBlockEntity {
@@ -21,6 +26,44 @@ public class BarrelBlock extends BlockWithBlockEntity {
     public BarrelBlock(Block.Properties properties) {
         super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
+    }
+
+    @Override
+    public boolean use(
+        BlockState blockState,
+        World world,
+        BlockPos blockPos,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
+        if (world.isClient) {
+            return true;
+        }
+
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof BarrelBlockEntity) {
+            playerEntity.openChestMenu((Inventory)blockEntity);
+            playerEntity.incrementStat(Stats.f_8832015);
+        }
+
+        return true;
+    }
+
+    @Override
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof Inventory) {
+                InventoryUtils.dropItems(world, blockPos, (Inventory)blockEntity);
+                world.updateNeighborComparators(blockPos, this);
+            }
+
+            super.onRemoved(blockState, world, blockPos, blockState2, bl);
+        }
     }
 
     @Nullable
@@ -39,7 +82,7 @@ public class BarrelBlock extends BlockWithBlockEntity {
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof BarrelBlockEntity) {
-                ((BarrelBlockEntity)blockEntity).m_0092047(itemStack.getHoverName());
+                ((BarrelBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
             }
         }
     }

@@ -127,7 +127,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         }
 
         GlStateManager.enableRescaleNormal();
-        BOOK_MODEL.render(null, 0.0F, o, p, n, 0.0F, 0.0625F);
+        BOOK_MODEL.m_2081661(0.0F, o, p, n, 0.0F, 0.0625F);
         GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
         GlStateManager.matrixMode(5889);

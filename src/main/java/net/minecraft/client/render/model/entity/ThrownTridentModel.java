@@ -2,18 +2,18 @@ package net.minecraft.client.render.model.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_8442284;
 
 @Environment(EnvType.CLIENT)
-public class ThrownTridentModel extends Model {
+public class ThrownTridentModel extends C_8442284 {
     public static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/trident.png");
     private final ModelPart pole;
 
     public ThrownTridentModel() {
-        this.textureWidth = 32;
-        this.textureHeight = 32;
+        this.f_9972380 = 32;
+        this.f_9233444 = 32;
         this.pole = new ModelPart(this, 0, 0);
         this.pole.addBox(-0.5F, -4.0F, -0.5F, 1, 31, 1, 0.0F);
         ModelPart modelPart = new ModelPart(this, 4, 0);

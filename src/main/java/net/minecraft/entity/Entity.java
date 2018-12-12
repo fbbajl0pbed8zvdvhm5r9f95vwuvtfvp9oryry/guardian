@@ -127,9 +127,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public boolean colliding;
     public boolean damaged;
     protected boolean inCobweb;
-    protected float f_4477149;
-    protected float f_8802004;
-    protected float f_7631744;
+    protected Vec3d f_8659401;
     private boolean outsideWorldBorder;
     public boolean removed;
     public float width;
@@ -530,9 +528,9 @@ public abstract class Entity implements Nameable, CommandSource {
             double p = this.z;
             if (this.inCobweb) {
                 this.inCobweb = false;
-                d *= this.f_4477149;
-                e *= this.f_8802004;
-                f *= this.f_7631744;
+                d *= this.f_8659401.x;
+                e *= this.f_8659401.y;
+                f *= this.f_8659401.z;
                 this.velocityX = 0.0;
                 this.velocityY = 0.0;
                 this.velocityZ = 0.0;
@@ -1060,7 +1058,7 @@ public abstract class Entity implements Nameable, CommandSource {
 
         double d = this.y + this.getEyeHeight();
         BlockPos blockPos = new BlockPos(this.x, d, this.z);
-        if (bl && !this.world.hasChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
+        if (bl && !this.world.isChunkLoaded(blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
             return false;
         }
 
@@ -1979,12 +1977,10 @@ public abstract class Entity implements Nameable, CommandSource {
         return true;
     }
 
-    public void onCobwebCollision(BlockState blockState, float f, float g, float h) {
+    public void onCobwebCollision(BlockState blockState, Vec3d vec3d) {
         this.inCobweb = true;
         this.fallDistance = 0.0F;
-        this.f_4477149 = f;
-        this.f_8802004 = g;
-        this.f_7631744 = h;
+        this.f_8659401 = vec3d;
     }
 
     private static void removeClickEvents(Text text) {
@@ -2230,12 +2226,13 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     @Nullable
+    @Override
     public Text getCustomName() {
         return this.syncedData.get(CUSTOM_NAME).orElse(null);
     }
 
     @Override
-    public boolean hasCustomName() {
+    public boolean m_4298313() {
         return this.syncedData.get(CUSTOM_NAME).isPresent();
     }
 

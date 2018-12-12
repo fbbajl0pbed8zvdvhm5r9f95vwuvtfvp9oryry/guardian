@@ -7,8 +7,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;
-import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_8710623;
+import net.minecraft.unmapped.C_9208451;
 
 public class RecipeBook {
     protected final Set<Identifier> recipes = Sets.newHashSet();
@@ -17,6 +18,10 @@ public class RecipeBook {
     protected boolean filteringCraftable;
     protected boolean furnaceGuiOpen;
     protected boolean furnaceFilteringCraftable;
+    protected boolean f_9016252;
+    protected boolean f_7001528;
+    protected boolean f_2169050;
+    protected boolean f_0518044;
 
     public void copyFrom(RecipeBook recipeBook) {
         this.recipes.clear();
@@ -81,7 +86,11 @@ public class RecipeBook {
 
     @Environment(EnvType.CLIENT)
     public boolean isFilteringCraftable(AbstractRecipeMenu abstractRecipeMenu) {
-        return abstractRecipeMenu instanceof FurnaceMenu ? this.furnaceFilteringCraftable : this.filteringCraftable;
+        if (abstractRecipeMenu instanceof C_9208451) {
+            return this.furnaceFilteringCraftable;
+        } else {
+            return abstractRecipeMenu instanceof C_8710623 ? this.f_7001528 : this.filteringCraftable;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -105,6 +114,42 @@ public class RecipeBook {
     @Environment(EnvType.CLIENT)
     public boolean isFurnaceFilteringCraftable() {
         return this.furnaceFilteringCraftable;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean m_3604097() {
+        return this.f_9016252;
+    }
+
+    public void m_5796094(boolean bl) {
+        this.f_9016252 = bl;
+    }
+
+    public void m_7944264(boolean bl) {
+        this.f_7001528 = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean m_8014918() {
+        return this.f_7001528;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean m_3206173() {
+        return this.f_2169050;
+    }
+
+    public void m_7012081(boolean bl) {
+        this.f_2169050 = bl;
+    }
+
+    public void m_5200571(boolean bl) {
+        this.f_0518044 = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean m_1237648() {
+        return this.f_0518044;
     }
 }
 

@@ -10,11 +10,11 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class SalmonRenderer extends MobRenderer<SalmonEntity> {
+public class SalmonRenderer extends MobRenderer<SalmonEntity, SalmonModel<SalmonEntity>> {
     private static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/fish/salmon.png");
 
     public SalmonRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SalmonModel(), 0.2F);
+        super(entityRenderDispatcher, new SalmonModel<>(), 0.2F);
     }
 
     @Nullable

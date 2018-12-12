@@ -9,11 +9,11 @@ import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class IronGolemRenderer extends MobRenderer<IronGolemEntity> {
+public class IronGolemRenderer extends MobRenderer<IronGolemEntity, IronGolemModel<IronGolemEntity>> {
     private static final Identifier IRON_GOLEM_LOCATION = new Identifier("textures/entity/iron_golem.png");
 
     public IronGolemRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new IronGolemModel(), 0.5F);
+        super(entityRenderDispatcher, new IronGolemModel<>(), 0.5F);
         this.addLayer(new IronGolemFlowerInHandLayer(this));
     }
 

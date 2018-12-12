@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class TropicalFishModelB extends Model {
+public class TropicalFishModelB<T extends Entity> extends Model<T> {
     private final ModelPart body;
     private final ModelPart tail;
     private final ModelPart leftFin;
@@ -21,8 +21,8 @@ public class TropicalFishModelB extends Model {
     }
 
     public TropicalFishModelB(float f) {
-        this.textureWidth = 32;
-        this.textureHeight = 32;
+        this.f_9972380 = 32;
+        this.f_9233444 = 32;
         int i = 19;
         this.body = new ModelPart(this, 0, 20);
         this.body.addBox(-1.0F, -3.0F, -3.0F, 2, 6, 6, f);
@@ -47,8 +47,8 @@ public class TropicalFishModelB extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.body.render(k);
         this.tail.render(k);
         this.leftFin.render(k);
@@ -58,7 +58,7 @@ public class TropicalFishModelB extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         float l = 1.0F;
         if (!entity.isInWater()) {
             l = 1.5F;

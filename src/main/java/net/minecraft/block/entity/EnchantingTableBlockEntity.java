@@ -34,7 +34,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvi
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        if (this.hasCustomName()) {
+        if (this.m_4298313()) {
             nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
         }
 
@@ -113,13 +113,14 @@ public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvi
         return this.customName != null ? this.customName : new TranslatableText("container.enchant");
     }
 
-    @Override
-    public boolean hasCustomName() {
-        return this.customName != null;
-    }
-
     public void setCustomName(@Nullable Text text) {
         this.customName = text;
+    }
+
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return this.customName;
     }
 
     @Override

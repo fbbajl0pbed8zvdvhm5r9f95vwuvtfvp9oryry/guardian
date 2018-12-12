@@ -43,9 +43,10 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
         return this.customName != null ? this.customName : new TranslatableText("container.brewing");
     }
 
+    @Nullable
     @Override
-    public boolean hasCustomName() {
-        return this.customName != null;
+    public Text getCustomName() {
+        return this.customName;
     }
 
     public void setCustomName(@Nullable Text text) {
@@ -221,23 +222,10 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
     }
 
     @Override
-    public int getMaxStackSize() {
-        return 64;
-    }
-
-    @Override
     public boolean isValid(PlayerEntity playerEntity) {
         return this.world.getBlockEntity(this.pos) != this
             ? false
             : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
-    }
-
-    @Override
-    public void onOpen(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public void onClose(PlayerEntity playerEntity) {
     }
 
     @Override

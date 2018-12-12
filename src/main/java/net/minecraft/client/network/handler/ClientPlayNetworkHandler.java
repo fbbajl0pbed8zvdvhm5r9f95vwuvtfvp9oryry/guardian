@@ -6,7 +6,6 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import io.netty.buffer.Unpooled;
 import java.io.File;
-import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -34,7 +33,6 @@ import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
-import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
@@ -60,9 +58,7 @@ import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.gui.screen.inventory.BookEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
-import net.minecraft.client.gui.screen.inventory.menu.FurnaceScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
@@ -258,7 +254,10 @@ import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_0729582;
+import net.minecraft.unmapped.C_4439138;
 import net.minecraft.unmapped.C_5079592;
+import net.minecraft.unmapped.C_5924012;
 import net.minecraft.unmapped.C_5955367;
 import net.minecraft.unmapped.C_8168133;
 import net.minecraft.unmapped.C_9202718;
@@ -455,7 +454,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (addEntityS2CPacket.getType() == 79) {
             entity = new EvokerFangsEntity(this.world, d, e, f, 0.0F, 0, null);
         } else if (addEntityS2CPacket.getType() == 73) {
-            entity = new PotionEntity(this.world, d, e, f, ItemStack.EMPTY);
+            entity = new PotionEntity(this.world, d, e, f);
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 75) {
             entity = new ExperienceBottleEntity(this.world, d, e, f);
@@ -1182,7 +1181,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 || i == 7 && blockEntity instanceof StructureBlockEntity
                 || i == 8 && blockEntity instanceof EndGatewayBlockEntity
                 || i == 9 && blockEntity instanceof SignBlockEntity
-                || i == 10 && blockEntity instanceof ShulkerBoxBlockEntity
                 || i == 11 && blockEntity instanceof BedBlockEntity
                 || i == 5 && blockEntity instanceof ConduitBlockEntity
                 || i == 12 && blockEntity instanceof JigsawBlockEntity) {
@@ -1816,6 +1814,15 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void m_1893249(C_4439138 c_4439138) {
+        PacketUtils.ensureOnSameThread(c_4439138, this, this.minecraft);
+        ItemStack itemStack = this.minecraft.player.getItemInHand(c_4439138.m_9190171());
+        if (itemStack.getItem() == Items.WRITTEN_BOOK) {
+            this.minecraft.openScreen(new C_0729582(itemStack));
+        }
+    }
+
+    @Override
     public void handleCustomPayload(CustomPayloadS2CPacket customPayloadS2CPacket) {
         PacketUtils.ensureOnSameThread(customPayloadS2CPacket, this, this.minecraft);
         Identifier identifier = customPayloadS2CPacket.getChannel();
@@ -1824,27 +1831,15 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         try {
             packetByteBuf = customPayloadS2CPacket.getData();
             if (CustomPayloadS2CPacket.TRADER_LIST.equals(identifier)) {
-                try {
-                    int i = packetByteBuf.readInt();
-                    Screen screen = this.minecraft.screen;
-                    if (screen instanceof VillagerScreen && i == this.minecraft.player.menu.networkId) {
-                        Trader trader = ((VillagerScreen)screen).getTrader();
-                        TradeOffers tradeOffers = TradeOffers.deserialize(packetByteBuf);
-                        trader.setOffers(tradeOffers);
-                    }
-                } catch (IOException iOException) {
-                    LOGGER.error("Couldn't load trade info", iOException);
+                int i = packetByteBuf.readInt();
+                Screen screen = this.minecraft.screen;
+                if (screen instanceof VillagerScreen && i == this.minecraft.player.menu.networkId) {
+                    Trader trader = ((VillagerScreen)screen).getTrader();
+                    TradeOffers tradeOffers = TradeOffers.deserialize(packetByteBuf);
+                    trader.setOffers(tradeOffers);
                 }
             } else if (CustomPayloadS2CPacket.BRAND.equals(identifier)) {
                 this.minecraft.player.setServerBrand(packetByteBuf.readString(32767));
-            } else if (CustomPayloadS2CPacket.BOOK_OPEN.equals(identifier)) {
-                InteractionHand interactionHand = packetByteBuf.readEnum(InteractionHand.class);
-                ItemStack itemStack = interactionHand == InteractionHand.OFF_HAND
-                    ? this.minecraft.player.getItemInOffHand()
-                    : this.minecraft.player.getItemInMainHand();
-                if (itemStack.getItem() == Items.WRITTEN_BOOK) {
-                    this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false, interactionHand));
-                }
             } else if (CustomPayloadS2CPacket.DEBUG_PATH.equals(identifier)) {
                 int j = packetByteBuf.readInt();
                 float f = packetByteBuf.readFloat();
@@ -2098,8 +2093,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 if (this.minecraft.screen instanceof RecipeUpdateListener) {
                     RecipeBookGui recipeBookGui = ((RecipeUpdateListener)this.minecraft.screen).getRecipeBookGui();
                     recipeBookGui.setGhostRecipe(recipe, inventoryMenu.slots);
-                } else if (this.minecraft.screen instanceof FurnaceScreen) {
-                    ((FurnaceScreen)this.minecraft.screen).f_6026182.setGhostRecipe(recipe, inventoryMenu.slots);
+                } else if (this.minecraft.screen instanceof C_5924012) {
+                    ((C_5924012)this.minecraft.screen).f_6026182.setGhostRecipe(recipe, inventoryMenu.slots);
                 }
             }
         }

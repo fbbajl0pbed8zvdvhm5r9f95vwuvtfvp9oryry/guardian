@@ -1,14 +1,16 @@
 package net.minecraft.entity.living.mob.monster;
 
+import com.mojang.datafixers.Dynamic;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.api.EnvironmentInterface;
+import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -21,45 +23,49 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_2686800;
+import net.minecraft.unmapped.C_5665176;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7594746;
+import net.minecraft.unmapped.C_8673367;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.village.trade.TradeOffers;
 
-public class ZombieVillagerEntity extends ZombieEntity {
+@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_5665176.class))
+public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
     private static final DataAttribute<Boolean> CONVERTING = SyncedData.registerSerializer(ZombieVillagerEntity.class, DataSerializers.BOOLEAN);
-    private static final DataAttribute<Integer> PROFESSION = SyncedData.registerSerializer(ZombieVillagerEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<C_8673367> PROFESSION = SyncedData.registerSerializer(ZombieVillagerEntity.class, DataSerializers.f_9230179);
     private int conversionTicks;
     private UUID converter;
+    private NbtCompound f_1336985;
 
     public ZombieVillagerEntity(World world) {
         super(EntityType.ZOMBIE_VILLAGER, world);
+        this.setProfession(this.m_4252004().m_7252422(Registry.f_6709405.pick(this.random)));
     }
 
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(CONVERTING, false);
-        this.syncedData.register(PROFESSION, 0);
-    }
-
-    public void setProfession(int i) {
-        this.syncedData.set(PROFESSION, i);
-    }
-
-    public int getProfession() {
-        return Math.max(this.syncedData.get(PROFESSION) % 6, 0);
+        this.syncedData.register(PROFESSION, new C_8673367(C_7594746.f_6284939, C_2686800.f_1799754, 1));
     }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("Profession", this.getProfession());
+        nbtCompound.put("VillagerData", this.m_4252004().m_6809710(NbtOps.INSTANCE));
+        if (this.f_1336985 != null) {
+            nbtCompound.put("Offers", this.f_1336985);
+        }
+
         nbtCompound.putInt("ConversionTime", this.isConverting() ? this.conversionTicks : -1);
         if (this.converter != null) {
             nbtCompound.putUuid("ConversionPlayer", this.converter);
@@ -69,19 +75,17 @@ public class ZombieVillagerEntity extends ZombieEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.setProfession(nbtCompound.getInt("Profession"));
+        if (nbtCompound.contains("VillagerData", 10)) {
+            this.setProfession(new C_8673367(new Dynamic<>(NbtOps.INSTANCE, nbtCompound.get("VillagerData"))));
+        }
+
+        if (nbtCompound.contains("Offers", 10)) {
+            this.f_1336985 = nbtCompound.getCompound("Offers");
+        }
+
         if (nbtCompound.contains("ConversionTime", 99) && nbtCompound.getInt("ConversionTime") > -1) {
             this.startConverting(nbtCompound.hasUuid("ConversionPlayer") ? nbtCompound.getUuid("ConversionPlayer") : null, nbtCompound.getInt("ConversionTime"));
         }
-    }
-
-    @Nullable
-    @Override
-    public EntityData initialize(
-        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
-    ) {
-        this.setProfession(this.world.random.nextInt(6));
-        return super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
     }
 
     @Override
@@ -163,8 +167,12 @@ public class ZombieVillagerEntity extends ZombieEntity {
     protected void finishConversion() {
         VillagerEntity villagerEntity = new VillagerEntity(this.world);
         villagerEntity.copyPositionAndRotationFrom(this);
-        villagerEntity.setProfession(this.getProfession());
-        villagerEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(villagerEntity)), C_6558498.f_8644224, null, null, false);
+        villagerEntity.setProfession(this.m_4252004());
+        if (this.f_1336985 != null) {
+            villagerEntity.m_3484943(new TradeOffers(this.f_1336985));
+        }
+
+        villagerEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(villagerEntity)), C_6558498.f_8644224, null, null);
         villagerEntity.setConvertedZombie();
         if (this.isBaby()) {
             villagerEntity.setBreedingAge(-24000);
@@ -172,7 +180,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
 
         this.world.removeEntity(this);
         villagerEntity.setNoAi(this.isNoAi());
-        if (this.hasCustomName()) {
+        if (this.m_4298313()) {
             villagerEntity.setCustomName(this.getCustomName());
             villagerEntity.setCustomNameVisible(this.isCustomNameVisible());
         }
@@ -244,6 +252,24 @@ public class ZombieVillagerEntity extends ZombieEntity {
     @Override
     protected ItemStack getSkull() {
         return ItemStack.EMPTY;
+    }
+
+    public void m_8881185(NbtCompound nbtCompound) {
+        this.f_1336985 = nbtCompound;
+    }
+
+    public void setProfession(C_8673367 c_8673367) {
+        C_8673367 c_86733672 = this.m_4252004();
+        if (c_86733672.m_9965113() != c_8673367.m_9965113()) {
+            this.f_1336985 = null;
+        }
+
+        this.syncedData.set(PROFESSION, c_8673367);
+    }
+
+    @Override
+    public C_8673367 m_4252004() {
+        return this.syncedData.get(PROFESSION);
     }
 }
 

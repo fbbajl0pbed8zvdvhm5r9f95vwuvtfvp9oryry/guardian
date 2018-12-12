@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.ArmorStandEntity;
 
@@ -58,33 +57,29 @@ public class ArmorStandModel extends ArmorStandArmorModel {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
-        if (entity instanceof ArmorStandEntity) {
-            ArmorStandEntity armorStandEntity = (ArmorStandEntity)entity;
-            this.leftArm.visible = armorStandEntity.isShowArms();
-            this.rightArm.visible = armorStandEntity.isShowArms();
-            this.basePlate.visible = !armorStandEntity.isBasePlateVisible();
-            this.leftLeg.setPos(1.9F, 12.0F, 0.0F);
-            this.rightLeg.setPos(-1.9F, 12.0F, 0.0F);
-            this.rightBodyStick.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getPitch();
-            this.rightBodyStick.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getYaw();
-            this.rightBodyStick.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getRoll();
-            this.leftBodyStick.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getPitch();
-            this.leftBodyStick.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getYaw();
-            this.leftBodyStick.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getRoll();
-            this.shoulderStick.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getPitch();
-            this.shoulderStick.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getYaw();
-            this.shoulderStick.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getRoll();
-            this.basePlate.rotationX = 0.0F;
-            this.basePlate.rotationY = (float) (Math.PI / 180.0) * -entity.yaw;
-            this.basePlate.rotationZ = 0.0F;
-        }
+    public void setup(ArmorStandEntity armorStandEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(armorStandEntity, f, g, h, i, j, k);
+        this.leftArm.visible = armorStandEntity.isShowArms();
+        this.rightArm.visible = armorStandEntity.isShowArms();
+        this.basePlate.visible = !armorStandEntity.isBasePlateVisible();
+        this.leftLeg.setPos(1.9F, 12.0F, 0.0F);
+        this.rightLeg.setPos(-1.9F, 12.0F, 0.0F);
+        this.rightBodyStick.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getPitch();
+        this.rightBodyStick.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getYaw();
+        this.rightBodyStick.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getRoll();
+        this.leftBodyStick.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getPitch();
+        this.leftBodyStick.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getYaw();
+        this.leftBodyStick.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getRoll();
+        this.shoulderStick.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getPitch();
+        this.shoulderStick.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getYaw();
+        this.shoulderStick.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getRoll();
+        this.basePlate.rotationX = 0.0F;
+        this.basePlate.rotationY = (float) (Math.PI / 180.0) * -armorStandEntity.yaw;
+        this.basePlate.rotationZ = 0.0F;
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        super.render(entity, f, g, h, i, j, k);
+    public void render(ArmorStandEntity armorStandEntity, float f, float g, float h, float i, float j, float k) {
+        super.render(armorStandEntity, f, g, h, i, j, k);
         GlStateManager.pushMatrix();
         if (this.isBaby) {
             float l = 2.0F;
@@ -95,7 +90,7 @@ public class ArmorStandModel extends ArmorStandArmorModel {
             this.shoulderStick.render(k);
             this.basePlate.render(k);
         } else {
-            if (entity.isSneaking()) {
+            if (armorStandEntity.isSneaking()) {
                 GlStateManager.translatef(0.0F, 0.2F, 0.0F);
             }
 

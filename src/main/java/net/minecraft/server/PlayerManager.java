@@ -159,8 +159,8 @@ public abstract class PlayerManager {
         }
 
         this.sendSystemMessage(text.setFormatting(Formatting.YELLOW));
-        this.add(serverPlayerEntity);
         serverPlayNetworkHandler.teleport(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
+        this.add(serverPlayerEntity);
         this.sendWorldInfo(serverPlayerEntity, serverWorld);
         if (!this.server.getResourcePackUrl().isEmpty()) {
             serverPlayerEntity.sendResourcePack(this.server.getResourcePackUrl(), this.server.getResourcePackHash());
@@ -336,7 +336,7 @@ public abstract class PlayerManager {
                     serverWorld.removeEntityNow(entity2);
                 }
 
-                serverWorld.getChunkAt(serverPlayerEntity.chunkX, serverPlayerEntity.chunkZ).markDirty();
+                serverWorld.m_0668165(serverPlayerEntity.chunkX, serverPlayerEntity.chunkZ).markDirty();
             }
         }
 

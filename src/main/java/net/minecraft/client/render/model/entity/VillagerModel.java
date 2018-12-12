@@ -5,50 +5,68 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_3377290;
+import net.minecraft.unmapped.C_3704859;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class VillagerModel extends Model {
+public class VillagerModel<T extends Entity> extends Model<T> implements C_3377290, C_3704859 {
     protected ModelPart head;
+    protected ModelPart f_5275763;
+    protected ModelPart f_4755385;
     protected ModelPart body;
+    protected ModelPart f_2831201;
     protected ModelPart arms;
     protected ModelPart rightLeg;
     protected ModelPart leftLeg;
     protected ModelPart nose;
 
     public VillagerModel(float f) {
-        this(f, 0.0F, 64, 64);
+        this(f, 64, 64);
     }
 
-    public VillagerModel(float f, float g, int i, int j) {
+    public VillagerModel(float f, int i, int j) {
+        float g = 0.5F;
         this.head = new ModelPart(this).setTextureSize(i, j);
-        this.head.setPos(0.0F, 0.0F + g, 0.0F);
+        this.head.setPos(0.0F, 0.0F, 0.0F);
         this.head.setTextureCoords(0, 0).addBox(-4.0F, -10.0F, -4.0F, 8, 10, 8, f);
+        this.f_5275763 = new ModelPart(this).setTextureSize(i, j);
+        this.f_5275763.setPos(0.0F, 0.0F, 0.0F);
+        this.f_5275763.setTextureCoords(32, 0).addBox(-4.0F, -10.0F, -4.0F, 8, 10, 8, f + 0.5F);
+        this.head.addChild(this.f_5275763);
+        this.f_4755385 = new ModelPart(this).setTextureSize(i, j);
+        this.f_4755385.setPos(0.0F, 0.0F, 0.0F);
+        this.f_4755385.setTextureCoords(30, 47).addBox(-8.0F, -8.0F, -6.0F, 16, 16, 1, f);
+        this.f_4755385.rotationX = (float) (-Math.PI / 2);
+        this.f_5275763.addChild(this.f_4755385);
         this.nose = new ModelPart(this).setTextureSize(i, j);
-        this.nose.setPos(0.0F, g - 2.0F, 0.0F);
+        this.nose.setPos(0.0F, -2.0F, 0.0F);
         this.nose.setTextureCoords(24, 0).addBox(-1.0F, -1.0F, -6.0F, 2, 4, 2, f);
         this.head.addChild(this.nose);
         this.body = new ModelPart(this).setTextureSize(i, j);
-        this.body.setPos(0.0F, 0.0F + g, 0.0F);
+        this.body.setPos(0.0F, 0.0F, 0.0F);
         this.body.setTextureCoords(16, 20).addBox(-4.0F, 0.0F, -3.0F, 8, 12, 6, f);
-        this.body.setTextureCoords(0, 38).addBox(-4.0F, 0.0F, -3.0F, 8, 18, 6, f + 0.5F);
+        this.f_2831201 = new ModelPart(this).setTextureSize(i, j);
+        this.f_2831201.setPos(0.0F, 0.0F, 0.0F);
+        this.f_2831201.setTextureCoords(0, 38).addBox(-4.0F, 0.0F, -3.0F, 8, 18, 6, f + 0.5F);
+        this.body.addChild(this.f_2831201);
         this.arms = new ModelPart(this).setTextureSize(i, j);
-        this.arms.setPos(0.0F, 0.0F + g + 2.0F, 0.0F);
+        this.arms.setPos(0.0F, 2.0F, 0.0F);
         this.arms.setTextureCoords(44, 22).addBox(-8.0F, -2.0F, -2.0F, 4, 8, 4, f);
         this.arms.setTextureCoords(44, 22).addBox(4.0F, -2.0F, -2.0F, 4, 8, 4, f, true);
         this.arms.setTextureCoords(40, 38).addBox(-4.0F, 2.0F, -2.0F, 8, 4, 4, f);
         this.rightLeg = new ModelPart(this, 0, 22).setTextureSize(i, j);
-        this.rightLeg.setPos(-2.0F, 12.0F + g, 0.0F);
+        this.rightLeg.setPos(-2.0F, 12.0F, 0.0F);
         this.rightLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, f);
         this.leftLeg = new ModelPart(this, 0, 22).setTextureSize(i, j);
         this.leftLeg.flipped = true;
-        this.leftLeg.setPos(2.0F, 12.0F + g, 0.0F);
+        this.leftLeg.setPos(2.0F, 12.0F, 0.0F);
         this.leftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, f);
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.head.render(k);
         this.body.render(k);
         this.rightLeg.render(k);
@@ -57,7 +75,7 @@ public class VillagerModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.head.rotationX = j * (float) (Math.PI / 180.0);
         this.arms.y = 3.0F;
@@ -69,8 +87,16 @@ public class VillagerModel extends Model {
         this.leftLeg.rotationY = 0.0F;
     }
 
-    public ModelPart getHead() {
+    @Override
+    public ModelPart m_1668060() {
         return this.head;
+    }
+
+    @Override
+    public void m_2385927(boolean bl) {
+        this.head.visible = bl;
+        this.f_5275763.visible = bl;
+        this.f_4755385.visible = bl;
     }
 }
 

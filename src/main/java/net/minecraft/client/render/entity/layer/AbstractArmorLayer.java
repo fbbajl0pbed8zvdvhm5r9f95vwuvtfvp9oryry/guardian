@@ -3,12 +3,14 @@ package net.minecraft.client.render.entity.layer;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Map;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
@@ -17,11 +19,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractArmorLayer<T extends Model> implements EntityRenderLayer<LivingEntity> {
+public abstract class AbstractArmorLayer<T extends LivingEntity, M extends Model<T>, A extends Model<T>> extends EntityRenderLayer<T, M> {
     protected static final Identifier ENCHANTMENT_GLINT_TEXTURE = new Identifier("textures/misc/enchanted_item_glint.png");
-    protected T innerModel;
-    protected T outerModel;
-    private final LivingEntityRenderer<?> parent;
+    protected A innerModel;
+    protected A outerModel;
     private float alpha = 1.0F;
     private float red = 1.0F;
     private float green = 1.0F;
@@ -29,13 +30,13 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
     private boolean hasColor;
     private static final Map<String, Identifier> TEXTURE_CACHE = Maps.newHashMap();
 
-    public AbstractArmorLayer(LivingEntityRenderer<?> livingEntityRenderer) {
-        this.parent = livingEntityRenderer;
-        this.hideAll();
+    protected AbstractArmorLayer(EntityRenderLayerParent<T, M> entityRenderLayerParent, A model, A model2) {
+        super(entityRenderLayerParent);
+        this.innerModel = model;
+        this.outerModel = model2;
     }
 
-    @Override
-    public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+    public void render(T livingEntity, float f, float g, float h, float i, float j, float k, float l) {
         this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.CHEST);
         this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.LEGS);
         this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.FEET);
@@ -47,17 +48,17 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
         return false;
     }
 
-    private void renderArmor(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l, EquipmentSlot equipmentSlot) {
+    private void renderArmor(T livingEntity, float f, float g, float h, float i, float j, float k, float l, EquipmentSlot equipmentSlot) {
         ItemStack itemStack = livingEntity.getEquipment(equipmentSlot);
         if (itemStack.getItem() instanceof ArmorItem) {
             ArmorItem armorItem = (ArmorItem)itemStack.getItem();
             if (armorItem.getSlot() == equipmentSlot) {
-                T model = this.getModel(equipmentSlot);
-                model.copyPropertiesFrom(this.parent.getModel());
+                A model = this.getModel(equipmentSlot);
+                this.getModel().m_4059110(model);
                 model.prepare(livingEntity, f, g, h);
                 this.setVisible(model, equipmentSlot);
                 boolean bl = this.usesInnerModel(equipmentSlot);
-                this.parent.bindTexture(this.getArmorTexture(armorItem, bl));
+                this.bindTexture(this.getArmorTexture(armorItem, bl));
                 if (armorItem instanceof DyeableArmorItem) {
                     int m = ((DyeableArmorItem)armorItem).getColor(itemStack);
                     float n = (m >> 16 & 0xFF) / 255.0F;
@@ -65,19 +66,19 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
                     float p = (m & 0xFF) / 255.0F;
                     GlStateManager.color4f(this.red * n, this.green * o, this.blue * p, this.alpha);
                     model.render(livingEntity, f, g, i, j, k, l);
-                    this.parent.bindTexture(this.getArmorTexture(armorItem, bl, "overlay"));
+                    this.bindTexture(this.getArmorTexture(armorItem, bl, "overlay"));
                 }
 
                 GlStateManager.color4f(this.red, this.green, this.blue, this.alpha);
                 model.render(livingEntity, f, g, i, j, k, l);
                 if (!this.hasColor && itemStack.hasEnchantments()) {
-                    renderEnchantmentGlint(this.parent, livingEntity, model, f, g, h, i, j, k, l);
+                    renderEnchantmentGlint(this::bindTexture, livingEntity, model, f, g, h, i, j, k, l);
                 }
             }
         }
     }
 
-    public T getModel(EquipmentSlot equipmentSlot) {
+    public A getModel(EquipmentSlot equipmentSlot) {
         return this.usesInnerModel(equipmentSlot) ? this.innerModel : this.outerModel;
     }
 
@@ -85,12 +86,13 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
         return equipmentSlot == EquipmentSlot.LEGS;
     }
 
-    public static void renderEnchantmentGlint(
-        LivingEntityRenderer<?> livingEntityRenderer, LivingEntity livingEntity, Model model, float f, float g, float h, float i, float j, float k, float l
+    public static <T extends Entity> void renderEnchantmentGlint(
+        Consumer<Identifier> consumer, T entity, Model<T> model, float f, float g, float h, float i, float j, float k, float l
     ) {
-        float m = livingEntity.ticks + h;
-        livingEntityRenderer.bindTexture(ENCHANTMENT_GLINT_TEXTURE);
-        Minecraft.getInstance().gameRenderer.resetFogColor(true);
+        float m = entity.ticks + h;
+        consumer.accept(ENCHANTMENT_GLINT_TEXTURE);
+        GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
+        gameRenderer.resetFogColor(true);
         GlStateManager.enableBlend();
         GlStateManager.depthFunc(514);
         GlStateManager.depthMask(false);
@@ -109,7 +111,7 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
             GlStateManager.rotatef(30.0F - o * 60.0F, 0.0F, 0.0F, 1.0F);
             GlStateManager.translatef(0.0F, m * (0.001F + o * 0.003F) * 20.0F, 0.0F);
             GlStateManager.matrixMode(5888);
-            model.render(livingEntity, f, g, i, j, k, l);
+            model.render(entity, f, g, i, j, k, l);
             GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
         }
 
@@ -120,7 +122,7 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
         GlStateManager.depthMask(true);
         GlStateManager.depthFunc(515);
         GlStateManager.disableBlend();
-        Minecraft.getInstance().gameRenderer.resetFogColor(false);
+        gameRenderer.resetFogColor(false);
     }
 
     private Identifier getArmorTexture(ArmorItem armorItem, boolean bl) {
@@ -132,8 +134,6 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
         return TEXTURE_CACHE.computeIfAbsent(string2, Identifier::new);
     }
 
-    protected abstract void hideAll();
-
-    protected abstract void setVisible(T model, EquipmentSlot equipmentSlot);
+    protected abstract void setVisible(A model, EquipmentSlot equipmentSlot);
 }
 

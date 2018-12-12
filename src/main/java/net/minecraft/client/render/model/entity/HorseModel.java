@@ -5,13 +5,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class HorseModel extends Model {
+public class HorseModel<T extends HorseBaseEntity> extends Model<T> {
     protected ModelPart mainBody;
     protected ModelPart head;
     private final ModelPart leftFrontLeg;
@@ -23,8 +21,8 @@ public class HorseModel extends Model {
     private final ModelPart[] riding;
 
     public HorseModel() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.f_9972380 = 64;
+        this.f_9233444 = 64;
         this.mainBody = new ModelPart(this, 0, 32);
         this.mainBody.addBox(-5.0F, -8.0F, -17.0F, 10, 10, 22, 0.05F);
         this.mainBody.setPos(0.0F, 11.0F, 5.0F);
@@ -96,9 +94,7 @@ public class HorseModel extends Model {
         modelPart.addChild(modelPart3);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        HorseBaseEntity horseBaseEntity = (HorseBaseEntity)entity;
+    public void render(T horseBaseEntity, float f, float g, float h, float i, float j, float k) {
         boolean bl = horseBaseEntity.isBaby();
         float l = horseBaseEntity.getSize();
         boolean bl2 = horseBaseEntity.isSaddled();
@@ -144,12 +140,11 @@ public class HorseModel extends Model {
         }
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        super.prepare(livingEntity, f, g, h);
-        float i = this.tickRotation(livingEntity.lastBodyYaw, livingEntity.bodyYaw, h);
-        float j = this.tickRotation(livingEntity.lastHeadYaw, livingEntity.headYaw, h);
-        float k = MathHelper.m_0266501(h, livingEntity.lastPitch, livingEntity.pitch);
+    public void prepare(T horseBaseEntity, float f, float g, float h) {
+        super.prepare(horseBaseEntity, f, g, h);
+        float i = this.tickRotation(horseBaseEntity.lastBodyYaw, horseBaseEntity.bodyYaw, h);
+        float j = this.tickRotation(horseBaseEntity.lastHeadYaw, horseBaseEntity.headYaw, h);
+        float k = MathHelper.m_0266501(h, horseBaseEntity.lastPitch, horseBaseEntity.pitch);
         float l = j - i;
         float m = k * (float) (Math.PI / 180.0);
         if (l > 20.0F) {
@@ -164,13 +159,12 @@ public class HorseModel extends Model {
             m += MathHelper.cos(f * 0.4F) * 0.15F * g;
         }
 
-        HorseBaseEntity horseBaseEntity = (HorseBaseEntity)livingEntity;
         float n = horseBaseEntity.getGrassAnimationProgress(h);
         float o = horseBaseEntity.getAngryAnimationProgress(h);
         float p = 1.0F - o;
         float q = horseBaseEntity.getEatingAnimationProgress(h);
         boolean bl = horseBaseEntity.type != 0;
-        float r = livingEntity.ticks + h;
+        float r = horseBaseEntity.ticks + h;
         this.head.y = 4.0F;
         this.head.z = -12.0F;
         this.mainBody.rotationX = 0.0F;

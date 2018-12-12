@@ -74,6 +74,9 @@ public class Stats {
     public static final Identifier CHESTS_OPENED = register("open_chest", StatFormatter.NUMBER);
     public static final Identifier SLEEP_IN_BED = register("sleep_in_bed", StatFormatter.NUMBER);
     public static final Identifier SHULKER_BOXES_OPENED = register("open_shulker_box", StatFormatter.NUMBER);
+    public static final Identifier f_8832015 = register("open_barrel", StatFormatter.NUMBER);
+    public static final Identifier f_9300589 = register("interact_with_blast_furnace", StatFormatter.NUMBER);
+    public static final Identifier f_7965292 = register("interact_with_smoker", StatFormatter.NUMBER);
 
     private static Identifier register(String string, StatFormatter statFormatter) {
         Identifier identifier = new Identifier(string);

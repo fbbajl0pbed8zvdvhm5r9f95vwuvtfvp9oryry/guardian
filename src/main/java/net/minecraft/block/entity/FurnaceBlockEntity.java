@@ -13,15 +13,10 @@ import net.minecraft.block.FurnaceBlock;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RecipeInputProvider;
 import net.minecraft.crafting.recipe.RecipeUnlocker;
-import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.SidedInventory;
-import net.minecraft.inventory.menu.FurnaceMenu;
-import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.inventory.slot.FurnaceFuelSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
@@ -33,33 +28,26 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInventory, RecipeUnlocker, RecipeInputProvider, Tickable {
+public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInventory, RecipeUnlocker, RecipeInputProvider, Tickable {
     private static final int[] INVENTORY_SLOTS_TOP = new int[]{0};
     private static final int[] INVENTORY_SLOTS_BOTTOM = new int[]{2, 1};
     private static final int[] INVENTORY_SLOTS_SIDES = new int[]{1};
-    private DefaultedList<ItemStack> inventory = DefaultedList.of(3, ItemStack.EMPTY);
+    protected DefaultedList<ItemStack> inventory = DefaultedList.of(3, ItemStack.EMPTY);
     private int fuelTime;
     private int totalFuelTime;
     private int cookTime;
     private int totalCookTime;
-    private Text customName;
+    protected Text customName;
     private final Map<Identifier, Integer> usedRecipes = Maps.newHashMap();
 
-    private static void setFuelTime(Map<Item, Integer> map, Tag<Item> tag, int i) {
-        for (Item item : tag.values()) {
-            map.put(item, i);
-        }
-    }
-
-    private static void setFuelTime(Map<Item, Integer> map, ItemLike itemLike, int i) {
-        map.put(itemLike.asItem(), i);
+    protected FurnaceBlockEntity(BlockEntityType<?> blockEntityType) {
+        super(blockEntityType);
     }
 
     public static Map<Item, Integer> getFuelTimes() {
@@ -120,73 +108,23 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         return map;
     }
 
-    protected FurnaceBlockEntity(BlockEntityType<?> blockEntityType) {
-        super(blockEntityType);
-    }
-
-    public FurnaceBlockEntity() {
-        this(BlockEntityType.FURNACE);
-    }
-
-    @Override
-    public int getSize() {
-        return this.inventory.size();
-    }
-
-    @Override
-    public boolean isEmpty() {
-        for (ItemStack itemStack : this.inventory) {
-            if (!itemStack.isEmpty()) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    @Override
-    public ItemStack getItem(int i) {
-        return this.inventory.get(i);
-    }
-
-    @Override
-    public ItemStack removeItem(int i, int j) {
-        return InventoryHelper.split(this.inventory, i, j);
-    }
-
-    @Override
-    public ItemStack removeItemQuietly(int i) {
-        return InventoryHelper.remove(this.inventory, i);
-    }
-
-    @Override
-    public void setItem(int i, ItemStack itemStack) {
-        ItemStack itemStack2 = this.inventory.get(i);
-        boolean bl = !itemStack.isEmpty() && itemStack.matchesItem(itemStack2) && ItemStack.matchesNbt(itemStack, itemStack2);
-        this.inventory.set(i, itemStack);
-        if (itemStack.getSize() > this.getMaxStackSize()) {
-            itemStack.setSize(this.getMaxStackSize());
-        }
-
-        if (i == 0 && !bl) {
-            this.totalCookTime = this.getTotalCookTime();
-            this.cookTime = 0;
-            this.markDirty();
+    private static void setFuelTime(Map<Item, Integer> map, Tag<Item> tag, int i) {
+        for (Item item : tag.values()) {
+            map.put(item, i);
         }
     }
 
-    @Override
-    public Text getName() {
-        return this.customName != null ? this.customName : new TranslatableText("container.furnace");
+    private static void setFuelTime(Map<Item, Integer> map, ItemLike itemLike, int i) {
+        map.put(itemLike.asItem(), i);
     }
 
-    @Override
-    public boolean hasCustomName() {
-        return this.customName != null;
+    private boolean hasFuel() {
+        return this.fuelTime > 0;
     }
 
-    public void setCustomName(@Nullable Text text) {
-        this.customName = text;
+    @Environment(EnvType.CLIENT)
+    public static boolean isLit(Inventory inventory) {
+        return inventory.getData(0) > 0;
     }
 
     @Override
@@ -197,7 +135,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         this.fuelTime = nbtCompound.getShort("BurnTime");
         this.cookTime = nbtCompound.getShort("CookTime");
         this.totalCookTime = nbtCompound.getShort("CookTimeTotal");
-        this.totalFuelTime = getFuelTime(this.inventory.get(1));
+        this.totalFuelTime = this.getFuelTime(this.inventory.get(1));
         int i = nbtCompound.getShort("RecipesUsedSize");
 
         for (int j = 0; j < i; j++) {
@@ -235,20 +173,6 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
     }
 
     @Override
-    public int getMaxStackSize() {
-        return 64;
-    }
-
-    private boolean hasFuel() {
-        return this.fuelTime > 0;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static boolean isLit(Inventory inventory) {
-        return inventory.getData(0) > 0;
-    }
-
-    @Override
     public void tick() {
         boolean bl = this.hasFuel();
         boolean bl2 = false;
@@ -261,7 +185,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
             if (this.hasFuel() || !itemStack.isEmpty() && !this.inventory.get(0).isEmpty()) {
                 Recipe recipe = this.world.getCraftingManager().findRecipe(this, this.world);
                 if (!this.hasFuel() && this.canCook(recipe)) {
-                    this.fuelTime = getFuelTime(itemStack);
+                    this.fuelTime = this.getFuelTime(itemStack);
                     this.totalFuelTime = this.fuelTime;
                     if (this.hasFuel()) {
                         bl2 = true;
@@ -280,7 +204,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
                     this.cookTime++;
                     if (this.cookTime == this.totalCookTime) {
                         this.cookTime = 0;
-                        this.totalCookTime = this.getTotalCookTime();
+                        this.totalCookTime = this.m_0285361();
                         this.finishCooking(recipe);
                         bl2 = true;
                     }
@@ -302,12 +226,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         }
     }
 
-    private int getTotalCookTime() {
-        SmeltingRecipe smeltingRecipe = (SmeltingRecipe)this.world.getCraftingManager().findRecipe(this, this.world);
-        return smeltingRecipe != null ? smeltingRecipe.getTime() : 200;
-    }
-
-    private boolean canCook(@Nullable Recipe recipe) {
+    protected boolean canCook(@Nullable Recipe recipe) {
         if (!this.inventory.get(0).isEmpty() && recipe != null) {
             ItemStack itemStack = recipe.getResult();
             if (itemStack.isEmpty()) {
@@ -352,7 +271,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         }
     }
 
-    private static int getFuelTime(ItemStack itemStack) {
+    protected int getFuelTime(ItemStack itemStack) {
         if (itemStack.isEmpty()) {
             return 0;
         }
@@ -361,37 +280,12 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         return getFuelTimes().getOrDefault(item, 0);
     }
 
+    protected int m_0285361() {
+        return 200;
+    }
+
     public static boolean isFuel(ItemStack itemStack) {
         return getFuelTimes().containsKey(itemStack.getItem());
-    }
-
-    @Override
-    public boolean isValid(PlayerEntity playerEntity) {
-        return this.world.getBlockEntity(this.pos) != this
-            ? false
-            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
-    }
-
-    @Override
-    public void onOpen(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public void onClose(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public boolean isItemAllowed(int i, ItemStack itemStack) {
-        if (i == 2) {
-            return false;
-        }
-
-        if (i != 1) {
-            return true;
-        }
-
-        ItemStack itemStack2 = this.inventory.get(1);
-        return isFuel(itemStack) || FurnaceFuelSlot.isBucket(itemStack) && itemStack2.getItem() != Items.BUCKET;
     }
 
     @Override
@@ -421,13 +315,69 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
     }
 
     @Override
-    public String getMenuType() {
-        return "minecraft:furnace";
+    public int getSize() {
+        return this.inventory.size();
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        return new FurnaceMenu(playerInventory, this);
+    public boolean isEmpty() {
+        for (ItemStack itemStack : this.inventory) {
+            if (!itemStack.isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    public ItemStack getItem(int i) {
+        return this.inventory.get(i);
+    }
+
+    @Override
+    public ItemStack removeItem(int i, int j) {
+        return InventoryHelper.split(this.inventory, i, j);
+    }
+
+    @Override
+    public ItemStack removeItemQuietly(int i) {
+        return InventoryHelper.remove(this.inventory, i);
+    }
+
+    @Override
+    public void setItem(int i, ItemStack itemStack) {
+        ItemStack itemStack2 = this.inventory.get(i);
+        boolean bl = !itemStack.isEmpty() && itemStack.matchesItem(itemStack2) && ItemStack.matchesNbt(itemStack, itemStack2);
+        this.inventory.set(i, itemStack);
+        if (itemStack.getSize() > this.getMaxStackSize()) {
+            itemStack.setSize(this.getMaxStackSize());
+        }
+
+        if (i == 0 && !bl) {
+            this.totalCookTime = this.m_0285361();
+            this.cookTime = 0;
+            this.markDirty();
+        }
+    }
+
+    @Override
+    public boolean isValid(PlayerEntity playerEntity) {
+        return playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
+    }
+
+    @Override
+    public boolean isItemAllowed(int i, ItemStack itemStack) {
+        if (i == 2) {
+            return false;
+        }
+
+        if (i != 1) {
+            return true;
+        }
+
+        ItemStack itemStack2 = this.inventory.get(1);
+        return isFuel(itemStack) || itemStack.getItem() == Items.BUCKET && itemStack2.getItem() != Items.BUCKET;
     }
 
     @Override
@@ -474,18 +424,38 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
     }
 
     @Override
-    public void fill(StackedContents stackedContents) {
-        for (ItemStack itemStack : this.inventory) {
-            stackedContents.addInput(itemStack);
-        }
+    public Text getName() {
+        return this.customName != null ? this.customName : this.m_2185983();
+    }
+
+    protected abstract Text m_2185983();
+
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return this.customName;
+    }
+
+    public void setCustomName(@Nullable Text text) {
+        this.customName = text;
     }
 
     @Override
-    public void setRecipe(Recipe recipe) {
+    public void setRecipe(@Nullable Recipe recipe) {
         if (this.usedRecipes.containsKey(recipe.getId())) {
             this.usedRecipes.put(recipe.getId(), this.usedRecipes.get(recipe.getId()) + 1);
         } else {
             this.usedRecipes.put(recipe.getId(), 1);
+        }
+    }
+
+    @Override
+    public boolean shouldCraftRecipe(World world, ServerPlayerEntity serverPlayerEntity, @Nullable Recipe recipe) {
+        if (recipe != null) {
+            this.setRecipe(recipe);
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -497,16 +467,6 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
 
     public Map<Identifier, Integer> getUsedRecipes() {
         return this.usedRecipes;
-    }
-
-    @Override
-    public boolean shouldCraftRecipe(World world, ServerPlayerEntity serverPlayerEntity, @Nullable Recipe recipe) {
-        if (recipe != null) {
-            this.setRecipe(recipe);
-            return true;
-        } else {
-            return false;
-        }
     }
 
     @Override
@@ -525,6 +485,13 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         }
 
         this.usedRecipes.clear();
+    }
+
+    @Override
+    public void fill(StackedContents stackedContents) {
+        for (ItemStack itemStack : this.inventory) {
+            stackedContents.addInput(itemStack);
+        }
     }
 }
 

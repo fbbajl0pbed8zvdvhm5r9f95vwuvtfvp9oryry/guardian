@@ -9,19 +9,13 @@ import net.minecraft.entity.living.mob.monster.AbstractSkeletonEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SkeletonRenderer extends UndeadMobRenderer<AbstractSkeletonEntity> {
+public class SkeletonRenderer extends UndeadMobRenderer<AbstractSkeletonEntity, SkeletonModel<AbstractSkeletonEntity>> {
     private static final Identifier SKELETON_LOCATION = new Identifier("textures/entity/skeleton/skeleton.png");
 
     public SkeletonRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SkeletonModel(), 0.5F);
-        this.addLayer(new ItemInHandLayer(this));
-        this.addLayer(new ArmorLayer(this) {
-            @Override
-            protected void hideAll() {
-                this.innerModel = new SkeletonModel(0.5F, true);
-                this.outerModel = new SkeletonModel(1.0F, true);
-            }
-        });
+        super(entityRenderDispatcher, new SkeletonModel<>(), 0.5F);
+        this.addLayer(new ItemInHandLayer<>(this));
+        this.addLayer(new ArmorLayer<>(this, new SkeletonModel(0.5F, true), new SkeletonModel(1.0F, true)));
     }
 
     protected Identifier getTextureLocation(AbstractSkeletonEntity abstractSkeletonEntity) {

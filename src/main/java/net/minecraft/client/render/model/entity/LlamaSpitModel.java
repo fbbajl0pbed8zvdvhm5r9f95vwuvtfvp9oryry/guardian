@@ -7,7 +7,7 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class LlamaSpitModel extends Model {
+public class LlamaSpitModel<T extends Entity> extends Model<T> {
     private final ModelPart spit = new ModelPart(this);
 
     public LlamaSpitModel() {
@@ -27,8 +27,8 @@ public class LlamaSpitModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.spit.render(k);
     }
 }

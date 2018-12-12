@@ -13,9 +13,9 @@ import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBoxRenderer extends BlockEntityRenderer<ShulkerBoxBlockEntity> {
-    private final ShulkerModel model;
+    private final ShulkerModel<?> model;
 
-    public ShulkerBoxRenderer(ShulkerModel shulkerModel) {
+    public ShulkerBoxRenderer(ShulkerModel<?> shulkerModel) {
         this.model = shulkerModel;
     }
 

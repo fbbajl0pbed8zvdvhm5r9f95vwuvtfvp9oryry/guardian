@@ -126,7 +126,7 @@ public class C_1908227 implements DebugRenderer.SimpleDebugRenderer {
                 for (int kx = i - 12; kx <= i + 12; kx++) {
                     for (int lx = j - 12; lx <= j + 12; lx++) {
                         ChunkPos chunkPosx = new ChunkPos(kx, lx);
-                        builderx.put(chunkPosx, "Server: " + serverChunkCache.m_6561631(chunkPosx));
+                        builderx.put(chunkPosx, "Server: " + serverChunkCache.m_6143938(chunkPosx));
                     }
                 }
 

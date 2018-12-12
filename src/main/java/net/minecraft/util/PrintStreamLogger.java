@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
+import javax.annotation.Nullable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -15,7 +16,7 @@ public class PrintStreamLogger extends PrintStream {
     }
 
     @Override
-    public void println(String string) {
+    public void println(@Nullable String string) {
         this.log(string);
     }
 
@@ -24,7 +25,7 @@ public class PrintStreamLogger extends PrintStream {
         this.log(String.valueOf(object));
     }
 
-    protected void log(String string) {
+    protected void log(@Nullable String string) {
         LOGGER.info("[{}]: {}", this.name, string);
     }
 }

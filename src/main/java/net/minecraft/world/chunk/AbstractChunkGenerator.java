@@ -51,7 +51,7 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
     }
 
     protected Biome m_6245897(WorldGenRegion worldGenRegion, int i, int j) {
-        return worldGenRegion.getChunkAt(i + 1, j + 1).getBiomes()[0];
+        return worldGenRegion.m_0668165(i + 1, j + 1).getBiomes()[0];
     }
 
     public void m_1530121(ChunkAccess chunkAccess, GenerationStep.Carving carving) {
@@ -169,7 +169,7 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
             for (int o = k - 8; o <= k + 8; o++) {
                 long p = ChunkPos.toLong(n, o);
 
-                for (Entry<String, StructureStart> entry : worldAccess.getChunkAt(n, o).getStructureStarts().entrySet()) {
+                for (Entry<String, StructureStart> entry : worldAccess.m_0668165(n, o).getStructureStarts().entrySet()) {
                     StructureStart structureStart = entry.getValue();
                     if (structureStart != StructureStart.f_6365920 && structureStart.getBounds().intersects(l, m, l + 15, m + 15)) {
                         chunkAccess.addStructureReference(entry.getKey(), p);

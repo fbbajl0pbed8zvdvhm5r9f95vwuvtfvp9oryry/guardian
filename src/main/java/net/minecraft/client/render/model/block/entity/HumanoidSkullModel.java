@@ -3,7 +3,6 @@ package net.minecraft.client.render.model.block.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class HumanoidSkullModel extends SkullModel {
@@ -16,16 +15,13 @@ public class HumanoidSkullModel extends SkullModel {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        super.render(entity, f, g, h, i, j, k);
-        this.hat.render(k);
-    }
-
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
+    public void m_6142526(float f, float g, float h, float i, float j, float k) {
+        super.m_6142526(f, g, h, i, j, k);
+        this.skull.rotationY = h * (float) (Math.PI / 180.0);
+        this.skull.rotationX = i * (float) (Math.PI / 180.0);
         this.hat.rotationY = this.skull.rotationY;
         this.hat.rotationX = this.skull.rotationX;
+        this.hat.render(k);
     }
 }
 

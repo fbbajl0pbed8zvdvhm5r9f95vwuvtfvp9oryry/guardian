@@ -8,12 +8,12 @@ import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class GhastRenderer extends MobRenderer<GhastEntity> {
+public class GhastRenderer extends MobRenderer<GhastEntity, GhastModel<GhastEntity>> {
     private static final Identifier GHAST_LOCATION = new Identifier("textures/entity/ghast/ghast.png");
     private static final Identifier GHAST_SHOOTING_LOCATION = new Identifier("textures/entity/ghast/ghast_shooting.png");
 
     public GhastRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new GhastModel(), 0.5F);
+        super(entityRenderDispatcher, new GhastModel<>(), 0.5F);
     }
 
     protected Identifier getTextureLocation(GhastEntity ghastEntity) {

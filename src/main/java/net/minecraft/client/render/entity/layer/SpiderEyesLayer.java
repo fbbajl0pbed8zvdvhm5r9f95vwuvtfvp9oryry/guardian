@@ -5,25 +5,26 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.entity.SpiderRenderer;
-import net.minecraft.entity.living.mob.monster.SpiderEntity;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.model.entity.SpiderModel;
+import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SpiderEyesLayer<T extends SpiderEntity> implements EntityRenderLayer<T> {
+public class SpiderEyesLayer<T extends Entity, M extends SpiderModel<T>> extends EntityRenderLayer<T, M> {
     private static final Identifier SPIDER_EYES_LOCATION = new Identifier("textures/entity/spider_eyes.png");
-    private final SpiderRenderer<T> parent;
 
-    public SpiderEyesLayer(SpiderRenderer<T> spiderRenderer) {
-        this.parent = spiderRenderer;
+    public SpiderEyesLayer(EntityRenderLayerParent<T, M> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
-    public void render(T spiderEntity, float f, float g, float h, float i, float j, float k, float l) {
-        this.parent.bindTexture(SPIDER_EYES_LOCATION);
+    @Override
+    public void render(T entity, float f, float g, float h, float i, float j, float k, float l) {
+        this.bindTexture(SPIDER_EYES_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
         GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_4318298);
-        if (spiderEntity.isInvisible()) {
+        if (entity.isInvisible()) {
             GlStateManager.depthMask(false);
         } else {
             GlStateManager.depthMask(true);
@@ -34,14 +35,15 @@ public class SpiderEyesLayer<T extends SpiderEntity> implements EntityRenderLaye
         int o = m / 65536;
         GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, n, o);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        Minecraft.getInstance().gameRenderer.resetFogColor(true);
-        this.parent.getModel().render(spiderEntity, f, g, i, j, k, l);
-        Minecraft.getInstance().gameRenderer.resetFogColor(false);
-        m = spiderEntity.getLightLevel();
+        GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
+        gameRenderer.resetFogColor(true);
+        this.getModel().render(entity, f, g, i, j, k, l);
+        gameRenderer.resetFogColor(false);
+        m = entity.getLightLevel();
         n = m % 65536;
         o = m / 65536;
         GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, n, o);
-        this.parent.setLightColor(spiderEntity);
+        this.setLightColor(entity);
         GlStateManager.depthMask(true);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();

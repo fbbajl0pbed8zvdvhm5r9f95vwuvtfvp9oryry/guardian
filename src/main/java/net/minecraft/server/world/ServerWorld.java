@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -104,6 +105,7 @@ public class ServerWorld extends World {
 
     public ServerWorld(
         MinecraftServer minecraftServer,
+        Executor executor,
         WorldStorage worldStorage,
         DimensionDataStorage dimensionDataStorage,
         WorldData worldData,
@@ -116,7 +118,11 @@ public class ServerWorld extends World {
             worldData,
             dimensionType,
             (world, dimension) -> new ServerChunkCache(
-                world, worldStorage.getChunkStorage(dimension), dimension.createChunkGenerator(), minecraftServer.getPlayerManager().getChunkViewDistance(), 1
+                world,
+                worldStorage.getChunkStorage(dimension),
+                executor,
+                dimension.createChunkGenerator(),
+                minecraftServer.getPlayerManager().getChunkViewDistance()
             ),
             c_5142493,
             false
@@ -296,11 +302,6 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public boolean isChunkLoaded(int i, int j) {
-        return this.hasChunkAt(i, j);
-    }
-
-    @Override
     public void tickEntities() {
         if (this.players.isEmpty() && !this.m_8192218()) {
             if (this.idleTimeout++ >= 300) {
@@ -348,7 +349,7 @@ public class ServerWorld extends World {
                 int j = entity.chunkX;
                 int k = entity.chunkZ;
                 if (entity.inChunk && this.isChunkLoaded(j, k)) {
-                    this.getChunkAt(j, k).removeEntity(entity);
+                    this.m_0668165(j, k).removeEntity(entity);
                 }
 
                 this.entities.remove(entity);
@@ -537,7 +538,7 @@ public class ServerWorld extends World {
                 progressListener.progressStage(new TranslatableText("menu.savingChunks"));
             }
 
-            serverChunkCache.save(bl);
+            serverChunkCache.m_3054615(bl);
         }
     }
 
@@ -652,13 +653,6 @@ public class ServerWorld extends World {
         return (ServerChunkCache)super.getChunkSource();
     }
 
-    @Environment(EnvType.CLIENT)
-    public CompletableFuture<WorldChunk> m_3179829(int i, int j, boolean bl) {
-        return this.getChunkSource()
-            .m_4133705(i, j, ChunkStatus.FULL_CHUNK, bl)
-            .thenApply(either -> either.map(chunkAccess -> (WorldChunk)chunkAccess, c_7867660 -> null));
-    }
-
     @Override
     public Explosion explode(@Nullable Entity entity, DamageSource damageSource, double d, double e, double f, float g, boolean bl, boolean bl2) {
         Explosion explosion = new Explosion(this, entity, d, e, f, g, bl, bl2);
@@ -681,6 +675,13 @@ public class ServerWorld extends World {
         }
 
         return explosion;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public CompletableFuture<WorldChunk> m_3179829(int i, int j, boolean bl) {
+        return this.getChunkSource()
+            .m_5536108(i, j, ChunkStatus.FULL_CHUNK, bl)
+            .thenApply(either -> either.map(chunkAccess -> (WorldChunk)chunkAccess, c_7867660 -> null));
     }
 
     @Override

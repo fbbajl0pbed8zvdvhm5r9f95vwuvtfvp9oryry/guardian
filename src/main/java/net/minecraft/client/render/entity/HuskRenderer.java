@@ -5,9 +5,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_9346761;
 
 @Environment(EnvType.CLIENT)
-public class HuskRenderer extends ZombieRenderer {
+public class HuskRenderer extends C_9346761 {
     private static final Identifier HUSK_LOCATION = new Identifier("textures/entity/zombie/husk.png");
 
     public HuskRenderer(EntityRenderDispatcher entityRenderDispatcher) {

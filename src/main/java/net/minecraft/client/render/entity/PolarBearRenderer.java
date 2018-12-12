@@ -8,19 +8,15 @@ import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class PolarBearRenderer extends MobRenderer<PolarBearEntity> {
+public class PolarBearRenderer extends MobRenderer<PolarBearEntity, PolarBearModel<PolarBearEntity>> {
     private static final Identifier POLAR_BEAR_LOCATION = new Identifier("textures/entity/bear/polarbear.png");
 
     public PolarBearRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new PolarBearModel(), 0.7F);
+        super(entityRenderDispatcher, new PolarBearModel<>(), 0.7F);
     }
 
     protected Identifier getTextureLocation(PolarBearEntity polarBearEntity) {
         return POLAR_BEAR_LOCATION;
-    }
-
-    public void render(PolarBearEntity polarBearEntity, double d, double e, double f, float g, float h) {
-        super.render(polarBearEntity, d, e, f, g, h);
     }
 
     protected void applyScale(PolarBearEntity polarBearEntity, float f) {

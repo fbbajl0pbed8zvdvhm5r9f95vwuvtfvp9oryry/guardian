@@ -33,6 +33,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -120,9 +121,9 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     @Override
-    public void onCobwebCollision(BlockState blockState, float f, float g, float h) {
+    public void onCobwebCollision(BlockState blockState, Vec3d vec3d) {
         if (blockState.getBlock() != Blocks.WEB) {
-            super.onCobwebCollision(blockState, f, g, h);
+            super.onCobwebCollision(blockState, vec3d);
         }
     }
 

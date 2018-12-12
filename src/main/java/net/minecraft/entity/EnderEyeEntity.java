@@ -2,16 +2,25 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.api.EnvironmentInterface;
+import net.fabricmc.api.EnvironmentInterfaces;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_5517963;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-public class EnderEyeEntity extends Entity {
+@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_5517963.class))
+public class EnderEyeEntity extends Entity implements C_5517963 {
+    private static final DataAttribute<ItemStack> f_3947139 = SyncedData.registerSerializer(EnderEyeEntity.class, DataSerializers.ITEM_STACK);
     private double targetX;
     private double targetY;
     private double targetZ;
@@ -29,8 +38,25 @@ public class EnderEyeEntity extends Entity {
         this.setPosition(d, e, f);
     }
 
+    public void m_9642488(ItemStack itemStack) {
+        if (itemStack.getItem() != Items.ENDER_EYE || itemStack.hasNbt()) {
+            this.getSyncedData().set(f_3947139, Utils.make(itemStack.copy(), itemStackx -> itemStackx.setSize(1)));
+        }
+    }
+
+    private ItemStack m_6675801() {
+        return this.getSyncedData().get(f_3947139);
+    }
+
+    @Override
+    public ItemStack getStatusEffect() {
+        ItemStack itemStack = this.m_6675801();
+        return itemStack.isEmpty() ? new ItemStack(Items.ENDER_EYE) : itemStack;
+    }
+
     @Override
     protected void registerSyncedData() {
+        this.getSyncedData().register(f_3947139, ItemStack.EMPTY);
     }
 
     @Environment(EnvType.CLIENT)
@@ -151,7 +177,7 @@ public class EnderEyeEntity extends Entity {
                 this.playSound(SoundEvents.ENTITY_ENDEREYE_DEATH, 1.0F, 1.0F);
                 this.remove();
                 if (this.dropsItem) {
-                    this.world.addEntity(new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Items.ENDER_EYE)));
+                    this.world.addEntity(new ItemEntity(this.world, this.x, this.y, this.z, this.getStatusEffect()));
                 } else {
                     this.world.doEvent(2003, new BlockPos(this), 0);
                 }
@@ -176,10 +202,16 @@ public class EnderEyeEntity extends Entity {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
+        ItemStack itemStack = this.m_6675801();
+        if (!itemStack.isEmpty()) {
+            nbtCompound.put("Item", itemStack.writeNbt(new NbtCompound()));
+        }
     }
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
+        ItemStack itemStack = ItemStack.fromNbt(nbtCompound.getCompound("Item"));
+        this.m_9642488(itemStack);
     }
 
     @Override

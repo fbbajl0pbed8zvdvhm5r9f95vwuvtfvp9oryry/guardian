@@ -11,15 +11,21 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class GuardianModel extends Model {
+public class GuardianModel extends Model<GuardianEntity> {
+    private static final float[] f_3819570 = new float[]{1.75F, 0.25F, 0.0F, 0.0F, 0.5F, 0.5F, 0.5F, 0.5F, 1.25F, 0.75F, 0.0F, 0.0F};
+    private static final float[] f_6691571 = new float[]{0.0F, 0.0F, 0.0F, 0.0F, 0.25F, 1.75F, 1.25F, 0.75F, 0.0F, 0.0F, 0.0F, 0.0F};
+    private static final float[] f_3095238 = new float[]{0.0F, 0.0F, 0.25F, 1.75F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.75F, 1.25F};
+    private static final float[] f_7320455 = new float[]{0.0F, 0.0F, 8.0F, -8.0F, -8.0F, 8.0F, 8.0F, -8.0F, 0.0F, 0.0F, 8.0F, -8.0F};
+    private static final float[] f_9439755 = new float[]{-8.0F, -8.0F, -8.0F, -8.0F, 0.0F, 0.0F, 0.0F, 0.0F, 8.0F, 8.0F, 8.0F, 8.0F};
+    private static final float[] f_3286068 = new float[]{8.0F, -8.0F, 0.0F, 0.0F, -8.0F, -8.0F, 8.0F, 8.0F, 8.0F, -8.0F, 0.0F, 0.0F};
     private final ModelPart head;
     private final ModelPart eye;
     private final ModelPart[] spikes;
     private final ModelPart[] tail;
 
     public GuardianModel() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.f_9972380 = 64;
+        this.f_9233444 = 64;
         this.spikes = new ModelPart[12];
         this.head = new ModelPart(this);
         this.head.setTextureCoords(0, 0).addBox(-6.0F, 10.0F, -8.0F, 12, 12, 16);
@@ -50,44 +56,35 @@ public class GuardianModel extends Model {
         this.tail[1].addChild(this.tail[2]);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(GuardianEntity guardianEntity, float f, float g, float h, float i, float j, float k) {
+        this.setup(guardianEntity, f, g, h, i, j, k);
         this.head.render(k);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        GuardianEntity guardianEntity = (GuardianEntity)entity;
+    public void setup(GuardianEntity guardianEntity, float f, float g, float h, float i, float j, float k) {
         float l = h - guardianEntity.ticks;
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.head.rotationX = j * (float) (Math.PI / 180.0);
-        float[] fs = new float[]{1.75F, 0.25F, 0.0F, 0.0F, 0.5F, 0.5F, 0.5F, 0.5F, 1.25F, 0.75F, 0.0F, 0.0F};
-        float[] gs = new float[]{0.0F, 0.0F, 0.0F, 0.0F, 0.25F, 1.75F, 1.25F, 0.75F, 0.0F, 0.0F, 0.0F, 0.0F};
-        float[] hs = new float[]{0.0F, 0.0F, 0.25F, 1.75F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.75F, 1.25F};
-        float[] is = new float[]{0.0F, 0.0F, 8.0F, -8.0F, -8.0F, 8.0F, 8.0F, -8.0F, 0.0F, 0.0F, 8.0F, -8.0F};
-        float[] js = new float[]{-8.0F, -8.0F, -8.0F, -8.0F, 0.0F, 0.0F, 0.0F, 0.0F, 8.0F, 8.0F, 8.0F, 8.0F};
-        float[] ks = new float[]{8.0F, -8.0F, 0.0F, 0.0F, -8.0F, -8.0F, 8.0F, 8.0F, 8.0F, -8.0F, 0.0F, 0.0F};
         float m = (1.0F - guardianEntity.getSpikesExtension(l)) * 0.55F;
 
         for (int n = 0; n < 12; n++) {
-            this.spikes[n].rotationX = (float) Math.PI * fs[n];
-            this.spikes[n].rotationY = (float) Math.PI * gs[n];
-            this.spikes[n].rotationZ = (float) Math.PI * hs[n];
-            this.spikes[n].x = is[n] * (1.0F + MathHelper.cos(h * 1.5F + n) * 0.01F - m);
-            this.spikes[n].y = 16.0F + js[n] * (1.0F + MathHelper.cos(h * 1.5F + n) * 0.01F - m);
-            this.spikes[n].z = ks[n] * (1.0F + MathHelper.cos(h * 1.5F + n) * 0.01F - m);
+            this.spikes[n].rotationX = (float) Math.PI * f_3819570[n];
+            this.spikes[n].rotationY = (float) Math.PI * f_6691571[n];
+            this.spikes[n].rotationZ = (float) Math.PI * f_3095238[n];
+            this.spikes[n].x = f_7320455[n] * (1.0F + MathHelper.cos(h * 1.5F + n) * 0.01F - m);
+            this.spikes[n].y = 16.0F + f_9439755[n] * (1.0F + MathHelper.cos(h * 1.5F + n) * 0.01F - m);
+            this.spikes[n].z = f_3286068[n] * (1.0F + MathHelper.cos(h * 1.5F + n) * 0.01F - m);
         }
 
         this.eye.z = -8.25F;
-        Entity entity2 = Minecraft.getInstance().getCamera();
+        Entity entity = Minecraft.getInstance().getCamera();
         if (guardianEntity.hasBeamTarget()) {
-            entity2 = guardianEntity.getLaserTarget();
+            entity = guardianEntity.getLaserTarget();
         }
 
-        if (entity2 != null) {
-            Vec3d vec3d = entity2.getEyePosition(0.0F);
-            Vec3d vec3d2 = entity.getEyePosition(0.0F);
+        if (entity != null) {
+            Vec3d vec3d = entity.getEyePosition(0.0F);
+            Vec3d vec3d2 = guardianEntity.getEyePosition(0.0F);
             double d = vec3d.y - vec3d2.y;
             if (d > 0.0) {
                 this.eye.y = 0.0F;
@@ -95,7 +92,7 @@ public class GuardianModel extends Model {
                 this.eye.y = 1.0F;
             }
 
-            Vec3d vec3d3 = entity.getRotationVec(0.0F);
+            Vec3d vec3d3 = guardianEntity.getRotationVec(0.0F);
             vec3d3 = new Vec3d(vec3d3.x, 0.0, vec3d3.z);
             Vec3d vec3d4 = new Vec3d(vec3d2.x - vec3d.x, 0.0, vec3d2.z - vec3d.z).normalize().rotateY((float) (Math.PI / 2));
             double e = vec3d3.dot(vec3d4);

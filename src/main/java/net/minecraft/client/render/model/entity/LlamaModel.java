@@ -4,18 +4,17 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
 
 @Environment(EnvType.CLIENT)
-public class LlamaModel extends QuadrupedModel {
+public class LlamaModel<T extends ChestedHorseEntity> extends QuadrupedModel<T> {
     private final ModelPart chest1;
     private final ModelPart chest2;
 
     public LlamaModel(float f) {
         super(15, f);
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.f_9972380 = 128;
+        this.f_9233444 = 64;
         this.head = new ModelPart(this, 0, 0);
         this.head.addBox(-2.0F, -14.0F, -10.0F, 4, 4, 9, f);
         this.head.setPos(0.0F, 7.0F, -6.0F);
@@ -58,11 +57,9 @@ public class LlamaModel extends QuadrupedModel {
         this.babyHeadOffset += 2.0F;
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        ChestedHorseEntity chestedHorseEntity = (ChestedHorseEntity)entity;
+    public void render(T chestedHorseEntity, float f, float g, float h, float i, float j, float k) {
         boolean bl = !chestedHorseEntity.isBaby() && chestedHorseEntity.hasChest();
-        this.setupAnimation(f, g, h, i, j, k, entity);
+        this.setup(chestedHorseEntity, f, g, h, i, j, k);
         if (this.isBaby) {
             float l = 2.0F;
             GlStateManager.pushMatrix();

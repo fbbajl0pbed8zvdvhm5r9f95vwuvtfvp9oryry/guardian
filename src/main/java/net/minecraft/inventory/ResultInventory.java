@@ -40,11 +40,6 @@ public class ResultInventory implements Inventory, RecipeUnlocker {
     }
 
     @Override
-    public boolean hasCustomName() {
-        return false;
-    }
-
-    @Override
     public ItemStack removeItem(int i, int j) {
         return InventoryHelper.remove(this.items, 0);
     }
@@ -60,44 +55,12 @@ public class ResultInventory implements Inventory, RecipeUnlocker {
     }
 
     @Override
-    public int getMaxStackSize() {
-        return 64;
-    }
-
-    @Override
     public void markDirty() {
     }
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
         return true;
-    }
-
-    @Override
-    public void onOpen(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public void onClose(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public boolean isItemAllowed(int i, ItemStack itemStack) {
-        return true;
-    }
-
-    @Override
-    public int getData(int i) {
-        return 0;
-    }
-
-    @Override
-    public void setData(int i, int j) {
-    }
-
-    @Override
-    public int getDataSize() {
-        return 0;
     }
 
     @Override

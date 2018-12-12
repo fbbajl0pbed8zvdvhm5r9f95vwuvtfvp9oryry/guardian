@@ -8,10 +8,15 @@ import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.model.entity.EnderDragonModel;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 
 @Environment(EnvType.CLIENT)
-public class EnderDragonDeathLayer implements EntityRenderLayer<EnderDragonEntity> {
+public class EnderDragonDeathLayer extends EntityRenderLayer<EnderDragonEntity, EnderDragonModel> {
+    public EnderDragonDeathLayer(EntityRenderLayerParent<EnderDragonEntity, EnderDragonModel> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
+    }
+
     public void render(EnderDragonEntity enderDragonEntity, float f, float g, float h, float i, float j, float k, float l) {
         if (enderDragonEntity.ticksSinceDeath > 0) {
             Tessellator tessellator = Tessellator.getInstance();

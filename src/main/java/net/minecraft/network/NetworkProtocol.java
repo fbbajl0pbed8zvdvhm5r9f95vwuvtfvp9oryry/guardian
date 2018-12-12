@@ -140,6 +140,7 @@ import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.network.packet.s2c.query.PingS2CPacket;
 import net.minecraft.network.packet.s2c.query.ServerStatusS2CPacket;
+import net.minecraft.unmapped.C_4439138;
 import net.minecraft.unmapped.C_5955367;
 import net.minecraft.unmapped.C_8168133;
 import org.apache.logging.log4j.LogManager;
@@ -196,6 +197,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, EntityMoveS2CPacket.PositionAndAngles.class);
             this.register(PacketFlow.CLIENTBOUND, EntityMoveS2CPacket.Angles.class);
             this.register(PacketFlow.CLIENTBOUND, VehicleMoveS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, C_4439138.class);
             this.register(PacketFlow.CLIENTBOUND, OpenSignEditorS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlaceRecipeS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerAbilitiesS2CPacket.class);

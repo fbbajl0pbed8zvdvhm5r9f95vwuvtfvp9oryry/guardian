@@ -48,9 +48,9 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         int l = j << 4;
         boolean bl = false;
 
-        for (Long long_ : worldAccess.getChunkAt(i, j).getStructureReferences(this.getName())) {
+        for (Long long_ : worldAccess.m_0668165(i, j).getStructureReferences(this.getName())) {
             ChunkPos chunkPos = new ChunkPos(long_);
-            StructureStart structureStart = worldAccess.getChunkAt(chunkPos.x, chunkPos.z).getStructureStart(this.getName());
+            StructureStart structureStart = worldAccess.m_0668165(chunkPos.x, chunkPos.z).getStructureStart(this.getName());
             if (structureStart != null && structureStart != StructureStart.f_6365920) {
                 structureStart.postProcess(worldAccess, random, new StructureBox(k, l, k + 15, l + 15), new ChunkPos(i, j));
                 bl = true;
@@ -107,7 +107,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
                     boolean bl3 = n == -l || n == l;
                     if (bl2 || bl3) {
                         ChunkPos chunkPos = this.getPotentialFeatureChunkPos(abstractChunkGenerator, worldGenRandom, j, k, m, n);
-                        StructureStart structureStart = world.getChunkAt(chunkPos.x, chunkPos.z, ChunkStatus.f_0220240).getStructureStart(this.getName());
+                        StructureStart structureStart = world.m_3079658(chunkPos.x, chunkPos.z, ChunkStatus.f_0220240).getStructureStart(this.getName());
                         if (structureStart != StructureStart.f_6365920) {
                             if (bl && structureStart.canBeReferenced()) {
                                 structureStart.addReference();
@@ -138,12 +138,12 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
 
     private List<StructureStart> getStructureReferences(WorldAccess worldAccess, int i, int j) {
         List<StructureStart> list = Lists.newArrayList();
-        ChunkAccess chunkAccess = worldAccess.getChunkAt(i, j, ChunkStatus.EMPTY);
+        ChunkAccess chunkAccess = worldAccess.m_3079658(i, j, ChunkStatus.EMPTY);
         LongIterator longIterator = chunkAccess.getStructureReferences(this.getName()).iterator();
 
         while (longIterator.hasNext()) {
             long l = longIterator.nextLong();
-            C_0983367 c_0983367 = worldAccess.getChunkAt(ChunkPos.getX(l), ChunkPos.getZ(l), ChunkStatus.EMPTY);
+            C_0983367 c_0983367 = worldAccess.m_3079658(ChunkPos.getX(l), ChunkPos.getZ(l), ChunkStatus.EMPTY);
             StructureStart structureStart = c_0983367.getStructureStart(this.getName());
             if (structureStart != null) {
                 list.add(structureStart);

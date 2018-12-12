@@ -4,12 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BatModel extends Model {
+public class BatModel extends Model<BatEntity> {
     private final ModelPart head;
     private final ModelPart body;
     private final ModelPart rightWing;
@@ -18,8 +17,8 @@ public class BatModel extends Model {
     private final ModelPart leftWingTip;
 
     public BatModel() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.f_9972380 = 64;
+        this.f_9233444 = 64;
         this.head = new ModelPart(this, 0, 0);
         this.head.addBox(-3.0F, -3.0F, -3.0F, 6, 6, 6);
         ModelPart modelPart = new ModelPart(this, 24, 0);
@@ -50,16 +49,14 @@ public class BatModel extends Model {
         this.leftWing.addChild(this.leftWingTip);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(BatEntity batEntity, float f, float g, float h, float i, float j, float k) {
+        this.setup(batEntity, f, g, h, i, j, k);
         this.head.render(k);
         this.body.render(k);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        if (((BatEntity)entity).isRoosting()) {
+    public void setup(BatEntity batEntity, float f, float g, float h, float i, float j, float k) {
+        if (batEntity.isRoosting()) {
             this.head.rotationX = j * (float) (Math.PI / 180.0);
             this.head.rotationY = (float) Math.PI - i * (float) (Math.PI / 180.0);
             this.head.rotationZ = (float) Math.PI;

@@ -9,11 +9,11 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class SquidRenderer extends MobRenderer<SquidEntity> {
+public class SquidRenderer extends MobRenderer<SquidEntity, SquidModel<SquidEntity>> {
     private static final Identifier SQUID_LOCATION = new Identifier("textures/entity/squid.png");
 
     public SquidRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SquidModel(), 0.7F);
+        super(entityRenderDispatcher, new SquidModel<>(), 0.7F);
     }
 
     protected Identifier getTextureLocation(SquidEntity squidEntity) {

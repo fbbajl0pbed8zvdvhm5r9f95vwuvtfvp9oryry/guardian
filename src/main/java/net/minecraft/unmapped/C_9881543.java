@@ -3,12 +3,10 @@ package net.minecraft.unmapped;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.OcelotModel;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 
 @Environment(EnvType.CLIENT)
-public class C_9881543 extends OcelotModel {
+public class C_9881543<T extends OcelotEntity> extends OcelotModel<T> {
     private float f_9081190;
     private float f_1632958;
     private float f_4777581;
@@ -17,9 +15,7 @@ public class C_9881543 extends OcelotModel {
         super(f);
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        OcelotEntity ocelotEntity = (OcelotEntity)livingEntity;
+    public void prepare(T ocelotEntity, float f, float g, float h) {
         this.f_9081190 = ocelotEntity.m_7213306(h);
         this.f_1632958 = ocelotEntity.m_7937406(h);
         this.f_4777581 = ocelotEntity.m_7499363(h);
@@ -38,7 +34,7 @@ public class C_9881543 extends OcelotModel {
             this.backRightLeg.y = 18.0F;
         }
 
-        super.prepare(livingEntity, f, g, h);
+        super.prepare(ocelotEntity, f, g, h);
         if (ocelotEntity.isSitting()) {
             this.body.rotationX = (float) (Math.PI / 4);
             this.body.y += -4.0F;
@@ -67,9 +63,8 @@ public class C_9881543 extends OcelotModel {
         }
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
+    public void setup(T ocelotEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(ocelotEntity, f, g, h, i, j, k);
         if (this.f_9081190 > 0.0F) {
             this.head.rotationZ = this.m_0789111(this.head.rotationZ, -1.2707963F, this.f_9081190);
             this.head.rotationY = this.m_0789111(this.head.rotationY, 1.2707963F, this.f_9081190);

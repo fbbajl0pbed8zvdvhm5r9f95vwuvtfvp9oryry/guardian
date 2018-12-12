@@ -5,16 +5,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.unmapped.C_3262860;
+import net.minecraft.unmapped.C_3377290;
+import net.minecraft.unmapped.C_3752234;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 
 @Environment(EnvType.CLIENT)
-public class HumanoidModel extends Model {
+public class HumanoidModel<T extends LivingEntity> extends Model<T> implements C_3752234, C_3377290 {
     public ModelPart head;
     public ModelPart hat;
     public ModelPart body;
@@ -37,8 +37,8 @@ public class HumanoidModel extends Model {
     }
 
     public HumanoidModel(float f, float g, int i, int j) {
-        this.textureWidth = i;
-        this.textureHeight = j;
+        this.f_9972380 = i;
+        this.f_9233444 = j;
         this.head = new ModelPart(this, 0, 0);
         this.head.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, f);
         this.head.setPos(0.0F, 0.0F + g, 0.0F);
@@ -64,9 +64,8 @@ public class HumanoidModel extends Model {
         this.leftLeg.setPos(1.9F, 12.0F + g, 0.0F);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T livingEntity, float f, float g, float h, float i, float j, float k) {
+        this.setup(livingEntity, f, g, h, i, j, k);
         GlStateManager.pushMatrix();
         if (this.isBaby) {
             float l = 2.0F;
@@ -84,7 +83,7 @@ public class HumanoidModel extends Model {
             this.leftLeg.render(k);
             this.hat.render(k);
         } else {
-            if (entity.isSneaking()) {
+            if (livingEntity.isSneaking()) {
                 GlStateManager.translatef(0.0F, 0.2F, 0.0F);
             }
 
@@ -100,17 +99,15 @@ public class HumanoidModel extends Model {
         GlStateManager.popMatrix();
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+    public void prepare(T livingEntity, float f, float g, float h) {
         this.swimAmount = livingEntity.getSwimAmount(h);
         this.f_4953395 = livingEntity.getTicksUsingItem();
         super.prepare(livingEntity, f, g, h);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        boolean bl = entity instanceof LivingEntity && ((LivingEntity)entity).getFlyingTicks() > 4;
-        boolean bl2 = entity.isSwimming();
+    public void setup(T livingEntity, float f, float g, float h, float i, float j, float k) {
+        boolean bl = livingEntity.getFlyingTicks() > 4;
+        boolean bl2 = livingEntity.isSwimming();
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         if (bl) {
             this.head.rotationX = (float) (-Math.PI / 4);
@@ -131,7 +128,11 @@ public class HumanoidModel extends Model {
         this.leftArm.x = 5.0F;
         float l = 1.0F;
         if (bl) {
-            l = (float)(entity.velocityX * entity.velocityX + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ);
+            l = (float)(
+                livingEntity.velocityX * livingEntity.velocityX
+                    + livingEntity.velocityY * livingEntity.velocityY
+                    + livingEntity.velocityZ * livingEntity.velocityZ
+            );
             l /= 0.2F;
             l *= l * l;
         }
@@ -202,7 +203,7 @@ public class HumanoidModel extends Model {
         }
 
         if (this.attackAnimationProgress > 0.0F) {
-            Arm arm = this.getMainArm(entity);
+            Arm arm = this.getMainArm(livingEntity);
             ModelPart modelPart = this.getArmModel(arm);
             float m = this.attackAnimationProgress;
             this.body.rotationY = MathHelper.sin(MathHelper.sqrt(m) * (float) (Math.PI * 2)) * 0.2F;
@@ -264,12 +265,7 @@ public class HumanoidModel extends Model {
             this.leftArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
         }
 
-        float p = 25.0F;
-        if (entity instanceof LivingEntity) {
-            ItemStack itemStack = ((LivingEntity)entity).getItemInUse();
-            p = C_3262860.m_0975075(itemStack);
-        }
-
+        float p = C_3262860.m_0975075(livingEntity.getItemInUse());
         if (this.rightArmPose == HumanoidModel.ArmPose.f_7499531) {
             this.rightArm.rotationY = -0.8F;
             this.rightArm.rotationX = -0.97079635F;
@@ -336,7 +332,7 @@ public class HumanoidModel extends Model {
             this.rightLeg.rotationX = MathHelper.m_0266501(this.swimAmount, this.rightLeg.rotationX, 0.3F * MathHelper.cos(f * 0.33333334F));
         }
 
-        copyRotation(this.head, this.hat);
+        this.hat.m_9173594(this.head);
     }
 
     protected float lerpAngle(float f, float g, float h) {
@@ -357,15 +353,11 @@ public class HumanoidModel extends Model {
         return -65.0F * f + f * f;
     }
 
-    @Override
-    public void copyPropertiesFrom(Model model) {
-        super.copyPropertiesFrom(model);
-        if (model instanceof HumanoidModel) {
-            HumanoidModel humanoidModel = (HumanoidModel)model;
-            this.leftArmPose = humanoidModel.leftArmPose;
-            this.rightArmPose = humanoidModel.rightArmPose;
-            this.sneaking = humanoidModel.sneaking;
-        }
+    public void m_4827963(HumanoidModel<T> humanoidModel) {
+        super.m_4059110(humanoidModel);
+        humanoidModel.leftArmPose = this.leftArmPose;
+        humanoidModel.rightArmPose = this.rightArmPose;
+        humanoidModel.sneaking = this.sneaking;
     }
 
     public void setVisible(boolean bl) {
@@ -378,6 +370,7 @@ public class HumanoidModel extends Model {
         this.leftLeg.visible = bl;
     }
 
+    @Override
     public void translateArm(float f, Arm arm) {
         this.getArmModel(arm).transform(f);
     }
@@ -386,14 +379,14 @@ public class HumanoidModel extends Model {
         return arm == Arm.LEFT ? this.leftArm : this.rightArm;
     }
 
-    protected Arm getMainArm(Entity entity) {
-        if (entity instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)entity;
-            Arm arm = livingEntity.getMainArm();
-            return livingEntity.swingingArm == InteractionHand.MAIN_HAND ? arm : arm.opposite();
-        } else {
-            return Arm.RIGHT;
-        }
+    @Override
+    public ModelPart m_1668060() {
+        return this.head;
+    }
+
+    protected Arm getMainArm(T livingEntity) {
+        Arm arm = livingEntity.getMainArm();
+        return livingEntity.swingingArm == InteractionHand.MAIN_HAND ? arm : arm.opposite();
     }
 
     @Environment(EnvType.CLIENT)

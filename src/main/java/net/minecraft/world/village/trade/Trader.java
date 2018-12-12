@@ -15,8 +15,7 @@ public interface Trader {
     @Nullable
     PlayerEntity getCustomer();
 
-    @Nullable
-    TradeOffers getOffers(PlayerEntity playerEntity);
+    TradeOffers getOffers();
 
     @Environment(EnvType.CLIENT)
     void setOffers(@Nullable TradeOffers tradeOffers);

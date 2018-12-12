@@ -13,7 +13,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceBlock;
-import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.IronBarsBlock;
 import net.minecraft.block.LadderBlock;
 import net.minecraft.block.SlabBlock;
@@ -29,6 +28,8 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_5169260;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7594746;
+import net.minecraft.unmapped.C_8434466;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -268,8 +269,8 @@ public class VillagePieces {
             this.setBlockState(worldAccess, Blocks.IRON_BARS.defaultState().set(IronBarsBlock.NORTH, true), 9, 2, 4, structureBox);
             this.fillWithOutline(worldAccess, structureBox, 7, 2, 4, 8, 2, 5, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.setBlockState(worldAccess, blockState, 6, 1, 3, structureBox);
-            this.setBlockState(worldAccess, Blocks.FURNACE.defaultState().set(FurnaceBlock.FACING, Direction.SOUTH), 6, 2, 3, structureBox);
-            this.setBlockState(worldAccess, Blocks.FURNACE.defaultState().set(FurnaceBlock.FACING, Direction.SOUTH), 6, 3, 3, structureBox);
+            this.setBlockState(worldAccess, Blocks.FURNACE.defaultState().set(C_8434466.FACING, Direction.SOUTH), 6, 2, 3, structureBox);
+            this.setBlockState(worldAccess, Blocks.FURNACE.defaultState().set(C_8434466.FACING, Direction.SOUTH), 6, 3, 3, structureBox);
             this.setBlockState(worldAccess, Blocks.SMOOTH_STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE), 8, 1, 1, structureBox);
             this.setBlockState(
                 worldAccess, Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.SOUTH, true).set(IronBarsBlock.NORTH, true), 0, 2, 2, structureBox
@@ -307,11 +308,6 @@ public class VillagePieces {
 
             this.spawnVillagers(worldAccess, structureBox, 7, 1, 1, 1);
             return true;
-        }
-
-        @Override
-        protected int getVillagerProfession(int i, int j) {
-            return 3;
         }
     }
 
@@ -442,11 +438,6 @@ public class VillagePieces {
 
             this.spawnVillagers(worldAccess, structureBox, 4, 1, 2, 2);
             return true;
-        }
-
-        @Override
-        protected int getVillagerProfession(int i, int j) {
-            return i == 0 ? 4 : super.getVillagerProfession(i, j);
         }
     }
 
@@ -1119,11 +1110,6 @@ public class VillagePieces {
             this.spawnVillagers(worldAccess, structureBox, 2, 1, 2, 1);
             return true;
         }
-
-        @Override
-        protected int getVillagerProfession(int i, int j) {
-            return 1;
-        }
     }
 
     public static class PriestHouse extends VillagePieces.VillagePiece {
@@ -1252,11 +1238,6 @@ public class VillagePieces {
 
             this.spawnVillagers(worldAccess, structureBox, 2, 1, 2, 1);
             return true;
-        }
-
-        @Override
-        protected int getVillagerProfession(int i, int j) {
-            return 2;
         }
     }
 
@@ -1781,35 +1762,30 @@ public class VillagePieces {
                     int n = this.transformX(i + m, k);
                     int o = this.transformY(j);
                     int p = this.transformZ(i + m, k);
-                    if (!structureBox.contains(new BlockPos(n, o, p))) {
+                    BlockPos blockPos = new BlockPos(n, o, p);
+                    if (!structureBox.contains(blockPos)) {
                         break;
                     }
 
                     this.villageCount++;
+                    C_7594746 c_7594746 = C_7594746.m_9411193(worldAccess.getBiome(blockPos));
                     if (this.zombie) {
                         ZombieVillagerEntity zombieVillagerEntity = new ZombieVillagerEntity(worldAccess.getWorld());
                         zombieVillagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
+                        zombieVillagerEntity.setProfession(zombieVillagerEntity.m_4252004().m_1177841(c_7594746));
                         zombieVillagerEntity.initialize(
                             worldAccess, worldAccess.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), C_6558498.f_9632671, null, null
                         );
-                        zombieVillagerEntity.setProfession(this.getVillagerProfession(m, 0));
                         zombieVillagerEntity.setPersistent();
                         worldAccess.addEntity(zombieVillagerEntity);
                     } else {
-                        VillagerEntity villagerEntity = new VillagerEntity(worldAccess.getWorld());
+                        VillagerEntity villagerEntity = new VillagerEntity(worldAccess.getWorld(), c_7594746);
                         villagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
-                        villagerEntity.setProfession(this.getVillagerProfession(m, worldAccess.getRandom().nextInt(6)));
-                        villagerEntity.initialize(
-                            worldAccess, worldAccess.getLocalDifficulty(new BlockPos(villagerEntity)), C_6558498.f_9632671, null, null, false
-                        );
+                        villagerEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(villagerEntity)), C_6558498.f_9632671, null, null);
                         worldAccess.addEntity(villagerEntity);
                     }
                 }
             }
-        }
-
-        protected int getVillagerProfession(int i, int j) {
-            return j;
         }
 
         protected BlockState getBlockForVariant(BlockState blockState) {

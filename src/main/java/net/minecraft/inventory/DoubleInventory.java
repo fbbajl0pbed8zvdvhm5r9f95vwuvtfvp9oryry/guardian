@@ -1,5 +1,6 @@
 package net.minecraft.inventory;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ChestMenu;
@@ -48,16 +49,22 @@ public class DoubleInventory implements LockableMenuProvider {
 
     @Override
     public Text getName() {
-        if (this.inventory1.hasCustomName()) {
+        if (this.inventory1.m_4298313()) {
             return this.inventory1.getName();
         } else {
-            return this.inventory2.hasCustomName() ? this.inventory2.getName() : this.name;
+            return this.inventory2.m_4298313() ? this.inventory2.getName() : this.name;
         }
     }
 
     @Override
-    public boolean hasCustomName() {
-        return this.inventory1.hasCustomName() || this.inventory2.hasCustomName();
+    public boolean m_4298313() {
+        return this.inventory1.m_4298313() || this.inventory2.m_4298313();
+    }
+
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return this.inventory1.m_4298313() ? this.inventory1.getCustomName() : this.inventory2.getCustomName();
     }
 
     @Override
@@ -114,7 +121,9 @@ public class DoubleInventory implements LockableMenuProvider {
 
     @Override
     public boolean isItemAllowed(int i, ItemStack itemStack) {
-        return true;
+        return i >= this.inventory1.getSize()
+            ? this.inventory2.isItemAllowed(i - this.inventory1.getSize(), itemStack)
+            : this.inventory1.isItemAllowed(i, itemStack);
     }
 
     @Override
