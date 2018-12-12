@@ -25,7 +25,6 @@ import net.minecraft.client.gui.screen.inventory.menu.ChestScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CraftingTableScreen;
 import net.minecraft.client.gui.screen.inventory.menu.DispenserScreen;
 import net.minecraft.client.gui.screen.inventory.menu.EnchantingTableScreen;
-import net.minecraft.client.gui.screen.inventory.menu.FurnaceScreen;
 import net.minecraft.client.gui.screen.inventory.menu.HopperScreen;
 import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
 import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
@@ -80,8 +79,11 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_00947821;
 import net.minecraft.unmapped.C_54775609;
+import net.minecraft.unmapped.C_67613473;
 import net.minecraft.unmapped.C_73406004;
 import net.minecraft.unmapped.C_76113457;
+import net.minecraft.unmapped.C_80044961;
+import net.minecraft.unmapped.C_85226616;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -582,7 +584,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public void openEditBookScreen(ItemStack itemStack, InteractionHand interactionHand) {
         Item item = itemStack.getItem();
         if (item == Items.WRITABLE_BOOK) {
-            this.minecraft.openScreen(new BookEditScreen(this, itemStack, true, interactionHand));
+            this.minecraft.openScreen(new BookEditScreen(this, itemStack, interactionHand));
         }
     }
 
@@ -594,7 +596,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         } else if ("minecraft:hopper".equals(string)) {
             this.minecraft.openScreen(new HopperScreen(this.inventory, inventory));
         } else if ("minecraft:furnace".equals(string)) {
-            this.minecraft.openScreen(new FurnaceScreen(this.inventory, inventory));
+            this.minecraft.openScreen(new C_67613473(this.inventory, inventory));
         } else if ("minecraft:brewing_stand".equals(string)) {
             this.minecraft.openScreen(new BrewingStandScreen(this.inventory, inventory));
         } else if ("minecraft:beacon".equals(string)) {
@@ -603,6 +605,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.minecraft.openScreen(new DispenserScreen(this.inventory, inventory));
         } else if ("minecraft:shulker_box".equals(string)) {
             this.minecraft.openScreen(new ShulkerInventoryScreen(this.inventory, inventory));
+        } else if ("minecraft:blast_furnace".equals(string)) {
+            this.minecraft.openScreen(new C_85226616(this.inventory, inventory));
+        } else if ("minecraft:smoker".equals(string)) {
+            this.minecraft.openScreen(new C_80044961(this.inventory, inventory));
         } else {
             this.minecraft.openScreen(new ChestScreen(this.inventory, inventory));
         }

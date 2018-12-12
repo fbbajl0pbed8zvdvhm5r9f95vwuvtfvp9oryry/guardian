@@ -3,6 +3,7 @@ package net.minecraft.server;
 import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.util.concurrent.MoreExecutors;
 import com.google.gson.JsonElement;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
@@ -34,7 +35,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
@@ -77,8 +82,10 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_36465616;
+import net.minecraft.unmapped.C_61669465;
 import net.minecraft.unmapped.C_63795010;
 import net.minecraft.unmapped.C_74804493;
+import net.minecraft.unmapped.C_75765617;
 import net.minecraft.unmapped.C_78821150;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
@@ -113,14 +120,18 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> implements SnooperPopulator, CommandSource, Runnable {
+public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> implements SnooperPopulator, CommandSource, AutoCloseable, Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final File USER_CACHE_FILE = new File("usercache.json");
+    private final AtomicInteger f_74635933 = new AtomicInteger(1);
+    @Nullable
     private final WorldStorageSource worldStorageSource;
     private final Snooper snooper = new Snooper("server", this, Utils.getTimeMillis());
+    @Nullable
     private final File gameDirectory;
     private final List<Tickable> tickables = Lists.newArrayList();
     private final C_78821150 profiler = new C_78821150(this::getTicks);
+    @Nullable
     private final ConnectionListener connection;
     private final ServerStatus status = new ServerStatus();
     private final Random random = new Random();
@@ -133,6 +144,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     private boolean stopped;
     private int ticks;
     protected final Proxy proxy;
+    @Nullable
     private Text progressType;
     private boolean onlineMode;
     private boolean preventProxyConnections;
@@ -140,14 +152,19 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     private boolean spawnNpcs;
     private boolean pvpEnabled;
     private boolean flightEnabled;
+    @Nullable
     private String motd;
     private int worldHeight;
     private int playerIdleTimeout;
     public final long[] averageTickTimes = new long[100];
     protected final Map<DimensionType, long[]> averageWorldTickTimes = Maps.newIdentityHashMap();
+    @Nullable
     private KeyPair keyPair;
+    @Nullable
     private String username;
+    @Nullable
     private String worldSaveName;
+    @Nullable
     @Environment(EnvType.CLIENT)
     private String worldName;
     private boolean demo;
@@ -156,9 +173,11 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     private String resourcePackHash = "";
     private volatile boolean loading;
     private long lastWarnTime;
+    @Nullable
     private Text loadingStage;
     private boolean profiling;
     private boolean forceGameMode;
+    @Nullable
     private final YggdrasilAuthenticationService authService;
     private final MinecraftSessionService sessionService;
     private final GameProfileRepository gameProfileRepository;
@@ -172,6 +191,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     private boolean hasIcon;
     private final ReloadableResourceManager resourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
     private final PackRepository<UnopenedPack> packRepository = new PackRepository<>(UnopenedPack::new);
+    @Nullable
     private DirectoryRepositorySource packSource;
     private final CommandManager commandHandler;
     private final CraftingManager craftingManager = new CraftingManager();
@@ -186,6 +206,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     private boolean enforceWhitelist;
     private boolean forceUpgrade;
     private float averageTickTime;
+    private final ExecutorService f_24082877;
 
     public MinecraftServer(
         @Nullable File file,
@@ -212,6 +233,22 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.resourceManager.addListener(this.lootTables);
         this.resourceManager.addListener(this.functions);
         this.resourceManager.addListener(this.advancements);
+        this.f_24082877 = this.m_83603477(MathHelper.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, 7));
+    }
+
+    private ExecutorService m_83603477(int i) {
+        ExecutorService executorService;
+        if (i <= 0) {
+            executorService = MoreExecutors.newDirectExecutorService();
+        } else {
+            executorService = new ForkJoinPool(i, forkJoinPool -> {
+                ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(forkJoinPool) {};
+                forkJoinWorkerThread.setName("Server-Worker-" + this.f_74635933.getAndIncrement());
+                return forkJoinWorkerThread;
+            }, (thread, throwable) -> LOGGER.error(String.format("Caught exception in thread %s", thread), throwable), true);
+        }
+
+        return executorService;
     }
 
     protected abstract boolean init() throws IOException;
@@ -330,31 +367,36 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
             this.worlds
                 .put(
                     DimensionType.OVERWORLD,
-                    new DemoServerWorld(this, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler).init()
+                    new DemoServerWorld(this, this.f_24082877, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler).init()
                 );
         } else {
             this.worlds
                 .put(
                     DimensionType.OVERWORLD,
-                    new ServerWorld(this, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler).init()
+                    new ServerWorld(this, this.f_24082877, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler).init()
                 );
         }
 
         ServerWorld serverWorld = this.getWorld(DimensionType.OVERWORLD);
+        serverWorld.getChunkSource().m_38168637(441);
         serverWorld.init(worldSettings);
         serverWorld.addEventListener(new ServerWorldEventListener(this, serverWorld));
         if (!this.isSingleplayer()) {
             serverWorld.getData().setDefaultGameMode(this.getDefaultGameMode());
         }
 
-        ReadOnlyServerWorld readOnlyServerWorld = new ReadOnlyServerWorld(this, worldStorage, DimensionType.NETHER, serverWorld, this.profiler).init();
+        ReadOnlyServerWorld readOnlyServerWorld = new ReadOnlyServerWorld(this, this.f_24082877, worldStorage, DimensionType.NETHER, serverWorld, this.profiler)
+            .init();
         this.worlds.put(DimensionType.NETHER, readOnlyServerWorld);
         readOnlyServerWorld.addEventListener(new ServerWorldEventListener(this, readOnlyServerWorld));
         if (!this.isSingleplayer()) {
             readOnlyServerWorld.getData().setDefaultGameMode(this.getDefaultGameMode());
         }
 
-        ReadOnlyServerWorld readOnlyServerWorld2 = new ReadOnlyServerWorld(this, worldStorage, DimensionType.THE_END, serverWorld, this.profiler).init();
+        ReadOnlyServerWorld readOnlyServerWorld2 = new ReadOnlyServerWorld(
+                this, this.f_24082877, worldStorage, DimensionType.THE_END, serverWorld, this.profiler
+            )
+            .init();
         this.worlds.put(DimensionType.THE_END, readOnlyServerWorld2);
         readOnlyServerWorld2.addEventListener(new ServerWorldEventListener(this, readOnlyServerWorld2));
         if (!this.isSingleplayer()) {
@@ -394,14 +436,14 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         BlockPos blockPos = serverWorld.getSpawnPoint();
         Stopwatch stopwatch = Stopwatch.createStarted();
         ServerChunkCache serverChunkCache = serverWorld.getChunkSource();
+        serverChunkCache.m_01002137().m_53375474(500);
         this.nextTickTime = Utils.getTimeMillis();
         int i = 0;
-        serverChunkCache.m_88356863(new ChunkPos(blockPos), 11);
-        serverChunkCache.m_38168637(441);
+        serverChunkCache.m_94955033(C_61669465.START, new ChunkPos(blockPos), 11, C_75765617.INSTANCE);
 
-        while (serverChunkCache.m_00985731()) {
+        while (serverChunkCache.m_49309773() != 441) {
             this.nextTickTime += 100L;
-            serverChunkCache.m_94150502();
+            serverChunkCache.m_01002137().m_20819690();
             this.m_83688254();
             if (++i % 5 == 0) {
                 this.logProgress(new TranslatableText("menu.preparingSpawn"), serverChunkCache.m_60783460());
@@ -409,7 +451,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         }
 
         this.nextTickTime += 100L;
-        serverChunkCache.m_94150502();
+        serverChunkCache.m_01002137().m_20819690();
         this.m_83688254();
         this.logProgress(new TranslatableText("menu.preparingSpawn"), serverChunkCache.m_60783460());
 
@@ -431,10 +473,11 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         }
 
         this.nextTickTime += 100L;
-        serverChunkCache.m_94150502();
+        serverChunkCache.m_01002137().m_20819690();
         this.m_83688254();
         LOGGER.info("Time elapsed: {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
         this.clearProgress();
+        serverChunkCache.m_01002137().m_53375474(5);
     }
 
     protected void findResourcePack(String string, WorldStorage worldStorage) {
@@ -485,6 +528,11 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         }
     }
 
+    @Override
+    public void close() {
+        this.shutdown();
+    }
+
     protected void shutdown() {
         LOGGER.info("Stopping server");
         if (this.getConnection() != null) {
@@ -515,6 +563,19 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
 
         if (this.snooper.isInitialized()) {
             this.snooper.interrupt();
+        }
+
+        this.f_24082877.shutdown();
+
+        boolean bl;
+        try {
+            bl = this.f_24082877.awaitTermination(3L, TimeUnit.SECONDS);
+        } catch (InterruptedException interruptedException) {
+            bl = false;
+        }
+
+        if (!bl) {
+            this.f_24082877.shutdownNow();
         }
     }
 
@@ -620,7 +681,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     public boolean runNextTask() {
         if (this.hasTimeLeft()) {
             for (ServerWorld serverWorld : this.getWorlds()) {
-                if (serverWorld.getChunkSource().m_92360948()) {
+                if (serverWorld.getChunkSource().m_72234618()) {
                     return true;
                 }
             }
@@ -668,10 +729,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         }
     }
 
-    public File getRunDir() {
-        return new File(".");
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean hasIcon() {
         this.hasIcon = this.hasIcon || this.getIcon().isFile();
@@ -681,6 +738,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     @Environment(EnvType.CLIENT)
     public File getIcon() {
         return this.getWorldStorageSource().getFile(this.getWorldSaveName(), "icon.png");
+    }
+
+    public File getRunDir() {
+        return new File(".");
     }
 
     protected void onServerCrashed(CrashReport crashReport) {
@@ -892,13 +953,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.thread.start();
     }
 
-    public File getFile(String string) {
-        return new File(this.getRunDir(), string);
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean m_40208563() {
         return !this.thread.isAlive();
+    }
+
+    public File getFile(String string) {
+        return new File(this.getRunDir(), string);
     }
 
     public void info(String string) {
@@ -1017,10 +1078,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.worldSaveName = string;
     }
 
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setWorldName(String string) {
         this.worldName = string;
@@ -1029,6 +1086,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
+    }
+
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty) {
@@ -1203,17 +1264,18 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         }
     }
 
+    @Nullable
     public ConnectionListener getConnection() {
         return this.connection;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract boolean publish(GameMode gameMode, boolean bl, int i);
@@ -1226,13 +1288,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.profiling = true;
     }
 
-    public int getSpawnProtectionRadius() {
-        return 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    public int getSpawnProtectionRadius() {
+        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1374,13 +1436,14 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         return this.packRepository;
     }
 
-    public CommandManager getCommandHandler() {
-        return this.commandHandler;
-    }
-
+    @Nullable
     @Environment(EnvType.CLIENT)
     public Text getProgressType() {
         return this.progressType;
+    }
+
+    public CommandManager getCommandHandler() {
+        return this.commandHandler;
     }
 
     public CommandSourceStack createCommandSourceStack() {
@@ -1439,6 +1502,11 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.enforceWhitelist = bl;
     }
 
+    @Environment(EnvType.CLIENT)
+    public float getAverageTickTime() {
+        return this.averageTickTime;
+    }
+
     public int getPermissions(GameProfile gameProfile) {
         if (this.getPlayerManager().isOp(gameProfile)) {
             OpEntry opEntry = this.getPlayerManager().getOps().get(gameProfile);
@@ -1460,18 +1528,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getAverageTickTime() {
-        return this.averageTickTime;
+    public C_78821150 m_87981447() {
+        return this.profiler;
     }
 
     @Environment(EnvType.CLIENT)
     public FrameTimeLogger m_14131051() {
         return this.f_18532875;
-    }
-
-    public C_78821150 m_87981447() {
-        return this.profiler;
     }
 }
 

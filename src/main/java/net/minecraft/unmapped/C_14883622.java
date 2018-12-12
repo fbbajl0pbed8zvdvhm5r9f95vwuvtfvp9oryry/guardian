@@ -5,20 +5,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.entity.QuadrupedModel;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class C_14883622 extends QuadrupedModel {
+public class C_14883622<T extends C_93955679> extends QuadrupedModel<T> {
     private float f_83434921;
     private float f_25175535;
     private float f_42062911;
 
     public C_14883622(int i, float f) {
         super(i, f);
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.f_35376783 = 64;
+        this.f_50207596 = 64;
         this.head = new ModelPart(this, 0, 6);
         this.head.addBox(-6.5F, -5.0F, -4.0F, 13, 10, 9);
         this.head.setPos(0.0F, 11.5F, -17.0F);
@@ -44,19 +42,15 @@ public class C_14883622 extends QuadrupedModel {
         this.frontLeftLeg.setPos(5.5F, 15.0F, -9.0F);
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        super.prepare(livingEntity, f, g, h);
-        C_93955679 c_93955679 = (C_93955679)livingEntity;
+    public void m_62558136(T c_93955679, float f, float g, float h) {
+        super.prepare(c_93955679, f, g, h);
         this.f_83434921 = c_93955679.m_83693279(h);
         this.f_25175535 = c_93955679.m_90319795(h);
         this.f_42062911 = c_93955679.isBaby() ? 0.0F : c_93955679.m_89749673(h);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
-        C_93955679 c_93955679 = (C_93955679)entity;
+    public void m_83162787(T c_93955679, float f, float g, float h, float i, float j, float k) {
+        super.setup(c_93955679, f, g, h, i, j, k);
         boolean bl = c_93955679.m_80433982() > 0;
         boolean bl2 = c_93955679.m_60344896();
         int l = c_93955679.m_88371357();
@@ -136,9 +130,8 @@ public class C_14883622 extends QuadrupedModel {
         return f + h * i;
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void m_94180686(T c_93955679, float f, float g, float h, float i, float j, float k) {
+        this.m_83162787(c_93955679, f, g, h, i, j, k);
         if (this.isBaby) {
             float l = 3.0F;
             GlStateManager.pushMatrix();

@@ -3,11 +3,10 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
 
 @Environment(EnvType.CLIENT)
-public class HorseWithChestModel extends HorseModel {
+public class HorseWithChestModel<T extends ChestedHorseEntity> extends HorseModel<T> {
     private final ModelPart leftChest = new ModelPart(this, 26, 21);
     private final ModelPart rightChest;
 
@@ -39,9 +38,8 @@ public class HorseWithChestModel extends HorseModel {
         modelPart.addChild(modelPart3);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        if (((ChestedHorseEntity)entity).hasChest()) {
+    public void render(T chestedHorseEntity, float f, float g, float h, float i, float j, float k) {
+        if (chestedHorseEntity.hasChest()) {
             this.leftChest.visible = true;
             this.rightChest.visible = true;
         } else {
@@ -49,7 +47,7 @@ public class HorseWithChestModel extends HorseModel {
             this.rightChest.visible = false;
         }
 
-        super.render(entity, f, g, h, i, j, k);
+        super.render(chestedHorseEntity, f, g, h, i, j, k);
     }
 }
 

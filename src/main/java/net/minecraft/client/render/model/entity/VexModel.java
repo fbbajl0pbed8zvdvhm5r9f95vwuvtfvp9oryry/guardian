@@ -3,13 +3,12 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.mob.monster.illager.VexEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class VexModel extends HumanoidModel {
+public class VexModel extends HumanoidModel<VexEntity> {
     private final ModelPart leftWing;
     private final ModelPart rightWing;
 
@@ -31,17 +30,14 @@ public class VexModel extends HumanoidModel {
         this.leftWing.addBox(0.0F, 0.0F, 0.0F, 20, 12, 1);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        super.render(entity, f, g, h, i, j, k);
+    public void render(VexEntity vexEntity, float f, float g, float h, float i, float j, float k) {
+        super.render(vexEntity, f, g, h, i, j, k);
         this.rightWing.render(k);
         this.leftWing.render(k);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
-        VexEntity vexEntity = (VexEntity)entity;
+    public void setup(VexEntity vexEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(vexEntity, f, g, h, i, j, k);
         if (vexEntity.isCharging()) {
             if (vexEntity.getMainArm() == Arm.RIGHT) {
                 this.rightArm.rotationX = 3.7699115F;

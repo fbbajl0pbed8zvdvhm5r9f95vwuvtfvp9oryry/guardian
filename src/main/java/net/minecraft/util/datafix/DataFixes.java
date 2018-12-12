@@ -87,6 +87,7 @@ import net.minecraft.unmapped.C_74171665;
 import net.minecraft.unmapped.C_76710664;
 import net.minecraft.unmapped.C_81127337;
 import net.minecraft.unmapped.C_81767953;
+import net.minecraft.unmapped.C_82216997;
 import net.minecraft.unmapped.C_82657436;
 import net.minecraft.unmapped.C_82851500;
 import net.minecraft.unmapped.C_84930392;
@@ -104,6 +105,7 @@ import net.minecraft.unmapped.C_97327515;
 import net.minecraft.unmapped.C_98469557;
 import net.minecraft.unmapped.C_99180863;
 import net.minecraft.unmapped.C_99289359;
+import net.minecraft.unmapped.C_99328020;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
 import net.minecraft.util.datafix.fixes.BannerColorFix;
 import net.minecraft.util.datafix.fixes.BedBlockEntityFix;
@@ -476,6 +478,11 @@ public class DataFixes {
         dataFixerBuilder.addFixer(new C_08277653(schema82, "Add jigsaw", TypeReferences.BLOCK_ENTITY));
         Schema schema83 = dataFixerBuilder.addSchema(1911, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_71755122(schema83, false));
+        Schema schema84 = dataFixerBuilder.addSchema(1917, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_82216997(schema84, false));
+        Schema schema85 = dataFixerBuilder.addSchema(1918, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_99328020(schema85, "minecraft:villager"));
+        dataFixerBuilder.addFixer(new C_99328020(schema85, "minecraft:zombie_villager"));
     }
 }
 

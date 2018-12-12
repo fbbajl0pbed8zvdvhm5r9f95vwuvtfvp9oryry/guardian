@@ -13,13 +13,16 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.unmapped.C_17999321;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
 
-public class EnderPearlEntity extends ThrownEntity {
+public class EnderPearlEntity extends C_17999321 {
     private LivingEntity owner;
 
     public EnderPearlEntity(World world) {
@@ -34,6 +37,11 @@ public class EnderPearlEntity extends ThrownEntity {
     @Environment(EnvType.CLIENT)
     public EnderPearlEntity(World world, double d, double e, double f) {
         super(EntityType.ENDER_PEARL, d, e, f, world);
+    }
+
+    @Override
+    protected Item m_05314140() {
+        return Items.ENDER_PEARL;
     }
 
     @Override

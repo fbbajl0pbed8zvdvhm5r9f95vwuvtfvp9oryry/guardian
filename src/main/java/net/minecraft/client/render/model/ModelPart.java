@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.unmapped.C_05340280;
 
 @Environment(EnvType.CLIENT)
 public class ModelPart {
@@ -29,25 +30,32 @@ public class ModelPart {
     public List<Box> boxes = Lists.newArrayList();
     public List<ModelPart> children;
     public final String id;
-    private final Model model;
     public float translateX;
     public float translateY;
     public float translateZ;
 
-    public ModelPart(Model model, String string) {
-        this.model = model;
-        model.parts.add(this);
+    public ModelPart(C_05340280 c_05340280, String string) {
+        c_05340280.f_92079471.add(this);
         this.id = string;
-        this.setTextureSize(model.textureWidth, model.textureHeight);
+        this.setTextureSize(c_05340280.f_35376783, c_05340280.f_50207596);
     }
 
-    public ModelPart(Model model) {
-        this(model, null);
+    public ModelPart(C_05340280 c_05340280) {
+        this(c_05340280, null);
     }
 
-    public ModelPart(Model model, int i, int j) {
-        this(model);
+    public ModelPart(C_05340280 c_05340280, int i, int j) {
+        this(c_05340280);
         this.setTextureCoords(i, j);
+    }
+
+    public void m_77517850(ModelPart modelPart) {
+        this.rotationX = modelPart.rotationX;
+        this.rotationY = modelPart.rotationY;
+        this.rotationZ = modelPart.rotationZ;
+        this.x = modelPart.x;
+        this.y = modelPart.y;
+        this.z = modelPart.z;
     }
 
     public void addChild(ModelPart modelPart) {
@@ -64,14 +72,9 @@ public class ModelPart {
         return this;
     }
 
-    public ModelPart m_04063686(String string, float f, float g, float h, int i, int j, int k) {
-        return this.addBox(string, f, g, h, i, j, k, 0.0F);
-    }
-
-    public ModelPart addBox(String string, float f, float g, float h, int i, int j, int k, float l) {
+    public ModelPart addBox(String string, float f, float g, float h, int i, int j, int k, float l, int m, int n) {
         string = this.id + "." + string;
-        TexturePos texturePos = this.model.getTexturePos(string);
-        this.setTextureCoords(texturePos.u, texturePos.v);
+        this.setTextureCoords(m, n);
         this.boxes.add(new Box(this, this.u, this.v, f, g, h, i, j, k, l).setId(string));
         return this;
     }
@@ -107,6 +110,7 @@ public class ModelPart {
                     this.compile(f);
                 }
 
+                GlStateManager.pushMatrix();
                 GlStateManager.translate(this.translateX, this.translateY, this.translateZ);
                 if (this.rotationX != 0.0F || this.rotationY != 0.0F || this.rotationZ != 0.0F) {
                     GlStateManager.pushMatrix();
@@ -139,6 +143,7 @@ public class ModelPart {
                         }
                     }
                 } else {
+                    GlStateManager.pushMatrix();
                     GlStateManager.translate(this.x * f, this.y * f, this.z * f);
                     GlStateManager.callList(this.glList);
                     if (this.children != null) {
@@ -147,10 +152,10 @@ public class ModelPart {
                         }
                     }
 
-                    GlStateManager.translate(-this.x * f, -this.y * f, -this.z * f);
+                    GlStateManager.popMatrix();
                 }
 
-                GlStateManager.translate(-this.translateX, -this.translateY, -this.translateZ);
+                GlStateManager.popMatrix();
             }
         }
     }

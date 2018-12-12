@@ -45,7 +45,7 @@ public class OverworldChunkGenerator extends C_56080523<OverworldGeneratorSettin
     public void m_31974134(WorldGenRegion worldGenRegion) {
         int i = worldGenRegion.getChunkX();
         int j = worldGenRegion.getChunkZ();
-        Biome biome = worldGenRegion.getChunkAt(i, j).getBiomes()[0];
+        Biome biome = worldGenRegion.m_94964779(i, j).getBiomes()[0];
         WorldGenRandom worldGenRandom = new WorldGenRandom();
         worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), i << 4, j << 4);
         NaturalSpawner.populateChunk(worldGenRegion, biome, i, j, worldGenRandom);

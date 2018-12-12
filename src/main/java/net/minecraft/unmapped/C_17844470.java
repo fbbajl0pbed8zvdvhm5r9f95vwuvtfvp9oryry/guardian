@@ -8,7 +8,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.screen.Screen;
@@ -21,7 +20,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
 
 @Environment(EnvType.CLIENT)
-public class C_17844470 extends RecipeBookGui {
+public abstract class C_17844470 extends RecipeBookGui {
     private Iterator<Item> f_19812578;
     private Set<Item> f_79216364;
     private InventorySlot f_21494517;
@@ -30,25 +29,33 @@ public class C_17844470 extends RecipeBookGui {
 
     @Override
     protected boolean m_96977712() {
-        boolean bl = !this.recipeBook.isFurnaceFilteringCraftable();
-        this.recipeBook.setFurnaceFilteringCraftable(bl);
+        boolean bl = !this.m_39154480();
+        this.m_82006335(bl);
         return bl;
     }
 
+    protected abstract boolean m_39154480();
+
+    protected abstract void m_82006335(boolean bl);
+
     @Override
     public boolean isGuiOpen() {
-        return this.recipeBook.isFurnaceGuiOpen();
+        return this.m_49375449();
     }
+
+    protected abstract boolean m_49375449();
 
     @Override
     protected void setGuiOpen(boolean bl) {
-        this.recipeBook.setFurnaceGuiOpen(bl);
+        this.m_88496991(bl);
         if (!bl) {
             this.page.setInvisible();
         }
 
         this.sendUpdate();
     }
+
+    protected abstract void m_88496991(boolean bl);
 
     @Override
     protected void m_12926873() {
@@ -57,8 +64,10 @@ public class C_17844470 extends RecipeBookGui {
 
     @Override
     protected String m_90599221() {
-        return I18n.translate(this.filterButton.isToggled() ? "gui.recipebook.toggleRecipes.smeltable" : "gui.recipebook.toggleRecipes.all");
+        return I18n.translate(this.filterButton.isToggled() ? this.m_95527444() : "gui.recipebook.toggleRecipes.all");
     }
+
+    protected abstract String m_95527444();
 
     @Override
     public void clickSlot(@Nullable InventorySlot inventorySlot) {
@@ -76,7 +85,7 @@ public class C_17844470 extends RecipeBookGui {
         DefaultedList<Ingredient> defaultedList = recipe.getIngredients();
         this.f_21494517 = list.get(1);
         if (this.f_79216364 == null) {
-            this.f_79216364 = FurnaceBlockEntity.getFuelTimes().keySet();
+            this.f_79216364 = this.m_43324387();
         }
 
         this.f_19812578 = this.f_79216364.iterator();
@@ -95,6 +104,8 @@ public class C_17844470 extends RecipeBookGui {
             }
         }
     }
+
+    protected abstract Set<Item> m_43324387();
 
     @Override
     public void renderGhostRecipe(int i, int j, boolean bl, float f) {
@@ -123,7 +134,7 @@ public class C_17844470 extends RecipeBookGui {
             this.f_62610170 = 0.0F;
             if (this.f_19812578 == null || !this.f_19812578.hasNext()) {
                 if (this.f_79216364 == null) {
-                    this.f_79216364 = FurnaceBlockEntity.getFuelTimes().keySet();
+                    this.f_79216364 = this.m_43324387();
                 }
 
                 this.f_19812578 = this.f_79216364.iterator();

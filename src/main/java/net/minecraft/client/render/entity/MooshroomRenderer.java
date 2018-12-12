@@ -8,16 +8,12 @@ import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class MooshroomRenderer extends MobRenderer<MooshroomEntity> {
+public class MooshroomRenderer extends MobRenderer<MooshroomEntity, CowModel<MooshroomEntity>> {
     private static final Identifier MOOSHROOM_LOCATION = new Identifier("textures/entity/cow/mooshroom.png");
 
     public MooshroomRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new CowModel(), 0.7F);
-        this.addLayer(new MushroomLayer(this));
-    }
-
-    public CowModel getModel() {
-        return (CowModel)super.getModel();
+        super(entityRenderDispatcher, new CowModel<>(), 0.7F);
+        this.addLayer(new MushroomLayer<>(this));
     }
 
     protected Identifier getTextureLocation(MooshroomEntity mooshroomEntity) {

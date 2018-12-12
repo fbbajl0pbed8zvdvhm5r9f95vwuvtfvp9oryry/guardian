@@ -7,7 +7,7 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class MinecartModel extends Model {
+public class MinecartModel<T extends Entity> extends Model<T> {
     private final ModelPart[] parts = new ModelPart[7];
 
     public MinecartModel() {
@@ -41,7 +41,7 @@ public class MinecartModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
         this.parts[5].y = 4.0F - h;
 
         for (int l = 0; l < 6; l++) {

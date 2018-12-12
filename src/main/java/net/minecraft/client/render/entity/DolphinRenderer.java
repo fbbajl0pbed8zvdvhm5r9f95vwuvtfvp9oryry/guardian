@@ -9,11 +9,11 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_53254330;
 
 @Environment(EnvType.CLIENT)
-public class DolphinRenderer extends MobRenderer<DolphinEntity> {
+public class DolphinRenderer extends MobRenderer<DolphinEntity, DolphinModel<DolphinEntity>> {
     private static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/dolphin.png");
 
     public DolphinRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new DolphinModel(), 0.7F);
+        super(entityRenderDispatcher, new DolphinModel<>(), 0.7F);
         this.addLayer(new C_53254330(this));
     }
 

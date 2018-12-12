@@ -1,12 +1,10 @@
 package net.minecraft.data.report;
 
+import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
@@ -20,6 +18,7 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.registry.Registry;
 
 public class BlockListReport implements DataProvider {
+    private static final Gson f_73376432 = new GsonBuilder().setPrettyPrinting().create();
     private final DataGenerator generator;
 
     public BlockListReport(DataGenerator dataGenerator) {
@@ -77,12 +76,7 @@ public class BlockListReport implements DataProvider {
         }
 
         Path path = this.generator.getOutput().resolve("reports/blocks.json");
-        Files.createDirectories(path.getParent());
-
-        try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-            String string = new GsonBuilder().setPrettyPrinting().create().toJson(jsonObject);
-            bufferedWriter.write(string);
-        }
+        DataProvider.m_28809866(f_73376432, hashCache, jsonObject, path);
     }
 
     @Override

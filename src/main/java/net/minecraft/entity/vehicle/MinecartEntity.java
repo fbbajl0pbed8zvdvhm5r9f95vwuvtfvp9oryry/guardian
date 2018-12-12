@@ -155,7 +155,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         boolean bl = damageSource.getAttacker() instanceof PlayerEntity && ((PlayerEntity)damageSource.getAttacker()).abilities.creativeMode;
         if (bl || this.getDamage() > 40.0F) {
             this.yeetPassengers();
-            if (bl && !this.hasCustomName()) {
+            if (bl && !this.m_60429993()) {
                 this.remove();
             } else {
                 this.dropItems(damageSource);
@@ -169,7 +169,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.remove();
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             ItemStack itemStack = new ItemStack(Items.MINECART);
-            if (this.hasCustomName()) {
+            if (this.m_60429993()) {
                 itemStack.setHoverName(this.getCustomName());
             }
 

@@ -8,7 +8,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class ParrotRenderer extends MobRenderer<ParrotEntity> {
+public class ParrotRenderer extends MobRenderer<ParrotEntity, ParrotModel> {
     public static final Identifier[] PARROT_LOCATIONS = new Identifier[]{
         new Identifier("textures/entity/parrot/parrot_red_blue.png"),
         new Identifier("textures/entity/parrot/parrot_blue.png"),
@@ -26,10 +26,6 @@ public class ParrotRenderer extends MobRenderer<ParrotEntity> {
     }
 
     public float getBob(ParrotEntity parrotEntity, float f) {
-        return this.getBobReal(parrotEntity, f);
-    }
-
-    private float getBobReal(ParrotEntity parrotEntity, float f) {
         float g = MathHelper.m_59757993(f, parrotEntity.lastFlapProgress, parrotEntity.flapProgress);
         float h = MathHelper.m_59757993(f, parrotEntity.lastFlapSpeed, parrotEntity.flapSpeed);
         return (MathHelper.sin(g) + 1.0F) * h;

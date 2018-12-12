@@ -8,8 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.crafting.recipe.FurnaceRecipe;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
@@ -41,7 +41,7 @@ public class RecipeToast implements Toast {
         Lighting.turnOnGui();
         Recipe recipe = this.icons.get((int)(l / (5000L / this.icons.size()) % this.icons.size()));
         ItemStack itemStack;
-        if (recipe instanceof SmeltingRecipe) {
+        if (recipe instanceof FurnaceRecipe) {
             itemStack = new ItemStack(Blocks.FURNACE);
         } else {
             itemStack = new ItemStack(Blocks.CRAFTING_TABLE);

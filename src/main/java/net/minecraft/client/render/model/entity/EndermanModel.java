@@ -3,10 +3,10 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.LivingEntity;
 
 @Environment(EnvType.CLIENT)
-public class EndermanModel extends HumanoidModel {
+public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
     public boolean carryingBlock;
     public boolean angry;
 
@@ -36,8 +36,8 @@ public class EndermanModel extends HumanoidModel {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
+    public void setup(T livingEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(livingEntity, f, g, h, i, j, k);
         this.head.visible = true;
         float l = -14.0F;
         this.body.rotationX = 0.0F;

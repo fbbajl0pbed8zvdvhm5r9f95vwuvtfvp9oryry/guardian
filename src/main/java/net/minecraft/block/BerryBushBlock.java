@@ -14,6 +14,7 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -54,7 +55,7 @@ public class BerryBushBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
-        entity.onCobwebCollision(blockState, 0.8F, 0.75F, 0.8F);
+        entity.onCobwebCollision(blockState, new Vec3d(0.8F, 0.75, 0.8F));
         if (!world.isClient && blockState.get(AGE) > 0 && (entity.prevX != entity.x || entity.prevZ != entity.z)) {
             double d = Math.abs(entity.x - entity.prevX);
             double e = Math.abs(entity.z - entity.prevZ);
@@ -81,8 +82,8 @@ public class BerryBushBlock extends PlantBlock implements Fertilizable {
         if (!bl && playerEntity.getItemInHand(interactionHand).getItem() == Items.BONE_MEAL) {
             return false;
         } else if (i > 1) {
-            int j = world.random.nextInt(2) + (bl ? 2 : 1);
-            dropItem(world, blockPos, new ItemStack(Items.SWEET_BERRIES, j));
+            int j = 1 + world.random.nextInt(2);
+            dropItem(world, blockPos, new ItemStack(Items.SWEET_BERRIES, j + (bl ? 1 : 0)));
             world.setBlockState(blockPos, blockState.set(AGE, 1), 2);
             return true;
         } else {

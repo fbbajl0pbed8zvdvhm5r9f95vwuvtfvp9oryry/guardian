@@ -458,7 +458,9 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
                         this.recipeBook.isGuiOpen(),
                         this.recipeBook.isFilteringCraftable(),
                         this.recipeBook.isFurnaceGuiOpen(),
-                        this.recipeBook.isFurnaceFilteringCraftable()
+                        this.recipeBook.isFurnaceFilteringCraftable(),
+                        this.recipeBook.m_49615030(),
+                        this.recipeBook.m_90506216()
                     )
                 );
         }

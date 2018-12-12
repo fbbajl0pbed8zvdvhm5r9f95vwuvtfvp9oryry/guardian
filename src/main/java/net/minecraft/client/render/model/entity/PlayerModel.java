@@ -4,11 +4,11 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
+import net.minecraft.entity.living.LivingEntity;
 
 @Environment(EnvType.CLIENT)
-public class PlayerModel extends HumanoidModel {
+public class PlayerModel<T extends LivingEntity> extends HumanoidModel<T> {
     public ModelPart leftSleeve;
     public ModelPart rightSleeve;
     public ModelPart leftPants;
@@ -66,8 +66,8 @@ public class PlayerModel extends HumanoidModel {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        super.render(entity, f, g, h, i, j, k);
+    public void render(T livingEntity, float f, float g, float h, float i, float j, float k) {
+        super.render(livingEntity, f, g, h, i, j, k);
         GlStateManager.pushMatrix();
         if (this.isBaby) {
             float l = 2.0F;
@@ -79,7 +79,7 @@ public class PlayerModel extends HumanoidModel {
             this.rightSleeve.render(k);
             this.jacket.render(k);
         } else {
-            if (entity.isSneaking()) {
+            if (livingEntity.isSneaking()) {
                 GlStateManager.translate(0.0F, 0.2F, 0.0F);
             }
 
@@ -94,7 +94,7 @@ public class PlayerModel extends HumanoidModel {
     }
 
     public void renderEars(float f) {
-        copyRotation(this.head, this.ears);
+        this.ears.m_77517850(this.head);
         this.ears.x = 0.0F;
         this.ears.y = 0.0F;
         this.ears.render(f);
@@ -105,14 +105,14 @@ public class PlayerModel extends HumanoidModel {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
-        copyRotation(this.leftLeg, this.leftPants);
-        copyRotation(this.rightLeg, this.rightPants);
-        copyRotation(this.leftArm, this.leftSleeve);
-        copyRotation(this.rightArm, this.rightSleeve);
-        copyRotation(this.body, this.jacket);
-        if (entity.isSneaking()) {
+    public void setup(T livingEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(livingEntity, f, g, h, i, j, k);
+        this.leftPants.m_77517850(this.leftLeg);
+        this.rightPants.m_77517850(this.rightLeg);
+        this.leftSleeve.m_77517850(this.leftArm);
+        this.rightSleeve.m_77517850(this.rightArm);
+        this.jacket.m_77517850(this.body);
+        if (livingEntity.isSneaking()) {
             this.cape.y = 2.0F;
         } else {
             this.cape.y = 0.0F;

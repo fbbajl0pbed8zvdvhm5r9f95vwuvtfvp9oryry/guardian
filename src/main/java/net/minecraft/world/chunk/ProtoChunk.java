@@ -43,7 +43,7 @@ public class ProtoChunk implements ChunkAccess {
     private boolean dirty;
     private Biome[] biomes;
     @Nullable
-    private ChunkSource source;
+    private C_04050123 f_37331315;
     private final Map<HeightMap.Type, HeightMap> heightMaps = Maps.newEnumMap(HeightMap.Type.class);
     private volatile ChunkStatus status = ChunkStatus.EMPTY;
     private final Map<BlockPos, BlockEntity> blockEntities = Maps.newHashMap();
@@ -111,7 +111,7 @@ public class ProtoChunk implements ChunkAccess {
 
     @Override
     public int getBlockLight(BlockPos blockPos) {
-        return this.source == null ? 0 : this.getBlockState(blockPos).getLight();
+        return this.f_37331315 == null ? 0 : this.getBlockState(blockPos).getLight();
     }
 
     @Override
@@ -300,7 +300,7 @@ public class ProtoChunk implements ChunkAccess {
     @Nullable
     @Override
     public C_04050123 m_42073865() {
-        return this.source == null ? null : this.source.m_42492483();
+        return this.f_37331315;
     }
 
     @Override
@@ -472,8 +472,8 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Override
-    public void setSource(ChunkSource chunkSource) {
-        this.source = chunkSource;
+    public void m_29946706(C_04050123 c_04050123) {
+        this.f_37331315 = c_04050123;
     }
 
     @Override

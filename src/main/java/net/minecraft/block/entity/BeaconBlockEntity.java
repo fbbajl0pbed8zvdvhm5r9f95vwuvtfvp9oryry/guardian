@@ -334,9 +334,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
         return this.customName != null ? this.customName : new TranslatableText("container.beacon");
     }
 
+    @Nullable
     @Override
-    public boolean hasCustomName() {
-        return this.customName != null;
+    public Text getCustomName() {
+        return this.customName;
     }
 
     public void setCustomName(@Nullable Text text) {
@@ -353,14 +354,6 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
         return this.world.getBlockEntity(this.pos) != this
             ? false
             : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
-    }
-
-    @Override
-    public void onOpen(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public void onClose(PlayerEntity playerEntity) {
     }
 
     @Override

@@ -3,9 +3,10 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class CowModel extends QuadrupedModel {
+public class CowModel<T extends Entity> extends QuadrupedModel<T> {
     public CowModel() {
         super(12, 0.0F);
         this.head = new ModelPart(this, 0, 0);

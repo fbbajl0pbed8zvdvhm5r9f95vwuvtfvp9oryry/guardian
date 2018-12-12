@@ -4,13 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class MagmaCubeModel extends Model {
+public class MagmaCubeModel<T extends SlimeEntity> extends Model<T> {
     private final ModelPart[] slices = new ModelPart[8];
     private final ModelPart body;
 
@@ -34,10 +32,8 @@ public class MagmaCubeModel extends Model {
         this.body.addBox(-2.0F, 18.0F, -2.0F, 4, 4, 4);
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        MagmaCubeEntity magmaCubeEntity = (MagmaCubeEntity)livingEntity;
-        float i = MathHelper.m_59757993(h, magmaCubeEntity.lastStretch, magmaCubeEntity.stretch);
+    public void prepare(T slimeEntity, float f, float g, float h) {
+        float i = MathHelper.m_59757993(h, slimeEntity.lastStretch, slimeEntity.stretch);
         if (i < 0.0F) {
             i = 0.0F;
         }
@@ -47,9 +43,8 @@ public class MagmaCubeModel extends Model {
         }
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T slimeEntity, float f, float g, float h, float i, float j, float k) {
+        this.setup(slimeEntity, f, g, h, i, j, k);
         this.body.render(k);
 
         for (ModelPart modelPart : this.slices) {

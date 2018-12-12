@@ -245,7 +245,7 @@
         {pos: [0, 0, 3], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
         {pos: [4, 2, 3], state: "minecraft:furnace{lit:false,facing:west}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], Lock: "", RecipesUsedSize: 0s, id: "minecraft:furnace"}},
         {pos: [4, 3, 3], state: "minecraft:furnace{lit:false,facing:west}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], Lock: "", RecipesUsedSize: 0s, id: "minecraft:furnace"}},
-        {pos: [6, 1, 4], state: "minecraft:chest{waterlogged:false,facing:south,type:single}", nbt: {Lock: "", LootTable: "minecraft:chests/village_weaponsmith", LootTableSeed: 0L, id: "minecraft:chest"}},
+        {pos: [6, 1, 4], state: "minecraft:chest{waterlogged:false,facing:south,type:single}", nbt: {Lock: "", LootTable: "minecraft:chests/village/village_weaponsmith", LootTableSeed: 0L, id: "minecraft:chest"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [0, 1, 0], state: "minecraft:air"},
         {pos: [1, 1, 0], state: "minecraft:oak_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},

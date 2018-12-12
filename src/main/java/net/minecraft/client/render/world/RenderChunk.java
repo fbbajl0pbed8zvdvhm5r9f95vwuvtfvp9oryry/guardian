@@ -68,7 +68,7 @@ public class RenderChunk {
     }
 
     private static boolean m_98957093(BlockPos blockPos, World world) {
-        return !world.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4).isEmpty();
+        return !world.m_27928573(blockPos.getX() >> 4, blockPos.getZ() >> 4).isEmpty();
     }
 
     public boolean m_61485612() {

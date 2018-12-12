@@ -133,7 +133,7 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isAggressive() {
+    public boolean m_93448716() {
         return this.getSyncedData().get(AGGRESSIVE);
     }
 
@@ -273,7 +273,7 @@ public class ZombieEntity extends MonsterEntity {
                 }
             }
 
-            if (this.hasCustomName()) {
+            if (this.m_60429993()) {
                 zombieEntity.setCustomName(this.getCustomName());
                 zombieEntity.setCustomNameVisible(this.isCustomNameVisible());
             }
@@ -430,10 +430,11 @@ public class ZombieEntity extends MonsterEntity {
             zombieVillagerEntity.initialize(
                 this.world, this.world.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), C_31453009.CONVERSION, new ZombieEntity.Data(false), null
             );
-            zombieVillagerEntity.setProfession(villagerEntity.getProfession());
+            zombieVillagerEntity.setProfession(villagerEntity.m_18826860());
+            zombieVillagerEntity.m_61091289(villagerEntity.getOffers().toNbt());
             zombieVillagerEntity.setBaby(villagerEntity.isBaby());
             zombieVillagerEntity.setNoAi(villagerEntity.isNoAi());
-            if (villagerEntity.hasCustomName()) {
+            if (villagerEntity.m_60429993()) {
                 zombieVillagerEntity.setCustomName(villagerEntity.getCustomName());
                 zombieVillagerEntity.setCustomNameVisible(villagerEntity.isCustomNameVisible());
             }

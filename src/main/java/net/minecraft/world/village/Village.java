@@ -327,7 +327,7 @@ public class Village {
     }
 
     private boolean isWoodenDoor(BlockPos blockPos) {
-        if (!this.world.hasChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
+        if (!this.world.isChunkLoaded(blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
             return true;
         }
 

@@ -1,85 +1,74 @@
 package net.minecraft.client.gui.screen.inventory;
 
-import com.google.common.collect.Lists;
-import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
+import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
+import java.util.ListIterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.packet.c2s.play.EditBookC2SPacket;
-import net.minecraft.resource.Identifier;
-import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_41700772;
+import net.minecraft.unmapped.C_62213745;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 
 @Environment(EnvType.CLIENT)
 public class BookEditScreen extends Screen {
-    private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/book.png");
     private final PlayerEntity reader;
     private final ItemStack book;
-    private final boolean unsigned;
     private boolean dirty;
     private boolean signing;
     private int tickCounter;
-    private int verticalMargin = 1;
     private int currentPage;
-    private NbtList pagesNbt;
+    private final List<String> f_82106962 = new ArrayList<>();
     private String title = "";
-    private List<Text> lines;
-    private int loadedPage = -1;
     private int f_59344135 = 0;
     private int f_53866336 = 0;
     private long f_17085061;
     private int f_15104509 = -1;
-    private BookEditScreen.BookButton nextPageButton;
-    private BookEditScreen.BookButton previousPageButton;
+    private C_62213745 nextPageButton;
+    private C_62213745 previousPageButton;
     private ButtonWidget doneButton;
     private ButtonWidget signButton;
     private ButtonWidget finalizeButton;
     private ButtonWidget cancelButton;
     private final InteractionHand f_39795361;
 
-    public BookEditScreen(PlayerEntity playerEntity, ItemStack itemStack, boolean bl, InteractionHand interactionHand) {
+    public BookEditScreen(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
         this.reader = playerEntity;
         this.book = itemStack;
-        this.unsigned = bl;
         this.f_39795361 = interactionHand;
-        if (itemStack.hasNbt()) {
-            NbtCompound nbtCompound = itemStack.getNbt();
-            this.pagesNbt = nbtCompound.getList("pages", 8).copy();
-            this.verticalMargin = this.pagesNbt.size();
-            if (this.verticalMargin < 1) {
-                this.pagesNbt.add(new NbtString(""));
-                this.verticalMargin = 1;
+        NbtCompound nbtCompound = itemStack.getNbt();
+        if (nbtCompound != null) {
+            NbtList nbtList = nbtCompound.getList("pages", 8).copy();
+
+            for (int i = 0; i < nbtList.size(); i++) {
+                this.f_82106962.add(nbtList.getString(i));
             }
         }
 
-        if (this.pagesNbt == null && bl) {
-            this.pagesNbt = new NbtList();
-            this.pagesNbt.add(new NbtString(""));
-            this.verticalMargin = 1;
+        if (this.f_82106962.isEmpty()) {
+            this.f_82106962.add("");
         }
+    }
+
+    private int m_84990721() {
+        return this.f_82106962.size();
     }
 
     @Override
@@ -91,59 +80,48 @@ public class BookEditScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        if (this.unsigned) {
-            this.signButton = this.addButton(new ButtonWidget(3, this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton")) {
-                @Override
-                public void click(double d, double e) {
-                    BookEditScreen.this.signing = true;
-                    BookEditScreen.this.updateButtons();
-                }
-            });
-            this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done")) {
-                @Override
-                public void click(double d, double e) {
+        this.signButton = this.addButton(new ButtonWidget(3, this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton")) {
+            @Override
+            public void click(double d, double e) {
+                BookEditScreen.this.signing = true;
+                BookEditScreen.this.updateButtons();
+            }
+        });
+        this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done")) {
+            @Override
+            public void click(double d, double e) {
+                BookEditScreen.this.minecraft.openScreen(null);
+                BookEditScreen.this.finalizeBook(false);
+            }
+        });
+        this.finalizeButton = this.addButton(new ButtonWidget(5, this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton")) {
+            @Override
+            public void click(double d, double e) {
+                if (BookEditScreen.this.signing) {
+                    BookEditScreen.this.finalizeBook(true);
                     BookEditScreen.this.minecraft.openScreen(null);
-                    BookEditScreen.this.finalizeBook(false);
                 }
-            });
-            this.finalizeButton = this.addButton(new ButtonWidget(5, this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton")) {
-                @Override
-                public void click(double d, double e) {
-                    if (BookEditScreen.this.signing) {
-                        BookEditScreen.this.finalizeBook(true);
-                        BookEditScreen.this.minecraft.openScreen(null);
-                    }
+            }
+        });
+        this.cancelButton = this.addButton(new ButtonWidget(4, this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel")) {
+            @Override
+            public void click(double d, double e) {
+                if (BookEditScreen.this.signing) {
+                    BookEditScreen.this.signing = false;
                 }
-            });
-            this.cancelButton = this.addButton(new ButtonWidget(4, this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel")) {
-                @Override
-                public void click(double d, double e) {
-                    if (BookEditScreen.this.signing) {
-                        BookEditScreen.this.signing = false;
-                    }
 
-                    BookEditScreen.this.updateButtons();
-                }
-            });
-        } else {
-            this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 - 100, 196, 200, 20, I18n.translate("gui.done")) {
-                @Override
-                public void click(double d, double e) {
-                    BookEditScreen.this.minecraft.openScreen(null);
-                    BookEditScreen.this.finalizeBook(false);
-                }
-            });
-        }
-
+                BookEditScreen.this.updateButtons();
+            }
+        });
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.nextPageButton = this.addButton(new BookEditScreen.BookButton(1, i + 116, 159, true) {
+        this.nextPageButton = this.addButton(new C_62213745(1, i + 116, 159, true) {
             @Override
             public void click(double d, double e) {
                 BookEditScreen.this.m_86003265();
             }
         });
-        this.previousPageButton = this.addButton(new BookEditScreen.BookButton(2, i + 43, 159, false) {
+        this.previousPageButton = this.addButton(new C_62213745(2, i + 43, 159, false) {
             @Override
             public void click(double d, double e) {
                 BookEditScreen.this.m_12862920();
@@ -175,13 +153,13 @@ public class BookEditScreen extends Screen {
     }
 
     private void m_86003265() {
-        if (this.currentPage < this.verticalMargin - 1) {
+        if (this.currentPage < this.m_84990721() - 1) {
             this.currentPage++;
             this.f_59344135 = 0;
             this.f_53866336 = this.f_59344135;
-        } else if (this.unsigned) {
+        } else {
             this.appendNewPage();
-            if (this.currentPage < this.verticalMargin - 1) {
+            if (this.currentPage < this.m_84990721() - 1) {
                 this.currentPage++;
             }
 
@@ -198,44 +176,43 @@ public class BookEditScreen extends Screen {
     }
 
     private void updateButtons() {
-        this.nextPageButton.visible = !this.signing && (this.currentPage < this.verticalMargin - 1 || this.unsigned);
         this.previousPageButton.visible = !this.signing && this.currentPage > 0;
-        this.doneButton.visible = !this.unsigned || !this.signing;
-        if (this.unsigned) {
-            this.signButton.visible = !this.signing;
-            this.cancelButton.visible = this.signing;
-            this.finalizeButton.visible = this.signing;
-            this.finalizeButton.active = !this.title.trim().isEmpty();
+        this.doneButton.visible = !this.signing;
+        this.signButton.visible = !this.signing;
+        this.cancelButton.visible = this.signing;
+        this.finalizeButton.visible = this.signing;
+        this.finalizeButton.active = !this.title.trim().isEmpty();
+    }
+
+    private void m_97360206() {
+        ListIterator<String> listIterator = this.f_82106962.listIterator(this.f_82106962.size());
+
+        while (listIterator.hasPrevious() && listIterator.previous().isEmpty()) {
+            listIterator.remove();
         }
     }
 
     private void finalizeBook(boolean bl) {
-        if (this.unsigned && this.dirty) {
-            if (this.pagesNbt != null) {
-                while (this.pagesNbt.size() > 1) {
-                    String string = this.pagesNbt.getString(this.pagesNbt.size() - 1);
-                    if (!string.isEmpty()) {
-                        break;
-                    }
-
-                    this.pagesNbt.remove(this.pagesNbt.size() - 1);
-                }
-
-                this.book.addToNbt("pages", this.pagesNbt);
-                if (bl) {
-                    this.book.addToNbt("author", new NbtString(this.reader.getGameProfile().getName()));
-                    this.book.addToNbt("title", new NbtString(this.title.trim()));
-                }
-
-                this.minecraft.getNetworkHandler().sendPacket(new EditBookC2SPacket(this.book, bl, this.f_39795361));
+        if (this.dirty) {
+            this.m_97360206();
+            NbtList nbtList = new NbtList();
+            this.f_82106962.stream().map(NbtString::new).forEach(nbtList::add);
+            if (!this.f_82106962.isEmpty()) {
+                this.book.addToNbt("pages", nbtList);
             }
+
+            if (bl) {
+                this.book.addToNbt("author", new NbtString(this.reader.getGameProfile().getName()));
+                this.book.addToNbt("title", new NbtString(this.title.trim()));
+            }
+
+            this.minecraft.getNetworkHandler().sendPacket(new EditBookC2SPacket(this.book, bl, this.f_39795361));
         }
     }
 
     private void appendNewPage() {
-        if (this.pagesNbt != null && this.pagesNbt.size() < 100) {
-            this.pagesNbt.add(new NbtString(""));
-            this.verticalMargin++;
+        if (this.m_84990721() < 100) {
+            this.f_82106962.add("");
             this.dirty = true;
         }
     }
@@ -244,21 +221,8 @@ public class BookEditScreen extends Screen {
     public boolean keyPressed(int i, int j, int k) {
         if (super.keyPressed(i, j, k)) {
             return true;
-        }
-
-        if (this.unsigned) {
+        } else {
             return this.signing ? this.handleTitleKeyPresses(i, j, k) : this.handleBookKeyPresses(i, j, k);
-        }
-
-        switch (i) {
-            case 266:
-                this.previousPageButton.click(0.0, 0.0);
-                return true;
-            case 267:
-                this.nextPageButton.click(0.0, 0.0);
-                return true;
-            default:
-                return false;
         }
     }
 
@@ -268,22 +232,18 @@ public class BookEditScreen extends Screen {
             return true;
         }
 
-        if (this.unsigned) {
-            if (this.signing) {
-                if (this.title.length() < 16 && SharedConstants.isValidChatChar(c)) {
-                    this.title = this.title + Character.toString(c);
-                    this.updateButtons();
-                    this.dirty = true;
-                    return true;
-                } else {
-                    return false;
-                }
-            } else if (SharedConstants.isValidChatChar(c)) {
-                this.handleClipboardPaste(Character.toString(c));
+        if (this.signing) {
+            if (this.title.length() < 16 && SharedConstants.isValidChatChar(c)) {
+                this.title = this.title + Character.toString(c);
+                this.updateButtons();
+                this.dirty = true;
                 return true;
             } else {
                 return false;
             }
+        } else if (SharedConstants.isValidChatChar(c)) {
+            this.handleClipboardPaste(Character.toString(c));
+            return true;
         } else {
             return false;
         }
@@ -508,12 +468,12 @@ public class BookEditScreen extends Screen {
     }
 
     private String getCurrentPageContent() {
-        return this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size() ? this.pagesNbt.getString(this.currentPage) : "";
+        return this.currentPage >= 0 && this.currentPage < this.f_82106962.size() ? this.f_82106962.get(this.currentPage) : "";
     }
 
     private void setPageContent(String string) {
-        if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-            this.pagesNbt.set(this.currentPage, new NbtString(string));
+        if (this.currentPage >= 0 && this.currentPage < this.f_82106962.size()) {
+            this.f_82106962.set(this.currentPage, string);
             this.dirty = true;
         }
     }
@@ -536,18 +496,16 @@ public class BookEditScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
+        this.minecraft.getTextureManager().bind(C_41700772.f_23010677);
         int k = (this.width - 192) / 2;
         int l = 2;
         this.drawTexture(k, 2, 0, 0, 192, 192);
         if (this.signing) {
             String string = this.title;
-            if (this.unsigned) {
-                if (this.tickCounter / 6 % 2 == 0) {
-                    string = string + "" + Formatting.BLACK + "_";
-                } else {
-                    string = string + "" + Formatting.GRAY + "_";
-                }
+            if (this.tickCounter / 6 % 2 == 0) {
+                string = string + "" + Formatting.BLACK + "_";
+            } else {
+                string = string + "" + Formatting.GRAY + "_";
             }
 
             String string2 = I18n.translate("book.editTitle");
@@ -561,66 +519,30 @@ public class BookEditScreen extends Screen {
             String string4 = I18n.translate("book.finalizeWarning");
             this.textRenderer.splitAndDraw(string4, k + 36, 82, 114, 0);
         } else {
-            String string5 = I18n.translate("book.pageIndicator", this.currentPage + 1, this.verticalMargin);
-            String string6 = "";
-            if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-                string6 = this.pagesNbt.getString(this.currentPage);
-            }
-
-            if (!this.unsigned && this.loadedPage != this.currentPage) {
-                if (WrittenBookItem.isValid(this.book.getNbt())) {
-                    try {
-                        Text text = Text.Serializer.fromJson(string6);
-                        this.lines = text != null ? TextRenderUtils.wrapText(text, 114, this.textRenderer, true, true) : null;
-                    } catch (JsonParseException jsonParseException) {
-                        this.lines = null;
-                    }
-                } else {
-                    LiteralText literalText = new LiteralText(Formatting.DARK_RED + "* Invalid book tag *");
-                    this.lines = Lists.newArrayList(literalText);
-                }
-
-                this.loadedPage = this.currentPage;
-            }
-
+            String string5 = I18n.translate("book.pageIndicator", this.currentPage + 1, this.m_84990721());
+            String string6 = this.getCurrentPageContent();
             int p = this.m_77300519(string5);
             this.textRenderer.draw(string5, k - p + 192 - 44, 18.0F, 0);
-            if (this.lines == null) {
-                this.textRenderer.splitAndDraw(string6, k + 36, 32, 114, 0);
-                if (this.unsigned) {
-                    this.m_64523440(string6);
-                    if (this.tickCounter / 6 % 2 == 0) {
-                        BookEditScreen.C_40816539 c_40816539 = this.m_48968868(string6, this.f_59344135);
-                        if (this.textRenderer.isBidirectional()) {
-                            this.m_45154055(c_40816539);
-                            c_40816539.f_64762510 -= 4;
-                        }
-
-                        this.m_87972154(c_40816539);
-                        if (this.f_59344135 < string6.length()) {
-                            GuiElement.fill(
-                                c_40816539.f_64762510,
-                                c_40816539.f_54992220 - 1,
-                                c_40816539.f_64762510 + 1,
-                                c_40816539.f_54992220 + this.textRenderer.fontHeight,
-                                -16777216
-                            );
-                        } else {
-                            this.textRenderer.draw("_", c_40816539.f_64762510, c_40816539.f_54992220, 0);
-                        }
-                    }
-                }
-            } else {
-                int q = Math.min(128 / this.textRenderer.fontHeight, this.lines.size());
-
-                for (int r = 0; r < q; r++) {
-                    Text text2 = this.lines.get(r);
-                    this.textRenderer.draw(text2.getFormattedString(), k + 36, 32 + r * this.textRenderer.fontHeight, 0);
+            this.textRenderer.splitAndDraw(string6, k + 36, 32, 114, 0);
+            this.m_64523440(string6);
+            if (this.tickCounter / 6 % 2 == 0) {
+                BookEditScreen.C_40816539 c_40816539 = this.m_48968868(string6, this.f_59344135);
+                if (this.textRenderer.isBidirectional()) {
+                    this.m_45154055(c_40816539);
+                    c_40816539.f_64762510 -= 4;
                 }
 
-                Text text3 = this.getHoveredText(i, j);
-                if (text3 != null) {
-                    this.renderTextHoverEffect(text3, i, j);
+                this.m_87972154(c_40816539);
+                if (this.f_59344135 < string6.length()) {
+                    GuiElement.fill(
+                        c_40816539.f_64762510,
+                        c_40816539.f_54992220 - 1,
+                        c_40816539.f_64762510 + 1,
+                        c_40816539.f_54992220 + this.textRenderer.fontHeight,
+                        -16777216
+                    );
+                } else {
+                    this.textRenderer.draw("_", c_40816539.f_64762510, c_40816539.f_54992220, 0);
                 }
             }
         }
@@ -829,11 +751,6 @@ public class BookEditScreen extends Screen {
     public boolean mouseClicked(double d, double e, int i) {
         if (i == 0) {
             long l = Utils.getTimeMillis();
-            Text text = this.getHoveredText(d, e);
-            if (text != null && this.handleClickEvent(text)) {
-                return true;
-            }
-
             String string = this.getCurrentPageContent();
             if (!string.isEmpty()) {
                 BookEditScreen.C_40816539 c_40816539 = new BookEditScreen.C_40816539((int)d, (int)e);
@@ -866,8 +783,8 @@ public class BookEditScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        if (i == 0 && this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-            String string = this.pagesNbt.getString(this.currentPage);
+        if (i == 0 && this.currentPage >= 0 && this.currentPage < this.f_82106962.size()) {
+            String string = this.f_82106962.get(this.currentPage);
             BookEditScreen.C_40816539 c_40816539 = new BookEditScreen.C_40816539((int)d, (int)e);
             this.m_88621579(c_40816539);
             this.m_45154055(c_40816539);
@@ -878,102 +795,6 @@ public class BookEditScreen extends Screen {
         }
 
         return super.mouseDragged(d, e, i, f, g);
-    }
-
-    @Override
-    public boolean handleClickEvent(Text text) {
-        ClickEvent clickEvent = text.getStyle().getClickEvent();
-        if (clickEvent == null) {
-            return false;
-        }
-
-        if (clickEvent.getAction() == ClickEvent.Action.CHANGE_PAGE) {
-            String string = clickEvent.getValue();
-
-            try {
-                int i = Integer.parseInt(string) - 1;
-                if (i >= 0 && i < this.verticalMargin && i != this.currentPage) {
-                    this.currentPage = i;
-                    this.updateButtons();
-                    return true;
-                }
-            } catch (Exception var5) {
-            }
-
-            return false;
-        } else {
-            boolean bl = super.handleClickEvent(text);
-            if (bl && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                this.minecraft.openScreen(null);
-            }
-
-            return bl;
-        }
-    }
-
-    @Nullable
-    public Text getHoveredText(double d, double e) {
-        if (this.lines == null) {
-            return null;
-        }
-
-        int i = MathHelper.floor(d - (this.width - 192) / 2 - 36.0);
-        int j = MathHelper.floor(e - 2.0 - 16.0 - 16.0);
-        if (i >= 0 && j >= 0) {
-            int k = Math.min(128 / this.textRenderer.fontHeight, this.lines.size());
-            if (i <= 114 && j < this.minecraft.textRenderer.fontHeight * k + k) {
-                int l = j / this.minecraft.textRenderer.fontHeight;
-                if (l >= 0 && l < this.lines.size()) {
-                    Text text = this.lines.get(l);
-                    int m = 0;
-
-                    for (Text text2 : text) {
-                        if (text2 instanceof LiteralText) {
-                            m += this.minecraft.textRenderer.getWidth(text2.getFormattedString());
-                            if (m > i) {
-                                return text2;
-                            }
-                        }
-                    }
-                }
-
-                return null;
-            } else {
-                return null;
-            }
-        } else {
-            return null;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    abstract static class BookButton extends ButtonWidget {
-        private final boolean clickable;
-
-        public BookButton(int i, int j, int k, boolean bl) {
-            super(i, j, k, 23, 13, "");
-            this.clickable = bl;
-        }
-
-        @Override
-        public void render(int i, int j, float f) {
-            if (this.visible) {
-                boolean bl = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
-                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-                Minecraft.getInstance().getTextureManager().bind(BookEditScreen.BACKGROUND_LOCATION);
-                int k = 0;
-                int l = 192;
-                if (bl) {
-                    k += 23;
-                }
-
-                if (!this.clickable) {
-                    l += 13;
-                }
-
-                this.drawTexture(this.x, this.y, k, l, 23, 13);
-            }
-        }
     }
 
     @Environment(EnvType.CLIENT)

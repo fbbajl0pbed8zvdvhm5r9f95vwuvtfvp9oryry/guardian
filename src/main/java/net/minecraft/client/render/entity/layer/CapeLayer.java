@@ -4,19 +4,17 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
-import net.minecraft.client.render.entity.PlayerRenderer;
 import net.minecraft.client.render.model.PlayerModelPart;
+import net.minecraft.client.render.model.entity.PlayerModel;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class CapeLayer implements EntityRenderLayer<ClientPlayerEntity> {
-    private final PlayerRenderer parent;
-
-    public CapeLayer(PlayerRenderer playerRenderer) {
-        this.parent = playerRenderer;
+public class CapeLayer extends EntityRenderLayer<ClientPlayerEntity, PlayerModel<ClientPlayerEntity>> {
+    public CapeLayer(EntityRenderLayerParent<ClientPlayerEntity, PlayerModel<ClientPlayerEntity>> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
     public void render(ClientPlayerEntity clientPlayerEntity, float f, float g, float h, float i, float j, float k, float l) {
@@ -27,7 +25,7 @@ public class CapeLayer implements EntityRenderLayer<ClientPlayerEntity> {
             ItemStack itemStack = clientPlayerEntity.getEquipment(EquipmentSlot.CHEST);
             if (itemStack.getItem() != Items.ELYTRA) {
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-                this.parent.bindTexture(clientPlayerEntity.getCapeTextureLocation());
+                this.bindTexture(clientPlayerEntity.getCapeTextureLocation());
                 GlStateManager.pushMatrix();
                 GlStateManager.translate(0.0F, 0.0F, 0.125F);
                 double d = MathHelper.m_23874002(h, clientPlayerEntity.lastCapeX, clientPlayerEntity.capeX)
@@ -59,7 +57,7 @@ public class CapeLayer implements EntityRenderLayer<ClientPlayerEntity> {
                 GlStateManager.rotate(s / 2.0F, 0.0F, 0.0F, 1.0F);
                 GlStateManager.rotate(-s / 2.0F, 0.0F, 1.0F, 0.0F);
                 GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
-                this.parent.getModel().renderCape(0.0625F);
+                this.getModel().renderCape(0.0625F);
                 GlStateManager.popMatrix();
             }
         }

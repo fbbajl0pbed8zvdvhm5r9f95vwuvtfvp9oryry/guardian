@@ -1,6 +1,5 @@
 package net.minecraft.world.village.trade;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -8,7 +7,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.PacketByteBuf;
 
 public class TradeOffers extends ArrayList<TradeOffer> {
@@ -16,47 +14,28 @@ public class TradeOffers extends ArrayList<TradeOffer> {
     }
 
     public TradeOffers(NbtCompound nbtCompound) {
-        this.readNbt(nbtCompound);
+        NbtList nbtList = nbtCompound.getList("Recipes", 10);
+
+        for (int i = 0; i < nbtList.size(); i++) {
+            this.add(new TradeOffer(nbtList.getCompound(i)));
+        }
     }
 
     @Nullable
     public TradeOffer get(ItemStack itemStack, ItemStack itemStack2, int i) {
         if (i > 0 && i < this.size()) {
             TradeOffer tradeOffer = this.get(i);
-            return !this.acceptsPayment(itemStack, tradeOffer.getPrimaryPayment())
-                    || (!itemStack2.isEmpty() || tradeOffer.hasSecondaryPayment())
-                        && (!tradeOffer.hasSecondaryPayment() || !this.acceptsPayment(itemStack2, tradeOffer.getSecondaryPayment()))
-                    || itemStack.getSize() < tradeOffer.getPrimaryPayment().getSize()
-                    || tradeOffer.hasSecondaryPayment() && itemStack2.getSize() < tradeOffer.getSecondaryPayment().getSize()
-                ? null
-                : tradeOffer;
+            return tradeOffer.m_50372240(itemStack, itemStack2) ? tradeOffer : null;
         }
 
         for (int j = 0; j < this.size(); j++) {
             TradeOffer tradeOffer2 = this.get(j);
-            if (this.acceptsPayment(itemStack, tradeOffer2.getPrimaryPayment())
-                && itemStack.getSize() >= tradeOffer2.getPrimaryPayment().getSize()
-                && (
-                    !tradeOffer2.hasSecondaryPayment() && itemStack2.isEmpty()
-                        || tradeOffer2.hasSecondaryPayment()
-                            && this.acceptsPayment(itemStack2, tradeOffer2.getSecondaryPayment())
-                            && itemStack2.getSize() >= tradeOffer2.getSecondaryPayment().getSize()
-                )) {
+            if (tradeOffer2.m_50372240(itemStack, itemStack2)) {
                 return tradeOffer2;
             }
         }
 
         return null;
-    }
-
-    private boolean acceptsPayment(ItemStack itemStack, ItemStack itemStack2) {
-        ItemStack itemStack3 = itemStack.copy();
-        if (itemStack3.getItem().isDamageable()) {
-            itemStack3.setDamage(itemStack3.getDamage());
-        }
-
-        return ItemStack.matchesItem(itemStack3, itemStack2)
-            && (!itemStack2.hasNbt() || itemStack3.hasNbt() && NbtUtils.matches(itemStack2.getNbt(), itemStack3.getNbt(), false));
     }
 
     public void serialize(PacketByteBuf packetByteBuf) {
@@ -79,7 +58,7 @@ public class TradeOffers extends ArrayList<TradeOffer> {
     }
 
     @Environment(EnvType.CLIENT)
-    public static TradeOffers deserialize(PacketByteBuf packetByteBuf) throws IOException {
+    public static TradeOffers deserialize(PacketByteBuf packetByteBuf) {
         TradeOffers tradeOffers = new TradeOffers();
         int i = packetByteBuf.readByte() & 255;
 
@@ -103,15 +82,6 @@ public class TradeOffers extends ArrayList<TradeOffer> {
         }
 
         return tradeOffers;
-    }
-
-    public void readNbt(NbtCompound nbtCompound) {
-        NbtList nbtList = nbtCompound.getList("Recipes", 10);
-
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound2 = nbtList.getCompound(i);
-            this.add(new TradeOffer(nbtCompound2));
-        }
     }
 
     public NbtCompound toNbt() {

@@ -247,6 +247,12 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
         return arrowEntity;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isAggressive() {
+        return false;
+    }
+
     public SimpleInventory m_20193145() {
         return this.f_49105028;
     }
@@ -307,8 +313,8 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     }
 
     @Override
-    public boolean isPersistent() {
-        return super.isPersistent() && this.m_20193145().isEmpty();
+    public boolean m_86677722() {
+        return super.m_86677722() && this.m_20193145().isEmpty();
     }
 
     @Override

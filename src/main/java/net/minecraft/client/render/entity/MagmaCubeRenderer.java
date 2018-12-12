@@ -9,11 +9,11 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class MagmaCubeRenderer extends MobRenderer<MagmaCubeEntity> {
+public class MagmaCubeRenderer extends MobRenderer<MagmaCubeEntity, MagmaCubeModel<MagmaCubeEntity>> {
     private static final Identifier MAGMA_CUBE_LOCATION = new Identifier("textures/entity/slime/magmacube.png");
 
     public MagmaCubeRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new MagmaCubeModel(), 0.25F);
+        super(entityRenderDispatcher, new MagmaCubeModel<>(), 0.25F);
     }
 
     protected Identifier getTextureLocation(MagmaCubeEntity magmaCubeEntity) {

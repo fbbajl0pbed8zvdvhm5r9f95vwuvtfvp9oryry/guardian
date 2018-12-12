@@ -8,7 +8,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 
 @Environment(EnvType.CLIENT)
-public class RabbitRenderer extends MobRenderer<RabbitEntity> {
+public class RabbitRenderer extends MobRenderer<RabbitEntity, RabbitModel<RabbitEntity>> {
     private static final Identifier BROWN_LOCATION = new Identifier("textures/entity/rabbit/brown.png");
     private static final Identifier WHITE_LOCATION = new Identifier("textures/entity/rabbit/white.png");
     private static final Identifier BLACK_LOCATION = new Identifier("textures/entity/rabbit/black.png");
@@ -19,7 +19,7 @@ public class RabbitRenderer extends MobRenderer<RabbitEntity> {
     private static final Identifier CAERBANNOG_LOCATION = new Identifier("textures/entity/rabbit/caerbannog.png");
 
     public RabbitRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new RabbitModel(), 0.3F);
+        super(entityRenderDispatcher, new RabbitModel<>(), 0.3F);
     }
 
     protected Identifier getTextureLocation(RabbitEntity rabbitEntity) {

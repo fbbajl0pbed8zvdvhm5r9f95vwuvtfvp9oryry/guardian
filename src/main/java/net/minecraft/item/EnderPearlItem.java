@@ -35,6 +35,7 @@ public class EnderPearlItem extends Item {
         playerEntity.getItemCooldownManager().set(this, 20);
         if (!world.isClient) {
             EnderPearlEntity enderPearlEntity = new EnderPearlEntity(world, playerEntity);
+            enderPearlEntity.m_49164479(itemStack);
             enderPearlEntity.thrown(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 1.5F, 1.0F);
             world.addEntity(enderPearlEntity);
         }

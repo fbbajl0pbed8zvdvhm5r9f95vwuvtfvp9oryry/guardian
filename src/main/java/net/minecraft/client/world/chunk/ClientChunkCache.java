@@ -38,7 +38,7 @@ public class ClientChunkCache extends ChunkSource {
     public ClientChunkCache(World world) {
         this.f_18175975 = world;
         this.empty = new EmptyChunk(world, 0, 0);
-        this.f_07270262 = new C_04050123(this, world.getDimension().hasSkyLight());
+        this.f_07270262 = new C_04050123(this, true, world.getDimension().hasSkyLight());
     }
 
     private static boolean m_25451369(int i, int j, int k, int l, int m) {

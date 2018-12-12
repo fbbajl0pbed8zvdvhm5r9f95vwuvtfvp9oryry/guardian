@@ -17,7 +17,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class GuardianRenderer extends MobRenderer<GuardianEntity> {
+public class GuardianRenderer extends MobRenderer<GuardianEntity, GuardianModel> {
     private static final Identifier GUARDIAN_LOCATION = new Identifier("textures/entity/guardian.png");
     private static final Identifier GUARDIAN_BEAM_LOCATION = new Identifier("textures/entity/guardian_beam.png");
 

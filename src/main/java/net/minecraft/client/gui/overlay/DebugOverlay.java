@@ -327,7 +327,7 @@ public class DebugOverlay extends GuiElement {
 
     private WorldChunk m_30569687() {
         if (this.f_96358889 == null) {
-            this.f_96358889 = this.minecraft.world.getChunkAt(this.f_99616116.x, this.f_99616116.z);
+            this.f_96358889 = this.minecraft.world.m_27928573(this.f_99616116.x, this.f_99616116.z);
         }
 
         return this.f_96358889;

@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class MediumPufferfishModel extends Model {
+public class MediumPufferfishModel<T extends Entity> extends Model<T> {
     private final ModelPart body;
     private final ModelPart leftBlueFin;
     private final ModelPart rightBlueFin;
@@ -22,8 +22,8 @@ public class MediumPufferfishModel extends Model {
     private final ModelPart bottomRearFin;
 
     public MediumPufferfishModel() {
-        this.textureWidth = 32;
-        this.textureHeight = 32;
+        this.f_35376783 = 32;
+        this.f_50207596 = 32;
         int i = 22;
         this.body = new ModelPart(this, 12, 22);
         this.body.addBox(-2.5F, -5.0F, -2.5F, 5, 5, 5);
@@ -69,8 +69,8 @@ public class MediumPufferfishModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.body.render(k);
         this.leftBlueFin.render(k);
         this.rightBlueFin.render(k);
@@ -85,7 +85,7 @@ public class MediumPufferfishModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         this.leftBlueFin.rotationZ = -0.2F + 0.4F * MathHelper.sin(h * 0.2F);
         this.rightBlueFin.rotationZ = 0.2F - 0.4F * MathHelper.sin(h * 0.2F);
     }

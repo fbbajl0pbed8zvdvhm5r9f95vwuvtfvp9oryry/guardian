@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class C_58555521 extends Model {
+public class C_58555521<T extends Entity> extends Model<T> {
     private final ModelPart f_28410090;
     private final ModelPart f_91406442;
     private final ModelPart f_42186383;
@@ -19,8 +19,8 @@ public class C_58555521 extends Model {
     private final ModelPart f_65132142;
 
     public C_58555521() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.f_35376783 = 64;
+        this.f_50207596 = 64;
         this.f_28410090 = new ModelPart(this, 0, 8);
         this.f_28410090.addBox(-3.0F, -2.0F, -8.0F, 5, 3, 9);
         this.f_59579420 = new ModelPart(this, 3, 20);
@@ -62,16 +62,16 @@ public class C_58555521 extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
         this.f_28410090.render(k);
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         float l = (entity.getNetworkId() * 3 + h) * 0.13F;
         float m = 16.0F;
-        this.f_91406442.rotationZ = (0.0F + MathHelper.cos(l) * 16.0F) * (float) (Math.PI / 180.0);
-        this.f_42186383.rotationZ = (0.0F + MathHelper.cos(l) * 16.0F) * (float) (Math.PI / 180.0);
+        this.f_91406442.rotationZ = MathHelper.cos(l) * 16.0F * (float) (Math.PI / 180.0);
+        this.f_42186383.rotationZ = MathHelper.cos(l) * 16.0F * (float) (Math.PI / 180.0);
         this.f_01961425.rotationZ = -this.f_91406442.rotationZ;
         this.f_32992767.rotationZ = -this.f_42186383.rotationZ;
         this.f_59579420.rotationX = -(5.0F + MathHelper.cos(l * 2.0F) * 5.0F) * (float) (Math.PI / 180.0);

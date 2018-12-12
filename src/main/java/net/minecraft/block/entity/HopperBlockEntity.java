@@ -98,11 +98,6 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     @Override
-    public int getMaxStackSize() {
-        return 64;
-    }
-
-    @Override
     public void tick() {
         if (this.world != null && !this.world.isClient) {
             this.transferCooldown--;

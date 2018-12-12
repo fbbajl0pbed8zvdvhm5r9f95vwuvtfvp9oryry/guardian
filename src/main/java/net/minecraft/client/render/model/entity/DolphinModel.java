@@ -5,19 +5,18 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.mob.water.DolphinEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class DolphinModel extends Model {
+public class DolphinModel<T extends Entity> extends Model<T> {
     private final ModelPart head;
     private final ModelPart body;
     private final ModelPart tail;
     private final ModelPart fin;
 
     public DolphinModel() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.f_35376783 = 64;
+        this.f_50207596 = 64;
         float f = 18.0F;
         float g = -8.0F;
         this.body = new ModelPart(this, 22, 0);
@@ -60,21 +59,18 @@ public class DolphinModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
         this.body.render(k);
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         this.body.rotationX = j * (float) (Math.PI / 180.0);
         this.body.rotationY = i * (float) (Math.PI / 180.0);
-        if (entity instanceof DolphinEntity) {
-            DolphinEntity dolphinEntity = (DolphinEntity)entity;
-            if (dolphinEntity.velocityX != 0.0 || dolphinEntity.velocityZ != 0.0) {
-                this.body.rotationX = this.body.rotationX + (-0.05F + -0.05F * MathHelper.cos(h * 0.3F));
-                this.tail.rotationX = -0.1F * MathHelper.cos(h * 0.3F);
-                this.fin.rotationX = -0.2F * MathHelper.cos(h * 0.3F);
-            }
+        if (entity.velocityX != 0.0 || entity.velocityZ != 0.0) {
+            this.body.rotationX = this.body.rotationX + (-0.05F + -0.05F * MathHelper.cos(h * 0.3F));
+            this.tail.rotationX = -0.1F * MathHelper.cos(h * 0.3F);
+            this.fin.rotationX = -0.2F * MathHelper.cos(h * 0.3F);
         }
     }
 }

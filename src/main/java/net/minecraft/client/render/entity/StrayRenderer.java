@@ -12,7 +12,7 @@ public class StrayRenderer extends SkeletonRenderer {
 
     public StrayRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);
-        this.addLayer(new StrayOverlayLayer(this));
+        this.addLayer(new StrayOverlayLayer<>(this));
     }
 
     @Override

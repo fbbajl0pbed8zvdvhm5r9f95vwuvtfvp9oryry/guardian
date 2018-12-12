@@ -10,7 +10,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class GhastModel extends Model {
+public class GhastModel<T extends Entity> extends Model<T> {
     private final ModelPart body;
     private final ModelPart[] tentacles = new ModelPart[9];
 
@@ -34,15 +34,15 @@ public class GhastModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         for (int l = 0; l < this.tentacles.length; l++) {
             this.tentacles[l].rotationX = 0.2F * MathHelper.sin(h * 0.3F + l) + 0.4F;
         }
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         GlStateManager.pushMatrix();
         GlStateManager.translate(0.0F, 0.6F, 0.0F);
         this.body.render(k);

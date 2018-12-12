@@ -10,7 +10,7 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BoatModel extends Model implements WaterEffect {
+public class BoatModel extends Model<BoatEntity> {
     private final ModelPart[] parts = new ModelPart[5];
     private final ModelPart[] paddles = new ModelPart[2];
     private final ModelPart water;
@@ -53,11 +53,9 @@ public class BoatModel extends Model implements WaterEffect {
         this.water.rotationX = (float) (Math.PI / 2);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void render(BoatEntity boatEntity, float f, float g, float h, float i, float j, float k) {
         GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
-        BoatEntity boatEntity = (BoatEntity)entity;
-        this.setupAnimation(f, g, h, i, j, k, entity);
+        this.setup(boatEntity, f, g, h, i, j, k);
 
         for (int l = 0; l < 5; l++) {
             this.parts[l].render(k);
@@ -67,8 +65,7 @@ public class BoatModel extends Model implements WaterEffect {
         this.animatePaddle(boatEntity, 1, k, f);
     }
 
-    @Override
-    public void renderSecondPass(Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void m_40317773(Entity entity, float f, float g, float h, float i, float j, float k) {
         GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
         GlStateManager.colorMask(false, false, false, false);
         this.water.render(k);

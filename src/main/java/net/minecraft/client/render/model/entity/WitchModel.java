@@ -7,13 +7,13 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class WitchModel extends VillagerModel {
+public class WitchModel<T extends Entity> extends VillagerModel<T> {
     private boolean itemInHand;
     private final ModelPart mole = new ModelPart(this).setTextureSize(64, 128);
     private final ModelPart hat;
 
     public WitchModel(float f) {
-        super(f, 0.0F, 64, 128);
+        super(f, 64, 128);
         this.mole.setPos(0.0F, -2.0F, 0.0F);
         this.mole.setTextureCoords(0, 0).addBox(0.0F, 3.0F, -6.75F, 1, 1, 1, -0.25F);
         this.nose.addChild(this.mole);
@@ -42,8 +42,8 @@ public class WitchModel extends VillagerModel {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
+        super.setup(entity, f, g, h, i, j, k);
         this.nose.translateX = 0.0F;
         this.nose.translateY = 0.0F;
         this.nose.translateZ = 0.0F;

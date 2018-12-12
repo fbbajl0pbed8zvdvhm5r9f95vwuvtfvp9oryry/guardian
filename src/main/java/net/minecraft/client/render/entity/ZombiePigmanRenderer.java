@@ -8,18 +8,12 @@ import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class ZombiePigmanRenderer extends UndeadMobRenderer<ZombiePigmanEntity> {
+public class ZombiePigmanRenderer extends UndeadMobRenderer<ZombiePigmanEntity, ZombieModel<ZombiePigmanEntity>> {
     private static final Identifier ZOMBIE_PIGMAN_LOCATION = new Identifier("textures/entity/zombie_pigman.png");
 
     public ZombiePigmanRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new ZombieModel(), 0.5F);
-        this.addLayer(new ArmorLayer(this) {
-            @Override
-            protected void hideAll() {
-                this.innerModel = new ZombieModel(0.5F, true);
-                this.outerModel = new ZombieModel(1.0F, true);
-            }
-        });
+        super(entityRenderDispatcher, new ZombieModel<>(), 0.5F);
+        this.addLayer(new ArmorLayer<>(this, new ZombieModel(0.5F, true), new ZombieModel(1.0F, true)));
     }
 
     protected Identifier getTextureLocation(ZombiePigmanEntity zombiePigmanEntity) {

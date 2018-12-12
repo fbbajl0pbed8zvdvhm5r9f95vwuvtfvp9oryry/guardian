@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.StringUtils;
@@ -53,6 +54,7 @@ public class ChainedJsonException extends IOException {
 
     @Environment(EnvType.CLIENT)
     public static class Entry {
+        @Nullable
         private String fileName;
         private final List<String> jsonKeys = Lists.newArrayList();
 

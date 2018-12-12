@@ -4,19 +4,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class ShulkerModel extends Model {
+public class ShulkerModel<T extends ShulkerEntity> extends Model<T> {
     private final ModelPart base;
     private final ModelPart lid;
     private final ModelPart head;
 
     public ShulkerModel() {
-        this.textureHeight = 64;
-        this.textureWidth = 64;
+        this.f_50207596 = 64;
+        this.f_35376783 = 64;
         this.lid = new ModelPart(this);
         this.base = new ModelPart(this);
         this.head = new ModelPart(this);
@@ -28,9 +27,7 @@ public class ShulkerModel extends Model {
         this.head.setPos(0.0F, 12.0F, 0.0F);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        ShulkerEntity shulkerEntity = (ShulkerEntity)entity;
+    public void setup(T shulkerEntity, float f, float g, float h, float i, float j, float k) {
         float l = h - shulkerEntity.ticks;
         float m = (0.5F + shulkerEntity.getOpenProgress(l)) * (float) Math.PI;
         float n = -1.0F + MathHelper.sin(m);
@@ -50,8 +47,7 @@ public class ShulkerModel extends Model {
         this.head.rotationY = i * (float) (Math.PI / 180.0);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void render(T shulkerEntity, float f, float g, float h, float i, float j, float k) {
         this.base.render(k);
         this.lid.render(k);
     }

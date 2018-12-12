@@ -21,7 +21,6 @@ import net.minecraft.inventory.menu.ShulkerBoxMenu;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -162,11 +161,6 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
     @Override
     public int getSize() {
         return this.inventory.size();
-    }
-
-    @Override
-    public int getMaxStackSize() {
-        return 64;
     }
 
     @Override
@@ -319,12 +313,6 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
         }
 
         return this.color;
-    }
-
-    @Nullable
-    @Override
-    public BlockEntityUpdateS2CPacket createUpdatePacket() {
-        return new BlockEntityUpdateS2CPacket(this.pos, 10, this.toNbt());
     }
 
     public enum AnimationStage {

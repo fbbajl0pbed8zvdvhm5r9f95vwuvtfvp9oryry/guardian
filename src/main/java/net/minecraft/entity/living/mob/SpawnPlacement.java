@@ -22,17 +22,17 @@ public class SpawnPlacement {
     }
 
     @Nullable
-    public static SpawnPlacement.SpawnEnvironment getEnvironment(EntityType<? extends MobEntity> entityType) {
+    public static SpawnPlacement.SpawnEnvironment getEnvironment(EntityType<?> entityType) {
         SpawnPlacement.SpawnConditions spawnConditions = CONDITIONS.get(entityType);
         return spawnConditions == null ? null : spawnConditions.environment;
     }
 
-    public static HeightMap.Type getHeightMap(@Nullable EntityType<? extends MobEntity> entityType) {
+    public static HeightMap.Type getHeightMap(@Nullable EntityType<?> entityType) {
         SpawnPlacement.SpawnConditions spawnConditions = CONDITIONS.get(entityType);
         return spawnConditions == null ? HeightMap.Type.MOTION_BLOCKING_NO_LEAVES : spawnConditions.heightMap;
     }
 
-    public static boolean isValidBlock(EntityType<? extends MobEntity> entityType, BlockState blockState) {
+    public static boolean isValidBlock(EntityType<?> entityType, BlockState blockState) {
         SpawnPlacement.SpawnConditions spawnConditions = CONDITIONS.get(entityType);
         return spawnConditions == null ? false : spawnConditions.validBlocks != null && blockState.is(spawnConditions.validBlocks);
     }

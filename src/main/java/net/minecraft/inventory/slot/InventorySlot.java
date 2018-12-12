@@ -81,10 +81,6 @@ public class InventorySlot {
         return this.inventory.removeItem(this.id, i);
     }
 
-    public boolean equals(Inventory inventory, int i) {
-        return inventory == this.inventory && i == this.id;
-    }
-
     public boolean canPickUp(PlayerEntity playerEntity) {
         return true;
     }

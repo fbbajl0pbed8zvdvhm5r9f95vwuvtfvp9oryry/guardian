@@ -8,7 +8,7 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class EnderCrystalModel extends Model {
+public class EnderCrystalModel<T extends Entity> extends Model<T> {
     private final ModelPart cube;
     private final ModelPart glass = new ModelPart(this, "glass");
     private final ModelPart base;
@@ -26,7 +26,7 @@ public class EnderCrystalModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
         GlStateManager.pushMatrix();
         GlStateManager.scale(2.0F, 2.0F, 2.0F);
         GlStateManager.translate(0.0F, -0.5F, 0.0F);

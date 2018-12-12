@@ -18,23 +18,34 @@ public interface Inventory extends Clearable, Nameable {
 
     void setItem(int i, ItemStack itemStack);
 
-    int getMaxStackSize();
+    default int getMaxStackSize() {
+        return 64;
+    }
 
     void markDirty();
 
     boolean isValid(PlayerEntity playerEntity);
 
-    void onOpen(PlayerEntity playerEntity);
+    default void onOpen(PlayerEntity playerEntity) {
+    }
 
-    void onClose(PlayerEntity playerEntity);
+    default void onClose(PlayerEntity playerEntity) {
+    }
 
-    boolean isItemAllowed(int i, ItemStack itemStack);
+    default boolean isItemAllowed(int i, ItemStack itemStack) {
+        return true;
+    }
 
-    int getData(int i);
+    default int getData(int i) {
+        return 0;
+    }
 
-    void setData(int i, int j);
+    default void setData(int i, int j) {
+    }
 
-    int getDataSize();
+    default int getDataSize() {
+        return 0;
+    }
 
     default int getHeight() {
         return 0;

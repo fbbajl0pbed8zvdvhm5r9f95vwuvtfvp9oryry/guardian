@@ -11,7 +11,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class LlamaSpitRenderer extends EntityRenderer<LlamaSpitEntity> {
     private static final Identifier LLAMA_SPIT_LOCATION = new Identifier("textures/entity/llama/spit.png");
-    private final LlamaSpitModel model = new LlamaSpitModel();
+    private final LlamaSpitModel<LlamaSpitEntity> model = new LlamaSpitModel<>();
 
     public LlamaSpitRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);

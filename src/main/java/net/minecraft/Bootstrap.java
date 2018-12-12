@@ -61,6 +61,7 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.DebugPrintStreamLogger;
 import net.minecraft.util.PrintStreamLogger;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -108,73 +109,98 @@ public class Bootstrap {
         DispenserBlock.registerDispenseBehavior(Items.EGG, new DispenseProjectileBehavior() {
             @Override
             protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
-                return new EggEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
+                return Utils.make(new EggEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ()), eggEntity -> eggEntity.m_49164479(itemStack));
             }
         });
-        DispenserBlock.registerDispenseBehavior(Items.SNOWBALL, new DispenseProjectileBehavior() {
-            @Override
-            protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
-                return new SnowballEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
+        DispenserBlock.registerDispenseBehavior(
+            Items.SNOWBALL,
+            new DispenseProjectileBehavior() {
+                @Override
+                protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
+                    return Utils.make(
+                        new SnowballEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ()), snowballEntity -> snowballEntity.m_49164479(itemStack)
+                    );
+                }
             }
-        });
-        DispenserBlock.registerDispenseBehavior(Items.EXPERIENCE_BOTTLE, new DispenseProjectileBehavior() {
-            @Override
-            protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
-                return new ExperienceBottleEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
+        );
+        DispenserBlock.registerDispenseBehavior(
+            Items.EXPERIENCE_BOTTLE,
+            new DispenseProjectileBehavior() {
+                @Override
+                protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
+                    return Utils.make(
+                        new ExperienceBottleEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ()),
+                        experienceBottleEntity -> experienceBottleEntity.m_49164479(itemStack)
+                    );
+                }
+
+                @Override
+                protected float getVariation() {
+                    return super.getVariation() * 0.5F;
+                }
+
+                @Override
+                protected float getForce() {
+                    return super.getForce() * 1.25F;
+                }
             }
+        );
+        DispenserBlock.registerDispenseBehavior(
+            Items.SPLASH_POTION,
+            new DispenseBehavior() {
+                @Override
+                public ItemStack dispense(IBlockSource iBlockSource, ItemStack itemStack) {
+                    return (new DispenseProjectileBehavior() {
+                            @Override
+                            protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStackx) {
+                                return Utils.make(
+                                    new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ()),
+                                    potionEntity -> potionEntity.setItem(itemStack)
+                                );
+                            }
 
-            @Override
-            protected float getVariation() {
-                return super.getVariation() * 0.5F;
+                            @Override
+                            protected float getVariation() {
+                                return super.getVariation() * 0.5F;
+                            }
+
+                            @Override
+                            protected float getForce() {
+                                return super.getForce() * 1.25F;
+                            }
+                        })
+                        .dispense(iBlockSource, itemStack);
+                }
             }
+        );
+        DispenserBlock.registerDispenseBehavior(
+            Items.LINGERING_POTION,
+            new DispenseBehavior() {
+                @Override
+                public ItemStack dispense(IBlockSource iBlockSource, ItemStack itemStack) {
+                    return (new DispenseProjectileBehavior() {
+                            @Override
+                            protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStackx) {
+                                return Utils.make(
+                                    new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ()),
+                                    potionEntity -> potionEntity.setItem(itemStack)
+                                );
+                            }
 
-            @Override
-            protected float getForce() {
-                return super.getForce() * 1.25F;
+                            @Override
+                            protected float getVariation() {
+                                return super.getVariation() * 0.5F;
+                            }
+
+                            @Override
+                            protected float getForce() {
+                                return super.getForce() * 1.25F;
+                            }
+                        })
+                        .dispense(iBlockSource, itemStack);
+                }
             }
-        });
-        DispenserBlock.registerDispenseBehavior(Items.SPLASH_POTION, new DispenseBehavior() {
-            @Override
-            public ItemStack dispense(IBlockSource iBlockSource, final ItemStack itemStack) {
-                return (new DispenseProjectileBehavior() {
-                    @Override
-                    protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStackx) {
-                        return new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack.copy());
-                    }
-
-                    @Override
-                    protected float getVariation() {
-                        return super.getVariation() * 0.5F;
-                    }
-
-                    @Override
-                    protected float getForce() {
-                        return super.getForce() * 1.25F;
-                    }
-                }).dispense(iBlockSource, itemStack);
-            }
-        });
-        DispenserBlock.registerDispenseBehavior(Items.LINGERING_POTION, new DispenseBehavior() {
-            @Override
-            public ItemStack dispense(IBlockSource iBlockSource, final ItemStack itemStack) {
-                return (new DispenseProjectileBehavior() {
-                    @Override
-                    protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStackx) {
-                        return new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack.copy());
-                    }
-
-                    @Override
-                    protected float getVariation() {
-                        return super.getVariation() * 0.5F;
-                    }
-
-                    @Override
-                    protected float getForce() {
-                        return super.getForce() * 1.25F;
-                    }
-                }).dispense(iBlockSource, itemStack);
-            }
-        });
+        );
         DispenseItemBehavior dispenseItemBehavior = new DispenseItemBehavior() {
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
@@ -232,7 +258,7 @@ public class Bootstrap {
                 double g = random.nextGaussian() * 0.05 + direction.getOffsetX();
                 double h = random.nextGaussian() * 0.05 + direction.getOffsetY();
                 double i = random.nextGaussian() * 0.05 + direction.getOffsetZ();
-                world.addEntity(new SmallFireballEntity(world, d, e, f, g, h, i));
+                world.addEntity(Utils.make(new SmallFireballEntity(world, d, e, f, g, h, i), smallFireballEntity -> smallFireballEntity.m_95906756(itemStack)));
                 itemStack.decrease(1);
                 return itemStack;
             }

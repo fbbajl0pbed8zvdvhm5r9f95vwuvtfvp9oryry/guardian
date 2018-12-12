@@ -9,18 +9,14 @@ import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.entity.FireworksEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class C_15958910 extends EntityRenderer<FireworksEntity> {
-    protected final Item f_93797098;
     private final ItemRenderer f_37343782;
 
-    public C_15958910(EntityRenderDispatcher entityRenderDispatcher, Item item, ItemRenderer itemRenderer) {
+    public C_15958910(EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer) {
         super(entityRenderDispatcher);
-        this.f_93797098 = item;
         this.f_37343782 = itemRenderer;
     }
 
@@ -30,14 +26,19 @@ public class C_15958910 extends EntityRenderer<FireworksEntity> {
         GlStateManager.enableRescaleNormal();
         GlStateManager.rotate(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotate((this.dispatcher.options.perspective == 2 ? -1 : 1) * this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+        if (fireworksEntity.m_56927515()) {
+            GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+        } else {
+            GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
+        }
+
         this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(fireworksEntity));
         }
 
-        this.f_37343782.renderItemInHand(new ItemStack(this.f_93797098), ModelTransformations.Type.GROUND);
+        this.f_37343782.renderItemInHand(fireworksEntity.getStatusEffect(), ModelTransformations.Type.GROUND);
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
             GlStateManager.diableColorMaterial();

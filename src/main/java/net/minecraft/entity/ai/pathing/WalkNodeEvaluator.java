@@ -386,6 +386,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                                 pathBlockingType = PathBlockingType.DANGER_CACTUS;
                             } else if (block == Blocks.FIRE) {
                                 pathBlockingType = PathBlockingType.DANGER_FIRE;
+                            } else if (block == Blocks.SWEET_BERRY_BUSH) {
+                                pathBlockingType = PathBlockingType.DANGER_OTHER;
                             }
                         }
                     }
@@ -415,6 +417,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
         if (block == Blocks.CACTUS) {
             return PathBlockingType.DAMAGE_CACTUS;
+        }
+
+        if (block == Blocks.SWEET_BERRY_BUSH) {
+            return PathBlockingType.DAMAGE_OTHER;
         }
 
         if (block instanceof DoorBlock && material == Material.WOOD && !blockState.get(DoorBlock.OPEN)) {

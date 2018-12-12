@@ -407,7 +407,7 @@ public class ExecuteCommand {
             try {
                 NbtCompound nbtCompound = dataAccess.getData();
                 int j = bl ? i : (bl2 ? 1 : 0);
-                nbtPath.getOrCreate(nbtCompound, intFunction.apply(j));
+                nbtPath.getOrCreate(nbtCompound, () -> intFunction.apply(j));
                 dataAccess.setData(nbtCompound);
             } catch (CommandSyntaxException var9) {
             }

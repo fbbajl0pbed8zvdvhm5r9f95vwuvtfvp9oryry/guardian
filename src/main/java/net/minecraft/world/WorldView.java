@@ -2,6 +2,7 @@ package net.minecraft.world;
 
 import java.util.Collections;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -20,9 +21,12 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.border.WorldBorder;
+import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.Dimension;
 
@@ -50,6 +54,9 @@ public interface WorldView extends BlockBiomeView {
     }
 
     int getLight(BlockPos blockPos, int i);
+
+    @Nullable
+    ChunkAccess m_62555072(int i, int j, ChunkStatus chunkStatus, boolean bl);
 
     boolean isChunkLoaded(int i, int j);
 
@@ -92,6 +99,18 @@ public interface WorldView extends BlockBiomeView {
 
     int getSeaLevel();
 
+    default ChunkAccess m_13730734(BlockPos blockPos) {
+        return this.m_94964779(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+    }
+
+    default ChunkAccess m_94964779(int i, int j) {
+        return this.m_62555072(i, j, ChunkStatus.FULL_CHUNK, true);
+    }
+
+    default ChunkAccess m_55663379(int i, int j, ChunkStatus chunkStatus) {
+        return this.m_62555072(i, j, chunkStatus, true);
+    }
+
     default boolean canBuildIn(BlockState blockState, BlockPos blockPos) {
         VoxelShape voxelShape = blockState.getCollisionShape(this, blockPos);
         return voxelShape.isEmpty() || this.isUnobstructed(null, voxelShape.move(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
@@ -113,20 +132,38 @@ public interface WorldView extends BlockBiomeView {
         VoxelSet voxelSet = new BitSetVoxelSet(j - i, l - k, n - m);
         Predicate<VoxelShape> predicate = voxelShape2x -> !voxelShape2x.isEmpty() && VoxelShapes.overlap(voxelShape, voxelShape2x, BooleanOp.AND);
         C_76113457 c_76113457 = C_76113457.m_90894710(entity);
+        AtomicReference<ChunkPos> atomicReference = new AtomicReference<>(new ChunkPos(i >> 4, m >> 4));
+        AtomicReference<ChunkAccess> atomicReference2 = new AtomicReference<>(this.m_62555072(i >> 4, m >> 4, ChunkStatus.EMPTY, false));
         Stream<VoxelShape> stream = StreamSupport.stream(BlockPos.Mutable.iterateRegionMutable(i, k, m, j - 1, l - 1, n - 1).spliterator(), false)
             .map(mutable -> {
                 int o = mutable.getX();
                 int p = mutable.getY();
                 int q = mutable.getZ();
+                if (World.m_24420795(p)) {
+                    return VoxelShapes.empty();
+                }
+
                 boolean bl3 = o == i || o == j - 1;
                 boolean bl4 = p == k || p == l - 1;
                 boolean bl5 = q == m || q == n - 1;
-                if ((!bl3 || !bl4) && (!bl4 || !bl5) && (!bl5 || !bl3) && this.isChunkLoaded(mutable)) {
+                ChunkPos chunkPos = atomicReference.get();
+                int r = o >> 4;
+                int s = q >> 4;
+                ChunkAccess chunkAccess2;
+                if (chunkPos.x == r && chunkPos.z == s) {
+                    chunkAccess2 = atomicReference2.get();
+                } else {
+                    chunkAccess2 = this.m_62555072(r, s, ChunkStatus.EMPTY, false);
+                    atomicReference.set(new ChunkPos(r, s));
+                    atomicReference2.set(chunkAccess2);
+                }
+
+                if ((!bl3 || !bl4) && (!bl4 || !bl5) && (!bl5 || !bl3) && chunkAccess2 != null) {
                     VoxelShape voxelShape3;
                     if (bl && !bl2 && !worldBorder.contains(mutable)) {
                         voxelShape3 = VoxelShapes.block();
                     } else {
-                        voxelShape3 = this.getBlockState(mutable).m_97764628(this, mutable, c_76113457);
+                        voxelShape3 = chunkAccess2.getBlockState(mutable).m_97764628(this, mutable, c_76113457);
                     }
 
                     VoxelShape voxelShape4 = voxelShape2.move(-o, -p, -q);

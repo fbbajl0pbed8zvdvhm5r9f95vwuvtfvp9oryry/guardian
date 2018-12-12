@@ -187,7 +187,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     }
 
     @Override
-    public void recipesUpdated() {
+    public void drawStatusEffects() {
         this.recipeBookGui.recipesUpdated();
     }
 

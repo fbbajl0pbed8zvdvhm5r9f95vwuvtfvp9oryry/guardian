@@ -107,9 +107,10 @@ public class SyncedData {
             CrashReportCategory crashReportCategory = crashReport.addCategory("Synched entity data");
             crashReportCategory.add("Data ID", dataAttribute);
             throw new CrashException(crashReport);
+        } finally {
+            this.lock.readLock().unlock();
         }
 
-        this.lock.readLock().unlock();
         return entry;
     }
 

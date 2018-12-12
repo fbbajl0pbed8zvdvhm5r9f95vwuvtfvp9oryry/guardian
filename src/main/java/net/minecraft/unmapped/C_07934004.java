@@ -36,7 +36,7 @@ public class C_07934004 implements BlockBiomeView {
 
         for (int n = j; n <= l; n++) {
             for (int o = k; o <= m; o++) {
-                worldChunks[n - j][o - k] = world.getChunkAt(n, o);
+                worldChunks[n - j][o - k] = world.m_27928573(n, o);
             }
         }
 

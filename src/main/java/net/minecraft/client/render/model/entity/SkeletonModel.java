@@ -3,17 +3,16 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.monster.AbstractSkeletonEntity;
+import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 
 @Environment(EnvType.CLIENT)
-public class SkeletonModel extends HumanoidModel {
+public class SkeletonModel<T extends LivingEntity & RangedAttackMob> extends HumanoidModel<T> {
     public SkeletonModel() {
         this(0.0F, false);
     }
@@ -39,11 +38,11 @@ public class SkeletonModel extends HumanoidModel {
     }
 
     @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+    public void prepare(T livingEntity, float f, float g, float h) {
         this.rightArmPose = HumanoidModel.ArmPose.EMPTY;
         this.leftArmPose = HumanoidModel.ArmPose.EMPTY;
         ItemStack itemStack = livingEntity.getItemInHand(InteractionHand.MAIN_HAND);
-        if (itemStack.getItem() == Items.BOW && ((AbstractSkeletonEntity)livingEntity).isAggressive()) {
+        if (itemStack.getItem() == Items.BOW && livingEntity.isAggressive()) {
             if (livingEntity.getMainArm() == Arm.RIGHT) {
                 this.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
             } else {
@@ -55,11 +54,10 @@ public class SkeletonModel extends HumanoidModel {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
-        ItemStack itemStack = ((LivingEntity)entity).getItemInMainHand();
-        AbstractSkeletonEntity abstractSkeletonEntity = (AbstractSkeletonEntity)entity;
-        if (abstractSkeletonEntity.isAggressive() && (itemStack.isEmpty() || itemStack.getItem() != Items.BOW)) {
+    public void setup(T livingEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(livingEntity, f, g, h, i, j, k);
+        ItemStack itemStack = livingEntity.getItemInMainHand();
+        if (livingEntity.isAggressive() && (itemStack.isEmpty() || itemStack.getItem() != Items.BOW)) {
             float l = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI);
             float m = MathHelper.sin((1.0F - (1.0F - this.attackAnimationProgress) * (1.0F - this.attackAnimationProgress)) * (float) Math.PI);
             this.rightArm.rotationZ = 0.0F;

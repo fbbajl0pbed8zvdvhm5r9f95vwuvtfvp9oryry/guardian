@@ -13,9 +13,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
 @Environment(EnvType.CLIENT)
-public class OcelotRenderer extends MobRenderer<OcelotEntity> {
+public class OcelotRenderer extends MobRenderer<OcelotEntity, C_92856905<OcelotEntity>> {
     public OcelotRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new C_92856905(0.0F), 0.4F);
+        super(entityRenderDispatcher, new C_92856905<>(0.0F), 0.4F);
         this.addLayer(new C_27243214(this));
     }
 

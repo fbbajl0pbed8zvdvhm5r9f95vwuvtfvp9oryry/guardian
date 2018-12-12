@@ -3,28 +3,26 @@ package net.minecraft.client.render.entity.layer;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.DrownedRenderer;
 import net.minecraft.client.render.model.entity.DrownedModel;
-import net.minecraft.entity.living.mob.monster.DrownedEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class DrownedOuterLayer implements EntityRenderLayer<DrownedEntity> {
+public class DrownedOuterLayer<T extends ZombieEntity> extends EntityRenderLayer<T, DrownedModel<T>> {
     private static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/zombie/drowned_outer_layer.png");
-    private final DrownedRenderer renderer;
-    private final DrownedModel model = new DrownedModel(0.25F, 0.0F, 64, 64);
+    private final DrownedModel<T> model = new DrownedModel<>(0.25F, 0.0F, 64, 64);
 
-    public DrownedOuterLayer(DrownedRenderer drownedRenderer) {
-        this.renderer = drownedRenderer;
+    public DrownedOuterLayer(EntityRenderLayerParent<T, DrownedModel<T>> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
-    public void render(DrownedEntity drownedEntity, float f, float g, float h, float i, float j, float k, float l) {
-        if (!drownedEntity.isInvisible()) {
-            this.model.copyPropertiesFrom(this.renderer.getModel());
-            this.model.prepare(drownedEntity, f, g, h);
+    public void render(T zombieEntity, float f, float g, float h, float i, float j, float k, float l) {
+        if (!zombieEntity.isInvisible()) {
+            this.getModel().m_64619982(this.model);
+            this.model.prepare(zombieEntity, f, g, h);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            this.renderer.bindTexture(TEXTURE_LOCATION);
-            this.model.render(drownedEntity, f, g, i, j, k, l);
+            this.bindTexture(TEXTURE_LOCATION);
+            this.model.render(zombieEntity, f, g, i, j, k, l);
         }
     }
 

@@ -2,12 +2,11 @@ package net.minecraft.client.render.model.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class ZombieModel extends HumanoidModel {
+public class ZombieModel<T extends ZombieEntity> extends HumanoidModel<T> {
     public ZombieModel() {
         this(0.0F, false);
     }
@@ -20,10 +19,9 @@ public class ZombieModel extends HumanoidModel {
         super(f, 0.0F, 64, bl ? 32 : 64);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
-        boolean bl = entity instanceof ZombieEntity && ((ZombieEntity)entity).isAggressive();
+    public void setup(T zombieEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(zombieEntity, f, g, h, i, j, k);
+        boolean bl = zombieEntity.m_93448716();
         float l = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI);
         float m = MathHelper.sin((1.0F - (1.0F - this.attackAnimationProgress) * (1.0F - this.attackAnimationProgress)) * (float) Math.PI);
         this.rightArm.rotationZ = 0.0F;

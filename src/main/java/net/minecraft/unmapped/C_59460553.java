@@ -4,12 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class C_59460553 extends Model {
+public class C_59460553 extends Model<C_22685453> {
     private final ModelPart f_38577124;
     private final ModelPart f_53043714;
     private final ModelPart f_11897445;
@@ -20,8 +18,8 @@ public class C_59460553 extends Model {
     private final ModelPart f_93775410;
 
     public C_59460553() {
-        this.textureWidth = 128;
-        this.textureHeight = 128;
+        this.f_35376783 = 128;
+        this.f_50207596 = 128;
         int i = 16;
         float f = 0.0F;
         this.f_93775410 = new ModelPart(this);
@@ -67,9 +65,8 @@ public class C_59460553 extends Model {
         this.f_32436880.setPos(8.0F, -13.0F, -5.0F);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void m_91199017(C_22685453 c_22685453, float f, float g, float h, float i, float j, float k) {
+        this.m_38278305(c_22685453, f, g, h, i, j, k);
         this.f_93775410.render(k);
         this.f_11897445.render(k);
         this.f_13242401.render(k);
@@ -78,8 +75,7 @@ public class C_59460553 extends Model {
         this.f_32436880.render(k);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void m_38278305(C_22685453 c_22685453, float f, float g, float h, float i, float j, float k) {
         this.f_38577124.rotationX = j * (float) (Math.PI / 180.0);
         this.f_38577124.rotationY = i * (float) (Math.PI / 180.0);
         this.f_11897445.rotationX = (float) (Math.PI / 2);
@@ -90,10 +86,8 @@ public class C_59460553 extends Model {
         this.f_32436880.rotationX = MathHelper.cos(f * 0.6662F) * l;
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        super.prepare(livingEntity, f, g, h);
-        C_22685453 c_22685453 = (C_22685453)livingEntity;
+    public void m_45337234(C_22685453 c_22685453, float f, float g, float h) {
+        super.prepare(c_22685453, f, g, h);
         int i = c_22685453.m_00235517();
         int j = c_22685453.m_27642725();
         int k = 20;

@@ -306,7 +306,7 @@ public class C_22685453 extends C_53420757 {
     }
 
     @Override
-    protected boolean m_86542243() {
+    public boolean m_86542243() {
         return false;
     }
 

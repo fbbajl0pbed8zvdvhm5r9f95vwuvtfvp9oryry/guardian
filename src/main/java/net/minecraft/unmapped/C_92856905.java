@@ -3,12 +3,10 @@ package net.minecraft.unmapped;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.OcelotModel;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 
 @Environment(EnvType.CLIENT)
-public class C_92856905 extends OcelotModel {
+public class C_92856905<T extends OcelotEntity> extends OcelotModel<T> {
     private float f_58301850;
     private float f_90355123;
     private float f_28257712;
@@ -17,9 +15,7 @@ public class C_92856905 extends OcelotModel {
         super(f);
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        OcelotEntity ocelotEntity = (OcelotEntity)livingEntity;
+    public void m_19609334(T ocelotEntity, float f, float g, float h) {
         this.f_58301850 = ocelotEntity.m_06523084(h);
         this.f_90355123 = ocelotEntity.m_33401177(h);
         this.f_28257712 = ocelotEntity.m_12470971(h);
@@ -38,7 +34,7 @@ public class C_92856905 extends OcelotModel {
             this.backRightLeg.y = 18.0F;
         }
 
-        super.prepare(livingEntity, f, g, h);
+        super.prepare(ocelotEntity, f, g, h);
         if (ocelotEntity.isSitting()) {
             this.body.rotationX = (float) (Math.PI / 4);
             this.body.y += -4.0F;
@@ -67,9 +63,8 @@ public class C_92856905 extends OcelotModel {
         }
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
+    public void m_39035036(T ocelotEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(ocelotEntity, f, g, h, i, j, k);
         if (this.f_58301850 > 0.0F) {
             this.head.rotationZ = this.m_95278712(this.head.rotationZ, -1.2707963F, this.f_58301850);
             this.head.rotationY = this.m_95278712(this.head.rotationY, 1.2707963F, this.f_58301850);

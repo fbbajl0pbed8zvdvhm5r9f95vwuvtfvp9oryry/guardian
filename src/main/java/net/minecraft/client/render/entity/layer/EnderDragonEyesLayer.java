@@ -5,21 +5,21 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.entity.EnderDragonRenderer;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.model.entity.EnderDragonModel;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class EnderDragonEyesLayer implements EntityRenderLayer<EnderDragonEntity> {
+public class EnderDragonEyesLayer extends EntityRenderLayer<EnderDragonEntity, EnderDragonModel> {
     private static final Identifier DRAGON_EYES_LOCATION = new Identifier("textures/entity/enderdragon/dragon_eyes.png");
-    private final EnderDragonRenderer parent;
 
-    public EnderDragonEyesLayer(EnderDragonRenderer enderDragonRenderer) {
-        this.parent = enderDragonRenderer;
+    public EnderDragonEyesLayer(EntityRenderLayerParent<EnderDragonEntity, EnderDragonModel> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
     public void render(EnderDragonEntity enderDragonEntity, float f, float g, float h, float i, float j, float k, float l) {
-        this.parent.bindTexture(DRAGON_EYES_LOCATION);
+        this.bindTexture(DRAGON_EYES_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaFunc();
         GlStateManager.blendFactor(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
@@ -31,10 +31,11 @@ public class EnderDragonEyesLayer implements EntityRenderLayer<EnderDragonEntity
         GLX.multiTexCoord(GLX.GL_TEXTURE1, 61680.0F, 0.0F);
         GlStateManager.enableLighting();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        Minecraft.getInstance().gameRenderer.resetFogColor(true);
-        this.parent.getModel().render(enderDragonEntity, f, g, i, j, k, l);
-        Minecraft.getInstance().gameRenderer.resetFogColor(false);
-        this.parent.setLightColor(enderDragonEntity);
+        GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
+        gameRenderer.resetFogColor(true);
+        this.getModel().render(enderDragonEntity, f, g, i, j, k, l);
+        gameRenderer.resetFogColor(false);
+        this.setLightColor(enderDragonEntity);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaFunc();
         GlStateManager.depthFunc(515);

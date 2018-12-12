@@ -17,16 +17,16 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_17844470;
 
 @Environment(EnvType.CLIENT)
-public class FurnaceScreen extends InventoryMenuScreen implements RecipeUpdateListener {
-    private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/furnace.png");
+public abstract class FurnaceScreen extends InventoryMenuScreen implements RecipeUpdateListener {
     private static final Identifier f_65614713 = new Identifier("textures/gui/recipe_button.png");
     private final PlayerInventory playerInventory;
     private final Inventory inventory;
-    public final C_17844470 f_10895213 = new C_17844470();
+    public final C_17844470 f_10895213;
     private boolean f_61061878;
 
-    public FurnaceScreen(PlayerInventory playerInventory, Inventory inventory) {
-        super(new FurnaceMenu(playerInventory, inventory));
+    public FurnaceScreen(FurnaceMenu furnaceMenu, C_17844470 c_17844470, PlayerInventory playerInventory, Inventory inventory) {
+        super(furnaceMenu);
+        this.f_10895213 = c_17844470;
         this.playerInventory = playerInventory;
         this.inventory = inventory;
     }
@@ -50,6 +50,8 @@ public class FurnaceScreen extends InventoryMenuScreen implements RecipeUpdateLi
             }
         );
     }
+
+    protected abstract Identifier m_76500297();
 
     @Override
     public void tick() {
@@ -83,16 +85,16 @@ public class FurnaceScreen extends InventoryMenuScreen implements RecipeUpdateLi
     @Override
     protected void renderMenuBackground(float f, int i, int j) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(MENU_LOCATION);
+        this.minecraft.getTextureManager().bind(this.m_76500297());
         int k = this.x;
         int l = this.y;
         this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         if (FurnaceBlockEntity.isLit(this.inventory)) {
-            int m = this.getFireHeight(13);
+            int m = this.getFireHeight();
             this.drawTexture(k + 56, l + 36 + 12 - m, 176, 12 - m, 14, m + 1);
         }
 
-        int n = this.getArrowWidth(24);
+        int n = this.getArrowWidth();
         this.drawTexture(k + 79, l + 34, 176, 14, n + 1, 16);
     }
 
@@ -143,19 +145,19 @@ public class FurnaceScreen extends InventoryMenuScreen implements RecipeUpdateLi
         super.removed();
     }
 
-    private int getArrowWidth(int i) {
-        int j = this.inventory.getData(2);
-        int k = this.inventory.getData(3);
-        return k != 0 && j != 0 ? j * i / k : 0;
+    private int getArrowWidth() {
+        int i = this.inventory.getData(2);
+        int j = this.inventory.getData(3);
+        return j != 0 && i != 0 ? i * 24 / j : 0;
     }
 
-    private int getFireHeight(int i) {
-        int j = this.inventory.getData(1);
-        if (j == 0) {
-            j = 200;
+    private int getFireHeight() {
+        int i = this.inventory.getData(1);
+        if (i == 0) {
+            i = 200;
         }
 
-        return this.inventory.getData(0) * i / j;
+        return this.inventory.getData(0) * 13 / i;
     }
 }
 

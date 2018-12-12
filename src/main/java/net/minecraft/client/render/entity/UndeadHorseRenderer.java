@@ -7,13 +7,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.HorseModel;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
-import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.ZombieHorseEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class UndeadHorseRenderer extends HorseBaseRenderer<HorseEntity> {
+public class UndeadHorseRenderer extends HorseBaseRenderer<HorseBaseEntity, HorseModel<HorseBaseEntity>> {
     private static final Map<Class<?>, Identifier> TEXTURE_LOCATIONS = Maps.newHashMap(
         ImmutableMap.of(
             ZombieHorseEntity.class,
@@ -24,7 +23,7 @@ public class UndeadHorseRenderer extends HorseBaseRenderer<HorseEntity> {
     );
 
     public UndeadHorseRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new HorseModel(), 1.0F);
+        super(entityRenderDispatcher, new HorseModel<>(), 1.0F);
     }
 
     protected Identifier getTextureLocation(HorseBaseEntity horseBaseEntity) {

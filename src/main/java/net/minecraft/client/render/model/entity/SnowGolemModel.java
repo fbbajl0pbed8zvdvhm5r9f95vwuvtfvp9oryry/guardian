@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class SnowGolemModel extends Model {
+public class SnowGolemModel<T extends Entity> extends Model<T> {
     private final ModelPart top;
     private final ModelPart bottom;
     private final ModelPart head;
@@ -36,8 +36,8 @@ public class SnowGolemModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
+        super.setup(entity, f, g, h, i, j, k);
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.head.rotationX = j * (float) (Math.PI / 180.0);
         this.top.rotationY = i * (float) (Math.PI / 180.0) * 0.25F;
@@ -54,8 +54,8 @@ public class SnowGolemModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.top.render(k);
         this.bottom.render(k);
         this.head.render(k);

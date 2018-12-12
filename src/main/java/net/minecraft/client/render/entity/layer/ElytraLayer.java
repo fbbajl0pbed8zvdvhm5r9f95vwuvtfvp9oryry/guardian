@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
-import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.model.entity.ElytraModel;
 import net.minecraft.entity.EquipmentSlot;
@@ -14,17 +14,15 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class ElytraLayer implements EntityRenderLayer<LivingEntity> {
+public class ElytraLayer<T extends LivingEntity, M extends Model<T>> extends EntityRenderLayer<T, M> {
     private static final Identifier ELYTRA_LOCATION = new Identifier("textures/entity/elytra.png");
-    protected final LivingEntityRenderer<?> renderer;
-    private final ElytraModel model = new ElytraModel();
+    private final ElytraModel<T> model = new ElytraModel<>();
 
-    public ElytraLayer(LivingEntityRenderer<?> livingEntityRenderer) {
-        this.renderer = livingEntityRenderer;
+    public ElytraLayer(EntityRenderLayerParent<T, M> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
-    @Override
-    public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+    public void render(T livingEntity, float f, float g, float h, float i, float j, float k, float l) {
         ItemStack itemStack = livingEntity.getEquipment(EquipmentSlot.CHEST);
         if (itemStack.getItem() == Items.ELYTRA) {
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
@@ -33,24 +31,24 @@ public class ElytraLayer implements EntityRenderLayer<LivingEntity> {
             if (livingEntity instanceof ClientPlayerEntity) {
                 ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)livingEntity;
                 if (clientPlayerEntity.canRenderElytraTexture() && clientPlayerEntity.getElytraTexture() != null) {
-                    this.renderer.bindTexture(clientPlayerEntity.getElytraTexture());
+                    this.bindTexture(clientPlayerEntity.getElytraTexture());
                 } else if (clientPlayerEntity.hasInfo()
                     && clientPlayerEntity.getCapeTextureLocation() != null
                     && clientPlayerEntity.isModelPartVisible(PlayerModelPart.CAPE)) {
-                    this.renderer.bindTexture(clientPlayerEntity.getCapeTextureLocation());
+                    this.bindTexture(clientPlayerEntity.getCapeTextureLocation());
                 } else {
-                    this.renderer.bindTexture(ELYTRA_LOCATION);
+                    this.bindTexture(ELYTRA_LOCATION);
                 }
             } else {
-                this.renderer.bindTexture(ELYTRA_LOCATION);
+                this.bindTexture(ELYTRA_LOCATION);
             }
 
             GlStateManager.pushMatrix();
             GlStateManager.translate(0.0F, 0.0F, 0.125F);
-            this.model.setupAnimation(f, g, i, j, k, l, livingEntity);
+            this.model.setup(livingEntity, f, g, i, j, k, l);
             this.model.render(livingEntity, f, g, i, j, k, l);
             if (itemStack.hasEnchantments()) {
-                AbstractArmorLayer.renderEnchantmentGlint(this.renderer, livingEntity, this.model, f, g, h, i, j, k, l);
+                AbstractArmorLayer.renderEnchantmentGlint(this::bindTexture, livingEntity, this.model, f, g, h, i, j, k, l);
             }
 
             GlStateManager.disableBlend();

@@ -63,11 +63,6 @@ public class LoomBlock extends HorizontalFacingBlock {
         }
 
         @Override
-        public boolean hasCustomName() {
-            return false;
-        }
-
-        @Override
         public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
             return new C_50530478(playerInventory, this.f_86308903);
         }

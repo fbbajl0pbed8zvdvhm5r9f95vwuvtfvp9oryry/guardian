@@ -1,6 +1,8 @@
 package net.minecraft.entity.living.mob;
 
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
@@ -166,6 +168,12 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_SNOWMAN_DEATH;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isAggressive() {
+        return false;
     }
 
     @Override

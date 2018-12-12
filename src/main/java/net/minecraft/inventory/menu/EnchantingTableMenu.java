@@ -28,11 +28,6 @@ import net.minecraft.world.World;
 public class EnchantingTableMenu extends InventoryMenu {
     public Inventory inventory = new SimpleInventory(new LiteralText("Enchant"), 2) {
         @Override
-        public int getMaxStackSize() {
-            return 64;
-        }
-
-        @Override
         public void markDirty() {
             super.markDirty();
             EnchantingTableMenu.this.onContentsChanged(this);

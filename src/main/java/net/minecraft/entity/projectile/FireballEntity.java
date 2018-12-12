@@ -2,27 +2,27 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_44029030;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
-public class FireballEntity extends ProjectileEntity {
+public class FireballEntity extends C_44029030 {
     public int explosionPower = 1;
 
     public FireballEntity(World world) {
-        super(EntityType.FIREBALL, world, 1.0F, 1.0F);
+        super(world, 1.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     public FireballEntity(World world, double d, double e, double f, double g, double h, double i) {
-        super(EntityType.FIREBALL, d, e, f, g, h, i, world, 1.0F, 1.0F);
+        super(d, e, f, g, h, i, world, 1.0F, 1.0F);
     }
 
     public FireballEntity(World world, LivingEntity livingEntity, double d, double e, double f) {
-        super(EntityType.FIREBALL, livingEntity, d, e, f, world, 1.0F, 1.0F);
+        super(livingEntity, d, e, f, world, 1.0F, 1.0F);
     }
 
     @Override

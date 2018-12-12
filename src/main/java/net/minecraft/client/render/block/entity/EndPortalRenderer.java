@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.Direction;
@@ -34,6 +35,7 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
         int j = this.getPasses(h);
         float k = this.getOffset();
         boolean bl = false;
+        GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
 
         for (int l = 0; l < j; l++) {
             GlStateManager.pushMatrix();
@@ -48,7 +50,7 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
             if (l >= 1) {
                 this.bindTexture(END_PORTAL_LOCATION);
                 bl = true;
-                Minecraft.getInstance().gameRenderer.resetFogColor(true);
+                gameRenderer.resetFogColor(true);
             }
 
             if (l == 1) {
@@ -137,7 +139,7 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
         GlStateManager.disableTexGenMode(GlStateManager.TexGenMode.R);
         GlStateManager.enableLighting();
         if (bl) {
-            Minecraft.getInstance().gameRenderer.resetFogColor(false);
+            gameRenderer.resetFogColor(false);
         }
     }
 

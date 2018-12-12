@@ -97,11 +97,6 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
     }
 
     @Override
-    public int getMaxStackSize() {
-        return 64;
-    }
-
-    @Override
     public void tick() {
         int i = this.pos.getX();
         int j = this.pos.getY();

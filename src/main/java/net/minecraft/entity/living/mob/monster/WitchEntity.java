@@ -213,7 +213,8 @@ public class WitchEntity extends C_53420757 implements RangedAttackMob {
                 potion = Potions.WEAKNESS;
             }
 
-            PotionEntity potionEntity = new PotionEntity(this.world, this, PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), potion));
+            PotionEntity potionEntity = new PotionEntity(this.world, this);
+            potionEntity.setItem(PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), potion));
             potionEntity.pitch -= -20.0F;
             potionEntity.dispense(e, g + i * 0.2F, h, 0.75F, 8.0F);
             this.world
@@ -231,12 +232,18 @@ public class WitchEntity extends C_53420757 implements RangedAttackMob {
     public void setAggressive(boolean bl) {
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isAggressive() {
+        return false;
+    }
+
     @Override
     public void m_26849191(int i, boolean bl) {
     }
 
     @Override
-    protected boolean m_86542243() {
+    public boolean m_86542243() {
         return false;
     }
 }

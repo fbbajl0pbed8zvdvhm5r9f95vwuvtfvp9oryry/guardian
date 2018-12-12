@@ -331,7 +331,7 @@ public class RabbitEntity extends AnimalEntity {
             this.targetSelector.addGoal(1, new RevengeGoal(this).m_30474081());
             this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
             this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, WolfEntity.class, true));
-            if (!this.hasCustomName()) {
+            if (!this.m_60429993()) {
                 this.setCustomName(new TranslatableText(Utils.makeTranslationKey("entity", KILLER_BUNNY)));
             }
         }

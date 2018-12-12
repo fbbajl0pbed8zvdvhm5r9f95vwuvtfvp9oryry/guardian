@@ -58,13 +58,9 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return this.customName != null ? this.customName : new TranslatableText("block.minecraft.banner");
     }
 
-    @Override
-    public boolean hasCustomName() {
-        return this.customName != null;
-    }
-
     @Nullable
-    public Text m_08308950() {
+    @Override
+    public Text getCustomName() {
         return this.customName;
     }
 
@@ -122,19 +118,6 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return nbtCompound != null && nbtCompound.contains("Patterns") ? nbtCompound.getList("Patterns", 10).size() : 0;
     }
 
-    public static void removeLastPattern(ItemStack itemStack) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
-        if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
-            NbtList nbtList = nbtCompound.getList("Patterns", 10);
-            if (!nbtList.isEmpty()) {
-                nbtList.remove(nbtList.size() - 1);
-                if (nbtList.isEmpty()) {
-                    itemStack.removeNbt("BlockEntityTag");
-                }
-            }
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public List<BannerPattern> getPatterns() {
         this.setPatterns();
@@ -185,6 +168,27 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         }
     }
 
+    public static void removeLastPattern(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
+        if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
+            NbtList nbtList = nbtCompound.getList("Patterns", 10);
+            if (!nbtList.isEmpty()) {
+                nbtList.remove(nbtList.size() - 1);
+                if (nbtList.isEmpty()) {
+                    itemStack.removeNbt("BlockEntityTag");
+                }
+            }
+        }
+    }
+
+    public DyeColor getBaseColor(Supplier<BlockState> supplier) {
+        if (this.baseColor == null) {
+            this.baseColor = ((C_95557247)supplier.get().getBlock()).m_34214788();
+        }
+
+        return this.baseColor;
+    }
+
     @Environment(EnvType.CLIENT)
     public ItemStack getPickItem(BlockState blockState) {
         ItemStack itemStack = new ItemStack(StandingBannerBlock.byColor(this.getBaseColor(() -> blockState)));
@@ -197,14 +201,6 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         }
 
         return itemStack;
-    }
-
-    public DyeColor getBaseColor(Supplier<BlockState> supplier) {
-        if (this.baseColor == null) {
-            this.baseColor = ((C_95557247)supplier.get().getBlock()).m_34214788();
-        }
-
-        return this.baseColor;
     }
 }
 

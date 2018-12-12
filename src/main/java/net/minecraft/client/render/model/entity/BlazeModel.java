@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BlazeModel extends Model {
+public class BlazeModel<T extends Entity> extends Model<T> {
     private final ModelPart[] rods = new ModelPart[12];
     private final ModelPart head;
 
@@ -23,8 +23,8 @@ public class BlazeModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.head.render(k);
 
         for (ModelPart modelPart : this.rods) {
@@ -33,7 +33,7 @@ public class BlazeModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         float l = h * (float) Math.PI * -0.1F;
 
         for (int m = 0; m < 4; m++) {

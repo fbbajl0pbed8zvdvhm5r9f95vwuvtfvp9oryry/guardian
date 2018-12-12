@@ -44,6 +44,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.NetworkSyncedItem;
+import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -100,6 +101,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_61669465;
 import net.minecraft.unmapped.C_75699279;
+import net.minecraft.unmapped.C_95129113;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -780,8 +782,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         Inventory inventory = ((TraderMenu)this.menu).getTraderInventory();
         Text text = trader.getDisplayName();
         this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:villager", text, inventory.getSize()));
-        TradeOffers tradeOffers = trader.getOffers(this);
-        if (tradeOffers != null) {
+        TradeOffers tradeOffers = trader.getOffers();
+        if (!tradeOffers.isEmpty()) {
             PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
             packetByteBuf.writeInt(this.menuId);
             tradeOffers.serialize(packetByteBuf);
@@ -809,9 +811,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void openEditBookScreen(ItemStack itemStack, InteractionHand interactionHand) {
         Item item = itemStack.getItem();
         if (item == Items.WRITTEN_BOOK) {
-            PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
-            packetByteBuf.writeEnum(interactionHand);
-            this.networkHandler.sendPacket(new CustomPayloadS2CPacket(CustomPayloadS2CPacket.BOOK_OPEN, packetByteBuf));
+            if (WrittenBookItem.resolvePages(itemStack, this)) {
+                this.menu.updateListeners();
+            }
+
+            this.networkHandler.sendPacket(new C_95129113(interactionHand));
         }
     }
 

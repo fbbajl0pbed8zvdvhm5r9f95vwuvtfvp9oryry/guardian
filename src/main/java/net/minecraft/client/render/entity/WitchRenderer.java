@@ -9,20 +9,16 @@ import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class WitchRenderer extends MobRenderer<WitchEntity> {
+public class WitchRenderer extends MobRenderer<WitchEntity, WitchModel<WitchEntity>> {
     private static final Identifier WITCH_LOCATION = new Identifier("textures/entity/witch.png");
 
     public WitchRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new WitchModel(0.0F), 0.5F);
-        this.addLayer(new WitchItemInHandLayer(this));
-    }
-
-    public WitchModel getModel() {
-        return (WitchModel)super.getModel();
+        super(entityRenderDispatcher, new WitchModel<>(0.0F), 0.5F);
+        this.addLayer(new WitchItemInHandLayer<>(this));
     }
 
     public void render(WitchEntity witchEntity, double d, double e, double f, float g, float h) {
-        ((WitchModel)this.model).setItemInHand(!witchEntity.getItemInMainHand().isEmpty());
+        this.model.setItemInHand(!witchEntity.getItemInMainHand().isEmpty());
         super.render(witchEntity, d, e, f, g, h);
     }
 

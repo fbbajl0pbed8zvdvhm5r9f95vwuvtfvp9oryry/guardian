@@ -98,6 +98,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     public final List<Entity> globalEntities = Lists.newArrayList();
     protected final Int2ObjectHashMap<Entity> entitiesByNetworkId = new Int2ObjectHashMap<>();
     private final long cloudColor = 16777215L;
+    private final Thread f_97607622;
     private int ambientDarkness;
     protected int randomTickLCG = new Random().nextInt();
     protected final int randomTickLCGIncrement = 1013904223;
@@ -139,6 +140,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         this.chunkSource = biFunction.apply(this, this.dimension);
         this.isClient = bl;
         this.worldBorder = this.dimension.createWorldBorder();
+        this.f_97607622 = Thread.currentThread();
     }
 
     @Override
@@ -204,17 +206,17 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     }
 
     public WorldChunk getChunk(BlockPos blockPos) {
-        return this.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+        return this.m_27928573(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 
-    public WorldChunk getChunkAt(int i, int j) {
-        return (WorldChunk)this.getChunkAt(i, j, ChunkStatus.FULL_CHUNK);
+    public WorldChunk m_27928573(int i, int j) {
+        return (WorldChunk)this.m_55663379(i, j, ChunkStatus.FULL_CHUNK);
     }
 
     @Override
-    public ChunkAccess getChunkAt(int i, int j, ChunkStatus chunkStatus) {
-        ChunkAccess chunkAccess = this.chunkSource.getChunk(i, j, chunkStatus, true);
-        if (chunkAccess == null) {
+    public ChunkAccess m_62555072(int i, int j, ChunkStatus chunkStatus, boolean bl) {
+        ChunkAccess chunkAccess = this.chunkSource.getChunk(i, j, chunkStatus, bl);
+        if (chunkAccess == null && bl) {
             throw new IllegalStateException("Should always be able to create a chunk!");
         } else {
             return chunkAccess;
@@ -412,7 +414,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         int l;
         if (i >= -30000000 && j >= -30000000 && i < 30000000 && j < 30000000) {
             if (this.isChunkLoaded(i >> 4, j >> 4)) {
-                l = this.getChunkAt(i >> 4, j >> 4).getHeight(type, i & 15, j & 15) + 1;
+                l = this.m_27928573(i >> 4, j >> 4).getHeight(type, i & 15, j & 15) + 1;
             } else {
                 l = 0;
             }
@@ -434,7 +436,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
             return Blocks.VOID_AIR.defaultState();
         }
 
-        WorldChunk worldChunk = this.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+        WorldChunk worldChunk = this.m_27928573(blockPos.getX() >> 4, blockPos.getZ() >> 4);
         return worldChunk.getBlockState(blockPos);
     }
 
@@ -696,7 +698,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
             this.updatePlayersSleepingStatus();
         }
 
-        this.getChunkAt(i, j).addEntity(entity);
+        this.m_27928573(i, j).addEntity(entity);
         this.entities.add(entity);
         this.notifyEntityAdded(entity);
         return true;
@@ -742,7 +744,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         int i = entity.chunkX;
         int j = entity.chunkZ;
         if (entity.inChunk && this.isChunkLoaded(i, j)) {
-            this.getChunkAt(i, j).removeEntity(entity);
+            this.m_27928573(i, j).removeEntity(entity);
         }
 
         this.entities.remove(entity);
@@ -871,7 +873,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
             int k = entity2.chunkX;
             int l = entity2.chunkZ;
             if (entity2.inChunk && this.isChunkLoaded(k, l)) {
-                this.getChunkAt(k, l).removeEntity(entity2);
+                this.m_27928573(k, l).removeEntity(entity2);
             }
         }
 
@@ -912,7 +914,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
                 int o = entity3.chunkX;
                 int p = entity3.chunkZ;
                 if (entity3.inChunk && this.isChunkLoaded(o, p)) {
-                    this.getChunkAt(o, p).removeEntity(entity3);
+                    this.m_27928573(o, p).removeEntity(entity3);
                 }
 
                 this.entities.remove(n--);
@@ -1107,13 +1109,13 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
             int k = MathHelper.floor(entity.z / 16.0);
             if (!entity.inChunk || entity.chunkX != i || entity.chunkY != j || entity.chunkZ != k) {
                 if (entity.inChunk && this.isChunkLoaded(entity.chunkX, entity.chunkZ)) {
-                    this.getChunkAt(entity.chunkX, entity.chunkZ).removeEntity(entity, entity.chunkY);
+                    this.m_27928573(entity.chunkX, entity.chunkZ).removeEntity(entity, entity.chunkY);
                 }
 
                 if (!entity.resetTeleported() && !this.isChunkLoaded(i, k)) {
                     entity.inChunk = false;
                 } else {
-                    this.getChunkAt(i, k).addEntity(entity);
+                    this.m_27928573(i, k).addEntity(entity);
                 }
             }
 
@@ -1315,6 +1317,10 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
         if (isOutsideWorldHeight(blockPos)) {
+            return null;
+        }
+
+        if (!this.isClient && Thread.currentThread() != this.f_97607622) {
             return null;
         }
 
@@ -1606,7 +1612,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         for (int m = i; m <= j; m++) {
             for (int n = k; n <= l; n++) {
                 if (this.isChunkLoaded(m, n)) {
-                    this.getChunkAt(m, n).getEntities(entity, box, list, predicate);
+                    this.m_27928573(m, n).getEntities(entity, box, list, predicate);
                 }
             }
         }
@@ -2018,7 +2024,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
 
         for (int l = -2; l <= 2; l++) {
             for (int m = -2; m <= 2; m++) {
-                this.getChunkAt(i + l, j + m);
+                this.m_27928573(i + l, j + m);
             }
         }
 
@@ -2264,7 +2270,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         if (bl) {
             bl2 = savedForcedChunkData.getForcedChunks().add(l);
             if (bl2) {
-                this.getChunkAt(i, j);
+                this.m_27928573(i, j);
             }
         } else {
             bl2 = savedForcedChunkData.getForcedChunks().remove(l);

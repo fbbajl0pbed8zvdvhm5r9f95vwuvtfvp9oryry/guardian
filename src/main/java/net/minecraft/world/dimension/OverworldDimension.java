@@ -195,7 +195,7 @@ public class OverworldDimension extends Dimension {
             return null;
         }
 
-        WorldChunk worldChunk = this.world.getChunkAt(i >> 4, j >> 4);
+        WorldChunk worldChunk = this.world.m_27928573(i >> 4, j >> 4);
         int k = worldChunk.getHeight(HeightMap.Type.MOTION_BLOCKING, i & 15, j & 15);
         if (k < 0) {
             return null;

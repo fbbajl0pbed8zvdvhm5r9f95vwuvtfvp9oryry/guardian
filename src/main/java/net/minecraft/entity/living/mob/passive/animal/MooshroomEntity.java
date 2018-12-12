@@ -39,7 +39,7 @@ public class MooshroomEntity extends CowEntity {
                 cowEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
                 cowEntity.setHealth(this.getHealth());
                 cowEntity.bodyYaw = this.bodyYaw;
-                if (this.hasCustomName()) {
+                if (this.m_60429993()) {
                     cowEntity.setCustomName(this.getCustomName());
                 }
 

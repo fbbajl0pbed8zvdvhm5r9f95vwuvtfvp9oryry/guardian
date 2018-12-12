@@ -13,6 +13,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.DyeColor;
+import net.minecraft.unmapped.C_53340811;
 import net.minecraft.util.registry.Registry;
 
 public class Blocks {
@@ -423,7 +424,7 @@ public class Blocks {
     public static final Block FARMLAND = register(
         "farmland", new FarmlandBlock(Block.Properties.of(Material.DIRT).ticksRandomly().strength(0.6F).sounds(BlockSounds.GRAVEL))
     );
-    public static final Block FURNACE = register("furnace", new FurnaceBlock(Block.Properties.of(Material.STONE).strength(3.5F).lightLevel(13)));
+    public static final Block FURNACE = register("furnace", new C_53340811(Block.Properties.of(Material.STONE).strength(3.5F).lightLevel(13)));
     public static final Block OAK_STANDING_SIGN = register(
         "oak_sign", new StandingSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD))
     );

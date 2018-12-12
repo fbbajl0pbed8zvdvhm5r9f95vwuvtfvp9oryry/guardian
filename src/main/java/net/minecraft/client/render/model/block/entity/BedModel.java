@@ -2,18 +2,18 @@ package net.minecraft.client.render.model.block.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.unmapped.C_05340280;
 
 @Environment(EnvType.CLIENT)
-public class BedModel extends Model {
+public class BedModel extends C_05340280 {
     private final ModelPart head;
     private final ModelPart foot;
     private final ModelPart[] legs = new ModelPart[4];
 
     public BedModel() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.f_35376783 = 64;
+        this.f_50207596 = 64;
         this.head = new ModelPart(this, 0, 0);
         this.head.addBox(0.0F, 0.0F, 0.0F, 16, 16, 6, 0.0F);
         this.foot = new ModelPart(this, 0, 22);

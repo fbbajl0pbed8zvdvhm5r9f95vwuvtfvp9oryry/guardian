@@ -3,6 +3,7 @@ package net.minecraft.state.property;
 import net.minecraft.block.state.property.AttachFace;
 import net.minecraft.block.state.property.BambooLeaves;
 import net.minecraft.block.state.property.BedPart;
+import net.minecraft.block.state.property.BellAttachment;
 import net.minecraft.block.state.property.ChestType;
 import net.minecraft.block.state.property.ComparatorMode;
 import net.minecraft.block.state.property.ConnectionSide;
@@ -59,6 +60,7 @@ public class Properties {
     public static final DirectionProperty HOPPER_FACING = DirectionProperty.of("facing", direction -> direction != Direction.UP);
     public static final DirectionProperty HORIZONTAL_FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
     public static final EnumProperty<AttachFace> FACE = EnumProperty.of("face", AttachFace.class);
+    public static final EnumProperty<BellAttachment> BELL_ATTACHMENT = EnumProperty.of("attachment", BellAttachment.class);
     public static final EnumProperty<ConnectionSide> EAST_REDSTONE = EnumProperty.of("east", ConnectionSide.class);
     public static final EnumProperty<ConnectionSide> NORTH_REDSTONE = EnumProperty.of("north", ConnectionSide.class);
     public static final EnumProperty<ConnectionSide> SOUTH_REDSTONE = EnumProperty.of("south", ConnectionSide.class);

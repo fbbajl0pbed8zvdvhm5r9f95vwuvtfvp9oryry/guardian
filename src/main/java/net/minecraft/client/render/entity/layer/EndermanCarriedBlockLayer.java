@@ -6,23 +6,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.entity.EndermanRenderer;
+import net.minecraft.client.render.model.entity.EndermanModel;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 
 @Environment(EnvType.CLIENT)
-public class EndermanCarriedBlockLayer implements EntityRenderLayer<EndermanEntity> {
-    private final EndermanRenderer parent;
-
-    public EndermanCarriedBlockLayer(EndermanRenderer endermanRenderer) {
-        this.parent = endermanRenderer;
+public class EndermanCarriedBlockLayer extends EntityRenderLayer<EndermanEntity, EndermanModel<EndermanEntity>> {
+    public EndermanCarriedBlockLayer(EntityRenderLayerParent<EndermanEntity, EndermanModel<EndermanEntity>> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
     public void render(EndermanEntity endermanEntity, float f, float g, float h, float i, float j, float k, float l) {
         BlockState blockState = endermanEntity.getCarriedBlock();
         if (blockState != null) {
-            BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
             GlStateManager.enableRescaleNormal();
             GlStateManager.pushMatrix();
             GlStateManager.translate(0.0F, 0.6875F, -0.75F);
@@ -36,8 +32,8 @@ public class EndermanCarriedBlockLayer implements EntityRenderLayer<EndermanEnti
             int p = n / 65536;
             GLX.multiTexCoord(GLX.GL_TEXTURE1, o, p);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            blockRenderDispatcher.renderAsItem(blockState, 1.0F);
+            this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
+            Minecraft.getInstance().getBlockRenderDispatcher().renderAsItem(blockState, 1.0F);
             GlStateManager.popMatrix();
             GlStateManager.disableRescaleNormal();
         }

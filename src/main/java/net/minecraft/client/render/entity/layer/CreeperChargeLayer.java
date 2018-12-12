@@ -4,26 +4,25 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.entity.CreeperRenderer;
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.model.entity.CreeperModel;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class CreeperChargeLayer implements EntityRenderLayer<CreeperEntity> {
+public class CreeperChargeLayer extends EntityRenderLayer<CreeperEntity, CreeperModel<CreeperEntity>> {
     private static final Identifier CREEPER_CHARGE_LOCATION = new Identifier("textures/entity/creeper/creeper_armor.png");
-    private final CreeperRenderer parent;
-    private final CreeperModel model = new CreeperModel(2.0F);
+    private final CreeperModel<CreeperEntity> model = new CreeperModel<>(2.0F);
 
-    public CreeperChargeLayer(CreeperRenderer creeperRenderer) {
-        this.parent = creeperRenderer;
+    public CreeperChargeLayer(EntityRenderLayerParent<CreeperEntity, CreeperModel<CreeperEntity>> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
     public void render(CreeperEntity creeperEntity, float f, float g, float h, float i, float j, float k, float l) {
         if (creeperEntity.isCharged()) {
             boolean bl = creeperEntity.isInvisible();
             GlStateManager.depthMask(!bl);
-            this.parent.bindTexture(CREEPER_CHARGE_LOCATION);
+            this.bindTexture(CREEPER_CHARGE_LOCATION);
             GlStateManager.matrixMode(5890);
             GlStateManager.loadIdentity();
             float m = creeperEntity.ticks + h;
@@ -34,10 +33,11 @@ public class CreeperChargeLayer implements EntityRenderLayer<CreeperEntity> {
             GlStateManager.color(0.5F, 0.5F, 0.5F, 1.0F);
             GlStateManager.disableLighting();
             GlStateManager.blendFactor(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
-            this.model.copyPropertiesFrom(this.parent.getModel());
-            Minecraft.getInstance().gameRenderer.resetFogColor(true);
+            this.getModel().m_95427286(this.model);
+            GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
+            gameRenderer.resetFogColor(true);
             this.model.render(creeperEntity, f, g, i, j, k, l);
-            Minecraft.getInstance().gameRenderer.resetFogColor(false);
+            gameRenderer.resetFogColor(false);
             GlStateManager.matrixMode(5890);
             GlStateManager.loadIdentity();
             GlStateManager.matrixMode(5888);

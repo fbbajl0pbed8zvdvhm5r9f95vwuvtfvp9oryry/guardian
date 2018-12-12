@@ -193,11 +193,6 @@ public class GrindstoneBlock extends FaceAttachedHorizontalFacingBlock {
         }
 
         @Override
-        public boolean hasCustomName() {
-            return false;
-        }
-
-        @Override
         public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
             return new C_05234102(playerInventory, this.f_27429436, this.f_68642267);
         }

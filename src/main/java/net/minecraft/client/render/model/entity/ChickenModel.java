@@ -9,7 +9,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class ChickenModel extends Model {
+public class ChickenModel<T extends Entity> extends Model<T> {
     private final ModelPart head;
     private final ModelPart body;
     private final ModelPart rightLeg;
@@ -48,8 +48,8 @@ public class ChickenModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         if (this.isBaby) {
             float l = 2.0F;
             GlStateManager.pushMatrix();
@@ -80,7 +80,7 @@ public class ChickenModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         this.head.rotationX = j * (float) (Math.PI / 180.0);
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.beak.rotationX = this.head.rotationX;

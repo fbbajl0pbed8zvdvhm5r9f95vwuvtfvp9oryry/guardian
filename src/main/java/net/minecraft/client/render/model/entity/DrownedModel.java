@@ -3,17 +3,15 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
-import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.monster.DrownedEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 
 @Environment(EnvType.CLIENT)
-public class DrownedModel extends ZombieModel {
+public class DrownedModel<T extends ZombieEntity> extends ZombieModel<T> {
     public DrownedModel(float f, float g, int i, int j) {
         super(f, g, i, j);
         this.rightArm = new ModelPart(this, 32, 48);
@@ -28,25 +26,24 @@ public class DrownedModel extends ZombieModel {
         super(f, 0.0F, 64, bl ? 32 : 64);
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+    public void prepare(T zombieEntity, float f, float g, float h) {
         this.rightArmPose = HumanoidModel.ArmPose.EMPTY;
         this.leftArmPose = HumanoidModel.ArmPose.EMPTY;
-        ItemStack itemStack = livingEntity.getItemInHand(InteractionHand.MAIN_HAND);
-        if (itemStack.getItem() == Items.TRIDENT && ((DrownedEntity)livingEntity).isAggressive()) {
-            if (livingEntity.getMainArm() == Arm.RIGHT) {
+        ItemStack itemStack = zombieEntity.getItemInHand(InteractionHand.MAIN_HAND);
+        if (itemStack.getItem() == Items.TRIDENT && zombieEntity.m_93448716()) {
+            if (zombieEntity.getMainArm() == Arm.RIGHT) {
                 this.rightArmPose = HumanoidModel.ArmPose.THROW_SPEAR;
             } else {
                 this.leftArmPose = HumanoidModel.ArmPose.THROW_SPEAR;
             }
         }
 
-        super.prepare(livingEntity, f, g, h);
+        super.prepare(zombieEntity, f, g, h);
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
+    public void setup(T zombieEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(zombieEntity, f, g, h, i, j, k);
         if (this.leftArmPose == HumanoidModel.ArmPose.THROW_SPEAR) {
             this.leftArm.rotationX = this.leftArm.rotationX * 0.5F - (float) Math.PI;
             this.leftArm.rotationY = 0.0F;

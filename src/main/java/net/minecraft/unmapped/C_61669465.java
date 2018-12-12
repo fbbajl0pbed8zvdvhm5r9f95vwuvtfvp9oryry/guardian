@@ -8,7 +8,8 @@ import net.minecraft.util.math.ChunkPos;
 public class C_61669465<T> {
     private final String f_43007547;
     private final Comparator<T> f_25798201;
-    public static final C_61669465<Void> START = m_35269600("start", (void_, void_2) -> 0);
+    public static final C_61669465<C_75765617> START = m_35269600("start", (c_75765617, c_757656172) -> 0);
+    public static final C_61669465<C_75765617> DRAGON = m_35269600("dragon", (c_75765617, c_757656172) -> 0);
     public static final C_61669465<PlayerEntity> PLAYER = m_35269600("player", Comparator.comparingInt(Entity::getNetworkId));
     public static final C_61669465<ChunkPos> FORCED = m_35269600("forced", Comparator.comparingLong(ChunkPos::toLong));
     public static final C_61669465<ChunkPos> UNKNOWN = m_35269600("unknown", Comparator.comparingLong(ChunkPos::toLong));

@@ -3,8 +3,8 @@ package net.minecraft.world.gen.loot.functions;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import javax.annotation.Nullable;
+import net.minecraft.crafting.recipe.FurnaceRecipe;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.gen.loot.LootContext;
@@ -42,7 +42,7 @@ public class FurnaceSmeltFunction extends LootItemFunction {
     @Nullable
     public static Recipe isIngredient(LootContext lootContext, ItemStack itemStack) {
         for (Recipe recipe : lootContext.getWorld().getCraftingManager().getRecipes()) {
-            if (recipe instanceof SmeltingRecipe && recipe.getIngredients().get(0).test(itemStack)) {
+            if (recipe instanceof FurnaceRecipe && recipe.getIngredients().get(0).test(itemStack)) {
                 return recipe;
             }
         }

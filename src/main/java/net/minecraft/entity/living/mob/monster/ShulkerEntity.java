@@ -521,6 +521,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         return this.prevAttachedBlock != null && this.getShulkerPos() != null;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         Byte byte_ = this.syncedData.get(SHELL_COLOR);

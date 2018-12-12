@@ -2,6 +2,9 @@ package net.minecraft.entity.projectile;
 
 import java.util.List;
 import java.util.function.Predicate;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.EnvironmentInterface;
+import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EntityType;
@@ -20,6 +23,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
+import net.minecraft.unmapped.C_18206840;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -28,7 +32,8 @@ import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class PotionEntity extends ThrownEntity {
+@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_18206840.class))
+public class PotionEntity extends ThrownEntity implements C_18206840 {
     private static final DataAttribute<ItemStack> ITEM = SyncedData.registerSerializer(PotionEntity.class, DataSerializers.ITEM_STACK);
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Predicate<LivingEntity> AFFECTED_BY_WATER = PotionEntity::isOnFire;
@@ -37,16 +42,12 @@ public class PotionEntity extends ThrownEntity {
         super(EntityType.POTION, world);
     }
 
-    public PotionEntity(World world, LivingEntity livingEntity, ItemStack itemStack) {
+    public PotionEntity(World world, LivingEntity livingEntity) {
         super(EntityType.POTION, livingEntity, world);
-        this.setItem(itemStack);
     }
 
-    public PotionEntity(World world, double d, double e, double f, ItemStack itemStack) {
+    public PotionEntity(World world, double d, double e, double f) {
         super(EntityType.POTION, d, e, f, world);
-        if (!itemStack.isEmpty()) {
-            this.setItem(itemStack);
-        }
     }
 
     @Override
@@ -54,6 +55,7 @@ public class PotionEntity extends ThrownEntity {
         this.getSyncedData().register(ITEM, ItemStack.EMPTY);
     }
 
+    @Override
     public ItemStack getStatusEffect() {
         ItemStack itemStack = this.getSyncedData().get(ITEM);
         if (itemStack.getItem() != Items.SPLASH_POTION && itemStack.getItem() != Items.LINGERING_POTION) {

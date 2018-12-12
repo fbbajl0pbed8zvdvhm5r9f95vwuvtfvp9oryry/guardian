@@ -7,20 +7,18 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.entity.HorseModel;
 import net.minecraft.client.render.texture.LayeredTexture;
-import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class HorseRenderer extends HorseBaseRenderer<HorseEntity> {
+public final class HorseRenderer extends HorseBaseRenderer<HorseEntity, HorseModel<HorseEntity>> {
     private static final Map<String, Identifier> ARMORED_TEXTURES = Maps.newHashMap();
 
     public HorseRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new HorseModel(), 1.1F);
+        super(entityRenderDispatcher, new HorseModel<>(), 1.1F);
     }
 
-    protected Identifier getTextureLocation(HorseBaseEntity horseBaseEntity) {
-        HorseEntity horseEntity = (HorseEntity)horseBaseEntity;
+    protected Identifier getTextureLocation(HorseEntity horseEntity) {
         String string = horseEntity.getTexture();
         Identifier identifier = ARMORED_TEXTURES.get(string);
         if (identifier == null) {

@@ -8,12 +8,13 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.particle.ItemParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.item.ItemStack;
+import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.unmapped.C_17999321;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
-public class EggEntity extends ThrownEntity {
+public class EggEntity extends C_17999321 {
     public EggEntity(World world) {
         super(EntityType.EGG, world);
     }
@@ -35,7 +36,7 @@ public class EggEntity extends ThrownEntity {
             for (int i = 0; i < 8; i++) {
                 this.world
                     .addParticle(
-                        new ItemParticleOptions(ParticleTypes.ITEM, new ItemStack(Items.EGG)),
+                        new ItemParticleOptions(ParticleTypes.ITEM, this.getStatusEffect()),
                         this.x,
                         this.y,
                         this.z,
@@ -71,6 +72,11 @@ public class EggEntity extends ThrownEntity {
             this.world.doEntityEvent(this, (byte)3);
             this.remove();
         }
+    }
+
+    @Override
+    protected Item m_05314140() {
+        return Items.EGG;
     }
 }
 

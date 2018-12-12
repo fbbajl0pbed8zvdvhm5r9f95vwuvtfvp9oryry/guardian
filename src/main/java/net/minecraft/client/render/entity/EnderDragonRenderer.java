@@ -15,7 +15,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
+public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity, EnderDragonModel> {
     public static final Identifier ENDER_CRYSTAL_BEAM_LOCATION = new Identifier("textures/entity/end_crystal/end_crystal_beam.png");
     private static final Identifier DRAGON_EXPLODING_LOCATION = new Identifier("textures/entity/enderdragon/dragon_exploding.png");
     private static final Identifier DRAGON_LOCATION = new Identifier("textures/entity/enderdragon/dragon.png");
@@ -23,7 +23,7 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
     public EnderDragonRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new EnderDragonModel(0.0F), 0.5F);
         this.addLayer(new EnderDragonEyesLayer(this));
-        this.addLayer(new EnderDragonDeathLayer());
+        this.addLayer(new EnderDragonDeathLayer(this));
     }
 
     protected void applyRotation(EnderDragonEntity enderDragonEntity, float f, float g, float h) {

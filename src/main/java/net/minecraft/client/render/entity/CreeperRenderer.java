@@ -10,11 +10,11 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class CreeperRenderer extends MobRenderer<CreeperEntity> {
+public class CreeperRenderer extends MobRenderer<CreeperEntity, CreeperModel<CreeperEntity>> {
     private static final Identifier CREEPER_LOCATION = new Identifier("textures/entity/creeper/creeper.png");
 
     public CreeperRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new CreeperModel(), 0.5F);
+        super(entityRenderDispatcher, new CreeperModel<>(), 0.5F);
         this.addLayer(new CreeperChargeLayer(this));
     }
 

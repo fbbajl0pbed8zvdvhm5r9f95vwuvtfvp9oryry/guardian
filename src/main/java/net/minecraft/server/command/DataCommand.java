@@ -153,7 +153,7 @@ public class DataCommand {
                                 CommandManager.literal("set")
                                     .then(
                                         c_96001417.m_79633592(
-                                            (commandContext, nbtCompound, nbtPath, list) -> nbtPath.getOrCreate(nbtCompound, Iterables.getLast(list).copy())
+                                            (commandContext, nbtCompound, nbtPath, list) -> nbtPath.getOrCreate(nbtCompound, Iterables.getLast(list)::copy)
                                         )
                                     )
                             )

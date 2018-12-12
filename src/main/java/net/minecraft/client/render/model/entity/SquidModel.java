@@ -7,7 +7,7 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class SquidModel extends Model {
+public class SquidModel<T extends Entity> extends Model<T> {
     private final ModelPart body;
     private final ModelPart[] tentacles = new ModelPart[8];
 
@@ -32,15 +32,15 @@ public class SquidModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         for (ModelPart modelPart : this.tentacles) {
             modelPart.rotationX = h;
         }
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.body.render(k);
 
         for (ModelPart modelPart : this.tentacles) {

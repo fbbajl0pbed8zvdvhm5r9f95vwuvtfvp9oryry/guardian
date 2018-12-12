@@ -5,10 +5,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_05340280;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 
@@ -20,8 +20,8 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
     private static final Identifier WIND_VERTICAL_LOCATION = new Identifier("textures/entity/conduit/wind_vertical.png");
     private static final Identifier OPEN_EYE_LOCATION = new Identifier("textures/entity/conduit/open_eye.png");
     private static final Identifier CLOSED_EYE_LOCATION = new Identifier("textures/entity/conduit/closed_eye.png");
-    private final Model baseModel = new ConduitRenderer.BaseModel();
-    private final Model cageModel = new ConduitRenderer.CageModel();
+    private final ConduitRenderer.BaseModel baseModel = new ConduitRenderer.BaseModel();
+    private final ConduitRenderer.CageModel cageModel = new ConduitRenderer.CageModel();
     private final ConduitRenderer.WindModel windModel = new ConduitRenderer.WindModel();
     private final ConduitRenderer.EyeModel eyeModel = new ConduitRenderer.EyeModel();
 
@@ -33,7 +33,7 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
             GlStateManager.pushMatrix();
             GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
             GlStateManager.rotate(j, 0.0F, 1.0F, 0.0F);
-            this.baseModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
+            this.baseModel.m_27851249(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
             GlStateManager.popMatrix();
         } else if (conduitBlockEntity.isActive()) {
             float k = conduitBlockEntity.getRotation(g) * (180.0F / (float)Math.PI);
@@ -44,7 +44,7 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
             GlStateManager.pushMatrix();
             GlStateManager.translate((float)d + 0.5F, (float)e + 0.3F + l * 0.2F, (float)f + 0.5F);
             GlStateManager.rotate(k, 0.5F, 1.0F, 0.5F);
-            this.cageModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
+            this.cageModel.m_79552380(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
             GlStateManager.popMatrix();
             int m = 3;
             int n = conduitBlockEntity.age / 3 % ConduitRenderer.WindModel.partCount;
@@ -55,14 +55,14 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
                     this.bindTexture(WIND_LOCATION);
                     GlStateManager.pushMatrix();
                     GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
-                    this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
+                    this.windModel.m_02364749(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
                     GlStateManager.popMatrix();
                     GlStateManager.pushMatrix();
                     GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
                     GlStateManager.scale(0.875F, 0.875F, 0.875F);
                     GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
                     GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
-                    this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
+                    this.windModel.m_02364749(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
                     GlStateManager.popMatrix();
                     break;
                 case 1:
@@ -70,14 +70,14 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
                     GlStateManager.pushMatrix();
                     GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
                     GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
-                    this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
+                    this.windModel.m_02364749(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
                     GlStateManager.popMatrix();
                     GlStateManager.pushMatrix();
                     GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
                     GlStateManager.scale(0.875F, 0.875F, 0.875F);
                     GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
                     GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
-                    this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
+                    this.windModel.m_02364749(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
                     GlStateManager.popMatrix();
                     break;
                 case 2:
@@ -85,14 +85,14 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
                     GlStateManager.pushMatrix();
                     GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
                     GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
-                    this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
+                    this.windModel.m_02364749(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
                     GlStateManager.popMatrix();
                     GlStateManager.pushMatrix();
                     GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
                     GlStateManager.scale(0.875F, 0.875F, 0.875F);
                     GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
                     GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
-                    this.windModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
+                    this.windModel.m_02364749(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
                     GlStateManager.popMatrix();
             }
 
@@ -114,7 +114,7 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
             GlStateManager.rotate(-vec2f.y, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotate(vec2f.x, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
-            this.eyeModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.083333336F);
+            this.eyeModel.m_51389879(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.083333336F);
             GlStateManager.popMatrix();
         }
 
@@ -122,65 +122,62 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
     }
 
     @Environment(EnvType.CLIENT)
-    static class BaseModel extends Model {
+    static class BaseModel extends C_05340280 {
         private final ModelPart part;
 
         public BaseModel() {
-            this.textureWidth = 32;
-            this.textureHeight = 16;
+            this.f_35376783 = 32;
+            this.f_50207596 = 16;
             this.part = new ModelPart(this, 0, 0);
             this.part.addBox(-3.0F, -3.0F, -3.0F, 6, 6, 6);
         }
 
-        @Override
-        public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        public void m_27851249(float f, float g, float h, float i, float j, float k) {
             this.part.render(k);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class CageModel extends Model {
+    static class CageModel extends C_05340280 {
         private final ModelPart part;
 
         public CageModel() {
-            this.textureWidth = 32;
-            this.textureHeight = 16;
+            this.f_35376783 = 32;
+            this.f_50207596 = 16;
             this.part = new ModelPart(this, 0, 0);
             this.part.addBox(-4.0F, -4.0F, -4.0F, 8, 8, 8);
         }
 
-        @Override
-        public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        public void m_79552380(float f, float g, float h, float i, float j, float k) {
             this.part.render(k);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class EyeModel extends Model {
+    static class EyeModel extends C_05340280 {
         private final ModelPart part;
 
         public EyeModel() {
-            this.textureWidth = 8;
-            this.textureHeight = 8;
+            this.f_35376783 = 8;
+            this.f_50207596 = 8;
             this.part = new ModelPart(this, 0, 0);
             this.part.addBox(-4.0F, -4.0F, 0.0F, 8, 8, 0, 0.01F);
         }
 
-        @Override
-        public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        public void m_51389879(float f, float g, float h, float i, float j, float k) {
             this.part.render(k);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class WindModel extends Model {
+    static class WindModel extends C_05340280 {
         public static int partCount = 22;
         private final ModelPart[] parts = new ModelPart[partCount];
         private int currentPart;
 
         public WindModel() {
-            this.textureWidth = 64;
-            this.textureHeight = 1024;
+            this.f_35376783 = 64;
+            this.f_50207596 = 1024;
 
             for (int i = 0; i < partCount; i++) {
                 this.parts[i] = new ModelPart(this, 0, 32 * i);
@@ -188,8 +185,7 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
             }
         }
 
-        @Override
-        public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        public void m_02364749(float f, float g, float h, float i, float j, float k) {
             this.parts[this.currentPart].render(k);
         }
 

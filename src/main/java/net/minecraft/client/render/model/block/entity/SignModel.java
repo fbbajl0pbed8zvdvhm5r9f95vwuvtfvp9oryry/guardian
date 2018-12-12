@@ -2,11 +2,11 @@ package net.minecraft.client.render.model.block.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.unmapped.C_05340280;
 
 @Environment(EnvType.CLIENT)
-public class SignModel extends Model {
+public class SignModel extends C_05340280 {
     private final ModelPart board = new ModelPart(this, 0, 0);
     private final ModelPart pole;
 

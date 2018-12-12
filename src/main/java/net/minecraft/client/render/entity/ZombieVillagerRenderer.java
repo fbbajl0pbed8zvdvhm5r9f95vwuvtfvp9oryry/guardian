@@ -2,41 +2,25 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.layer.ZombieVillagerArmorLayer;
+import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.model.entity.ZombieVillagerModel;
 import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.manager.ReloadableResourceManager;
+import net.minecraft.unmapped.C_70716992;
 
 @Environment(EnvType.CLIENT)
-public class ZombieVillagerRenderer extends UndeadMobRenderer<ZombieVillagerEntity> {
+public class ZombieVillagerRenderer extends UndeadMobRenderer<ZombieVillagerEntity, ZombieVillagerModel<ZombieVillagerEntity>> {
     private static final Identifier DEFAULT_LOCATION = new Identifier("textures/entity/zombie_villager/zombie_villager.png");
-    private static final Identifier FARMER_LOCATION = new Identifier("textures/entity/zombie_villager/zombie_farmer.png");
-    private static final Identifier LIBRARIAN_LOCATION = new Identifier("textures/entity/zombie_villager/zombie_librarian.png");
-    private static final Identifier PRIEST_LOCATION = new Identifier("textures/entity/zombie_villager/zombie_priest.png");
-    private static final Identifier SMITH_LOCATION = new Identifier("textures/entity/zombie_villager/zombie_smith.png");
-    private static final Identifier BUTCHER_LOCATION = new Identifier("textures/entity/zombie_villager/zombie_butcher.png");
 
-    public ZombieVillagerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new ZombieVillagerModel(), 0.5F);
-        this.addLayer(new ZombieVillagerArmorLayer(this));
+    public ZombieVillagerRenderer(EntityRenderDispatcher entityRenderDispatcher, ReloadableResourceManager reloadableResourceManager) {
+        super(entityRenderDispatcher, new ZombieVillagerModel<>(), 0.5F);
+        this.addLayer(new ArmorLayer<>(this, new ZombieVillagerModel(0.5F, true), new ZombieVillagerModel(1.0F, true)));
+        this.addLayer(new C_70716992<>(this, reloadableResourceManager, "zombie_villager"));
     }
 
     protected Identifier getTextureLocation(ZombieVillagerEntity zombieVillagerEntity) {
-        switch (zombieVillagerEntity.getProfession()) {
-            case 0:
-                return FARMER_LOCATION;
-            case 1:
-                return LIBRARIAN_LOCATION;
-            case 2:
-                return PRIEST_LOCATION;
-            case 3:
-                return SMITH_LOCATION;
-            case 4:
-                return BUTCHER_LOCATION;
-            case 5:
-            default:
-                return DEFAULT_LOCATION;
-        }
+        return DEFAULT_LOCATION;
     }
 
     protected void applyRotation(ZombieVillagerEntity zombieVillagerEntity, float f, float g, float h) {

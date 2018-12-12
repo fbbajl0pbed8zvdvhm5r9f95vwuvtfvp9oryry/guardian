@@ -8,11 +8,11 @@ import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class TurtleRenderer extends MobRenderer<TurtleEntity> {
+public class TurtleRenderer extends MobRenderer<TurtleEntity, TurtleModel<TurtleEntity>> {
     private static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/turtle/big_sea_turtle.png");
 
     public TurtleRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new TurtleModel(0.0F), 0.35F);
+        super(entityRenderDispatcher, new TurtleModel<>(0.0F), 0.35F);
     }
 
     public void render(TurtleEntity turtleEntity, double d, double e, double f, float g, float h) {

@@ -4,29 +4,26 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.unmapped.C_24501543;
 
 @Environment(EnvType.CLIENT)
-public class ItemInHandLayer implements EntityRenderLayer<LivingEntity> {
-    protected final LivingEntityRenderer<?> parent;
-
-    public ItemInHandLayer(LivingEntityRenderer<?> livingEntityRenderer) {
-        this.parent = livingEntityRenderer;
+public class ItemInHandLayer<T extends LivingEntity, M extends Model<T> & C_24501543> extends EntityRenderLayer<T, M> {
+    public ItemInHandLayer(EntityRenderLayerParent<T, M> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
-    @Override
-    public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+    public void render(T livingEntity, float f, float g, float h, float i, float j, float k, float l) {
         boolean bl = livingEntity.getMainArm() == Arm.RIGHT;
         ItemStack itemStack = bl ? livingEntity.getItemInOffHand() : livingEntity.getItemInMainHand();
         ItemStack itemStack2 = bl ? livingEntity.getItemInMainHand() : livingEntity.getItemInOffHand();
         if (!itemStack.isEmpty() || !itemStack2.isEmpty()) {
             GlStateManager.pushMatrix();
-            if (this.parent.getModel().isBaby) {
+            if (this.getModel().isBaby) {
                 float m = 0.5F;
                 GlStateManager.translate(0.0F, 0.75F, 0.0F);
                 GlStateManager.scale(0.5F, 0.5F, 0.5F);
@@ -56,7 +53,7 @@ public class ItemInHandLayer implements EntityRenderLayer<LivingEntity> {
     }
 
     protected void translateArm(Arm arm) {
-        ((HumanoidModel)this.parent.getModel()).translateArm(0.0625F, arm);
+        this.getModel().translateArm(0.0625F, arm);
     }
 
     @Override

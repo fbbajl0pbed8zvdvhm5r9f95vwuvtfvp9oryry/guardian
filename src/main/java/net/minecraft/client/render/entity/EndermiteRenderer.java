@@ -7,11 +7,11 @@ import net.minecraft.entity.living.mob.monster.EndermiteEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class EndermiteRenderer extends MobRenderer<EndermiteEntity> {
+public class EndermiteRenderer extends MobRenderer<EndermiteEntity, EndermiteModel<EndermiteEntity>> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/endermite.png");
 
     public EndermiteRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new EndermiteModel(), 0.3F);
+        super(entityRenderDispatcher, new EndermiteModel<>(), 0.3F);
     }
 
     protected float getDeathYaw(EndermiteEntity endermiteEntity) {

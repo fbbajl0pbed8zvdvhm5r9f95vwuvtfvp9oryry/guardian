@@ -34,6 +34,7 @@ public class SnowballItem extends Item {
         );
         if (!world.isClient) {
             SnowballEntity snowballEntity = new SnowballEntity(world, playerEntity);
+            snowballEntity.m_49164479(itemStack);
             snowballEntity.thrown(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 1.5F, 1.0F);
             world.addEntity(snowballEntity);
         }

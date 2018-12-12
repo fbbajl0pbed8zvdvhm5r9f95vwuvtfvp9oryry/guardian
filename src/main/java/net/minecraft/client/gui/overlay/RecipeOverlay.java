@@ -16,9 +16,9 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;
-import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_55596534;
 import net.minecraft.unmapped.C_60019681;
 import net.minecraft.util.math.MathHelper;
 
@@ -38,7 +38,7 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
     public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l, float f) {
         this.minecraft = minecraft;
         this.recipes = recipeCollection;
-        if (minecraft.player.menu instanceof FurnaceMenu) {
+        if (minecraft.player.menu instanceof C_55596534) {
             this.f_50738294 = true;
         }
 

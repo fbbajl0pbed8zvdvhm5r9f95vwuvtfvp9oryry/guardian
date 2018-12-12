@@ -54,7 +54,7 @@ public class EnchantingTableRenderer extends BlockEntityRenderer<EnchantingTable
 
         float n = MathHelper.m_59757993(g, enchantingTableBlockEntity.lastPageTurningSpeed, enchantingTableBlockEntity.pageTurningSpeed);
         GlStateManager.enableCull();
-        this.bookModel.render(null, h, l, m, n, 0.0F, 0.0625F);
+        this.bookModel.m_14592399(h, l, m, n, 0.0F, 0.0625F);
         GlStateManager.popMatrix();
     }
 }

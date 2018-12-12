@@ -4,15 +4,14 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 
 @Environment(EnvType.CLIENT)
-public class PolarBearModel extends QuadrupedModel {
+public class PolarBearModel<T extends PolarBearEntity> extends QuadrupedModel<T> {
     public PolarBearModel() {
         super(12, 0.0F);
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.f_35376783 = 128;
+        this.f_50207596 = 64;
         this.head = new ModelPart(this, 0, 0);
         this.head.addBox(-3.5F, -3.0F, -3.0F, 7, 7, 7, 0.0F);
         this.head.setPos(0.0F, 10.0F, -16.0F);
@@ -49,9 +48,8 @@ public class PolarBearModel extends QuadrupedModel {
         this.babyHeadOffset += 2.0F;
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T polarBearEntity, float f, float g, float h, float i, float j, float k) {
+        this.setup(polarBearEntity, f, g, h, i, j, k);
         if (this.isBaby) {
             float l = 2.0F;
             this.babyHeadHeightOffset = 16.0F;
@@ -80,11 +78,10 @@ public class PolarBearModel extends QuadrupedModel {
         }
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
-        float l = h - entity.ticks;
-        float m = ((PolarBearEntity)entity).getWarningAnimationProgress(l);
+    public void setup(T polarBearEntity, float f, float g, float h, float i, float j, float k) {
+        super.setup(polarBearEntity, f, g, h, i, j, k);
+        float l = h - polarBearEntity.ticks;
+        float m = polarBearEntity.getWarningAnimationProgress(l);
         m *= m;
         float n = 1.0F - m;
         this.body.rotationX = (float) (Math.PI / 2) - m * (float) Math.PI * 0.35F;

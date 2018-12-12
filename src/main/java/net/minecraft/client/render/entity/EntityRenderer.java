@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -70,7 +71,7 @@ public abstract class EntityRenderer<T extends Entity> {
     }
 
     protected boolean shouldRenderNameTag(T entity) {
-        return entity.shouldShowNameTag() && entity.hasCustomName();
+        return entity.shouldShowNameTag() && entity.m_60429993();
     }
 
     protected void renderNameTag(T entity, double d, double e, double f, String string, double g) {
@@ -316,6 +317,13 @@ public abstract class EntityRenderer<T extends Entity> {
     }
 
     public void renderSecondPass(T entity, double d, double e, double f, float g, float h) {
+    }
+
+    public void setLightColor(T entity) {
+        int i = entity.getLightLevel();
+        int j = i % 65536;
+        int k = i / 65536;
+        GLX.multiTexCoord(GLX.GL_TEXTURE1, j, k);
     }
 }
 

@@ -218,7 +218,7 @@ public abstract class StructurePiece {
             }
 
             if (BLOCKS_FOR_POST_PROCESSING.contains(blockState.getBlock())) {
-                worldAccess.getChunk(blockPos).markForPostProcessing(blockPos);
+                worldAccess.m_13730734(blockPos).markForPostProcessing(blockPos);
             }
         }
     }

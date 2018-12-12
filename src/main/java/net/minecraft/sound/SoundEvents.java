@@ -52,6 +52,7 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_BEACON_AMBIENT = m_06861784("block.beacon.ambient");
     public static final SoundEvent BLOCK_BEACON_DEACTIVATE = m_06861784("block.beacon.deactivate");
     public static final SoundEvent BLOCK_BEACON_POWER_SELECT = m_06861784("block.beacon.power_select");
+    public static final SoundEvent BLOCK_BELL_USE = m_06861784("block.bell.use");
     public static final SoundEvent ENTITY_BLAZE_AMBIENT = m_06861784("entity.blaze.ambient");
     public static final SoundEvent ENTITY_BLAZE_BURN = m_06861784("entity.blaze.burn");
     public static final SoundEvent ENTITY_BLAZE_DEATH = m_06861784("entity.blaze.death");
@@ -489,8 +490,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_RABBIT_DEATH = m_06861784("entity.rabbit.death");
     public static final SoundEvent ENTITY_RABBIT_HURT = m_06861784("entity.rabbit.hurt");
     public static final SoundEvent ENTITY_RABBIT_JUMP = m_06861784("entity.rabbit.jump");
-    public static final SoundEvent EVENT_RAID_HORN_LOCAL = m_06861784("event.raid.horn_local");
-    public static final SoundEvent EVENT_RAID_HORN_DISTANT = m_06861784("event.raid.horn_distant");
+    public static final SoundEvent EVENT_RAID_HORN = m_06861784("event.raid.horn");
     public static final SoundEvent RECORD_11 = m_06861784("music_disc.11");
     public static final SoundEvent RECORD_13 = m_06861784("music_disc.13");
     public static final SoundEvent RECORD_BLOCKS = m_06861784("music_disc.blocks");

@@ -3,12 +3,12 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BedPart;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_53340811;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
@@ -58,7 +58,7 @@ public class OcelotSitOnBlockGoal extends GoToBlockGoal {
             if (block == Blocks.CHEST) {
                 return ChestBlockEntity.getViewerCount(worldView, blockPos) < 1;
             } else {
-                return block == Blocks.FURNACE && blockState.get(FurnaceBlock.LIT)
+                return block == Blocks.FURNACE && blockState.get(C_53340811.LIT)
                     ? true
                     : block.is(BlockTags.BEDS) && blockState.get(BedBlock.PART) != BedPart.HEAD;
             }

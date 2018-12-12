@@ -4,18 +4,16 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Culler;
-import net.minecraft.client.render.entity.layer.EntityRenderLayer;
-import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.entity.ShulkerModel;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
-import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.HeadLayer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
+public class ShulkerRenderer extends MobRenderer<ShulkerEntity, ShulkerModel<ShulkerEntity>> {
     public static final Identifier DEFAULT_LOCATION = new Identifier("textures/entity/shulker/shulker.png");
     public static final Identifier[] SHULKER_LOCATIONS = new Identifier[]{
         new Identifier("textures/entity/shulker/shulker_white.png"),
@@ -37,12 +35,8 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
     };
 
     public ShulkerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new ShulkerModel(), 0.0F);
-        this.addLayer(new ShulkerRenderer.HeadLayer());
-    }
-
-    public ShulkerModel getModel() {
-        return (ShulkerModel)super.getModel();
+        super(entityRenderDispatcher, new ShulkerModel<>(), 0.0F);
+        this.addLayer(new HeadLayer(this));
     }
 
     public void render(ShulkerEntity shulkerEntity, double d, double e, double f, float g, float h) {
@@ -117,63 +111,6 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
     protected void applyScale(ShulkerEntity shulkerEntity, float f) {
         float g = 0.999F;
         GlStateManager.scale(0.999F, 0.999F, 0.999F);
-    }
-
-    @Environment(EnvType.CLIENT)
-    class HeadLayer implements EntityRenderLayer<ShulkerEntity> {
-        private HeadLayer() {
-        }
-
-        public void render(ShulkerEntity shulkerEntity, float f, float g, float h, float i, float j, float k, float l) {
-            GlStateManager.pushMatrix();
-            switch (shulkerEntity.getAttachedFace()) {
-                case DOWN:
-                default:
-                    break;
-                case EAST:
-                    GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.translate(1.0F, -1.0F, 0.0F);
-                    GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
-                    break;
-                case WEST:
-                    GlStateManager.rotate(-90.0F, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.translate(-1.0F, -1.0F, 0.0F);
-                    GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
-                    break;
-                case NORTH:
-                    GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.translate(0.0F, -1.0F, -1.0F);
-                    break;
-                case SOUTH:
-                    GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.translate(0.0F, -1.0F, 1.0F);
-                    break;
-                case UP:
-                    GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.translate(0.0F, -2.0F, 0.0F);
-            }
-
-            ModelPart modelPart = ShulkerRenderer.this.getModel().getHead();
-            modelPart.rotationY = j * (float) (Math.PI / 180.0);
-            modelPart.rotationX = k * (float) (Math.PI / 180.0);
-            DyeColor dyeColor = shulkerEntity.getColor();
-            if (dyeColor == null) {
-                ShulkerRenderer.this.bindTexture(ShulkerRenderer.DEFAULT_LOCATION);
-            } else {
-                ShulkerRenderer.this.bindTexture(ShulkerRenderer.SHULKER_LOCATIONS[dyeColor.getId()]);
-            }
-
-            modelPart.render(l);
-            GlStateManager.popMatrix();
-        }
-
-        @Override
-        public boolean colorsWhenDamaged() {
-            return false;
-        }
     }
 }
 

@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class EvokerFangsModel extends Model {
+public class EvokerFangsModel<T extends Entity> extends Model<T> {
     private final ModelPart base = new ModelPart(this, 0, 0);
     private final ModelPart upperJaw;
     private final ModelPart lowerJaw;
@@ -25,7 +25,7 @@ public class EvokerFangsModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
         float l = f * 2.0F;
         if (l > 1.0F) {
             l = 1.0F;

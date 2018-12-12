@@ -10,10 +10,9 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class SmokerBlock extends FurnaceBlock {
@@ -27,18 +26,12 @@ public class SmokerBlock extends FurnaceBlock {
     }
 
     @Override
-    public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
-    ) {
-        return false;
+    protected void m_19940242(World world, BlockPos blockPos, PlayerEntity playerEntity) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof SmokerBlockEntity) {
+            playerEntity.openChestMenu((SmokerBlockEntity)blockEntity);
+            playerEntity.incrementStat(Stats.INTERACT_WITH_SMOKER);
+        }
     }
 
     @Environment(EnvType.CLIENT)

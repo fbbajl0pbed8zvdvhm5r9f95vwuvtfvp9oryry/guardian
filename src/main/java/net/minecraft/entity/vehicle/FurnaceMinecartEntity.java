@@ -1,7 +1,6 @@
 package net.minecraft.entity.vehicle;
 
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.EntityType;
@@ -14,6 +13,7 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_53340811;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -160,7 +160,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
 
     @Override
     public BlockState getDefaultDisplayBlock() {
-        return Blocks.FURNACE.defaultState().set(FurnaceBlock.FACING, Direction.NORTH).set(FurnaceBlock.LIT, this.isLit());
+        return Blocks.FURNACE.defaultState().set(C_53340811.FACING, Direction.NORTH).set(C_53340811.LIT, this.isLit());
     }
 }
 

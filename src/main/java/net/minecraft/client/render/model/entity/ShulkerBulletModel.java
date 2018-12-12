@@ -7,12 +7,12 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class ShulkerBulletModel extends Model {
+public class ShulkerBulletModel<T extends Entity> extends Model<T> {
     private final ModelPart bullet;
 
     public ShulkerBulletModel() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.f_35376783 = 64;
+        this.f_50207596 = 32;
         this.bullet = new ModelPart(this);
         this.bullet.setTextureCoords(0, 0).addBox(-4.0F, -4.0F, -1.0F, 8, 8, 2, 0.0F);
         this.bullet.setTextureCoords(0, 10).addBox(-1.0F, -4.0F, -4.0F, 2, 8, 8, 0.0F);
@@ -21,14 +21,14 @@ public class ShulkerBulletModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.bullet.render(k);
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        super.setupAnimation(f, g, h, i, j, k, entity);
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
+        super.setup(entity, f, g, h, i, j, k);
         this.bullet.rotationY = i * (float) (Math.PI / 180.0);
         this.bullet.rotationX = j * (float) (Math.PI / 180.0);
     }

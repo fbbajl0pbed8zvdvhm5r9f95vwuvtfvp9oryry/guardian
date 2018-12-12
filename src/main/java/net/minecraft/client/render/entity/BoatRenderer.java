@@ -3,9 +3,7 @@ package net.minecraft.client.render.entity;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.BoatModel;
-import net.minecraft.client.render.model.entity.WaterEffect;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -20,7 +18,7 @@ public class BoatRenderer extends EntityRenderer<BoatEntity> {
         new Identifier("textures/entity/boat/acacia.png"),
         new Identifier("textures/entity/boat/dark_oak.png")
     };
-    protected Model model = new BoatModel();
+    protected BoatModel model = new BoatModel();
 
     public BoatRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);
@@ -85,7 +83,7 @@ public class BoatRenderer extends EntityRenderer<BoatEntity> {
         this.glTranslate(d, e, f);
         this.glRotate(boatEntity, g, h);
         this.bindTexture(boatEntity);
-        ((WaterEffect)this.model).renderSecondPass(boatEntity, h, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
+        this.model.m_40317773(boatEntity, h, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
         GlStateManager.popMatrix();
     }
 }

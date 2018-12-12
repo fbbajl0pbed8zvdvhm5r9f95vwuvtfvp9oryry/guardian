@@ -2,13 +2,12 @@ package net.minecraft.client.render.model.block.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_05340280;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class EnchantingTableBookModel extends Model {
+public class EnchantingTableBookModel extends C_05340280 {
     private final ModelPart leftCover = new ModelPart(this).setTextureCoords(0, 0).addBox(-6.0F, -5.0F, 0.0F, 6, 10, 0);
     private final ModelPart rightCover = new ModelPart(this).setTextureCoords(16, 0).addBox(0.0F, -5.0F, 0.0F, 6, 10, 0);
     private final ModelPart leftPage;
@@ -27,9 +26,8 @@ public class EnchantingTableBookModel extends Model {
         this.spine.rotationY = (float) (Math.PI / 2);
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void m_14592399(float f, float g, float h, float i, float j, float k) {
+        this.m_55715363(f, g, h, i, j, k);
         this.leftCover.render(k);
         this.rightCover.render(k);
         this.spine.render(k);
@@ -39,8 +37,7 @@ public class EnchantingTableBookModel extends Model {
         this.rightFlippingPage.render(k);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    private void m_55715363(float f, float g, float h, float i, float j, float k) {
         float l = (MathHelper.sin(f * 0.02F) * 0.1F + 1.25F) * i;
         this.leftCover.rotationY = (float) Math.PI + l;
         this.rightCover.rotationY = -l;

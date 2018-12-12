@@ -126,11 +126,6 @@ public class AnvilBlock extends FallingBlock {
         }
 
         @Override
-        public boolean hasCustomName() {
-            return false;
-        }
-
-        @Override
         public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
             return new AnvilMenu(playerInventory, this.world, this.pos, playerEntity);
         }

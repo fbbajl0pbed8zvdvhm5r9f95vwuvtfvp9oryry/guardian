@@ -1,32 +1,24 @@
 package net.minecraft.block;
 
-import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
-public class FurnaceBlock extends BlockWithBlockEntity {
+public abstract class FurnaceBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty LIT = RedstoneTorchBlock.LIT;
 
@@ -52,23 +44,14 @@ public class FurnaceBlock extends BlockWithBlockEntity {
         float g,
         float h
     ) {
-        if (world.isClient) {
-            return true;
-        }
-
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof FurnaceBlockEntity) {
-            playerEntity.openChestMenu((FurnaceBlockEntity)blockEntity);
-            playerEntity.incrementStat(Stats.FURNACE_INTERACTIONS);
+        if (!world.isClient) {
+            this.m_19940242(world, blockPos, playerEntity);
         }
 
         return true;
     }
 
-    @Override
-    public BlockEntity createBlockEntity(BlockView blockView) {
-        return new FurnaceBlockEntity();
-    }
+    protected abstract void m_19940242(World world, BlockPos blockPos, PlayerEntity playerEntity);
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
@@ -106,29 +89,6 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     @Override
     public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         return InventoryMenu.getAnalogSignal(world.getBlockEntity(blockPos));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (blockState.get(LIT)) {
-            double d = blockPos.getX() + 0.5;
-            double e = blockPos.getY();
-            double f = blockPos.getZ() + 0.5;
-            if (random.nextDouble() < 0.1) {
-                world.playSound(d, e, f, SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
-            }
-
-            Direction direction = blockState.get(FACING);
-            Direction.Axis axis = direction.getAxis();
-            double g = 0.52;
-            double h = random.nextDouble() * 0.6 - 0.3;
-            double i = axis == Direction.Axis.X ? direction.getOffsetX() * 0.52 : h;
-            double j = random.nextDouble() * 6.0 / 16.0;
-            double k = axis == Direction.Axis.Z ? direction.getOffsetZ() * 0.52 : h;
-            world.addParticle(ParticleTypes.SMOKE, d + i, e + j, f + k, 0.0, 0.0, 0.0);
-            world.addParticle(ParticleTypes.FLAME, d + i, e + j, f + k, 0.0, 0.0, 0.0);
-        }
     }
 
     @Override

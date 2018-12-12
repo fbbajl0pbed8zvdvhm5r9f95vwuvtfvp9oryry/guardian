@@ -320,12 +320,10 @@ public class C_08779115 {
                 float g = MathHelper.sqrt((vec3d2.x - vec3d.x) * (vec3d2.x - vec3d.x) + (vec3d2.z - vec3d.z) * (vec3d2.z - vec3d.z));
                 double d = vec3d.x + 13.0F / g * (vec3d2.x - vec3d.x);
                 double e = vec3d.z + 13.0F / g * (vec3d2.z - vec3d.z);
-                if (!(g <= 64.0F) && !C_21270082.m_51465624(this.f_00763404, playerEntity)) {
-                    this.f_13838785.doEvent(null, 1042, new BlockPos(d, playerEntity.y, e), 0);
-                } else {
+                if (g <= 64.0F || C_21270082.m_51465624(this.f_00763404, playerEntity)) {
                     ((ServerPlayerEntity)playerEntity)
                         .networkHandler
-                        .sendPacket(new SoundEventS2CPacket(SoundEvents.EVENT_RAID_HORN_LOCAL, SoundCategory.ANIMALS, d, playerEntity.y, e, 64.0F, 1.0F));
+                        .sendPacket(new SoundEventS2CPacket(SoundEvents.EVENT_RAID_HORN, SoundCategory.ANIMALS, d, playerEntity.y, e, 64.0F, 1.0F));
                 }
             }
         }
@@ -448,6 +446,15 @@ public class C_08779115 {
         return itemStack;
     }
 
+    public static int m_95125818(Random random, boolean bl) {
+        int i = random.nextInt(9);
+        if (i < 4 || !bl) {
+            return 1;
+        } else {
+            return i < 7 ? 2 : 3;
+        }
+    }
+
     @Nullable
     public C_53420757 m_71231646(int i) {
         return this.f_09094019.get(i);
@@ -510,6 +517,7 @@ public class C_08779115 {
         this.f_09094019.remove(i);
     }
 
+    @Nullable
     public Village m_09141564() {
         return this.f_00763404;
     }
@@ -621,10 +629,10 @@ public class C_08779115 {
 
     enum C_55819438 {
         VINDICATOR(EntityType.VINDICATION_ILLAGER, 1),
-        EVOKER(EntityType.EVOCATION_ILLAGER, 9),
+        EVOKER(EntityType.EVOCATION_ILLAGER, 10),
         PILLAGER(EntityType.PILLAGER, 1),
-        WITCH(EntityType.WITCH, 3),
-        BEAST(EntityType.ILLAGER_BEAST, 1);
+        WITCH(EntityType.WITCH, 4),
+        BEAST(EntityType.ILLAGER_BEAST, 2);
 
         private static final C_08779115.C_55819438[] f_19583992 = values();
         private final EntityType<? extends C_53420757> f_14505093;

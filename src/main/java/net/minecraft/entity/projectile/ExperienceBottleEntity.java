@@ -3,13 +3,16 @@ package net.minecraft.entity.projectile;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
+import net.minecraft.unmapped.C_17999321;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
-public class ExperienceBottleEntity extends ThrownEntity {
+public class ExperienceBottleEntity extends C_17999321 {
     public ExperienceBottleEntity(World world) {
         super(EntityType.XP_BOTTLE, world);
     }
@@ -20,6 +23,11 @@ public class ExperienceBottleEntity extends ThrownEntity {
 
     public ExperienceBottleEntity(World world, double d, double e, double f) {
         super(EntityType.XP_BOTTLE, d, e, f, world);
+    }
+
+    @Override
+    protected Item m_05314140() {
+        return Items.EXPERIENCE_BOTTLE;
     }
 
     @Override

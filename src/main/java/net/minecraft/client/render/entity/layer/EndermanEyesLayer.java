@@ -5,36 +5,37 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.entity.EndermanRenderer;
-import net.minecraft.entity.living.mob.monster.EndermanEntity;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.model.entity.EndermanModel;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class EndermanEyesLayer implements EntityRenderLayer<EndermanEntity> {
+public class EndermanEyesLayer<T extends LivingEntity> extends EntityRenderLayer<T, EndermanModel<T>> {
     private static final Identifier ENDERMAN_EYES_LOCATION = new Identifier("textures/entity/enderman/enderman_eyes.png");
-    private final EndermanRenderer parent;
 
-    public EndermanEyesLayer(EndermanRenderer endermanRenderer) {
-        this.parent = endermanRenderer;
+    public EndermanEyesLayer(EntityRenderLayerParent<T, EndermanModel<T>> entityRenderLayerParent) {
+        super(entityRenderLayerParent);
     }
 
-    public void render(EndermanEntity endermanEntity, float f, float g, float h, float i, float j, float k, float l) {
-        this.parent.bindTexture(ENDERMAN_EYES_LOCATION);
+    public void render(T livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+        this.bindTexture(ENDERMAN_EYES_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaFunc();
         GlStateManager.blendFactor(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         GlStateManager.disableLighting();
-        GlStateManager.depthMask(!endermanEntity.isInvisible());
+        GlStateManager.depthMask(!livingEntity.isInvisible());
         int m = 61680;
         int n = 61680;
         int o = 0;
         GLX.multiTexCoord(GLX.GL_TEXTURE1, 61680.0F, 0.0F);
         GlStateManager.enableLighting();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        Minecraft.getInstance().gameRenderer.resetFogColor(true);
-        this.parent.getModel().render(endermanEntity, f, g, i, j, k, l);
-        Minecraft.getInstance().gameRenderer.resetFogColor(false);
-        this.parent.setLightColor(endermanEntity);
+        GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
+        gameRenderer.resetFogColor(true);
+        this.getModel().render(livingEntity, f, g, i, j, k, l);
+        gameRenderer.resetFogColor(false);
+        this.setLightColor(livingEntity);
         GlStateManager.depthMask(true);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaFunc();

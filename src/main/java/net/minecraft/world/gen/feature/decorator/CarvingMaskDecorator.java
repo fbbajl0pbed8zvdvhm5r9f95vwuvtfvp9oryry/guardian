@@ -25,7 +25,7 @@ public class CarvingMaskDecorator extends FeatureDecorator<CarvingMaskDecoratorC
         CarvingMaskDecoratorConfiguration carvingMaskDecoratorConfiguration,
         BlockPos blockPos
     ) {
-        ChunkAccess chunkAccess = worldAccess.getChunk(blockPos);
+        ChunkAccess chunkAccess = worldAccess.m_13730734(blockPos);
         ChunkPos chunkPos = chunkAccess.getPos();
         BitSet bitSet = chunkAccess.getCarvingMask(carvingMaskDecoratorConfiguration.step);
         return IntStream.range(0, bitSet.length())

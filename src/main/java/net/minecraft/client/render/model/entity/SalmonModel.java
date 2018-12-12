@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class SalmonModel extends Model {
+public class SalmonModel<T extends Entity> extends Model<T> {
     private final ModelPart frontBody;
     private final ModelPart rearBody;
     private final ModelPart head;
@@ -19,8 +19,8 @@ public class SalmonModel extends Model {
     private final ModelPart rightSideFin;
 
     public SalmonModel() {
-        this.textureWidth = 32;
-        this.textureHeight = 32;
+        this.f_35376783 = 32;
+        this.f_50207596 = 32;
         int i = 20;
         this.frontBody = new ModelPart(this, 0, 0);
         this.frontBody.addBox(-1.5F, -2.5F, 0.0F, 3, 5, 8);
@@ -54,8 +54,8 @@ public class SalmonModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.frontBody.render(k);
         this.rearBody.render(k);
         this.head.render(k);
@@ -64,7 +64,7 @@ public class SalmonModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         float l = 1.0F;
         float m = 1.0F;
         if (!entity.isInWater()) {

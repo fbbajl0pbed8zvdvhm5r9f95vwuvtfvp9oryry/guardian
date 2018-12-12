@@ -2,23 +2,18 @@ package net.minecraft.client.render.entity.layer;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.living.LivingEntity;
 
 @Environment(EnvType.CLIENT)
-public class ArmorLayer extends AbstractArmorLayer<HumanoidModel> {
-    public ArmorLayer(LivingEntityRenderer<?> livingEntityRenderer) {
-        super(livingEntityRenderer);
+public class ArmorLayer<T extends LivingEntity, M extends Model<T>, A extends HumanoidModel<T>> extends AbstractArmorLayer<T, M, A> {
+    public ArmorLayer(EntityRenderLayerParent<T, M> entityRenderLayerParent, A humanoidModel, A humanoidModel2) {
+        super(entityRenderLayerParent, humanoidModel, humanoidModel2);
     }
 
-    @Override
-    protected void hideAll() {
-        this.innerModel = new HumanoidModel(0.5F);
-        this.outerModel = new HumanoidModel(1.0F);
-    }
-
-    protected void setVisible(HumanoidModel humanoidModel, EquipmentSlot equipmentSlot) {
+    protected void setVisible(A humanoidModel, EquipmentSlot equipmentSlot) {
         this.setInvisible(humanoidModel);
         switch (equipmentSlot) {
             case HEAD:
@@ -41,7 +36,7 @@ public class ArmorLayer extends AbstractArmorLayer<HumanoidModel> {
         }
     }
 
-    protected void setInvisible(HumanoidModel humanoidModel) {
+    protected void setInvisible(A humanoidModel) {
         humanoidModel.setVisible(false);
     }
 }

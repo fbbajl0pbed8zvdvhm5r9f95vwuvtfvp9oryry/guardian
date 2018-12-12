@@ -6,11 +6,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class OcelotModel extends Model {
+public class OcelotModel<T extends Entity> extends Model<T> {
     protected final ModelPart backLeftLeg;
     protected final ModelPart backRightLeg;
     protected final ModelPart frontLeftLeg;
@@ -22,15 +21,11 @@ public class OcelotModel extends Model {
     protected int state = 1;
 
     public OcelotModel(float f) {
-        this.setTexturePos("head.main", 0, 0);
-        this.setTexturePos("head.nose", 0, 24);
-        this.setTexturePos("head.ear1", 0, 10);
-        this.setTexturePos("head.ear2", 6, 10);
         this.head = new ModelPart(this, "head");
-        this.head.addBox("main", -2.5F, -2.0F, -3.0F, 5, 4, 5, f);
-        this.head.addBox("nose", -1.5F, 0.0F, -4.0F, 3, 2, 2, f);
-        this.head.addBox("ear1", -2.0F, -3.0F, 0.0F, 1, 1, 2, f);
-        this.head.addBox("ear2", 1.0F, -3.0F, 0.0F, 1, 1, 2, f);
+        this.head.addBox("main", -2.5F, -2.0F, -3.0F, 5, 4, 5, f, 0, 0);
+        this.head.addBox("nose", -1.5F, 0.0F, -4.0F, 3, 2, 2, f, 0, 24);
+        this.head.addBox("ear1", -2.0F, -3.0F, 0.0F, 1, 1, 2, f, 0, 10);
+        this.head.addBox("ear2", 1.0F, -3.0F, 0.0F, 1, 1, 2, f, 6, 10);
         this.head.setPos(0.0F, 15.0F, -9.0F);
         this.body = new ModelPart(this, 20, 0);
         this.body.addBox(-2.0F, 3.0F, -8.0F, 4, 16, 6, f);
@@ -57,8 +52,8 @@ public class OcelotModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         if (this.isBaby) {
             float l = 2.0F;
             GlStateManager.pushMatrix();
@@ -90,7 +85,7 @@ public class OcelotModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         this.head.rotationX = j * (float) (Math.PI / 180.0);
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         if (this.state != 3) {
@@ -116,7 +111,7 @@ public class OcelotModel extends Model {
     }
 
     @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+    public void prepare(T entity, float f, float g, float h) {
         this.body.y = 12.0F;
         this.body.z = -10.0F;
         this.head.y = 15.0F;
@@ -134,7 +129,7 @@ public class OcelotModel extends Model {
         this.backRightLeg.y = 18.0F;
         this.backRightLeg.z = 5.0F;
         this.upperTail.rotationX = 0.9F;
-        if (livingEntity.isSneaking()) {
+        if (entity.isSneaking()) {
             this.body.y++;
             this.head.y += 2.0F;
             this.upperTail.y++;
@@ -143,7 +138,7 @@ public class OcelotModel extends Model {
             this.upperTail.rotationX = (float) (Math.PI / 2);
             this.lowerTail.rotationX = (float) (Math.PI / 2);
             this.state = 0;
-        } else if (livingEntity.isSprinting()) {
+        } else if (entity.isSprinting()) {
             this.lowerTail.y = this.upperTail.y;
             this.lowerTail.z += 2.0F;
             this.upperTail.rotationX = (float) (Math.PI / 2);

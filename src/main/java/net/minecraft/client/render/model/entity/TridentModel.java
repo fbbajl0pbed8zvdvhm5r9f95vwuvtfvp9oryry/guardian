@@ -2,17 +2,17 @@ package net.minecraft.client.render.model.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.unmapped.C_05340280;
 
 @Environment(EnvType.CLIENT)
-public class TridentModel extends Model {
+public class TridentModel extends C_05340280 {
     private final ModelPart pole;
     private final ModelPart fork;
 
     public TridentModel() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.f_35376783 = 64;
+        this.f_50207596 = 64;
         this.pole = new ModelPart(this, 0, 0);
         this.pole.addBox(-6.0F, -11.0F, -2.0F, 12, 22, 1, 0.0F);
         this.fork = new ModelPart(this, 26, 0);

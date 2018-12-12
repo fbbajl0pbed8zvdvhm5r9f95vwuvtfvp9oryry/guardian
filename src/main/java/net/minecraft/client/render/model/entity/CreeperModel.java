@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class CreeperModel extends Model {
+public class CreeperModel<T extends Entity> extends Model<T> {
     private final ModelPart head;
     private final ModelPart hat;
     private final ModelPart body;
@@ -47,8 +47,8 @@ public class CreeperModel extends Model {
     }
 
     @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setup(entity, f, g, h, i, j, k);
         this.head.render(k);
         this.body.render(k);
         this.rightBackLeg.render(k);
@@ -58,7 +58,7 @@ public class CreeperModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+    public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.head.rotationX = j * (float) (Math.PI / 180.0);
         this.rightBackLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.4F * g;

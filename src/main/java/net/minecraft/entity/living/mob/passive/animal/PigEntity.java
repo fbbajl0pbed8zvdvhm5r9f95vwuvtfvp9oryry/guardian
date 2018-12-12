@@ -186,7 +186,7 @@ public class PigEntity extends AnimalEntity {
             zombiePigmanEntity.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.GOLDEN_SWORD));
             zombiePigmanEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
             zombiePigmanEntity.setNoAi(this.isNoAi());
-            if (this.hasCustomName()) {
+            if (this.m_60429993()) {
                 zombiePigmanEntity.setCustomName(this.getCustomName());
                 zombiePigmanEntity.setCustomNameVisible(this.isCustomNameVisible());
             }

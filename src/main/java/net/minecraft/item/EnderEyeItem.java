@@ -84,6 +84,7 @@ public class EnderEyeItem extends Item {
             BlockPos blockPos = world.getChunkSource().getGenerator().m_03677617(world, "Stronghold", new BlockPos(playerEntity), 100, false);
             if (blockPos != null) {
                 EnderEyeEntity enderEyeEntity = new EnderEyeEntity(world, playerEntity.x, playerEntity.y + playerEntity.height / 2.0F, playerEntity.z);
+                enderEyeEntity.m_85121498(itemStack);
                 enderEyeEntity.setTarget(blockPos);
                 world.addEntity(enderEyeEntity);
                 if (playerEntity instanceof ServerPlayerEntity) {

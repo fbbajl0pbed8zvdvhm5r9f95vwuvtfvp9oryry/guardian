@@ -5,14 +5,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class RabbitModel extends Model {
-    private final ModelPart backLeftLeg;
+public class RabbitModel<T extends RabbitEntity> extends Model<T> {
+    private final ModelPart backLeftLeg = new ModelPart(this, 26, 24);
     private final ModelPart backRightLeg;
     private final ModelPart leftHaunch;
     private final ModelPart rightHaunch;
@@ -27,11 +25,6 @@ public class RabbitModel extends Model {
     private float jumpRotation;
 
     public RabbitModel() {
-        this.setTexturePos("head.main", 0, 0);
-        this.setTexturePos("head.nose", 0, 24);
-        this.setTexturePos("head.ear1", 0, 10);
-        this.setTexturePos("head.ear2", 6, 10);
-        this.backLeftLeg = new ModelPart(this, 26, 24);
         this.backLeftLeg.addBox(-1.0F, 5.5F, -3.7F, 2, 1, 7);
         this.backLeftLeg.setPos(3.0F, 17.5F, 3.7F);
         this.backLeftLeg.flipped = true;
@@ -99,9 +92,8 @@ public class RabbitModel extends Model {
         modelPart.rotationZ = h;
     }
 
-    @Override
-    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnimation(f, g, h, i, j, k, entity);
+    public void render(T rabbitEntity, float f, float g, float h, float i, float j, float k) {
+        this.setup(rabbitEntity, f, g, h, i, j, k);
         if (this.isBaby) {
             float l = 1.5F;
             GlStateManager.pushMatrix();
@@ -144,10 +136,8 @@ public class RabbitModel extends Model {
         }
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        float l = h - entity.ticks;
-        RabbitEntity rabbitEntity = (RabbitEntity)entity;
+    public void setup(T rabbitEntity, float f, float g, float h, float i, float j, float k) {
+        float l = h - rabbitEntity.ticks;
         this.nose.rotationX = j * (float) (Math.PI / 180.0);
         this.head.rotationX = j * (float) (Math.PI / 180.0);
         this.rightEar.rotationX = j * (float) (Math.PI / 180.0);
@@ -165,10 +155,9 @@ public class RabbitModel extends Model {
         this.frontRightLeg.rotationX = (this.jumpRotation * -40.0F - 11.0F) * (float) (Math.PI / 180.0);
     }
 
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        super.prepare(livingEntity, f, g, h);
-        this.jumpRotation = MathHelper.sin(((RabbitEntity)livingEntity).getJumpCompletion(h) * (float) Math.PI);
+    public void prepare(T rabbitEntity, float f, float g, float h) {
+        super.prepare(rabbitEntity, f, g, h);
+        this.jumpRotation = MathHelper.sin(rabbitEntity.getJumpCompletion(h) * (float) Math.PI);
     }
 }
 

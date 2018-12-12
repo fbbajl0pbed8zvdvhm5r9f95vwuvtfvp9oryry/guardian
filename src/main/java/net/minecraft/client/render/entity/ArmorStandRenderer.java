@@ -14,30 +14,19 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStandEntity> {
+public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStandEntity, ArmorStandArmorModel> {
     public static final Identifier TEXTURE = new Identifier("textures/entity/armorstand/wood.png");
 
     public ArmorStandRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new ArmorStandModel(), 0.0F);
-        ArmorLayer armorLayer = new ArmorLayer(this) {
-            @Override
-            protected void hideAll() {
-                this.innerModel = new ArmorStandArmorModel(0.5F);
-                this.outerModel = new ArmorStandArmorModel(1.0F);
-            }
-        };
-        this.addLayer(armorLayer);
-        this.addLayer(new ItemInHandLayer(this));
-        this.addLayer(new ElytraLayer(this));
-        this.addLayer(new WornSkullLayer(this.getModel().head));
+        this.addLayer(new ArmorLayer<>(this, new ArmorStandArmorModel(0.5F), new ArmorStandArmorModel(1.0F)));
+        this.addLayer(new ItemInHandLayer<>(this));
+        this.addLayer(new ElytraLayer<>(this));
+        this.addLayer(new WornSkullLayer<>(this));
     }
 
     protected Identifier getTextureLocation(ArmorStandEntity armorStandEntity) {
         return TEXTURE;
-    }
-
-    public ArmorStandModel getModel() {
-        return (ArmorStandModel)super.getModel();
     }
 
     protected void applyRotation(ArmorStandEntity armorStandEntity, float f, float g, float h) {

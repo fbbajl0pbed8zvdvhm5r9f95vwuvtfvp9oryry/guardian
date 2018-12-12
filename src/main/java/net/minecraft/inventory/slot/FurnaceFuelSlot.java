@@ -1,18 +1,21 @@
 package net.minecraft.inventory.slot;
 
-import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 public class FurnaceFuelSlot extends InventorySlot {
-    public FurnaceFuelSlot(Inventory inventory, int i, int j, int k) {
+    final FurnaceMenu f_96145021;
+
+    public FurnaceFuelSlot(FurnaceMenu furnaceMenu, Inventory inventory, int i, int j, int k) {
         super(inventory, i, j, k);
+        this.f_96145021 = furnaceMenu;
     }
 
     @Override
     public boolean isItemAllowed(ItemStack itemStack) {
-        return FurnaceBlockEntity.isFuel(itemStack) || isBucket(itemStack);
+        return this.f_96145021.m_50080364(itemStack) || isBucket(itemStack);
     }
 
     @Override

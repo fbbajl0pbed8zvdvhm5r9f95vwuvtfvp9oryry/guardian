@@ -30,11 +30,13 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
+import net.minecraft.unmapped.C_01079313;
 import net.minecraft.unmapped.C_16925493;
 import net.minecraft.unmapped.C_23159014;
 import net.minecraft.unmapped.C_23548635;
 import net.minecraft.unmapped.C_23676216;
 import net.minecraft.unmapped.C_24015032;
+import net.minecraft.unmapped.C_57982389;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -230,6 +232,15 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("Y")
             .m_16651950("has_feather", this.m_04657628(Items.FEATHER))
             .m_16651950("has_flint", this.m_04657628(Items.FLINT))
+            .m_41812560(consumer);
+        C_16925493.m_28651643(Blocks.BARREL, 1)
+            .m_13762063('P', ItemTags.PLANKS)
+            .m_13762063('S', ItemTags.WOODEN_SLABS)
+            .m_40798787("PSP")
+            .m_40798787("P P")
+            .m_40798787("PSP")
+            .m_16651950("has_planks", this.m_53363402(ItemTags.PLANKS))
+            .m_16651950("has_wood_slab", this.m_53363402(ItemTags.WOODEN_SLABS))
             .m_41812560(consumer);
         C_16925493.m_82278975(Blocks.BEACON)
             .m_43077635('S', Items.NETHER_STAR)
@@ -4069,6 +4080,23 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("# #")
             .m_16651950("has_stone_slab", this.m_04657628(Blocks.STONE_SLAB))
             .m_41812560(consumer);
+        C_16925493.m_82278975(Blocks.BLAST_FURNACE)
+            .m_43077635('#', Blocks.SMOOTH_STONE)
+            .m_43077635('X', Blocks.FURNACE)
+            .m_43077635('I', Items.IRON_INGOT)
+            .m_40798787("III")
+            .m_40798787("IXI")
+            .m_40798787("###")
+            .m_16651950("has_smooth_stone", this.m_04657628(Blocks.SMOOTH_STONE))
+            .m_41812560(consumer);
+        C_16925493.m_82278975(Blocks.SMOKER)
+            .m_13762063('#', ItemTags.LOGS)
+            .m_43077635('X', Blocks.FURNACE)
+            .m_40798787(" # ")
+            .m_40798787("#X#")
+            .m_40798787(" # ")
+            .m_16651950("has_furnace", this.m_04657628(Blocks.FURNACE))
+            .m_41812560(consumer);
         C_24015032.m_58159006(RecipeSerializers.DYE_ARMOR).m_49424474(consumer, "armor_dye");
         C_24015032.m_58159006(RecipeSerializers.BANNER_DUPLICATE).m_49424474(consumer, "banner_duplicate");
         C_24015032.m_58159006(RecipeSerializers.CLONE_BOOK).m_49424474(consumer, "book_cloning");
@@ -4287,6 +4315,121 @@ public class RecipesProvider implements DataProvider {
         C_23548635.m_99865122(Ingredient.of(Blocks.YELLOW_TERRACOTTA), Blocks.YELLOW_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
             .m_39716207("has_yellow_terracotta", this.m_04657628(Blocks.YELLOW_TERRACOTTA))
             .m_10647447(consumer);
+        C_57982389.m_69026004(Ingredient.of(Blocks.IRON_ORE.asItem()), Items.IRON_INGOT, 0.7F, 100)
+            .m_54759899("has_iron_ore", this.m_04657628(Blocks.IRON_ORE.asItem()))
+            .m_54975656(consumer, "iron_ingot_from_blasting");
+        C_57982389.m_69026004(Ingredient.of(Blocks.GOLD_ORE.asItem()), Items.GOLD_INGOT, 1.0F, 100)
+            .m_54759899("has_gold_ore", this.m_04657628(Blocks.GOLD_ORE))
+            .m_54975656(consumer, "gold_ingot_from_blasting");
+        C_57982389.m_69026004(Ingredient.of(Blocks.DIAMOND_ORE.asItem()), Items.DIAMOND, 1.0F, 100)
+            .m_54759899("has_diamond_ore", this.m_04657628(Blocks.DIAMOND_ORE))
+            .m_54975656(consumer, "diamond_from_blasting");
+        C_57982389.m_69026004(Ingredient.of(Blocks.LAPIS_ORE.asItem()), Items.LAPIS_LAZULI, 0.2F, 100)
+            .m_54759899("has_lapis_ore", this.m_04657628(Blocks.LAPIS_ORE))
+            .m_54975656(consumer, "lapis_from_blasting");
+        C_57982389.m_69026004(Ingredient.of(Blocks.REDSTONE_ORE), Items.REDSTONE, 0.7F, 100)
+            .m_54759899("has_redstone_ore", this.m_04657628(Blocks.REDSTONE_ORE))
+            .m_54975656(consumer, "redstone_from_blasting");
+        C_57982389.m_69026004(Ingredient.of(Blocks.COAL_ORE.asItem()), Items.COAL, 0.1F, 100)
+            .m_54759899("has_coal_ore", this.m_04657628(Blocks.COAL_ORE))
+            .m_54975656(consumer, "coal_from_blasting");
+        C_57982389.m_69026004(Ingredient.of(Blocks.EMERALD_ORE.asItem()), Items.EMERALD, 1.0F, 100)
+            .m_54759899("has_emerald_ore", this.m_04657628(Blocks.EMERALD_ORE))
+            .m_54975656(consumer, "emerald_from_blasting");
+        C_57982389.m_69026004(Ingredient.of(Blocks.QUARTZ_ORE), Items.QUARTZ, 0.2F, 100)
+            .m_54759899("has_nether_quartz_ore", this.m_04657628(Blocks.QUARTZ_ORE))
+            .m_54975656(consumer, "quartz_from_blasting");
+        C_57982389.m_69026004(
+                Ingredient.of(
+                    Items.GOLDEN_PICKAXE,
+                    Items.GOLDEN_SHOVEL,
+                    Items.GOLDEN_AXE,
+                    Items.GOLDEN_HOE,
+                    Items.GOLDEN_SWORD,
+                    Items.GOLDEN_HELMET,
+                    Items.GOLDEN_CHESTPLATE,
+                    Items.GOLDEN_LEGGINGS,
+                    Items.GOLDEN_BOOTS,
+                    Items.GOLDEN_HORSE_ARMOR
+                ),
+                Items.GOLD_NUGGET,
+                0.1F,
+                100
+            )
+            .m_54759899("has_golden_pickaxe", this.m_04657628(Items.GOLDEN_PICKAXE))
+            .m_54759899("has_golden_shovel", this.m_04657628(Items.GOLDEN_SHOVEL))
+            .m_54759899("has_golden_axe", this.m_04657628(Items.GOLDEN_AXE))
+            .m_54759899("has_golden_hoe", this.m_04657628(Items.GOLDEN_HOE))
+            .m_54759899("has_golden_sword", this.m_04657628(Items.GOLDEN_SWORD))
+            .m_54759899("has_golden_helmet", this.m_04657628(Items.GOLDEN_HELMET))
+            .m_54759899("has_golden_chestplate", this.m_04657628(Items.GOLDEN_CHESTPLATE))
+            .m_54759899("has_golden_leggings", this.m_04657628(Items.GOLDEN_LEGGINGS))
+            .m_54759899("has_golden_boots", this.m_04657628(Items.GOLDEN_BOOTS))
+            .m_54759899("has_golden_horse_armor", this.m_04657628(Items.GOLDEN_HORSE_ARMOR))
+            .m_54975656(consumer, "gold_nugget_from_blasting");
+        C_57982389.m_69026004(
+                Ingredient.of(
+                    Items.IRON_PICKAXE,
+                    Items.IRON_SHOVEL,
+                    Items.IRON_AXE,
+                    Items.IRON_HOE,
+                    Items.IRON_SWORD,
+                    Items.IRON_HELMET,
+                    Items.IRON_CHESTPLATE,
+                    Items.IRON_LEGGINGS,
+                    Items.IRON_BOOTS,
+                    Items.IRON_HORSE_ARMOR,
+                    Items.CHAINMAIL_HELMET,
+                    Items.CHAINMAIL_CHESTPLATE,
+                    Items.CHAINMAIL_LEGGINGS,
+                    Items.CHAINMAIL_BOOTS
+                ),
+                Items.IRON_NUGGET,
+                0.1F,
+                100
+            )
+            .m_54759899("has_iron_pickaxe", this.m_04657628(Items.IRON_PICKAXE))
+            .m_54759899("has_iron_shovel", this.m_04657628(Items.IRON_SHOVEL))
+            .m_54759899("has_iron_axe", this.m_04657628(Items.IRON_AXE))
+            .m_54759899("has_iron_hoe", this.m_04657628(Items.IRON_HOE))
+            .m_54759899("has_iron_sword", this.m_04657628(Items.IRON_SWORD))
+            .m_54759899("has_iron_helmet", this.m_04657628(Items.IRON_HELMET))
+            .m_54759899("has_iron_chestplate", this.m_04657628(Items.IRON_CHESTPLATE))
+            .m_54759899("has_iron_leggings", this.m_04657628(Items.IRON_LEGGINGS))
+            .m_54759899("has_iron_boots", this.m_04657628(Items.IRON_BOOTS))
+            .m_54759899("has_iron_horse_armor", this.m_04657628(Items.IRON_HORSE_ARMOR))
+            .m_54759899("has_chainmail_helmet", this.m_04657628(Items.CHAINMAIL_HELMET))
+            .m_54759899("has_chainmail_chestplate", this.m_04657628(Items.CHAINMAIL_CHESTPLATE))
+            .m_54759899("has_chainmail_leggings", this.m_04657628(Items.CHAINMAIL_LEGGINGS))
+            .m_54759899("has_chainmail_boots", this.m_04657628(Items.CHAINMAIL_BOOTS))
+            .m_54975656(consumer, "iron_nugget_from_blasting");
+        C_01079313.m_93051507(Ingredient.of(Items.BEEF), Items.COOKED_BEEF, 0.35F, 100)
+            .m_12389717("has_beef", this.m_04657628(Items.BEEF))
+            .m_66499839(consumer, "cooked_beef_from_smoking");
+        C_01079313.m_93051507(Ingredient.of(Items.CHICKEN), Items.COOKED_CHICKEN, 0.35F, 100)
+            .m_12389717("has_chicken", this.m_04657628(Items.CHICKEN))
+            .m_66499839(consumer, "cooked_chicken_from_smoking");
+        C_01079313.m_93051507(Ingredient.of(Items.COD), Items.COOKED_COD, 0.35F, 100)
+            .m_12389717("has_cod", this.m_04657628(Items.COD))
+            .m_66499839(consumer, "cooked_cod_from_smoking");
+        C_01079313.m_93051507(Ingredient.of(Blocks.KELP), Items.DRIED_KELP, 0.1F, 100)
+            .m_12389717("has_kelp", this.m_04657628(Blocks.KELP))
+            .m_66499839(consumer, "dried_kelp_from_smoking");
+        C_01079313.m_93051507(Ingredient.of(Items.SALMON), Items.COOKED_SALMON, 0.35F, 100)
+            .m_12389717("has_salmon", this.m_04657628(Items.SALMON))
+            .m_66499839(consumer, "cooked_salmon_from_smoking");
+        C_01079313.m_93051507(Ingredient.of(Items.MUTTON), Items.COOKED_MUTTON, 0.35F, 100)
+            .m_12389717("has_mutton", this.m_04657628(Items.MUTTON))
+            .m_66499839(consumer, "cooked_mutton_from_smoking");
+        C_01079313.m_93051507(Ingredient.of(Items.PORKCHOP), Items.COOKED_PORKCHOP, 0.35F, 100)
+            .m_12389717("has_porkchop", this.m_04657628(Items.PORKCHOP))
+            .m_66499839(consumer, "cooked_porkchop_from_smoking");
+        C_01079313.m_93051507(Ingredient.of(Items.POTATO), Items.BAKED_POTATO, 0.35F, 100)
+            .m_12389717("has_potato", this.m_04657628(Items.POTATO))
+            .m_66499839(consumer, "baked_potato_from_smoking");
+        C_01079313.m_93051507(Ingredient.of(Items.RABBIT), Items.COOKED_RABBIT, 0.35F, 100)
+            .m_12389717("has_rabbit", this.m_04657628(Items.RABBIT))
+            .m_66499839(consumer, "cooked_rabbit_from_smoking");
     }
 
     private EnterBlockTrigger.Instance m_22877789(Block block) {
