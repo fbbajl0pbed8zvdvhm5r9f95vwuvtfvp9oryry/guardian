@@ -159,7 +159,7 @@ public class AdvancementWidget extends GuiElement {
         boolean bl = k + i + this.x + this.width + 26 >= this.tab.getScreen().width;
         String string = this.progress == null ? null : this.progress.getProgressText();
         int m = string == null ? 0 : this.minecraft.textRenderer.getWidth(string);
-        boolean bl2 = 113 - j - this.y - 26 <= 6 + this.description.size() * this.minecraft.textRenderer.fontHeight;
+        boolean bl2 = 113 - j - this.y - 26 <= 6 + this.description.size() * 9;
         float g = this.progress == null ? 0.0F : this.progress.getProgress();
         int n = MathHelper.floor(g * this.width);
         AdvancementStatus advancementStatus;
@@ -198,7 +198,7 @@ public class AdvancementWidget extends GuiElement {
             q = i + this.x;
         }
 
-        int s = 32 + this.description.size() * this.minecraft.textRenderer.fontHeight;
+        int s = 32 + this.description.size() * 9;
         if (!this.description.isEmpty()) {
             if (bl2) {
                 this.drawBackground(q, p + 26 - s, this.width, s, 10, 200, 26, 0, 52);
@@ -224,11 +224,11 @@ public class AdvancementWidget extends GuiElement {
 
         if (bl2) {
             for (int t = 0; t < this.description.size(); t++) {
-                this.minecraft.textRenderer.draw(this.description.get(t), q + 5, p + 26 - s + 7 + t * this.minecraft.textRenderer.fontHeight, -5592406);
+                this.minecraft.textRenderer.draw(this.description.get(t), q + 5, p + 26 - s + 7 + t * 9, -5592406);
             }
         } else {
             for (int u = 0; u < this.description.size(); u++) {
-                this.minecraft.textRenderer.draw(this.description.get(u), q + 5, j + this.y + 9 + 17 + u * this.minecraft.textRenderer.fontHeight, -5592406);
+                this.minecraft.textRenderer.draw(this.description.get(u), q + 5, j + this.y + 9 + 17 + u * 9, -5592406);
             }
         }
 

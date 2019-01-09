@@ -66,8 +66,8 @@ public class C_93239609 extends DataFix {
 
     private Dynamic<?> m_75123376(Dynamic<?> dynamic) {
         Optional<Dynamic<?>> optional = dynamic.get("ench")
-            .flatMap(Dynamic::getStream)
-            .map(stream -> stream.map(dynamicx -> dynamicx.set("id", dynamicx.createString(f_12567086.getOrDefault(dynamicx.getInt("id"), "null")))))
+            .asStreamOpt()
+            .map(stream -> stream.map(dynamicx -> dynamicx.set("id", dynamicx.createString(f_12567086.getOrDefault(dynamicx.get("id").asInt(0), "null")))))
             .map(dynamic::createList);
         if (optional.isPresent()) {
             dynamic = dynamic.remove("ench").set("Enchantments", optional.get());
@@ -76,9 +76,11 @@ public class C_93239609 extends DataFix {
         return dynamic.update(
             "StoredEnchantments",
             dynamicx -> DataFixUtils.orElse(
-                dynamicx.getStream()
+                dynamicx.asStreamOpt()
                     .map(
-                        stream -> stream.map(dynamicxx -> dynamicxx.set("id", dynamicxx.createString(f_12567086.getOrDefault(dynamicxx.getInt("id"), "null"))))
+                        stream -> stream.map(
+                            dynamicxx -> dynamicxx.set("id", dynamicxx.createString(f_12567086.getOrDefault(dynamicxx.get("id").asInt(0), "null")))
+                        )
                     )
                     .map(dynamicx::createList),
                 dynamicx

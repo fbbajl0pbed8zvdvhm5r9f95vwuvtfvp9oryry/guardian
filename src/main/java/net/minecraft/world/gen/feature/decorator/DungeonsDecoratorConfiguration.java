@@ -17,7 +17,7 @@ public class DungeonsDecoratorConfiguration implements DecoratorConfiguration {
     }
 
     public static DungeonsDecoratorConfiguration m_99542895(Dynamic<?> dynamic) {
-        int i = dynamic.getInt("chance", 0);
+        int i = dynamic.get("chance").asInt(0);
         return new DungeonsDecoratorConfiguration(i);
     }
 }

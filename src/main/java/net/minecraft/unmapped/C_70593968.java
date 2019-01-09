@@ -18,7 +18,7 @@ public class C_70593968<T> {
 
     public Stream<T> m_11038035() {
         return StreamSupport.stream(new AbstractSpliterator<T>(Long.MAX_VALUE, 0) {
-            private int f_87523351 = 0;
+            private int f_87523351;
 
             @Override
             public boolean tryAdvance(Consumer<? super T> consumer) {

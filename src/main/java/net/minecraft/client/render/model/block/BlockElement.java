@@ -64,7 +64,10 @@ public class BlockElement {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Serializer implements JsonDeserializer<BlockElement> {
+    public static class Serializer implements JsonDeserializer<BlockElement> {
+        protected Serializer() {
+        }
+
         public BlockElement deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             Vector3f vector3f = this.deserializeFrom(jsonObject);

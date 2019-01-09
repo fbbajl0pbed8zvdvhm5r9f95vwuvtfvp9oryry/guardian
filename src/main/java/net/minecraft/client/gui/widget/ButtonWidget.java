@@ -20,7 +20,7 @@ public abstract class ButtonWidget extends GuiElement implements GuiEventListene
     public int x;
     public int y;
     public String message;
-    public int id;
+    public final int id;
     public boolean active = true;
     public boolean visible = true;
     protected boolean hovered;

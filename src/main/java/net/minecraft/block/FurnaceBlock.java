@@ -63,7 +63,7 @@ public abstract class FurnaceBlock extends BlockWithBlockEntity {
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof FurnaceBlockEntity) {
-                ((FurnaceBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
+                ((FurnaceBlockEntity)blockEntity).m_62100563(itemStack.getHoverName());
             }
         }
     }

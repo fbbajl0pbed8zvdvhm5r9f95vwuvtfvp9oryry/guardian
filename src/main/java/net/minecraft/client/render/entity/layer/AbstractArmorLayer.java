@@ -21,8 +21,8 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractArmorLayer<T extends LivingEntity, M extends Model<T>, A extends Model<T>> extends EntityRenderLayer<T, M> {
     protected static final Identifier ENCHANTMENT_GLINT_TEXTURE = new Identifier("textures/misc/enchanted_item_glint.png");
-    protected A innerModel;
-    protected A outerModel;
+    protected final A innerModel;
+    protected final A outerModel;
     private float alpha = 1.0F;
     private float red = 1.0F;
     private float green = 1.0F;

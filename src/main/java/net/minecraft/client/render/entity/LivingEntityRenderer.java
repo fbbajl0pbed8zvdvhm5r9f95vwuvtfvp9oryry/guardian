@@ -40,8 +40,8 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
         dynamicTexture.upload();
     });
     protected M model;
-    protected FloatBuffer tintBuffer = MemoryTracker.createFloatBuffer(4);
-    protected List<EntityRenderLayer<T, M>> layers = Lists.newArrayList();
+    protected final FloatBuffer tintBuffer = MemoryTracker.createFloatBuffer(4);
+    protected final List<EntityRenderLayer<T, M>> layers = Lists.newArrayList();
     protected boolean solidRender;
 
     public LivingEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, M model, float f) {

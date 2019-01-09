@@ -446,7 +446,7 @@ public class OcelotEntity extends TameableEntity {
 
     static class C_10573482 extends TemptGoal {
         @Nullable
-        PlayerEntity f_70448685;
+        private PlayerEntity f_70448685;
 
         public C_10573482(PathFinderMobEntity pathFinderMobEntity, double d, Ingredient ingredient, boolean bl) {
             super(pathFinderMobEntity, d, ingredient, bl);

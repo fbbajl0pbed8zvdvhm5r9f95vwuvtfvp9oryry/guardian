@@ -18,7 +18,7 @@ public class SeaPicleConfiguration implements Configuration {
     }
 
     public static <T> SeaPicleConfiguration m_64642886(Dynamic<T> dynamic) {
-        int i = dynamic.getInt("count", 0);
+        int i = dynamic.get("count").asInt(0);
         return new SeaPicleConfiguration(i);
     }
 }

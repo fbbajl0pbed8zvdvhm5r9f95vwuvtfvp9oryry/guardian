@@ -55,7 +55,10 @@ public class BlockElementTexture {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Serializer implements JsonDeserializer<BlockElementTexture> {
+    public static class Serializer implements JsonDeserializer<BlockElementTexture> {
+        protected Serializer() {
+        }
+
         public BlockElementTexture deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             float[] fs = this.deserializeCoordinates(jsonObject);

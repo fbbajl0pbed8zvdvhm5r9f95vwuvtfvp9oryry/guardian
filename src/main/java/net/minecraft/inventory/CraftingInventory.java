@@ -5,8 +5,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
-import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 
 public class CraftingInventory implements Inventory, RecipeInputProvider {
@@ -44,11 +42,6 @@ public class CraftingInventory implements Inventory, RecipeInputProvider {
     }
 
     @Override
-    public Text getName() {
-        return new TranslatableText("container.crafting");
-    }
-
-    @Override
     public ItemStack removeItemQuietly(int i) {
         return InventoryHelper.remove(this.items, i);
     }
@@ -83,13 +76,11 @@ public class CraftingInventory implements Inventory, RecipeInputProvider {
         this.items.clear();
     }
 
-    @Override
-    public int getHeight() {
+    public int m_67861874() {
         return this.height;
     }
 
-    @Override
-    public int getWidth() {
+    public int m_20993384() {
         return this.size;
     }
 

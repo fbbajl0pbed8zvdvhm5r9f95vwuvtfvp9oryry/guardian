@@ -2,6 +2,7 @@ package net.minecraft.server.world;
 
 import java.util.concurrent.Executor;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.unmapped.C_27121018;
 import net.minecraft.unmapped.C_74621486;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
@@ -22,9 +23,10 @@ public class DemoServerWorld extends ServerWorld {
         DimensionDataStorage dimensionDataStorage,
         WorldData worldData,
         DimensionType dimensionType,
-        C_74621486 c_74621486
+        C_74621486 c_74621486,
+        C_27121018 c_27121018
     ) {
-        super(minecraftServer, executor, worldStorage, dimensionDataStorage, worldData, dimensionType, c_74621486);
+        super(minecraftServer, executor, worldStorage, dimensionDataStorage, worldData, dimensionType, c_74621486, c_27121018);
         this.data.setSettings(SETTINGS);
     }
 }

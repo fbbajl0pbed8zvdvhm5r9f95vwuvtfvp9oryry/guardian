@@ -13,7 +13,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Hopper;
 import net.minecraft.inventory.Inventory;
@@ -49,10 +48,6 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             InventoryHelper.fromNbt(nbtCompound, this.inventory);
         }
 
-        if (nbtCompound.contains("CustomName", 8)) {
-            this.setCustomName(Text.Serializer.fromJson(nbtCompound.getString("CustomName")));
-        }
-
         this.transferCooldown = nbtCompound.getInt("TransferCooldown");
     }
 
@@ -64,11 +59,6 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         }
 
         nbtCompound.putInt("TransferCooldown", this.transferCooldown);
-        Text text = this.getCustomName();
-        if (text != null) {
-            nbtCompound.putString("CustomName", Text.Serializer.toJson(text));
-        }
-
         return nbtCompound;
     }
 
@@ -93,8 +83,8 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     @Override
-    public Text getName() {
-        return this.customName != null ? this.customName : new TranslatableText("container.hopper");
+    protected Text m_68140721() {
+        return new TranslatableText("container.hopper");
     }
 
     @Override
@@ -409,7 +399,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             if (blockEntity instanceof Inventory) {
                 inventory = (Inventory)blockEntity;
                 if (inventory instanceof ChestBlockEntity && block instanceof ChestBlock) {
-                    inventory = ((ChestBlock)block).getCombinedMenuProvider(blockState, world, blockPos, true);
+                    inventory = ChestBlock.m_59853095(blockState, world, blockPos, true);
                 }
             }
         }
@@ -462,17 +452,6 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     @Override
-    public String getMenuType() {
-        return "minecraft:hopper";
-    }
-
-    @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        this.unpackLoot(playerEntity);
-        return new HopperMenu(playerInventory, this, playerEntity);
-    }
-
-    @Override
     protected DefaultedList<ItemStack> getInventory() {
         return this.inventory;
     }
@@ -491,6 +470,11 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
                 this.transferItems(() -> pickUpItem(this, (ItemEntity)entity));
             }
         }
+    }
+
+    @Override
+    protected InventoryMenu m_98062691(int i, PlayerInventory playerInventory) {
+        return new HopperMenu(i, playerInventory, this);
     }
 }
 

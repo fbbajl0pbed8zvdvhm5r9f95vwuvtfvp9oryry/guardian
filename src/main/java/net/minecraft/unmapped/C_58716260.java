@@ -155,14 +155,14 @@ public class C_58716260 extends DataFix {
                             }
 
                             return typedxx.updateTyped(
-                                opticFinder3, typedxxx -> int2ObjectMap.get(typedxxx.get(DSL.remainderFinder()).getInt("Y")).m_55320165(typedxxx)
+                                opticFinder3, typedxxx -> int2ObjectMap.get(typedxxx.get(DSL.remainderFinder()).get("Y").asInt(0)).m_55320165(typedxxx)
                             );
                         }
                     );
                     if (is[0] != 0) {
                         typed2 = typed2.update(DSL.remainderFinder(), dynamic -> {
-                            Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamic.get("UpgradeData"), dynamic.emptyMap());
-                            return dynamic.set("UpgradeData", dynamic2.set("Sides", dynamic.createByte((byte)(dynamic2.getByte("Sides") | is[0]))));
+                            Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamic.get("UpgradeData").get(), dynamic.emptyMap());
+                            return dynamic.set("UpgradeData", dynamic2.set("Sides", dynamic.createByte((byte)(dynamic2.get("Sides").asByte((byte)0) | is[0]))));
                         });
                     }
 
@@ -216,7 +216,7 @@ public class C_58716260 extends DataFix {
     }
 
     public abstract static class C_02589617 {
-        final Type<Pair<String, Dynamic<?>>> f_12647212 = DSL.named(TypeReferences.BLOCK_STATE.typeName(), DSL.remainderType());
+        private final Type<Pair<String, Dynamic<?>>> f_12647212 = DSL.named(TypeReferences.BLOCK_STATE.typeName(), DSL.remainderType());
         protected final OpticFinder<List<Pair<String, Dynamic<?>>>> f_48872025 = DSL.fieldFinder("Palette", DSL.list(this.f_12647212));
         protected final List<Dynamic<?>> f_37093738;
         protected final int f_76067675;
@@ -231,7 +231,7 @@ public class C_58716260 extends DataFix {
             Optional<List<Pair<String, Dynamic<?>>>> optional = typed.getOptional(this.f_48872025);
             this.f_37093738 = optional.<List>map(list -> list.stream().map(Pair::getSecond).collect(Collectors.toList())).orElse(ImmutableList.of());
             Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-            this.f_76067675 = dynamic.getInt("Y");
+            this.f_76067675 = dynamic.get("Y").asInt(0);
             this.m_32705239(dynamic);
         }
 
@@ -239,7 +239,7 @@ public class C_58716260 extends DataFix {
             if (this.m_55948705()) {
                 this.f_15018550 = null;
             } else {
-                long[] ls = dynamic.get("BlockStates").flatMap(Dynamic::getLongStream).get().toArray();
+                long[] ls = dynamic.get("BlockStates").asLongStreamOpt().get().toArray();
                 int i = Math.max(4, DataFixUtils.ceillog2(this.f_37093738.size()));
                 this.f_15018550 = new BitStorage(i, 4096, ls);
             }
@@ -294,11 +294,9 @@ public class C_58716260 extends DataFix {
 
             for (int i = 0; i < this.f_37093738.size(); i++) {
                 Dynamic<?> dynamic = this.f_37093738.get(i);
-                String string = dynamic.getString("Name");
+                String string = dynamic.get("Name").asString("");
                 if (C_58716260.f_58603942.containsKey(string)) {
-                    boolean bl = Objects.equals(
-                        dynamic.get("Properties").flatMap(dynamicx -> dynamicx.get("decayable")).flatMap(Dynamic::getStringValue).orElse(""), "false"
-                    );
+                    boolean bl = Objects.equals(dynamic.get("Properties").get("decayable").asString(""), "false");
                     this.f_30784814.add(i);
                     this.f_85958670.put(this.m_64610047(string, bl, 7), i);
                     this.f_37093738.set(i, this.m_53106970(dynamic, string, bl, 7));
@@ -330,19 +328,13 @@ public class C_58716260 extends DataFix {
         }
 
         private int m_96664789(int i) {
-            return this.m_70008437(i)
-                ? 0
-                : Integer.parseInt(
-                    this.f_37093738.get(i).get("Properties").flatMap(dynamic -> dynamic.get("distance")).flatMap(Dynamic::getStringValue).orElse("")
-                );
+            return this.m_70008437(i) ? 0 : Integer.parseInt(this.f_37093738.get(i).get("Properties").get("distance").asString(""));
         }
 
         private void m_56606686(int i, int j, int k) {
             Dynamic<?> dynamic = this.f_37093738.get(j);
-            String string = dynamic.getString("Name");
-            boolean bl = Objects.equals(
-                dynamic.get("Properties").flatMap(dynamicx -> dynamicx.get("persistent")).flatMap(Dynamic::getStringValue).orElse(""), "true"
-            );
+            String string = dynamic.get("Name").asString("");
+            boolean bl = Objects.equals(dynamic.get("Properties").get("persistent").asString(""), "true");
             int l = this.m_64610047(string, bl, k);
             if (!this.f_85958670.containsKey(l)) {
                 int m = this.f_37093738.size();

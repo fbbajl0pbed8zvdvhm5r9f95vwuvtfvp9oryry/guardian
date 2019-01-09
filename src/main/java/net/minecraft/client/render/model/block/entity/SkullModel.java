@@ -7,7 +7,7 @@ import net.minecraft.unmapped.C_05340280;
 
 @Environment(EnvType.CLIENT)
 public class SkullModel extends C_05340280 {
-    protected ModelPart skull;
+    protected final ModelPart skull;
 
     public SkullModel() {
         this(0, 35, 64, 64);

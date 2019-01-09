@@ -2,6 +2,7 @@ package net.minecraft.crafting.recipe;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -43,6 +44,11 @@ public interface Recipe {
     @Environment(EnvType.CLIENT)
     default String getGroup() {
         return "";
+    }
+
+    @Environment(EnvType.CLIENT)
+    default ItemStack getRecipeBlock() {
+        return new ItemStack(Blocks.CRAFTING_TABLE);
     }
 
     Identifier getId();

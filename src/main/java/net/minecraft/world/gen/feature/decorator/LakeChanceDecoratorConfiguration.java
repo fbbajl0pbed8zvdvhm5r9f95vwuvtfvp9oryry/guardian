@@ -17,7 +17,7 @@ public class LakeChanceDecoratorConfiguration implements DecoratorConfiguration 
     }
 
     public static LakeChanceDecoratorConfiguration m_91621581(Dynamic<?> dynamic) {
-        int i = dynamic.getInt("chance", 0);
+        int i = dynamic.get("chance").asInt(0);
         return new LakeChanceDecoratorConfiguration(i);
     }
 }

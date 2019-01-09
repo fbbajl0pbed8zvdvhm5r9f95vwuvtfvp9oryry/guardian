@@ -27,7 +27,7 @@ public class ModelPart {
     public boolean flipped;
     public boolean visible = true;
     public boolean invisible;
-    public List<Box> boxes = Lists.newArrayList();
+    public final List<Box> boxes = Lists.newArrayList();
     public List<ModelPart> children;
     public final String id;
     public float translateX;
@@ -64,6 +64,12 @@ public class ModelPart {
         }
 
         this.children.add(modelPart);
+    }
+
+    public void m_67659449(ModelPart modelPart) {
+        if (this.children != null) {
+            this.children.remove(modelPart);
+        }
     }
 
     public ModelPart setTextureCoords(int i, int j) {

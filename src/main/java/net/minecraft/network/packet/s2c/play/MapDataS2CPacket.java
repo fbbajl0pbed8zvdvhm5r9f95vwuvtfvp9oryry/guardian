@@ -14,6 +14,7 @@ public class MapDataS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private byte scale;
     private boolean trackingPosition;
+    private boolean f_77956460;
     private MapDecoration[] decorations;
     private int dirtyMinX;
     private int dirtyMinY;
@@ -24,10 +25,11 @@ public class MapDataS2CPacket implements Packet<ClientPlayPacketHandler> {
     public MapDataS2CPacket() {
     }
 
-    public MapDataS2CPacket(int i, byte b, boolean bl, Collection<MapDecoration> collection, byte[] bs, int j, int k, int l, int m) {
+    public MapDataS2CPacket(int i, byte b, boolean bl, boolean bl2, Collection<MapDecoration> collection, byte[] bs, int j, int k, int l, int m) {
         this.id = i;
         this.scale = b;
         this.trackingPosition = bl;
+        this.f_77956460 = bl2;
         this.decorations = collection.toArray(new MapDecoration[collection.size()]);
         this.dirtyMinX = j;
         this.dirtyMinY = k;
@@ -47,6 +49,7 @@ public class MapDataS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.id = packetByteBuf.readVarInt();
         this.scale = packetByteBuf.readByte();
         this.trackingPosition = packetByteBuf.readBoolean();
+        this.f_77956460 = packetByteBuf.readBoolean();
         this.decorations = new MapDecoration[packetByteBuf.readVarInt()];
 
         for (int i = 0; i < this.decorations.length; i++) {
@@ -74,6 +77,7 @@ public class MapDataS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeVarInt(this.id);
         packetByteBuf.writeByte(this.scale);
         packetByteBuf.writeBoolean(this.trackingPosition);
+        packetByteBuf.writeBoolean(this.f_77956460);
         packetByteBuf.writeVarInt(this.decorations.length);
 
         for (MapDecoration mapDecoration : this.decorations) {
@@ -111,6 +115,7 @@ public class MapDataS2CPacket implements Packet<ClientPlayPacketHandler> {
     public void apply(SavedMapData savedMapData) {
         savedMapData.scale = this.scale;
         savedMapData.trackingPosition = this.trackingPosition;
+        savedMapData.f_40964241 = this.f_77956460;
         savedMapData.decorations.clear();
 
         for (int i = 0; i < this.decorations.length; i++) {

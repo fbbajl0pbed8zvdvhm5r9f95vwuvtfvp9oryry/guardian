@@ -109,7 +109,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
                         ChunkPos chunkPos = this.getPotentialFeatureChunkPos(abstractChunkGenerator, worldGenRandom, j, k, m, n);
                         StructureStart structureStart = world.m_55663379(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS)
                             .getStructureStart(this.getName());
-                        if (structureStart != StructureStart.f_36001486) {
+                        if (structureStart != null && structureStart.m_42672907()) {
                             if (bl && structureStart.canBeReferenced()) {
                                 structureStart.addReference();
                                 return structureStart.getLocatePos();

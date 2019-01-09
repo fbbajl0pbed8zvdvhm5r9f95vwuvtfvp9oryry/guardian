@@ -28,9 +28,9 @@ public class C_38289922 extends DataFix {
             throw new IllegalStateException("Objective type is not what was expected.");
         } else {
             return this.fixTypeEverywhere("ObjectiveRenderTypeFix", type, dynamicOps -> pair -> pair.mapSecond(dynamic -> {
-                Optional<String> optional = dynamic.get("RenderType").flatMap(Dynamic::getStringValue);
+                Optional<String> optional = dynamic.get("RenderType").asString();
                 if (!optional.isPresent()) {
-                    String string = dynamic.getString("CriteriaName");
+                    String string = dynamic.get("CriteriaName").asString("");
                     ScoreboardCriterion.RenderType renderType = m_96449426(string);
                     return dynamic.set("RenderType", dynamic.createString(renderType.getKey()));
                 } else {

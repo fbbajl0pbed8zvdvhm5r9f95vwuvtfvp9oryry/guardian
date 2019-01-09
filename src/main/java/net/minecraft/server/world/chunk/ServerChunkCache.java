@@ -3,6 +3,7 @@ package net.minecraft.server.world.chunk;
 import com.google.common.collect.Queues;
 import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.ObjectBidirectionalIterator;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +22,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.ChunkHolder;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.unmapped.C_27121018;
 import net.minecraft.unmapped.C_41155727;
 import net.minecraft.unmapped.C_60332046;
 import net.minecraft.unmapped.C_61669465;
@@ -58,11 +60,13 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
     private boolean f_83678066 = true;
     private boolean f_11324694 = true;
 
-    public ServerChunkCache(World world, ChunkStorage chunkStorage, Executor executor, AbstractChunkGenerator<?> abstractChunkGenerator, int i) {
+    public ServerChunkCache(
+        World world, ChunkStorage chunkStorage, Executor executor, AbstractChunkGenerator<?> abstractChunkGenerator, int i, C_27121018 c_27121018
+    ) {
         this.world = world;
         this.generator = abstractChunkGenerator;
         this.f_50264301 = Thread.currentThread();
-        this.f_66201429 = new C_60332046(executor, this, this.f_19995933::add, chunkStorage, this, this.m_75338665(), this.getGenerator());
+        this.f_66201429 = new C_60332046(executor, this, this.f_19995933::add, chunkStorage, this, this.m_75338665(), this.getGenerator(), c_27121018);
         this.f_30559579 = this.f_66201429.m_77331163();
         this.f_68956462 = this.f_66201429.m_64107165();
         this.m_12981703(i);
@@ -110,20 +114,8 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
         return Math.max(Math.abs(k), Math.abs(l));
     }
 
-    public void m_38168637(int i) {
-        this.f_66201429.m_87585883(i);
-    }
-
-    public String m_60783460() {
-        return this.f_66201429.m_61725117();
-    }
-
     public int m_49309773() {
         return this.f_66201429.m_79453447();
-    }
-
-    private int m_15400596() {
-        return 33 - this.f_26066649;
     }
 
     @Nullable
@@ -300,6 +292,8 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
             int j = this.world.getGameRules().getInt("randomTickSpeed");
             BlockPos blockPos = this.world.getSpawnPoint();
             boolean bl3 = worldData.getTime() % 400L == 0L;
+            MobCategory[] mobCategorys = MobCategory.values();
+            Object2IntMap<MobCategory> object2IntMap = this.world.m_71550204();
             ObjectBidirectionalIterator<Entry<ChunkHolder>> objectBidirectionalIterator = this.f_66201429.m_35163247();
 
             while (objectBidirectionalIterator.hasNext()) {
@@ -314,13 +308,12 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
                         if (bl2 && (this.f_83678066 || this.f_11324694) && this.world.getWorldBorder().contains(worldChunk.getPos())) {
                             this.world.m_29372137().push("spawner");
 
-                            for (MobCategory mobCategory : MobCategory.values()) {
+                            for (MobCategory mobCategory : mobCategorys) {
                                 if ((!mobCategory.isPeaceful() || this.f_11324694)
                                     && (mobCategory.isPeaceful() || this.f_83678066)
                                     && (!mobCategory.isRare() || bl3)) {
                                     int k = mobCategory.getCap() * i / f_61101671;
-                                    int n = this.world.getEntityCount(mobCategory.getType(), k);
-                                    if (n <= k) {
+                                    if (object2IntMap.getInt(mobCategory) <= k) {
                                         NaturalSpawner.tick(mobCategory, this.world, worldChunk, blockPos);
                                     }
                                 }
@@ -408,7 +401,7 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
         if (bl) {
             this.f_41747219.m_58247788(l, serverPlayerEntity, bl2);
             if (!bl2) {
-                this.f_68956462.m_94138486(l, this.m_15400596(), serverPlayerEntity);
+                this.f_68956462.m_94138486(l, serverPlayerEntity);
             }
         } else {
             long m = serverPlayerEntity.m_36445792().toLong();
@@ -442,7 +435,7 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
             }
 
             if (bl && !bl2 || bl3) {
-                this.f_68956462.m_94138486(n, this.m_15400596(), serverPlayerEntity);
+                this.f_68956462.m_94138486(n, serverPlayerEntity);
             }
 
             if (!bl && bl2) {
@@ -478,8 +471,7 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
         if (j != this.f_26066649) {
             this.f_66201429.m_77213616(this.f_26066649, j);
             this.f_26066649 = j;
-            int k = this.m_15400596();
-            this.f_68956462.m_01466700(k);
+            this.f_68956462.m_01466700(j);
         }
     }
 

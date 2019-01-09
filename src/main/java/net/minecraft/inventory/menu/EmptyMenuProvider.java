@@ -1,46 +1,26 @@
 package net.minecraft.inventory.menu;
 
-import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.text.Text;
 
-@Environment(EnvType.CLIENT)
-public class EmptyMenuProvider implements MenuProvider {
-    private final String type;
+public final class EmptyMenuProvider implements NamedMenuProvider {
     private final Text name;
+    private final MenuProvider f_57791990;
 
-    public EmptyMenuProvider(String string, Text text) {
-        this.type = string;
+    public EmptyMenuProvider(MenuProvider menuProvider, Text text) {
+        this.f_57791990 = menuProvider;
         this.name = text;
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public Text getName() {
+    public Text getDisplayName() {
         return this.name;
     }
 
     @Override
-    public boolean m_60429993() {
-        return false;
-    }
-
-    @Override
-    public String getMenuType() {
-        return this.type;
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.name;
+    public InventoryMenu m_74002254(int i, PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        return this.f_57791990.m_74002254(i, playerInventory, playerEntity);
     }
 }
 

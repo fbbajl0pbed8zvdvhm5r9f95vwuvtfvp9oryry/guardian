@@ -12,7 +12,7 @@ public class C_12380576 extends C_44893374 {
     }
 
     public Dynamic<?> m_30138046(Dynamic<?> dynamic) {
-        return dynamic.set("Facing", dynamic.createByte(m_20508267(dynamic.getByte("Facing"))));
+        return dynamic.set("Facing", dynamic.createByte(m_20508267(dynamic.get("Facing").asByte((byte)0))));
     }
 
     @Override

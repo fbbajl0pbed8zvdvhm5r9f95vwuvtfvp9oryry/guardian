@@ -59,7 +59,7 @@ public class ProtoChunk implements ChunkAccess {
     private final ProtoTickList<Fluid> fluidTicks;
     private long inhabitedTime;
     private final Map<GenerationStep.Carving, BitSet> carvingMasks = Maps.newHashMap();
-    private boolean updateHeightMaps;
+    private volatile boolean updateHeightMaps;
 
     public ProtoChunk(
         int i, int j, UpgradeData upgradeData, WorldChunkSection[] worldChunkSections, ProtoTickList<Block> protoTickList, ProtoTickList<Fluid> protoTickList2
@@ -484,6 +484,7 @@ public class ProtoChunk implements ChunkAccess {
     @Override
     public void setUpdateHeightMaps(boolean bl) {
         this.updateHeightMaps = bl;
+        this.setDirty(true);
     }
 }
 

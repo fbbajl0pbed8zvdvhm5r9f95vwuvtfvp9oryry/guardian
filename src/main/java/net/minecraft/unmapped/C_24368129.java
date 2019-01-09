@@ -1,7 +1,6 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Queues;
-import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
 import java.util.List;
 import java.util.Queue;
@@ -17,29 +16,47 @@ public interface C_24368129<T, F> {
 
     boolean m_32080558();
 
-    final class C_59531186<T> implements C_24368129<Pair<Integer, T>, T> {
-        private final List<Queue<T>> f_98251000;
+    final class C_51074559 implements Runnable {
+        private final int f_27681770;
+        private final Runnable f_85375416;
+
+        public C_51074559(int i, Runnable runnable) {
+            this.f_27681770 = i;
+            this.f_85375416 = runnable;
+        }
+
+        @Override
+        public void run() {
+            this.f_85375416.run();
+        }
+
+        public int m_50038651() {
+            return this.f_27681770;
+        }
+    }
+
+    final class C_59531186 implements C_24368129<C_24368129.C_51074559, Runnable> {
+        private final List<Queue<Runnable>> f_98251000;
 
         public C_59531186(int i) {
             this.f_98251000 = IntStream.range(0, i).mapToObj(ix -> Queues.newConcurrentLinkedQueue()).collect(Collectors.toList());
         }
 
         @Nullable
-        @Override
-        public T m_22700430() {
-            for (Queue<T> queue : this.f_98251000) {
-                T object = queue.poll();
-                if (object != null) {
-                    return object;
+        public Runnable m_99085921() {
+            for (Queue<Runnable> queue : this.f_98251000) {
+                Runnable runnable = queue.poll();
+                if (runnable != null) {
+                    return runnable;
                 }
             }
 
             return null;
         }
 
-        public boolean m_12651202(Pair<Integer, T> pair) {
-            int i = pair.getFirst();
-            this.f_98251000.get(i).add(pair.getSecond());
+        public boolean m_12651202(C_24368129.C_51074559 c_51074559) {
+            int i = c_51074559.m_50038651();
+            this.f_98251000.get(i).add(c_51074559);
             return true;
         }
 

@@ -1,31 +1,46 @@
 package net.minecraft.inventory.menu;
 
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.unmapped.C_43668050;
 
 public class DispenserMenu extends InventoryMenu {
     private final Inventory inventory;
 
-    public DispenserMenu(Inventory inventory, Inventory inventory2) {
-        this.inventory = inventory2;
+    public DispenserMenu(int i, PlayerInventory playerInventory) {
+        this(i, playerInventory, new SimpleInventory(9));
+    }
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                this.addSlot(new InventorySlot(inventory2, j + i * 3, 62 + j * 18, 17 + i * 18));
+    public DispenserMenu(int i, PlayerInventory playerInventory, Inventory inventory) {
+        super(i);
+        m_81676992(inventory, 9);
+        this.inventory = inventory;
+        inventory.onOpen(playerInventory.player);
+
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 3; k++) {
+                this.addSlot(new InventorySlot(inventory, k + j * 3, 62 + k * 18, 17 + j * 18));
             }
         }
 
-        for (int k = 0; k < 3; k++) {
-            for (int l = 0; l < 9; l++) {
-                this.addSlot(new InventorySlot(inventory, l + k * 9 + 9, 8 + l * 18, 84 + k * 18));
+        for (int l = 0; l < 3; l++) {
+            for (int m = 0; m < 9; m++) {
+                this.addSlot(new InventorySlot(playerInventory, m + l * 9 + 9, 8 + m * 18, 84 + l * 18));
             }
         }
 
-        for (int m = 0; m < 9; m++) {
-            this.addSlot(new InventorySlot(inventory, m, 8 + m * 18, 142));
+        for (int n = 0; n < 9; n++) {
+            this.addSlot(new InventorySlot(playerInventory, n, 8 + n * 18, 142));
         }
+    }
+
+    @Override
+    public C_43668050<DispenserMenu> m_20734866() {
+        return C_43668050.f_18762741;
     }
 
     @Override
@@ -62,6 +77,12 @@ public class DispenserMenu extends InventoryMenu {
         }
 
         return itemStack;
+    }
+
+    @Override
+    public void close(PlayerEntity playerEntity) {
+        super.close(playerEntity);
+        this.inventory.onClose(playerEntity);
     }
 }
 

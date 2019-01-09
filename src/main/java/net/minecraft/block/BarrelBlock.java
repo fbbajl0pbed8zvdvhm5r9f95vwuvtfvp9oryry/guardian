@@ -9,6 +9,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryUtils;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
@@ -46,7 +47,7 @@ public class BarrelBlock extends BlockWithBlockEntity {
 
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof BarrelBlockEntity) {
-            playerEntity.openChestMenu((Inventory)blockEntity);
+            playerEntity.m_82890790((BarrelBlockEntity)blockEntity);
             playerEntity.incrementStat(Stats.OPEN_BARREL);
         }
 
@@ -82,9 +83,19 @@ public class BarrelBlock extends BlockWithBlockEntity {
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof BarrelBlockEntity) {
-                ((BarrelBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
+                ((BarrelBlockEntity)blockEntity).m_62100563(itemStack.getHoverName());
             }
         }
+    }
+
+    @Override
+    public boolean isAnalogSignalSource(BlockState blockState) {
+        return true;
+    }
+
+    @Override
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
+        return InventoryMenu.getAnalogSignal(world.getBlockEntity(blockPos));
     }
 
     @Override

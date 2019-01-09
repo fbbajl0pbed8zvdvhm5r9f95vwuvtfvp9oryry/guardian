@@ -141,7 +141,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity, Pla
             if (scoreboardObjective != null) {
                 ScoreboardScore scoreboardScore = scoreboard.getScore(clientPlayerEntity.getScoreboardName(), scoreboardObjective);
                 this.renderNameTag(clientPlayerEntity, scoreboardScore.get() + " " + scoreboardObjective.getDisplayName().getFormattedString(), d, e, f, 64);
-                e += this.getTextRenderer().fontHeight * 1.15F * 0.025F;
+                e += 9.0F * 1.15F * 0.025F;
             }
         }
 

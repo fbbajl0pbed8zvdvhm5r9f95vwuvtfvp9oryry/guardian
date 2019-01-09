@@ -42,8 +42,8 @@ public class VeinConfiguration implements Configuration {
     }
 
     public static VeinConfiguration m_89518825(Dynamic<?> dynamic) {
-        int i = dynamic.getInt("size", 0);
-        VeinConfiguration.C_78730165 c_78730165 = VeinConfiguration.C_78730165.m_84226367(dynamic.getString("target", ""));
+        int i = dynamic.get("size").asInt(0);
+        VeinConfiguration.C_78730165 c_78730165 = VeinConfiguration.C_78730165.m_84226367(dynamic.get("target").asString(""));
         BlockState blockState = dynamic.get("state").map(BlockState::m_49083147).orElse(Blocks.AIR.defaultState());
         return new VeinConfiguration(c_78730165, blockState, i);
     }

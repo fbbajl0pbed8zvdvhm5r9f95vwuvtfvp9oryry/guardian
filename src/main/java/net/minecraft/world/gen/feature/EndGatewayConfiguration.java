@@ -22,7 +22,7 @@ public class EndGatewayConfiguration implements Configuration {
     }
 
     public static <T> EndGatewayConfiguration m_73333532(Dynamic<T> dynamic) {
-        boolean bl = dynamic.getBoolean("exits_at_spawn", false);
+        boolean bl = dynamic.get("exits_at_spawn").asBoolean(false);
         return new EndGatewayConfiguration(bl);
     }
 }

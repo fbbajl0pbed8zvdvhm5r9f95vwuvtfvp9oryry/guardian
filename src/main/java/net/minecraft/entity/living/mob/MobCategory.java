@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.living.mob.ambient.AmbientMobEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
@@ -35,10 +36,6 @@ public enum MobCategory {
         return this.f_66017383;
     }
 
-    public Class<? extends SpawnableEntity> getType() {
-        return this.type;
-    }
-
     public int getCap() {
         return this.cap;
     }
@@ -49,6 +46,16 @@ public enum MobCategory {
 
     public boolean isRare() {
         return this.rare;
+    }
+
+    public static MobCategory m_69082814(Entity entity) {
+        for (MobCategory mobCategory : values()) {
+            if (mobCategory.type.isAssignableFrom(entity.getClass())) {
+                return mobCategory;
+            }
+        }
+
+        return MONSTER;
     }
 }
 

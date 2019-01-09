@@ -6,7 +6,6 @@ import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -99,7 +98,7 @@ public class C_63270582 implements CriterionTrigger<C_63270582.C_07911462> {
 
         public boolean m_33134868(ServerPlayerEntity serverPlayerEntity, Collection<Entity> collection, int i) {
             if (this.f_72474689.length > 0) {
-                List<Entity> list = new ArrayList<>(collection);
+                List<Entity> list = Lists.newArrayList(collection);
 
                 for (EntityPredicate entityPredicate : this.f_72474689) {
                     boolean bl = false;

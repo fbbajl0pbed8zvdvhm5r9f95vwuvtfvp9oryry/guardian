@@ -15,7 +15,7 @@ public class C_52910124 extends Screen {
     protected final Text f_66881245;
     protected final Text f_47675616;
     private final List<String> f_98062308 = Lists.newArrayList();
-    protected String f_82497030;
+    protected final String f_82497030;
     private int f_27965760;
 
     public C_52910124(Runnable runnable, Text text, Text text2) {
@@ -50,7 +50,7 @@ public class C_52910124 extends Screen {
 
         for (String string : this.f_98062308) {
             this.drawCenteredString(this.textRenderer, string, this.width / 2, k, 16777215);
-            k += this.textRenderer.fontHeight;
+            k += 9;
         }
 
         super.render(i, j, f);

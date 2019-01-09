@@ -3,30 +3,43 @@ package net.minecraft.inventory.menu;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.unmapped.C_43668050;
 
 public class HopperMenu extends InventoryMenu {
     private final Inventory inventory;
 
-    public HopperMenu(PlayerInventory playerInventory, Inventory inventory, PlayerEntity playerEntity) {
-        this.inventory = inventory;
-        inventory.onOpen(playerEntity);
-        int i = 51;
+    public HopperMenu(int i, PlayerInventory playerInventory) {
+        this(i, playerInventory, new SimpleInventory(5));
+    }
 
-        for (int j = 0; j < inventory.getSize(); j++) {
-            this.addSlot(new InventorySlot(inventory, j, 44 + j * 18, 20));
+    public HopperMenu(int i, PlayerInventory playerInventory, Inventory inventory) {
+        super(i);
+        this.inventory = inventory;
+        m_81676992(inventory, 5);
+        inventory.onOpen(playerInventory.player);
+        int j = 51;
+
+        for (int k = 0; k < 5; k++) {
+            this.addSlot(new InventorySlot(inventory, k, 44 + k * 18, 20));
         }
 
-        for (int k = 0; k < 3; k++) {
-            for (int l = 0; l < 9; l++) {
-                this.addSlot(new InventorySlot(playerInventory, l + k * 9 + 9, 8 + l * 18, k * 18 + 51));
+        for (int l = 0; l < 3; l++) {
+            for (int m = 0; m < 9; m++) {
+                this.addSlot(new InventorySlot(playerInventory, m + l * 9 + 9, 8 + m * 18, l * 18 + 51));
             }
         }
 
-        for (int m = 0; m < 9; m++) {
-            this.addSlot(new InventorySlot(playerInventory, m, 8 + m * 18, 109));
+        for (int n = 0; n < 9; n++) {
+            this.addSlot(new InventorySlot(playerInventory, n, 8 + n * 18, 109));
         }
+    }
+
+    @Override
+    public C_43668050<HopperMenu> m_20734866() {
+        return C_43668050.f_12105748;
     }
 
     @Override

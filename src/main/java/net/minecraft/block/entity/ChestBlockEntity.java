@@ -63,9 +63,8 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
     }
 
     @Override
-    public Text getName() {
-        Text text = this.getCustomName();
-        return text != null ? text : new TranslatableText("container.chest");
+    protected Text m_68140721() {
+        return new TranslatableText("container.chest");
     }
 
     @Override
@@ -75,10 +74,6 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
         if (!this.readLootTable(nbtCompound)) {
             InventoryHelper.fromNbt(nbtCompound, this.inventory);
         }
-
-        if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
-        }
     }
 
     @Override
@@ -86,11 +81,6 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
         super.writeNbt(nbtCompound);
         if (!this.writeLootTable(nbtCompound)) {
             InventoryHelper.toNbt(nbtCompound, this.inventory);
-        }
-
-        Text text = this.getCustomName();
-        if (text != null) {
-            nbtCompound.putString("CustomName", Text.Serializer.toJson(text));
         }
 
         return nbtCompound;
@@ -201,17 +191,6 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
     }
 
     @Override
-    public String getMenuType() {
-        return "minecraft:chest";
-    }
-
-    @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        this.unpackLoot(playerEntity);
-        return new ChestMenu(playerInventory, this, playerEntity);
-    }
-
-    @Override
     protected DefaultedList<ItemStack> getInventory() {
         return this.inventory;
     }
@@ -243,6 +222,11 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
         DefaultedList<ItemStack> defaultedList = chestBlockEntity.getInventory();
         chestBlockEntity.setInventory(chestBlockEntity2.getInventory());
         chestBlockEntity2.setInventory(defaultedList);
+    }
+
+    @Override
+    protected InventoryMenu m_98062691(int i, PlayerInventory playerInventory) {
+        return new ChestMenu.C_57900379(i, playerInventory, this);
     }
 }
 

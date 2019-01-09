@@ -33,9 +33,9 @@ public class NoiseDecoratorConfiguration implements DecoratorConfiguration {
     }
 
     public static NoiseDecoratorConfiguration m_71119109(Dynamic<?> dynamic) {
-        double d = dynamic.getDouble("noise_level", 0.0);
-        int i = dynamic.getInt("below_noise", 0);
-        int j = dynamic.getInt("above_noise", 0);
+        double d = dynamic.get("noise_level").asDouble(0.0);
+        int i = dynamic.get("below_noise").asInt(0);
+        int j = dynamic.get("above_noise").asInt(0);
         return new NoiseDecoratorConfiguration(d, i, j);
     }
 }

@@ -42,15 +42,15 @@ public class C_51231156 extends DataFix {
                     typedx -> {
                         Optional<? extends Stream<? extends Dynamic<?>>> optional = typedx.getOptionalTyped(opticFinder2)
                             .map(Typed::write)
-                            .flatMap(Dynamic::getStream);
+                            .flatMap(Dynamic::asStreamOpt);
                         Dynamic<?> dynamic = typedx.get(DSL.remainderFinder());
-                        boolean bl = dynamic.getBoolean("TerrainPopulated")
-                            && (!dynamic.get("LightPopulated").flatMap(Dynamic::getNumberValue).isPresent() || dynamic.getBoolean("LightPopulated"));
+                        boolean bl = dynamic.get("TerrainPopulated").asBoolean(false)
+                            && (!dynamic.get("LightPopulated").asNumber().isPresent() || dynamic.get("LightPopulated").asBoolean(false));
                         dynamic = dynamic.set("Status", dynamic.createString(bl ? "mobs_spawned" : "empty"));
                         dynamic = dynamic.set("hasLegacyStructureData", dynamic.createBoolean(true));
                         Dynamic<?> dynamic3;
                         if (bl) {
-                            Optional<ByteBuffer> optional2 = dynamic.get("Biomes").flatMap(Dynamic::getByteBuffer);
+                            Optional<ByteBuffer> optional2 = dynamic.get("Biomes").asByteBufferOpt();
                             if (optional2.isPresent()) {
                                 ByteBuffer byteBuffer = optional2.get();
                                 int[] is = new int[256];
@@ -68,9 +68,9 @@ public class C_51231156 extends DataFix {
                             List<Dynamic<?>> list = IntStream.range(0, 16).mapToObj(ix -> dynamic2.createList(Stream.empty())).collect(Collectors.toList());
                             if (optional.isPresent()) {
                                 optional.get().forEach(dynamic2x -> {
-                                    int ix = dynamic2x.getInt("x");
-                                    int j = dynamic2x.getInt("y");
-                                    int k = dynamic2x.getInt("z");
+                                    int ix = dynamic2x.get("x").asInt(0);
+                                    int j = dynamic2x.get("y").asInt(0);
+                                    int k = dynamic2x.get("z").asInt(0);
                                     short s = m_05050269(ix, j, k);
                                     list.set(j >> 4, list.get(j >> 4).merge(dynamic2.createShort(s)));
                                 });

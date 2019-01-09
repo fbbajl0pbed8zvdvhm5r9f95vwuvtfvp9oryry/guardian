@@ -418,7 +418,7 @@ public class C_37931705 extends DataFix {
 
             Typed<?> typed2 = typed;
             Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-            int i = dynamic.getInt("Damage");
+            int i = dynamic.get("Damage").asInt(0);
             String string = m_24001424(optional.get().getSecond(), i);
             if (string != null) {
                 typed2 = typed2.set(opticFinder, Pair.of(TypeReferences.ITEM_NAME.typeName(), string));

@@ -16,6 +16,7 @@ import net.minecraft.unmapped.C_02338495;
 import net.minecraft.unmapped.C_04040474;
 import net.minecraft.unmapped.C_04409523;
 import net.minecraft.unmapped.C_04470497;
+import net.minecraft.unmapped.C_04729657;
 import net.minecraft.unmapped.C_05024358;
 import net.minecraft.unmapped.C_05446286;
 import net.minecraft.unmapped.C_06708521;
@@ -43,6 +44,7 @@ import net.minecraft.unmapped.C_23486015;
 import net.minecraft.unmapped.C_25682980;
 import net.minecraft.unmapped.C_25934614;
 import net.minecraft.unmapped.C_26584199;
+import net.minecraft.unmapped.C_26920927;
 import net.minecraft.unmapped.C_27908529;
 import net.minecraft.unmapped.C_27997083;
 import net.minecraft.unmapped.C_28155456;
@@ -483,6 +485,9 @@ public class DataFixes {
         Schema schema85 = dataFixerBuilder.addSchema(1918, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_99328020(schema85, "minecraft:villager"));
         dataFixerBuilder.addFixer(new C_99328020(schema85, "minecraft:zombie_villager"));
+        Schema schema86 = dataFixerBuilder.addSchema(1920, C_04729657::new);
+        dataFixerBuilder.addFixer(new C_26920927(schema86, false));
+        dataFixerBuilder.addFixer(new C_08277653(schema86, "Add campfire", TypeReferences.BLOCK_ENTITY));
     }
 }
 

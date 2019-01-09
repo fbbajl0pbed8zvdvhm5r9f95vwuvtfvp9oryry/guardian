@@ -51,7 +51,7 @@ public class SignTextStrictJsonFix extends C_44893374 {
     }
 
     private Dynamic<?> fixLine(Dynamic<?> dynamic, String string) {
-        String string2 = dynamic.getString(string);
+        String string2 = dynamic.get(string).asString("");
         Text text = null;
         if (!"null".equals(string2) && !StringUtils.isEmpty(string2)) {
             if (string2.charAt(0) == '"' && string2.charAt(string2.length() - 1) == '"'

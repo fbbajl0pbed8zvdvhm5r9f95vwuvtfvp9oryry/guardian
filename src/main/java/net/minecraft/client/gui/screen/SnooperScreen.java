@@ -92,7 +92,7 @@ public class SnooperScreen extends Screen {
 
         for (String string : this.description) {
             this.drawCenteredString(this.textRenderer, string, this.width / 2, k, 8421504);
-            k += this.textRenderer.fontHeight;
+            k += 9;
         }
 
         super.render(i, j, f);
@@ -101,14 +101,7 @@ public class SnooperScreen extends Screen {
     @Environment(EnvType.CLIENT)
     class SnooperListWidget extends ListWidget {
         public SnooperListWidget() {
-            super(
-                SnooperScreen.this.minecraft,
-                SnooperScreen.this.width,
-                SnooperScreen.this.height,
-                80,
-                SnooperScreen.this.height - 40,
-                SnooperScreen.this.textRenderer.fontHeight + 1
-            );
+            super(SnooperScreen.this.minecraft, SnooperScreen.this.width, SnooperScreen.this.height, 80, SnooperScreen.this.height - 40, 9 + 1);
         }
 
         @Override

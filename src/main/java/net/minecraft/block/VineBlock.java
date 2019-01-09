@@ -94,7 +94,7 @@ public class VineBlock extends Block {
         }
 
         BlockPos blockPos2 = blockPos.offset(direction);
-        if (this.canGrowOn(blockView, blockPos2, direction)) {
+        if (canGrowOn(blockView, blockPos2, direction)) {
             return true;
         }
 
@@ -107,7 +107,7 @@ public class VineBlock extends Block {
         return blockState.getBlock() == this && blockState.get(booleanProperty);
     }
 
-    private boolean canGrowOn(BlockView blockView, BlockPos blockPos, Direction direction) {
+    public static boolean canGrowOn(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockState blockState = blockView.getBlockState(blockPos);
         return Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), direction.getOpposite()) && !canGrowOn(blockState.getBlock());
     }
@@ -127,7 +127,7 @@ public class VineBlock extends Block {
     private BlockState updateConnections(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
         if (blockState.get(UP)) {
-            blockState = blockState.set(UP, this.canGrowOn(blockView, blockPos2, Direction.DOWN));
+            blockState = blockState.set(UP, canGrowOn(blockView, blockPos2, Direction.DOWN));
         }
 
         BlockState blockState2 = null;
@@ -188,21 +188,21 @@ public class VineBlock extends Block {
                             boolean bl2 = blockState.get(getPropertyForDirection(direction3));
                             BlockPos blockPos4 = blockPos3.offset(direction2);
                             BlockPos blockPos5 = blockPos3.offset(direction3);
-                            if (bl && this.canGrowOn(world, blockPos4, direction2)) {
+                            if (bl && canGrowOn(world, blockPos4, direction2)) {
                                 world.setBlockState(blockPos3, this.defaultState().set(getPropertyForDirection(direction2), true), 2);
-                            } else if (bl2 && this.canGrowOn(world, blockPos5, direction3)) {
+                            } else if (bl2 && canGrowOn(world, blockPos5, direction3)) {
                                 world.setBlockState(blockPos3, this.defaultState().set(getPropertyForDirection(direction3), true), 2);
                             } else {
                                 Direction direction4 = direction.getOpposite();
-                                if (bl && world.isAir(blockPos4) && this.canGrowOn(world, blockPos.offset(direction2), direction4)) {
+                                if (bl && world.isAir(blockPos4) && canGrowOn(world, blockPos.offset(direction2), direction4)) {
                                     world.setBlockState(blockPos4, this.defaultState().set(getPropertyForDirection(direction4), true), 2);
-                                } else if (bl2 && world.isAir(blockPos5) && this.canGrowOn(world, blockPos.offset(direction3), direction4)) {
+                                } else if (bl2 && world.isAir(blockPos5) && canGrowOn(world, blockPos.offset(direction3), direction4)) {
                                     world.setBlockState(blockPos5, this.defaultState().set(getPropertyForDirection(direction4), true), 2);
-                                } else if (world.random.nextFloat() < 0.05 && this.canGrowOn(world, blockPos3.up(), Direction.UP)) {
+                                } else if (world.random.nextFloat() < 0.05 && canGrowOn(world, blockPos3.up(), Direction.UP)) {
                                     world.setBlockState(blockPos3, this.defaultState().set(UP, true), 2);
                                 }
                             }
-                        } else if (this.canGrowOn(world, blockPos3, direction)) {
+                        } else if (canGrowOn(world, blockPos3, direction)) {
                             world.setBlockState(blockPos, blockState.set(getPropertyForDirection(direction), true), 2);
                         }
                     }
@@ -221,7 +221,7 @@ public class VineBlock extends Block {
                             BlockState blockState4 = blockState;
 
                             for (Direction direction5 : Direction.Plane.HORIZONTAL) {
-                                if (random.nextBoolean() || !this.canGrowOn(world, blockPos2.offset(direction5), Direction.UP)) {
+                                if (random.nextBoolean() || !canGrowOn(world, blockPos2.offset(direction5), Direction.UP)) {
                                     blockState4 = blockState4.set(getPropertyForDirection(direction5), false);
                                 }
                             }

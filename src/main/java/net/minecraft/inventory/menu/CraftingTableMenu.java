@@ -13,42 +13,50 @@ import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.unmapped.C_43668050;
+import net.minecraft.unmapped.C_69568211;
 
-public class CraftingTableMenu extends AbstractRecipeMenu {
-    public CraftingInventory inventory = new CraftingInventory(this, 3, 3);
-    public ResultInventory resultInventory = new ResultInventory();
-    private final World world;
-    private final BlockPos pos;
+public class CraftingTableMenu extends AbstractRecipeMenu<CraftingTableMenu> {
+    private final CraftingInventory inventory = new CraftingInventory(this, 3, 3);
+    private final ResultInventory resultInventory = new ResultInventory();
+    private final C_69568211 world;
     private final PlayerEntity player;
 
-    public CraftingTableMenu(PlayerInventory playerInventory, World world, BlockPos blockPos) {
-        this.world = world;
-        this.pos = blockPos;
+    public CraftingTableMenu(int i, PlayerInventory playerInventory) {
+        this(i, playerInventory, C_69568211.f_60482895);
+    }
+
+    public CraftingTableMenu(int i, PlayerInventory playerInventory, C_69568211 c_69568211) {
+        super(i);
+        this.world = c_69568211;
         this.player = playerInventory.player;
         this.addSlot(new CraftingResultSlot(playerInventory.player, this.inventory, this.resultInventory, 0, 124, 35));
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                this.addSlot(new InventorySlot(this.inventory, j + i * 3, 30 + j * 18, 17 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 3; k++) {
+                this.addSlot(new InventorySlot(this.inventory, k + j * 3, 30 + k * 18, 17 + j * 18));
             }
         }
 
-        for (int k = 0; k < 3; k++) {
-            for (int l = 0; l < 9; l++) {
-                this.addSlot(new InventorySlot(playerInventory, l + k * 9 + 9, 8 + l * 18, 84 + k * 18));
+        for (int l = 0; l < 3; l++) {
+            for (int m = 0; m < 9; m++) {
+                this.addSlot(new InventorySlot(playerInventory, m + l * 9 + 9, 8 + m * 18, 84 + l * 18));
             }
         }
 
-        for (int m = 0; m < 9; m++) {
-            this.addSlot(new InventorySlot(playerInventory, m, 8 + m * 18, 142));
+        for (int n = 0; n < 9; n++) {
+            this.addSlot(new InventorySlot(playerInventory, n, 8 + n * 18, 142));
         }
     }
 
     @Override
+    public C_43668050<CraftingTableMenu> m_20734866() {
+        return C_43668050.f_59305305;
+    }
+
+    @Override
     public void onContentsChanged(Inventory inventory) {
-        this.updateCraftingMenuSlot(this.world, this.player, this.inventory, this.resultInventory);
+        this.world.m_37657725((world, blockPos) -> this.updateCraftingMenuSlot(world, this.player, this.inventory, this.resultInventory));
     }
 
     @Override
@@ -70,16 +78,18 @@ public class CraftingTableMenu extends AbstractRecipeMenu {
     @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
-        if (!this.world.isClient) {
-            this.dropAll(playerEntity, this.world, this.inventory);
-        }
+        this.world.m_37657725((world, blockPos) -> this.dropAll(playerEntity, world, this.inventory));
     }
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return this.world.getBlockState(this.pos).getBlock() != Blocks.CRAFTING_TABLE
-            ? false
-            : playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
+        return this.world
+            .m_16477879(
+                (world, blockPos) -> world.getBlockState(blockPos).getBlock() != Blocks.CRAFTING_TABLE
+                    ? false
+                    : playerEntity.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
+                true
+            );
     }
 
     @Override
@@ -90,7 +100,7 @@ public class CraftingTableMenu extends AbstractRecipeMenu {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
             if (i == 0) {
-                itemStack2.getItem().onResult(itemStack2, this.world, playerEntity);
+                this.world.m_37657725((world, blockPos) -> itemStack2.getItem().onResult(itemStack2, world, playerEntity));
                 if (!this.moveItem(itemStack2, 10, 46, true)) {
                     return ItemStack.EMPTY;
                 }
@@ -139,12 +149,12 @@ public class CraftingTableMenu extends AbstractRecipeMenu {
 
     @Override
     public int getCraftingWidth() {
-        return this.inventory.getWidth();
+        return this.inventory.m_20993384();
     }
 
     @Override
     public int getCraftingHeight() {
-        return this.inventory.getHeight();
+        return this.inventory.m_67861874();
     }
 
     @Environment(EnvType.CLIENT)

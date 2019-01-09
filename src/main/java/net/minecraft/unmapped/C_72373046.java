@@ -31,8 +31,8 @@ public class C_72373046 implements Configuration {
     }
 
     public static <T> C_72373046 m_91934699(Dynamic<T> dynamic) {
-        String string = dynamic.getString("start_pool");
-        int i = dynamic.getInt("size", 6);
+        String string = dynamic.get("start_pool").asString("");
+        int i = dynamic.get("size").asInt(6);
         return new C_72373046(string, i);
     }
 }

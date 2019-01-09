@@ -48,6 +48,9 @@ public class DataCommand {
     private static final DynamicCommandExceptionType f_27653618 = new DynamicCommandExceptionType(
         object -> new TranslatableText("commands.data.modify.expected_object", object)
     );
+    private static final DynamicCommandExceptionType f_70670793 = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.data.modify.invalid_index", object)
+    );
     public static final List<Function<String, DataCommand.DataSource>> f_14491126 = ImmutableList.of(EntityDataAccess.SOURCE, BlockDataAccess.SOURCE);
     public static final List<DataCommand.DataSource> f_65499145 = f_14491126.stream()
         .map(function -> function.apply("target"))
@@ -117,37 +120,20 @@ public class DataCommand {
                         (argumentBuilder, c_96001417) -> argumentBuilder.then(
                                 CommandManager.literal("insert")
                                     .then(
-                                        CommandManager.literal("before")
-                                            .then(
-                                                CommandManager.argument("index", IntegerArgumentType.integer())
-                                                    .then(c_96001417.m_79633592((commandContext, nbtCompound, nbtPath, list) -> {
-                                                        int i = IntegerArgumentType.getInteger(commandContext, "index");
-                                                        return m_42833277(i, false, nbtCompound, nbtPath, list);
-                                                    }))
-                                            )
-                                    )
-                                    .then(
-                                        CommandManager.literal("after")
-                                            .then(
-                                                CommandManager.argument("index", IntegerArgumentType.integer())
-                                                    .then(c_96001417.m_79633592((commandContext, nbtCompound, nbtPath, list) -> {
-                                                        int i = IntegerArgumentType.getInteger(commandContext, "index");
-                                                        return m_42833277(i, true, nbtCompound, nbtPath, list);
-                                                    }))
-                                            )
+                                        CommandManager.argument("index", IntegerArgumentType.integer())
+                                            .then(c_96001417.m_79633592((commandContext, nbtCompound, nbtPath, list) -> {
+                                                int i = IntegerArgumentType.getInteger(commandContext, "index");
+                                                return m_42833277(i, nbtCompound, nbtPath, list);
+                                            }))
                                     )
                             )
                             .then(
                                 CommandManager.literal("prepend")
-                                    .then(
-                                        c_96001417.m_79633592((commandContext, nbtCompound, nbtPath, list) -> m_42833277(0, false, nbtCompound, nbtPath, list))
-                                    )
+                                    .then(c_96001417.m_79633592((commandContext, nbtCompound, nbtPath, list) -> m_42833277(0, nbtCompound, nbtPath, list)))
                             )
                             .then(
                                 CommandManager.literal("append")
-                                    .then(
-                                        c_96001417.m_79633592((commandContext, nbtCompound, nbtPath, list) -> m_42833277(-1, true, nbtCompound, nbtPath, list))
-                                    )
+                                    .then(c_96001417.m_79633592((commandContext, nbtCompound, nbtPath, list) -> m_42833277(-1, nbtCompound, nbtPath, list)))
                             )
                             .then(
                                 CommandManager.literal("set")
@@ -185,7 +171,7 @@ public class DataCommand {
         commandDispatcher.register(literalArgumentBuilder);
     }
 
-    public static int m_42833277(int i, boolean bl, NbtCompound nbtCompound, NbtPathArgument.NbtPath nbtPath, List<NbtElement> list) throws CommandSyntaxException {
+    public static int m_42833277(int i, NbtCompound nbtCompound, NbtPathArgument.NbtPath nbtPath, List<NbtElement> list) throws CommandSyntaxException {
         Collection<NbtElement> collection = nbtPath.m_37868442(nbtCompound, NbtList::new);
 
         for (NbtElement nbtElement : collection) {
@@ -194,10 +180,16 @@ public class DataCommand {
             }
 
             NbtCollection<?> nbtCollection = (NbtCollection<?>)nbtElement;
-            int j = (i < 0 ? nbtCollection.size() + i : i) + (bl ? 1 : 0);
+            int j = i < 0 ? nbtCollection.size() + i + 1 : i;
 
             for (NbtElement nbtElement2 : list) {
-                nbtCollection.addUnchecked(j, nbtElement2.copy());
+                try {
+                    nbtCollection.addUnchecked(j, nbtElement2.copy());
+                } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
+                    throw f_70670793.create(j);
+                }
+
+                j++;
             }
         }
 

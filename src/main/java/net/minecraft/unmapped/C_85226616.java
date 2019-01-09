@@ -4,15 +4,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.inventory.menu.FurnaceScreen;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public class C_85226616 extends FurnaceScreen {
+public class C_85226616 extends FurnaceScreen<C_15220194> {
     private static final Identifier f_32047657 = new Identifier("textures/gui/container/blast_furnace.png");
 
-    public C_85226616(PlayerInventory playerInventory, Inventory inventory) {
-        super(new C_15220194(playerInventory, inventory), new C_28357396(), playerInventory, inventory);
+    public C_85226616(C_15220194 c_15220194, PlayerInventory playerInventory, Text text) {
+        super(c_15220194, new C_28357396(), playerInventory, text);
     }
 
     @Override

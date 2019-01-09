@@ -1,11 +1,10 @@
 package net.minecraft.world.gen.structure;
 
-import com.google.common.collect.Lists;
 import com.mojang.datafixers.Dynamic;
-import java.util.List;
 import java.util.Random;
 import java.util.function.Function;
-import net.minecraft.entity.EntityType;
+import net.minecraft.unmapped.C_14859655;
+import net.minecraft.unmapped.C_72373046;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.biome.Biome;
@@ -14,26 +13,9 @@ import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
-public class VillageStructure extends StructureFeature<VillageConfiguration> {
-    private static final List<Biome.SpawnEntry> f_31038527 = Lists.newArrayList(new Biome.SpawnEntry(EntityType.CAT, 1, 1, 5));
-
-    public VillageStructure(Function<Dynamic<?>, ? extends VillageConfiguration> function) {
+public class VillageStructure extends StructureFeature<C_72373046> {
+    public VillageStructure(Function<Dynamic<?>, ? extends C_72373046> function) {
         super(function);
-    }
-
-    @Override
-    public String getName() {
-        return "Village";
-    }
-
-    @Override
-    public int getLookupRange() {
-        return 8;
-    }
-
-    @Override
-    public List<Biome.SpawnEntry> m_87927497() {
-        return f_31038527;
     }
 
     @Override
@@ -70,6 +52,16 @@ public class VillageStructure extends StructureFeature<VillageConfiguration> {
         return VillageStructure.Start::new;
     }
 
+    @Override
+    public String getName() {
+        return "Village";
+    }
+
+    @Override
+    public int getLookupRange() {
+        return 8;
+    }
+
     public static class Start extends StructureStart {
         public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
             super(structureFeature, i, j, biome, structureBox, k, l);
@@ -77,38 +69,10 @@ public class VillageStructure extends StructureFeature<VillageConfiguration> {
 
         @Override
         public void m_49330310(AbstractChunkGenerator<?> abstractChunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
-            VillageConfiguration villageConfiguration = abstractChunkGenerator.m_00609418(biome, Feature.VILLAGE);
-            List<VillagePieces.VillagePieceWeight> list = VillagePieces.getPieceWeights(this.f_77382534, villageConfiguration.size);
-            VillagePieces.Start start = new VillagePieces.Start(this.f_77382534, (i << 4) + 2, (j << 4) + 2, list, villageConfiguration);
-            this.pieces.add(start);
-            start.addChildren(start, this.pieces, this.f_77382534);
-            List<StructurePiece> list2 = start.roadPieces;
-            List<StructurePiece> list3 = start.buildingPieces;
-
-            while (!list2.isEmpty() || !list3.isEmpty()) {
-                if (list2.isEmpty()) {
-                    int k = this.f_77382534.nextInt(list3.size());
-                    StructurePiece structurePiece = list3.remove(k);
-                    structurePiece.addChildren(start, this.pieces, this.f_77382534);
-                } else {
-                    int l = this.f_77382534.nextInt(list2.size());
-                    StructurePiece structurePiece2 = list2.remove(l);
-                    structurePiece2.addChildren(start, this.pieces, this.f_77382534);
-                }
-            }
-
+            C_72373046 c_72373046 = abstractChunkGenerator.m_00609418(biome, Feature.VILLAGE);
+            BlockPos blockPos = new BlockPos(i * 16, 0, j * 16);
+            C_14859655.m_63905590(abstractChunkGenerator, structureManager, blockPos, this.pieces, this.f_77382534, c_72373046);
             this.findBounds();
-            int m = 0;
-
-            for (StructurePiece structurePiece3 : this.pieces) {
-                if (!(structurePiece3 instanceof VillagePieces.Road)) {
-                    m++;
-                }
-            }
-
-            if (m <= 2) {
-                this.pieces.clear();
-            }
         }
     }
 }

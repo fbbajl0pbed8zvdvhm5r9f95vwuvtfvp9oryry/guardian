@@ -24,12 +24,12 @@ public class RecipePlacementHelper implements C_60019681<Integer> {
     protected static final Logger logger = LogManager.getLogger();
     protected final StackedContents contents = new StackedContents();
     protected PlayerInventory inventory;
-    protected AbstractRecipeMenu recipeMenu;
+    protected AbstractRecipeMenu<?> recipeMenu;
 
     public void clickRecipe(ServerPlayerEntity serverPlayerEntity, @Nullable Recipe recipe, boolean bl) {
         if (recipe != null && serverPlayerEntity.getRecipeBook().contains(recipe)) {
             this.inventory = serverPlayerEntity.inventory;
-            this.recipeMenu = (AbstractRecipeMenu)serverPlayerEntity.menu;
+            this.recipeMenu = (AbstractRecipeMenu<?>)serverPlayerEntity.menu;
             if (this.canTakeBackIngredients() || serverPlayerEntity.isCreative()) {
                 this.contents.clear();
                 serverPlayerEntity.inventory.fill(this.contents);

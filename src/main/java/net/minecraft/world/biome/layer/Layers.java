@@ -54,8 +54,8 @@ public class Layers {
         areaFactory2 = zoom(2001L, ZoomLayer.NORMAL, areaFactory2, 6, longFunction);
         areaFactory = AddSnowLayer.INSTANCE.run(longFunction.apply(2L), areaFactory);
         areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(3L), areaFactory);
-        areaFactory = AddEdgeLayer.CoolWarm.INSTANCE.run(longFunction.apply(2L), areaFactory);
-        areaFactory = AddEdgeLayer.HeatIce.INSTANCE.run(longFunction.apply(2L), areaFactory);
+        areaFactory = AddEdgeLayer.C_90492514.INSTANCE.run(longFunction.apply(2L), areaFactory);
+        areaFactory = AddEdgeLayer.C_55549994.INSTANCE.run(longFunction.apply(2L), areaFactory);
         areaFactory = AddEdgeLayer.IntroduceSpecial.INSTANCE.run(longFunction.apply(3L), areaFactory);
         areaFactory = ZoomLayer.NORMAL.run(longFunction.apply(2002L), areaFactory);
         areaFactory = ZoomLayer.NORMAL.run(longFunction.apply(2003L), areaFactory);

@@ -163,11 +163,11 @@ public class PotionIdFix extends DataFix {
                 if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:potion")) {
                     Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
                     Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder2);
-                    short s = dynamic.get("Damage").flatMap(Dynamic::getNumberValue).orElse(0).shortValue();
+                    short s = dynamic.get("Damage").asShort((short)0);
                     if (optional2.isPresent()) {
                         Typed<?> typed2 = typed;
                         Dynamic<?> dynamic2 = optional2.get().get(DSL.remainderFinder());
-                        Optional<String> optional3 = dynamic2.get("Potion").flatMap(Dynamic::getStringValue);
+                        Optional<String> optional3 = dynamic2.get("Potion").asString();
                         if (!optional3.isPresent()) {
                             String string = IDS[s & 127];
                             Typed<?> typed3 = optional2.get()

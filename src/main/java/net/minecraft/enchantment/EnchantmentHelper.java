@@ -20,7 +20,6 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.Utils;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
@@ -294,7 +293,13 @@ public class EnchantmentHelper {
             list.add(WeightedPicker.pick(random, list2));
 
             while (random.nextInt(50) <= i) {
-                removeIncompatibleEnchantmentEntries(list2, Utils.getLast(list));
+                i = i * 4 / 5 + 1;
+                list2 = getAvailableEnchantmentEntries(i, itemStack, bl);
+
+                for (EnchantmentEntry enchantmentEntry : list) {
+                    removeIncompatibleEnchantmentEntries(list2, enchantmentEntry);
+                }
+
                 if (list2.isEmpty()) {
                     break;
                 }
@@ -335,7 +340,7 @@ public class EnchantmentHelper {
         for (Enchantment enchantment : Registry.ENCHANTMENT) {
             if ((!enchantment.isTreasure() || bl) && (enchantment.category.canEnchant(item) || bl2)) {
                 for (int j = enchantment.getMaxLevel(); j > enchantment.getMinLevel() - 1; j--) {
-                    if (i >= enchantment.getMinXpRequirement(j) && i <= enchantment.getMaxXpRequirement(j)) {
+                    if (i >= enchantment.getMinXpRequirement(j)) {
                         list.add(new EnchantmentEntry(enchantment, j));
                         break;
                     }

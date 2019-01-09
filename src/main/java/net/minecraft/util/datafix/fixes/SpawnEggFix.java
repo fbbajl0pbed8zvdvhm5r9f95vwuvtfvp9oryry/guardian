@@ -105,7 +105,7 @@ public class SpawnEggFix extends DataFix {
                 Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
                 if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:spawn_egg")) {
                     Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-                    short s = dynamic.getShort("Damage");
+                    short s = dynamic.get("Damage").asShort((short)0);
                     Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder3);
                     Optional<? extends Typed<?>> optional3 = optional2.flatMap(typedx -> typedx.getOptionalTyped(opticFinder4));
                     Optional<? extends Typed<?>> optional4 = optional3.flatMap(typedx -> typedx.getOptionalTyped(opticFinder5));

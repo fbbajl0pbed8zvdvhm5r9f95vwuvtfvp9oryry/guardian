@@ -23,7 +23,7 @@ public class C_16644759 extends DataFix {
         return this.fixTypeEverywhereTyped(
             "ChunkStatusFix", type, this.getOutputSchema().getType(TypeReferences.CHUNK), typed -> typed.updateTyped(opticFinder, typedx -> {
                 Dynamic<?> dynamic = typedx.get(DSL.remainderFinder());
-                String string = dynamic.getString("Status", "empty");
+                String string = dynamic.get("Status").asString("empty");
                 if (Objects.equals(string, "postprocessed")) {
                     dynamic = dynamic.set("Status", dynamic.createString("fullchunk"));
                 }

@@ -63,7 +63,7 @@ public interface WorldStorageSource {
             final Path path4 = Paths.get(string);
             Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
                 public FileVisitResult visitFile(Path pathx, BasicFileAttributes basicFileAttributes) throws IOException {
-                    String stringx = path4.resolve(path.relativize(path)).toString();
+                    String stringx = path4.resolve(path.relativize(path)).toString().replace('\\', '/');
                     ZipEntry zipEntry = new ZipEntry(stringx);
                     zipOutputStream.putNextEntry(zipEntry);
                     com.google.common.io.Files.asByteSource(path.toFile()).copyTo(zipOutputStream);

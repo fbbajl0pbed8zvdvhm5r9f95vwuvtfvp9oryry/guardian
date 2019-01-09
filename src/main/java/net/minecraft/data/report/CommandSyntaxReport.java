@@ -20,6 +20,7 @@ import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.dedicated.DedicatedServer;
+import net.minecraft.unmapped.C_19746946;
 import net.minecraft.unmapped.C_74804493;
 import net.minecraft.util.datafix.DataFixes;
 
@@ -40,7 +41,14 @@ public class CommandSyntaxReport implements DataProvider {
         GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(file, MinecraftServer.USER_CACHE_FILE.getName()));
         C_74804493 c_74804493 = new C_74804493(Paths.get("server.properties"));
         MinecraftServer minecraftServer = new DedicatedServer(
-            file, c_74804493, DataFixes.getDataFixer(), yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache
+            file,
+            c_74804493,
+            DataFixes.getDataFixer(),
+            yggdrasilAuthenticationService,
+            minecraftSessionService,
+            gameProfileRepository,
+            gameProfileCache,
+            C_19746946::new
         );
         Path path = this.generator.getOutput().resolve("reports/commands.json");
         CommandDispatcher<CommandSourceStack> commandDispatcher = minecraftServer.getCommandHandler().getDispatcher();

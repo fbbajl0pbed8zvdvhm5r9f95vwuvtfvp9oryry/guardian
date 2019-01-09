@@ -9,9 +9,9 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.HeightMap;
 
 public abstract class TemplePiece extends StructurePiece {
-    protected int width;
-    protected int height;
-    protected int depth;
+    protected final int width;
+    protected final int height;
+    protected final int depth;
     protected int hPos = -1;
 
     protected TemplePiece(C_16447690 c_16447690, Random random, int i, int j, int k, int l, int m, int n) {

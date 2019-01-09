@@ -905,7 +905,7 @@ public class StrongholdPieces {
     }
 
     public static class RoomCrossing extends StrongholdPieces.StrongholdPiece {
-        protected int type;
+        protected final int type;
 
         public RoomCrossing(int i, Random random, StructureBox structureBox, Direction direction) {
             super(C_16447690.f_90588507, i);
@@ -1115,7 +1115,7 @@ public class StrongholdPieces {
         public StrongholdPieces.StrongholdPieceWeight previous;
         @Nullable
         public StrongholdPieces.EndPortalRoom endPortalRoom;
-        public List<StructurePiece> children = Lists.newArrayList();
+        public final List<StructurePiece> children = Lists.newArrayList();
 
         public Start(Random random, int i, int j) {
             super(C_16447690.f_82986296, 0, random, i, j);
@@ -1444,10 +1444,10 @@ public class StrongholdPieces {
     }
 
     static class StrongholdPieceWeight {
-        public Class<? extends StrongholdPieces.StrongholdPiece> type;
+        public final Class<? extends StrongholdPieces.StrongholdPiece> type;
         public final int weight;
         public int amountGenerated;
-        public int maxAmount;
+        public final int maxAmount;
 
         public StrongholdPieceWeight(Class<? extends StrongholdPieces.StrongholdPiece> class_, int i, int j) {
             this.type = class_;

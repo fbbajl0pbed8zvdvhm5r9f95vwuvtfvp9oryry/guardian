@@ -26,8 +26,8 @@ public class CountChanceDecoratorConfiguration implements DecoratorConfiguration
     }
 
     public static CountChanceDecoratorConfiguration m_38139748(Dynamic<?> dynamic) {
-        int i = dynamic.getInt("count", 0);
-        float f = dynamic.getFloat("chance", 0.0F);
+        int i = dynamic.get("count").asInt(0);
+        float f = dynamic.get("chance").asFloat(0.0F);
         return new CountChanceDecoratorConfiguration(i, f);
     }
 }

@@ -23,15 +23,16 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
 
-public class PlayerInventory implements Inventory {
+public class PlayerInventory implements Inventory, Nameable {
     public final DefaultedList<ItemStack> items = DefaultedList.of(36, ItemStack.EMPTY);
     public final DefaultedList<ItemStack> armor = DefaultedList.of(4, ItemStack.EMPTY);
     public final DefaultedList<ItemStack> offhand = DefaultedList.of(1, ItemStack.EMPTY);
     private final List<DefaultedList<ItemStack>> compartments = ImmutableList.of(this.items, this.armor, this.offhand);
     public int selectedSlot;
-    public PlayerEntity player;
+    public final PlayerEntity player;
     private ItemStack cursorItem = ItemStack.EMPTY;
     private int changedCount;
 

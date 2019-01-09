@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public final class C_85689233 implements Comparable<C_85689233> {
-    public double f_72924365;
-    public double f_35958236;
-    public String f_40174212;
+    public final double f_72924365;
+    public final double f_35958236;
+    public final String f_40174212;
 
     public C_85689233(String string, double d, double e) {
         this.f_40174212 = string;

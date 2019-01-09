@@ -18,7 +18,7 @@ import net.minecraft.client.resource.language.LanguageManager;
 
 @Environment(EnvType.CLIENT)
 public class LanguageOptionsScreen extends Screen {
-    protected Screen parent;
+    protected final Screen parent;
     private LanguageOptionsScreen.LanguageSelectionListWidget languageSelectionListWidget;
     private final GameOptions options;
     private final LanguageManager languageManager;

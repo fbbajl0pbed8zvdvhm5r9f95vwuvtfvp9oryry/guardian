@@ -48,6 +48,7 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_21270082;
+import net.minecraft.unmapped.C_27121018;
 import net.minecraft.unmapped.C_74621486;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.crash.CrashException;
@@ -100,7 +101,7 @@ public class ServerWorld extends World {
         this, fluid -> fluid == null || fluid == Fluids.EMPTY, Registry.FLUID::getKey, Registry.FLUID::getOrDefault, this::tickFluid
     );
     protected final VillageSiege villageSiege = new VillageSiege(this);
-    ObjectLinkedOpenHashSet<BlockEvent> blockEvents = new ObjectLinkedOpenHashSet<>();
+    private final ObjectLinkedOpenHashSet<BlockEvent> blockEvents = new ObjectLinkedOpenHashSet<>();
     private boolean ticking;
 
     public ServerWorld(
@@ -110,7 +111,8 @@ public class ServerWorld extends World {
         DimensionDataStorage dimensionDataStorage,
         WorldData worldData,
         DimensionType dimensionType,
-        C_74621486 c_74621486
+        C_74621486 c_74621486,
+        C_27121018 c_27121018
     ) {
         super(
             worldStorage,
@@ -122,7 +124,8 @@ public class ServerWorld extends World {
                 worldStorage.getChunkStorage(dimension),
                 executor,
                 dimension.createChunkGenerator(),
-                minecraftServer.getPlayerManager().getChunkViewDistance()
+                minecraftServer.getPlayerManager().getChunkViewDistance(),
+                c_27121018
             ),
             c_74621486,
             false

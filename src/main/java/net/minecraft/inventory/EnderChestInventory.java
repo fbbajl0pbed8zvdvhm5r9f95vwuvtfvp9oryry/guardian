@@ -5,13 +5,12 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.text.TranslatableText;
 
 public class EnderChestInventory extends SimpleInventory {
     private EnderChestBlockEntity enderChest;
 
     public EnderChestInventory() {
-        super(new TranslatableText("container.enderchest"), 27);
+        super(27);
     }
 
     public void setCurrentBlockEntity(EnderChestBlockEntity enderChestBlockEntity) {

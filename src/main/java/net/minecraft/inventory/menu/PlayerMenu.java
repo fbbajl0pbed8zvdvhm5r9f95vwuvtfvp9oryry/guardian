@@ -16,18 +16,20 @@ import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
+import net.minecraft.unmapped.C_43668050;
 
-public class PlayerMenu extends AbstractRecipeMenu {
+public class PlayerMenu extends AbstractRecipeMenu<PlayerMenu> {
     private static final String[] EQUIPMENT_SLOT_TEXTURES = new String[]{
         "item/empty_armor_slot_boots", "item/empty_armor_slot_leggings", "item/empty_armor_slot_chestplate", "item/empty_armor_slot_helmet"
     };
     private static final EquipmentSlot[] EQUIPMENT_SLOTS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-    public CraftingInventory craftingInventory = new CraftingInventory(this, 2, 2);
-    public ResultInventory resultInventory = new ResultInventory();
-    public boolean active;
+    private final CraftingInventory craftingInventory = new CraftingInventory(this, 2, 2);
+    private final ResultInventory resultInventory = new ResultInventory();
+    public final boolean active;
     private final PlayerEntity player;
 
     public PlayerMenu(PlayerInventory playerInventory, boolean bl, PlayerEntity playerEntity) {
+        super(0);
         this.active = bl;
         this.player = playerEntity;
         this.addSlot(new CraftingResultSlot(playerInventory.player, this.craftingInventory, this.resultInventory, 0, 154, 28));
@@ -88,6 +90,11 @@ public class PlayerMenu extends AbstractRecipeMenu {
                 return "item/empty_armor_slot_shield";
             }
         });
+    }
+
+    @Override
+    public C_43668050<PlayerMenu> m_20734866() {
+        throw new UnsupportedOperationException("This menu can't be created in normal way");
     }
 
     @Override
@@ -199,12 +206,12 @@ public class PlayerMenu extends AbstractRecipeMenu {
 
     @Override
     public int getCraftingWidth() {
-        return this.craftingInventory.getWidth();
+        return this.craftingInventory.m_20993384();
     }
 
     @Override
     public int getCraftingHeight() {
-        return this.craftingInventory.getHeight();
+        return this.craftingInventory.m_67861874();
     }
 
     @Environment(EnvType.CLIENT)

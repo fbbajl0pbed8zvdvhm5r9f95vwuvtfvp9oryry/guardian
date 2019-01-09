@@ -26,7 +26,7 @@ public final class TaigaBiome extends Biome {
                 .setWaterFogColor(329011)
                 .setParent(null)
         );
-        this.addStructure(Feature.f_47228604, new C_72373046("village/taiga/town_centers", 6));
+        this.addStructure(Feature.VILLAGE, new C_72373046("village/taiga/town_centers", 6));
         this.addStructure(Feature.f_43553886, new C_00684922(0.004));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, Configuration.NONE);

@@ -46,7 +46,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.HungerManager;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.Scoreboard;
@@ -64,6 +64,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.World;
 import net.minecraft.world.border.WorldBorder;
 
 @Environment(EnvType.CLIENT)
@@ -351,56 +352,57 @@ public class GameGui extends GuiElement {
     private void renderCrosshair(float f) {
         GameOptions gameOptions = this.minecraft.options;
         if (gameOptions.perspective == 0) {
-            if (this.minecraft.interactionManager.getGameMode() == GameMode.SPECTATOR && this.minecraft.targetEntity == null) {
-                HitResult hitResult = this.minecraft.crosshairTarget;
-                if (hitResult == null || hitResult.type != HitResult.Type.BLOCK) {
-                    return;
-                }
+            if (this.minecraft.interactionManager.getGameMode() != GameMode.SPECTATOR || this.m_28912825(this.minecraft.crosshairTarget)) {
+                if (gameOptions.debugEnabled && !gameOptions.hideGui && !this.minecraft.player.hasReducedDebugInfo() && !gameOptions.reducedDebugInfo) {
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translate(this.f_12095098 / 2, this.f_74935603 / 2, this.drawOffset);
+                    Entity entity = this.minecraft.getCamera();
+                    GlStateManager.rotate(MathHelper.m_59757993(f, entity.lastPitch, entity.pitch), -1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotate(MathHelper.m_59757993(f, entity.lastYaw, entity.yaw), 0.0F, 1.0F, 0.0F);
+                    GlStateManager.scale(-1.0F, -1.0F, -1.0F);
+                    GLX.m_13816451(10);
+                    GlStateManager.popMatrix();
+                } else {
+                    GlStateManager.blendFunc(
+                        GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR,
+                        GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR,
+                        GlStateManager.SourceFactor.ONE,
+                        GlStateManager.DestFactor.ZERO
+                    );
+                    int i = 15;
+                    this.drawTexture((float)(this.f_12095098 / 2.0F - 7.5F), (float)(this.f_74935603 / 2.0F - 7.5F), 0, 0, 15, 15);
+                    if (this.minecraft.options.attackIndicator == 1) {
+                        float g = this.minecraft.player.setAttackSpeed(0.0F);
+                        boolean bl = false;
+                        if (this.minecraft.targetEntity != null && this.minecraft.targetEntity instanceof LivingEntity && g >= 1.0F) {
+                            bl = this.minecraft.player.getAttackSpeed() > 5.0F;
+                            bl &= this.minecraft.targetEntity.isAlive();
+                        }
 
-                BlockPos blockPos = hitResult.getPos();
-                if (!this.minecraft.world.getBlockState(blockPos).getBlock().hasBlockEntity()
-                    || !(this.minecraft.world.getBlockEntity(blockPos) instanceof Inventory)) {
-                    return;
-                }
-            }
-
-            if (gameOptions.debugEnabled && !gameOptions.hideGui && !this.minecraft.player.hasReducedDebugInfo() && !gameOptions.reducedDebugInfo) {
-                GlStateManager.pushMatrix();
-                GlStateManager.translate(this.f_12095098 / 2, this.f_74935603 / 2, this.drawOffset);
-                Entity entity = this.minecraft.getCamera();
-                GlStateManager.rotate(MathHelper.m_59757993(f, entity.lastPitch, entity.pitch), -1.0F, 0.0F, 0.0F);
-                GlStateManager.rotate(MathHelper.m_59757993(f, entity.lastYaw, entity.yaw), 0.0F, 1.0F, 0.0F);
-                GlStateManager.scale(-1.0F, -1.0F, -1.0F);
-                GLX.m_13816451(10);
-                GlStateManager.popMatrix();
-            } else {
-                GlStateManager.blendFunc(
-                    GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR,
-                    GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR,
-                    GlStateManager.SourceFactor.ONE,
-                    GlStateManager.DestFactor.ZERO
-                );
-                int i = 15;
-                this.drawTexture((float)(this.f_12095098 / 2.0F - 7.5F), (float)(this.f_74935603 / 2.0F - 7.5F), 0, 0, 15, 15);
-                if (this.minecraft.options.attackIndicator == 1) {
-                    float g = this.minecraft.player.setAttackSpeed(0.0F);
-                    boolean bl = false;
-                    if (this.minecraft.targetEntity != null && this.minecraft.targetEntity instanceof LivingEntity && g >= 1.0F) {
-                        bl = this.minecraft.player.getAttackSpeed() > 5.0F;
-                        bl &= this.minecraft.targetEntity.isAlive();
-                    }
-
-                    int j = this.f_74935603 / 2 - 7 + 16;
-                    int k = this.f_12095098 / 2 - 8;
-                    if (bl) {
-                        this.drawTexture(k, j, 68, 94, 16, 16);
-                    } else if (g < 1.0F) {
-                        int l = (int)(g * 17.0F);
-                        this.drawTexture(k, j, 36, 94, 16, 4);
-                        this.drawTexture(k, j, 52, 94, l, 4);
+                        int j = this.f_74935603 / 2 - 7 + 16;
+                        int k = this.f_12095098 / 2 - 8;
+                        if (bl) {
+                            this.drawTexture(k, j, 68, 94, 16, 16);
+                        } else if (g < 1.0F) {
+                            int l = (int)(g * 17.0F);
+                            this.drawTexture(k, j, 36, 94, 16, 4);
+                            this.drawTexture(k, j, 52, 94, l, 4);
+                        }
                     }
                 }
             }
+        }
+    }
+
+    private boolean m_28912825(HitResult hitResult) {
+        if (hitResult.type == HitResult.Type.ENTITY) {
+            return hitResult.entity instanceof NamedMenuProvider;
+        } else if (hitResult.type == HitResult.Type.BLOCK) {
+            BlockPos blockPos = hitResult.getPos();
+            World world = this.minecraft.world;
+            return world.getBlockState(blockPos).m_35083504(world, blockPos) != null;
+        } else {
+            return false;
         }
     }
 
@@ -646,7 +648,7 @@ public class GameGui extends GuiElement {
             j = Math.max(j, this.getTextRenderer().getWidth(string2));
         }
 
-        int k = collection.size() * this.getTextRenderer().fontHeight;
+        int k = collection.size() * 9;
         int l = this.f_74935603 / 2 + k / 3;
         int m = 3;
         int n = this.f_12095098 - j - 3;
@@ -658,15 +660,15 @@ public class GameGui extends GuiElement {
             String string3 = Team.getMemberDisplayName(team2, new LiteralText(scoreboardScore2.getOwner())).getFormattedString();
             String string4 = Formatting.RED + "" + scoreboardScore2.get();
             int p = n;
-            int q = l - o * this.getTextRenderer().fontHeight;
+            int q = l - o * 9;
             int r = this.f_12095098 - 3 + 2;
-            fill(p - 2, q, r, q + this.getTextRenderer().fontHeight, 1342177280);
+            fill(p - 2, q, r, q + 9, 1342177280);
             this.getTextRenderer().draw(string3, p, q, 553648127);
             this.getTextRenderer().draw(string4, r - this.getTextRenderer().getWidth(string4), q, 553648127);
             if (o == collection.size()) {
-                fill(p - 2, q - this.getTextRenderer().fontHeight - 1, r, q - 1, 1610612736);
+                fill(p - 2, q - 9 - 1, r, q - 1, 1610612736);
                 fill(p - 2, q - 1, r, q, 1342177280);
-                this.getTextRenderer().draw(string, p + j / 2 - i / 2, q - this.getTextRenderer().fontHeight, 553648127);
+                this.getTextRenderer().draw(string, p + j / 2 - i / 2, q - 9, 553648127);
             }
         }
     }

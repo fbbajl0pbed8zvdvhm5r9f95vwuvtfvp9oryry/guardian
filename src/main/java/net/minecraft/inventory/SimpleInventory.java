@@ -2,23 +2,18 @@ package net.minecraft.inventory;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.crafting.recipe.RecipeInputProvider;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
-import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 
 public class SimpleInventory implements Inventory, RecipeInputProvider {
-    private final Text name;
     private final int size;
     private final DefaultedList<ItemStack> items;
     private List<InventoryListener> listeners;
-    private Text customName;
 
-    public SimpleInventory(Text text, int i) {
-        this.name = text;
+    public SimpleInventory(int i) {
         this.size = i;
         this.items = DefaultedList.of(i, ItemStack.EMPTY);
     }
@@ -120,25 +115,10 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
     }
 
     @Override
-    public Text getName() {
-        return this.customName != null ? this.customName : this.name;
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.customName;
-    }
-
-    public void setCustomName(@Nullable Text text) {
-        this.customName = text;
-    }
-
-    @Override
     public void markDirty() {
         if (this.listeners != null) {
-            for (int i = 0; i < this.listeners.size(); i++) {
-                this.listeners.get(i).onInventoryChanged(this);
+            for (InventoryListener inventoryListener : this.listeners) {
+                inventoryListener.onInventoryChanged(this);
             }
         }
     }

@@ -5,8 +5,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 
 public class TraderInventory implements Inventory {
@@ -75,11 +73,6 @@ public class TraderInventory implements Inventory {
         if (this.isInputSlot(i)) {
             this.updateOffer();
         }
-    }
-
-    @Override
-    public Text getName() {
-        return new TranslatableText("mob.villager");
     }
 
     @Override

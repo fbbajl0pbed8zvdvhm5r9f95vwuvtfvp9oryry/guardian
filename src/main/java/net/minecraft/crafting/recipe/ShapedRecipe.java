@@ -79,13 +79,15 @@ public class ShapedRecipe implements Recipe {
             return false;
         }
 
-        for (int i = 0; i <= inventory.getWidth() - this.width; i++) {
-            for (int j = 0; j <= inventory.getHeight() - this.height; j++) {
-                if (this.matches(inventory, i, j, true)) {
+        CraftingInventory craftingInventory = (CraftingInventory)inventory;
+
+        for (int i = 0; i <= craftingInventory.m_20993384() - this.width; i++) {
+            for (int j = 0; j <= craftingInventory.m_67861874() - this.height; j++) {
+                if (this.matches(craftingInventory, i, j, true)) {
                     return true;
                 }
 
-                if (this.matches(inventory, i, j, false)) {
+                if (this.matches(craftingInventory, i, j, false)) {
                     return true;
                 }
             }
@@ -94,9 +96,9 @@ public class ShapedRecipe implements Recipe {
         return false;
     }
 
-    private boolean matches(Inventory inventory, int i, int j, boolean bl) {
-        for (int k = 0; k < inventory.getWidth(); k++) {
-            for (int l = 0; l < inventory.getHeight(); l++) {
+    private boolean matches(CraftingInventory craftingInventory, int i, int j, boolean bl) {
+        for (int k = 0; k < craftingInventory.m_20993384(); k++) {
+            for (int l = 0; l < craftingInventory.m_67861874(); l++) {
                 int m = k - i;
                 int n = l - j;
                 Ingredient ingredient = Ingredient.EMPTY;
@@ -108,7 +110,7 @@ public class ShapedRecipe implements Recipe {
                     }
                 }
 
-                if (!ingredient.test(inventory.getItem(k + l * inventory.getWidth()))) {
+                if (!ingredient.test(craftingInventory.getItem(k + l * craftingInventory.m_20993384()))) {
                     return false;
                 }
             }

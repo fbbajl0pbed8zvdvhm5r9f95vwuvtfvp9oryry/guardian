@@ -72,7 +72,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
 
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof BrewingStandBlockEntity) {
-            playerEntity.openChestMenu((BrewingStandBlockEntity)blockEntity);
+            playerEntity.m_82890790((BrewingStandBlockEntity)blockEntity);
             playerEntity.incrementStat(Stats.BREWING_STAND_INTERACTIONS);
         }
 
@@ -84,7 +84,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof BrewingStandBlockEntity) {
-                ((BrewingStandBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
+                ((BrewingStandBlockEntity)blockEntity).m_62100563(itemStack.getHoverName());
             }
         }
     }

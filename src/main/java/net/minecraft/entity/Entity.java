@@ -144,7 +144,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public float stepHeight;
     public boolean noClip;
     public float pushSpeedReduction;
-    protected Random random;
+    protected final Random random;
     public int ticks;
     private int onFireTimer;
     protected boolean inWater;
@@ -153,7 +153,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public int invulnerableTimer;
     protected boolean firstTick;
     protected boolean immuneToFire;
-    protected SyncedData syncedData;
+    protected final SyncedData syncedData;
     protected static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(Entity.class, DataSerializers.BYTE);
     private static final DataAttribute<Integer> BREATH = SyncedData.registerSerializer(Entity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Optional<Text>> CUSTOM_NAME = SyncedData.registerSerializer(Entity.class, DataSerializers.OPTIONAL_TEXT_SERIALIZER);

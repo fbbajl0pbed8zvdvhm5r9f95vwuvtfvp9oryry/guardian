@@ -12,7 +12,7 @@ public class C_82216997 extends C_44893374 {
     }
 
     public Dynamic<?> m_13895411(Dynamic<?> dynamic) {
-        return dynamic.getInt("CatType") == 9 ? dynamic.set("CatType", dynamic.createInt(10)) : dynamic;
+        return dynamic.get("CatType").asInt(0) == 9 ? dynamic.set("CatType", dynamic.createInt(10)) : dynamic;
     }
 
     @Override

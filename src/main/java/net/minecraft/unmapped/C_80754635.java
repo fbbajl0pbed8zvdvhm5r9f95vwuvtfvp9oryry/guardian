@@ -24,7 +24,7 @@ public class C_80754635 {
 
         for (String string2 : strings) {
             Dynamic<?> dynamic = m_67974766(string2);
-            String string3 = dynamic.getString("Name");
+            String string3 = dynamic.get("Name").asString("");
             f_82447267.putIfAbsent(string3, i);
             f_34904805.put(dynamic, i);
         }
@@ -44,7 +44,7 @@ public class C_80754635 {
         int i = f_82447267.getInt(string);
         if (i >= 0 && i < f_50521423.length) {
             Dynamic<?> dynamic = f_50521423[i];
-            return dynamic == null ? string : dynamic.getString("Name");
+            return dynamic == null ? string : dynamic.get("Name").asString("");
         } else {
             return string;
         }
@@ -53,7 +53,7 @@ public class C_80754635 {
     public static String m_22769154(int i) {
         if (i >= 0 && i < f_50521423.length) {
             Dynamic<?> dynamic = f_50521423[i];
-            return dynamic == null ? "minecraft:air" : dynamic.getString("Name");
+            return dynamic == null ? "minecraft:air" : dynamic.get("Name").asString("");
         } else {
             return "minecraft:air";
         }

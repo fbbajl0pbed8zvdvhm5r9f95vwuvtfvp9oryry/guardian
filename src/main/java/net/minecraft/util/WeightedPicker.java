@@ -44,7 +44,7 @@ public class WeightedPicker {
     }
 
     public static class Entry {
-        protected int weight;
+        protected final int weight;
 
         public Entry(int i) {
             this.weight = i;

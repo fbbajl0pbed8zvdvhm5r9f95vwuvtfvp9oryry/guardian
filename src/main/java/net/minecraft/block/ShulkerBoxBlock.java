@@ -96,8 +96,9 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof ShulkerBoxBlockEntity) {
             Direction direction2 = blockState.get(FACING);
+            ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
             boolean bl;
-            if (((ShulkerBoxBlockEntity)blockEntity).getAnimationStage() == ShulkerBoxBlockEntity.AnimationStage.CLOSED) {
+            if (shulkerBoxBlockEntity.getAnimationStage() == ShulkerBoxBlockEntity.AnimationStage.CLOSED) {
                 Box box = VoxelShapes.block()
                     .bounds()
                     .expanded(0.5F * direction2.getOffsetX(), 0.5F * direction2.getOffsetY(), 0.5F * direction2.getOffsetZ())
@@ -108,8 +109,8 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
             }
 
             if (bl) {
+                playerEntity.m_82890790(shulkerBoxBlockEntity);
                 playerEntity.incrementStat(Stats.SHULKER_BOXES_OPENED);
-                playerEntity.openChestMenu((Inventory)blockEntity);
             }
 
             return true;
@@ -158,7 +159,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof ShulkerBoxBlockEntity) {
-                ((ShulkerBoxBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
+                ((ShulkerBoxBlockEntity)blockEntity).m_62100563(itemStack.getHoverName());
             }
         }
     }

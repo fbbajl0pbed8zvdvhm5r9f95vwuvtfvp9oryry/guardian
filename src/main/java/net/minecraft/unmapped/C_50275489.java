@@ -19,7 +19,7 @@ public class C_50275489 extends C_39791074 {
     }
 
     public <T> C_50275489(Dynamic<T> dynamic) {
-        this(Registry.BLOCK.getOrDefault(new Identifier(dynamic.getString("block"))), dynamic.getFloat("probability", 1.0F));
+        this(Registry.BLOCK.getOrDefault(new Identifier(dynamic.get("block").asString(""))), dynamic.get("probability").asFloat(1.0F));
     }
 
     @Override

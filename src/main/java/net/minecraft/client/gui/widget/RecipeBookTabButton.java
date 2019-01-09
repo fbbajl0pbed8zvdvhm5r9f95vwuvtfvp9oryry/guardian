@@ -31,7 +31,7 @@ public class RecipeBookTabButton extends ToggleButton {
         List<RecipeCollection> list = clientRecipeBook.getResultsForGroup(this.tab);
         if (minecraft.player.menu instanceof AbstractRecipeMenu) {
             for (RecipeCollection recipeCollection : list) {
-                for (Recipe recipe : recipeCollection.getRecipes(clientRecipeBook.isFilteringCraftable((AbstractRecipeMenu)minecraft.player.menu))) {
+                for (Recipe recipe : recipeCollection.getRecipes(clientRecipeBook.isFilteringCraftable((AbstractRecipeMenu<?>)minecraft.player.menu))) {
                     if (clientRecipeBook.willHighlight(recipe)) {
                         this.animationTime = 15.0F;
                         return;

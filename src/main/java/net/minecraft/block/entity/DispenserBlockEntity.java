@@ -1,7 +1,6 @@
 package net.minecraft.block.entity;
 
 import java.util.Random;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.menu.DispenserMenu;
@@ -66,9 +65,8 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     }
 
     @Override
-    public Text getName() {
-        Text text = this.getCustomName();
-        return text != null ? text : new TranslatableText("container.dispenser");
+    protected Text m_68140721() {
+        return new TranslatableText("container.dispenser");
     }
 
     @Override
@@ -77,10 +75,6 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
         this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
         if (!this.readLootTable(nbtCompound)) {
             InventoryHelper.fromNbt(nbtCompound, this.inventory);
-        }
-
-        if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
     }
 
@@ -91,23 +85,7 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
             InventoryHelper.toNbt(nbtCompound, this.inventory);
         }
 
-        Text text = this.getCustomName();
-        if (text != null) {
-            nbtCompound.putString("CustomName", Text.Serializer.toJson(text));
-        }
-
         return nbtCompound;
-    }
-
-    @Override
-    public String getMenuType() {
-        return "minecraft:dispenser";
-    }
-
-    @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        this.unpackLoot(playerEntity);
-        return new DispenserMenu(playerInventory, this);
     }
 
     @Override
@@ -118,6 +96,11 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     @Override
     protected void setInventory(DefaultedList<ItemStack> defaultedList) {
         this.inventory = defaultedList;
+    }
+
+    @Override
+    protected InventoryMenu m_98062691(int i, PlayerInventory playerInventory) {
+        return new DispenserMenu(i, playerInventory, this);
     }
 }
 

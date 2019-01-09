@@ -34,7 +34,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
     private boolean focusUnlocked = true;
     private boolean focused;
     private boolean editable = true;
-    private boolean f_91319341 = false;
+    private boolean f_91319341;
     private int firstCharacterIndex;
     private int selectionStart;
     private int selectionEnd;
@@ -412,7 +412,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
 
             if (bl2) {
                 if (bl3) {
-                    GuiElement.fill(q, o - 1, q + 1, o + 1 + this.textRenderer.fontHeight, -3092272);
+                    GuiElement.fill(q, o - 1, q + 1, o + 1 + 9, -3092272);
                 } else {
                     this.textRenderer.drawWithShadow("_", q, o, k);
                 }
@@ -420,7 +420,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
 
             if (m != l) {
                 int r = n + this.textRenderer.getWidth(string.substring(0, m));
-                this.renderSelection(q, o - 1, r - 1, o + 1 + this.textRenderer.fontHeight);
+                this.renderSelection(q, o - 1, r - 1, o + 1 + 9);
             }
         }
     }

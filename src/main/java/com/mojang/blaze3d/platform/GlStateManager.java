@@ -748,7 +748,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class Alpha {
-        public GlStateManager.GlState state = new GlStateManager.GlState(3008);
+        public final GlStateManager.GlState state = new GlStateManager.GlState(3008);
         public int func = 519;
         public float ref = -1.0F;
 
@@ -758,7 +758,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class Blend {
-        public GlStateManager.GlState state = new GlStateManager.GlState(3042);
+        public final GlStateManager.GlState state = new GlStateManager.GlState(3042);
         public int sfactorRGB = 1;
         public int dfactorRGB = 0;
         public int sfactorAlpha = 1;
@@ -771,7 +771,7 @@ public class GlStateManager {
     @Environment(EnvType.CLIENT)
     static class Clear {
         public double depth = 1.0;
-        public GlStateManager.Color color = new GlStateManager.Color(0.0F, 0.0F, 0.0F, 0.0F);
+        public final GlStateManager.Color color = new GlStateManager.Color(0.0F, 0.0F, 0.0F, 0.0F);
         public int stencil;
 
         private Clear() {
@@ -799,7 +799,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class ColorLogicOp {
-        public GlStateManager.GlState state = new GlStateManager.GlState(3058);
+        public final GlStateManager.GlState state = new GlStateManager.GlState(3058);
         public int op = 5379;
 
         private ColorLogicOp() {
@@ -819,7 +819,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class ColorMaterial {
-        public GlStateManager.GlState state = new GlStateManager.GlState(2903);
+        public final GlStateManager.GlState state = new GlStateManager.GlState(2903);
         public int face = 1032;
         public int mode = 5634;
 
@@ -829,7 +829,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class Cull {
-        public GlStateManager.GlState state = new GlStateManager.GlState(2884);
+        public final GlStateManager.GlState state = new GlStateManager.GlState(2884);
         public int face = 1029;
 
         private Cull() {
@@ -851,7 +851,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class Depth {
-        public GlStateManager.GlState state = new GlStateManager.GlState(2929);
+        public final GlStateManager.GlState state = new GlStateManager.GlState(2929);
         public boolean mask = true;
         public int func = 513;
 
@@ -885,7 +885,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class Fog {
-        public GlStateManager.GlState state = new GlStateManager.GlState(2912);
+        public final GlStateManager.GlState state = new GlStateManager.GlState(2912);
         public int mode = 2048;
         public float density = 1.0F;
         public float start;
@@ -965,8 +965,8 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class PolygonOffset {
-        public GlStateManager.GlState state = new GlStateManager.GlState(32823);
-        public GlStateManager.GlState fill = new GlStateManager.GlState(10754);
+        public final GlStateManager.GlState state = new GlStateManager.GlState(32823);
+        public final GlStateManager.GlState fill = new GlStateManager.GlState(10754);
         public float factor;
         public float units;
 
@@ -1144,7 +1144,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class Stencil {
-        public GlStateManager.StencilFunc state = new GlStateManager.StencilFunc();
+        public final GlStateManager.StencilFunc state = new GlStateManager.StencilFunc();
         public int mask = -1;
         public int sfail = 7680;
         public int dpfail = 7680;
@@ -1166,10 +1166,10 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class TexGen {
-        public GlStateManager.TexGenCoord s = new GlStateManager.TexGenCoord(8192, 3168);
-        public GlStateManager.TexGenCoord t = new GlStateManager.TexGenCoord(8193, 3169);
-        public GlStateManager.TexGenCoord r = new GlStateManager.TexGenCoord(8194, 3170);
-        public GlStateManager.TexGenCoord q = new GlStateManager.TexGenCoord(8195, 3171);
+        public final GlStateManager.TexGenCoord s = new GlStateManager.TexGenCoord(8192, 3168);
+        public final GlStateManager.TexGenCoord t = new GlStateManager.TexGenCoord(8193, 3169);
+        public final GlStateManager.TexGenCoord r = new GlStateManager.TexGenCoord(8194, 3170);
+        public final GlStateManager.TexGenCoord q = new GlStateManager.TexGenCoord(8195, 3171);
 
         private TexGen() {
         }
@@ -1177,8 +1177,8 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class TexGenCoord {
-        public GlStateManager.GlState state;
-        public int coord;
+        public final GlStateManager.GlState state;
+        public final int coord;
         public int mode = -1;
 
         public TexGenCoord(int i, int j) {
@@ -1197,7 +1197,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class Texture {
-        public GlStateManager.GlState state = new GlStateManager.GlState(3553);
+        public final GlStateManager.GlState state = new GlStateManager.GlState(3553);
         public int texture;
 
         private Texture() {

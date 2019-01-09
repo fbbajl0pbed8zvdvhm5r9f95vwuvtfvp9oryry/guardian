@@ -60,12 +60,13 @@ public class ShapelessRecipe implements Recipe {
             return false;
         }
 
+        CraftingInventory craftingInventory = (CraftingInventory)inventory;
         StackedContents stackedContents = new StackedContents();
         int i = 0;
 
-        for (int j = 0; j < inventory.getHeight(); j++) {
-            for (int k = 0; k < inventory.getWidth(); k++) {
-                ItemStack itemStack = inventory.getItem(k + j * inventory.getWidth());
+        for (int j = 0; j < craftingInventory.m_67861874(); j++) {
+            for (int k = 0; k < craftingInventory.m_20993384(); k++) {
+                ItemStack itemStack = inventory.getItem(k + j * craftingInventory.m_20993384());
                 if (!itemStack.isEmpty()) {
                     i++;
                     stackedContents.addInput(new ItemStack(itemStack.getItem()));

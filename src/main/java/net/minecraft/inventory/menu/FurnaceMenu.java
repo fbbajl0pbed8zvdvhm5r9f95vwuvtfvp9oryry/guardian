@@ -7,43 +7,47 @@ import net.minecraft.crafting.recipe.RecipeInputProvider;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.FurnaceFuelSlot;
 import net.minecraft.inventory.slot.FurnaceResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
+import net.minecraft.unmapped.C_14823103;
+import net.minecraft.unmapped.C_45135695;
 import net.minecraft.world.World;
 
-public abstract class FurnaceMenu extends AbstractRecipeMenu {
+public abstract class FurnaceMenu<T extends FurnaceMenu<T>> extends AbstractRecipeMenu<T> {
     private final Inventory inventory;
+    private final C_45135695 f_15606730;
     protected final World world;
-    private int cookTime;
-    private int totalCookTime;
-    private int fuelTime;
-    private int totalFuelTime;
 
-    FurnaceMenu(PlayerInventory playerInventory, Inventory inventory) {
+    protected FurnaceMenu(int i, PlayerInventory playerInventory) {
+        this(i, playerInventory, new SimpleInventory(3), new C_14823103(4));
+    }
+
+    protected FurnaceMenu(int i, PlayerInventory playerInventory, Inventory inventory, C_45135695 c_45135695) {
+        super(i);
+        m_81676992(inventory, 3);
+        m_82975971(c_45135695, 4);
         this.inventory = inventory;
+        this.f_15606730 = c_45135695;
         this.world = playerInventory.player.world;
         this.addSlot(new InventorySlot(inventory, 0, 56, 17));
         this.addSlot(new FurnaceFuelSlot(this, inventory, 1, 56, 53));
         this.addSlot(new FurnaceResultSlot(playerInventory.player, inventory, 2, 116, 35));
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new InventorySlot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new InventorySlot(playerInventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new InventorySlot(playerInventory, k, 8 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new InventorySlot(playerInventory, l, 8 + l * 18, 142));
         }
-    }
 
-    @Override
-    public void addListener(InventoryMenuListener inventoryMenuListener) {
-        super.addListener(inventoryMenuListener);
-        inventoryMenuListener.updateData(this, this.inventory);
+        this.m_73887176(c_45135695);
     }
 
     @Override
@@ -85,41 +89,8 @@ public abstract class FurnaceMenu extends AbstractRecipeMenu {
     }
 
     @Override
-    public void setData(int i, int j) {
-        this.inventory.setData(i, j);
-    }
-
-    @Override
     public boolean isValid(PlayerEntity playerEntity) {
         return this.inventory.isValid(playerEntity);
-    }
-
-    @Override
-    public void updateListeners() {
-        super.updateListeners();
-
-        for (InventoryMenuListener inventoryMenuListener : this.listeners) {
-            if (this.cookTime != this.inventory.getData(2)) {
-                inventoryMenuListener.onDataChanged(this, 2, this.inventory.getData(2));
-            }
-
-            if (this.fuelTime != this.inventory.getData(0)) {
-                inventoryMenuListener.onDataChanged(this, 0, this.inventory.getData(0));
-            }
-
-            if (this.totalFuelTime != this.inventory.getData(1)) {
-                inventoryMenuListener.onDataChanged(this, 1, this.inventory.getData(1));
-            }
-
-            if (this.totalCookTime != this.inventory.getData(3)) {
-                inventoryMenuListener.onDataChanged(this, 3, this.inventory.getData(3));
-            }
-        }
-
-        this.cookTime = this.inventory.getData(2);
-        this.fuelTime = this.inventory.getData(0);
-        this.totalFuelTime = this.inventory.getData(1);
-        this.totalCookTime = this.inventory.getData(3);
     }
 
     @Override
@@ -174,5 +145,27 @@ public abstract class FurnaceMenu extends AbstractRecipeMenu {
     protected abstract boolean isSmeltable(ItemStack itemStack);
 
     protected abstract boolean m_50080364(ItemStack itemStack);
+
+    @Environment(EnvType.CLIENT)
+    public int m_75077146() {
+        int i = this.f_15606730.m_23397347(2);
+        int j = this.f_15606730.m_23397347(3);
+        return j != 0 && i != 0 ? i * 24 / j : 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_22082923() {
+        int i = this.f_15606730.m_23397347(1);
+        if (i == 0) {
+            i = 200;
+        }
+
+        return this.f_15606730.m_23397347(0) * 13 / i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean m_17653497() {
+        return this.f_15606730.m_23397347(0) > 0;
+    }
 }
 

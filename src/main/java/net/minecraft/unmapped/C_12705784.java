@@ -8,7 +8,6 @@ import com.mojang.datafixers.types.DynamicOps;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Stream;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.property.StructureBlockMode;
@@ -26,9 +25,9 @@ public class C_12705784 extends C_63984096 {
     protected final Identifier f_07842949;
     protected final ImmutableList<StructureProcessor> f_73075243;
 
-    public C_12705784(String string, ImmutableList<StructureProcessor> immutableList) {
+    public C_12705784(String string, List<StructureProcessor> list) {
         this.f_07842949 = new Identifier(string);
-        this.f_73075243 = immutableList;
+        this.f_73075243 = ImmutableList.copyOf(list);
     }
 
     public C_12705784(String string) {
@@ -37,12 +36,9 @@ public class C_12705784 extends C_63984096 {
 
     public C_12705784(Dynamic<?> dynamic) {
         this(
-            dynamic.getString("location"),
+            dynamic.get("location").asString(""),
             dynamic.get("processors")
-                .flatMap(Dynamic::getStream)
-                .orElse(Stream.empty())
-                .<StructureProcessor>map(dynamicx -> C_70705804.m_66802779(dynamicx, Registry.STRUCTURE_PROCESSOR, "processor_type", C_21732297.f_40589825))
-                .collect(ImmutableList.toImmutableList())
+                .asList(dynamicx -> C_70705804.m_66802779(dynamicx, Registry.STRUCTURE_PROCESSOR, "processor_type", C_21732297.f_40589825))
         );
     }
 

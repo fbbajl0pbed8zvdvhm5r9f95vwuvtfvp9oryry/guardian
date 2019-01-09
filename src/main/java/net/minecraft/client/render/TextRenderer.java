@@ -24,8 +24,8 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class TextRenderer implements AutoCloseable {
-    public int fontHeight = 9;
-    public Random random = new Random();
+    public final int fontHeight = 9;
+    public final Random random = new Random();
     private final TextureManager textureManager;
     private final FontSet fonts;
     private boolean bidirectional;
@@ -160,13 +160,11 @@ public class TextRenderer implements AutoCloseable {
                 float u = glyphInfo.getWidth(bl3);
                 float v = bl ? 1.0F : 0.0F;
                 if (bl6) {
-                    list.add(
-                        new TextRenderer.Effect(f + v - 1.0F, g + v + this.fontHeight / 2.0F, f + v + u, g + v + this.fontHeight / 2.0F - 1.0F, m, n, o, p)
-                    );
+                    list.add(new TextRenderer.Effect(f + v - 1.0F, g + v + 4.5F, f + v + u, g + v + 4.5F - 1.0F, m, n, o, p));
                 }
 
                 if (bl5) {
-                    list.add(new TextRenderer.Effect(f + v - 1.0F, g + v + this.fontHeight, f + v + u, g + v + this.fontHeight - 1.0F, m, n, o, p));
+                    list.add(new TextRenderer.Effect(f + v - 1.0F, g + v + 9.0F, f + v + u, g + v + 9.0F - 1.0F, m, n, o, p));
                 }
 
                 f += u;
@@ -294,12 +292,12 @@ public class TextRenderer implements AutoCloseable {
             }
 
             this.draw(string2, f, j, l, false);
-            j += this.fontHeight;
+            j += 9;
         }
     }
 
     public int splitAndGetHeight(String string, int i) {
-        return this.fontHeight * this.split(string, i).size();
+        return 9 * this.split(string, i).size();
     }
 
     public void setBidirectional(boolean bl) {

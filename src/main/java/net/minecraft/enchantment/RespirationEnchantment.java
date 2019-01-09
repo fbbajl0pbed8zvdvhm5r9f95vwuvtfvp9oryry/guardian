@@ -13,11 +13,6 @@ public class RespirationEnchantment extends Enchantment {
     }
 
     @Override
-    public int getMaxXpRequirement(int i) {
-        return this.getMinXpRequirement(i) + 30;
-    }
-
-    @Override
     public int getMaxLevel() {
         return 3;
     }

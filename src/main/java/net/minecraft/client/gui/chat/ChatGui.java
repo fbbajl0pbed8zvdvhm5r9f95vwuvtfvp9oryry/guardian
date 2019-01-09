@@ -83,7 +83,7 @@ public class ChatGui extends GuiElement {
                 }
 
                 if (bl) {
-                    int s = this.minecraft.textRenderer.fontHeight;
+                    int s = 9;
                     GlStateManager.translate(-3.0F, 0.0F, 0.0F);
                     int t = k * s + k;
                     int u = m * s + m;
@@ -201,8 +201,8 @@ public class ChatGui extends GuiElement {
         h = MathHelper.floor(h / f);
         if (!(g < 0.0) && !(h < 0.0)) {
             int i = Math.min(this.getVisibleLineCount(), this.trimmedMessages.size());
-            if (g <= MathHelper.floor(this.getWidth() / this.getChatScale()) && h < this.minecraft.textRenderer.fontHeight * i + i) {
-                int j = (int)(h / this.minecraft.textRenderer.fontHeight + this.scroll);
+            if (g <= MathHelper.floor(this.getWidth() / this.getChatScale()) && h < 9 * i + i) {
+                int j = (int)(h / 9.0 + this.scroll);
                 if (j >= 0 && j < this.trimmedMessages.size()) {
                     ChatMessage chatMessage = this.trimmedMessages.get(j);
                     int k = 0;

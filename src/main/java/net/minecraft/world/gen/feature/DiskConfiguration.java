@@ -4,8 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.world.gen.Configuration;
@@ -44,13 +42,9 @@ public class DiskConfiguration implements Configuration {
 
     public static <T> DiskConfiguration m_43689114(Dynamic<T> dynamic) {
         BlockState blockState = dynamic.get("state").map(BlockState::m_49083147).orElse(Blocks.AIR.defaultState());
-        int i = dynamic.getInt("radius", 0);
-        int j = dynamic.getInt("y_size", 0);
-        List<BlockState> list = dynamic.get("targets")
-            .flatMap(Dynamic::getStream)
-            .orElse(Stream.empty())
-            .map(BlockState::m_49083147)
-            .collect(Collectors.toList());
+        int i = dynamic.get("radius").asInt(0);
+        int j = dynamic.get("y_size").asInt(0);
+        List<BlockState> list = dynamic.get("targets").asList(BlockState::m_49083147);
         return new DiskConfiguration(blockState, i, j, list);
     }
 }

@@ -7,9 +7,18 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.item.ItemStack;
 
-public class C_55596534 extends FurnaceMenu {
-    public C_55596534(PlayerInventory playerInventory, Inventory inventory) {
-        super(playerInventory, inventory);
+public class C_55596534 extends FurnaceMenu<C_55596534> {
+    public C_55596534(int i, PlayerInventory playerInventory) {
+        super(i, playerInventory);
+    }
+
+    public C_55596534(int i, PlayerInventory playerInventory, Inventory inventory, C_45135695 c_45135695) {
+        super(i, playerInventory, inventory, c_45135695);
+    }
+
+    @Override
+    public C_43668050<C_55596534> m_20734866() {
+        return C_43668050.f_06019961;
     }
 
     @Override

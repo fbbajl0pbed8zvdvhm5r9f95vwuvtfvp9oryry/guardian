@@ -3,35 +3,30 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.HorseMenu;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class HorseScreen extends InventoryMenuScreen {
+public class HorseScreen extends InventoryMenuScreen<HorseMenu> {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/horse.png");
-    private final Inventory armorInventory;
-    private final Inventory chestInventory;
     private final HorseBaseEntity horse;
     private float mouseX;
     private float mouseY;
 
-    public HorseScreen(Inventory inventory, Inventory inventory2, HorseBaseEntity horseBaseEntity) {
-        super(new HorseMenu(inventory, inventory2, horseBaseEntity, Minecraft.getInstance().player));
-        this.armorInventory = inventory;
-        this.chestInventory = inventory2;
+    public HorseScreen(HorseMenu horseMenu, PlayerInventory playerInventory, HorseBaseEntity horseBaseEntity) {
+        super(horseMenu, playerInventory, horseBaseEntity.getDisplayName());
         this.horse = horseBaseEntity;
         this.passEvents = false;
     }
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.chestInventory.getDisplayName().getFormattedString(), 8.0F, 6.0F, 4210752);
-        this.textRenderer.draw(this.armorInventory.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_38434764.getFormattedString(), 8.0F, 6.0F, 4210752);
+        this.textRenderer.draw(this.f_62286912.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

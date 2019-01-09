@@ -10,7 +10,7 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public class Polygon {
     public Vertex[] vertices;
-    public int vertexCount;
+    public final int vertexCount;
     private boolean flipNormal;
 
     public Polygon(Vertex[] vertexs) {

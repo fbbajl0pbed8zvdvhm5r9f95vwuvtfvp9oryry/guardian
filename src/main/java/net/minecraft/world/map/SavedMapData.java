@@ -30,10 +30,11 @@ public class SavedMapData extends SavedData {
     public boolean unlimitedTracking;
     public byte scale;
     public byte[] colors = new byte[16384];
-    public List<SavedMapData.Holder> holders = Lists.newArrayList();
+    public boolean f_40964241;
+    public final List<SavedMapData.Holder> holders = Lists.newArrayList();
     private final Map<PlayerEntity, SavedMapData.Holder> holdersByPlayer = Maps.newHashMap();
     private final Map<String, MapBanner> banners = Maps.newHashMap();
-    public Map<String, MapDecoration> decorations = Maps.newLinkedHashMap();
+    public final Map<String, MapDecoration> decorations = Maps.newLinkedHashMap();
     private final Map<String, MapFrame> frames = Maps.newHashMap();
 
     public SavedMapData(String string) {
@@ -65,6 +66,7 @@ public class SavedMapData extends SavedData {
         this.scale = (byte)MathHelper.clamp(nbtCompound.getByte("scale"), 0, 4);
         this.trackingPosition = !nbtCompound.contains("trackingPosition", 1) || nbtCompound.getBoolean("trackingPosition");
         this.unlimitedTracking = nbtCompound.getBoolean("unlimitedTracking");
+        this.f_40964241 = nbtCompound.getBoolean("locked");
         this.colors = nbtCompound.getByteArray("colors");
         if (this.colors.length != 16384) {
             this.colors = new byte[16384];
@@ -98,6 +100,7 @@ public class SavedMapData extends SavedData {
         nbtCompound.putByteArray("colors", this.colors);
         nbtCompound.putBoolean("trackingPosition", this.trackingPosition);
         nbtCompound.putBoolean("unlimitedTracking", this.unlimitedTracking);
+        nbtCompound.putBoolean("locked", this.f_40964241);
         NbtList nbtList = new NbtList();
 
         for (MapBanner mapBanner : this.banners.values()) {
@@ -359,6 +362,7 @@ public class SavedMapData extends SavedData {
                     FilledMapItem.getMapId(itemStack),
                     SavedMapData.this.scale,
                     SavedMapData.this.trackingPosition,
+                    SavedMapData.this.f_40964241,
                     SavedMapData.this.decorations.values(),
                     SavedMapData.this.colors,
                     this.dirtyMinX,
@@ -372,6 +376,7 @@ public class SavedMapData extends SavedData {
                         FilledMapItem.getMapId(itemStack),
                         SavedMapData.this.scale,
                         SavedMapData.this.trackingPosition,
+                        SavedMapData.this.f_40964241,
                         SavedMapData.this.decorations.values(),
                         SavedMapData.this.colors,
                         0,

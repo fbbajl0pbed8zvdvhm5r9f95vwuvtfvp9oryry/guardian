@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import java.util.Arrays;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,6 +8,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
@@ -17,16 +19,19 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
     protected final C_23010493 f_44876715;
     protected final LightType f_01431849;
     protected final S f_09061425;
-    private boolean f_92668869 = false;
+    private boolean f_92668869;
     private final BlockPos.Mutable f_12982914 = new BlockPos.Mutable();
     private final BlockPos.Mutable f_10105491 = new BlockPos.Mutable();
     private final BlockPos.Mutable f_79519424 = new BlockPos.Mutable();
+    private long[] f_70934607 = new long[2];
+    private BlockView[] f_10799812 = new BlockView[2];
 
     public C_71862855(C_23010493 c_23010493, LightType lightType, S c_60041178) {
         super(16, 256, 8192);
         this.f_44876715 = c_23010493;
         this.f_01431849 = lightType;
         this.f_09061425 = c_60041178;
+        this.m_56448218();
     }
 
     @Override
@@ -35,6 +40,33 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
         if (this.f_09061425.m_01360377(BlockPos.blockToSectionPos(l))) {
             super.m_88520906(l);
         }
+    }
+
+    @Nullable
+    private BlockView m_46682929(int i, int j) {
+        long l = ChunkPos.toLong(i, j);
+
+        for (int k = 0; k < 2; k++) {
+            if (l == this.f_70934607[k]) {
+                return this.f_10799812[k];
+            }
+        }
+
+        BlockView blockView = this.f_44876715.m_16648713(i, j);
+
+        for (int m = 1; m > 0; m--) {
+            this.f_70934607[m] = this.f_70934607[m - 1];
+            this.f_10799812[m] = this.f_10799812[m - 1];
+        }
+
+        this.f_70934607[0] = l;
+        this.f_10799812[0] = blockView;
+        return blockView;
+    }
+
+    private void m_56448218() {
+        Arrays.fill(this.f_70934607, ChunkPos.INVALID);
+        Arrays.fill(this.f_10799812, null);
     }
 
     protected int m_40608457(long l, long m) {
@@ -46,7 +78,7 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
             int j = this.f_12982914.getZ() >> 4;
             int k = this.f_10105491.getX() >> 4;
             int n = this.f_10105491.getZ() >> 4;
-            BlockView blockView = this.f_44876715.m_16648713(k, n);
+            BlockView blockView = this.m_46682929(k, n);
             if (blockView == null) {
                 return 16;
             }
@@ -62,7 +94,7 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
             if (i == k && j == n) {
                 blockView3 = blockView;
             } else {
-                blockView3 = this.f_44876715.m_16648713(i, j);
+                blockView3 = this.m_46682929(i, j);
             }
 
             if (blockView3 == null) {
@@ -140,6 +172,7 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
         this.f_92668869 = true;
         if (this.m_00935784()) {
             i = this.m_81276075(i);
+            this.m_56448218();
             if (i == 0) {
                 return i;
             }

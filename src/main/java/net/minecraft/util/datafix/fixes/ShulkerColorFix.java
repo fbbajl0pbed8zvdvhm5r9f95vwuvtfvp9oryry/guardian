@@ -13,7 +13,7 @@ public class ShulkerColorFix extends C_44893374 {
     }
 
     public Dynamic<?> m_16121039(Dynamic<?> dynamic) {
-        return !dynamic.get("Color").map(Dynamic::getNumberValue).isPresent() ? dynamic.set("Color", dynamic.createByte((byte)10)) : dynamic;
+        return !dynamic.get("Color").map(Dynamic::asNumber).isPresent() ? dynamic.set("Color", dynamic.createByte((byte)10)) : dynamic;
     }
 
     @Override

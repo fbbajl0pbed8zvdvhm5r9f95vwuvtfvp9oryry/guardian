@@ -21,7 +21,7 @@ public class ProbabilityFeatureConfiguration implements C_94348168, Configuratio
     }
 
     public static <T> ProbabilityFeatureConfiguration m_03790762(Dynamic<T> dynamic) {
-        float f = dynamic.getFloat("probability", 0.0F);
+        float f = dynamic.get("probability").asFloat(0.0F);
         return new ProbabilityFeatureConfiguration(f);
     }
 }

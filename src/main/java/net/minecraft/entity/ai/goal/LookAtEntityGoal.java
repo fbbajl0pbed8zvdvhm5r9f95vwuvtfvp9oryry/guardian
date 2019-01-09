@@ -6,12 +6,12 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 
 public class LookAtEntityGoal extends Goal {
-    protected MobEntity mob;
+    protected final MobEntity mob;
     protected Entity targetEntity;
-    protected float range;
+    protected final float range;
     private int lookTime;
     private final float chance;
-    protected Class<? extends Entity> tagetType;
+    protected final Class<? extends Entity> tagetType;
 
     public LookAtEntityGoal(MobEntity mobEntity, Class<? extends Entity> class_, float f) {
         this(mobEntity, class_, f, 0.02F);

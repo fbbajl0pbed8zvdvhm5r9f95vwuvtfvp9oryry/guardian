@@ -5,7 +5,6 @@ import net.minecraft.block.ChestBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -50,14 +49,8 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
     }
 
     @Override
-    public String getMenuType() {
-        return "minecraft:chest";
-    }
-
-    @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        this.generateInventoryLoot(playerEntity);
-        return new ChestMenu(playerInventory, this, playerEntity);
+    public InventoryMenu m_19594566(int i, PlayerInventory playerInventory) {
+        return new ChestMenu.C_57900379(i, playerInventory, this);
     }
 }
 

@@ -42,7 +42,7 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
             this.f_50738294 = true;
         }
 
-        boolean bl = minecraft.player.getRecipeBook().isFilteringCraftable((AbstractRecipeMenu)minecraft.player.menu);
+        boolean bl = minecraft.player.getRecipeBook().isFilteringCraftable((AbstractRecipeMenu<?>)minecraft.player.menu);
         List<Recipe> list = recipeCollection.getDisplayRecipes(true);
         List<Recipe> list2 = bl ? Collections.emptyList() : recipeCollection.getDisplayRecipes(false);
         int m = list.size();
@@ -257,9 +257,9 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
 
         @Environment(EnvType.CLIENT)
         public class C_70005236 {
-            public ItemStack[] f_80392299;
-            public int f_06799816;
-            public int f_65663180;
+            public final ItemStack[] f_80392299;
+            public final int f_06799816;
+            public final int f_65663180;
 
             public C_70005236(int i, int j, ItemStack[] itemStacks) {
                 this.f_06799816 = i;

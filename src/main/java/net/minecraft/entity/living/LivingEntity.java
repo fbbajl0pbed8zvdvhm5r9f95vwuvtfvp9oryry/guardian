@@ -130,11 +130,11 @@ public abstract class LivingEntity extends Entity {
     public float lastWalkAnimationSpeed;
     public float walkAnimationSpeed;
     public float walkAnimationProgress;
-    public int invulnerableTicks = 20;
+    public final int invulnerableTicks = 20;
     public float lastTilt;
     public float tilt;
-    public float f_26584770;
-    public float f_75186175;
+    public final float f_26584770;
+    public final float f_75186175;
     public float bodyYaw;
     public float lastBodyYaw;
     public float headYaw;
@@ -803,7 +803,7 @@ public abstract class LivingEntity extends Entity {
 
         this.walkAnimationSpeed = 1.5F;
         boolean bl2 = true;
-        if (this.invulnerableTimer > this.invulnerableTicks / 2.0F) {
+        if (this.invulnerableTimer > 10.0F) {
             if (f <= this.lastDamageTaken) {
                 return false;
             }
@@ -813,7 +813,7 @@ public abstract class LivingEntity extends Entity {
             bl2 = false;
         } else {
             this.lastDamageTaken = f;
-            this.invulnerableTimer = this.invulnerableTicks;
+            this.invulnerableTimer = 20;
             this.applyDamage(damageSource, f);
             this.damagedTime = 10;
             this.damagedTimer = this.damagedTime;
@@ -1301,7 +1301,7 @@ public abstract class LivingEntity extends Entity {
         boolean bl3 = b == 37;
         if (b == 2 || bl || bl2 || bl3) {
             this.walkAnimationSpeed = 1.5F;
-            this.invulnerableTimer = this.invulnerableTicks;
+            this.invulnerableTimer = 20;
             this.damagedTime = 10;
             this.damagedTimer = this.damagedTime;
             this.damagedSwingDir = 0.0F;

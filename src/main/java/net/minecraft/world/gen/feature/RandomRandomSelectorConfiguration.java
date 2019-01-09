@@ -6,7 +6,6 @@ import com.mojang.datafixers.types.DynamicOps;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 import net.minecraft.unmapped.C_62232938;
 import net.minecraft.world.gen.Configuration;
 
@@ -43,12 +42,8 @@ public class RandomRandomSelectorConfiguration implements Configuration {
     }
 
     public static <T> RandomRandomSelectorConfiguration m_45175019(Dynamic<T> dynamic) {
-        List<C_62232938<?>> list = dynamic.get("features")
-            .flatMap(Dynamic::getStream)
-            .orElseGet(Stream::empty)
-            .map(C_62232938::m_87897846)
-            .collect(Collectors.toList());
-        int i = dynamic.getInt("count", 0);
+        List<C_62232938<?>> list = dynamic.get("features").asList(C_62232938::m_87897846);
+        int i = dynamic.get("count").asInt(0);
         return new RandomRandomSelectorConfiguration(list, i);
     }
 }

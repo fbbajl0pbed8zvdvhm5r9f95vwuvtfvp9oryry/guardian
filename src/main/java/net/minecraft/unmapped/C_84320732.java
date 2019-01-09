@@ -3,15 +3,13 @@ package net.minecraft.unmapped;
 import net.minecraft.util.math.ChunkPos;
 
 public abstract class C_84320732 extends C_33517948 {
-    protected static final long f_03929134 = ChunkPos.toLong(1875016, 1875016);
-
     protected C_84320732(int i, int j, int k) {
         super(i, j, k);
     }
 
     @Override
     protected boolean m_19391488(long l) {
-        return l == f_03929134;
+        return l == ChunkPos.INVALID;
     }
 
     @Override
@@ -41,7 +39,7 @@ public abstract class C_84320732 extends C_33517948 {
             for (int p = -1; p <= 1; p++) {
                 long q = ChunkPos.toLong(k + o, n + p);
                 if (q == l) {
-                    q = f_03929134;
+                    q = ChunkPos.INVALID;
                 }
 
                 if (q != m) {
@@ -62,13 +60,13 @@ public abstract class C_84320732 extends C_33517948 {
 
     @Override
     protected int m_16781641(long l, long m, int i) {
-        return l == f_03929134 ? this.m_11446406(m) : i + 1;
+        return l == ChunkPos.INVALID ? this.m_11446406(m) : i + 1;
     }
 
     protected abstract int m_11446406(long l);
 
     public void m_50140656(long l, int i, boolean bl) {
-        this.m_47654842(f_03929134, l, i, bl);
+        this.m_47654842(ChunkPos.INVALID, l, i, bl);
     }
 }
 

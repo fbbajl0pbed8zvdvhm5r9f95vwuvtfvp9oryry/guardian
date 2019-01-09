@@ -10,13 +10,11 @@ import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DispenserBlock;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.property.Half;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -361,16 +359,6 @@ public abstract class StructurePiece {
         }
     }
 
-    protected void fillAirColumnUp(WorldAccess worldAccess, int i, int j, int k, StructureBox structureBox) {
-        BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
-        if (structureBox.contains(blockPos)) {
-            while (!worldAccess.isAir(blockPos) && blockPos.getY() < 255) {
-                worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
-                blockPos = blockPos.up();
-            }
-        }
-    }
-
     protected void fillColumnDown(WorldAccess worldAccess, BlockState blockState, int i, int j, int k, StructureBox structureBox) {
         int l = this.transformX(i, k);
         int m = this.transformY(j);
@@ -467,11 +455,6 @@ public abstract class StructurePiece {
         } else {
             return false;
         }
-    }
-
-    protected void placeDoor(WorldAccess worldAccess, StructureBox structureBox, Random random, int i, int j, int k, Direction direction, DoorBlock doorBlock) {
-        this.setBlockState(worldAccess, doorBlock.defaultState().set(DoorBlock.FACING, direction), i, j, k, structureBox);
-        this.setBlockState(worldAccess, doorBlock.defaultState().set(DoorBlock.FACING, direction).set(DoorBlock.HALF, Half.UPPER), i, j + 1, k, structureBox);
     }
 
     public void move(int i, int j, int k) {

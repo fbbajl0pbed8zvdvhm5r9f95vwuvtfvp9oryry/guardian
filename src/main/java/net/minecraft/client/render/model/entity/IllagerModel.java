@@ -105,10 +105,10 @@ public class IllagerModel<T extends IllagerEntity> extends Model<T> implements C
             this.leftArm.rotationZ = 0.0F;
             this.rightLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.4F * g * 0.5F;
             this.rightLeg.rotationY = 0.0F;
-            this.rightLeg.rotationZ = 0.04712389F;
+            this.rightLeg.rotationZ = 0.0F;
             this.leftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g * 0.5F;
             this.leftLeg.rotationY = 0.0F;
-            this.leftLeg.rotationZ = -0.04712389F;
+            this.leftLeg.rotationZ = 0.0F;
         }
 
         IllagerEntity.ArmPosition armPosition = illagerEntity.getArmPosition();

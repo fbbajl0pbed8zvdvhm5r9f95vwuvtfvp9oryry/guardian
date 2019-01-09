@@ -13,6 +13,18 @@ public class BellBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
+    public boolean doEvent(int i, int j) {
+        if (i == 1) {
+            this.ringingDirection = Direction.byId(j);
+            this.ringingTime = 0;
+            this.ringing = true;
+            return true;
+        } else {
+            return super.doEvent(i, j);
+        }
+    }
+
+    @Override
     public void tick() {
         if (this.ringing) {
             this.ringingTime++;
@@ -30,6 +42,10 @@ public class BellBlockEntity extends BlockEntity implements Tickable {
             this.ringingTime = 0;
         } else {
             this.ringing = true;
+        }
+
+        if (!this.world.isClient) {
+            this.world.addBlockEvent(this.getPos(), this.getBlockState().getBlock(), 1, direction.getId());
         }
     }
 }

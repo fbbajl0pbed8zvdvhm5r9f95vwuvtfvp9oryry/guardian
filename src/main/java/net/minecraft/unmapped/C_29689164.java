@@ -328,10 +328,10 @@ public class C_29689164 extends DataFix {
         Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
         return typed.update(type.finder(), type2, either -> {
             int i = either.map(pair -> pair.getSecond().map(integer -> (Integer)integer, C_29689164::m_91167426), unit -> {
-                Optional<Number> optional = dynamic.get("TileID").flatMap(Dynamic::getNumberValue);
-                return optional.map(Number::intValue).orElseGet(() -> dynamic.getByte("Tile") & 0xFF);
+                Optional<Number> optional = dynamic.get("TileID").asNumber();
+                return optional.map(Number::intValue).orElseGet(() -> dynamic.get("Tile").asByte((byte)0) & 0xFF);
             });
-            int j = dynamic.getInt("Data") & 15;
+            int j = dynamic.get("Data").asInt(0) & 15;
             return Either.left(Pair.of(TypeReferences.BLOCK_STATE.typeName(), C_80754635.m_46884624(i << 4 | j)));
         }).set(DSL.remainderFinder(), dynamic.remove("Data").remove("TileID").remove("Tile"));
     }
@@ -344,7 +344,7 @@ public class C_29689164 extends DataFix {
         Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
         return typed.update(type.finder(), type2, pair -> {
             int i = pair.getSecond().map(integer -> (Integer)integer, C_29689164::m_91167426);
-            int j = dynamic.getInt(string2) & 15;
+            int j = dynamic.get(string2).asInt(0) & 15;
             return Pair.of(TypeReferences.BLOCK_STATE.typeName(), C_80754635.m_46884624(i << 4 | j));
         }).set(DSL.remainderFinder(), dynamic.remove(string2));
     }

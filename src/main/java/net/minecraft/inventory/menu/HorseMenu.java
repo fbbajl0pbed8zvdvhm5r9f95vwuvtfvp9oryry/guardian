@@ -5,22 +5,25 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.unmapped.C_43668050;
 
 public class HorseMenu extends InventoryMenu {
     private final Inventory inventory;
     private final HorseBaseEntity horse;
 
-    public HorseMenu(Inventory inventory, Inventory inventory2, final HorseBaseEntity horseBaseEntity, PlayerEntity playerEntity) {
-        this.inventory = inventory2;
+    public HorseMenu(int i, PlayerInventory playerInventory, Inventory inventory, final HorseBaseEntity horseBaseEntity) {
+        super(i);
+        this.inventory = inventory;
         this.horse = horseBaseEntity;
-        int i = 3;
-        inventory2.onOpen(playerEntity);
-        int j = -18;
-        this.addSlot(new InventorySlot(inventory2, 0, 8, 18) {
+        int j = 3;
+        inventory.onOpen(playerInventory.player);
+        int k = -18;
+        this.addSlot(new InventorySlot(inventory, 0, 8, 18) {
             @Override
             public boolean isItemAllowed(ItemStack itemStack) {
                 return itemStack.getItem() == Items.SADDLE && !this.hasItem() && horseBaseEntity.shouldAmbientStand();
@@ -32,7 +35,7 @@ public class HorseMenu extends InventoryMenu {
                 return horseBaseEntity.shouldAmbientStand();
             }
         });
-        this.addSlot(new InventorySlot(inventory2, 1, 8, 36) {
+        this.addSlot(new InventorySlot(inventory, 1, 8, 36) {
             @Override
             public boolean isItemAllowed(ItemStack itemStack) {
                 return horseBaseEntity.isHorseArmor(itemStack);
@@ -50,24 +53,29 @@ public class HorseMenu extends InventoryMenu {
             }
         });
         if (horseBaseEntity instanceof ChestedHorseEntity && ((ChestedHorseEntity)horseBaseEntity).hasChest()) {
-            for (int k = 0; k < 3; k++) {
-                for (int l = 0; l < ((ChestedHorseEntity)horseBaseEntity).getInventoryColumns(); l++) {
+            for (int l = 0; l < 3; l++) {
+                for (int m = 0; m < ((ChestedHorseEntity)horseBaseEntity).getInventoryColumns(); m++) {
                     this.addSlot(
-                        new InventorySlot(inventory2, 2 + l + k * ((ChestedHorseEntity)horseBaseEntity).getInventoryColumns(), 80 + l * 18, 18 + k * 18)
+                        new InventorySlot(inventory, 2 + m + l * ((ChestedHorseEntity)horseBaseEntity).getInventoryColumns(), 80 + m * 18, 18 + l * 18)
                     );
                 }
             }
         }
 
-        for (int m = 0; m < 3; m++) {
-            for (int n = 0; n < 9; n++) {
-                this.addSlot(new InventorySlot(inventory, n + m * 9 + 9, 8 + n * 18, 102 + m * 18 + -18));
+        for (int n = 0; n < 3; n++) {
+            for (int o = 0; o < 9; o++) {
+                this.addSlot(new InventorySlot(playerInventory, o + n * 9 + 9, 8 + o * 18, 102 + n * 18 + -18));
             }
         }
 
-        for (int o = 0; o < 9; o++) {
-            this.addSlot(new InventorySlot(inventory, o, 8 + o * 18, 142));
+        for (int p = 0; p < 9; p++) {
+            this.addSlot(new InventorySlot(playerInventory, p, 8 + p * 18, 142));
         }
+    }
+
+    @Override
+    public C_43668050<HorseMenu> m_20734866() {
+        throw new UnsupportedOperationException("This menu can't be created in normal way");
     }
 
     @Override

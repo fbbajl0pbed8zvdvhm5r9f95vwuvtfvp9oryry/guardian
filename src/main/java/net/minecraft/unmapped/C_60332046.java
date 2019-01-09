@@ -15,10 +15,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntFunction;
+import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -54,17 +54,15 @@ public class C_60332046 implements AutoCloseable {
     private final Executor f_21090113;
     private final ChunkHolder.C_15003952 f_87928117;
     private final AbstractChunkGenerator<?> f_66075486;
-    private final Executor f_61328573;
     private volatile Long2ObjectLinkedOpenHashMap<ChunkHolder> f_65841868 = this.f_81853488.clone();
     private final LongSet f_91766096 = new LongOpenHashSet();
-    private boolean f_86418286 = false;
+    private boolean f_86418286;
     private final C_27540468 f_97153118;
-    private final C_38572019<Runnable> f_88160012;
-    private final C_14553362 f_10731908;
-    private final C_38572019<Runnable> f_84918702;
+    private final C_70178026<C_27540468.C_86767446<Runnable>> f_88160012;
+    private final C_70178026<C_27540468.C_86767446<Runnable>> f_84918702;
+    private final C_27121018 f_62339408;
     private final ChunkStorage f_54867786;
     private final C_60332046.C_58751600 f_35264413;
-    private int f_07661820 = 0;
     private final AtomicInteger f_84319169 = new AtomicInteger();
 
     public C_60332046(
@@ -74,21 +72,25 @@ public class C_60332046 implements AutoCloseable {
         ChunkStorage chunkStorage,
         C_23010493 c_23010493,
         World world,
-        AbstractChunkGenerator<?> abstractChunkGenerator
+        AbstractChunkGenerator<?> abstractChunkGenerator,
+        C_27121018 c_27121018
     ) {
         this.f_90630102 = world;
         this.f_87928117 = c_15003952;
         this.f_66075486 = abstractChunkGenerator;
-        this.f_61328573 = executor;
         this.f_21090113 = executor2;
         this.f_54867786 = chunkStorage;
-        this.f_88160012 = C_38572019.m_29112897(executor, "worldgen");
-        this.f_84918702 = C_38572019.m_29112897(executor2, "main");
-        C_38572019<Runnable> c_38572019 = C_38572019.m_29112897(executor, "light");
-        this.f_97153118 = new C_27540468(ImmutableList.of(this.f_88160012, this.f_84918702, c_38572019), executor);
-        this.f_63590765 = new ChunkMap(c_23010493, this, this.f_90630102.getDimension().hasSkyLight(), executor, this.f_97153118, c_38572019);
-        this.f_10731908 = this.f_97153118.m_10117627(this.f_88160012);
-        this.f_35264413 = new C_60332046.C_58751600();
+        C_38572019<Runnable> c_38572019 = C_38572019.m_29112897(executor, "worldgen");
+        C_38572019<Runnable> c_385720192 = C_38572019.m_29112897(executor2, "main");
+        this.f_62339408 = c_27121018;
+        C_38572019<Runnable> c_385720193 = C_38572019.m_29112897(executor, "light");
+        this.f_97153118 = new C_27540468(ImmutableList.of(c_38572019, c_385720192, c_385720193), executor, Integer.MAX_VALUE);
+        this.f_88160012 = this.f_97153118.m_18093623(c_38572019, false);
+        this.f_84918702 = this.f_97153118.m_18093623(c_385720192, false);
+        this.f_63590765 = new ChunkMap(
+            c_23010493, this, this.f_90630102.getDimension().hasSkyLight(), c_385720193, this.f_97153118.m_18093623(c_385720193, false)
+        );
+        this.f_35264413 = new C_60332046.C_58751600(executor, executor2);
     }
 
     protected ChunkMap m_77331163() {
@@ -96,7 +98,7 @@ public class C_60332046 implements AutoCloseable {
     }
 
     @Nullable
-    private ChunkHolder m_36961692(long l) {
+    protected ChunkHolder m_36961692(long l) {
         return this.f_81853488.get(l);
     }
 
@@ -105,9 +107,11 @@ public class C_60332046 implements AutoCloseable {
         return this.f_65841868.get(l);
     }
 
-    protected int m_97868794(long l) {
-        ChunkHolder chunkHolder = this.m_85625761(l);
-        return chunkHolder == null ? ServerChunkCache.f_31875654 + 2 : chunkHolder.m_35511207();
+    protected IntSupplier m_60947495(long l) {
+        return () -> {
+            ChunkHolder chunkHolder = this.m_85625761(l);
+            return chunkHolder == null ? C_14553362.f_15873912 - 1 : Math.min(chunkHolder.m_35511207(), C_14553362.f_15873912 - 1);
+        };
     }
 
     @Environment(EnvType.CLIENT)
@@ -185,7 +189,8 @@ public class C_60332046 implements AutoCloseable {
     }
 
     public CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> m_94260297(ChunkPos chunkPos) {
-        return this.m_01343159(chunkPos, 2, i -> ChunkStatus.FULL_CHUNK).thenApply(either -> either.mapLeft(list -> (WorldChunk)list.get(list.size() / 2)));
+        return this.m_01343159(chunkPos, 2, i -> ChunkStatus.FULL_CHUNK)
+            .thenApplyAsync(either -> either.mapLeft(list -> (WorldChunk)list.get(list.size() / 2)), this.f_21090113);
     }
 
     @Nullable
@@ -260,6 +265,7 @@ public class C_60332046 implements AutoCloseable {
                             }
 
                             this.f_63590765.m_20819690();
+                            this.f_62339408.m_26959197(chunkAccess.getPos(), null);
                         }
                     }, this.f_21090113);
                 }
@@ -288,25 +294,31 @@ public class C_60332046 implements AutoCloseable {
             }, this.f_21090113);
         }
 
-        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.C_79647026>> completableFuture = CompletableFuture.<Object>supplyAsync(
-                () -> null, runnable -> this.f_97153118.m_18303189(this.f_84918702, chunkHolder, () -> this.f_21090113.execute(runnable))
-            )
-            .thenCompose(object -> this.m_01343159(chunkPos, chunkStatus.getRange(), i -> this.m_94280115(chunkStatus, i)));
+        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.C_79647026>> completableFuture = this.m_01343159(
+            chunkPos, chunkStatus.getRange(), i -> this.m_94280115(chunkStatus, i)
+        );
         return completableFuture.thenComposeAsync(
-            either -> either.map(list -> {
-                try {
-                    return chunkStatus.run(this.f_90630102, this.f_66075486, this.f_63590765, this::m_19681106, (List<ChunkAccess>)list)
-                        .thenApply(Either::left);
-                } catch (Exception exception) {
-                    CrashReport crashReport = CrashReport.of(exception, "Exception generating new chunk");
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk to be generated");
-                    crashReportCategory.add("Location", String.format("%d,%d", chunkPos.x, chunkPos.z));
-                    crashReportCategory.add("Position hash", ChunkPos.toLong(chunkPos.x, chunkPos.z));
-                    crashReportCategory.add("Generator", this.f_66075486);
-                    throw new CrashException(crashReport);
-                }
-            }, c_79647026 -> CompletableFuture.completedFuture(Either.right(c_79647026))),
-            runnable -> this.f_97153118.m_18303189(this.f_88160012, chunkHolder, runnable)
+            either -> either.map(
+                list -> {
+                    try {
+                        CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> completableFuturex = chunkStatus.run(
+                                this.f_90630102, this.f_66075486, this.f_63590765, this::m_19681106, (List<ChunkAccess>)list
+                            )
+                            .thenApply(Either::left);
+                        this.f_62339408.m_26959197(chunkPos, chunkStatus);
+                        return completableFuturex;
+                    } catch (Exception exception) {
+                        CrashReport crashReport = CrashReport.of(exception, "Exception generating new chunk");
+                        CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk to be generated");
+                        crashReportCategory.add("Location", String.format("%d,%d", chunkPos.x, chunkPos.z));
+                        crashReportCategory.add("Position hash", ChunkPos.toLong(chunkPos.x, chunkPos.z));
+                        crashReportCategory.add("Generator", this.f_66075486);
+                        throw new CrashException(crashReport);
+                    }
+                },
+                c_79647026 -> CompletableFuture.completedFuture(Either.right(c_79647026))
+            ),
+            runnable -> this.f_88160012.tell(C_27540468.m_33300236(chunkHolder, runnable))
         );
     }
 
@@ -338,7 +350,7 @@ public class C_60332046 implements AutoCloseable {
                 worldChunk.m_26577299(() -> ChunkHolder.m_60429249(chunkHolder.m_45095840()));
                 worldChunk.load();
                 return worldChunk;
-            }, runnable -> this.f_97153118.m_18303189(this.f_84918702, chunkHolder, () -> this.f_21090113.execute(runnable)));
+            }, runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, () -> this.f_21090113.execute(runnable))));
         }
     }
 
@@ -372,17 +384,11 @@ public class C_60332046 implements AutoCloseable {
                 serverPlayerEntity.m_93900877(chunkPos, packets[0], packets[1]);
             });
             return Either.left(worldChunk);
-        }), runnable -> this.f_97153118.m_18303189(this.f_84918702, chunkHolder, () -> this.f_21090113.execute(runnable)));
+        }), runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, () -> this.f_21090113.execute(runnable))));
     }
 
     public int m_79453447() {
         return this.f_84319169.get();
-    }
-
-    public void m_87585883(int i) {
-        this.f_07661820 = i;
-        this.f_84319169.set(0);
-        this.f_10731908.m_18382585();
     }
 
     private void m_12093324(ChunkAccess chunkAccess, boolean bl) {
@@ -460,33 +466,9 @@ public class C_60332046 implements AutoCloseable {
         } while (bl && booleanSupplier.getAsBoolean());
     }
 
-    public int m_27294396() {
-        return this.f_10731908.m_00213819();
-    }
-
-    public int m_30027413() {
-        return this.f_10731908.m_12584693();
-    }
-
-    public String m_61725117() {
-        int i = this.m_27294396();
-        int j = this.m_30027413();
-        int k = this.m_20220874();
-        int l = this.m_79453447();
-        return String.format("%5d | %5d | %5d | %5d (%3d%% %3d%%)", i, i - j, k, l, (int)(j * 100.0F / i), (int)(l * 100.0F / this.f_07661820));
-    }
-
-    private int m_20220874() {
-        if (this.f_61328573 instanceof ForkJoinPool) {
-            ForkJoinPool forkJoinPool = (ForkJoinPool)this.f_61328573;
-            return forkJoinPool.getQueuedSubmissionCount() + (int)forkJoinPool.getQueuedTaskCount();
-        } else {
-            return 0;
-        }
-    }
-
     class C_58751600 extends C_41155727 {
-        private C_58751600() {
+        protected C_58751600(Executor executor, Executor executor2) {
+            super(executor, executor2);
         }
 
         @Override

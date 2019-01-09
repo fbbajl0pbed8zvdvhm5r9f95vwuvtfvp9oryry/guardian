@@ -14,11 +14,6 @@ public class ImpalingEnchantment extends Enchantment {
     }
 
     @Override
-    public int getMaxXpRequirement(int i) {
-        return this.getMinXpRequirement(i) + 20;
-    }
-
-    @Override
     public int getMaxLevel() {
         return 5;
     }

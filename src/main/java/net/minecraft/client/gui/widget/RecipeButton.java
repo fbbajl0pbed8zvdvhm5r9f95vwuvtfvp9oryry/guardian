@@ -20,7 +20,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class RecipeButton extends ButtonWidget {
     private static final Identifier RECIPE_BOOK_LOCATION = new Identifier("textures/gui/recipe_book.png");
-    private AbstractRecipeMenu f_57759434;
+    private AbstractRecipeMenu<?> f_57759434;
     private RecipeBook recipeBook;
     private RecipeCollection recipes;
     private float time;
@@ -33,7 +33,7 @@ public class RecipeButton extends ButtonWidget {
 
     public void init(RecipeCollection recipeCollection, RecipeBookPage recipeBookPage) {
         this.recipes = recipeCollection;
-        this.f_57759434 = (AbstractRecipeMenu)recipeBookPage.m_92210204().player.menu;
+        this.f_57759434 = (AbstractRecipeMenu<?>)recipeBookPage.m_92210204().player.menu;
         this.recipeBook = recipeBookPage.m_27158314();
         List<Recipe> list = recipeCollection.getRecipes(this.recipeBook.isFilteringCraftable(this.f_57759434));
 

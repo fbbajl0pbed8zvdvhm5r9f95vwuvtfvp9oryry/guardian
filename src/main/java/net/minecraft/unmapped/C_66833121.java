@@ -5,8 +5,6 @@ import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
@@ -28,11 +26,7 @@ public class C_66833121 extends C_63984096 {
 
     public C_66833121(Dynamic<?> dynamic) {
         this(
-            dynamic.get("elements")
-                .flatMap(Dynamic::getStream)
-                .orElseGet(Stream::empty)
-                .<C_63984096>map(dynamicx -> C_70705804.m_66802779(dynamicx, Registry.STRUCTURE_POOL_ELEMENT, "element_type", C_81259507.f_31301275))
-                .collect(Collectors.toList())
+            dynamic.get("elements").asList(dynamicx -> C_70705804.m_66802779(dynamicx, Registry.STRUCTURE_POOL_ELEMENT, "element_type", C_81259507.f_31301275))
         );
     }
 

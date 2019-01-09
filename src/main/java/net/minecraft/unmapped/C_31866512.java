@@ -19,8 +19,8 @@ public class C_31866512 extends DataFix {
             "OptionsKeyTranslationFix",
             this.getInputSchema().getType(TypeReferences.OPTIONS),
             typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.getMapValues().map(map -> dynamic.createMap(map.entrySet().stream().map(entry -> {
-                if (entry.getKey().getStringValue().orElse("").startsWith("key_")) {
-                    String string = entry.getValue().getStringValue().orElse("");
+                if (entry.getKey().asString("").startsWith("key_")) {
+                    String string = entry.getValue().asString("");
                     if (!string.startsWith("key.mouse") && !string.startsWith("scancode.")) {
                         return Pair.of(entry.getKey(), dynamic.createString("key.keyboard." + string.substring("key.".length())));
                     }

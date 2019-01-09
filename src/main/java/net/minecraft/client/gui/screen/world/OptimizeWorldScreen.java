@@ -64,26 +64,12 @@ public class OptimizeWorldScreen extends Screen {
         int l = this.width / 2 + 150;
         int m = this.height / 4 + 100;
         int n = m + 10;
-        this.drawCenteredString(
-            this.textRenderer, this.f_74425895.m_25779707().getFormattedString(), this.width / 2, m - this.textRenderer.fontHeight - 2, 10526880
-        );
+        this.drawCenteredString(this.textRenderer, this.f_74425895.m_25779707().getFormattedString(), this.width / 2, m - 9 - 2, 10526880);
         if (this.f_74425895.m_94735791() > 0) {
             fill(k - 1, m - 1, l + 1, n + 1, -16777216);
             this.drawString(this.textRenderer, I18n.translate("optimizeWorld.info.converted", this.f_74425895.m_63432642()), k, 40, 10526880);
-            this.drawString(
-                this.textRenderer,
-                I18n.translate("optimizeWorld.info.skipped", this.f_74425895.m_44556679()),
-                k,
-                40 + this.textRenderer.fontHeight + 3,
-                10526880
-            );
-            this.drawString(
-                this.textRenderer,
-                I18n.translate("optimizeWorld.info.total", this.f_74425895.m_94735791()),
-                k,
-                40 + (this.textRenderer.fontHeight + 3) * 2,
-                10526880
-            );
+            this.drawString(this.textRenderer, I18n.translate("optimizeWorld.info.skipped", this.f_74425895.m_44556679()), k, 40 + 9 + 3, 10526880);
+            this.drawString(this.textRenderer, I18n.translate("optimizeWorld.info.total", this.f_74425895.m_94735791()), k, 40 + (9 + 3) * 2, 10526880);
             int o = 0;
 
             for (DimensionType dimensionType : DimensionType.getAll()) {
@@ -93,15 +79,9 @@ public class OptimizeWorldScreen extends Screen {
             }
 
             int q = this.f_74425895.m_63432642() + this.f_74425895.m_44556679();
+            this.drawCenteredString(this.textRenderer, q + " / " + this.f_74425895.m_94735791(), this.width / 2, m + 2 * 9 + 2, 10526880);
             this.drawCenteredString(
-                this.textRenderer, q + " / " + this.f_74425895.m_94735791(), this.width / 2, m + 2 * this.textRenderer.fontHeight + 2, 10526880
-            );
-            this.drawCenteredString(
-                this.textRenderer,
-                MathHelper.floor(this.f_74425895.m_72882516() * 100.0F) + "%",
-                this.width / 2,
-                m + ((n - m) / 2 - this.textRenderer.fontHeight / 2),
-                10526880
+                this.textRenderer, MathHelper.floor(this.f_74425895.m_72882516() * 100.0F) + "%", this.width / 2, m + (n - m) / 2 - 9 / 2, 10526880
             );
         }
 

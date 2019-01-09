@@ -16,8 +16,8 @@ import net.minecraft.crafting.recipe.BlastFurnaceRecipe;
 import net.minecraft.crafting.recipe.FurnaceRecipe;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.SmokerRecipe;
+import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.menu.CraftingTableMenu;
-import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.CreativeModeTab;
@@ -105,19 +105,21 @@ public class ClientRecipeBook extends RecipeBook {
         }
     }
 
-    public static List<RecipeBookGroup> getTabs(InventoryMenu inventoryMenu) {
-        if (inventoryMenu instanceof CraftingTableMenu || inventoryMenu instanceof PlayerMenu) {
+    public static List<RecipeBookGroup> getTabs(AbstractRecipeMenu<?> abstractRecipeMenu) {
+        if (abstractRecipeMenu instanceof CraftingTableMenu || abstractRecipeMenu instanceof PlayerMenu) {
             return Lists.newArrayList(
                 RecipeBookGroup.SEARCH, RecipeBookGroup.EQUIPMENT, RecipeBookGroup.BUILDING_BLOCKS, RecipeBookGroup.MISC, RecipeBookGroup.REDSTONE
             );
-        } else if (inventoryMenu instanceof C_55596534) {
+        } else if (abstractRecipeMenu instanceof C_55596534) {
             return Lists.newArrayList(
                 RecipeBookGroup.FURNACE_SEARCH, RecipeBookGroup.FURNACE_FOOD, RecipeBookGroup.FURNACE_BLOCKS, RecipeBookGroup.FURNACE_MISC
             );
-        } else if (inventoryMenu instanceof C_15220194) {
+        } else if (abstractRecipeMenu instanceof C_15220194) {
             return Lists.newArrayList(RecipeBookGroup.BLAST_FURNACE_SEARCH, RecipeBookGroup.BLAST_FURNACE_BLOCKS, RecipeBookGroup.BLAST_FURNACE_MISC);
         } else {
-            return inventoryMenu instanceof C_85402711 ? Lists.newArrayList(RecipeBookGroup.SMOKER_SEARCH, RecipeBookGroup.SMOKER_FOOD) : Lists.newArrayList();
+            return abstractRecipeMenu instanceof C_85402711
+                ? Lists.newArrayList(RecipeBookGroup.SMOKER_SEARCH, RecipeBookGroup.SMOKER_FOOD)
+                : Lists.newArrayList();
         }
     }
 

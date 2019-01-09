@@ -18,18 +18,15 @@ import net.minecraft.inventory.menu.EnchantingTableMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.Nameable;
-import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class EnchantingTableScreen extends InventoryMenuScreen {
+public class EnchantingTableScreen extends InventoryMenuScreen<EnchantingTableMenu> {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/enchanting_table.png");
     private static final Identifier BOOK_LOCATION = new Identifier("textures/entity/enchanting_table_book.png");
     private static final EnchantingTableBookModel BOOK_MODEL = new EnchantingTableBookModel();
-    private final PlayerInventory playerInventory;
     private final Random random = new Random();
-    private final EnchantingTableMenu menu;
     public int ticksOpen;
     public float pageAngle;
     public float nextPageAngle;
@@ -38,19 +35,15 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
     public float nextTurningSpeed;
     public float turningSpeed;
     private ItemStack itemToEnchant = ItemStack.EMPTY;
-    private final Nameable inventory;
 
-    public EnchantingTableScreen(PlayerInventory playerInventory, World world, Nameable nameable) {
-        super(new EnchantingTableMenu(playerInventory, world));
-        this.playerInventory = playerInventory;
-        this.menu = (EnchantingTableMenu)this.menu;
-        this.inventory = nameable;
+    public EnchantingTableScreen(EnchantingTableMenu enchantingTableMenu, PlayerInventory playerInventory, Text text) {
+        super(enchantingTableMenu, playerInventory, text);
     }
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.inventory.getDisplayName().getFormattedString(), 12.0F, 5.0F, 4210752);
-        this.textRenderer.draw(this.playerInventory.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_38434764.getFormattedString(), 12.0F, 5.0F, 4210752);
+        this.textRenderer.draw(this.f_62286912.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -137,7 +130,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         GlStateManager.popMatrix();
         Lighting.turnOff();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        EnchantingPhrases.getInstance().setSeed(this.menu.seed);
+        EnchantingPhrases.getInstance().setSeed(this.menu.m_22552635());
         int q = this.menu.getLapisCount();
 
         for (int r = 0; r < 3; r++) {

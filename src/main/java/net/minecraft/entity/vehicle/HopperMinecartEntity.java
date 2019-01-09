@@ -8,14 +8,12 @@ import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Hopper;
 import net.minecraft.inventory.menu.HopperMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class HopperMinecartEntity extends InventoryMinecartEntity implements Hopper {
@@ -49,15 +47,6 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     @Override
     public int getSize() {
         return 5;
-    }
-
-    @Override
-    public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
-        if (!this.world.isClient) {
-            playerEntity.openChestMenu(this);
-        }
-
-        return true;
     }
 
     @Override
@@ -161,13 +150,8 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     }
 
     @Override
-    public String getMenuType() {
-        return "minecraft:hopper";
-    }
-
-    @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        return new HopperMenu(playerInventory, this, playerEntity);
+    public InventoryMenu m_19594566(int i, PlayerInventory playerInventory) {
+        return new HopperMenu(i, playerInventory, this);
     }
 }
 

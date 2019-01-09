@@ -15,12 +15,12 @@ public abstract class RconBase implements Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final AtomicInteger count = new AtomicInteger(0);
     protected boolean running;
-    protected DedicatedServerAccess server;
+    protected final DedicatedServerAccess server;
     protected final String description;
     protected Thread thread;
-    protected int f_42588930 = 5;
-    protected List<DatagramSocket> sockets = Lists.newArrayList();
-    protected List<ServerSocket> closeableSockets = Lists.newArrayList();
+    protected final int f_42588930 = 5;
+    protected final List<DatagramSocket> sockets = Lists.newArrayList();
+    protected final List<ServerSocket> closeableSockets = Lists.newArrayList();
 
     protected RconBase(DedicatedServerAccess dedicatedServerAccess, String string) {
         this.server = dedicatedServerAccess;

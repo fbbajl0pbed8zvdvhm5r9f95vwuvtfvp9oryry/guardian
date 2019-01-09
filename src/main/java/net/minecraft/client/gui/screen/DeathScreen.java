@@ -107,7 +107,7 @@ public class DeathScreen extends Screen {
         this.drawCenteredString(
             this.textRenderer, I18n.translate("deathScreen.score") + ": " + Formatting.YELLOW + this.minecraft.player.getScore(), this.width / 2, 100, 16777215
         );
-        if (this.text != null && j > 85 && j < 85 + this.textRenderer.fontHeight) {
+        if (this.text != null && j > 85 && j < 85 + 9) {
             Text text = this.getHoverText(i);
             if (text != null && text.getStyle().getHoverEvent() != null) {
                 this.renderTextHoverEffect(text, i, j);
@@ -143,7 +143,7 @@ public class DeathScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        if (this.text != null && e > 85.0 && e < 85 + this.textRenderer.fontHeight) {
+        if (this.text != null && e > 85.0 && e < 85 + 9) {
             Text text = this.getHoverText((int)d);
             if (text != null && text.getStyle().getClickEvent() != null && text.getStyle().getClickEvent().getAction() == ClickEvent.Action.OPEN_URL) {
                 this.handleClickEvent(text);

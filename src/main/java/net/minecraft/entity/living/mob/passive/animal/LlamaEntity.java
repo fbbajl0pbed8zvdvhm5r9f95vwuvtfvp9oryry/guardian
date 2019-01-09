@@ -494,7 +494,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     }
 
     static class Data implements EntityData {
-        public int variant;
+        public final int variant;
 
         private Data(int i) {
             this.variant = i;

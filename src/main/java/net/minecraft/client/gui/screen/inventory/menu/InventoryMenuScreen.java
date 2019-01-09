@@ -19,15 +19,19 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_20060509;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public abstract class InventoryMenuScreen extends Screen {
+public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Screen implements C_20060509<T> {
     public static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/inventory.png");
     protected int backgroundWidth = 176;
     protected int backgroundHeight = 166;
-    public InventoryMenu menu;
+    protected final T menu;
+    protected final PlayerInventory f_62286912;
+    protected final Text f_38434764;
     protected int x;
     protected int y;
     protected InventorySlot hoveredSlot;
@@ -53,15 +57,16 @@ public abstract class InventoryMenuScreen extends Screen {
     private boolean isDoubleClicking;
     private ItemStack shiftClickedItem = ItemStack.EMPTY;
 
-    public InventoryMenuScreen(InventoryMenu inventoryMenu) {
+    public InventoryMenuScreen(T inventoryMenu, PlayerInventory playerInventory, Text text) {
         this.menu = inventoryMenu;
+        this.f_62286912 = playerInventory;
+        this.f_38434764 = text;
         this.cancelNextMouseRelease = true;
     }
 
     @Override
     protected void init() {
         super.init();
-        this.minecraft.player.menu = this.menu;
         this.x = (this.width - this.backgroundWidth) / 2;
         this.y = (this.height - this.backgroundHeight) / 2;
     }
@@ -585,6 +590,11 @@ public abstract class InventoryMenuScreen extends Screen {
         if (!this.minecraft.player.isAlive() || this.minecraft.player.removed) {
             this.minecraft.player.closeMenu();
         }
+    }
+
+    @Override
+    public T m_74903897() {
+        return this.menu;
     }
 }
 

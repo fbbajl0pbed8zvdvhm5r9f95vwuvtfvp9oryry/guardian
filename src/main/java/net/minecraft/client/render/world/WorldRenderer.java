@@ -2258,6 +2258,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 this.world
                     .playSound(blockPos, SoundEvents.BLOCK_GRINDSTONE_USE, SoundCategory.BLOCKS, 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
+            case 1043:
+                this.world.playSound(blockPos, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                break;
             case 2000:
                 Direction direction = Direction.byId(j);
                 int k = direction.getOffsetX();

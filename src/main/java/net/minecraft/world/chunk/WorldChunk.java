@@ -7,7 +7,6 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -80,7 +79,7 @@ public class WorldChunk implements ChunkAccess {
     private Supplier<ChunkHolder.C_75441385> f_96991779;
     private Consumer<WorldChunk> f_91239202;
     private final ChunkPos pos;
-    private boolean updateHeightMaps;
+    private volatile boolean updateHeightMaps;
 
     @Environment(EnvType.CLIENT)
     public WorldChunk(World world, int i, int j, Biome[] biomes) {
@@ -182,6 +181,7 @@ public class WorldChunk implements ChunkAccess {
             }
         }
 
+        this.setUpdateHeightMaps(protoChunk.updatesHeightMaps());
         this.dirty = true;
     }
 
@@ -776,7 +776,7 @@ public class WorldChunk implements ChunkAccess {
             ((ProtoTickList)this.fluidTicks).copyInto(this.world.getFluidTicks(), blockPosx -> this.getFluidState(blockPosx).getFluid());
         }
 
-        for (BlockPos blockPos2 : new HashSet<>(this.pendingBlockEntities.keySet())) {
+        for (BlockPos blockPos2 : Sets.newHashSet(this.pendingBlockEntities.keySet())) {
             this.getBlockEntity(blockPos2);
         }
 
@@ -844,6 +844,7 @@ public class WorldChunk implements ChunkAccess {
     @Override
     public void setUpdateHeightMaps(boolean bl) {
         this.updateHeightMaps = bl;
+        this.setDirty(true);
     }
 
     public enum BlockEntityCreationType {

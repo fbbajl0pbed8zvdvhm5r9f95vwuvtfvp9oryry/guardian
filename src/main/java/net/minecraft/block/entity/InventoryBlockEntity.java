@@ -1,11 +1,21 @@
 package net.minecraft.block.entity;
 
+import javax.annotation.Nullable;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryLock;
-import net.minecraft.inventory.menu.LockableMenuProvider;
+import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
-public abstract class InventoryBlockEntity extends BlockEntity implements LockableMenuProvider {
+public abstract class InventoryBlockEntity extends BlockEntity implements Inventory, NamedMenuProvider {
     private InventoryLock lock = InventoryLock.NONE;
+    private Text f_07997497;
 
     protected InventoryBlockEntity(BlockEntityType<?> blockEntityType) {
         super(blockEntityType);
@@ -15,31 +25,53 @@ public abstract class InventoryBlockEntity extends BlockEntity implements Lockab
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         this.lock = InventoryLock.fromNbt(nbtCompound);
+        if (nbtCompound.contains("CustomName", 8)) {
+            this.f_07997497 = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
+        }
     }
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        if (this.lock != null) {
-            this.lock.writeNbt(nbtCompound);
+        this.lock.writeNbt(nbtCompound);
+        if (this.f_07997497 != null) {
+            nbtCompound.putString("CustomName", Text.Serializer.toJson(this.f_07997497));
         }
 
         return nbtCompound;
     }
 
-    @Override
-    public boolean isLocked() {
-        return this.lock != null && !this.lock.isEmpty();
+    public void m_62100563(Text text) {
+        this.f_07997497 = text;
     }
 
     @Override
-    public InventoryLock getLock() {
-        return this.lock;
+    public Text getDisplayName() {
+        return this.f_07997497 != null ? this.f_07997497 : this.m_68140721();
     }
 
-    @Override
-    public void setLock(InventoryLock inventoryLock) {
-        this.lock = inventoryLock;
+    protected abstract Text m_68140721();
+
+    public boolean m_60130750(PlayerEntity playerEntity) {
+        return m_47632939(playerEntity, this.lock, this.getDisplayName());
     }
+
+    public static boolean m_47632939(PlayerEntity playerEntity, InventoryLock inventoryLock, Text text) {
+        if (!playerEntity.isSpectator() && !inventoryLock.isEmpty(playerEntity.getItemInMainHand())) {
+            playerEntity.addMessage(new TranslatableText("container.isLocked", text), true);
+            playerEntity.m_02744415(SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    @Nullable
+    @Override
+    public InventoryMenu m_74002254(int i, PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        return this.m_60130750(playerEntity) ? this.m_98062691(i, playerInventory) : null;
+    }
+
+    protected abstract InventoryMenu m_98062691(int i, PlayerInventory playerInventory);
 }
 

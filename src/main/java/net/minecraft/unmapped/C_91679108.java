@@ -1,6 +1,6 @@
 package net.minecraft.unmapped;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -44,7 +44,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
@@ -55,7 +54,7 @@ import net.minecraft.world.WorldView;
 
 public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttackMob {
     private static final DataAttribute<Boolean> f_76395292 = SyncedData.registerSerializer(C_91679108.class, DataSerializers.BOOLEAN);
-    private final SimpleInventory f_49105028 = new SimpleInventory(new LiteralText("Inventory"), 5);
+    private final SimpleInventory f_49105028 = new SimpleInventory(5);
 
     public C_91679108(World world) {
         super(EntityType.PILLAGER, world);
@@ -191,7 +190,7 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     protected void addRandomEquipment(LocalDifficulty localDifficulty) {
         ItemStack itemStack = new ItemStack(Items.CROSSBOW);
         if (this.random.nextInt(300) == 0) {
-            Map<Enchantment, Integer> map = new HashMap<>();
+            Map<Enchantment, Integer> map = Maps.newHashMap();
             map.put(Enchantments.PIERCING, 1);
             EnchantmentHelper.setEnchantments(map, itemStack);
         }
@@ -300,7 +299,7 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
             int j = 5;
             if (this.random.nextInt(Math.max(6 - i, 1)) == 0) {
                 ItemStack itemStack = new ItemStack(Items.CROSSBOW);
-                Map<Enchantment, Integer> map = new HashMap<>();
+                Map<Enchantment, Integer> map = Maps.newHashMap();
                 if (i > 6) {
                     map.put(Enchantments.QUICK_CHARGE, 2);
                 }

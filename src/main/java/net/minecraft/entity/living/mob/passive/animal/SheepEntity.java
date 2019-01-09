@@ -43,6 +43,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_43668050;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -54,10 +55,15 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SheepEntity extends AnimalEntity {
     private static final DataAttribute<Byte> COLOR = SyncedData.registerSerializer(SheepEntity.class, DataSerializers.BYTE);
-    private final CraftingInventory inventory = new CraftingInventory(new InventoryMenu() {
+    private final CraftingInventory inventory = new CraftingInventory(new InventoryMenu(-1) {
         @Override
         public boolean isValid(PlayerEntity playerEntity) {
             return false;
+        }
+
+        @Override
+        public C_43668050<?> m_20734866() {
+            throw new UnsupportedOperationException("This menu can't be created in normal way");
         }
     }, 2, 1);
     private static final Map<DyeColor, ItemLike> DROPS = Utils.make(Maps.newEnumMap(DyeColor.class), enumMap -> {

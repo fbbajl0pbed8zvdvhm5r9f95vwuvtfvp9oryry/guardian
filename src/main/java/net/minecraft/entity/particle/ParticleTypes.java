@@ -54,6 +54,8 @@ public class ParticleTypes {
     public static final SimpleParticleType BUBBLE_COLUMN_UP = m_33457524("bubble_column_up", false);
     public static final SimpleParticleType NAUTILUS = m_33457524("nautilus", false);
     public static final SimpleParticleType DOLPHIN = m_33457524("dolphin", false);
+    public static final SimpleParticleType CAMPFIRE_COSY_SMOKE = m_33457524("campfire_cosy_smoke", true);
+    public static final SimpleParticleType CAMPFIRE_SIGNAL_SMOKE = m_33457524("campfire_signal_smoke", true);
 
     private static SimpleParticleType m_33457524(String string, boolean bl) {
         return Registry.register(Registry.PARTICLE_TYPE, string, new SimpleParticleType(bl));

@@ -105,8 +105,8 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
         }
 
         this.minecraft.textRenderer.draw(string, n + 32 + 3, m + 1, 16777215);
-        this.minecraft.textRenderer.draw(string2, n + 32 + 3, m + this.minecraft.textRenderer.fontHeight + 3, 8421504);
-        this.minecraft.textRenderer.draw(string3, n + 32 + 3, m + this.minecraft.textRenderer.fontHeight + this.minecraft.textRenderer.fontHeight + 3, 8421504);
+        this.minecraft.textRenderer.draw(string2, n + 32 + 3, m + 9 + 3, 8421504);
+        this.minecraft.textRenderer.draw(string3, n + 32 + 3, m + 9 + 9 + 3, 8421504);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(this.icon != null ? this.iconLocation : ICON_MISSING_LOCATION);
         GlStateManager.enableBlend();

@@ -18,8 +18,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.text.LiteralText;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.unmapped.C_43668050;
+import net.minecraft.unmapped.C_69568211;
+import net.minecraft.unmapped.C_92821142;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -27,29 +28,28 @@ import org.apache.logging.log4j.Logger;
 public class AnvilMenu extends InventoryMenu {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Inventory resultInventory = new ResultInventory();
-    private final Inventory repairInventory = new SimpleInventory(new LiteralText("Repair"), 2) {
+    private final Inventory repairInventory = new SimpleInventory(2) {
         @Override
         public void markDirty() {
             super.markDirty();
             AnvilMenu.this.onContentsChanged(this);
         }
     };
-    private final World world;
-    private final BlockPos pos;
-    public int repairCost;
+    private final C_92821142 pos = C_92821142.m_42940294();
+    private final C_69568211 world;
     private int minRepairItemCount;
     private String itemName;
     private final PlayerEntity player;
 
-    @Environment(EnvType.CLIENT)
-    public AnvilMenu(PlayerInventory playerInventory, World world, PlayerEntity playerEntity) {
-        this(playerInventory, world, BlockPos.ORIGIN, playerEntity);
+    public AnvilMenu(int i, PlayerInventory playerInventory) {
+        this(i, playerInventory, C_69568211.f_60482895);
     }
 
-    public AnvilMenu(PlayerInventory playerInventory, final World world, final BlockPos blockPos, PlayerEntity playerEntity) {
-        this.pos = blockPos;
-        this.world = world;
-        this.player = playerEntity;
+    public AnvilMenu(int i, PlayerInventory playerInventory, final C_69568211 c_69568211) {
+        super(i);
+        this.world = c_69568211;
+        this.player = playerInventory.player;
+        this.m_87151453(this.pos);
         this.addSlot(new InventorySlot(this.repairInventory, 0, 27, 47));
         this.addSlot(new InventorySlot(this.repairInventory, 1, 76, 47));
         this.addSlot(
@@ -61,15 +61,15 @@ public class AnvilMenu extends InventoryMenu {
 
                 @Override
                 public boolean canPickUp(PlayerEntity playerEntity) {
-                    return (playerEntity.abilities.creativeMode || playerEntity.xpLevel >= AnvilMenu.this.repairCost)
-                        && AnvilMenu.this.repairCost > 0
+                    return (playerEntity.abilities.creativeMode || playerEntity.xpLevel >= AnvilMenu.this.pos.m_76634887())
+                        && AnvilMenu.this.pos.m_76634887() > 0
                         && this.hasItem();
                 }
 
                 @Override
                 public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
                     if (!playerEntity.abilities.creativeMode) {
-                        playerEntity.addXp(-AnvilMenu.this.repairCost);
+                        playerEntity.addXp(-AnvilMenu.this.pos.m_76634887());
                     }
 
                     AnvilMenu.this.repairInventory.setItem(0, ItemStack.EMPTY);
@@ -85,9 +85,9 @@ public class AnvilMenu extends InventoryMenu {
                         AnvilMenu.this.repairInventory.setItem(1, ItemStack.EMPTY);
                     }
 
-                    AnvilMenu.this.repairCost = 0;
-                    BlockState blockState = world.getBlockState(blockPos);
-                    if (!world.isClient) {
+                    AnvilMenu.this.pos.m_59284026(0);
+                    c_69568211.m_37657725((world, blockPos) -> {
+                        BlockState blockState = world.getBlockState(blockPos);
                         if (!playerEntity.abilities.creativeMode && blockState.is(BlockTags.ANVIL) && playerEntity.getRandom().nextFloat() < 0.12F) {
                             BlockState blockState2 = AnvilBlock.damage(blockState);
                             if (blockState2 == null) {
@@ -100,22 +100,26 @@ public class AnvilMenu extends InventoryMenu {
                         } else {
                             world.doEvent(1030, blockPos, 0);
                         }
-                    }
-
+                    });
                     return itemStack;
                 }
             }
         );
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new InventorySlot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new InventorySlot(playerInventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new InventorySlot(playerInventory, k, 8 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new InventorySlot(playerInventory, l, 8 + l * 18, 142));
         }
+    }
+
+    @Override
+    public C_43668050<AnvilMenu> m_20734866() {
+        return C_43668050.f_15993649;
     }
 
     @Override
@@ -128,13 +132,13 @@ public class AnvilMenu extends InventoryMenu {
 
     public void updateResult() {
         ItemStack itemStack = this.repairInventory.getItem(0);
-        this.repairCost = 1;
+        this.pos.m_59284026(1);
         int i = 0;
         int j = 0;
         int k = 0;
         if (itemStack.isEmpty()) {
             this.resultInventory.setItem(0, ItemStack.EMPTY);
-            this.repairCost = 0;
+            this.pos.m_59284026(0);
         } else {
             ItemStack itemStack2 = itemStack.copy();
             ItemStack itemStack3 = this.repairInventory.getItem(1);
@@ -147,7 +151,7 @@ public class AnvilMenu extends InventoryMenu {
                     int l = Math.min(itemStack2.getDamage(), itemStack2.getMaxDamage() / 4);
                     if (l <= 0) {
                         this.resultInventory.setItem(0, ItemStack.EMPTY);
-                        this.repairCost = 0;
+                        this.pos.m_59284026(0);
                         return;
                     }
 
@@ -163,7 +167,7 @@ public class AnvilMenu extends InventoryMenu {
                 } else {
                     if (!bl && (itemStack2.getItem() != itemStack3.getItem() || !itemStack2.isDamageable())) {
                         this.resultInventory.setItem(0, ItemStack.EMPTY);
-                        this.repairCost = 0;
+                        this.pos.m_59284026(0);
                         return;
                     }
 
@@ -242,7 +246,7 @@ public class AnvilMenu extends InventoryMenu {
 
                     if (bl3 && !bl2) {
                         this.resultInventory.setItem(0, ItemStack.EMPTY);
-                        this.repairCost = 0;
+                        this.pos.m_59284026(0);
                         return;
                     }
                 }
@@ -260,16 +264,16 @@ public class AnvilMenu extends InventoryMenu {
                 itemStack2.setHoverName(new LiteralText(this.itemName));
             }
 
-            this.repairCost = j + i;
+            this.pos.m_59284026(j + i);
             if (i <= 0) {
                 itemStack2 = ItemStack.EMPTY;
             }
 
-            if (k == i && k > 0 && this.repairCost >= 40) {
-                this.repairCost = 39;
+            if (k == i && k > 0 && this.pos.m_76634887() >= 40) {
+                this.pos.m_59284026(39);
             }
 
-            if (this.repairCost >= 40 && !this.player.abilities.creativeMode) {
+            if (this.pos.m_76634887() >= 40 && !this.player.abilities.creativeMode) {
                 itemStack2 = ItemStack.EMPTY;
             }
 
@@ -293,31 +297,20 @@ public class AnvilMenu extends InventoryMenu {
     }
 
     @Override
-    public void addListener(InventoryMenuListener inventoryMenuListener) {
-        super.addListener(inventoryMenuListener);
-        inventoryMenuListener.onDataChanged(this, 0, this.repairCost);
-    }
-
-    @Override
-    public void setData(int i, int j) {
-        if (i == 0) {
-            this.repairCost = j;
-        }
-    }
-
-    @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
-        if (!this.world.isClient) {
-            this.dropAll(playerEntity, this.world, this.repairInventory);
-        }
+        this.world.m_37657725((world, blockPos) -> this.dropAll(playerEntity, world, this.repairInventory));
     }
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return !this.world.getBlockState(this.pos).is(BlockTags.ANVIL)
-            ? false
-            : playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
+        return this.world
+            .m_16477879(
+                (world, blockPos) -> !world.getBlockState(blockPos).is(BlockTags.ANVIL)
+                    ? false
+                    : playerEntity.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
+                true
+            );
     }
 
     @Override
@@ -369,6 +362,11 @@ public class AnvilMenu extends InventoryMenu {
         }
 
         this.updateResult();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_46069567() {
+        return this.pos.m_76634887();
     }
 }
 

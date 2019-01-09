@@ -20,7 +20,7 @@ public class C_00684922 implements Configuration {
     }
 
     public static <T> C_00684922 m_72331821(Dynamic<T> dynamic) {
-        float f = dynamic.getFloat("probability", 0.0F);
+        float f = dynamic.get("probability").asFloat(0.0F);
         return new C_00684922(f);
     }
 }

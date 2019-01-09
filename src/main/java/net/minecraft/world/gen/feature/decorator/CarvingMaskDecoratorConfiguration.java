@@ -6,8 +6,8 @@ import com.mojang.datafixers.types.DynamicOps;
 import net.minecraft.world.gen.GenerationStep;
 
 public class CarvingMaskDecoratorConfiguration implements DecoratorConfiguration {
-    final GenerationStep.Carving step;
-    final float probability;
+    protected final GenerationStep.Carving step;
+    protected final float probability;
 
     public CarvingMaskDecoratorConfiguration(GenerationStep.Carving carving, float f) {
         this.step = carving;
@@ -30,8 +30,8 @@ public class CarvingMaskDecoratorConfiguration implements DecoratorConfiguration
     }
 
     public static CarvingMaskDecoratorConfiguration m_87139900(Dynamic<?> dynamic) {
-        GenerationStep.Carving carving = GenerationStep.Carving.valueOf(dynamic.getString("step", ""));
-        float f = dynamic.getFloat("probability", 0.0F);
+        GenerationStep.Carving carving = GenerationStep.Carving.valueOf(dynamic.get("step").asString(""));
+        float f = dynamic.get("probability").asFloat(0.0F);
         return new CarvingMaskDecoratorConfiguration(carving, f);
     }
 }

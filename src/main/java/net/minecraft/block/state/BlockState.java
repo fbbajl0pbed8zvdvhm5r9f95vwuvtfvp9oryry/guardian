@@ -6,7 +6,6 @@ import com.mojang.datafixers.types.DynamicOps;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Random;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
@@ -27,6 +26,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -51,7 +51,7 @@ import net.minecraft.world.gen.loot.LootContext;
 
 public class BlockState extends AbstractState<Block, BlockState> implements State<BlockState> {
     @Nullable
-    private BlockState.C_12358297 f_25355187 = null;
+    private BlockState.C_12358297 f_25355187;
     private final int f_81294256;
     private final boolean f_44773951;
 
@@ -304,6 +304,11 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().needsPostProcessing(this, blockView, blockPos);
     }
 
+    @Nullable
+    public NamedMenuProvider m_35083504(World world, BlockPos blockPos) {
+        return this.getBlock().m_68246705(this, world, blockPos);
+    }
+
     public boolean is(Tag<Block> tag) {
         return this.getBlock().is(tag);
     }
@@ -316,13 +321,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().ticksRandomly(this);
     }
 
+    public BlockSounds m_40112543() {
+        return this.getBlock().getSounds(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockPos blockPos) {
         return this.getBlock().getSeed(this, blockPos);
-    }
-
-    public BlockSounds m_40112543() {
-        return this.getBlock().getSounds(this);
     }
 
     public static <T> Dynamic<T> m_12177257(DynamicOps<T> dynamicOps, BlockState blockState) {
@@ -358,17 +363,15 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
 
     public static <T> BlockState m_49083147(Dynamic<T> dynamic) {
         Block block = Registry.BLOCK.getOrDefault(new Identifier(dynamic.getElement("Name").flatMap(dynamic.getOps()::getStringValue).orElse("minecraft:air")));
-        Optional<Map<Dynamic<T>, Dynamic<T>>> optional = dynamic.get("Properties").flatMap(Dynamic::getMapValues);
+        Map<String, String> map = dynamic.get("Properties").asMap(dynamicx -> dynamicx.asString(""), dynamicx -> dynamicx.asString(""));
         BlockState blockState = block.defaultState();
-        if (optional.isPresent()) {
-            StateDefinition<Block, BlockState> stateDefinition = block.stateDefinition();
+        StateDefinition<Block, BlockState> stateDefinition = block.stateDefinition();
 
-            for (Entry<Dynamic<T>, Dynamic<T>> entry : optional.get().entrySet()) {
-                String string = entry.getKey().getStringValue().orElse("");
-                Property<?> property = stateDefinition.getProperty(string);
-                if (property != null) {
-                    blockState = State.m_43912076(blockState, property, string, dynamic.toString(), entry.getValue().getStringValue().orElse(""));
-                }
+        for (Entry<String, String> entry : map.entrySet()) {
+            String string = entry.getKey();
+            Property<?> property = stateDefinition.getProperty(string);
+            if (property != null) {
+                blockState = State.m_43912076(blockState, property, string, dynamic.toString(), entry.getValue());
             }
         }
 

@@ -17,7 +17,7 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
             return entity.isAlive() && FleeEntityGoal.this.mob.getMobVisibilityCache().canSee(entity) && !FleeEntityGoal.this.mob.isAlliedTo(entity);
         }
     };
-    protected PathFinderMobEntity mob;
+    protected final PathFinderMobEntity mob;
     private final double speedWhenFar;
     private final double speedWhenClose;
     protected T target;

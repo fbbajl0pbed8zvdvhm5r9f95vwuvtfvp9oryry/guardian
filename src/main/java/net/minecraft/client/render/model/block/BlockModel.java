@@ -61,11 +61,9 @@ public class BlockModel implements Model {
     @VisibleForTesting
     protected final Map<String, String> textures;
     @Nullable
-    @VisibleForTesting
-    BlockModel parent;
+    protected BlockModel parent;
     @Nullable
-    @VisibleForTesting
-    Identifier parentLocation;
+    protected Identifier parentLocation;
 
     public static BlockModel fromJson(Reader reader) {
         return JsonUtils.fromJson(GSON, reader, BlockModel.class);

@@ -23,7 +23,7 @@ public class BedColorFix extends DataFix {
             Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
             if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:bed")) {
                 Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-                if (dynamic.getShort("Damage") == 0) {
+                if (dynamic.get("Damage").asInt(0) == 0) {
                     return typed.set(DSL.remainderFinder(), dynamic.set("Damage", dynamic.createShort((short)14)));
                 }
             }

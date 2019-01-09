@@ -17,7 +17,7 @@ public class CountDecoratorConfiguration implements DecoratorConfiguration {
     }
 
     public static CountDecoratorConfiguration m_89037210(Dynamic<?> dynamic) {
-        int i = dynamic.getInt("count", 0);
+        int i = dynamic.get("count").asInt(0);
         return new CountDecoratorConfiguration(i);
     }
 }

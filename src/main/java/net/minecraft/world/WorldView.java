@@ -31,7 +31,9 @@ import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.Dimension;
 
 public interface WorldView extends BlockBiomeView {
-    boolean isAir(BlockPos blockPos);
+    default boolean isAir(BlockPos blockPos) {
+        return this.getBlockState(blockPos).isAir();
+    }
 
     default boolean hasSkyAccessIgnoreLiquids(BlockPos blockPos) {
         if (blockPos.getY() >= this.getSeaLevel()) {

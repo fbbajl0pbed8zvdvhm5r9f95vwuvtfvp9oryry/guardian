@@ -11,7 +11,7 @@ import net.minecraft.world.BlockView;
 
 public class EscapeDangerGoal extends Goal {
     protected final PathFinderMobEntity entity;
-    protected double speed;
+    protected final double speed;
     protected double targetX;
     protected double targetY;
     protected double targetZ;

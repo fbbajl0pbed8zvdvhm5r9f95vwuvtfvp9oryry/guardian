@@ -139,11 +139,11 @@ public class C_18097419 extends DataFix {
     }
 
     private Dynamic<?> m_65826482(Dynamic<?> dynamic, Dynamic<?> dynamic2) {
-        String string = dynamic.getString("id");
+        String string = dynamic.get("id").asString("");
         if (f_29338656.containsKey(string)) {
             Pair<String, ImmutableMap<String, String>> pair = f_29338656.get(string);
-            if (pair.getFirst().equals(dynamic2.getString("id"))) {
-                String string2 = dynamic2.getString("Template");
+            if (pair.getFirst().equals(dynamic2.get("id").asString(""))) {
+                String string2 = dynamic2.get("Template").asString("");
                 dynamic2 = dynamic2.set("Template", dynamic2.createString(pair.getSecond().getOrDefault(string2, string2)));
             }
         }

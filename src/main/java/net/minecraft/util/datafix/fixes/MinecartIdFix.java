@@ -36,7 +36,7 @@ public class MinecartIdFix extends DataFix {
                 Typed<? extends Pair<String, ?>> typed = taggedChoiceType.point(dynamicOps, "Minecart", pair.getSecond())
                     .orElseThrow(IllegalStateException::new);
                 Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
-                int i = dynamic.getInt("Type");
+                int i = dynamic.get("Type").asInt(0);
                 String string;
                 if (i > 0 && i < IDS.size()) {
                     string = IDS.get(i);

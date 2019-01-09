@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.google.common.collect.Queues;
 import com.mojang.authlib.AuthenticationService;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
@@ -29,8 +30,10 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -150,11 +153,12 @@ import net.minecraft.stat.PlayerStats;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.KeyBindingText;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_22463526;
+import net.minecraft.unmapped.C_25970914;
+import net.minecraft.unmapped.C_26729904;
 import net.minecraft.unmapped.C_43624480;
+import net.minecraft.unmapped.C_46236334;
 import net.minecraft.unmapped.C_46916402;
 import net.minecraft.unmapped.C_56360206;
 import net.minecraft.unmapped.C_63290426;
@@ -163,6 +167,7 @@ import net.minecraft.unmapped.C_74621486;
 import net.minecraft.unmapped.C_77704617;
 import net.minecraft.unmapped.C_78821150;
 import net.minecraft.unmapped.C_85689233;
+import net.minecraft.unmapped.C_94984965;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
@@ -234,9 +239,10 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     public Screen screen;
     public GameRenderer gameRenderer;
     public DebugRenderer debugRenderer;
-    int attackCooldown;
+    protected int attackCooldown;
     @Nullable
     private IntegratedServer server;
+    private final AtomicReference<C_94984965> f_76806326 = new AtomicReference<>();
     public GameGui gui;
     public boolean skipGameRender;
     public HitResult crosshairTarget;
@@ -288,6 +294,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     private int fpsCounter;
     private final Tutorial tutorial;
     private boolean focussed;
+    private final Queue<Runnable> f_34849904 = Queues.newConcurrentLinkedQueue();
     private String openProfilerSection = "root";
 
     public Minecraft(RunArgs runArgs) {
@@ -326,6 +333,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
 
         Bootstrap.init();
+        Bootstrap.m_55361936();
         KeyBindingText.KEY_RESOLVER = KeyBinding::createNameSupplier;
         this.dfu = DataFixes.getDataFixer();
         this.toasts = new ToastGui(this);
@@ -677,6 +685,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             }
         }
 
+        bl |= C_46236334.m_00453105();
         if (bl) {
             throw new IllegalStateException("Your game data is foobar, fix the errors above!");
         }
@@ -778,6 +787,11 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.profiler.start();
         if (GLX.shouldWindowClose(this.window)) {
             this.stop();
+        }
+
+        Runnable runnable;
+        while ((runnable = this.f_34849904.poll()) != null) {
+            runnable.run();
         }
 
         if (bl) {
@@ -1430,6 +1444,8 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             worldSettings = new WorldSettings(worldData);
         }
 
+        this.f_76806326.set(null);
+
         try {
             YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString());
             MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
@@ -1439,7 +1455,12 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             SkullBlockEntity.setSessionService(minecraftSessionService);
             GameProfileCache.setOnlineMode(false);
             this.server = new IntegratedServer(
-                this, string, string2, worldSettings, yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache
+                this, string, string2, worldSettings, yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache, i -> {
+                    C_94984965 c_94984965 = new C_94984965(i + 0);
+                    c_94984965.m_31723376();
+                    this.f_76806326.set(c_94984965);
+                    return new C_25970914(c_94984965, this.f_34849904::add);
+                }
             );
             this.server.start();
             this.isIntegratedServerRunning = true;
@@ -1451,27 +1472,19 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             throw new CrashException(crashReport);
         }
 
-        ProgressScreen progressScreen = new ProgressScreen();
-        this.openScreen(progressScreen);
-        progressScreen.progressStartNoAbort(new TranslatableText("menu.loadingLevel"));
+        while (this.f_76806326.get() == null) {
+            Thread.yield();
+        }
+
+        C_26729904 c_26729904 = new C_26729904(this.f_76806326.get());
+        this.openScreen(c_26729904);
 
         while (!this.server.isLoading()) {
-            Text text = this.server.getLoadingStage();
-            if (text != null) {
-                Text text2 = this.server.getProgressType();
-                if (text2 != null) {
-                    progressScreen.progressStage(text2);
-                } else {
-                    progressScreen.progressStage(text);
-                }
-            } else {
-                progressScreen.progressStage(new LiteralText(""));
-            }
-
+            c_26729904.tick();
             this.m_79405552(false);
 
             try {
-                Thread.sleep(200L);
+                Thread.sleep(16L);
             } catch (InterruptedException var10) {
             }
 

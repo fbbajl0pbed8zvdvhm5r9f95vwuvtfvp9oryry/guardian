@@ -2,18 +2,21 @@ package net.minecraft.block;
 
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.CraftingTableMenu;
-import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.menu.EmptyMenuProvider;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_69568211;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class CraftingTableBlock extends Block {
+    private static final Text f_68197971 = new TranslatableText("container.crafting");
+
     protected CraftingTableBlock(Block.Properties properties) {
         super(properties);
     }
@@ -30,38 +33,16 @@ public class CraftingTableBlock extends Block {
         float g,
         float h
     ) {
-        if (world.isClient) {
-            return true;
-        }
-
-        playerEntity.openMenu(new CraftingTableBlock.MenuProvider(world, blockPos));
+        playerEntity.m_82890790(blockState.m_35083504(world, blockPos));
         playerEntity.incrementStat(Stats.CRAFTING_TABLE_INTERACTIONS);
         return true;
     }
 
-    public static class MenuProvider implements net.minecraft.inventory.menu.MenuProvider {
-        private final World world;
-        private final BlockPos pos;
-
-        public MenuProvider(World world, BlockPos blockPos) {
-            this.world = world;
-            this.pos = blockPos;
-        }
-
-        @Override
-        public Text getName() {
-            return new TranslatableText(Blocks.CRAFTING_TABLE.getTranslationKey() + ".name");
-        }
-
-        @Override
-        public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-            return new CraftingTableMenu(playerInventory, this.world, this.pos);
-        }
-
-        @Override
-        public String getMenuType() {
-            return "minecraft:crafting_table";
-        }
+    @Override
+    public NamedMenuProvider m_68246705(BlockState blockState, World world, BlockPos blockPos) {
+        return new EmptyMenuProvider(
+            (i, playerInventory, playerEntity) -> new CraftingTableMenu(i, playerInventory, C_69568211.m_63963117(world, blockPos)), f_68197971
+        );
     }
 }
 

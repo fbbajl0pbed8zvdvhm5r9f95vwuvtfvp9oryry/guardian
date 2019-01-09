@@ -19,12 +19,11 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.SidedInventory;
+import net.minecraft.inventory.InventoryLock;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -33,12 +32,13 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_45135695;
+import net.minecraft.unmapped.C_69568211;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
 
-public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInventory, Tickable {
+public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider, Tickable {
     public static final StatusEffect[][] EFFECTS = new StatusEffect[][]{
         {StatusEffects.SPEED, StatusEffects.HASTE},
         {StatusEffects.RESISTANCE, StatusEffects.JUMP_BOOST},
@@ -58,8 +58,46 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
     private StatusEffect primaryEffect;
     @Nullable
     private StatusEffect secondaryEffect;
-    private ItemStack inventory = ItemStack.EMPTY;
     private Text customName;
+    private InventoryLock f_83608561 = InventoryLock.NONE;
+    private final C_45135695 f_76254022 = new C_45135695() {
+        @Override
+        public int m_23397347(int i) {
+            switch (i) {
+                case 0:
+                    return BeaconBlockEntity.this.levels;
+                case 1:
+                    return StatusEffect.getId(BeaconBlockEntity.this.primaryEffect);
+                case 2:
+                    return StatusEffect.getId(BeaconBlockEntity.this.secondaryEffect);
+                default:
+                    return 0;
+            }
+        }
+
+        @Override
+        public void m_16345298(int i, int j) {
+            switch (i) {
+                case 0:
+                    BeaconBlockEntity.this.levels = j;
+                    break;
+                case 1:
+                    BeaconBlockEntity.this.primaryEffect = BeaconBlockEntity.getBeaconEffect(j);
+                    break;
+                case 2:
+                    BeaconBlockEntity.this.secondaryEffect = BeaconBlockEntity.getBeaconEffect(j);
+            }
+
+            if (!BeaconBlockEntity.this.world.isClient && i == 1 && BeaconBlockEntity.this.active) {
+                BeaconBlockEntity.this.playSound(SoundEvents.BLOCK_BEACON_POWER_SELECT);
+            }
+        }
+
+        @Override
+        public int m_76505058() {
+            return 3;
+        }
+    };
 
     public BeaconBlockEntity() {
         super(BlockEntityType.BEACON);
@@ -268,6 +306,8 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
+
+        this.f_83608561 = InventoryLock.fromNbt(nbtCompound);
     }
 
     @Override
@@ -280,140 +320,12 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
             nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
         }
 
+        this.f_83608561.writeNbt(nbtCompound);
         return nbtCompound;
-    }
-
-    @Override
-    public int getSize() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEmpty() {
-        return this.inventory.isEmpty();
-    }
-
-    @Override
-    public ItemStack getItem(int i) {
-        return i == 0 ? this.inventory : ItemStack.EMPTY;
-    }
-
-    @Override
-    public ItemStack removeItem(int i, int j) {
-        if (i != 0 || this.inventory.isEmpty()) {
-            return ItemStack.EMPTY;
-        } else if (j >= this.inventory.getSize()) {
-            ItemStack itemStack = this.inventory;
-            this.inventory = ItemStack.EMPTY;
-            return itemStack;
-        } else {
-            return this.inventory.split(j);
-        }
-    }
-
-    @Override
-    public ItemStack removeItemQuietly(int i) {
-        if (i == 0) {
-            ItemStack itemStack = this.inventory;
-            this.inventory = ItemStack.EMPTY;
-            return itemStack;
-        } else {
-            return ItemStack.EMPTY;
-        }
-    }
-
-    @Override
-    public void setItem(int i, ItemStack itemStack) {
-        if (i == 0) {
-            this.inventory = itemStack;
-        }
-    }
-
-    @Override
-    public Text getName() {
-        return this.customName != null ? this.customName : new TranslatableText("container.beacon");
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.customName;
     }
 
     public void setCustomName(@Nullable Text text) {
         this.customName = text;
-    }
-
-    @Override
-    public int getMaxStackSize() {
-        return 1;
-    }
-
-    @Override
-    public boolean isValid(PlayerEntity playerEntity) {
-        return this.world.getBlockEntity(this.pos) != this
-            ? false
-            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
-    }
-
-    @Override
-    public boolean isItemAllowed(int i, ItemStack itemStack) {
-        return itemStack.getItem() == Items.EMERALD
-            || itemStack.getItem() == Items.DIAMOND
-            || itemStack.getItem() == Items.GOLD_INGOT
-            || itemStack.getItem() == Items.IRON_INGOT;
-    }
-
-    @Override
-    public String getMenuType() {
-        return "minecraft:beacon";
-    }
-
-    @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        return new BeaconMenu(playerInventory, this);
-    }
-
-    @Override
-    public int getData(int i) {
-        switch (i) {
-            case 0:
-                return this.levels;
-            case 1:
-                return StatusEffect.getId(this.primaryEffect);
-            case 2:
-                return StatusEffect.getId(this.secondaryEffect);
-            default:
-                return 0;
-        }
-    }
-
-    @Override
-    public void setData(int i, int j) {
-        switch (i) {
-            case 0:
-                this.levels = j;
-                break;
-            case 1:
-                this.primaryEffect = getBeaconEffect(j);
-                break;
-            case 2:
-                this.secondaryEffect = getBeaconEffect(j);
-        }
-
-        if (!this.world.isClient && i == 1 && this.active) {
-            this.playSound(SoundEvents.BLOCK_BEACON_POWER_SELECT);
-        }
-    }
-
-    @Override
-    public int getDataSize() {
-        return 3;
-    }
-
-    @Override
-    public void clear() {
-        this.inventory = ItemStack.EMPTY;
     }
 
     @Override
@@ -426,19 +338,17 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
         }
     }
 
+    @Nullable
     @Override
-    public int[] getSlots(Direction direction) {
-        return new int[0];
+    public InventoryMenu m_74002254(int i, PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        return InventoryBlockEntity.m_47632939(playerEntity, this.f_83608561, this.getDisplayName())
+            ? new BeaconMenu(i, playerInventory, this.f_76254022, C_69568211.m_63963117(this.world, this.getPos()))
+            : null;
     }
 
     @Override
-    public boolean canPushItem(int i, ItemStack itemStack, @Nullable Direction direction) {
-        return false;
-    }
-
-    @Override
-    public boolean canPullItem(int i, ItemStack itemStack, Direction direction) {
-        return false;
+    public Text getDisplayName() {
+        return this.customName != null ? this.customName : new TranslatableText("container.beacon");
     }
 
     public static class BeamSection {

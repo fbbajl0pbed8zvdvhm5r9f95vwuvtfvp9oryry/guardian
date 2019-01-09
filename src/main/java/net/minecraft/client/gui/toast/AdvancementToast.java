@@ -46,11 +46,11 @@ public class AdvancementToast implements Toast {
                         .draw(I18n.translate("advancements.toast." + advancementInfo.getFrameType().getKey()), 30.0F, 11.0F, i | k);
                 } else {
                     int m = MathHelper.floor(MathHelper.clamp((float)(l - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F) << 24 | 67108864;
-                    int n = 16 - list.size() * toastGui.getMinecraft().textRenderer.fontHeight / 2;
+                    int n = 16 - list.size() * 9 / 2;
 
                     for (String string : list) {
                         toastGui.getMinecraft().textRenderer.draw(string, 30.0F, n, 16777215 | m);
-                        n += toastGui.getMinecraft().textRenderer.fontHeight;
+                        n += 9;
                     }
                 }
             }

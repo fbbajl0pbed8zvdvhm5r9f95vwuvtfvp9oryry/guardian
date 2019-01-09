@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -59,9 +60,8 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.InventoryLock;
 import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.inventory.menu.MenuProvider;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.AxeItem;
@@ -99,7 +99,7 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
-import net.minecraft.world.village.trade.Trader;
+import net.minecraft.world.village.trade.TradeOffers;
 
 public abstract class PlayerEntity extends LivingEntity {
     private static final DataAttribute<Float> ABSORPTION_AMOUNT = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.FLOAT);
@@ -108,9 +108,9 @@ public abstract class PlayerEntity extends LivingEntity {
     protected static final DataAttribute<Byte> MAIN_ARM = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.BYTE);
     protected static final DataAttribute<NbtCompound> LEFT_SHOULDER_DATA = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.NBT_COMPOUND);
     protected static final DataAttribute<NbtCompound> RIGHT_SHOULDER_DATA = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.NBT_COMPOUND);
-    public PlayerInventory inventory = new PlayerInventory(this);
+    public final PlayerInventory inventory = new PlayerInventory(this);
     protected EnderChestInventory enderchest = new EnderChestInventory();
-    public InventoryMenu playerMenu;
+    public final PlayerMenu playerMenu;
     public InventoryMenu menu;
     protected HungerManager hungerManager = new HungerManager();
     protected int pressedJumpTwiceTimer;
@@ -134,12 +134,12 @@ public abstract class PlayerEntity extends LivingEntity {
     protected boolean isSubmergedInWater;
     private BlockPos spawnPoint;
     private boolean respawnForced;
-    public PlayerAbilities abilities = new PlayerAbilities();
+    public final PlayerAbilities abilities = new PlayerAbilities();
     public int xpLevel;
     public int xp;
     public float xpProgress;
     protected int enchantmentTableSeed;
-    protected float flyingSpeed = 0.02F;
+    protected final float flyingSpeed = 0.02F;
     private int lastXpSoundTime;
     private final GameProfile profile;
     private ItemStack lastItemInMainHand = ItemStack.EMPTY;
@@ -398,6 +398,9 @@ public abstract class PlayerEntity extends LivingEntity {
         this.world.playSound(this, this.x, this.y, this.z, soundEvent, this.getSoundCategory(), f, g);
     }
 
+    public void m_02744415(SoundEvent soundEvent, SoundCategory soundCategory, float f, float g) {
+    }
+
     @Override
     public SoundCategory getSoundCategory() {
         return SoundCategory.PLAYERS;
@@ -515,9 +518,9 @@ public abstract class PlayerEntity extends LivingEntity {
             entityAttributeInstance.setBase(this.abilities.getWalkSpeed());
         }
 
-        this.flyingSpeed = this.flyingSpeed;
+        this.flyingSpeed = 0.02F;
         if (this.isSprinting()) {
-            this.flyingSpeed = (float)(this.flyingSpeed + this.flyingSpeed * 0.3);
+            this.flyingSpeed = (float)(this.flyingSpeed + 0.005999999865889549);
         }
 
         this.setSpeed((float)entityAttributeInstance.get());
@@ -971,16 +974,14 @@ public abstract class PlayerEntity extends LivingEntity {
     public void m_94915624(JigsawBlockEntity jigsawBlockEntity) {
     }
 
-    public void openTraderMenu(Trader trader) {
-    }
-
-    public void openChestMenu(Inventory inventory) {
-    }
-
     public void openHorseMenu(HorseBaseEntity horseBaseEntity, Inventory inventory) {
     }
 
-    public void openMenu(MenuProvider menuProvider) {
+    public OptionalInt m_82890790(@Nullable NamedMenuProvider namedMenuProvider) {
+        return OptionalInt.empty();
+    }
+
+    public void m_71098426(int i, TradeOffers tradeOffers) {
     }
 
     public void openEditBookScreen(ItemStack itemStack, InteractionHand interactionHand) {
@@ -988,8 +989,8 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public InteractionResult interact(Entity entity, InteractionHand interactionHand) {
         if (this.isSpectator()) {
-            if (entity instanceof Inventory) {
-                this.openChestMenu((Inventory)entity);
+            if (entity instanceof NamedMenuProvider) {
+                this.m_82890790((NamedMenuProvider)entity);
             }
 
             return InteractionResult.PASS;
@@ -1246,6 +1247,10 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
+    }
+
     @Override
     public void remove() {
         super.remove();
@@ -1253,10 +1258,6 @@ public abstract class PlayerEntity extends LivingEntity {
         if (this.menu != null) {
             this.menu.close(this);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
     }
 
     @Override
@@ -1400,11 +1401,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1422,6 +1418,11 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         return 0.0F;
+    }
+
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
     }
 
     public boolean isSleepingLongEnough() {
@@ -1531,11 +1532,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public float getSpeed() {
-        return (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
-    }
-
     @Environment(EnvType.CLIENT)
     protected boolean doesNotSuffocate(BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
@@ -1545,6 +1541,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     protected boolean shouldSuffocate(BlockPos blockPos) {
         return !this.world.getBlockState(blockPos).isSolid(this.world, blockPos);
+    }
+
+    @Override
+    public float getSpeed() {
+        return (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
     }
 
     public void tickNonRidingMovementRelatedStats(double d, double e, double f) {
@@ -1759,15 +1760,15 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
+    @Override
+    protected boolean makesSteps() {
+        return !this.abilities.flying;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return true;
-    }
-
-    @Override
-    protected boolean makesSteps() {
-        return !this.abilities.flying;
     }
 
     public void syncAbilities() {
@@ -1858,8 +1859,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    public abstract boolean isSpectator();
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
@@ -1874,6 +1873,8 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
+
+    public abstract boolean isSpectator();
 
     @Override
     public boolean isSwimming() {
@@ -1954,15 +1955,6 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public static UUID getUuidForOffline(String string) {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
-    }
-
-    public boolean canUnlockInventory(InventoryLock inventoryLock) {
-        if (inventoryLock.isEmpty()) {
-            return true;
-        }
-
-        ItemStack itemStack = this.getItemInMainHand();
-        return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? itemStack.getHoverName().getString().equals(inventoryLock.getKey()) : false;
     }
 
     @Environment(EnvType.CLIENT)

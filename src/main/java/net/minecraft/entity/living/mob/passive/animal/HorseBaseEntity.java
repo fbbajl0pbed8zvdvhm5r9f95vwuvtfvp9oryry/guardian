@@ -38,9 +38,9 @@ import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.inventory.AnimalInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryListener;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -69,7 +69,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     public int type;
     public int cooldown;
     protected boolean inAir;
-    protected AnimalInventory inventory;
+    protected SimpleInventory inventory;
     protected int temper;
     protected float jumpStrength;
     private boolean jumping;
@@ -271,15 +271,14 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     }
 
     protected void updateInventory() {
-        AnimalInventory animalInventory = this.inventory;
-        this.inventory = new AnimalInventory(this.getName(), this.getInventorySize());
-        this.inventory.setCustomName(this.getCustomName());
-        if (animalInventory != null) {
-            animalInventory.removeListener(this);
-            int i = Math.min(animalInventory.getSize(), this.inventory.getSize());
+        SimpleInventory simpleInventory = this.inventory;
+        this.inventory = new SimpleInventory(this.getInventorySize());
+        if (simpleInventory != null) {
+            simpleInventory.removeListener(this);
+            int i = Math.min(simpleInventory.getSize(), this.inventory.getSize());
 
             for (int j = 0; j < i; j++) {
-                ItemStack itemStack = animalInventory.getItem(j);
+                ItemStack itemStack = simpleInventory.getItem(j);
                 if (!itemStack.isEmpty()) {
                     this.inventory.setItem(j, itemStack.copy());
                 }
@@ -422,7 +421,6 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     public void openInventory(PlayerEntity playerEntity) {
         if (!this.world.isClient && (!this.hasPassengers() || this.hasPassenger(playerEntity)) && this.isTame()) {
-            this.inventory.setCustomName(this.getCustomName());
             playerEntity.openHorseMenu(this, this.inventory);
         }
     }

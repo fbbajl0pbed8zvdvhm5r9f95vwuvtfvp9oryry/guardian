@@ -581,7 +581,7 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public class Data implements EntityData {
-        public boolean baby;
+        public final boolean baby;
 
         private Data(boolean bl) {
             this.baby = bl;

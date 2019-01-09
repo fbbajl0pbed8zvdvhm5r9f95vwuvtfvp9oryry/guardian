@@ -13,7 +13,7 @@ public class ElderGuardianSplitFix extends C_57468525 {
 
     @Override
     protected Pair<String, Dynamic<?>> m_24876418(String string, Dynamic<?> dynamic) {
-        return Pair.of(Objects.equals(string, "Guardian") && dynamic.getBoolean("Elder") ? "ElderGuardian" : string, dynamic);
+        return Pair.of(Objects.equals(string, "Guardian") && dynamic.get("Elder").asBoolean(false) ? "ElderGuardian" : string, dynamic);
     }
 }
 

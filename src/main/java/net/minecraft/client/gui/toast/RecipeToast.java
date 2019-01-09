@@ -6,9 +6,7 @@ import com.mojang.blaze3d.platform.Lighting;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.crafting.recipe.FurnaceRecipe;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.item.ItemStack;
 
@@ -40,13 +38,7 @@ public class RecipeToast implements Toast {
         toastGui.getMinecraft().textRenderer.draw(I18n.translate("recipe.toast.description"), 30.0F, 18.0F, -16777216);
         Lighting.turnOnGui();
         Recipe recipe = this.icons.get((int)(l / (5000L / this.icons.size()) % this.icons.size()));
-        ItemStack itemStack;
-        if (recipe instanceof FurnaceRecipe) {
-            itemStack = new ItemStack(Blocks.FURNACE);
-        } else {
-            itemStack = new ItemStack(Blocks.CRAFTING_TABLE);
-        }
-
+        ItemStack itemStack = recipe.getRecipeBlock();
         GlStateManager.pushMatrix();
         GlStateManager.scale(0.6F, 0.6F, 1.0F);
         toastGui.getMinecraft().getItemRenderer().renderGuiItem(null, itemStack, 3, 3);

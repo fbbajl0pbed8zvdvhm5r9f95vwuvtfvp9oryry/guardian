@@ -1,15 +1,13 @@
 package net.minecraft.block.entity;
 
-import javax.annotation.Nullable;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.InventoryHelper;
+import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.unmapped.C_09053167;
 import net.minecraft.util.DefaultedList;
 
 public class BarrelBlockEntity extends LootInventoryBlockEntity {
@@ -27,10 +25,6 @@ public class BarrelBlockEntity extends LootInventoryBlockEntity {
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         InventoryHelper.toNbt(nbtCompound, this.inventory);
-        if (this.customName != null) {
-            nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
-        }
-
         return nbtCompound;
     }
 
@@ -39,9 +33,6 @@ public class BarrelBlockEntity extends LootInventoryBlockEntity {
         super.readNbt(nbtCompound);
         this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
         InventoryHelper.fromNbt(nbtCompound, this.inventory);
-        if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
-        }
     }
 
     @Override
@@ -99,29 +90,13 @@ public class BarrelBlockEntity extends LootInventoryBlockEntity {
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        return new C_09053167(playerInventory, this, playerEntity);
+    protected Text m_68140721() {
+        return new TranslatableText("container.barrel");
     }
 
     @Override
-    public String getMenuType() {
-        return "minecraft:barrel";
-    }
-
-    @Override
-    public Text getName() {
-        return this.customName != null ? this.customName : new TranslatableText("container.barrel");
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.customName;
-    }
-
-    @Override
-    public void setCustomName(@Nullable Text text) {
-        this.customName = text;
+    protected InventoryMenu m_98062691(int i, PlayerInventory playerInventory) {
+        return new ChestMenu.C_57900379(i, playerInventory, this);
     }
 }
 

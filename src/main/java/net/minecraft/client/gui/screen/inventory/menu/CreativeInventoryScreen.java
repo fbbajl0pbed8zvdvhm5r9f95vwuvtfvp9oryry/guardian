@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -42,14 +43,15 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_43668050;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)
-public class CreativeInventoryScreen extends PlayerInventoryScreen {
+public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInventoryScreen.CreativePlayerMenu> {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/creative_inventory/tabs.png");
-    private static final SimpleInventory INVENTORY = new SimpleInventory(new LiteralText("tmp"), 45);
+    private static final SimpleInventory INVENTORY = new SimpleInventory(45);
     private static int selectedTab = CreativeModeTab.BUILDING_BLOCKS.getId();
     private float scrollPosition;
     private boolean hasScrollBar;
@@ -62,7 +64,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private final Map<Identifier, Tag<Item>> f_24883623 = Maps.newTreeMap();
 
     public CreativeInventoryScreen(PlayerEntity playerEntity) {
-        super(new CreativeInventoryScreen.CreativePlayerMenu(playerEntity));
+        super(new CreativeInventoryScreen.CreativePlayerMenu(playerEntity), playerEntity.inventory, new LiteralText(""));
         playerEntity.menu = this.menu;
         this.passEvents = true;
         this.backgroundHeight = 136;
@@ -239,7 +241,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             super.init();
             this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-            this.searchField = new TextFieldWidget(0, this.textRenderer, this.x + 82, this.y + 6, 80, this.textRenderer.fontHeight);
+            this.searchField = new TextFieldWidget(0, this.textRenderer, this.x + 82, this.y + 6, 80, 9);
             this.searchField.setMaxLength(50);
             this.searchField.setHasBorder(false);
             this.searchField.setVisible(false);
@@ -335,13 +337,12 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     }
 
     private void search() {
-        CreativeInventoryScreen.CreativePlayerMenu creativePlayerMenu = (CreativeInventoryScreen.CreativePlayerMenu)this.menu;
-        creativePlayerMenu.items.clear();
+        this.menu.items.clear();
         this.f_24883623.clear();
         String string = this.searchField.getText();
         if (string.isEmpty()) {
             for (Item item : Registry.ITEM) {
-                item.addToCreativeMenu(CreativeModeTab.SEARCH, creativePlayerMenu.items);
+                item.addToCreativeMenu(CreativeModeTab.SEARCH, this.menu.items);
             }
         } else {
             SearchTree<ItemStack> searchTree;
@@ -353,11 +354,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 searchTree = this.minecraft.getSearchTree(SearchRegistry.CREATIVE_NAMES);
             }
 
-            creativePlayerMenu.items.addAll(searchTree.search(string.toLowerCase(Locale.ROOT)));
+            this.menu.items.addAll(searchTree.search(string.toLowerCase(Locale.ROOT)));
         }
 
         this.scrollPosition = 0.0F;
-        creativePlayerMenu.scrollItems(0.0F);
+        this.menu.scrollItems(0.0F);
     }
 
     private void m_24062849(String string) {
@@ -426,17 +427,14 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     }
 
     private boolean hasScrollbar() {
-        return selectedTab != CreativeModeTab.INVENTORY.getId()
-            && CreativeModeTab.ALL[selectedTab].hasScrollbar()
-            && ((CreativeInventoryScreen.CreativePlayerMenu)this.menu).isMaxTabsReached();
+        return selectedTab != CreativeModeTab.INVENTORY.getId() && CreativeModeTab.ALL[selectedTab].hasScrollbar() && this.menu.isMaxTabsReached();
     }
 
     private void setSelectedTab(CreativeModeTab creativeModeTab) {
         int i = selectedTab;
         selectedTab = creativeModeTab.getId();
-        CreativeInventoryScreen.CreativePlayerMenu creativePlayerMenu = (CreativeInventoryScreen.CreativePlayerMenu)this.menu;
         this.draggedInvSlots.clear();
-        creativePlayerMenu.items.clear();
+        this.menu.items.clear();
         if (creativeModeTab == CreativeModeTab.HOTBAR) {
             HotbarManager hotbarManager = this.minecraft.getHotbarManager();
 
@@ -450,30 +448,30 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                             String string = this.minecraft.options.hotbarKeyBindings[j].getDisplayName();
                             String string2 = this.minecraft.options.saveToolbarKey.getDisplayName();
                             itemStack.setHoverName(new TranslatableText("inventory.hotbarInfo", string2, string));
-                            creativePlayerMenu.items.add(itemStack);
+                            this.menu.items.add(itemStack);
                         } else {
-                            creativePlayerMenu.items.add(ItemStack.EMPTY);
+                            this.menu.items.add(ItemStack.EMPTY);
                         }
                     }
                 } else {
-                    creativePlayerMenu.items.addAll(hotbar);
+                    this.menu.items.addAll(hotbar);
                 }
             }
         } else if (creativeModeTab != CreativeModeTab.SEARCH) {
-            creativeModeTab.addItems(creativePlayerMenu.items);
+            creativeModeTab.addItems(this.menu.items);
         }
 
         if (creativeModeTab == CreativeModeTab.INVENTORY) {
             InventoryMenu inventoryMenu = this.minecraft.player.playerMenu;
             if (this.slots == null) {
-                this.slots = creativePlayerMenu.slots;
+                this.slots = ImmutableList.copyOf(this.menu.slots);
             }
 
-            creativePlayerMenu.slots = Lists.newArrayList();
+            this.menu.slots.clear();
 
             for (int l = 0; l < inventoryMenu.slots.size(); l++) {
                 InventorySlot inventorySlot = new CreativeInventoryScreen.CreativeInventorySlot(inventoryMenu.slots.get(l), l);
-                creativePlayerMenu.slots.add(inventorySlot);
+                this.menu.slots.add(inventorySlot);
                 if (l >= 5 && l < 9) {
                     int m = l - 5;
                     int n = m / 2;
@@ -500,9 +498,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
 
             this.slot = new InventorySlot(INVENTORY, 0, 173, 112);
-            creativePlayerMenu.slots.add(this.slot);
+            this.menu.slots.add(this.slot);
         } else if (i == CreativeModeTab.INVENTORY.getId()) {
-            creativePlayerMenu.slots = this.slots;
+            this.menu.slots.clear();
+            this.menu.slots.addAll(this.slots);
             this.slots = null;
         }
 
@@ -525,7 +524,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
 
         this.scrollPosition = 0.0F;
-        creativePlayerMenu.scrollItems(0.0F);
+        this.menu.scrollItems(0.0F);
     }
 
     @Override
@@ -534,10 +533,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             return false;
         }
 
-        int i = (((CreativeInventoryScreen.CreativePlayerMenu)this.menu).items.size() + 9 - 1) / 9 - 5;
+        int i = (this.menu.items.size() + 9 - 1) / 9 - 5;
         this.scrollPosition = (float)(this.scrollPosition - d / i);
         this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
-        ((CreativeInventoryScreen.CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
+        this.menu.scrollItems(this.scrollPosition);
         return true;
     }
 
@@ -565,7 +564,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             int k = j + 112;
             this.scrollPosition = ((float)e - j - 7.5F) / (k - j - 15.0F);
             this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
-            ((CreativeInventoryScreen.CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
+            this.menu.scrollItems(this.scrollPosition);
             return true;
         } else {
             return super.mouseDragged(d, e, i, f, g);
@@ -861,9 +860,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
     @Environment(EnvType.CLIENT)
     public static class CreativePlayerMenu extends InventoryMenu {
-        public DefaultedList<ItemStack> items = DefaultedList.ofNull();
+        public final DefaultedList<ItemStack> items = DefaultedList.ofNull();
 
         public CreativePlayerMenu(PlayerEntity playerEntity) {
+            super(-1);
             PlayerInventory playerInventory = playerEntity.inventory;
 
             for (int i = 0; i < 5; i++) {
@@ -927,6 +927,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         @Override
         public boolean canClickDragInto(InventorySlot inventorySlot) {
             return inventorySlot.inventory instanceof PlayerInventory || inventorySlot.y > 90 && inventorySlot.x <= 162;
+        }
+
+        @Override
+        public C_43668050<CreativeInventoryScreen.CreativePlayerMenu> m_20734866() {
+            throw new UnsupportedOperationException("This menu can't be created in normal way");
         }
     }
 

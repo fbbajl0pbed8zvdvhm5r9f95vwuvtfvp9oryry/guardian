@@ -25,7 +25,7 @@ public final class IceBiome extends Biome {
                 .setWaterFogColor(329011)
                 .setParent(null)
         );
-        this.addStructure(Feature.f_47228604, new C_72373046("village/snowy/town_centers", 6));
+        this.addStructure(Feature.VILLAGE, new C_72373046("village/snowy/town_centers", 6));
         this.addStructure(Feature.IGLOO, Configuration.NONE);
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, Configuration.NONE);

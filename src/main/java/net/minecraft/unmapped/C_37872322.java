@@ -12,7 +12,7 @@ public class C_37872322 extends C_44893374 {
     }
 
     public Dynamic<?> m_27539649(Dynamic<?> dynamic) {
-        return dynamic.update("CollarColor", dynamicx -> dynamicx.createByte((byte)(15 - dynamicx.getNumberValue(0).intValue())));
+        return dynamic.update("CollarColor", dynamicx -> dynamicx.createByte((byte)(15 - dynamicx.asInt(0))));
     }
 
     @Override

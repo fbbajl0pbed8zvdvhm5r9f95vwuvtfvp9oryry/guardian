@@ -13,7 +13,7 @@ public class ArmorStandSilentFix extends C_44893374 {
     }
 
     public Dynamic<?> m_77103405(Dynamic<?> dynamic) {
-        return dynamic.getBoolean("Silent") && !dynamic.getBoolean("Marker") ? dynamic.remove("Silent") : dynamic;
+        return dynamic.get("Silent").asBoolean(false) && !dynamic.get("Marker").asBoolean(false) ? dynamic.remove("Silent") : dynamic;
     }
 
     @Override

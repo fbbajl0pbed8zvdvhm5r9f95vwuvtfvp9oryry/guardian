@@ -2,6 +2,8 @@ package net.minecraft;
 
 import java.io.PrintStream;
 import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -57,6 +59,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.property.Properties;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.DebugPrintStreamLogger;
@@ -333,16 +336,16 @@ public class Bootstrap {
                 World world = iBlockSource.getWorld();
                 this.success = true;
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
-                if (FlintAndSteelItem.canLightFire(world, blockPos)) {
+                BlockState blockState = world.getBlockState(blockPos);
+                if (FlintAndSteelItem.canLightFire(blockState, world, blockPos)) {
                     world.setBlockState(blockPos, Blocks.FIRE.defaultState());
+                } else if (FlintAndSteelItem.m_35527381(blockState)) {
+                    world.setBlockState(blockPos, blockState.set(Properties.LIT, true));
+                } else if (blockState.getBlock() instanceof TntBlock) {
+                    TntBlock.ignite(world, blockPos);
+                    world.removeBlock(blockPos);
                 } else {
-                    Block block = world.getBlockState(blockPos).getBlock();
-                    if (block instanceof TntBlock) {
-                        ((TntBlock)block).ignite(world, blockPos);
-                        world.removeBlock(blockPos);
-                    } else {
-                        this.success = false;
-                    }
+                    this.success = false;
                 }
 
                 if (this.success && itemStack.takeDamage(1, world.random, null)) {
@@ -493,27 +496,40 @@ public class Bootstrap {
             EntitySelectorOptions.init();
             registerDispenseBehaviors();
             ArgumentSerializers.init();
-            if (SharedConstants.isDevelopment) {
-                validate("block", Registry.BLOCK, Block::getTranslationKey);
-                validate("biome", Registry.BIOME, Biome::getTranslationKey);
-                validate("enchantment", Registry.ENCHANTMENT, Enchantment::getTranslationKey);
-                validate("item", Registry.ITEM, Item::getTranslationKey);
-                validate("effect", Registry.STATUS_EFFECT, StatusEffect::getTranslationKey);
-                validate("entity", Registry.ENTITY_TYPE, EntityType::getTranslationKey);
-            }
-
             wrapPrintStreams();
         }
     }
 
-    private static <T> void validate(String string, Registry<T> registry, Function<T, String> function) {
+    private static <T> void validate(Registry<T> registry, Function<T, String> function, Set<String> set) {
         Language language = Language.getInstance();
         registry.iterator().forEachRemaining(object -> {
-            String string2 = function.apply((T)object);
-            if (!language.contains(string2)) {
-                LOGGER.warn("Missing translation for {}: {} (key: '{}')", string, registry.getKey((T)object), string2);
+            String string = function.apply((T)object);
+            if (!language.contains(string)) {
+                set.add(string);
             }
         });
+    }
+
+    public static Set<String> m_47895462() {
+        Set<String> set = new TreeSet<>();
+        validate(Registry.ENTITY_TYPE, EntityType::getTranslationKey, set);
+        validate(Registry.STATUS_EFFECT, StatusEffect::getTranslationKey, set);
+        validate(Registry.ITEM, Item::getTranslationKey, set);
+        validate(Registry.ENCHANTMENT, Enchantment::getTranslationKey, set);
+        validate(Registry.BIOME, Biome::getTranslationKey, set);
+        validate(Registry.BLOCK, Block::getTranslationKey, set);
+        validate(Registry.CUSTOM_STAT, identifier -> "stat." + identifier.toString().replace(':', '.'), set);
+        return set;
+    }
+
+    public static void m_55361936() {
+        if (!initialized) {
+            throw new IllegalArgumentException("Not bootstrapped");
+        }
+
+        if (!SharedConstants.isDevelopment) {
+            m_47895462().forEach(string -> LOGGER.error("Missing translations: " + string));
+        }
     }
 
     private static void wrapPrintStreams() {

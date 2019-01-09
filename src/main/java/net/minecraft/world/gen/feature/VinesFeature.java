@@ -5,7 +5,6 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.VineBlock;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
@@ -13,6 +12,8 @@ import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class VinesFeature extends Feature<FlowerConfiguration> {
+    private static final Direction[] f_67985541 = Direction.values();
+
     public VinesFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
         super(function);
     }
@@ -31,10 +32,9 @@ public class VinesFeature extends Feature<FlowerConfiguration> {
             mutable.move(random.nextInt(4) - random.nextInt(4), 0, random.nextInt(4) - random.nextInt(4));
             mutable.setY(i);
             if (worldAccess.isAir(mutable)) {
-                for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    BlockState blockState = Blocks.VINE.defaultState().set(VineBlock.getPropertyForDirection(direction), true);
-                    if (blockState.canSurvive(worldAccess, mutable)) {
-                        worldAccess.setBlockState(mutable, blockState, 2);
+                for (Direction direction : f_67985541) {
+                    if (direction != Direction.DOWN && VineBlock.canGrowOn(worldAccess, mutable, direction)) {
+                        worldAccess.setBlockState(mutable, Blocks.VINE.defaultState().set(VineBlock.getPropertyForDirection(direction), true), 2);
                         break;
                     }
                 }

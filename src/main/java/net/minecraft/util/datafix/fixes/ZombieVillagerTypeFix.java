@@ -16,9 +16,9 @@ public class ZombieVillagerTypeFix extends C_44893374 {
     }
 
     public Dynamic<?> m_94317550(Dynamic<?> dynamic) {
-        if (dynamic.getBoolean("IsVillager")) {
-            if (!dynamic.get("ZombieType").isPresent()) {
-                int i = this.convertProfessionToType(dynamic.getInt("VillagerProfession", -1));
+        if (dynamic.get("IsVillager").asBoolean(false)) {
+            if (!dynamic.get("ZombieType").get().isPresent()) {
+                int i = this.convertProfessionToType(dynamic.get("VillagerProfession").asInt(-1));
                 if (i == -1) {
                     i = this.convertProfessionToType(RANDOM.nextInt(6));
                 }

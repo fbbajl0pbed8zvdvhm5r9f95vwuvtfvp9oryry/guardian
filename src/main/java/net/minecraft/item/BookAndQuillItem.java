@@ -1,10 +1,14 @@
 package net.minecraft.item;
 
 import javax.annotation.Nullable;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.LecternBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -13,6 +17,18 @@ import net.minecraft.world.World;
 public class BookAndQuillItem extends Item {
     public BookAndQuillItem(Item.Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        World world = itemUseContext.getWorld();
+        BlockPos blockPos = itemUseContext.getPos();
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getBlock() == Blocks.LECTERN) {
+            return LecternBlock.m_25650105(world, blockPos, blockState, itemUseContext.getItem()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        } else {
+            return InteractionResult.PASS;
+        }
     }
 
     @Override

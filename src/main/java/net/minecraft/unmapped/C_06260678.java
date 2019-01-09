@@ -52,8 +52,8 @@ public class C_06260678<FC extends Configuration> {
 
     public static <T> C_06260678<?> m_94764473(Dynamic<T> dynamic) {
         Feature<? extends Configuration> feature = (Feature<? extends Configuration>)Registry.FEATURE
-            .getOrDefault(new Identifier(dynamic.getString("name", "")));
-        return new C_06260678<>(feature, dynamic.get("config").orElseGet(dynamic::emptyMap), dynamic.getFloat("chance", 0.0F));
+            .getOrDefault(new Identifier(dynamic.get("name").asString("")));
+        return new C_06260678<>(feature, dynamic.get("config").orElseEmptyMap(), dynamic.get("chance").asFloat(0.0F));
     }
 }
 

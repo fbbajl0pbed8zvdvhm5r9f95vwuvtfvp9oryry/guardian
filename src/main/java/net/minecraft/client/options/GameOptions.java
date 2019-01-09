@@ -123,29 +123,29 @@ public class GameOptions {
     public int biomeBlendRadius = 2;
     public double discreteMouseScroll = 1.0;
     public int glDebugVerbosity = 1;
-    public KeyBinding forwardKey = new KeyBinding("key.forward", 87, "key.categories.movement");
-    public KeyBinding leftKey = new KeyBinding("key.left", 65, "key.categories.movement");
-    public KeyBinding backKey = new KeyBinding("key.back", 83, "key.categories.movement");
-    public KeyBinding rightKey = new KeyBinding("key.right", 68, "key.categories.movement");
-    public KeyBinding jumpKey = new KeyBinding("key.jump", 32, "key.categories.movement");
-    public KeyBinding sneakKey = new KeyBinding("key.sneak", 340, "key.categories.movement");
-    public KeyBinding sprintKey = new KeyBinding("key.sprint", 341, "key.categories.movement");
-    public KeyBinding inventoryKey = new KeyBinding("key.inventory", 69, "key.categories.inventory");
-    public KeyBinding swapHandsKey = new KeyBinding("key.swapHands", 70, "key.categories.inventory");
-    public KeyBinding dropKey = new KeyBinding("key.drop", 81, "key.categories.inventory");
-    public KeyBinding useKey = new KeyBinding("key.use", InputConstants.Type.MOUSE, 1, "key.categories.gameplay");
-    public KeyBinding attackKey = new KeyBinding("key.attack", InputConstants.Type.MOUSE, 0, "key.categories.gameplay");
-    public KeyBinding pickItemKey = new KeyBinding("key.pickItem", InputConstants.Type.MOUSE, 2, "key.categories.gameplay");
-    public KeyBinding chatKey = new KeyBinding("key.chat", 84, "key.categories.multiplayer");
-    public KeyBinding playerListKey = new KeyBinding("key.playerlist", 258, "key.categories.multiplayer");
-    public KeyBinding commandKey = new KeyBinding("key.command", 47, "key.categories.multiplayer");
-    public KeyBinding screenshotKey = new KeyBinding("key.screenshot", 291, "key.categories.misc");
-    public KeyBinding togglePerspectiveKey = new KeyBinding("key.togglePerspective", 294, "key.categories.misc");
-    public KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
-    public KeyBinding fullscreenKey = new KeyBinding("key.fullscreen", 300, "key.categories.misc");
-    public KeyBinding spectatorOutlinesKey = new KeyBinding("key.spectatorOutlines", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
-    public KeyBinding advancementsKey = new KeyBinding("key.advancements", 76, "key.categories.misc");
-    public KeyBinding[] hotbarKeyBindings = new KeyBinding[]{
+    public final KeyBinding forwardKey = new KeyBinding("key.forward", 87, "key.categories.movement");
+    public final KeyBinding leftKey = new KeyBinding("key.left", 65, "key.categories.movement");
+    public final KeyBinding backKey = new KeyBinding("key.back", 83, "key.categories.movement");
+    public final KeyBinding rightKey = new KeyBinding("key.right", 68, "key.categories.movement");
+    public final KeyBinding jumpKey = new KeyBinding("key.jump", 32, "key.categories.movement");
+    public final KeyBinding sneakKey = new KeyBinding("key.sneak", 340, "key.categories.movement");
+    public final KeyBinding sprintKey = new KeyBinding("key.sprint", 341, "key.categories.movement");
+    public final KeyBinding inventoryKey = new KeyBinding("key.inventory", 69, "key.categories.inventory");
+    public final KeyBinding swapHandsKey = new KeyBinding("key.swapHands", 70, "key.categories.inventory");
+    public final KeyBinding dropKey = new KeyBinding("key.drop", 81, "key.categories.inventory");
+    public final KeyBinding useKey = new KeyBinding("key.use", InputConstants.Type.MOUSE, 1, "key.categories.gameplay");
+    public final KeyBinding attackKey = new KeyBinding("key.attack", InputConstants.Type.MOUSE, 0, "key.categories.gameplay");
+    public final KeyBinding pickItemKey = new KeyBinding("key.pickItem", InputConstants.Type.MOUSE, 2, "key.categories.gameplay");
+    public final KeyBinding chatKey = new KeyBinding("key.chat", 84, "key.categories.multiplayer");
+    public final KeyBinding playerListKey = new KeyBinding("key.playerlist", 258, "key.categories.multiplayer");
+    public final KeyBinding commandKey = new KeyBinding("key.command", 47, "key.categories.multiplayer");
+    public final KeyBinding screenshotKey = new KeyBinding("key.screenshot", 291, "key.categories.misc");
+    public final KeyBinding togglePerspectiveKey = new KeyBinding("key.togglePerspective", 294, "key.categories.misc");
+    public final KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
+    public final KeyBinding fullscreenKey = new KeyBinding("key.fullscreen", 300, "key.categories.misc");
+    public final KeyBinding spectatorOutlinesKey = new KeyBinding("key.spectatorOutlines", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
+    public final KeyBinding advancementsKey = new KeyBinding("key.advancements", 76, "key.categories.misc");
+    public final KeyBinding[] hotbarKeyBindings = new KeyBinding[]{
         new KeyBinding("key.hotbar.1", 49, "key.categories.inventory"),
         new KeyBinding("key.hotbar.2", 50, "key.categories.inventory"),
         new KeyBinding("key.hotbar.3", 51, "key.categories.inventory"),
@@ -156,9 +156,9 @@ public class GameOptions {
         new KeyBinding("key.hotbar.8", 56, "key.categories.inventory"),
         new KeyBinding("key.hotbar.9", 57, "key.categories.inventory")
     };
-    public KeyBinding saveToolbarKey = new KeyBinding("key.saveToolbarActivator", 67, "key.categories.creative");
-    public KeyBinding loadToolbarKey = new KeyBinding("key.loadToolbarActivator", 88, "key.categories.creative");
-    public KeyBinding[] keyBindings = ArrayUtils.addAll(
+    public final KeyBinding saveToolbarKey = new KeyBinding("key.saveToolbarActivator", 67, "key.categories.creative");
+    public final KeyBinding loadToolbarKey = new KeyBinding("key.loadToolbarActivator", 88, "key.categories.creative");
+    public final KeyBinding[] keyBindings = ArrayUtils.addAll(
         new KeyBinding[]{
             this.attackKey,
             this.useKey,

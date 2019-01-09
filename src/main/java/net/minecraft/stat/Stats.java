@@ -77,6 +77,8 @@ public class Stats {
     public static final Identifier OPEN_BARREL = register("open_barrel", StatFormatter.NUMBER);
     public static final Identifier INTERACT_WITH_BLAST_FURNACE = register("interact_with_blast_furnace", StatFormatter.NUMBER);
     public static final Identifier INTERACT_WITH_SMOKER = register("interact_with_smoker", StatFormatter.NUMBER);
+    public static final Identifier INTERACT_WITH_LECTERN = register("interact_with_lectern", StatFormatter.NUMBER);
+    public static final Identifier INTERACT_WITH_CAMPFIRE = register("interact_with_campfire", StatFormatter.NUMBER);
 
     private static Identifier register(String string, StatFormatter statFormatter) {
         Identifier identifier = new Identifier(string);

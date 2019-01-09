@@ -4,10 +4,14 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.LecternBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
@@ -15,6 +19,7 @@ import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -40,6 +45,11 @@ public class WrittenBookItem extends Item {
 
     public static int getGeneration(ItemStack itemStack) {
         return itemStack.getNbt().getInt("generation");
+    }
+
+    public static int m_18108456(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt();
+        return nbtCompound != null ? nbtCompound.getList("pages", 8).size() : 0;
     }
 
     @Override
@@ -70,6 +80,18 @@ public class WrittenBookItem extends Item {
     }
 
     @Override
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        World world = itemUseContext.getWorld();
+        BlockPos blockPos = itemUseContext.getPos();
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getBlock() == Blocks.LECTERN) {
+            return LecternBlock.m_25650105(world, blockPos, blockState, itemUseContext.getItem()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        } else {
+            return InteractionResult.PASS;
+        }
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         playerEntity.openEditBookScreen(itemStack, interactionHand);
@@ -77,7 +99,7 @@ public class WrittenBookItem extends Item {
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 
-    public static boolean resolvePages(ItemStack itemStack, PlayerEntity playerEntity) {
+    public static boolean resolvePages(ItemStack itemStack, @Nullable CommandSourceStack commandSourceStack, @Nullable PlayerEntity playerEntity) {
         NbtCompound nbtCompound = itemStack.getNbt();
         if (nbtCompound != null && !nbtCompound.getBoolean("resolved")) {
             nbtCompound.putBoolean("resolved", true);
@@ -93,7 +115,7 @@ public class WrittenBookItem extends Item {
                 Text text2;
                 try {
                     text2 = Text.Serializer.fromJsonLenient(string);
-                    text2 = TextUtils.m_58513138(playerEntity.createCommandSourceStack(), text2, playerEntity);
+                    text2 = TextUtils.m_58513138(commandSourceStack, text2, playerEntity);
                 } catch (Exception exception) {
                     text2 = new LiteralText(string);
                 }

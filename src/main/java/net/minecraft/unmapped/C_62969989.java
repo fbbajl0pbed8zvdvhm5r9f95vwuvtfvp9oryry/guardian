@@ -29,7 +29,7 @@ public class C_62969989 extends DataFix {
     }
 
     public static Dynamic<?> m_09242472(Dynamic<?> dynamic) {
-        String string = dynamic.getString("CustomName");
+        String string = dynamic.get("CustomName").asString("");
         return string.isEmpty()
             ? dynamic.remove("CustomName")
             : dynamic.set("CustomName", dynamic.createString(Text.Serializer.toJson(new LiteralText(string))));

@@ -15,11 +15,6 @@ public class EfficiencyEnchantment extends Enchantment {
     }
 
     @Override
-    public int getMaxXpRequirement(int i) {
-        return super.getMinXpRequirement(i) + 50;
-    }
-
-    @Override
     public int getMaxLevel() {
         return 5;
     }

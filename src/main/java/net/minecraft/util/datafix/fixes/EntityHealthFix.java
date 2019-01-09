@@ -53,8 +53,8 @@ public class EntityHealthFix extends DataFix {
     }
 
     public Dynamic<?> m_82094121(Dynamic<?> dynamic) {
-        Optional<Number> optional = dynamic.get("HealF").flatMap(Dynamic::getNumberValue);
-        Optional<Number> optional2 = dynamic.get("Health").flatMap(Dynamic::getNumberValue);
+        Optional<Number> optional = dynamic.get("HealF").asNumber();
+        Optional<Number> optional2 = dynamic.get("Health").asNumber();
         float f;
         if (optional.isPresent()) {
             f = optional.get().floatValue();

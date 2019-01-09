@@ -7,9 +7,9 @@ import net.minecraft.util.math.Vec3d;
 
 public class HitResult {
     private BlockPos pos;
-    public HitResult.Type type;
+    public final HitResult.Type type;
     public Direction face;
-    public Vec3d facePos;
+    public final Vec3d facePos;
     public Entity entity;
 
     public HitResult(Vec3d vec3d, Direction direction, BlockPos blockPos) {

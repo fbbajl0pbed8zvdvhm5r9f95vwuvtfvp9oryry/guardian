@@ -23,8 +23,7 @@ public class TranslatableText extends BaseText implements C_38850284 {
     private final Object[] args;
     private final Object lock = new Object();
     private long languageReloadTimestamp = -1L;
-    @VisibleForTesting
-    List<Text> translations = Lists.newArrayList();
+    protected final List<Text> translations = Lists.newArrayList();
     public static final Pattern ARG_FORMAT = Pattern.compile("%(?:(\\d+)\\$)?([A-Za-z%]|$)");
 
     public TranslatableText(String string, Object... objects) {

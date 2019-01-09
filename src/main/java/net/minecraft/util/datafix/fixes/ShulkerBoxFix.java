@@ -56,7 +56,7 @@ public class ShulkerBoxFix extends DataFix {
                         if (optional3.isPresent()) {
                             Typed<?> typed3 = (Typed<?>)optional3.get();
                             Dynamic<?> dynamic = typed3.get(DSL.remainderFinder());
-                            int i = dynamic.getInt("Color");
+                            int i = dynamic.get("Color").asInt(0);
                             dynamic.remove("Color");
                             return typed.set(opticFinder2, typed2.set(opticFinder3, typed3.set(DSL.remainderFinder(), dynamic)))
                                 .set(opticFinder, Pair.of(TypeReferences.ITEM_NAME.typeName(), IDS[i % 16]));

@@ -151,8 +151,8 @@ public class C_60650826 extends DataFix {
                 Optional<? extends Map<? extends Dynamic<?>, ? extends Dynamic<?>>> optional = dynamic.getMapValues();
                 if (optional.isPresent()) {
                     for (Entry<? extends Dynamic<?>, ? extends Dynamic<?>> entry : optional.get().entrySet()) {
-                        if (entry.getValue().getNumberValue().isPresent()) {
-                            String string = entry.getKey().getStringValue().orElse("");
+                        if (entry.getValue().asNumber().isPresent()) {
+                            String string = entry.getKey().asString("");
                             if (!f_75492863.contains(string)) {
                                 String string2;
                                 String string3;

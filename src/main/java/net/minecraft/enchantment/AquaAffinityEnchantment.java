@@ -13,11 +13,6 @@ public class AquaAffinityEnchantment extends Enchantment {
     }
 
     @Override
-    public int getMaxXpRequirement(int i) {
-        return this.getMinXpRequirement(i) + 40;
-    }
-
-    @Override
     public int getMaxLevel() {
         return 1;
     }

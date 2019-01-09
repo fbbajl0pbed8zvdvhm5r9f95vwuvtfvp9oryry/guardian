@@ -68,13 +68,13 @@ public class FontTexture extends AbstractTexture implements Closeable {
 
     @Environment(EnvType.CLIENT)
     static class Node {
-        final int x;
-        final int y;
-        final int width;
-        final int height;
-        FontTexture.Node left;
-        FontTexture.Node right;
-        boolean occupied;
+        private final int x;
+        private final int y;
+        private final int width;
+        private final int height;
+        private FontTexture.Node left;
+        private FontTexture.Node right;
+        private boolean occupied;
 
         private Node(int i, int j, int k, int l) {
             this.x = i;

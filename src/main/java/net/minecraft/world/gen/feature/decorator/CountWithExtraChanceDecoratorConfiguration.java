@@ -33,9 +33,9 @@ public class CountWithExtraChanceDecoratorConfiguration implements DecoratorConf
     }
 
     public static CountWithExtraChanceDecoratorConfiguration m_27633549(Dynamic<?> dynamic) {
-        int i = dynamic.getInt("count", 0);
-        float f = dynamic.getFloat("extra_chance", 0.0F);
-        int j = dynamic.getInt("extra_count", 0);
+        int i = dynamic.get("count").asInt(0);
+        float f = dynamic.get("extra_chance").asFloat(0.0F);
+        int j = dynamic.get("extra_count").asInt(0);
         return new CountWithExtraChanceDecoratorConfiguration(i, f, j);
     }
 }

@@ -1,8 +1,9 @@
 package net.minecraft.realms;
 
 import com.google.common.collect.Lists;
-import java.util.HashSet;
+import com.google.common.collect.Sets;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -103,7 +104,7 @@ public class RealmsScreenProxy extends Screen {
     }
 
     public int getFontHeight() {
-        return this.textRenderer.fontHeight;
+        return 9;
     }
 
     public int m_36863195(String string) {
@@ -153,8 +154,8 @@ public class RealmsScreenProxy extends Screen {
     }
 
     public void m_18247863() {
-        HashSet<GuiEventListener> hashSet = new HashSet<>(this.buttons);
-        this.children.removeIf(hashSet::contains);
+        Set<GuiEventListener> set = Sets.newHashSet(this.buttons);
+        this.children.removeIf(set::contains);
         this.buttons.clear();
     }
 

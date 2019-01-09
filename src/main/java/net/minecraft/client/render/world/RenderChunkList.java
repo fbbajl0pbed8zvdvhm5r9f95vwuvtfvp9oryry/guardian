@@ -13,7 +13,7 @@ public abstract class RenderChunkList {
     private double x;
     private double y;
     private double z;
-    protected List<RenderChunk> chunks = Lists.newArrayListWithCapacity(17424);
+    protected final List<RenderChunk> chunks = Lists.newArrayListWithCapacity(17424);
     protected boolean ready;
 
     public void setCameraPos(double d, double e, double f) {

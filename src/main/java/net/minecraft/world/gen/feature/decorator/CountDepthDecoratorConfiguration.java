@@ -33,9 +33,9 @@ public class CountDepthDecoratorConfiguration implements DecoratorConfiguration 
     }
 
     public static CountDepthDecoratorConfiguration m_75208497(Dynamic<?> dynamic) {
-        int i = dynamic.getInt("count", 0);
-        int j = dynamic.getInt("baseline", 0);
-        int k = dynamic.getInt("spread", 0);
+        int i = dynamic.get("count").asInt(0);
+        int j = dynamic.get("baseline").asInt(0);
+        int k = dynamic.get("spread").asInt(0);
         return new CountDepthDecoratorConfiguration(i, j, k);
     }
 }

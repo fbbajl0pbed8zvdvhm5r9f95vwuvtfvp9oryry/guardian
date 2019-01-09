@@ -28,7 +28,7 @@ public class Locale {
     private static final Gson GSON = new Gson();
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern ILLEGAL_CHARACTERS_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
-    Map<String, String> translations = Maps.newHashMap();
+    protected final Map<String, String> translations = Maps.newHashMap();
 
     public synchronized void load(ResourceManager resourceManager, List<String> list) {
         this.translations.clear();

@@ -30,8 +30,8 @@ public class NoiseCountDecoratorConfiguration implements Configuration {
     }
 
     public static <T> NoiseCountDecoratorConfiguration m_28052830(Dynamic<T> dynamic) {
-        int i = dynamic.getInt("count", 0);
-        double d = dynamic.getDouble("tall_seagrass_probability", 0.0);
+        int i = dynamic.get("count").asInt(0);
+        double d = dynamic.get("tall_seagrass_probability").asDouble(0.0);
         return new NoiseCountDecoratorConfiguration(i, d);
     }
 }

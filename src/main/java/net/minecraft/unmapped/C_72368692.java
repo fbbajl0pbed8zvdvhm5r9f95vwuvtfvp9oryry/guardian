@@ -31,7 +31,7 @@ public class C_72368692 extends DataFix {
                     dynamic -> dynamic.update(
                         "DisplayName",
                         dynamic2 -> DataFixUtils.orElse(
-                            dynamic2.getStringValue().map(string -> Text.Serializer.toJson(new LiteralText(string))).map(dynamic::createString), dynamic2
+                            dynamic2.asString().map(string -> Text.Serializer.toJson(new LiteralText(string))).map(dynamic::createString), dynamic2
                         )
                     )
                 )

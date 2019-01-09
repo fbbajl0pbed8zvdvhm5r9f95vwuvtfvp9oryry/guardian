@@ -15,11 +15,11 @@ public class RenderTarget {
     public int height;
     public int viewWidth;
     public int viewHeight;
-    public boolean useDepth;
+    public final boolean useDepth;
     public int frameBufferId;
     public int colorTextureId;
     public int depthBufferId;
-    public float[] clearChannels;
+    public final float[] clearChannels;
     public int filterMode;
 
     public RenderTarget(int i, int j, boolean bl, boolean bl2) {

@@ -29,7 +29,7 @@ public class C_07669841 extends DataFix {
                 Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
                 Typed<?> typed2 = typed.getOrCreateTyped(opticFinder2);
                 Dynamic<?> dynamic2 = typed2.get(DSL.remainderFinder());
-                dynamic2 = dynamic2.set("map", dynamic2.createInt(dynamic.getInt("Damage")));
+                dynamic2 = dynamic2.set("map", dynamic2.createInt(dynamic.get("Damage").asInt(0)));
                 return typed.set(opticFinder2, typed2.set(DSL.remainderFinder(), dynamic2));
             } else {
                 return typed;

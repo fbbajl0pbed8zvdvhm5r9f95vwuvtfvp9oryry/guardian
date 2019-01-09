@@ -82,7 +82,7 @@ public class EntityPredicate {
         } else {
             return !this.f_76482095.m_41173201(entity)
                 ? false
-                : this.f_92683760 == null || !(entity instanceof OcelotEntity) || ((OcelotEntity)entity).m_24382210().equals(this.f_92683760);
+                : this.f_92683760 == null || entity instanceof OcelotEntity && ((OcelotEntity)entity).m_24382210().equals(this.f_92683760);
         }
     }
 
@@ -173,7 +173,7 @@ public class EntityPredicate {
         private C_89228467 f_73170244 = C_89228467.f_99536657;
         private C_92011645 f_74268410 = C_92011645.f_79997391;
         @Nullable
-        private Identifier f_36433149 = null;
+        private Identifier f_36433149;
 
         public static EntityPredicate.Builder create() {
             return new EntityPredicate.Builder();

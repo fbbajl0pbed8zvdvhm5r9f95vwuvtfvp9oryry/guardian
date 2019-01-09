@@ -17,7 +17,6 @@ import java.nio.file.Paths;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -118,10 +117,6 @@ public class Utils {
         }
     }
 
-    public static <T> T getLast(List<T> list) {
-        return list.get(list.size() - 1);
-    }
-
     public static <T> T findNext(Iterable<T> iterable, @Nullable T object) {
         Iterator<T> iterator = iterable.iterator();
         T object2 = iterator.next();
@@ -179,13 +174,13 @@ public class Utils {
             .reduce(
                 CompletableFuture.completedFuture(Lists.newArrayList()),
                 (completableFuture, completableFuture2) -> completableFuture2.thenCombine(completableFuture, (object, listx) -> {
-                    List<V> list2 = new ArrayList<>(listx.size() + 1);
+                    List<V> list2 = Lists.newArrayListWithCapacity(listx.size() + 1);
                     list2.addAll(listx);
                     list2.add((V)object);
                     return list2;
                 }),
                 (completableFuture, completableFuture2) -> completableFuture.thenCombine(completableFuture2, (listx, list2) -> {
-                    List<V> list3 = new ArrayList<>(listx.size() + list2.size());
+                    List<V> list3 = Lists.newArrayListWithCapacity(listx.size() + list2.size());
                     list3.addAll(listx);
                     list3.addAll(list2);
                     return list3;

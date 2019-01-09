@@ -28,6 +28,7 @@ import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.CampfireBlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
@@ -59,7 +60,7 @@ import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
-import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
+import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
 import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.toast.RecipeToast;
@@ -76,7 +77,6 @@ import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.client.world.villager.trade.ClientTrader;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
@@ -129,12 +129,10 @@ import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
-import net.minecraft.inventory.AnimalInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.MenuInventory;
 import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.inventory.menu.EmptyMenuProvider;
+import net.minecraft.inventory.menu.HorseMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
@@ -256,11 +254,13 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_04050123;
 import net.minecraft.unmapped.C_08834914;
+import net.minecraft.unmapped.C_24077952;
 import net.minecraft.unmapped.C_41700772;
 import net.minecraft.unmapped.C_41742216;
+import net.minecraft.unmapped.C_46236334;
 import net.minecraft.unmapped.C_46916402;
 import net.minecraft.unmapped.C_58202347;
-import net.minecraft.unmapped.C_67613473;
+import net.minecraft.unmapped.C_64420968;
 import net.minecraft.unmapped.C_95129113;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -275,8 +275,6 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.map.SavedMapData;
-import net.minecraft.world.village.trade.TradeOffers;
-import net.minecraft.world.village.trade.Trader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -1065,31 +1063,21 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleOpenInventoryMenu(OpenInventoryMenuS2CPacket openInventoryMenuS2CPacket) {
         PacketUtils.ensureOnSameThread(openInventoryMenuS2CPacket, this, this.minecraft);
-        LocalClientPlayerEntity localClientPlayerEntity = this.minecraft.player;
-        if ("minecraft:container".equals(openInventoryMenuS2CPacket.getMenuType())) {
-            localClientPlayerEntity.openChestMenu(new SimpleInventory(openInventoryMenuS2CPacket.getDisplayName(), openInventoryMenuS2CPacket.getSize()));
-            localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
-        } else if ("minecraft:villager".equals(openInventoryMenuS2CPacket.getMenuType())) {
-            localClientPlayerEntity.openTraderMenu(new ClientTrader(localClientPlayerEntity, openInventoryMenuS2CPacket.getDisplayName()));
-            localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
-        } else if ("EntityHorse".equals(openInventoryMenuS2CPacket.getMenuType())) {
-            Entity entity = this.world.getEntity(openInventoryMenuS2CPacket.getOwnerId());
-            if (entity instanceof HorseBaseEntity) {
-                localClientPlayerEntity.openHorseMenu(
-                    (HorseBaseEntity)entity, new AnimalInventory(openInventoryMenuS2CPacket.getDisplayName(), openInventoryMenuS2CPacket.getSize())
-                );
-                localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
-            }
-        } else if (!openInventoryMenuS2CPacket.hasSize()) {
-            localClientPlayerEntity.openMenu(new EmptyMenuProvider(openInventoryMenuS2CPacket.getMenuType(), openInventoryMenuS2CPacket.getDisplayName()));
-            localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
-        } else {
-            Inventory inventory = new MenuInventory(
-                openInventoryMenuS2CPacket.getMenuType(), openInventoryMenuS2CPacket.getDisplayName(), openInventoryMenuS2CPacket.getSize()
-            );
-            localClientPlayerEntity.openChestMenu(inventory);
-            localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
+        Entity entity = this.world.getEntity(openInventoryMenuS2CPacket.getOwnerId());
+        if (entity instanceof HorseBaseEntity) {
+            LocalClientPlayerEntity localClientPlayerEntity = this.minecraft.player;
+            HorseBaseEntity horseBaseEntity = (HorseBaseEntity)entity;
+            SimpleInventory simpleInventory = new SimpleInventory(openInventoryMenuS2CPacket.getSize());
+            HorseMenu horseMenu = new HorseMenu(openInventoryMenuS2CPacket.getMenuId(), localClientPlayerEntity.inventory, simpleInventory, horseBaseEntity);
+            localClientPlayerEntity.menu = horseMenu;
+            this.minecraft.openScreen(new HorseScreen(horseMenu, localClientPlayerEntity.inventory, horseBaseEntity));
         }
+    }
+
+    @Override
+    public void m_43248827(C_64420968 c_64420968) {
+        PacketUtils.ensureOnSameThread(c_64420968, this, this.minecraft);
+        C_46236334.m_93366123(c_64420968.m_60095693(), this.minecraft, c_64420968.m_32930001(), c_64420968.m_20885720());
     }
 
     @Override
@@ -1183,7 +1171,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 || i == 9 && blockEntity instanceof SignBlockEntity
                 || i == 11 && blockEntity instanceof BedBlockEntity
                 || i == 5 && blockEntity instanceof ConduitBlockEntity
-                || i == 12 && blockEntity instanceof JigsawBlockEntity) {
+                || i == 12 && blockEntity instanceof JigsawBlockEntity
+                || i == 13 && blockEntity instanceof CampfireBlockEntity) {
                 blockEntity.readNbt(blockEntityUpdateS2CPacket.getNbt());
             }
 
@@ -1325,7 +1314,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleMapData(MapDataS2CPacket mapDataS2CPacket) {
         PacketUtils.ensureOnSameThread(mapDataS2CPacket, this, this.minecraft);
         MapRenderer mapRenderer = this.minecraft.gameRenderer.getMapRenderer();
-        String string = "map_" + mapDataS2CPacket.getId();
+        String string = FilledMapItem.m_55727543(mapDataS2CPacket.getId());
         SavedMapData savedMapData = FilledMapItem.loadMapData(this.minecraft.world, string);
         if (savedMapData == null) {
             savedMapData = new SavedMapData(string);
@@ -1818,7 +1807,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(c_95129113, this, this.minecraft);
         ItemStack itemStack = this.minecraft.player.getItemInHand(c_95129113.m_39266399());
         if (itemStack.getItem() == Items.WRITTEN_BOOK) {
-            this.minecraft.openScreen(new C_41700772(itemStack));
+            this.minecraft.openScreen(new C_41700772(new C_41700772.C_57142380(itemStack)));
         }
     }
 
@@ -1830,39 +1819,31 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
         try {
             packetByteBuf = customPayloadS2CPacket.getData();
-            if (CustomPayloadS2CPacket.TRADER_LIST.equals(identifier)) {
-                int i = packetByteBuf.readInt();
-                Screen screen = this.minecraft.screen;
-                if (screen instanceof VillagerScreen && i == this.minecraft.player.menu.networkId) {
-                    Trader trader = ((VillagerScreen)screen).getTrader();
-                    TradeOffers tradeOffers = TradeOffers.deserialize(packetByteBuf);
-                    trader.setOffers(tradeOffers);
-                }
-            } else if (CustomPayloadS2CPacket.BRAND.equals(identifier)) {
+            if (CustomPayloadS2CPacket.BRAND.equals(identifier)) {
                 this.minecraft.player.setServerBrand(packetByteBuf.readString(32767));
             } else if (CustomPayloadS2CPacket.DEBUG_PATH.equals(identifier)) {
-                int j = packetByteBuf.readInt();
+                int i = packetByteBuf.readInt();
                 float f = packetByteBuf.readFloat();
                 Path path = Path.fromPacket(packetByteBuf);
-                this.minecraft.debugRenderer.pathfindingRenderer.addPath(j, path, f);
+                this.minecraft.debugRenderer.pathfindingRenderer.addPath(i, path, f);
             } else if (CustomPayloadS2CPacket.DEBUG_NEIGHBORS_UPDATE.equals(identifier)) {
                 long l = packetByteBuf.readVarLong();
                 BlockPos blockPos = packetByteBuf.readBlockPos();
                 ((BlockUpdateRenderer)this.minecraft.debugRenderer.blockUpdateRenderer).addUpdate(l, blockPos);
             } else if (CustomPayloadS2CPacket.DEBUG_CAVES.equals(identifier)) {
                 BlockPos blockPos2 = packetByteBuf.readBlockPos();
-                int k = packetByteBuf.readInt();
+                int j = packetByteBuf.readInt();
                 List<BlockPos> list = Lists.newArrayList();
                 List<Float> list2 = Lists.newArrayList();
 
-                for (int m = 0; m < k; m++) {
+                for (int k = 0; k < j; k++) {
                     list.add(packetByteBuf.readBlockPos());
                     list2.add(packetByteBuf.readFloat());
                 }
 
                 this.minecraft.debugRenderer.caveRenderer.add(blockPos2, list, list2);
             } else if (CustomPayloadS2CPacket.DEBUG_STRUCTURES.equals(identifier)) {
-                int n = packetByteBuf.readInt();
+                int m = packetByteBuf.readInt();
                 StructureBox structureBox = new StructureBox(
                     packetByteBuf.readInt(),
                     packetByteBuf.readInt(),
@@ -1871,11 +1852,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     packetByteBuf.readInt(),
                     packetByteBuf.readInt()
                 );
-                int o = packetByteBuf.readInt();
+                int n = packetByteBuf.readInt();
                 List<StructureBox> list3 = Lists.newArrayList();
                 List<Boolean> list4 = Lists.newArrayList();
 
-                for (int p = 0; p < o; p++) {
+                for (int o = 0; o < n; o++) {
                     list3.add(
                         new StructureBox(
                             packetByteBuf.readInt(),
@@ -1889,7 +1870,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     list4.add(packetByteBuf.readBoolean());
                 }
 
-                this.minecraft.debugRenderer.structureRenderer.add(structureBox, list3, list4, n);
+                this.minecraft.debugRenderer.structureRenderer.add(structureBox, list3, list4, m);
             } else if (CustomPayloadS2CPacket.DEBUG_WORLDGEN_ATTEMPT.equals(identifier)) {
                 ((WorldGenAttemptRenderer)this.minecraft.debugRenderer.worldGenAttemptRenderer)
                     .add(
@@ -2089,13 +2070,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         InventoryMenu inventoryMenu = this.minecraft.player.menu;
         if (inventoryMenu.networkId == placeRecipeS2CPacket.getInventoryId() && inventoryMenu.isSynced(this.minecraft.player)) {
             Recipe recipe = this.craftingManager.getRecipe(placeRecipeS2CPacket.getRecipe());
-            if (recipe != null) {
-                if (this.minecraft.screen instanceof RecipeUpdateListener) {
-                    RecipeBookGui recipeBookGui = ((RecipeUpdateListener)this.minecraft.screen).getRecipeBookGui();
-                    recipeBookGui.setGhostRecipe(recipe, inventoryMenu.slots);
-                } else if (this.minecraft.screen instanceof C_67613473) {
-                    ((C_67613473)this.minecraft.screen).f_10895213.setGhostRecipe(recipe, inventoryMenu.slots);
-                }
+            if (recipe != null && this.minecraft.screen instanceof RecipeUpdateListener) {
+                RecipeBookGui recipeBookGui = ((RecipeUpdateListener)this.minecraft.screen).getRecipeBookGui();
+                recipeBookGui.setGhostRecipe(recipe, inventoryMenu.slots);
             }
         }
     }
@@ -2114,6 +2091,15 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         int n = c_08834914.m_15052767();
         Iterator<byte[]> iterator2 = c_08834914.m_30402004().iterator();
         this.m_76577900(i, j, c_04050123, LightType.BLOCK, m, n, iterator2);
+    }
+
+    @Override
+    public void m_74021905(C_24077952 c_24077952) {
+        PacketUtils.ensureOnSameThread(c_24077952, this, this.minecraft);
+        InventoryMenu inventoryMenu = this.minecraft.player.menu;
+        if (c_24077952.m_13064826() == inventoryMenu.networkId && inventoryMenu instanceof TraderMenu) {
+            ((TraderMenu)inventoryMenu).m_75479114(c_24077952.m_10364896());
+        }
     }
 
     private void m_76577900(int i, int j, C_04050123 c_04050123, LightType lightType, int k, int l, Iterator<byte[]> iterator) {

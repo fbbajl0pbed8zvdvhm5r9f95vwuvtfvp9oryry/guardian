@@ -77,7 +77,7 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
                 double e = -vec3d2.dot(vec3d5);
                 boolean bl = e > 0.5;
                 int l = j / 2;
-                int m = this.minecraft.textRenderer.fontHeight;
+                int m = 9;
                 int n = m / 2;
                 float f = 1.0F;
                 int o = this.minecraft.textRenderer.getWidth(string);

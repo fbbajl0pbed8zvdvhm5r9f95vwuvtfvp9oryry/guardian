@@ -38,32 +38,32 @@ public class C_01079313 {
         return this;
     }
 
-    public void m_66499839(Consumer<C_23159014> consumer, String string) {
+    public void m_66499839(Consumer<C_23159014> consumer, String string, String string2) {
         Identifier identifier = Registry.ITEM.getKey(this.f_64811144);
-        if (new Identifier(string).equals(identifier)) {
-            throw new IllegalStateException("Smoking Recipe " + string + " should remove its 'save' argument");
+        Identifier identifier2 = new Identifier(string + string2);
+        if (identifier2.equals(identifier)) {
+            throw new IllegalStateException("Recipe " + identifier2 + " should remove its 'save' argument");
         }
 
-        this.m_62957596(consumer, new Identifier(string));
-    }
-
-    public void m_62957596(Consumer<C_23159014> consumer, Identifier identifier) {
-        this.m_07953382(identifier);
+        this.m_07953382(identifier2);
         this.f_77036383
             .parentId(new Identifier("recipes/root"))
-            .criterion("has_the_recipe", new RecipeUnlockedTrigger.Instance(identifier))
-            .rewards(AdvancementRewards.Builder.recipe(identifier))
+            .criterion("has_the_recipe", new RecipeUnlockedTrigger.Instance(identifier2))
+            .rewards(AdvancementRewards.Builder.recipe(identifier2))
             .strategy(RequirementsStrategy.OR);
         consumer.accept(
             new C_01079313.C_90523874(
-                identifier,
+                identifier2,
                 this.f_16783884 == null ? "" : this.f_16783884,
                 this.f_39193625,
                 this.f_64811144,
                 this.f_63371414,
                 this.f_92253769,
                 this.f_77036383,
-                new Identifier(identifier.getNamespace(), "recipes/" + this.f_64811144.getCreativeModeTab().getRecipeFolderName() + "/" + identifier.getPath())
+                new Identifier(
+                    identifier2.getNamespace(), "recipes/" + this.f_64811144.getCreativeModeTab().getRecipeFolderName() + "/" + identifier2.getPath()
+                ),
+                string2
             )
         );
     }
@@ -83,9 +83,18 @@ public class C_01079313 {
         private final int f_61769060;
         private final Advancement.Builder f_54374456;
         private final Identifier f_17829328;
+        private final String f_22145628;
 
         public C_90523874(
-            Identifier identifier, String string, Ingredient ingredient, Item item, float f, int i, Advancement.Builder builder, Identifier identifier2
+            Identifier identifier,
+            String string,
+            Ingredient ingredient,
+            Item item,
+            float f,
+            int i,
+            Advancement.Builder builder,
+            Identifier identifier2,
+            String string2
         ) {
             this.f_46280559 = identifier;
             this.f_96866391 = string;
@@ -95,12 +104,13 @@ public class C_01079313 {
             this.f_61769060 = i;
             this.f_54374456 = builder;
             this.f_17829328 = identifier2;
+            this.f_22145628 = string2;
         }
 
         @Override
         public JsonObject m_13901626() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("type", "smoking");
+            jsonObject.addProperty("type", this.f_22145628);
             if (!this.f_96866391.isEmpty()) {
                 jsonObject.addProperty("group", this.f_96866391);
             }

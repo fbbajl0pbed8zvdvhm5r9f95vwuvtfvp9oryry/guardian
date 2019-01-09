@@ -14,11 +14,14 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.EnderChestInventory;
+import net.minecraft.inventory.menu.ChestMenu;
+import net.minecraft.inventory.menu.EmptyMenuProvider;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_95330409;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -31,6 +34,7 @@ public class EnderChestBlock extends BlockWithBlockEntity implements C_95330409 
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
     protected static final VoxelShape SHAPE = Block.block(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
+    public static final TranslatableText f_48995633 = new TranslatableText("container.enderchest");
 
     protected EnderChestBlock(Block.Properties properties) {
         super(properties);
@@ -83,8 +87,11 @@ public class EnderChestBlock extends BlockWithBlockEntity implements C_95330409 
                 return true;
             }
 
-            enderChestInventory.setCurrentBlockEntity((EnderChestBlockEntity)blockEntity);
-            playerEntity.openChestMenu(enderChestInventory);
+            EnderChestBlockEntity enderChestBlockEntity = (EnderChestBlockEntity)blockEntity;
+            enderChestInventory.setCurrentBlockEntity(enderChestBlockEntity);
+            playerEntity.m_82890790(
+                new EmptyMenuProvider((i, playerInventory, playerEntityx) -> new ChestMenu.C_57900379(i, playerInventory, enderChestInventory), f_48995633)
+            );
             playerEntity.incrementStat(Stats.ENDER_CHESTS_OPENED);
             return true;
         } else {

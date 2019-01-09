@@ -5,8 +5,6 @@ import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RecipeUnlocker;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 
 public class ResultInventory implements Inventory, RecipeUnlocker {
@@ -32,11 +30,6 @@ public class ResultInventory implements Inventory, RecipeUnlocker {
     @Override
     public ItemStack getItem(int i) {
         return this.items.get(0);
-    }
-
-    @Override
-    public Text getName() {
-        return new LiteralText("Result");
     }
 
     @Override

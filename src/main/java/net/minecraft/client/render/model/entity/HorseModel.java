@@ -10,8 +10,8 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class HorseModel<T extends HorseBaseEntity> extends Model<T> {
-    protected ModelPart mainBody;
-    protected ModelPart head;
+    protected final ModelPart mainBody;
+    protected final ModelPart head;
     private final ModelPart leftFrontLeg;
     private final ModelPart rightFrontLeg;
     private final ModelPart leftHindLeg;

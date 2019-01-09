@@ -13,10 +13,10 @@ public class C_82657436 extends C_57468525 {
     @Override
     protected Pair<String, Dynamic<?>> m_24876418(String string, Dynamic<?> dynamic) {
         if (Objects.equals("minecraft:ocelot", string)) {
-            int i = dynamic.getInt("CatType");
+            int i = dynamic.get("CatType").asInt(0);
             if (i > 0 && i < 4) {
                 dynamic = dynamic.set("CatType", dynamic.createInt(i));
-                dynamic = dynamic.set("OwnerUUID", dynamic.createString(dynamic.getString("OwnerUUID")));
+                dynamic = dynamic.set("OwnerUUID", dynamic.createString(dynamic.get("OwnerUUID").asString("")));
                 return Pair.of("minecraft:cat", dynamic);
             }
         }

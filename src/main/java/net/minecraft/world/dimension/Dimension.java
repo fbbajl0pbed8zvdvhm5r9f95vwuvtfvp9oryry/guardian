@@ -15,7 +15,7 @@ import net.minecraft.world.gen.WorldGeneratorType;
 
 public abstract class Dimension {
     public static final float[] MOON_PHASE_TO_SIZE = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
-    protected World world;
+    protected final World world;
     private final DimensionType f_36789788;
     protected boolean yeetsWater;
     protected boolean hasCeiling;

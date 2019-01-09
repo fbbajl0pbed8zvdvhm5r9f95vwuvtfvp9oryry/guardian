@@ -1,7 +1,5 @@
 package net.minecraft.world.village.trade;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
@@ -76,7 +74,6 @@ public class TradeOffer {
         return this.uses >= this.maxUses;
     }
 
-    @Environment(EnvType.CLIENT)
     public void clearUses() {
         this.uses = this.maxUses;
     }

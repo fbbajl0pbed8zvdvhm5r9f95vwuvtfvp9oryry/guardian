@@ -185,10 +185,11 @@ public class FireworksEntity extends Entity implements C_18206840 {
         Entity entity2 = this.m_09326273(vec3d2, vec3d3);
         if (entity2 != null) {
             hitResult = new HitResult(entity2);
-            if (!this.noClip) {
-                this.m_79790225(hitResult);
-                this.velocityDirty = true;
-            }
+        }
+
+        if (!this.noClip) {
+            this.m_79790225(hitResult);
+            this.velocityDirty = true;
         }
 
         float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
@@ -242,13 +243,17 @@ public class FireworksEntity extends Entity implements C_18206840 {
         this.remove();
     }
 
-    protected void m_79790225(HitResult hitResult) {
-        if (hitResult.entity != null) {
-            if (!this.world.isClient) {
-                this.m_30191994();
+    protected void m_79790225(@Nullable HitResult hitResult) {
+        if (hitResult != null && hitResult.entity != null && !this.world.isClient) {
+            this.m_30191994();
+        } else if (this.colliding) {
+            BlockPos blockPos;
+            if (hitResult != null) {
+                blockPos = hitResult.getPos();
+            } else {
+                blockPos = new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.y) + 0.2F, MathHelper.floor(this.z));
             }
-        } else {
-            BlockPos blockPos = hitResult.getPos();
+
             BlockState blockState = this.world.getBlockState(blockPos);
             if (!blockState.isAir()) {
                 blockState.onEntityCollision(this.world, blockPos, this);

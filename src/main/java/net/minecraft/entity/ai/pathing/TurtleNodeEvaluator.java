@@ -252,12 +252,16 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
                     pathBlockingType = PathBlockingType.OPEN;
                 }
 
-                if (pathBlockingType3 == PathBlockingType.DAMAGE_FIRE || block == Blocks.MAGMA) {
+                if (pathBlockingType3 == PathBlockingType.DAMAGE_FIRE || block == Blocks.MAGMA || block == Blocks.CAMPFIRE) {
                     pathBlockingType = PathBlockingType.DAMAGE_FIRE;
                 }
 
                 if (pathBlockingType3 == PathBlockingType.DAMAGE_CACTUS) {
                     pathBlockingType = PathBlockingType.DAMAGE_CACTUS;
+                }
+
+                if (pathBlockingType3 == PathBlockingType.DAMAGE_OTHER) {
+                    pathBlockingType = PathBlockingType.DAMAGE_OTHER;
                 }
             }
 

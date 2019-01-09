@@ -21,11 +21,6 @@ public class FrostWalkerEnchantment extends Enchantment {
     }
 
     @Override
-    public int getMaxXpRequirement(int i) {
-        return this.getMinXpRequirement(i) + 15;
-    }
-
-    @Override
     public boolean isTreasure() {
         return true;
     }

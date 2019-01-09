@@ -4,6 +4,8 @@ import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -31,9 +33,11 @@ import net.minecraft.block.state.predicate.MaterialPredicate;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -109,11 +113,11 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     private int lightningCooldown;
     public final Random random = new Random();
     public final Dimension dimension;
-    protected PathNavigationListener navigationListener = new PathNavigationListener();
-    protected List<WorldEventListener> eventListeners = Lists.newArrayList(this.navigationListener);
+    protected final PathNavigationListener navigationListener = new PathNavigationListener();
+    protected final List<WorldEventListener> eventListeners = Lists.newArrayList(this.navigationListener);
     protected final ChunkSource chunkSource;
     protected final WorldStorage storage;
-    protected WorldData data;
+    protected final WorldData data;
     @Nullable
     private final DimensionDataStorage dimensionDataStorage;
     protected SavedVillageData villages;
@@ -198,11 +202,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
 
     public static boolean m_24420795(int i) {
         return i < 0 || i >= 256;
-    }
-
-    @Override
-    public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).isAir();
     }
 
     public WorldChunk getChunk(BlockPos blockPos) {
@@ -328,6 +327,13 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void m_32585341(int i, int j, int k) {
+        for (WorldEventListener worldEventListener : this.eventListeners) {
+            worldEventListener.m_10105722(i, j, k);
+        }
+    }
+
     public void updateNeighbors(BlockPos blockPos, Block block) {
         this.neighborChanged(blockPos.west(), block, blockPos);
         this.neighborChanged(blockPos.east(), block, blockPos);
@@ -335,13 +341,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         this.neighborChanged(blockPos.up(), block, blockPos);
         this.neighborChanged(blockPos.north(), block, blockPos);
         this.neighborChanged(blockPos.south(), block, blockPos);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void m_32585341(int i, int j, int k) {
-        for (WorldEventListener worldEventListener : this.eventListeners) {
-            worldEventListener.m_10105722(i, j, k);
-        }
     }
 
     public void updateNeighborsExcept(BlockPos blockPos, Block block, Direction direction) {
@@ -661,16 +660,22 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+        for (int j = 0; j < this.eventListeners.size(); j++) {
+            this.eventListeners.get(j).addParticle(particleOptions, particleOptions.getType().ignoreDistance() || bl, d, e, f, g, h, i);
+        }
+    }
+
     public void addGlobalParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
         for (int j = 0; j < this.eventListeners.size(); j++) {
             this.eventListeners.get(j).addParticle(particleOptions, false, true, d, e, f, g, h, i);
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+    public void m_13125295(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
         for (int j = 0; j < this.eventListeners.size(); j++) {
-            this.eventListeners.get(j).addParticle(particleOptions, particleOptions.getType().ignoreDistance() || bl, d, e, f, g, h, i);
+            this.eventListeners.get(j).addParticle(particleOptions, particleOptions.getType().ignoreDistance() || bl, true, d, e, f, g, h, i);
         }
     }
 
@@ -1705,22 +1710,17 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return this.entities.size();
     }
 
-    public int getEntityCount(Class<?> class_, int i) {
-        int j = 0;
+    public Object2IntMap<MobCategory> m_71550204() {
+        Object2IntMap<MobCategory> object2IntMap = new Object2IntOpenHashMap<>();
 
         for (Entity entity : this.entities) {
-            if (!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) {
-                if (class_.isAssignableFrom(entity.getClass())) {
-                    j++;
-                }
-
-                if (j > i) {
-                    return j;
-                }
+            if ((!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) && entity instanceof SpawnableEntity) {
+                MobCategory mobCategory = MobCategory.m_69082814(entity);
+                object2IntMap.computeInt(mobCategory, (mobCategoryx, integer) -> 1 + (integer == null ? 0 : integer));
             }
         }
 
-        return j;
+        return object2IntMap;
     }
 
     public void loadEntities(Stream<Entity> stream) {

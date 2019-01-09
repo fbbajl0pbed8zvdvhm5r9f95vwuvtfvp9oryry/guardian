@@ -14,13 +14,15 @@ import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryUtils;
+import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.inventory.menu.LockableMenuProvider;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -30,6 +32,7 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_95330409;
 import net.minecraft.util.math.BlockPos;
@@ -49,6 +52,42 @@ public class ChestBlock extends BlockWithBlockEntity implements C_95330409 {
     protected static final VoxelShape WEST_SHAPE = Block.block(0.0, 0.0, 1.0, 15.0, 14.0, 15.0);
     protected static final VoxelShape EAST_SHAPE = Block.block(1.0, 0.0, 1.0, 16.0, 14.0, 15.0);
     protected static final VoxelShape SHAPE = Block.block(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
+    private static final ChestBlock.C_12874710<Inventory> f_60499640 = new ChestBlock.C_12874710<Inventory>() {
+        public Inventory m_82496061(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
+            return new DoubleInventory(chestBlockEntity, chestBlockEntity2);
+        }
+
+        public Inventory m_66790637(ChestBlockEntity chestBlockEntity) {
+            return chestBlockEntity;
+        }
+    };
+    private static final ChestBlock.C_12874710<NamedMenuProvider> f_78459436 = new ChestBlock.C_12874710<NamedMenuProvider>() {
+        public NamedMenuProvider m_19976872(final ChestBlockEntity chestBlockEntity, final ChestBlockEntity chestBlockEntity2) {
+            final Inventory inventory = new DoubleInventory(chestBlockEntity, chestBlockEntity2);
+            return new NamedMenuProvider() {
+                @Nullable
+                @Override
+                public InventoryMenu m_74002254(int i, PlayerInventory playerInventory, PlayerEntity playerEntity) {
+                    if (chestBlockEntity.m_60130750(playerEntity) && chestBlockEntity2.m_60130750(playerEntity)) {
+                        chestBlockEntity.unpackLoot(playerInventory.player);
+                        chestBlockEntity2.unpackLoot(playerInventory.player);
+                        return new ChestMenu.C_25569353(i, playerInventory, inventory);
+                    } else {
+                        return null;
+                    }
+                }
+
+                @Override
+                public Text getDisplayName() {
+                    return new TranslatableText("container.chestDouble");
+                }
+            };
+        }
+
+        public NamedMenuProvider m_45887845(ChestBlockEntity chestBlockEntity) {
+            return chestBlockEntity;
+        }
+    };
 
     protected ChestBlock(Block.Properties properties) {
         super(properties);
@@ -155,7 +194,7 @@ public class ChestBlock extends BlockWithBlockEntity implements C_95330409 {
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof ChestBlockEntity) {
-                ((ChestBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
+                ((ChestBlockEntity)blockEntity).m_62100563(itemStack.getHoverName());
             }
         }
     }
@@ -189,9 +228,9 @@ public class ChestBlock extends BlockWithBlockEntity implements C_95330409 {
             return true;
         }
 
-        LockableMenuProvider lockableMenuProvider = this.getCombinedMenuProvider(blockState, world, blockPos, false);
-        if (lockableMenuProvider != null) {
-            playerEntity.openChestMenu(lockableMenuProvider);
+        NamedMenuProvider namedMenuProvider = this.m_68246705(blockState, world, blockPos);
+        if (namedMenuProvider != null) {
+            playerEntity.m_82890790(namedMenuProvider);
             playerEntity.incrementStat(this.getChestsOpenedStat());
         }
 
@@ -203,41 +242,52 @@ public class ChestBlock extends BlockWithBlockEntity implements C_95330409 {
     }
 
     @Nullable
-    public LockableMenuProvider getCombinedMenuProvider(BlockState blockState, World world, BlockPos blockPos, boolean bl) {
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+    public static <T> T m_44099384(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, boolean bl, ChestBlock.C_12874710<T> c_12874710) {
+        BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
         if (!(blockEntity instanceof ChestBlockEntity)) {
             return null;
         }
 
-        if (!bl && this.isLocked(world, blockPos)) {
+        if (!bl && isLocked(worldAccess, blockPos)) {
             return null;
         }
 
-        LockableMenuProvider lockableMenuProvider = (ChestBlockEntity)blockEntity;
+        ChestBlockEntity chestBlockEntity = (ChestBlockEntity)blockEntity;
         ChestType chestType = blockState.get(TYPE);
         if (chestType == ChestType.SINGLE) {
-            return lockableMenuProvider;
+            return c_12874710.m_40470995(chestBlockEntity);
         }
 
         BlockPos blockPos2 = blockPos.offset(getConnectedDirection(blockState));
-        BlockState blockState2 = world.getBlockState(blockPos2);
-        if (blockState2.getBlock() == this) {
+        BlockState blockState2 = worldAccess.getBlockState(blockPos2);
+        if (blockState2.getBlock() == blockState.getBlock()) {
             ChestType chestType2 = blockState2.get(TYPE);
             if (chestType2 != ChestType.SINGLE && chestType != chestType2 && blockState2.get(FACING) == blockState.get(FACING)) {
-                if (!bl && this.isLocked(world, blockPos2)) {
+                if (!bl && isLocked(worldAccess, blockPos2)) {
                     return null;
                 }
 
-                BlockEntity blockEntity2 = world.getBlockEntity(blockPos2);
+                BlockEntity blockEntity2 = worldAccess.getBlockEntity(blockPos2);
                 if (blockEntity2 instanceof ChestBlockEntity) {
-                    LockableMenuProvider lockableMenuProvider2 = chestType == ChestType.RIGHT ? lockableMenuProvider : (LockableMenuProvider)blockEntity2;
-                    LockableMenuProvider lockableMenuProvider3 = chestType == ChestType.RIGHT ? (LockableMenuProvider)blockEntity2 : lockableMenuProvider;
-                    lockableMenuProvider = new DoubleInventory(new TranslatableText("container.chestDouble"), lockableMenuProvider2, lockableMenuProvider3);
+                    ChestBlockEntity chestBlockEntity2 = chestType == ChestType.RIGHT ? chestBlockEntity : (ChestBlockEntity)blockEntity2;
+                    ChestBlockEntity chestBlockEntity3 = chestType == ChestType.RIGHT ? (ChestBlockEntity)blockEntity2 : chestBlockEntity;
+                    return c_12874710.m_44669455(chestBlockEntity2, chestBlockEntity3);
                 }
             }
         }
 
-        return lockableMenuProvider;
+        return c_12874710.m_40470995(chestBlockEntity);
+    }
+
+    @Nullable
+    public static Inventory m_59853095(BlockState blockState, World world, BlockPos blockPos, boolean bl) {
+        return m_44099384(blockState, world, blockPos, bl, f_60499640);
+    }
+
+    @Nullable
+    @Override
+    public NamedMenuProvider m_68246705(BlockState blockState, World world, BlockPos blockPos) {
+        return m_44099384(blockState, world, blockPos, false, f_78459436);
     }
 
     @Override
@@ -245,17 +295,17 @@ public class ChestBlock extends BlockWithBlockEntity implements C_95330409 {
         return new ChestBlockEntity();
     }
 
-    private boolean isLocked(World world, BlockPos blockPos) {
-        return this.isLockedByBlock(world, blockPos) || this.isLockedByOcelot(world, blockPos);
+    private static boolean isLocked(WorldAccess worldAccess, BlockPos blockPos) {
+        return isLockedByBlock(worldAccess, blockPos) || isLockedByOcelot(worldAccess, blockPos);
     }
 
-    private boolean isLockedByBlock(BlockView blockView, BlockPos blockPos) {
+    private static boolean isLockedByBlock(BlockView blockView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
         return blockView.getBlockState(blockPos2).isSolid(blockView, blockPos2);
     }
 
-    private boolean isLockedByOcelot(World world, BlockPos blockPos) {
-        List<OcelotEntity> list = world.getEntities(
+    private static boolean isLockedByOcelot(WorldAccess worldAccess, BlockPos blockPos) {
+        List<OcelotEntity> list = worldAccess.getEntities(
             OcelotEntity.class, new Box(blockPos.getX(), blockPos.getY() + 1, blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 2, blockPos.getZ() + 1)
         );
         if (!list.isEmpty()) {
@@ -276,7 +326,7 @@ public class ChestBlock extends BlockWithBlockEntity implements C_95330409 {
 
     @Override
     public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
-        return InventoryMenu.getAnalogSignal(this.getCombinedMenuProvider(blockState, world, blockPos, false));
+        return InventoryMenu.getAnalogSignal(m_59853095(blockState, world, blockPos, false));
     }
 
     @Override
@@ -297,6 +347,12 @@ public class ChestBlock extends BlockWithBlockEntity implements C_95330409 {
     @Override
     public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
+    }
+
+    interface C_12874710<T> {
+        T m_44669455(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2);
+
+        T m_40470995(ChestBlockEntity chestBlockEntity);
     }
 }
 

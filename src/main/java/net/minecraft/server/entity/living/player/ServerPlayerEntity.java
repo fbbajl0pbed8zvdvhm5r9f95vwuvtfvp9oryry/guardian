@@ -2,10 +2,10 @@ package net.minecraft.server.entity.living.player;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
-import io.netty.buffer.Unpooled;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancements;
@@ -32,13 +32,10 @@ import net.minecraft.entity.living.player.ItemCooldownManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.HorseMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
-import net.minecraft.inventory.menu.LockableMenuProvider;
-import net.minecraft.inventory.menu.MenuProvider;
-import net.minecraft.inventory.menu.TraderMenu;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -46,14 +43,12 @@ import net.minecraft.item.Items;
 import net.minecraft.item.NetworkSyncedItem;
 import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
-import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
@@ -89,7 +84,7 @@ import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.stat.ServerPlayerStats;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.BlockTags;
@@ -99,8 +94,8 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.unmapped.C_61669465;
-import net.minecraft.unmapped.C_75699279;
+import net.minecraft.unmapped.C_24077952;
+import net.minecraft.unmapped.C_64420968;
 import net.minecraft.unmapped.C_95129113;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
@@ -113,10 +108,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.Lootable;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.village.trade.TradeOffers;
-import net.minecraft.world.village.trade.Trader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -152,8 +145,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private boolean disconnected;
     private Vec3d enteredNetherPos;
     private ChunkPos f_93879033 = new ChunkPos(0, 0);
-    @Nullable
-    private C_75699279<PlayerEntity> f_03692939;
     private int menuId;
     public boolean useItemCooldown;
     public int ping;
@@ -723,72 +714,34 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void openMenu(MenuProvider menuProvider) {
-        if (menuProvider instanceof Lootable && ((Lootable)menuProvider).getLootTableId() != null && this.isSpectator()) {
-            this.addMessage(new TranslatableText("container.spectatorCantOpen").setFormatting(Formatting.RED), true);
-        } else {
-            this.incrementSyncId();
-            this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, menuProvider.getMenuType(), menuProvider.getDisplayName()));
-            this.menu = menuProvider.createMenu(this.inventory, this);
-            this.menu.networkId = this.menuId;
-            this.menu.addListener(this);
+    public OptionalInt m_82890790(@Nullable NamedMenuProvider namedMenuProvider) {
+        if (namedMenuProvider == null) {
+            return OptionalInt.empty();
         }
-    }
 
-    @Override
-    public void openChestMenu(Inventory inventory) {
-        if (inventory instanceof Lootable && ((Lootable)inventory).getLootTableId() != null && this.isSpectator()) {
-            this.addMessage(new TranslatableText("container.spectatorCantOpen").setFormatting(Formatting.RED), true);
-        } else {
-            if (this.menu != this.playerMenu) {
-                this.closeMenu();
-            }
-
-            if (inventory instanceof LockableMenuProvider) {
-                LockableMenuProvider lockableMenuProvider = (LockableMenuProvider)inventory;
-                if (lockableMenuProvider.isLocked() && !this.canUnlockInventory(lockableMenuProvider.getLock()) && !this.isSpectator()) {
-                    this.networkHandler
-                        .sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", inventory.getDisplayName()), MessageType.GAME_INFO));
-                    this.networkHandler
-                        .sendPacket(new SoundEventS2CPacket(SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, this.x, this.y, this.z, 1.0F, 1.0F));
-                    return;
-                }
-            }
-
-            this.incrementSyncId();
-            if (inventory instanceof MenuProvider) {
-                this.networkHandler
-                    .sendPacket(
-                        new OpenInventoryMenuS2CPacket(this.menuId, ((MenuProvider)inventory).getMenuType(), inventory.getDisplayName(), inventory.getSize())
-                    );
-                this.menu = ((MenuProvider)inventory).createMenu(this.inventory, this);
-            } else {
-                this.networkHandler
-                    .sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:container", inventory.getDisplayName(), inventory.getSize()));
-                this.menu = new ChestMenu(this.inventory, inventory, this);
-            }
-
-            this.menu.networkId = this.menuId;
-            this.menu.addListener(this);
+        if (this.menu != this.playerMenu) {
+            this.closeMenu();
         }
-    }
 
-    @Override
-    public void openTraderMenu(Trader trader) {
         this.incrementSyncId();
-        this.menu = new TraderMenu(this.inventory, trader, this.world);
-        this.menu.networkId = this.menuId;
-        this.menu.addListener(this);
-        Inventory inventory = ((TraderMenu)this.menu).getTraderInventory();
-        Text text = trader.getDisplayName();
-        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:villager", text, inventory.getSize()));
-        TradeOffers tradeOffers = trader.getOffers();
-        if (!tradeOffers.isEmpty()) {
-            PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
-            packetByteBuf.writeInt(this.menuId);
-            tradeOffers.serialize(packetByteBuf);
-            this.networkHandler.sendPacket(new CustomPayloadS2CPacket(CustomPayloadS2CPacket.TRADER_LIST, packetByteBuf));
+        InventoryMenu inventoryMenu = namedMenuProvider.m_74002254(this.menuId, this.inventory, this);
+        if (inventoryMenu == null) {
+            if (this.isSpectator()) {
+                this.addMessage(new TranslatableText("container.spectatorCantOpen").setFormatting(Formatting.RED), true);
+            }
+
+            return OptionalInt.empty();
+        } else {
+            this.networkHandler.sendPacket(new C_64420968(inventoryMenu.networkId, inventoryMenu.m_20734866(), namedMenuProvider.getDisplayName()));
+            inventoryMenu.addListener(this);
+            this.menu = inventoryMenu;
+            return OptionalInt.of(this.menuId);
         }
+    }
+
+    @Override
+    public void m_71098426(int i, TradeOffers tradeOffers) {
+        this.networkHandler.sendPacket(new C_24077952(i, tradeOffers));
     }
 
     @Override
@@ -798,12 +751,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.incrementSyncId();
-        this.networkHandler
-            .sendPacket(
-                new OpenInventoryMenuS2CPacket(this.menuId, "EntityHorse", inventory.getDisplayName(), inventory.getSize(), horseBaseEntity.getNetworkId())
-            );
-        this.menu = new HorseMenu(this.inventory, inventory, horseBaseEntity, this);
-        this.menu.networkId = this.menuId;
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, inventory.getSize(), horseBaseEntity.getNetworkId()));
+        this.menu = new HorseMenu(this.menuId, this.inventory, inventory, horseBaseEntity);
         this.menu.addListener(this);
     }
 
@@ -811,7 +760,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void openEditBookScreen(ItemStack itemStack, InteractionHand interactionHand) {
         Item item = itemStack.getItem();
         if (item == Items.WRITTEN_BOOK) {
-            if (WrittenBookItem.resolvePages(itemStack, this)) {
+            if (WrittenBookItem.resolvePages(itemStack, this.createCommandSourceStack(), this)) {
                 this.menu.updateListeners();
             }
 
@@ -851,13 +800,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void onDataChanged(InventoryMenu inventoryMenu, int i, int j) {
         this.networkHandler.sendPacket(new InventoryMenuDataS2CPacket(inventoryMenu.networkId, i, j));
-    }
-
-    @Override
-    public void updateData(InventoryMenu inventoryMenu, Inventory inventory) {
-        for (int i = 0; i < inventory.getDataSize(); i++) {
-            this.networkHandler.sendPacket(new InventoryMenuDataS2CPacket(inventoryMenu.networkId, i, inventory.getData(i)));
-        }
     }
 
     @Override
@@ -1296,15 +1238,13 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         return this.f_93879033;
     }
 
-    @Nullable
-    public C_75699279<PlayerEntity> m_87582000() {
-        return this.f_03692939;
+    public void m_68165893(ChunkPos chunkPos) {
+        this.f_93879033 = chunkPos;
     }
 
-    public C_75699279<PlayerEntity> m_18865961(long l, int i, long m) {
-        this.f_03692939 = new C_75699279<>(C_61669465.PLAYER, i, this, m);
-        this.f_93879033 = new ChunkPos(l);
-        return this.f_03692939;
+    @Override
+    public void m_02744415(SoundEvent soundEvent, SoundCategory soundCategory, float f, float g) {
+        this.networkHandler.sendPacket(new SoundEventS2CPacket(soundEvent, soundCategory, this.x, this.y, this.z, f, g));
     }
 }
 

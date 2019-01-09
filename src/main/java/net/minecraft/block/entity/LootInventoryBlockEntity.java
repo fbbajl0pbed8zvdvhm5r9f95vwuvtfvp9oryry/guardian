@@ -3,25 +3,25 @@ package net.minecraft.block.entity;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.InventoryHelper;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_70034155;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.Lootable;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootContextParameters;
 import net.minecraft.world.gen.loot.LootTable;
 
-public abstract class LootInventoryBlockEntity extends InventoryBlockEntity implements Lootable {
+public abstract class LootInventoryBlockEntity extends InventoryBlockEntity {
+    @Nullable
     protected Identifier lootTableId;
     protected long lootTableSeed;
-    protected Text customName;
 
     protected LootInventoryBlockEntity(BlockEntityType<?> blockEntityType) {
         super(blockEntityType);
@@ -72,24 +72,9 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
         }
     }
 
-    @Override
-    public Identifier getLootTableId() {
-        return this.lootTableId;
-    }
-
     public void setLootTable(Identifier identifier, long l) {
         this.lootTableId = identifier;
         this.lootTableSeed = l;
-    }
-
-    public void setCustomName(@Nullable Text text) {
-        this.customName = text;
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.customName;
     }
 
     @Override
@@ -141,5 +126,21 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
     protected abstract DefaultedList<ItemStack> getInventory();
 
     protected abstract void setInventory(DefaultedList<ItemStack> defaultedList);
+
+    @Override
+    public boolean m_60130750(PlayerEntity playerEntity) {
+        return super.m_60130750(playerEntity) && (this.lootTableId == null || !playerEntity.isSpectator());
+    }
+
+    @Nullable
+    @Override
+    public InventoryMenu m_74002254(int i, PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        if (this.m_60130750(playerEntity)) {
+            this.unpackLoot(playerInventory.player);
+            return this.m_98062691(i, playerInventory);
+        } else {
+            return null;
+        }
+    }
 }
 

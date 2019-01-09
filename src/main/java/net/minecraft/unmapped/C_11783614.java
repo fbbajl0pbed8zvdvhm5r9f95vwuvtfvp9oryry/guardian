@@ -17,10 +17,10 @@ import net.minecraft.world.gen.structure.StructurePiece;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
 public abstract class C_11783614 extends StructurePiece {
-    protected C_63984096 f_80070690;
+    protected final C_63984096 f_80070690;
     protected BlockPos f_37914176;
-    private int f_92228016;
-    protected BlockRotation f_38996438;
+    private final int f_92228016;
+    protected final BlockRotation f_38996438;
     private final List<C_68695494> f_77081851 = Lists.newArrayList();
 
     public C_11783614(C_16447690 c_16447690, StructureManager structureManager, C_63984096 c_63984096, BlockPos blockPos, int i, BlockRotation blockRotation) {

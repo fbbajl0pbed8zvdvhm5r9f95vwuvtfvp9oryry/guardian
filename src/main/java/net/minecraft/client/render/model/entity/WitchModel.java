@@ -10,23 +10,23 @@ import net.minecraft.util.math.MathHelper;
 public class WitchModel<T extends Entity> extends VillagerModel<T> {
     private boolean itemInHand;
     private final ModelPart mole = new ModelPart(this).setTextureSize(64, 128);
-    private final ModelPart hat;
 
     public WitchModel(float f) {
         super(f, 64, 128);
         this.mole.setPos(0.0F, -2.0F, 0.0F);
         this.mole.setTextureCoords(0, 0).addBox(0.0F, 3.0F, -6.75F, 1, 1, 1, -0.25F);
         this.nose.addChild(this.mole);
-        this.hat = new ModelPart(this).setTextureSize(64, 128);
-        this.hat.setPos(-5.0F, -10.03125F, -5.0F);
-        this.hat.setTextureCoords(0, 64).addBox(0.0F, 0.0F, 0.0F, 10, 2, 10);
-        this.head.addChild(this.hat);
+        this.head.m_67659449(this.f_93718910);
+        this.f_93718910 = new ModelPart(this).setTextureSize(64, 128);
+        this.f_93718910.setPos(-5.0F, -10.03125F, -5.0F);
+        this.f_93718910.setTextureCoords(0, 64).addBox(0.0F, 0.0F, 0.0F, 10, 2, 10);
+        this.head.addChild(this.f_93718910);
         ModelPart modelPart = new ModelPart(this).setTextureSize(64, 128);
         modelPart.setPos(1.75F, -4.0F, 2.0F);
         modelPart.setTextureCoords(0, 76).addBox(0.0F, 0.0F, 0.0F, 7, 4, 7);
         modelPart.rotationX = -0.05235988F;
         modelPart.rotationZ = 0.02617994F;
-        this.hat.addChild(modelPart);
+        this.f_93718910.addChild(modelPart);
         ModelPart modelPart2 = new ModelPart(this).setTextureSize(64, 128);
         modelPart2.setPos(1.75F, -4.0F, 2.0F);
         modelPart2.setTextureCoords(0, 87).addBox(0.0F, 0.0F, 0.0F, 4, 4, 4);

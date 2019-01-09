@@ -26,9 +26,9 @@ public class SimplexNoise {
     private static final double SKEW_FACTOR_2D = 0.5 * (SQRT_THREE - 1.0);
     private static final double UNSKEW_FACTOR_2D = (3.0 - SQRT_THREE) / 6.0;
     private final int[] permutations = new int[512];
-    public double offsetX;
-    public double offsetY;
-    public double offsetZ;
+    public final double offsetX;
+    public final double offsetY;
+    public final double offsetZ;
 
     public SimplexNoise(Random random) {
         this.offsetX = random.nextDouble() * 256.0;

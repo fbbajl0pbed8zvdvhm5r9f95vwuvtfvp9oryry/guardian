@@ -31,18 +31,13 @@ public class SmokerBlockEntity extends FurnaceBlockEntity {
     }
 
     @Override
-    public String getMenuType() {
-        return "minecraft:smoker";
-    }
-
-    @Override
     public boolean isValid(PlayerEntity playerEntity) {
         return this.world.getBlockEntity(this.pos) != this ? false : super.isValid(playerEntity);
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        return new C_85402711(playerInventory, this);
+    protected InventoryMenu m_98062691(int i, PlayerInventory playerInventory) {
+        return new C_85402711(i, playerInventory, this, this.f_31105159);
     }
 }
 

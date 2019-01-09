@@ -51,7 +51,7 @@ public class Item implements ItemLike {
     private static final ItemProperty f_69626083 = (itemStack, world, livingEntity) -> itemStack.hasNbt() ? itemStack.getNbt().getInt("CustomModelData") : 0.0F;
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
-    protected static Random random = new Random();
+    protected static final Random random = new Random();
     private final Map<Identifier, ItemProperty> properties = Maps.newHashMap();
     protected final CreativeModeTab creativeModeTab;
     private final Rarity rarity;

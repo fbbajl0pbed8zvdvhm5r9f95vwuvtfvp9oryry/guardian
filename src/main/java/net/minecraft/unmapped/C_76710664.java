@@ -25,32 +25,32 @@ public class C_76710664 extends DataFix {
     }
 
     private Dynamic<?> m_22498019(Dynamic<?> dynamic) {
-        Optional<? extends Dynamic<?>> optional = dynamic.get("Heightmaps");
+        Optional<? extends Dynamic<?>> optional = dynamic.get("Heightmaps").get();
         if (!optional.isPresent()) {
             return dynamic;
         }
 
         Dynamic<?> dynamic2 = (Dynamic<?>)optional.get();
-        Optional<? extends Dynamic<?>> optional2 = dynamic2.get("LIQUID");
+        Optional<? extends Dynamic<?>> optional2 = dynamic2.get("LIQUID").get();
         if (optional2.isPresent()) {
             dynamic2 = dynamic2.remove("LIQUID");
             dynamic2 = dynamic2.set("WORLD_SURFACE_WG", (Dynamic<?>)optional2.get());
         }
 
-        Optional<? extends Dynamic<?>> optional3 = dynamic2.get("SOLID");
+        Optional<? extends Dynamic<?>> optional3 = dynamic2.get("SOLID").get();
         if (optional3.isPresent()) {
             dynamic2 = dynamic2.remove("SOLID");
             dynamic2 = dynamic2.set("OCEAN_FLOOR_WG", (Dynamic<?>)optional3.get());
             dynamic2 = dynamic2.set("OCEAN_FLOOR", (Dynamic<?>)optional3.get());
         }
 
-        Optional<? extends Dynamic<?>> optional4 = dynamic2.get("LIGHT");
+        Optional<? extends Dynamic<?>> optional4 = dynamic2.get("LIGHT").get();
         if (optional4.isPresent()) {
             dynamic2 = dynamic2.remove("LIGHT");
             dynamic2 = dynamic2.set("LIGHT_BLOCKING", (Dynamic<?>)optional4.get());
         }
 
-        Optional<? extends Dynamic<?>> optional5 = dynamic2.get("RAIN");
+        Optional<? extends Dynamic<?>> optional5 = dynamic2.get("RAIN").get();
         if (optional5.isPresent()) {
             dynamic2 = dynamic2.remove("RAIN");
             dynamic2 = dynamic2.set("MOTION_BLOCKING", (Dynamic<?>)optional5.get());

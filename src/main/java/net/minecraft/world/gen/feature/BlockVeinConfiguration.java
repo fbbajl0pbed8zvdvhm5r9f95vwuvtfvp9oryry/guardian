@@ -33,7 +33,7 @@ public class BlockVeinConfiguration implements Configuration {
 
     public static <T> BlockVeinConfiguration m_18974468(Dynamic<T> dynamic) {
         BlockState blockState = dynamic.get("state").map(BlockState::m_49083147).orElse(Blocks.AIR.defaultState());
-        int i = dynamic.getInt("start_radius", 0);
+        int i = dynamic.get("start_radius").asInt(0);
         return new BlockVeinConfiguration(blockState, i);
     }
 }

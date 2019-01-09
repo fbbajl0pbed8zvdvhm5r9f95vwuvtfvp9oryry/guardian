@@ -81,7 +81,7 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_4189950
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, i - 32 - 2);
 
         for (int o = 0; o < Math.min(list.size(), 2); o++) {
-            this.minecraft.textRenderer.draw(list.get(o), n + 32 + 3, m + 12 + this.minecraft.textRenderer.fontHeight * o, 8421504);
+            this.minecraft.textRenderer.draw(list.get(o), n + 32 + 3, m + 12 + 9 * o, 8421504);
         }
 
         String string = bl4 ? Formatting.DARK_RED + this.entry.version : this.entry.status;

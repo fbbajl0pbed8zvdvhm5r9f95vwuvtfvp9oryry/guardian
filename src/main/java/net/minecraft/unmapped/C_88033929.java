@@ -16,7 +16,7 @@ public class C_88033929 extends C_39791074 {
     }
 
     public <T> C_88033929(Dynamic<T> dynamic) {
-        this(BlockState.m_49083147(dynamic.get("blockstate").orElse(dynamic.emptyMap())), dynamic.getFloat("probability", 1.0F));
+        this(BlockState.m_49083147(dynamic.get("blockstate").orElseEmptyMap()), dynamic.get("probability").asFloat(1.0F));
     }
 
     @Override

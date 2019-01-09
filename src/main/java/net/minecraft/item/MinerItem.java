@@ -13,9 +13,9 @@ import net.minecraft.world.World;
 
 public class MinerItem extends ToolItem {
     private final Set<Block> effectiveBlocks;
-    protected float miningSpeed;
-    protected float attackDamage;
-    protected float attackSpeed;
+    protected final float miningSpeed;
+    protected final float attackDamage;
+    protected final float attackSpeed;
 
     protected MinerItem(float f, float g, Tier tier, Set<Block> set, Item.Properties properties) {
         super(tier, properties);

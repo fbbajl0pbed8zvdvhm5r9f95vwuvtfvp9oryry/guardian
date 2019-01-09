@@ -17,7 +17,7 @@ public class C_85519546 extends C_39791074 {
     }
 
     public <T> C_85519546(Dynamic<T> dynamic) {
-        this(Registry.BLOCK.getOrDefault(new Identifier(dynamic.getString("block"))));
+        this(Registry.BLOCK.getOrDefault(new Identifier(dynamic.get("block").asString(""))));
     }
 
     @Override

@@ -21,7 +21,7 @@ public class C_64783930 extends StructureProcessor {
     }
 
     public C_64783930(Dynamic<?> dynamic) {
-        this(HeightMap.Type.byId(dynamic.getString("heightmap", HeightMap.Type.WORLD_SURFACE_WORLDGEN.getId())), dynamic.getInt("offset", 0));
+        this(HeightMap.Type.byId(dynamic.get("heightmap").asString(HeightMap.Type.WORLD_SURFACE_WORLDGEN.getId())), dynamic.get("offset").asInt(0));
     }
 
     @Nullable

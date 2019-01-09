@@ -14,7 +14,7 @@ public class C_26953397 extends C_39791074 {
     }
 
     public <T> C_26953397(Dynamic<T> dynamic) {
-        this(BlockState.m_49083147(dynamic.get("blockstate").orElse(dynamic.emptyMap())));
+        this(BlockState.m_49083147(dynamic.get("blockstate").orElseEmptyMap()));
     }
 
     @Override

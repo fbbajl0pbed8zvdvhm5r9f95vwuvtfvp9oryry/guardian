@@ -44,7 +44,7 @@ public class BeaconBlock extends BlockWithBlockEntity {
 
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof BeaconBlockEntity) {
-            playerEntity.openChestMenu((BeaconBlockEntity)blockEntity);
+            playerEntity.m_82890790((BeaconBlockEntity)blockEntity);
             playerEntity.incrementStat(Stats.BEACON_INTERACTIONS);
         }
 

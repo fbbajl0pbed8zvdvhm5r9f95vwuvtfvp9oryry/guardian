@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class Particle {
     private static final Box EMPTY_SHAPE = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-    protected World world;
+    protected final World world;
     protected double lastX;
     protected double lastY;
     protected double lastZ;
@@ -35,11 +35,11 @@ public class Particle {
     protected boolean removed;
     protected float shapeWidth = 0.6F;
     protected float shapeHeight = 1.8F;
-    protected Random random = new Random();
+    protected final Random random = new Random();
     protected int spriteRow;
     protected int spriteColumn;
-    protected float offsetU;
-    protected float offsetV;
+    protected final float offsetU;
+    protected final float offsetV;
     protected int age;
     protected int lifetime;
     protected float size;
