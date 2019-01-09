@@ -15,8 +15,8 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     protected Sound sound;
     @Nullable
     private SoundPool pool;
-    protected SoundCategory category;
-    protected Identifier location;
+    protected final SoundCategory category;
+    protected final Identifier location;
     protected float pitch = 1.0F;
     protected float volume = 1.0F;
     protected float x;

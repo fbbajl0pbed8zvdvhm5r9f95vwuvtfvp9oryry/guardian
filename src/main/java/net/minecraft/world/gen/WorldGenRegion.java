@@ -155,11 +155,6 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).isAir();
-    }
-
-    @Override
     public Biome getBiome(BlockPos blockPos) {
         Biome biome = this.m_4254468(blockPos).getBiomes()[blockPos.getX() & 15 | (blockPos.getZ() & 15) << 4];
         if (biome == null) {

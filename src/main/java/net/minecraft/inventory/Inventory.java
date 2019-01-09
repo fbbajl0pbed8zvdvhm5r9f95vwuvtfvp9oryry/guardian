@@ -3,9 +3,8 @@ package net.minecraft.inventory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.unmapped.Clearable;
-import net.minecraft.world.Nameable;
 
-public interface Inventory extends Clearable, Nameable {
+public interface Inventory extends Clearable {
     int getSize();
 
     boolean isEmpty();
@@ -34,25 +33,6 @@ public interface Inventory extends Clearable, Nameable {
 
     default boolean isItemAllowed(int i, ItemStack itemStack) {
         return true;
-    }
-
-    default int getData(int i) {
-        return 0;
-    }
-
-    default void setData(int i, int j) {
-    }
-
-    default int getDataSize() {
-        return 0;
-    }
-
-    default int getHeight() {
-        return 0;
-    }
-
-    default int getWidth() {
-        return 0;
     }
 }
 

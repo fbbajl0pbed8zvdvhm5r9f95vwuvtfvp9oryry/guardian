@@ -18,6 +18,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_3432227;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
@@ -31,26 +32,44 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
     private int timer;
     private boolean[] hasPotion;
     private Item ingredient;
-    private Text customName;
     private int fuel;
+    protected final C_3432227 f_6882909 = new C_3432227() {
+        @Override
+        public int m_9543627(int i) {
+            switch (i) {
+                case 0:
+                    return BrewingStandBlockEntity.this.timer;
+                case 1:
+                    return BrewingStandBlockEntity.this.fuel;
+                default:
+                    return 0;
+            }
+        }
+
+        @Override
+        public void m_4029398(int i, int j) {
+            switch (i) {
+                case 0:
+                    BrewingStandBlockEntity.this.timer = j;
+                    break;
+                case 1:
+                    BrewingStandBlockEntity.this.fuel = j;
+            }
+        }
+
+        @Override
+        public int m_7275924() {
+            return 2;
+        }
+    };
 
     public BrewingStandBlockEntity() {
         super(BlockEntityType.BREWING_STAND);
     }
 
     @Override
-    public Text getName() {
-        return this.customName != null ? this.customName : new TranslatableText("container.brewing");
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.customName;
-    }
-
-    public void setCustomName(@Nullable Text text) {
-        this.customName = text;
+    protected Text m_2185983() {
+        return new TranslatableText("container.brewing");
     }
 
     @Override
@@ -179,10 +198,6 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
         this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
         InventoryHelper.fromNbt(nbtCompound, this.inventory);
         this.timer = nbtCompound.getShort("BrewTime");
-        if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
-        }
-
         this.fuel = nbtCompound.getByte("Fuel");
     }
 
@@ -191,10 +206,6 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
         super.writeNbt(nbtCompound);
         nbtCompound.putShort("BrewTime", (short)this.timer);
         InventoryHelper.toNbt(nbtCompound, this.inventory);
-        if (this.customName != null) {
-            nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
-        }
-
         nbtCompound.putByte("Fuel", (byte)this.fuel);
         return nbtCompound;
     }
@@ -261,46 +272,13 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
     }
 
     @Override
-    public String getMenuType() {
-        return "minecraft:brewing_stand";
-    }
-
-    @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        return new BrewingStandMenu(playerInventory, this);
-    }
-
-    @Override
-    public int getData(int i) {
-        switch (i) {
-            case 0:
-                return this.timer;
-            case 1:
-                return this.fuel;
-            default:
-                return 0;
-        }
-    }
-
-    @Override
-    public void setData(int i, int j) {
-        switch (i) {
-            case 0:
-                this.timer = j;
-                break;
-            case 1:
-                this.fuel = j;
-        }
-    }
-
-    @Override
-    public int getDataSize() {
-        return 2;
-    }
-
-    @Override
     public void clear() {
         this.inventory.clear();
+    }
+
+    @Override
+    protected InventoryMenu m_8820840(int i, PlayerInventory playerInventory) {
+        return new BrewingStandMenu(i, playerInventory, this, this.f_6882909);
     }
 }
 

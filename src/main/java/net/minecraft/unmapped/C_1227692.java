@@ -1,8 +1,7 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
@@ -10,10 +9,12 @@ import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.SpawnPlacement;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -50,11 +51,11 @@ public class C_1227692 {
     private long f_2452206;
     private BlockPos f_9301119 = BlockPos.ORIGIN;
     private World f_9827613;
-    private boolean f_1108590 = false;
+    private boolean f_1108590;
     @Nullable
     private Village f_3120150;
     private boolean f_6487868;
-    private boolean f_9301512 = false;
+    private boolean f_9301512;
     private int f_6458465;
     private float f_7319614;
     private int f_2378791;
@@ -70,8 +71,8 @@ public class C_1227692 {
     private final Random f_2849563 = new Random();
 
     public C_1227692() {
-        this.f_2767598 = new HashMap<>();
-        this.f_5060835 = new HashMap<>();
+        this.f_2767598 = Maps.newHashMap();
+        this.f_5060835 = Maps.newHashMap();
         this.f_2452206 = 0L;
     }
 
@@ -278,7 +279,7 @@ public class C_1227692 {
     private void m_1065454() {
         if (this.f_3120150 != null && this.f_9827613 != null) {
             Iterator<Set<C_3095931>> iterator = this.f_5060835.values().iterator();
-            Set<C_3095931> set = new HashSet<>();
+            Set<C_3095931> set = Sets.newHashSet();
 
             while (iterator.hasNext()) {
                 Set<C_3095931> set2 = iterator.next();
@@ -481,7 +482,10 @@ public class C_1227692 {
                 && world.isAreaLoaded(
                     mutable.getX() - 10, mutable.getY() - 10, mutable.getZ() - 10, mutable.getX() + 10, mutable.getY() + 10, mutable.getZ() + 10
                 )
-                && NaturalSpawner.isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, world, mutable, EntityType.f_8352723)) {
+                && (
+                    NaturalSpawner.isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, world, mutable, EntityType.f_8352723)
+                        || world.getBlockState(mutable.down()).getBlock() == Blocks.SNOW_LAYER && world.getBlockState(mutable).isAir()
+                )) {
                 return mutable;
             }
         }
@@ -494,7 +498,7 @@ public class C_1227692 {
     }
 
     public boolean m_3503330(int i, C_3095931 c_3095931, boolean bl) {
-        this.f_5060835.computeIfAbsent(i, integer -> new HashSet<>());
+        this.f_5060835.computeIfAbsent(i, integer -> Sets.newHashSet());
         if (this.f_5060835.get(i).contains(c_3095931)) {
             return false;
         }
@@ -511,6 +515,8 @@ public class C_1227692 {
 
     public void m_4119707(int i, C_3095931 c_3095931) {
         this.f_2767598.put(i, c_3095931);
+        c_3095931.setEquipment(EquipmentSlot.HEAD, f_8524986);
+        c_3095931.setInventoryDropChances(EquipmentSlot.HEAD, 2.0F);
     }
 
     public void m_5604017(int i) {

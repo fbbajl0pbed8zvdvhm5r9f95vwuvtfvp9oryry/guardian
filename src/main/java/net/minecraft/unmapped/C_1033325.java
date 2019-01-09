@@ -15,8 +15,8 @@ import net.minecraft.world.gen.loot.entries.LootPoolEntry;
 import net.minecraft.world.gen.loot.properties.LootEntityProperty;
 
 public abstract class C_1033325 extends LootPoolEntry {
-    final LootPoolEntry[] f_1308199;
-    final C_4108241 f_8350907;
+    protected final LootPoolEntry[] f_1308199;
+    private final C_4108241 f_8350907;
 
     protected C_1033325(LootPoolEntry[] lootPoolEntrys, LootEntityProperty[] lootEntityPropertys) {
         super(lootEntityPropertys);

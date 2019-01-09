@@ -73,10 +73,10 @@ public class MineshaftPieces {
     }
 
     public static class Corridor extends MineshaftPieces.MineshaftPiece {
-        private boolean hasRails;
-        private boolean hasCobwebs;
+        private final boolean hasRails;
+        private final boolean hasCobwebs;
         private boolean hasSpiderSpawner;
-        private int sections;
+        private final int sections;
 
         public Corridor(StructureManager structureManager, NbtCompound nbtCompound) {
             super(C_5169260.f_9838524, nbtCompound);
@@ -417,8 +417,8 @@ public class MineshaftPieces {
     }
 
     public static class Crossing extends MineshaftPieces.MineshaftPiece {
-        private Direction direction;
-        private boolean hasTwoFloors;
+        private final Direction direction;
+        private final boolean hasTwoFloors;
 
         public Crossing(StructureManager structureManager, NbtCompound nbtCompound) {
             super(C_5169260.f_0557876, nbtCompound);

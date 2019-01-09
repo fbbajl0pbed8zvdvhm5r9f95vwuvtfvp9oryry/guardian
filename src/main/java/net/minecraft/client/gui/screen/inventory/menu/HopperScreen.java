@@ -3,22 +3,17 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.HopperMenu;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public class HopperScreen extends InventoryMenuScreen {
+public class HopperScreen extends InventoryMenuScreen<HopperMenu> {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/hopper.png");
-    private final Inventory playerInventory;
-    private final Inventory inventory;
 
-    public HopperScreen(PlayerInventory playerInventory, Inventory inventory) {
-        super(new HopperMenu(playerInventory, inventory, Minecraft.getInstance().player));
-        this.playerInventory = playerInventory;
-        this.inventory = inventory;
+    public HopperScreen(HopperMenu hopperMenu, PlayerInventory playerInventory, Text text) {
+        super(hopperMenu, playerInventory, text);
         this.passEvents = false;
         this.backgroundHeight = 133;
     }
@@ -32,8 +27,8 @@ public class HopperScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.inventory.getDisplayName().getFormattedString(), 8.0F, 6.0F, 4210752);
-        this.textRenderer.draw(this.playerInventory.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_5314249.getFormattedString(), 8.0F, 6.0F, 4210752);
+        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

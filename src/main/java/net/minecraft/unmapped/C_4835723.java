@@ -111,12 +111,12 @@ public class C_4835723 extends DataFix {
         Type<?> type = this.getOutputSchema().getType(TypeReferences.LEVEL);
         return this.fixTypeEverywhereTyped("LevelDataGeneratorOptionsFix", this.getInputSchema().getType(TypeReferences.LEVEL), type, typed -> {
             Dynamic<?> dynamic = typed.write();
-            Optional<String> optional = dynamic.get("generatorOptions").flatMap(Dynamic::getStringValue);
+            Optional<String> optional = dynamic.get("generatorOptions").asString();
             Dynamic<?> dynamic2;
-            if ("flat".equalsIgnoreCase(dynamic.getString("generatorName"))) {
+            if ("flat".equalsIgnoreCase(dynamic.get("generatorName").asString(""))) {
                 String string = optional.orElse("");
                 dynamic2 = dynamic.set("generatorOptions", m_3614057(string, dynamic.getOps()));
-            } else if ("buffet".equalsIgnoreCase(dynamic.getString("generatorName")) && optional.isPresent()) {
+            } else if ("buffet".equalsIgnoreCase(dynamic.get("generatorName").asString("")) && optional.isPresent()) {
                 Dynamic<JsonElement> dynamic3 = new Dynamic<>(JsonOps.INSTANCE, JsonUtils.getJsonObject(optional.get(), true));
                 dynamic2 = dynamic.set("generatorOptions", dynamic3.convert(dynamic.getOps()));
             } else {

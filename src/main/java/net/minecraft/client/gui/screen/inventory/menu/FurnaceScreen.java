@@ -3,39 +3,33 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_7095320;
 
 @Environment(EnvType.CLIENT)
-public abstract class FurnaceScreen extends InventoryMenuScreen implements RecipeUpdateListener {
+public abstract class FurnaceScreen<T extends FurnaceMenu<T>> extends InventoryMenuScreen<T> implements RecipeUpdateListener {
     private static final Identifier f_2178339 = new Identifier("textures/gui/recipe_button.png");
-    private final PlayerInventory playerInventory;
-    private final Inventory inventory;
     public final C_7095320 f_6026182;
     private boolean f_3292899;
 
-    public FurnaceScreen(FurnaceMenu furnaceMenu, C_7095320 c_7095320, PlayerInventory playerInventory, Inventory inventory) {
-        super(furnaceMenu);
+    public FurnaceScreen(T furnaceMenu, C_7095320 c_7095320, PlayerInventory playerInventory, Text text) {
+        super(furnaceMenu, playerInventory, text);
         this.f_6026182 = c_7095320;
-        this.playerInventory = playerInventory;
-        this.inventory = inventory;
     }
 
     @Override
     public void init() {
         super.init();
         this.f_3292899 = this.width < 379;
-        this.f_6026182.init(this.width, this.height, this.minecraft, this.f_3292899, (AbstractRecipeMenu)this.menu);
+        this.f_6026182.init(this.width, this.height, this.minecraft, this.f_3292899, this.menu);
         this.x = this.f_6026182.updatePosition(this.f_3292899, this.width, this.backgroundWidth);
         this.addButton(
             new TexturedButtonWidget(10, this.x + 20, this.height / 2 - 49, 20, 18, 0, 0, 19, f_2178339) {
@@ -77,9 +71,9 @@ public abstract class FurnaceScreen extends InventoryMenuScreen implements Recip
 
     @Override
     protected void renderLabels(int i, int j) {
-        String string = this.inventory.getDisplayName().getFormattedString();
+        String string = this.f_5314249.getFormattedString();
         this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6.0F, 4210752);
-        this.textRenderer.draw(this.playerInventory.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -89,12 +83,12 @@ public abstract class FurnaceScreen extends InventoryMenuScreen implements Recip
         int k = this.x;
         int l = this.y;
         this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        if (FurnaceBlockEntity.isLit(this.inventory)) {
-            int m = this.getFireHeight();
+        if (this.menu.m_8625367()) {
+            int m = this.menu.m_3138479();
             this.drawTexture(k + 56, l + 36 + 12 - m, 176, 12 - m, 14, m + 1);
         }
 
-        int n = this.getArrowWidth();
+        int n = this.menu.m_0631489();
         this.drawTexture(k + 79, l + 34, 176, 14, n + 1, 16);
     }
 
@@ -143,21 +137,6 @@ public abstract class FurnaceScreen extends InventoryMenuScreen implements Recip
     public void removed() {
         this.f_6026182.removed();
         super.removed();
-    }
-
-    private int getArrowWidth() {
-        int i = this.inventory.getData(2);
-        int j = this.inventory.getData(3);
-        return j != 0 && i != 0 ? i * 24 / j : 0;
-    }
-
-    private int getFireHeight() {
-        int i = this.inventory.getData(1);
-        if (i == 0) {
-            i = 200;
-        }
-
-        return this.inventory.getData(0) * 13 / i;
     }
 }
 

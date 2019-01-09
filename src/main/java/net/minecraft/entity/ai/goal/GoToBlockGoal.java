@@ -6,7 +6,7 @@ import net.minecraft.world.WorldView;
 
 public abstract class GoToBlockGoal extends Goal {
     private final PathFinderMobEntity entity;
-    public double speed;
+    public final double speed;
     protected int cooldown;
     protected int activeTicks;
     private int maxActiveTicks;

@@ -51,8 +51,8 @@ public class ConfiguredFeature implements Configuration {
     }
 
     public static <T> ConfiguredFeature m_5345039(Dynamic<T> dynamic) {
-        C_3152949<?> c_3152949 = C_3152949.m_3680612(dynamic.get("feature").orElseGet(dynamic::emptyMap));
-        C_0523543<?> c_0523543 = C_0523543.m_8618033(dynamic.get("decorator").orElseGet(dynamic::emptyMap));
+        C_3152949<?> c_3152949 = C_3152949.m_3680612(dynamic.get("feature").orElseEmptyMap());
+        C_0523543<?> c_0523543 = C_0523543.m_8618033(dynamic.get("decorator").orElseEmptyMap());
         return new ConfiguredFeature(c_3152949, c_0523543);
     }
 }

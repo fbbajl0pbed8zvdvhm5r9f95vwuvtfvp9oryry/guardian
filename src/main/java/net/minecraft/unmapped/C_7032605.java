@@ -2,7 +2,7 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GlStateManager;
-import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.banner.BannerPattern;
@@ -10,12 +10,8 @@ import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
 import net.minecraft.client.render.BannerTextures;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.InventoryListener;
-import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.DyeColor;
@@ -23,17 +19,16 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class C_7032605 extends InventoryMenuScreen implements InventoryListener {
+public class C_7032605 extends InventoryMenuScreen<C_3067825> {
     private static final Identifier f_3806736 = new Identifier("textures/gui/container/loom.png");
     private static final int f_9823763 = (BannerPattern.f_2563250 - 4 - 1 + 4 - 1) / 4;
     private static final DyeColor f_9871278 = DyeColor.GRAY;
     private static final DyeColor f_0778207 = DyeColor.WHITE;
-    private static final ArrayList<DyeColor> f_9918851 = Lists.newArrayList(f_9871278, f_0778207);
-    private final PlayerInventory f_4094057;
-    private final C_3067825 f_4045035;
+    private static final List<DyeColor> f_9918851 = Lists.newArrayList(f_9871278, f_0778207);
     private Identifier f_7945866;
     private ItemStack f_8550926 = ItemStack.EMPTY;
     private ItemStack f_9740594 = ItemStack.EMPTY;
@@ -47,11 +42,9 @@ public class C_7032605 extends InventoryMenuScreen implements InventoryListener 
     private int f_4865645 = 1;
     private int f_3519701 = 1;
 
-    public C_7032605(PlayerInventory playerInventory) {
-        super(new C_3067825(playerInventory, null));
-        this.f_4094057 = playerInventory;
-        this.f_4045035 = (C_3067825)this.menu;
-        ((SimpleInventory)this.f_4045035.f_8052203).addListener(this);
+    public C_7032605(C_3067825 c_3067825, PlayerInventory playerInventory, Text text) {
+        super(c_3067825, playerInventory, text);
+        c_3067825.m_6198663(this::m_7944717);
     }
 
     @Override
@@ -75,8 +68,8 @@ public class C_7032605 extends InventoryMenuScreen implements InventoryListener 
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(I18n.translate("container.loom"), 8.0F, 4.0F, 4210752);
-        this.textRenderer.draw(this.f_4094057.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_5314249.getFormattedString(), 8.0F, 4.0F, 4210752);
+        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -87,10 +80,10 @@ public class C_7032605 extends InventoryMenuScreen implements InventoryListener 
         int k = this.x;
         int l = this.y;
         this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        InventorySlot inventorySlot = this.f_4045035.getSlot(0);
-        InventorySlot inventorySlot2 = this.f_4045035.getSlot(1);
-        InventorySlot inventorySlot3 = this.f_4045035.getSlot(2);
-        InventorySlot inventorySlot4 = this.f_4045035.getSlot(3);
+        InventorySlot inventorySlot = this.menu.m_1424398();
+        InventorySlot inventorySlot2 = this.menu.m_2521720();
+        InventorySlot inventorySlot3 = this.menu.m_3267257();
+        InventorySlot inventorySlot4 = this.menu.m_0774286();
         if (!inventorySlot.hasItem()) {
             this.drawTexture(k + inventorySlot.x, l + inventorySlot.y, this.backgroundWidth, 0, 16, 16);
         }
@@ -123,7 +116,7 @@ public class C_7032605 extends InventoryMenuScreen implements InventoryListener 
                 int t = o + r / 4 * 14;
                 this.minecraft.getTextureManager().bind(f_3806736);
                 int u = this.backgroundHeight;
-                if (q == this.f_4045035.m_5289932()) {
+                if (q == this.menu.m_5289932()) {
                     u += 14;
                 } else if (i >= s && j >= t && i < s + 14 && j < t + 14) {
                     u += 28;
@@ -140,7 +133,7 @@ public class C_7032605 extends InventoryMenuScreen implements InventoryListener 
             int w = l + 13;
             this.minecraft.getTextureManager().bind(f_3806736);
             this.drawTexture(v, w, 0, this.backgroundHeight, 14, 14);
-            int x = this.f_4045035.m_5289932();
+            int x = this.menu.m_5289932();
             if (this.f_2356925[x] != null) {
                 this.minecraft.getTextureManager().bind(this.f_2356925[x]);
                 drawTexture(v + 4, w + 2, 1.0F, 1.0F, 20, 40, 5, 10, 64.0F, 64.0F);
@@ -160,9 +153,9 @@ public class C_7032605 extends InventoryMenuScreen implements InventoryListener 
                 int n = m - this.f_4865645;
                 double f = d - (j + n % 4 * 14);
                 double g = e - (k + n / 4 * 14);
-                if (f >= 0.0 && g >= 0.0 && f < 14.0 && g < 14.0 && this.f_4045035.onButtonClick(this.minecraft.player, m)) {
+                if (f >= 0.0 && g >= 0.0 && f < 14.0 && g < 14.0 && this.menu.onButtonClick(this.minecraft.player, m)) {
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.of(SoundEvents.f_6290860, 1.0F));
-                    this.minecraft.interactionManager.clickMenuButton(this.f_4045035.networkId, m);
+                    this.minecraft.interactionManager.clickMenuButton(this.menu.networkId, m);
                     return true;
                 }
             }
@@ -214,9 +207,8 @@ public class C_7032605 extends InventoryMenuScreen implements InventoryListener 
         return d < i || e < j || d >= i + this.backgroundWidth || e >= j + this.backgroundHeight;
     }
 
-    @Override
-    public void onInventoryChanged(Inventory inventory) {
-        ItemStack itemStack = inventory.getItem(3);
+    private void m_7944717() {
+        ItemStack itemStack = this.menu.m_0774286().getItem();
         if (itemStack.isEmpty()) {
             this.f_7945866 = null;
         } else {
@@ -225,9 +217,9 @@ public class C_7032605 extends InventoryMenuScreen implements InventoryListener 
             this.f_7945866 = BannerTextures.BANNER_CACHE.get(bannerBlockEntity.getTexture(), bannerBlockEntity.getPatterns(), bannerBlockEntity.getColors());
         }
 
-        ItemStack itemStack2 = inventory.getItem(0);
-        ItemStack itemStack3 = inventory.getItem(1);
-        ItemStack itemStack4 = inventory.getItem(2);
+        ItemStack itemStack2 = this.menu.m_1424398().getItem();
+        ItemStack itemStack3 = this.menu.m_2521720().getItem();
+        ItemStack itemStack4 = this.menu.m_3267257().getItem();
         NbtCompound nbtCompound = itemStack2.getOrCreateNbt("BlockEntityTag");
         this.f_7649484 = nbtCompound.contains("Patterns", 9) && !itemStack2.isEmpty() && nbtCompound.getList("Patterns", 10).size() >= 6;
         if (this.f_7649484) {

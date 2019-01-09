@@ -8,7 +8,6 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
@@ -16,20 +15,16 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.RenameItemC2SPacket;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
-import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuListener {
+public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements InventoryMenuListener {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/anvil.png");
-    private final AnvilMenu menu;
     private TextFieldWidget renameTextField;
-    private final PlayerInventory playerInventory;
 
-    public AnvilScreen(PlayerInventory playerInventory, World world) {
-        super(new AnvilMenu(playerInventory, world, Minecraft.getInstance().player));
-        this.playerInventory = playerInventory;
-        this.menu = (AnvilMenu)this.menu;
+    public AnvilScreen(AnvilMenu anvilMenu, PlayerInventory playerInventory, Text text) {
+        super(anvilMenu, playerInventory, text);
     }
 
     @Override
@@ -72,25 +67,26 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     protected void renderLabels(int i, int j) {
         GlStateManager.disableLighting();
         GlStateManager.disableBlend();
-        this.textRenderer.draw(I18n.translate("container.repair"), 60.0F, 6.0F, 4210752);
-        if (this.menu.repairCost > 0) {
-            int k = 8453920;
+        this.textRenderer.draw(this.f_5314249.getFormattedString(), 60.0F, 6.0F, 4210752);
+        int k = this.menu.m_2558178();
+        if (k > 0) {
+            int l = 8453920;
             boolean bl = true;
-            String string = I18n.translate("container.repair.cost", this.menu.repairCost);
-            if (this.menu.repairCost >= 40 && !this.minecraft.player.abilities.creativeMode) {
+            String string = I18n.translate("container.repair.cost", k);
+            if (k >= 40 && !this.minecraft.player.abilities.creativeMode) {
                 string = I18n.translate("container.repair.expensive");
-                k = 16736352;
+                l = 16736352;
             } else if (!this.menu.getSlot(2).hasItem()) {
                 bl = false;
-            } else if (!this.menu.getSlot(2).canPickUp(this.playerInventory.player)) {
-                k = 16736352;
+            } else if (!this.menu.getSlot(2).canPickUp(this.f_0748300.player)) {
+                l = 16736352;
             }
 
             if (bl) {
-                int l = this.backgroundWidth - 8 - this.textRenderer.getWidth(string) - 2;
-                int m = 69;
-                fill(l - 2, 67, this.backgroundWidth - 8, 79, 1325400064);
-                this.textRenderer.drawWithShadow(string, l, 69.0F, k);
+                int m = this.backgroundWidth - 8 - this.textRenderer.getWidth(string) - 2;
+                int n = 69;
+                fill(m - 2, 67, this.backgroundWidth - 8, 79, 1325400064);
+                this.textRenderer.drawWithShadow(string, m, 69.0F, l);
             }
         }
 
@@ -151,10 +147,6 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
 
     @Override
     public void onDataChanged(InventoryMenu inventoryMenu, int i, int j) {
-    }
-
-    @Override
-    public void updateData(InventoryMenu inventoryMenu, Inventory inventory) {
     }
 }
 

@@ -34,11 +34,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
 
-public abstract class MinecartEntity extends Entity implements Nameable {
+public abstract class MinecartEntity extends Entity {
     private static final DataAttribute<Integer> DAMAGE_WOBBLE_TICKS = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Integer> DAMAGE_WOBBLE_SIDE = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Float> DAMAGE_WOBBLE_STRENGTH = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.FLOAT);

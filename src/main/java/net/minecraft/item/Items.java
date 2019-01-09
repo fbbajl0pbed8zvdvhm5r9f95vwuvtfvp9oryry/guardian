@@ -1494,6 +1494,7 @@ public class Items {
     public static final Item SWEET_BERRIES = m_9876836(
         "sweet_berries", new CropItem(2, 0.1F, Blocks.SWEET_BERRY_BUSH, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
     );
+    public static final Item CAMPFIRE = m_9633598(Blocks.CAMPFIRE, CreativeModeTab.DECORATIONS);
 
     private static Item m_5792329(Block block) {
         return m_3648643(new BlockItem(block, new Item.Properties()));

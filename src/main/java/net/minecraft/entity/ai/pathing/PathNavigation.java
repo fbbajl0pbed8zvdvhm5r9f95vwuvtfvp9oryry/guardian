@@ -17,8 +17,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldRegion;
 
 public abstract class PathNavigation {
-    protected MobEntity mob;
-    protected World world;
+    protected final MobEntity mob;
+    protected final World world;
     @Nullable
     protected Path path;
     protected double speed;

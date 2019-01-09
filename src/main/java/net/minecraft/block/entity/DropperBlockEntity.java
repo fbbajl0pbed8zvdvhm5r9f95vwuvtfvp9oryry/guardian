@@ -9,14 +9,8 @@ public class DropperBlockEntity extends DispenserBlockEntity {
     }
 
     @Override
-    public Text getName() {
-        Text text = this.getCustomName();
-        return text != null ? text : new TranslatableText("container.dropper");
-    }
-
-    @Override
-    public String getMenuType() {
-        return "minecraft:dropper";
+    protected Text m_2185983() {
+        return new TranslatableText("container.dropper");
     }
 }
 

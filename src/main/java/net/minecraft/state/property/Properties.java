@@ -33,6 +33,7 @@ public class Properties {
     public static final BooleanProperty HAS_BOTTLE_1 = BooleanProperty.of("has_bottle_1");
     public static final BooleanProperty HAS_BOTTLE_2 = BooleanProperty.of("has_bottle_2");
     public static final BooleanProperty HAS_RECORD = BooleanProperty.of("has_record");
+    public static final BooleanProperty HAS_BOOK = BooleanProperty.of("has_book");
     public static final BooleanProperty INVERTED = BooleanProperty.of("inverted");
     public static final BooleanProperty IN_WALL = BooleanProperty.of("in_wall");
     public static final BooleanProperty LIT = BooleanProperty.of("lit");
@@ -42,6 +43,7 @@ public class Properties {
     public static final BooleanProperty PERSISTENT = BooleanProperty.of("persistent");
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty SHORT = BooleanProperty.of("short");
+    public static final BooleanProperty FIRE_SIGNAL_CAMPFIRE = BooleanProperty.of("signal_fire");
     public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
     public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
     public static final BooleanProperty UNSTABLE = BooleanProperty.of("unstable");

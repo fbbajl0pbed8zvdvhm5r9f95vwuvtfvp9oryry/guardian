@@ -44,8 +44,6 @@ import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinStructure;
 import net.minecraft.world.gen.structure.ShipwreckConfiguration;
-import net.minecraft.world.gen.structure.VillageConfiguration;
-import net.minecraft.world.gen.structure.VillagePieces;
 
 public class C_5886288 {
     public static void m_2466334(Biome biome) {
@@ -68,12 +66,6 @@ public class C_5886288 {
                 new MineshaftConfiguration(0.004F, MineshaftStructure.Variant.NORMAL),
                 FeatureDecorator.f_7270920,
                 DecoratorConfiguration.NONE
-            )
-        );
-        biome.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            Biome.configureFeature(
-                Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
             )
         );
         biome.addFeature(
@@ -127,7 +119,7 @@ public class C_5886288 {
         );
         biome.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
-            Biome.configureFeature(Feature.f_3430537, new C_3146632("village/plains/town_centers", 6), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
+            Biome.configureFeature(Feature.VILLAGE, new C_3146632("village/plains/town_centers", 6), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
         );
     }
 

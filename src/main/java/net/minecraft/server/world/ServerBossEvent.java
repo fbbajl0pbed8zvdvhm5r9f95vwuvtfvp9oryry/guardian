@@ -1,6 +1,7 @@
 package net.minecraft.server.world;
 
 import com.google.common.base.Objects;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Collections;
@@ -106,7 +107,7 @@ public class ServerBossEvent extends BossEvent {
 
     public void clearPlayers() {
         if (!this.players.isEmpty()) {
-            for (ServerPlayerEntity serverPlayerEntity : this.players) {
+            for (ServerPlayerEntity serverPlayerEntity : Lists.newArrayList(this.players)) {
                 this.removePlayer(serverPlayerEntity);
             }
         }

@@ -1,9 +1,11 @@
 package net.minecraft.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -30,6 +32,13 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
         super.doEvent(blockState, world, blockPos, i, j);
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         return blockEntity == null ? false : blockEntity.doEvent(i, j);
+    }
+
+    @Nullable
+    @Override
+    public NamedMenuProvider m_3798062(BlockState blockState, World world, BlockPos blockPos) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        return blockEntity instanceof NamedMenuProvider ? (NamedMenuProvider)blockEntity : null;
     }
 }
 

@@ -43,6 +43,7 @@ public class ItemTags {
     public static final Tag<Item> FISHES = register("fishes");
     public static final Tag<Item> f_9635755 = register("signs");
     public static final Tag<Item> f_1298725 = register("music_discs");
+    public static final Tag<Item> f_8867345 = register("coals");
 
     public static void reset(TagCollection<Item> tagCollection) {
         all = tagCollection;

@@ -8,6 +8,7 @@ import net.minecraft.block.entity.SmokerBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -29,7 +30,7 @@ public class SmokerBlock extends FurnaceBlock {
     protected void m_4723938(World world, BlockPos blockPos, PlayerEntity playerEntity) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof SmokerBlockEntity) {
-            playerEntity.openChestMenu((SmokerBlockEntity)blockEntity);
+            playerEntity.m_4386806((NamedMenuProvider)blockEntity);
             playerEntity.incrementStat(Stats.f_7965292);
         }
     }

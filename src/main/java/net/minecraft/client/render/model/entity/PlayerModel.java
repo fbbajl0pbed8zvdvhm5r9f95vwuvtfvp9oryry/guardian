@@ -9,11 +9,11 @@ import net.minecraft.entity.living.LivingEntity;
 
 @Environment(EnvType.CLIENT)
 public class PlayerModel<T extends LivingEntity> extends HumanoidModel<T> {
-    public ModelPart leftSleeve;
-    public ModelPart rightSleeve;
-    public ModelPart leftPants;
-    public ModelPart rightPants;
-    public ModelPart jacket;
+    public final ModelPart leftSleeve;
+    public final ModelPart rightSleeve;
+    public final ModelPart leftPants;
+    public final ModelPart rightPants;
+    public final ModelPart jacket;
     private final ModelPart cape;
     private final ModelPart ears;
     private final boolean thinArms;

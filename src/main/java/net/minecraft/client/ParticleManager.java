@@ -67,6 +67,7 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_0191314;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -111,6 +112,8 @@ public class ParticleManager {
         this.register(ParticleTypes.BUBBLE, new BubbleParticle.Factory());
         this.register(ParticleTypes.BUBBLE_COLUMN_UP, new BubbleColumnParticle.Factory());
         this.register(ParticleTypes.BUBBLE_POP, new BubblePopParticle.Factory());
+        this.register(ParticleTypes.f_4350464, new C_0191314.C_6716143());
+        this.register(ParticleTypes.f_6390083, new C_0191314.C_4040728());
         this.register(ParticleTypes.CLOUD, new CloudParticle.Factory());
         this.register(ParticleTypes.CRIT, new CriticalHitParticle.Factory());
         this.register(ParticleTypes.CURRENT_DOWN, new WaterCurrentDownParticle.Factory());

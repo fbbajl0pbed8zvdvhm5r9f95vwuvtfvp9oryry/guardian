@@ -23,8 +23,8 @@ public abstract class C_3449060<M extends C_3403949<M>> extends C_1126235 {
     protected final LongSet f_1273529 = new LongOpenHashSet();
     protected volatile M f_9706553;
     protected final M f_5915417;
-    protected LongSet f_0061134 = new LongOpenHashSet();
-    protected LongSet f_1827837 = new LongOpenHashSet();
+    protected final LongSet f_0061134 = new LongOpenHashSet();
+    protected final LongSet f_1827837 = new LongOpenHashSet();
     protected final Long2ObjectMap<ChunkNibbleStorage> f_2927387 = new Long2ObjectOpenHashMap<>();
     private final LongSet f_4782633 = new LongOpenHashSet();
     protected volatile boolean f_9334304;

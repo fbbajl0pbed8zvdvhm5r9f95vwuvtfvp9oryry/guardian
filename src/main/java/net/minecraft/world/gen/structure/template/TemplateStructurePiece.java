@@ -22,7 +22,7 @@ import org.apache.logging.log4j.Logger;
 public abstract class TemplateStructurePiece extends StructurePiece {
     private static final Logger f_1815028 = LogManager.getLogger();
     protected StructureTemplate template;
-    protected StructurePlaceSettings settings = null;
+    protected StructurePlaceSettings settings;
     protected BlockPos pos;
 
     public TemplateStructurePiece(C_5169260 c_5169260, int i) {

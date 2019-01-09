@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
@@ -13,16 +12,13 @@ import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 import net.minecraft.world.village.trade.TraderInventory;
 
-@Environment(EnvType.CLIENT)
 public class ClientTrader implements Trader {
     private final TraderInventory traderInventory;
     private final PlayerEntity player;
     private TradeOffers offers = new TradeOffers();
-    private final Text customName;
 
-    public ClientTrader(PlayerEntity playerEntity, Text text) {
+    public ClientTrader(PlayerEntity playerEntity) {
         this.player = playerEntity;
-        this.customName = text;
         this.traderInventory = new TraderInventory(this);
     }
 
@@ -41,6 +37,7 @@ public class ClientTrader implements Trader {
         return this.offers;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public void setOffers(@Nullable TradeOffers tradeOffers) {
         this.offers = tradeOffers;
@@ -53,11 +50,6 @@ public class ClientTrader implements Trader {
 
     @Override
     public void updateOffer(ItemStack itemStack) {
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return this.customName;
     }
 
     @Override

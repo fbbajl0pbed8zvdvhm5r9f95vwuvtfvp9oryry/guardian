@@ -19,7 +19,7 @@ public class C_8849574 extends NamespacedSchema {
         m_7357709(schema, map, "minecraft:barrel");
         m_7357709(schema, map, "minecraft:smoker");
         m_7357709(schema, map, "minecraft:blast_furnace");
-        schema.register(map, "minecraft:lectern", string -> DSL.optionalFields("BookItem", TypeReferences.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:lectern", string -> DSL.optionalFields("Book", TypeReferences.ITEM_STACK.in(schema)));
         schema.registerSimple(map, "minecraft:bell");
         return map;
     }

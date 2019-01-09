@@ -24,8 +24,8 @@ public class RangeDecoratorConfiguration implements DecoratorConfiguration {
     }
 
     public static RangeDecoratorConfiguration m_3192576(Dynamic<?> dynamic) {
-        int i = dynamic.getInt("min", 0);
-        int j = dynamic.getInt("max", 0);
+        int i = dynamic.get("min").asInt(0);
+        int j = dynamic.get("max").asInt(0);
         return new RangeDecoratorConfiguration(i, j);
     }
 }

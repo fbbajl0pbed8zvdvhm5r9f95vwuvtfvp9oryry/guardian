@@ -61,8 +61,8 @@ public class ClientWorld extends World {
     private final Set<Entity> forcedEntities = Sets.newHashSet();
     private final Set<Entity> pendingEntities = Sets.newHashSet();
     private final Minecraft minecraft = Minecraft.getInstance();
-    private int f_2110932 = 0;
-    private int f_5854613 = 0;
+    private int f_2110932;
+    private int f_5854613;
     private int ambientSoundDelay = this.random.nextInt(12000);
     private Scoreboard scoreboard = new Scoreboard();
 

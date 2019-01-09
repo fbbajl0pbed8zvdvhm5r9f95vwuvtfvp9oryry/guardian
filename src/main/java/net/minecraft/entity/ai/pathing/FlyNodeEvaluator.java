@@ -240,10 +240,15 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         if (pathBlockingType == PathBlockingType.OPEN && j >= 1) {
             Block block = blockView.getBlockState(new BlockPos(i, j - 1, k)).getBlock();
             PathBlockingType pathBlockingType2 = this.getPathBlockingType(blockView, i, j - 1, k);
-            if (pathBlockingType2 == PathBlockingType.DAMAGE_FIRE || block == Blocks.MAGMA || pathBlockingType2 == PathBlockingType.LAVA) {
+            if (pathBlockingType2 == PathBlockingType.DAMAGE_FIRE
+                || block == Blocks.MAGMA
+                || pathBlockingType2 == PathBlockingType.LAVA
+                || block == Blocks.CAMPFIRE) {
                 pathBlockingType = PathBlockingType.DAMAGE_FIRE;
             } else if (pathBlockingType2 == PathBlockingType.DAMAGE_CACTUS) {
                 pathBlockingType = PathBlockingType.DAMAGE_CACTUS;
+            } else if (pathBlockingType2 == PathBlockingType.DAMAGE_OTHER) {
+                pathBlockingType = PathBlockingType.DAMAGE_OTHER;
             } else {
                 pathBlockingType = pathBlockingType2 != PathBlockingType.WALKABLE
                         && pathBlockingType2 != PathBlockingType.OPEN

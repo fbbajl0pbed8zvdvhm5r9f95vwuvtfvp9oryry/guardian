@@ -34,9 +34,9 @@ public class OceanRuinConfiguration implements Configuration {
     }
 
     public static <T> OceanRuinConfiguration m_5792798(Dynamic<T> dynamic) {
-        OceanRuinStructure.Type type = OceanRuinStructure.Type.m_5707454(dynamic.getString("biome_temp", ""));
-        float f = dynamic.getFloat("large_probability", 0.0F);
-        float g = dynamic.getFloat("cluster_probability", 0.0F);
+        OceanRuinStructure.Type type = OceanRuinStructure.Type.m_5707454(dynamic.get("biome_temp").asString(""));
+        float f = dynamic.get("large_probability").asFloat(0.0F);
+        float g = dynamic.get("cluster_probability").asFloat(0.0F);
         return new OceanRuinConfiguration(type, f, g);
     }
 }

@@ -12,7 +12,7 @@ public class LanScanWidget extends MultiplayerServerListWidget.C_6890414 {
 
     @Override
     public void render(int i, int j, int k, int l, boolean bl, float f) {
-        int m = this.getY() + j / 2 - this.minecraft.textRenderer.fontHeight / 2;
+        int m = this.getY() + j / 2 - 9 / 2;
         this.minecraft
             .textRenderer
             .draw(
@@ -35,11 +35,7 @@ public class LanScanWidget extends MultiplayerServerListWidget.C_6890414 {
                 string = "o o O";
         }
 
-        this.minecraft
-            .textRenderer
-            .draw(
-                string, this.minecraft.screen.width / 2 - this.minecraft.textRenderer.getWidth(string) / 2, m + this.minecraft.textRenderer.fontHeight, 8421504
-            );
+        this.minecraft.textRenderer.draw(string, this.minecraft.screen.width / 2 - this.minecraft.textRenderer.getWidth(string) / 2, m + 9, 8421504);
     }
 }
 

@@ -32,6 +32,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
+import net.minecraft.unmapped.C_1533903;
 import net.minecraft.unmapped.C_2686800;
 import net.minecraft.unmapped.C_3564615;
 import net.minecraft.unmapped.C_3914457;
@@ -92,6 +93,7 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     public static final Registry<C_5703211> f_9533145 = m_5840002("rule_test", new IdRegistry<>(), () -> C_5703211.f_1581076);
     public static final Registry<C_8763705> f_2367048 = m_5840002("structure_processor", new IdRegistry<>(), () -> C_8763705.f_4867946);
     public static final Registry<C_3914457> f_4129840 = m_5840002("structure_pool_element", new IdRegistry<>(), () -> C_3914457.f_3634746);
+    public static final Registry<C_1533903<?>> f_8491293 = m_5840002("menu", new IdRegistry<>(), () -> C_1533903.f_6242683);
     public static final Registry<StatType<?>> STAT = register("stat_type", new IdRegistry<>());
     public static final DefaultedIdRegistry<C_7594746> f_0855735 = m_5840002("villager_type", new DefaultedIdRegistry<>("plains"), () -> C_7594746.f_6284939);
     public static final DefaultedIdRegistry<C_2686800> f_6709405 = m_5840002(

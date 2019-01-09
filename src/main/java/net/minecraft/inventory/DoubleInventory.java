@@ -1,36 +1,23 @@
 package net.minecraft.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.menu.ChestMenu;
-import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
 
-public class DoubleInventory implements LockableMenuProvider {
-    private final Text name;
-    private final LockableMenuProvider inventory1;
-    private final LockableMenuProvider inventory2;
+public class DoubleInventory implements Inventory {
+    private final Inventory inventory1;
+    private final Inventory inventory2;
 
-    public DoubleInventory(Text text, LockableMenuProvider lockableMenuProvider, LockableMenuProvider lockableMenuProvider2) {
-        this.name = text;
-        if (lockableMenuProvider == null) {
-            lockableMenuProvider = lockableMenuProvider2;
+    public DoubleInventory(Inventory inventory, Inventory inventory2) {
+        if (inventory == null) {
+            inventory = inventory2;
         }
 
-        if (lockableMenuProvider2 == null) {
-            lockableMenuProvider2 = lockableMenuProvider;
+        if (inventory2 == null) {
+            inventory2 = inventory;
         }
 
-        this.inventory1 = lockableMenuProvider;
-        this.inventory2 = lockableMenuProvider2;
-        if (lockableMenuProvider.isLocked()) {
-            lockableMenuProvider2.setLock(lockableMenuProvider.getLock());
-        } else if (lockableMenuProvider2.isLocked()) {
-            lockableMenuProvider.setLock(lockableMenuProvider2.getLock());
-        }
+        this.inventory1 = inventory;
+        this.inventory2 = inventory2;
     }
 
     @Override
@@ -45,26 +32,6 @@ public class DoubleInventory implements LockableMenuProvider {
 
     public boolean contains(Inventory inventory) {
         return this.inventory1 == inventory || this.inventory2 == inventory;
-    }
-
-    @Override
-    public Text getName() {
-        if (this.inventory1.m_4298313()) {
-            return this.inventory1.getName();
-        } else {
-            return this.inventory2.m_4298313() ? this.inventory2.getName() : this.name;
-        }
-    }
-
-    @Override
-    public boolean m_4298313() {
-        return this.inventory1.m_4298313() || this.inventory2.m_4298313();
-    }
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.inventory1.m_4298313() ? this.inventory1.getCustomName() : this.inventory2.getCustomName();
     }
 
     @Override
@@ -124,46 +91,6 @@ public class DoubleInventory implements LockableMenuProvider {
         return i >= this.inventory1.getSize()
             ? this.inventory2.isItemAllowed(i - this.inventory1.getSize(), itemStack)
             : this.inventory1.isItemAllowed(i, itemStack);
-    }
-
-    @Override
-    public int getData(int i) {
-        return 0;
-    }
-
-    @Override
-    public void setData(int i, int j) {
-    }
-
-    @Override
-    public int getDataSize() {
-        return 0;
-    }
-
-    @Override
-    public boolean isLocked() {
-        return this.inventory1.isLocked() || this.inventory2.isLocked();
-    }
-
-    @Override
-    public void setLock(InventoryLock inventoryLock) {
-        this.inventory1.setLock(inventoryLock);
-        this.inventory2.setLock(inventoryLock);
-    }
-
-    @Override
-    public InventoryLock getLock() {
-        return this.inventory1.getLock();
-    }
-
-    @Override
-    public String getMenuType() {
-        return this.inventory1.getMenuType();
-    }
-
-    @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        return new ChestMenu(playerInventory, this, playerEntity);
     }
 
     @Override

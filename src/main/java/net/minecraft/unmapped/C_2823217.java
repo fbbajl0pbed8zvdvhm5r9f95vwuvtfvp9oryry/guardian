@@ -1188,6 +1188,15 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
                 )
             )
         );
+        this.m_0222726(
+            Blocks.CAMPFIRE,
+            blockx -> m_2730453(
+                blockx,
+                (LootPoolEntry.C_6897528<?>)m_2437258(
+                    blockx, ItemLootEntry.m_5494999(Items.CHARCOAL).m_3536775(SetCountFunction.m_6292668(C_8416772.m_4862033(2)))
+                )
+            )
+        );
         this.m_0554135(Blocks.GLASS);
         this.m_0554135(Blocks.WHITE_STAINED_GLASS);
         this.m_0554135(Blocks.ORANGE_STAINED_GLASS);

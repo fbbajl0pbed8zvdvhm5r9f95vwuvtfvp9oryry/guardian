@@ -23,14 +23,15 @@ public class FlintAndSteelItem extends Item {
     public InteractionResult useOn(ItemUseContext itemUseContext) {
         PlayerEntity playerEntity = itemUseContext.getPlayer();
         WorldAccess worldAccess = itemUseContext.getWorld();
-        BlockPos blockPos = itemUseContext.getPos().offset(itemUseContext.getFace());
-        if (canLightFire(worldAccess, blockPos)) {
-            worldAccess.playSound(playerEntity, blockPos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.4F + 0.8F);
-            BlockState blockState = ((FireBlock)Blocks.FIRE).getPlacementState(worldAccess, blockPos);
-            worldAccess.setBlockState(blockPos, blockState, 11);
+        BlockPos blockPos = itemUseContext.getPos();
+        BlockPos blockPos2 = blockPos.offset(itemUseContext.getFace());
+        if (canLightFire(worldAccess.getBlockState(blockPos2), worldAccess, blockPos2)) {
+            worldAccess.playSound(playerEntity, blockPos2, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.4F + 0.8F);
+            BlockState blockState = ((FireBlock)Blocks.FIRE).getPlacementState(worldAccess, blockPos2);
+            worldAccess.setBlockState(blockPos2, blockState, 11);
             ItemStack itemStack = itemUseContext.getItem();
             if (playerEntity instanceof ServerPlayerEntity) {
-                CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
+                CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
             }
 
             if (playerEntity != null) {
@@ -39,12 +40,29 @@ public class FlintAndSteelItem extends Item {
 
             return InteractionResult.SUCCESS;
         } else {
-            return InteractionResult.FAIL;
+            BlockState blockState2 = worldAccess.getBlockState(blockPos);
+            if (m_8637199(blockState2)) {
+                worldAccess.playSound(playerEntity, blockPos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.4F + 0.8F);
+                worldAccess.setBlockState(blockPos, blockState2.set(net.minecraft.state.property.Properties.LIT, true), 11);
+                if (playerEntity != null) {
+                    itemUseContext.getItem().takeDamageAndBreak(1, playerEntity);
+                }
+
+                return InteractionResult.SUCCESS;
+            } else {
+                return InteractionResult.FAIL;
+            }
         }
     }
 
-    public static boolean canLightFire(WorldAccess worldAccess, BlockPos blockPos) {
-        BlockState blockState = ((FireBlock)Blocks.FIRE).getPlacementState(worldAccess, blockPos);
+    public static boolean m_8637199(BlockState blockState) {
+        return blockState.getBlock() == Blocks.CAMPFIRE
+            && !blockState.get(net.minecraft.state.property.Properties.WATERLOGGED)
+            && !blockState.get(net.minecraft.state.property.Properties.LIT);
+    }
+
+    public static boolean canLightFire(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos) {
+        BlockState blockState2 = ((FireBlock)Blocks.FIRE).getPlacementState(worldAccess, blockPos);
         boolean bl = false;
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -54,7 +72,7 @@ public class FlintAndSteelItem extends Item {
             }
         }
 
-        return worldAccess.isAir(blockPos) && (blockState.canSurvive(worldAccess, blockPos) || bl);
+        return blockState.isAir() && (blockState2.canSurvive(worldAccess, blockPos) || bl);
     }
 }
 

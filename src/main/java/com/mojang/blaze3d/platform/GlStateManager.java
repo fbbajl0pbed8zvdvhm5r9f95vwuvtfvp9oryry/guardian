@@ -741,7 +741,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class a {
-        public GlStateManager.c state = new GlStateManager.c(3008);
+        public final GlStateManager.c state = new GlStateManager.c(3008);
         public int func = 519;
         public float ref = -1.0F;
 
@@ -751,7 +751,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class b {
-        public GlStateManager.c state = new GlStateManager.c(3042);
+        public final GlStateManager.c state = new GlStateManager.c(3042);
         public int sfactorRGB = 1;
         public int dfactorRGB = 0;
         public int sfactorAlpha = 1;
@@ -793,7 +793,7 @@ public class GlStateManager {
     @Environment(EnvType.CLIENT)
     static class d {
         public double depth = 1.0;
-        public GlStateManager.e color = new GlStateManager.e(0.0F, 0.0F, 0.0F, 0.0F);
+        public final GlStateManager.e color = new GlStateManager.e(0.0F, 0.0F, 0.0F, 0.0F);
         public int stencil;
 
         private d() {
@@ -821,7 +821,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class f {
-        public GlStateManager.c state = new GlStateManager.c(3058);
+        public final GlStateManager.c state = new GlStateManager.c(3058);
         public int op = 5379;
 
         private f() {
@@ -841,7 +841,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class h {
-        public GlStateManager.c state = new GlStateManager.c(2903);
+        public final GlStateManager.c state = new GlStateManager.c(2903);
         public int face = 1032;
         public int mode = 5634;
 
@@ -864,7 +864,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class j {
-        public GlStateManager.c state = new GlStateManager.c(2884);
+        public final GlStateManager.c state = new GlStateManager.c(2884);
         public int face = 1029;
 
         private j() {
@@ -873,7 +873,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class k {
-        public GlStateManager.c state = new GlStateManager.c(2929);
+        public final GlStateManager.c state = new GlStateManager.c(2929);
         public boolean mask = true;
         public int func = 513;
 
@@ -920,7 +920,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class n {
-        public GlStateManager.c state = new GlStateManager.c(2912);
+        public final GlStateManager.c state = new GlStateManager.c(2912);
         public int mode = 2048;
         public float density = 1.0F;
         public float start;
@@ -958,8 +958,8 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class p {
-        public GlStateManager.c state = new GlStateManager.c(32823);
-        public GlStateManager.c fill = new GlStateManager.c(10754);
+        public final GlStateManager.c state = new GlStateManager.c(32823);
+        public final GlStateManager.c fill = new GlStateManager.c(10754);
         public float factor;
         public float units;
 
@@ -1145,7 +1145,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class t {
-        public GlStateManager.s state = new GlStateManager.s();
+        public final GlStateManager.s state = new GlStateManager.s();
         public int mask = -1;
         public int sfail = 7680;
         public int dpfail = 7680;
@@ -1165,8 +1165,8 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class v {
-        public GlStateManager.c state;
-        public int coord;
+        public final GlStateManager.c state;
+        public final int coord;
         public int mode = -1;
 
         public v(int i, int j) {
@@ -1177,10 +1177,10 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class w {
-        public GlStateManager.v s = new GlStateManager.v(8192, 3168);
-        public GlStateManager.v t = new GlStateManager.v(8193, 3169);
-        public GlStateManager.v r = new GlStateManager.v(8194, 3170);
-        public GlStateManager.v q = new GlStateManager.v(8195, 3171);
+        public final GlStateManager.v s = new GlStateManager.v(8192, 3168);
+        public final GlStateManager.v t = new GlStateManager.v(8193, 3169);
+        public final GlStateManager.v r = new GlStateManager.v(8194, 3170);
+        public final GlStateManager.v q = new GlStateManager.v(8195, 3171);
 
         private w() {
         }
@@ -1188,7 +1188,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class x {
-        public GlStateManager.c state = new GlStateManager.c(3553);
+        public final GlStateManager.c state = new GlStateManager.c(3553);
         public int texture;
 
         private x() {

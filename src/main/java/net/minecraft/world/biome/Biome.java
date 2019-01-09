@@ -509,9 +509,9 @@ public abstract class Biome {
     }
 
     public static class SpawnEntry extends WeightedPicker.Entry {
-        public EntityType<?> type;
-        public int minGroupSize;
-        public int maxGroupSize;
+        public final EntityType<?> type;
+        public final int minGroupSize;
+        public final int maxGroupSize;
 
         public SpawnEntry(EntityType<?> entityType, int i, int j, int k) {
             super(i);

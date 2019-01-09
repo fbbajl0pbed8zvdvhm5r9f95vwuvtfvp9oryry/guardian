@@ -818,11 +818,11 @@ public class FortressPieces {
     }
 
     static class FortressPieceWeight {
-        public Class<? extends FortressPieces.FortressPiece> type;
+        public final Class<? extends FortressPieces.FortressPiece> type;
         public final int weight;
         public int amountGenerated;
-        public int maxAmount;
-        public boolean isConnectorPiece;
+        public final int maxAmount;
+        public final boolean isConnectorPiece;
 
         public FortressPieceWeight(Class<? extends FortressPieces.FortressPiece> class_, int i, int j, boolean bl) {
             this.type = class_;
@@ -1351,7 +1351,7 @@ public class FortressPieces {
         public FortressPieces.FortressPieceWeight previous;
         public List<FortressPieces.FortressPieceWeight> bridgePieces;
         public List<FortressPieces.FortressPieceWeight> castlePieces;
-        public List<StructurePiece> children = Lists.newArrayList();
+        public final List<StructurePiece> children = Lists.newArrayList();
 
         public Start(Random random, int i, int j) {
             super(random, i, j);

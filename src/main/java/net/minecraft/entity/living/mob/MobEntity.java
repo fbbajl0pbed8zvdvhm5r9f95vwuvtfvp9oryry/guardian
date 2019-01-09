@@ -82,9 +82,9 @@ public abstract class MobEntity extends LivingEntity {
     private LivingEntity attackTarget;
     private final MobVisibilityCache mobVisibilityCache;
     private final DefaultedList<ItemStack> itemsInHands = DefaultedList.of(2, ItemStack.EMPTY);
-    protected float[] handDropChances = new float[2];
+    protected final float[] handDropChances = new float[2];
     private final DefaultedList<ItemStack> armor = DefaultedList.of(4, ItemStack.EMPTY);
-    protected float[] armorDropChances = new float[4];
+    protected final float[] armorDropChances = new float[4];
     private boolean canPickupLoot;
     private boolean persistent;
     private final Map<PathBlockingType, Float> pathfindingPenalties = Maps.newEnumMap(PathBlockingType.class);

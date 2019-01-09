@@ -342,7 +342,7 @@ public class HorseEntity extends HorseBaseEntity {
     }
 
     public static class Data implements EntityData {
-        public int variant;
+        public final int variant;
 
         public Data(int i) {
             this.variant = i;

@@ -1,6 +1,7 @@
 package net.minecraft.inventory;
 
 import javax.annotation.concurrent.Immutable;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 
 @Immutable
@@ -12,25 +13,18 @@ public class InventoryLock {
         this.key = string;
     }
 
-    public boolean isEmpty() {
-        return this.key == null || this.key.isEmpty();
-    }
-
-    public String getKey() {
-        return this.key;
+    public boolean isEmpty(ItemStack itemStack) {
+        return this.key.isEmpty() || !itemStack.isEmpty() && itemStack.hasCustomHoverName() && this.key.equals(itemStack.getHoverName().getString());
     }
 
     public void writeNbt(NbtCompound nbtCompound) {
-        nbtCompound.putString("Lock", this.key);
+        if (!this.key.isEmpty()) {
+            nbtCompound.putString("Lock", this.key);
+        }
     }
 
     public static InventoryLock fromNbt(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("Lock", 8)) {
-            String string = nbtCompound.getString("Lock");
-            return new InventoryLock(string);
-        } else {
-            return NONE;
-        }
+        return nbtCompound.contains("Lock", 8) ? new InventoryLock(nbtCompound.getString("Lock")) : NONE;
     }
 }
 

@@ -1,6 +1,6 @@
 package net.minecraft.unmapped;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.advancement.criterion.CriterionTriggers;
@@ -171,7 +171,7 @@ public class C_3262860 extends C_6060177 {
     }
 
     private List<ItemStack> m_1337678(ItemStack itemStack) {
-        List<ItemStack> list = new ArrayList<>();
+        List<ItemStack> list = Lists.newArrayList();
         NbtCompound nbtCompound = itemStack.getNbt();
         if (nbtCompound != null && nbtCompound.contains("ChargedProjectiles", 9)) {
             NbtList nbtList = nbtCompound.getList("ChargedProjectiles", 10);

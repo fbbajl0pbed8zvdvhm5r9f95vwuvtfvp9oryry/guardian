@@ -2,7 +2,6 @@ package net.minecraft.unmapped;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
@@ -33,7 +32,7 @@ public abstract class C_8473338 extends DataFix {
             this.f_3099365 + " for block_state",
             this.getInputSchema().getType(TypeReferences.BLOCK_STATE),
             typed -> typed.update(DSL.remainderFinder(), dynamic -> {
-                Optional<String> optional = dynamic.get("Name").flatMap(Dynamic::getStringValue);
+                Optional<String> optional = dynamic.get("Name").asString();
                 return optional.isPresent() ? dynamic.set("Name", dynamic.createString(this.m_3960166(optional.get()))) : dynamic;
             })
         );

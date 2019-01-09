@@ -12,16 +12,16 @@ import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.menu.ActionType;
+import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
-public class SurvivalInventoryScreen extends PlayerInventoryScreen implements RecipeUpdateListener {
+public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> implements RecipeUpdateListener {
     private static final Identifier RECIPE_BUTTON_LOCATION = new Identifier("textures/gui/recipe_button.png");
     private float mouseX;
     private float mouseY;
@@ -31,7 +31,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     private boolean skipNextMouseRelease;
 
     public SurvivalInventoryScreen(PlayerEntity playerEntity) {
-        super(playerEntity.playerMenu);
+        super(playerEntity.playerMenu, playerEntity.inventory, new TranslatableText("container.crafting"));
         this.passEvents = true;
     }
 
@@ -51,7 +51,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
         } else {
             super.init();
             this.slim = this.width < 379;
-            this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, (AbstractRecipeMenu)this.menu);
+            this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, this.menu);
             this.f_8304959 = true;
             this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
             this.children.add(this.recipeBookGui);
@@ -79,7 +79,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(I18n.translate("container.crafting"), 97.0F, 8.0F, 4210752);
+        this.textRenderer.draw(this.f_5314249.getFormattedString(), 97.0F, 8.0F, 4210752);
     }
 
     @Override

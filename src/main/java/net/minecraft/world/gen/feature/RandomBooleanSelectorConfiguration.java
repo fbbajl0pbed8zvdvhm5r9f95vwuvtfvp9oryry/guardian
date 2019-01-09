@@ -39,8 +39,8 @@ public class RandomBooleanSelectorConfiguration implements Configuration {
     }
 
     public static <T> RandomBooleanSelectorConfiguration m_5384775(Dynamic<T> dynamic) {
-        C_3152949<?> c_3152949 = C_3152949.m_3680612(dynamic.get("feature_true").orElseGet(dynamic::emptyMap));
-        C_3152949<?> c_31529492 = C_3152949.m_3680612(dynamic.get("feature_false").orElseGet(dynamic::emptyMap));
+        C_3152949<?> c_3152949 = C_3152949.m_3680612(dynamic.get("feature_true").orElseEmptyMap());
+        C_3152949<?> c_31529492 = C_3152949.m_3680612(dynamic.get("feature_false").orElseEmptyMap());
         return new RandomBooleanSelectorConfiguration(c_3152949, c_31529492);
     }
 }

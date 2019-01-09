@@ -19,9 +19,9 @@ public class C_8673367 {
 
     public C_8673367(Dynamic<?> dynamic) {
         this(
-            Registry.f_0855735.getOrDefault(Identifier.parse(dynamic.getString("type"))),
-            Registry.f_6709405.getOrDefault(Identifier.parse(dynamic.getString("profession"))),
-            dynamic.getInt("level")
+            Registry.f_0855735.getOrDefault(Identifier.parse(dynamic.get("type").asString(""))),
+            Registry.f_6709405.getOrDefault(Identifier.parse(dynamic.get("profession").asString(""))),
+            dynamic.get("level").asInt(0)
         );
     }
 

@@ -318,7 +318,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
         this.input.render(i, j, f);
         int k = 75;
         if (!this.output.getText().isEmpty()) {
-            k += 5 * this.textRenderer.fontHeight + 1 + this.getPrevY() - 135;
+            k += 5 * 9 + 1 + this.getPrevY() - 135;
             this.drawString(this.textRenderer, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, k + 4, 10526880);
             this.output.render(i, j, f);
         }

@@ -24,12 +24,12 @@ public class C_6553606 {
     private final Identifier f_7892077;
     private final C_6553606.C_2272876 f_6582259;
 
-    public C_6553606(Identifier identifier, Identifier identifier2, ImmutableList<Pair<C_3694724, Integer>> immutableList, C_6553606.C_2272876 c_2272876) {
+    public C_6553606(Identifier identifier, Identifier identifier2, List<Pair<C_3694724, Integer>> list, C_6553606.C_2272876 c_2272876) {
         this.f_5266335 = identifier;
-        this.f_2643420 = immutableList;
+        this.f_2643420 = ImmutableList.copyOf(list);
         this.f_9674240 = Lists.newArrayList();
 
-        for (Pair<C_3694724, Integer> pair : immutableList) {
+        for (Pair<C_3694724, Integer> pair : list) {
             for (Integer integer = 0; integer < pair.getSecond(); integer = integer + 1) {
                 this.f_9674240.add(pair.getFirst().m_6074327(c_2272876));
             }

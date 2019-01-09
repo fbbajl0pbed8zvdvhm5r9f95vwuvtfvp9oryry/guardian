@@ -37,10 +37,10 @@ public class ChanceRangeDecoratorConfiguration implements DecoratorConfiguration
     }
 
     public static ChanceRangeDecoratorConfiguration m_4989581(Dynamic<?> dynamic) {
-        float f = dynamic.getFloat("chance", 0.0F);
-        int i = dynamic.getInt("bottom_offset", 0);
-        int j = dynamic.getInt("top_offset", 0);
-        int k = dynamic.getInt("top", 0);
+        float f = dynamic.get("chance").asFloat(0.0F);
+        int i = dynamic.get("bottom_offset").asInt(0);
+        int j = dynamic.get("top_offset").asInt(0);
+        int k = dynamic.get("top").asInt(0);
         return new ChanceRangeDecoratorConfiguration(f, i, j, k);
     }
 }

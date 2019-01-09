@@ -48,7 +48,10 @@ public class ItemOverride {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Serializer implements JsonDeserializer<ItemOverride> {
+    public static class Serializer implements JsonDeserializer<ItemOverride> {
+        protected Serializer() {
+        }
+
         public ItemOverride deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "model"));

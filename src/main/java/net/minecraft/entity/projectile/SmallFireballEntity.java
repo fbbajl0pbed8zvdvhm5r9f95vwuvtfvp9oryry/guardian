@@ -1,6 +1,7 @@
 package net.minecraft.entity.projectile;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -11,15 +12,15 @@ import net.minecraft.world.World;
 
 public class SmallFireballEntity extends C_3448969 {
     public SmallFireballEntity(World world) {
-        super(world, 0.3125F, 0.3125F);
+        super(EntityType.SMALL_FIREBALL, world, 0.3125F, 0.3125F);
     }
 
     public SmallFireballEntity(World world, LivingEntity livingEntity, double d, double e, double f) {
-        super(livingEntity, d, e, f, world, 0.3125F, 0.3125F);
+        super(EntityType.SMALL_FIREBALL, livingEntity, d, e, f, world, 0.3125F, 0.3125F);
     }
 
     public SmallFireballEntity(World world, double d, double e, double f, double g, double h, double i) {
-        super(d, e, f, g, h, i, world, 0.3125F, 0.3125F);
+        super(EntityType.SMALL_FIREBALL, d, e, f, g, h, i, world, 0.3125F, 0.3125F);
     }
 
     @Override

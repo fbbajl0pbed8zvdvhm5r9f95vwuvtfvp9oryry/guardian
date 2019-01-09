@@ -725,6 +725,16 @@ public class RecipesProvider implements DataProvider {
             .m_9416427("CCC")
             .m_9422627("has_egg", this.m_6256906(Items.EGG))
             .m_5257642(consumer);
+        C_3944992.m_5320595(Blocks.CAMPFIRE)
+            .m_7322304('L', ItemTags.LOGS)
+            .m_4915488('S', Items.STICK)
+            .m_7322304('C', ItemTags.f_8867345)
+            .m_9416427(" S ")
+            .m_9416427("SCS")
+            .m_9416427("LLL")
+            .m_9422627("has_stick", this.m_6256906(Items.STICK))
+            .m_9422627("has_coal", this.m_2207642(ItemTags.f_8867345))
+            .m_5257642(consumer);
         C_3944992.m_5320595(Items.CARROT_ON_A_STICK)
             .m_4915488('#', Items.FISHING_ROD)
             .m_4915488('X', Items.CARROT)
@@ -1924,6 +1934,14 @@ public class RecipesProvider implements DataProvider {
             .m_9416427("X X")
             .m_9416427("X X")
             .m_9422627("has_leather", this.m_6256906(Items.LEATHER))
+            .m_5257642(consumer);
+        C_3944992.m_5320595(Blocks.LECTERN)
+            .m_7322304('S', ItemTags.WOODEN_SLABS)
+            .m_4915488('B', Blocks.BOOKSHELF)
+            .m_9416427("SSS")
+            .m_9416427(" B ")
+            .m_9416427(" S ")
+            .m_9422627("has_book", this.m_6256906(Items.BOOK))
             .m_5257642(consumer);
         C_3944992.m_5320595(Blocks.LEVER)
             .m_4915488('#', Blocks.COBBLESTONE)
@@ -4087,6 +4105,13 @@ public class RecipesProvider implements DataProvider {
             .m_9416427(" # ")
             .m_9422627("has_furnace", this.m_6256906(Blocks.FURNACE))
             .m_5257642(consumer);
+        C_3944992.m_5320595(Blocks.CARTOGRAPHY_TABLE)
+            .m_7322304('#', ItemTags.PLANKS)
+            .m_4915488('@', Items.PAPER)
+            .m_9416427("@@")
+            .m_9416427("##")
+            .m_9422627("has_string", this.m_6256906(Items.STRING))
+            .m_5257642(consumer);
         C_5668481.m_6582269(RecipeSerializers.DYE_ARMOR).m_3522366(consumer, "armor_dye");
         C_5668481.m_6582269(RecipeSerializers.BANNER_DUPLICATE).m_3522366(consumer, "banner_duplicate");
         C_5668481.m_6582269(RecipeSerializers.CLONE_BOOK).m_3522366(consumer, "book_cloning");
@@ -4389,33 +4414,38 @@ public class RecipesProvider implements DataProvider {
             .m_0553076("has_chainmail_leggings", this.m_6256906(Items.CHAINMAIL_LEGGINGS))
             .m_0553076("has_chainmail_boots", this.m_6256906(Items.CHAINMAIL_BOOTS))
             .m_7112320(consumer, "iron_nugget_from_blasting");
-        C_0267184.m_0794872(Ingredient.of(Items.BEEF), Items.COOKED_BEEF, 0.35F, 100)
+        this.m_6778192(consumer, "smoking", 100);
+        this.m_6778192(consumer, "campfire", 600);
+    }
+
+    private void m_6778192(Consumer<C_3539396> consumer, String string, int i) {
+        C_0267184.m_0794872(Ingredient.of(Items.BEEF), Items.COOKED_BEEF, 0.35F, i)
             .m_2064491("has_beef", this.m_6256906(Items.BEEF))
-            .m_3614450(consumer, "cooked_beef_from_smoking");
-        C_0267184.m_0794872(Ingredient.of(Items.CHICKEN), Items.COOKED_CHICKEN, 0.35F, 100)
+            .m_3614450(consumer, "cooked_beef_from_", string);
+        C_0267184.m_0794872(Ingredient.of(Items.CHICKEN), Items.COOKED_CHICKEN, 0.35F, i)
             .m_2064491("has_chicken", this.m_6256906(Items.CHICKEN))
-            .m_3614450(consumer, "cooked_chicken_from_smoking");
-        C_0267184.m_0794872(Ingredient.of(Items.COD), Items.COOKED_COD, 0.35F, 100)
+            .m_3614450(consumer, "cooked_chicken_from_", string);
+        C_0267184.m_0794872(Ingredient.of(Items.COD), Items.COOKED_COD, 0.35F, i)
             .m_2064491("has_cod", this.m_6256906(Items.COD))
-            .m_3614450(consumer, "cooked_cod_from_smoking");
-        C_0267184.m_0794872(Ingredient.of(Blocks.KELP), Items.DRIED_KELP, 0.1F, 100)
+            .m_3614450(consumer, "cooked_cod_from_", string);
+        C_0267184.m_0794872(Ingredient.of(Blocks.KELP), Items.DRIED_KELP, 0.1F, i)
             .m_2064491("has_kelp", this.m_6256906(Blocks.KELP))
-            .m_3614450(consumer, "dried_kelp_from_smoking");
-        C_0267184.m_0794872(Ingredient.of(Items.SALMON), Items.COOKED_SALMON, 0.35F, 100)
+            .m_3614450(consumer, "dried_kelp_from_", string);
+        C_0267184.m_0794872(Ingredient.of(Items.SALMON), Items.COOKED_SALMON, 0.35F, i)
             .m_2064491("has_salmon", this.m_6256906(Items.SALMON))
-            .m_3614450(consumer, "cooked_salmon_from_smoking");
-        C_0267184.m_0794872(Ingredient.of(Items.MUTTON), Items.COOKED_MUTTON, 0.35F, 100)
+            .m_3614450(consumer, "cooked_salmon_from_", string);
+        C_0267184.m_0794872(Ingredient.of(Items.MUTTON), Items.COOKED_MUTTON, 0.35F, i)
             .m_2064491("has_mutton", this.m_6256906(Items.MUTTON))
-            .m_3614450(consumer, "cooked_mutton_from_smoking");
-        C_0267184.m_0794872(Ingredient.of(Items.PORKCHOP), Items.COOKED_PORKCHOP, 0.35F, 100)
+            .m_3614450(consumer, "cooked_mutton_from_", string);
+        C_0267184.m_0794872(Ingredient.of(Items.PORKCHOP), Items.COOKED_PORKCHOP, 0.35F, i)
             .m_2064491("has_porkchop", this.m_6256906(Items.PORKCHOP))
-            .m_3614450(consumer, "cooked_porkchop_from_smoking");
-        C_0267184.m_0794872(Ingredient.of(Items.POTATO), Items.BAKED_POTATO, 0.35F, 100)
+            .m_3614450(consumer, "cooked_porkchop_from_", string);
+        C_0267184.m_0794872(Ingredient.of(Items.POTATO), Items.BAKED_POTATO, 0.35F, i)
             .m_2064491("has_potato", this.m_6256906(Items.POTATO))
-            .m_3614450(consumer, "baked_potato_from_smoking");
-        C_0267184.m_0794872(Ingredient.of(Items.RABBIT), Items.COOKED_RABBIT, 0.35F, 100)
+            .m_3614450(consumer, "baked_potato_from_", string);
+        C_0267184.m_0794872(Ingredient.of(Items.RABBIT), Items.COOKED_RABBIT, 0.35F, i)
             .m_2064491("has_rabbit", this.m_6256906(Items.RABBIT))
-            .m_3614450(consumer, "cooked_rabbit_from_smoking");
+            .m_3614450(consumer, "cooked_rabbit_from_", string);
     }
 
     private EnterBlockTrigger.Instance m_3563200(Block block) {

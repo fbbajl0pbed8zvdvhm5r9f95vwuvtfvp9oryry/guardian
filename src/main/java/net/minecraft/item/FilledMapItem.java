@@ -46,8 +46,13 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     @Nullable
+    public static SavedMapData m_9231909(ItemStack itemStack, WorldAccess worldAccess) {
+        return loadMapData(worldAccess, m_9435061(getMapId(itemStack)));
+    }
+
+    @Nullable
     public static SavedMapData getSavedMapData(ItemStack itemStack, World world) {
-        SavedMapData savedMapData = loadMapData(world, "map_" + getMapId(itemStack));
+        SavedMapData savedMapData = m_9231909(itemStack, world);
         if (savedMapData == null && !world.isClient) {
             savedMapData = create(itemStack, world, world.getData().getSpawnX(), world.getData().getSpawnZ(), 3, false, false, world.dimension.getType());
         }
@@ -62,11 +67,15 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     private static SavedMapData create(ItemStack itemStack, World world, int i, int j, int k, boolean bl, boolean bl2, DimensionType dimensionType) {
         int l = world.getSavedDataCount(DimensionType.OVERWORLD, "map");
-        SavedMapData savedMapData = new SavedMapData("map_" + l);
+        SavedMapData savedMapData = new SavedMapData(m_9435061(l));
         savedMapData.update(i, j, k, bl, bl2, dimensionType);
         world.setSavedData(DimensionType.OVERWORLD, savedMapData.getId(), savedMapData);
         itemStack.getOrCreateNbt().putInt("map", l);
         return savedMapData;
+    }
+
+    public static String m_9435061(int i) {
+        return "map_" + i;
     }
 
     @Nullable
@@ -301,13 +310,15 @@ public class FilledMapItem extends NetworkSyncedItem {
     public void tick(ItemStack itemStack, World world, Entity entity, int i, boolean bl) {
         if (!world.isClient) {
             SavedMapData savedMapData = getSavedMapData(itemStack, world);
-            if (entity instanceof PlayerEntity) {
-                PlayerEntity playerEntity = (PlayerEntity)entity;
-                savedMapData.tickHolder(playerEntity, itemStack);
-            }
+            if (savedMapData != null) {
+                if (entity instanceof PlayerEntity) {
+                    PlayerEntity playerEntity = (PlayerEntity)entity;
+                    savedMapData.tickHolder(playerEntity, itemStack);
+                }
 
-            if (bl || entity instanceof PlayerEntity && ((PlayerEntity)entity).getItemInOffHand() == itemStack) {
-                this.update(world, entity, savedMapData);
+                if (!savedMapData.f_7296612 && (bl || entity instanceof PlayerEntity && ((PlayerEntity)entity).getItemInOffHand() == itemStack)) {
+                    this.update(world, entity, savedMapData);
+                }
             }
         }
     }
@@ -343,11 +354,34 @@ public class FilledMapItem extends NetworkSyncedItem {
         }
     }
 
+    @Nullable
+    public static ItemStack m_9141412(World world, ItemStack itemStack) {
+        SavedMapData savedMapData = getSavedMapData(itemStack, world);
+        if (savedMapData != null) {
+            ItemStack itemStack2 = itemStack.copy();
+            SavedMapData savedMapData2 = create(
+                itemStack2, world, 0, 0, savedMapData.scale, savedMapData.trackingPosition, savedMapData.unlimitedTracking, savedMapData.dimension
+            );
+            savedMapData2.centerX = savedMapData.centerX;
+            savedMapData2.centerZ = savedMapData.centerZ;
+            savedMapData2.f_7296612 = true;
+            savedMapData2.markDirty();
+            System.arraycopy(savedMapData.colors, 0, savedMapData2.colors, 0, savedMapData.colors.length);
+            return itemStack2;
+        } else {
+            return null;
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
+        SavedMapData savedMapData = world == null ? null : getSavedMapData(itemStack, world);
+        if (savedMapData != null && savedMapData.f_7296612) {
+            list.add(new TranslatableText("filled_map.locked", getMapId(itemStack)).setFormatting(Formatting.GRAY));
+        }
+
         if (tooltipFlag.isAdvanced()) {
-            SavedMapData savedMapData = world == null ? null : getSavedMapData(itemStack, world);
             if (savedMapData != null) {
                 list.add(new TranslatableText("filled_map.id", getMapId(itemStack)).setFormatting(Formatting.GRAY));
                 list.add(new TranslatableText("filled_map.scale", 1 << savedMapData.scale).setFormatting(Formatting.GRAY));

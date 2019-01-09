@@ -103,7 +103,7 @@ public class DebugOverlay extends GuiElement {
         for (int i = 0; i < list.size(); i++) {
             String string = list.get(i);
             if (!Strings.isNullOrEmpty(string)) {
-                int j = this.textRenderer.fontHeight;
+                int j = 9;
                 int k = this.textRenderer.getWidth(string);
                 int l = 2;
                 int m = 2 + j * i;
@@ -119,7 +119,7 @@ public class DebugOverlay extends GuiElement {
         for (int i = 0; i < list.size(); i++) {
             String string = list.get(i);
             if (!Strings.isNullOrEmpty(string)) {
-                int j = this.textRenderer.fontHeight;
+                int j = 9;
                 int k = this.textRenderer.getWidth(string);
                 int l = this.minecraft.window.getGuiScaledWidth() - 2 - k;
                 int m = 2 + j * i;
@@ -464,9 +464,9 @@ public class DebugOverlay extends GuiElement {
         String string = r + " ms min";
         String string2 = q / ls.length + " ms avg";
         String string3 = s + " ms max";
-        this.textRenderer.drawWithShadow(string, i + 2, v - 60 - this.textRenderer.fontHeight, 14737632);
-        this.textRenderer.drawWithShadow(string2, i + p / 2 - this.textRenderer.getWidth(string2) / 2, v - 60 - this.textRenderer.fontHeight, 14737632);
-        this.textRenderer.drawWithShadow(string3, i + p - this.textRenderer.getWidth(string3), v - 60 - this.textRenderer.fontHeight, 14737632);
+        this.textRenderer.drawWithShadow(string, i + 2, v - 60 - 9, 14737632);
+        this.textRenderer.drawWithShadow(string2, i + p / 2 - this.textRenderer.getWidth(string2) / 2, v - 60 - 9, 14737632);
+        this.textRenderer.drawWithShadow(string3, i + p - this.textRenderer.getWidth(string3), v - 60 - 9, 14737632);
         GlStateManager.enableDepthTest();
     }
 

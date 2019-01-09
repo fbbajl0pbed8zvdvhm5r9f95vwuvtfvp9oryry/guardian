@@ -19,14 +19,14 @@ public class C_6984930 extends DataFix {
     }
 
     private Dynamic<?> m_7776721(Dynamic<?> dynamic) {
-        Optional<? extends Dynamic<?>> optional = dynamic.get("display");
+        Optional<? extends Dynamic<?>> optional = dynamic.get("display").get();
         if (optional.isPresent()) {
             Dynamic<?> dynamic2 = (Dynamic<?>)optional.get();
-            Optional<String> optional2 = dynamic2.get("Name").flatMap(Dynamic::getStringValue);
+            Optional<String> optional2 = dynamic2.get("Name").asString();
             if (optional2.isPresent()) {
                 dynamic2 = dynamic2.set("Name", dynamic2.createString(Text.Serializer.toJson(new LiteralText(optional2.get()))));
             } else {
-                Optional<String> optional3 = dynamic2.get("LocName").flatMap(Dynamic::getStringValue);
+                Optional<String> optional3 = dynamic2.get("LocName").asString();
                 if (optional3.isPresent()) {
                     dynamic2 = dynamic2.set("Name", dynamic2.createString(Text.Serializer.toJson(new TranslatableText(optional3.get()))));
                     dynamic2 = dynamic2.remove("LocName");

@@ -144,13 +144,13 @@ public class MapRenderer implements AutoCloseable {
                         TextRenderer textRenderer = Minecraft.getInstance().textRenderer;
                         String string = mapDecoration.getName().getFormattedString();
                         float o = textRenderer.getWidth(string);
-                        float p = MathHelper.clamp(25.0F / o, 0.0F, 6.0F / textRenderer.fontHeight);
+                        float p = MathHelper.clamp(25.0F / o, 0.0F, 6.0F / 9.0F);
                         GlStateManager.pushMatrix();
                         GlStateManager.translatef(
                             0.0F + mapDecoration.getX() / 2.0F + 64.0F - o * p / 2.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F + 4.0F, -0.025F
                         );
                         GlStateManager.scalef(p, p, 1.0F);
-                        GameGui.fill(-1, -1, (int)o, textRenderer.fontHeight - 1, Integer.MIN_VALUE);
+                        GameGui.fill(-1, -1, (int)o, 9 - 1, Integer.MIN_VALUE);
                         GlStateManager.translatef(0.0F, 0.0F, -0.1F);
                         textRenderer.draw(string, 0.0F, 0.0F, -1);
                         GlStateManager.popMatrix();

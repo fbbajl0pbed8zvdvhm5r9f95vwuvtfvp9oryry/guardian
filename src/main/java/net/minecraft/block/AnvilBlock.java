@@ -7,24 +7,21 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.AnvilMenu;
-import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.menu.EmptyMenuProvider;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_3672670;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class AnvilBlock extends FallingBlock {
-    private static final Logger LOGGER = LogManager.getLogger();
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     private static final VoxelShape BASE_SHAPE = Block.block(2.0, 0.0, 2.0, 14.0, 4.0, 14.0);
     private static final VoxelShape LEG_1_SHAPE_X = Block.block(3.0, 4.0, 4.0, 13.0, 5.0, 12.0);
@@ -35,6 +32,7 @@ public class AnvilBlock extends FallingBlock {
     private static final VoxelShape TOP_SHAPE_Z = Block.block(3.0, 10.0, 0.0, 13.0, 16.0, 16.0);
     private static final VoxelShape SHAPE_Z = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_X, VoxelShapes.or(LEG_2_SHAPE_X, TOP_SHAPE_X)));
     private static final VoxelShape SHAPE_X = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_Z, VoxelShapes.or(LEG_2_SHAPE_Z, TOP_SHAPE_Z)));
+    private static final TranslatableText f_1744735 = new TranslatableText("container.repair");
 
     public AnvilBlock(Block.Properties properties) {
         super(properties);
@@ -58,11 +56,14 @@ public class AnvilBlock extends FallingBlock {
         float g,
         float h
     ) {
-        if (!world.isClient) {
-            playerEntity.openMenu(new AnvilBlock.MenuProvider(world, blockPos));
-        }
-
+        playerEntity.m_4386806(blockState.m_6834596(world, blockPos));
         return true;
+    }
+
+    @Nullable
+    @Override
+    public NamedMenuProvider m_3798062(BlockState blockState, World world, BlockPos blockPos) {
+        return new EmptyMenuProvider((i, playerInventory, playerEntity) -> new AnvilMenu(i, playerInventory, C_3672670.m_4648850(world, blockPos)), f_1744735);
     }
 
     @Override
@@ -109,31 +110,6 @@ public class AnvilBlock extends FallingBlock {
     @Override
     public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
-    }
-
-    public static class MenuProvider implements net.minecraft.inventory.menu.MenuProvider {
-        private final World world;
-        private final BlockPos pos;
-
-        public MenuProvider(World world, BlockPos blockPos) {
-            this.world = world;
-            this.pos = blockPos;
-        }
-
-        @Override
-        public Text getName() {
-            return new TranslatableText(Blocks.ANVIL.getTranslationKey());
-        }
-
-        @Override
-        public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-            return new AnvilMenu(playerInventory, this.world, this.pos, playerEntity);
-        }
-
-        @Override
-        public String getMenuType() {
-            return "minecraft:anvil";
-        }
     }
 }
 

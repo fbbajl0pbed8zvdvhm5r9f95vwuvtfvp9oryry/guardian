@@ -14,7 +14,7 @@ import net.minecraft.server.dedicated.DedicatedServerAccess;
 import net.minecraft.unmapped.C_7217989;
 
 public class RconServer extends RconBase {
-    private int port;
+    private final int port;
     private String serverIp;
     private ServerSocket listener;
     private final String password;

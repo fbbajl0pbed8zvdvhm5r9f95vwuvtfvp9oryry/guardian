@@ -42,7 +42,7 @@ import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen implements StatsListener {
-    protected Screen parent;
+    protected final Screen parent;
     protected String title = "Select world";
     private StatsScreen.GeneralStatsListWidget generalStats;
     private StatsScreen.ItemStatsListWidget itemStats;
@@ -119,7 +119,7 @@ public class StatsScreen extends Screen implements StatsListener {
                 this.textRenderer,
                 PROGRESS_BAR_STAGES[(int)(Utils.getTimeMillis() / 150L % PROGRESS_BAR_STAGES.length)],
                 this.width / 2,
-                this.height / 2 + this.textRenderer.fontHeight * 2,
+                this.height / 2 + 9 * 2,
                 16777215
             );
         } else {
@@ -183,7 +183,7 @@ public class StatsScreen extends Screen implements StatsListener {
         private final List<EntityType<?>> entries = Lists.newArrayList();
 
         public EntityStatsListWidget(Minecraft minecraft) {
-            super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, StatsScreen.this.textRenderer.fontHeight * 4);
+            super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 9 * 4);
             this.setRenderSelectionHighlight(false);
 
             for (EntityType<?> entityType : Registry.ENTITY_TYPE) {
@@ -205,7 +205,7 @@ public class StatsScreen extends Screen implements StatsListener {
 
         @Override
         protected int getHeight() {
-            return this.size() * StatsScreen.this.textRenderer.fontHeight * 4;
+            return this.size() * 9 * 4;
         }
 
         @Override
@@ -220,16 +220,8 @@ public class StatsScreen extends Screen implements StatsListener {
             int o = StatsScreen.this.stats.get(Stats.KILLED.get(entityType));
             int p = StatsScreen.this.stats.get(Stats.KILLED_BY.get(entityType));
             this.drawString(StatsScreen.this.textRenderer, string, j + 2 - 10, k + 1, 16777215);
-            this.drawString(
-                StatsScreen.this.textRenderer, this.m_2063615(string, o), j + 2, k + 1 + StatsScreen.this.textRenderer.fontHeight, o == 0 ? 6316128 : 9474192
-            );
-            this.drawString(
-                StatsScreen.this.textRenderer,
-                this.m_7152678(string, p),
-                j + 2,
-                k + 1 + StatsScreen.this.textRenderer.fontHeight * 2,
-                p == 0 ? 6316128 : 9474192
-            );
+            this.drawString(StatsScreen.this.textRenderer, this.m_2063615(string, o), j + 2, k + 1 + 9, o == 0 ? 6316128 : 9474192);
+            this.drawString(StatsScreen.this.textRenderer, this.m_7152678(string, p), j + 2, k + 1 + 9 * 2, p == 0 ? 6316128 : 9474192);
         }
 
         private String m_2063615(String string, int i) {

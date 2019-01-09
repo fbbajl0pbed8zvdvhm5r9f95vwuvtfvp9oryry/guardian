@@ -32,7 +32,7 @@ public class TntBlock extends Block {
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         if (blockState2.getBlock() != blockState.getBlock()) {
             if (world.hasNeighborSignal(blockPos)) {
-                this.ignite(world, blockPos);
+                ignite(world, blockPos);
                 world.removeBlock(blockPos);
             }
         }
@@ -41,7 +41,7 @@ public class TntBlock extends Block {
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (world.hasNeighborSignal(blockPos)) {
-            this.ignite(world, blockPos);
+            ignite(world, blockPos);
             world.removeBlock(blockPos);
         }
     }
@@ -49,7 +49,7 @@ public class TntBlock extends Block {
     @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         if (!world.isClient() && !playerEntity.isCreative() && blockState.get(UNSTABLE)) {
-            this.ignite(world, blockPos);
+            ignite(world, blockPos);
         }
 
         super.beforeMinedByPlayer(world, blockPos, blockState, playerEntity);
@@ -64,11 +64,11 @@ public class TntBlock extends Block {
         }
     }
 
-    public void ignite(World world, BlockPos blockPos) {
-        this.ignite(world, blockPos, null);
+    public static void ignite(World world, BlockPos blockPos) {
+        ignite(world, blockPos, null);
     }
 
-    private void ignite(World world, BlockPos blockPos, @Nullable LivingEntity livingEntity) {
+    private static void ignite(World world, BlockPos blockPos, @Nullable LivingEntity livingEntity) {
         if (!world.isClient) {
             PrimedTntEntity primedTntEntity = new PrimedTntEntity(world, blockPos.getX() + 0.5F, blockPos.getY(), blockPos.getZ() + 0.5F, livingEntity);
             world.addEntity(primedTntEntity);
@@ -94,7 +94,7 @@ public class TntBlock extends Block {
             return super.use(blockState, world, blockPos, playerEntity, interactionHand, direction, f, g, h);
         }
 
-        this.ignite(world, blockPos, playerEntity);
+        ignite(world, blockPos, playerEntity);
         world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
         if (item == Items.FLINT_AND_STEEL) {
             itemStack.takeDamageAndBreak(1, playerEntity);
@@ -111,7 +111,7 @@ public class TntBlock extends Block {
             AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
             Entity entity2 = abstractArrowEntity.getEntity();
             if (abstractArrowEntity.isOnFire()) {
-                this.ignite(world, blockPos, entity2 instanceof LivingEntity ? (LivingEntity)entity2 : null);
+                ignite(world, blockPos, entity2 instanceof LivingEntity ? (LivingEntity)entity2 : null);
                 world.removeBlock(blockPos);
             }
         }

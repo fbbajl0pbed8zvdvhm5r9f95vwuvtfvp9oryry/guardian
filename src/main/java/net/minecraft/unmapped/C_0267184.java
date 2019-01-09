@@ -38,32 +38,30 @@ public class C_0267184 {
         return this;
     }
 
-    public void m_3614450(Consumer<C_3539396> consumer, String string) {
+    public void m_3614450(Consumer<C_3539396> consumer, String string, String string2) {
         Identifier identifier = Registry.ITEM.getKey(this.f_9307555);
-        if (new Identifier(string).equals(identifier)) {
-            throw new IllegalStateException("Smoking Recipe " + string + " should remove its 'save' argument");
+        Identifier identifier2 = new Identifier(string + string2);
+        if (identifier2.equals(identifier)) {
+            throw new IllegalStateException("Recipe " + identifier2 + " should remove its 'save' argument");
         }
 
-        this.m_4906502(consumer, new Identifier(string));
-    }
-
-    public void m_4906502(Consumer<C_3539396> consumer, Identifier identifier) {
-        this.m_7723529(identifier);
+        this.m_7723529(identifier2);
         this.f_6502507
             .parentId(new Identifier("recipes/root"))
-            .criterion("has_the_recipe", new RecipeUnlockedTrigger.Instance(identifier))
-            .rewards(AdvancementRewards.Builder.recipe(identifier))
+            .criterion("has_the_recipe", new RecipeUnlockedTrigger.Instance(identifier2))
+            .rewards(AdvancementRewards.Builder.recipe(identifier2))
             .strategy(RequirementsStrategy.OR);
         consumer.accept(
             new C_0267184.C_4100843(
-                identifier,
+                identifier2,
                 this.f_9890682 == null ? "" : this.f_9890682,
                 this.f_3894905,
                 this.f_9307555,
                 this.f_6404736,
                 this.f_9871737,
                 this.f_6502507,
-                new Identifier(identifier.getNamespace(), "recipes/" + this.f_9307555.getCreativeModeTab().getRecipeFolderName() + "/" + identifier.getPath())
+                new Identifier(identifier2.getNamespace(), "recipes/" + this.f_9307555.getCreativeModeTab().getRecipeFolderName() + "/" + identifier2.getPath()),
+                string2
             )
         );
     }
@@ -83,9 +81,18 @@ public class C_0267184 {
         private final int f_5433847;
         private final Advancement.Builder f_4738059;
         private final Identifier f_6467919;
+        private final String f_4705250;
 
         public C_4100843(
-            Identifier identifier, String string, Ingredient ingredient, Item item, float f, int i, Advancement.Builder builder, Identifier identifier2
+            Identifier identifier,
+            String string,
+            Ingredient ingredient,
+            Item item,
+            float f,
+            int i,
+            Advancement.Builder builder,
+            Identifier identifier2,
+            String string2
         ) {
             this.f_2998052 = identifier;
             this.f_0346690 = string;
@@ -95,12 +102,13 @@ public class C_0267184 {
             this.f_5433847 = i;
             this.f_4738059 = builder;
             this.f_6467919 = identifier2;
+            this.f_4705250 = string2;
         }
 
         @Override
         public JsonObject m_4348867() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("type", "smoking");
+            jsonObject.addProperty("type", this.f_4705250);
             if (!this.f_0346690.isEmpty()) {
                 jsonObject.addProperty("group", this.f_0346690);
             }

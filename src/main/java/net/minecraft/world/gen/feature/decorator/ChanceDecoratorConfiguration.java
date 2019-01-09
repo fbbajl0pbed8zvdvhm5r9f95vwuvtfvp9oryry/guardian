@@ -17,7 +17,7 @@ public class ChanceDecoratorConfiguration implements DecoratorConfiguration {
     }
 
     public static ChanceDecoratorConfiguration m_7322830(Dynamic<?> dynamic) {
-        int i = dynamic.getInt("chance", 0);
+        int i = dynamic.get("chance").asInt(0);
         return new ChanceDecoratorConfiguration(i);
     }
 }

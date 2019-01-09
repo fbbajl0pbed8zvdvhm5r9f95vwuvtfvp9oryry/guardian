@@ -18,7 +18,7 @@ public class LiquidPocketConfiguration implements Configuration {
     }
 
     public static <T> LiquidPocketConfiguration m_1453508(Dynamic<T> dynamic) {
-        boolean bl = dynamic.getBoolean("inside_rock", false);
+        boolean bl = dynamic.get("inside_rock").asBoolean(false);
         return new LiquidPocketConfiguration(bl);
     }
 }

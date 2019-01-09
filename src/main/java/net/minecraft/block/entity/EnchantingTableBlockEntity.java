@@ -3,17 +3,14 @@ package net.minecraft.block.entity;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.menu.EnchantingTableMenu;
-import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Nameable;
 
-public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvider, Tickable {
+public class EnchantingTableBlockEntity extends BlockEntity implements Nameable, Tickable {
     public int ticks;
     public float lastPageAngle;
     public float pageAngle;
@@ -121,16 +118,6 @@ public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvi
     @Override
     public Text getCustomName() {
         return this.customName;
-    }
-
-    @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        return new EnchantingTableMenu(playerInventory, this.world, this.pos);
-    }
-
-    @Override
-    public String getMenuType() {
-        return "minecraft:enchanting_table";
     }
 }
 

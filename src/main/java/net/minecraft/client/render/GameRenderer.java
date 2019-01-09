@@ -42,7 +42,6 @@ import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.state.FluidState;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.SimpleResource;
@@ -752,9 +751,9 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             ItemStack itemStack = ((PlayerEntity)entity).getItemInMainHand();
             if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult.Type.BLOCK) {
                 BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
-                Block block = this.minecraft.world.getBlockState(blockPos).getBlock();
+                BlockState blockState = this.minecraft.world.getBlockState(blockPos);
                 if (this.minecraft.interactionManager.getGameMode() == GameMode.SPECTATOR) {
-                    bl = block.hasBlockEntity() && this.minecraft.world.getBlockEntity(blockPos) instanceof Inventory;
+                    bl = blockState.m_6834596(this.minecraft.world, blockPos) != null;
                 } else {
                     BlockPointer blockPointer = new BlockPointer(this.minecraft.world, blockPos, false);
                     bl = !itemStack.isEmpty()
@@ -1009,7 +1008,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     }
 
                     if (p > -Double.MAX_VALUE) {
-                        if (!fluidState.is(FluidTags.LAVA) && blockState.getBlock() != Blocks.MAGMA) {
+                        if (!fluidState.is(FluidTags.LAVA) && blockState.getBlock() != Blocks.MAGMA && blockState.getBlock() != Blocks.CAMPFIRE) {
                             if (this.random.nextInt(++j) == 0) {
                                 d = blockPos3.getX() + h;
                                 e = blockPos3.getY() + 0.1F + p - 1.0;

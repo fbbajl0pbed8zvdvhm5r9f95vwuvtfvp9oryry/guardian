@@ -20,7 +20,7 @@ public class BuriedTreasureConfiguration implements Configuration {
     }
 
     public static <T> BuriedTreasureConfiguration m_2041228(Dynamic<T> dynamic) {
-        float f = dynamic.getFloat("probability", 0.0F);
+        float f = dynamic.get("probability").asFloat(0.0F);
         return new BuriedTreasureConfiguration(f);
     }
 }

@@ -93,6 +93,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
                 Items.RECORD_11,
                 Items.RECORD_WAIT
             );
+        this.getBuilder(ItemTags.f_8867345).add(Items.COAL, Items.CHARCOAL);
     }
 
     protected void copy(Tag<Block> tag, Tag<Item> tag2) {

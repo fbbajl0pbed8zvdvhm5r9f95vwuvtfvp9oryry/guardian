@@ -20,7 +20,7 @@ public class C_9548373 extends C_6128795 {
         Type<?> type2 = type.findFieldType("RecordItem");
         OpticFinder<?> opticFinder = DSL.fieldFinder("RecordItem", type2);
         Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-        int i = dynamic.getInt("Record");
+        int i = dynamic.get("Record").asInt(0);
         if (i > 0) {
             dynamic.remove("Record");
             String string = C_4434994.m_9043352(ItemIdFix.m_5214377(i), 0);

@@ -18,7 +18,7 @@ public class BoatRenderer extends EntityRenderer<BoatEntity> {
         new Identifier("textures/entity/boat/acacia.png"),
         new Identifier("textures/entity/boat/dark_oak.png")
     };
-    protected BoatModel model = new BoatModel();
+    protected final BoatModel model = new BoatModel();
 
     public BoatRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);

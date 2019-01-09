@@ -11,7 +11,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class EntityDamageSource extends DamageSource {
     @Nullable
-    protected Entity source;
+    protected final Entity source;
     private boolean thorns;
 
     public EntityDamageSource(String string, @Nullable Entity entity) {

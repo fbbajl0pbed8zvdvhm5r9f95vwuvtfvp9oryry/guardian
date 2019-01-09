@@ -53,8 +53,8 @@ public class C_0523543<DC extends DecoratorConfiguration> {
 
     public static <T> C_0523543<?> m_8618033(Dynamic<T> dynamic) {
         FeatureDecorator<? extends DecoratorConfiguration> featureDecorator = (FeatureDecorator<? extends DecoratorConfiguration>)Registry.f_0365020
-            .getOrDefault(new Identifier(dynamic.getString("name", "")));
-        return new C_0523543<>(featureDecorator, dynamic.get("config").orElseGet(dynamic::emptyMap));
+            .getOrDefault(new Identifier(dynamic.get("name").asString("")));
+        return new C_0523543<>(featureDecorator, dynamic.get("config").orElseEmptyMap());
     }
 }
 

@@ -34,9 +34,9 @@ public class C_3668844 extends DataFix {
     }
 
     private Dynamic<?> m_0057160(Dynamic<?> dynamic) {
-        return dynamic.getString("generatorName").equalsIgnoreCase("flat")
+        return dynamic.get("generatorName").asString("").equalsIgnoreCase("flat")
             ? dynamic.update(
-                "generatorOptions", dynamicx -> DataFixUtils.orElse(dynamicx.getStringValue().map(this::m_8528739).map(dynamicx::createString), dynamicx)
+                "generatorOptions", dynamicx -> DataFixUtils.orElse(dynamicx.asString().map(this::m_8528739).map(dynamicx::createString), dynamicx)
             )
             : dynamic;
     }
@@ -80,7 +80,7 @@ public class C_3668844 extends DataFix {
                 int m = i == 3 ? C_0029341.m_6113505("minecraft:" + string4x) : NumberUtils.toInt(string4x, 0);
                 int n = l + 1;
                 int o = list2.size() > n ? NumberUtils.toInt(list2.get(n), 0) : 0;
-                return (jx == 1 ? "" : jx + "*") + C_2770879.m_4384087(m << 4 | o).getString("Name");
+                return (jx == 1 ? "" : jx + "*") + C_2770879.m_4384087(m << 4 | o).get("Name").asString("");
             }).collect(Collectors.joining(",")));
 
             while (iterator.hasNext()) {

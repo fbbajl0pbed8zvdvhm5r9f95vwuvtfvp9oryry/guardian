@@ -24,15 +24,15 @@ public class WrittenBookPagesStrictJsonFix extends DataFix {
         return dynamic.update(
             "pages",
             dynamic2 -> DataFixUtils.orElse(
-                dynamic2.getStream()
+                dynamic2.asStreamOpt()
                     .map(
                         stream -> stream.map(
                             dynamicxx -> {
-                                if (!dynamicxx.getStringValue().isPresent()) {
+                                if (!dynamicxx.asString().isPresent()) {
                                     return dynamicxx;
                                 }
 
-                                String string = dynamicxx.getStringValue().get();
+                                String string = dynamicxx.asString("");
                                 Text text = null;
                                 if (!"null".equals(string) && !StringUtils.isEmpty(string)) {
                                     if (string.charAt(0) == '"' && string.charAt(string.length() - 1) == '"'

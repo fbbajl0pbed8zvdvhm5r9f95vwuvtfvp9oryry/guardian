@@ -14,7 +14,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -22,6 +21,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_3146632;
 import net.minecraft.unmapped.C_3152949;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
@@ -42,8 +42,6 @@ import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinStructure;
 import net.minecraft.world.gen.structure.ShipwreckConfiguration;
-import net.minecraft.world.gen.structure.VillageConfiguration;
-import net.minecraft.world.gen.structure.VillagePieces;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -53,7 +51,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
     private static final C_3152949<?> VILLAGE = Biome.configureFeature(
-        Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
+        Feature.VILLAGE, new C_3146632("village/plains/town_centers", 6), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
     private static final C_3152949<?> STRONGHOLD = Biome.configureFeature(
         Feature.STRONGHOLD, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
@@ -123,7 +121,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     });
     public static final Map<C_3152949<?>, Configuration> STRUCTURE_CONFIGURATIONS = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
-        hashMap.put(VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK));
+        hashMap.put(VILLAGE, new C_3146632("village/plains/town_centers", 6));
         hashMap.put(STRONGHOLD, Configuration.NONE);
         hashMap.put(WITH_HUT, Configuration.NONE);
         hashMap.put(DESERT_TEMPLE, Configuration.NONE);
@@ -355,10 +353,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     public static FlatChunkGeneratorSettings m_0132433(Dynamic<?> dynamic) {
         FlatChunkGeneratorSettings flatChunkGeneratorSettings = ChunkGeneratorType.FLAT.createSettings();
         List<Pair<Integer, Block>> list = dynamic.get("layers")
-            .flatMap(Dynamic::getStream)
-            .orElse(Stream.empty())
-            .<Pair<Integer, Block>>map(dynamicx -> Pair.of(dynamicx.getInt("height", 1), getBlock(dynamicx.getString("block"))))
-            .collect(Collectors.toList());
+            .asList(dynamicx -> Pair.of(dynamicx.get("height").asInt(1), getBlock(dynamicx.get("block").asString(""))));
         if (list.stream().anyMatch(pair -> pair.getSecond() == null)) {
             return ofDefault();
         }
@@ -370,12 +365,12 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
 
         flatChunkGeneratorSettings.getLayers().addAll(list2);
         flatChunkGeneratorSettings.processLayers();
-        flatChunkGeneratorSettings.setBiome(Registry.BIOME.getOrDefault(new Identifier(dynamic.getString("biome"))));
+        flatChunkGeneratorSettings.setBiome(Registry.BIOME.getOrDefault(new Identifier(dynamic.get("biome").asString(""))));
         dynamic.get("structures")
             .flatMap(Dynamic::getMapValues)
             .ifPresent(
                 map -> map.keySet()
-                    .forEach(dynamicx -> dynamicx.getStringValue().map(string -> flatChunkGeneratorSettings.getFeatures().put(string, Maps.newHashMap())))
+                    .forEach(dynamicx -> dynamicx.asString().map(string -> flatChunkGeneratorSettings.getFeatures().put(string, Maps.newHashMap())))
             );
         return flatChunkGeneratorSettings;
     }

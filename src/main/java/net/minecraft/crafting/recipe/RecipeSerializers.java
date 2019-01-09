@@ -52,6 +52,7 @@ public class RecipeSerializers {
     public static final RecipeSerializer<FurnaceRecipe> SMELTING = register(new FurnaceRecipe.C_0815067());
     public static final RecipeSerializer<BlastFurnaceRecipe> BLASTING = register(new BlastFurnaceRecipe.C_1708303());
     public static final RecipeSerializer<SmokerRecipe> SMOKING = register(new SmokerRecipe.C_9706560());
+    public static final RecipeSerializer<CampfireRecipe> CAMPFIRE = register(new CampfireRecipe.C_1709533());
 
     public static <S extends RecipeSerializer<T>, T extends Recipe> S register(S recipeSerializer) {
         if (BY_NAME.containsKey(recipeSerializer.getName())) {

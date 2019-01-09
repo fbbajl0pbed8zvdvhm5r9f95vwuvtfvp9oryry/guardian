@@ -9,7 +9,7 @@ import net.minecraft.client.render.model.ModelPart;
 
 @Environment(EnvType.CLIENT)
 public class C_8442284 {
-    public List<ModelPart> f_0633474 = Lists.newArrayList();
+    public final List<ModelPart> f_0633474 = Lists.newArrayList();
     public int f_9972380 = 64;
     public int f_9233444 = 32;
 

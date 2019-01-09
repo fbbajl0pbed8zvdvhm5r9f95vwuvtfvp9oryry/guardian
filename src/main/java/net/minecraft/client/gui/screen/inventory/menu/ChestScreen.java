@@ -3,26 +3,23 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_0984390;
 
 @Environment(EnvType.CLIENT)
-public class ChestScreen extends InventoryMenuScreen {
+public class ChestScreen<T extends ChestMenu<T>> extends InventoryMenuScreen<T> implements C_0984390<T> {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/generic_54.png");
-    private final Inventory playerInventory;
-    private final Inventory inventory;
     private final int rows;
 
-    public ChestScreen(Inventory inventory, Inventory inventory2) {
-        super(new ChestMenu(inventory, inventory2, Minecraft.getInstance().player));
-        this.playerInventory = inventory;
-        this.inventory = inventory2;
+    public ChestScreen(T chestMenu, PlayerInventory playerInventory, Text text) {
+        super(chestMenu, playerInventory, text);
         this.passEvents = false;
         int i = 222;
         int j = 114;
-        this.rows = inventory2.getSize() / 9;
+        this.rows = chestMenu.m_9097764();
         this.backgroundHeight = 114 + this.rows * 18;
     }
 
@@ -35,8 +32,8 @@ public class ChestScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.inventory.getDisplayName().getFormattedString(), 8.0F, 6.0F, 4210752);
-        this.textRenderer.draw(this.playerInventory.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_5314249.getFormattedString(), 8.0F, 6.0F, 4210752);
+        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

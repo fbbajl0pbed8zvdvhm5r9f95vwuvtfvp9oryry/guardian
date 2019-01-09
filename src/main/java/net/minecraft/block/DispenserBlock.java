@@ -73,7 +73,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof DispenserBlockEntity) {
-            playerEntity.openChestMenu((DispenserBlockEntity)blockEntity);
+            playerEntity.m_4386806((DispenserBlockEntity)blockEntity);
             if (blockEntity instanceof DropperBlockEntity) {
                 playerEntity.incrementStat(Stats.DROPPERS_INSPECTED);
             } else {
@@ -137,7 +137,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof DispenserBlockEntity) {
-                ((DispenserBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
+                ((DispenserBlockEntity)blockEntity).m_9439416(itemStack.getHoverName());
             }
         }
     }

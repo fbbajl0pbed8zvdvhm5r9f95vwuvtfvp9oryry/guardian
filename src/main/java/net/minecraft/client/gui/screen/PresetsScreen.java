@@ -225,9 +225,9 @@ public class PresetsScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     static class FlatWorldPreset {
-        public Item presetItem;
-        public String presetName;
-        public String presetLayers;
+        public final Item presetItem;
+        public final String presetName;
+        public final String presetLayers;
 
         public FlatWorldPreset(Item item, String string, String string2) {
             this.presetItem = item;

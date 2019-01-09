@@ -28,9 +28,9 @@ public class C_2424115 extends C_6128795 {
                             dynamic.createString("type"),
                             dynamic.createString("minecraft:plains"),
                             dynamic.createString("profession"),
-                            dynamic.createString(m_0781501(dynamic.getInt("Profession"), dynamic.getInt("Career"))),
+                            dynamic.createString(m_0781501(dynamic.get("Profession").asInt(0), dynamic.get("Career").asInt(0))),
                             dynamic.createString("level"),
-                            DataFixUtils.orElse(dynamic.get("CareerLevel"), dynamic.createInt(1))
+                            DataFixUtils.orElse(dynamic.get("CareerLevel").get(), dynamic.createInt(1))
                         )
                     )
                 )

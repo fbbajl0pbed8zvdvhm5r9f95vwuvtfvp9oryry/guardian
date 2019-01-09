@@ -21,9 +21,10 @@ import net.minecraft.text.TextUtils;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
-public class SignBlockEntity extends BlockEntity implements CommandSource {
+public class SignBlockEntity extends BlockEntity {
     public final Text[] lines = new Text[]{new LiteralText(""), new LiteralText(""), new LiteralText(""), new LiteralText("")};
-    private boolean f_2551997 = false;
+    @Environment(EnvType.CLIENT)
+    private boolean f_2551997;
     private int f_8586001 = -1;
     private int f_6976894 = -1;
     private int f_1111201 = -1;
@@ -142,15 +143,11 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
         return true;
     }
 
-    @Override
-    public void sendMessage(Text text) {
-    }
-
     public CommandSourceStack createCommandSourceStack(@Nullable ServerPlayerEntity serverPlayerEntity) {
         String string = serverPlayerEntity == null ? "Sign" : serverPlayerEntity.getName().getString();
         Text text = serverPlayerEntity == null ? new LiteralText("Sign") : serverPlayerEntity.getDisplayName();
         return new CommandSourceStack(
-            this,
+            CommandSource.f_3784767,
             new Vec3d(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5),
             Vec2f.ZERO,
             (ServerWorld)this.world,
@@ -160,21 +157,6 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
             this.world.getServer(),
             serverPlayerEntity
         );
-    }
-
-    @Override
-    public boolean sendCommandSuccess() {
-        return false;
-    }
-
-    @Override
-    public boolean sendCommandFailure() {
-        return false;
-    }
-
-    @Override
-    public boolean sendCommandSuccessToOps() {
-        return false;
     }
 
     public DyeColor m_1949716() {

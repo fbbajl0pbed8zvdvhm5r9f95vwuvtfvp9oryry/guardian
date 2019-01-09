@@ -13,11 +13,6 @@ public class InfinityEnchantment extends Enchantment {
     }
 
     @Override
-    public int getMaxXpRequirement(int i) {
-        return 50;
-    }
-
-    @Override
     public int getMaxLevel() {
         return 1;
     }

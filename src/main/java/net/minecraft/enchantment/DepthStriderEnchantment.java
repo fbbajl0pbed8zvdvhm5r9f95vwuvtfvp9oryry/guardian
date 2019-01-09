@@ -13,11 +13,6 @@ public class DepthStriderEnchantment extends Enchantment {
     }
 
     @Override
-    public int getMaxXpRequirement(int i) {
-        return this.getMinXpRequirement(i) + 15;
-    }
-
-    @Override
     public int getMaxLevel() {
         return 3;
     }

@@ -1,7 +1,7 @@
 package net.minecraft.entity.projectile;
 
+import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -389,7 +389,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             }
 
             if (this.f_1852222 == null) {
-                this.f_1852222 = new ArrayList<>(5);
+                this.f_1852222 = Lists.newArrayListWithCapacity(5);
             }
 
             if (this.f_6257753.size() >= this.m_2949724() + 1) {

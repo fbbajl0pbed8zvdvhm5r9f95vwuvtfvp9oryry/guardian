@@ -63,7 +63,6 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_1227692;
@@ -103,7 +102,7 @@ public class VillagerEntity extends PassiveEntity implements C_3677393, Npc, C_5
     private String lastSuccessfulTradeCustomer;
     private boolean convertedZombie;
     private boolean hasAgeDependentGoals;
-    private final SimpleInventory inventory = new SimpleInventory(new LiteralText("Items"), 8);
+    private final SimpleInventory inventory = new SimpleInventory(8);
 
     public VillagerEntity(World world) {
         this(world, C_7594746.f_6284939);
@@ -233,7 +232,7 @@ public class VillagerEntity extends PassiveEntity implements C_3677393, Npc, C_5
                     this.world.doEntityEvent(this, (byte)42);
                 } else {
                     this.setCustomer(playerEntity);
-                    playerEntity.openTraderMenu(this);
+                    this.m_2251918(playerEntity, this.getDisplayName());
                 }
             }
 

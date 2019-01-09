@@ -128,13 +128,13 @@ public class PlayerAdvancements {
             try (JsonReader jsonReader = new JsonReader(new StringReader(Files.toString(this.file, StandardCharsets.UTF_8)))) {
                 jsonReader.setLenient(false);
                 Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, Streams.parse(jsonReader));
-                if (!dynamic.get("DataVersion").flatMap(Dynamic::getNumberValue).isPresent()) {
+                if (!dynamic.get("DataVersion").asNumber().isPresent()) {
                     dynamic = dynamic.set("DataVersion", dynamic.createInt(1343));
                 }
 
                 dynamic = this.server
                     .getDataFixerUpper()
-                    .update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.getInt("DataVersion"), SharedConstants.m_0171173().getWorldVersion());
+                    .update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.get("DataVersion").asInt(0), SharedConstants.m_0171173().getWorldVersion());
                 dynamic = dynamic.remove("DataVersion");
                 Map<Identifier, AdvancementProgress> map = GSON.getAdapter(TYPE_TOKEN).fromJsonTree(dynamic.getValue());
                 if (map == null) {

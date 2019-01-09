@@ -137,8 +137,8 @@ public class C_6267884 extends DataFix {
             "OptionsKeyLwjgl3Fix",
             this.getInputSchema().getType(TypeReferences.OPTIONS),
             typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.getMapValues().map(map -> dynamic.createMap(map.entrySet().stream().map(entry -> {
-                if (entry.getKey().getStringValue().orElse("").startsWith("key_")) {
-                    int i = Integer.parseInt(entry.getValue().getStringValue().orElse(""));
+                if (entry.getKey().asString("").startsWith("key_")) {
+                    int i = Integer.parseInt(entry.getValue().asString(""));
                     if (i < 0) {
                         int j = i + 100;
                         String string;

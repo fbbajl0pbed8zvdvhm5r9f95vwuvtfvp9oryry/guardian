@@ -8,10 +8,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class C_7154685<T> implements AutoCloseable, Runnable {
+public class C_7154685<T> implements C_6600273<T>, AutoCloseable, Runnable {
     private static final Logger f_4732992 = LogManager.getLogger();
     private final AtomicInteger f_6613663 = new AtomicInteger(0);
-    public final C_3004225<T, ? extends Runnable> f_3270302;
+    public final C_3004225<? super T, ? extends Runnable> f_3270302;
     private final Executor f_5381953;
     private final String f_8781185;
 
@@ -19,7 +19,7 @@ public class C_7154685<T> implements AutoCloseable, Runnable {
         return new C_7154685<>(new C_3004225.C_5362975<>(new ConcurrentLinkedQueue<>()), executor, string);
     }
 
-    public C_7154685(C_3004225<T, ? extends Runnable> c_3004225, Executor executor, String string) {
+    public C_7154685(C_3004225<? super T, ? extends Runnable> c_3004225, Executor executor, String string) {
         this.f_5381953 = executor;
         this.f_3270302 = c_3004225;
         this.f_8781185 = string;
@@ -84,7 +84,8 @@ public class C_7154685<T> implements AutoCloseable, Runnable {
         }
     }
 
-    public void m_6685206(T object) {
+    @Override
+    public void tell(T object) {
         this.f_3270302.m_0658499(object);
         this.m_7371150();
     }
@@ -118,7 +119,8 @@ public class C_7154685<T> implements AutoCloseable, Runnable {
         return this.f_8781185 + " " + this.f_6613663.get() + " " + this.f_3270302.m_1640009();
     }
 
-    public String m_5225282() {
+    @Override
+    public String getName() {
         return this.f_8781185;
     }
 }

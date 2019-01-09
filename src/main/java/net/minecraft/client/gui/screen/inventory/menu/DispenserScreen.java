@@ -4,20 +4,16 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.DispenserMenu;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public class DispenserScreen extends InventoryMenuScreen {
+public class DispenserScreen extends InventoryMenuScreen<DispenserMenu> {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/dispenser.png");
-    private final PlayerInventory playerInventory;
-    public Inventory inventory;
 
-    public DispenserScreen(PlayerInventory playerInventory, Inventory inventory) {
-        super(new DispenserMenu(playerInventory, inventory));
-        this.playerInventory = playerInventory;
-        this.inventory = inventory;
+    public DispenserScreen(DispenserMenu dispenserMenu, PlayerInventory playerInventory, Text text) {
+        super(dispenserMenu, playerInventory, text);
     }
 
     @Override
@@ -29,9 +25,9 @@ public class DispenserScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int i, int j) {
-        String string = this.inventory.getDisplayName().getFormattedString();
+        String string = this.f_5314249.getFormattedString();
         this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6.0F, 4210752);
-        this.textRenderer.draw(this.playerInventory.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

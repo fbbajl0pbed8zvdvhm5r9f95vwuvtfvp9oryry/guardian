@@ -43,7 +43,7 @@ public class BlockEntityItemRenderer {
         .map(ShulkerBoxBlockEntity::new)
         .toArray(ShulkerBoxBlockEntity[]::new);
     private static final ShulkerBoxBlockEntity DEFAULT_SHULKER_BOX = new ShulkerBoxBlockEntity(null);
-    public static BlockEntityItemRenderer INSTANCE = new BlockEntityItemRenderer();
+    public static final BlockEntityItemRenderer INSTANCE = new BlockEntityItemRenderer();
     private final ChestBlockEntity chest = new ChestBlockEntity();
     private final ChestBlockEntity trappedChest = new TrappedChestBlockEntity();
     private final EnderChestBlockEntity enderChest = new EnderChestBlockEntity();

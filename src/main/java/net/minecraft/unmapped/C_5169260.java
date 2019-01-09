@@ -16,7 +16,6 @@ import net.minecraft.world.gen.structure.ShipwreckPieces;
 import net.minecraft.world.gen.structure.StrongholdPieces;
 import net.minecraft.world.gen.structure.StructurePiece;
 import net.minecraft.world.gen.structure.SwapHutPiece;
-import net.minecraft.world.gen.structure.VillagePieces;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
 public interface C_5169260 {
@@ -24,19 +23,6 @@ public interface C_5169260 {
     C_5169260 f_0557876 = m_3396298(MineshaftPieces.Crossing::new, "MSCrossing");
     C_5169260 f_8545714 = m_3396298(MineshaftPieces.Room::new, "MSRoom");
     C_5169260 f_9443340 = m_3396298(MineshaftPieces.Stairs::new, "MSStairs");
-    C_5169260 f_3342613 = m_3396298(VillagePieces.LibrarianHouse::new, "ViBH");
-    C_5169260 f_0712803 = m_3396298(VillagePieces.DoubleFarm::new, "ViDF");
-    C_5169260 f_8076964 = m_3396298(VillagePieces.Farm::new, "ViF");
-    C_5169260 f_8836876 = m_3396298(VillagePieces.LampPost::new, "ViL");
-    C_5169260 f_3592782 = m_3396298(VillagePieces.ButcherHouse::new, "ViPH");
-    C_5169260 f_9483620 = m_3396298(VillagePieces.SmallHouse::new, "ViSH");
-    C_5169260 f_9707260 = m_3396298(VillagePieces.FarmerHouse::new, "ViSmH");
-    C_5169260 f_2579539 = m_3396298(VillagePieces.PriestHouse::new, "ViST");
-    C_5169260 f_4666648 = m_3396298(VillagePieces.BlacksmithHouse::new, "ViS");
-    C_5169260 f_9036186 = m_3396298(VillagePieces.Start::new, "ViStart");
-    C_5169260 f_7300799 = m_3396298(VillagePieces.Road::new, "ViSR");
-    C_5169260 f_9089962 = m_3396298(VillagePieces.LargeHouse::new, "ViTRH");
-    C_5169260 f_6592933 = m_3396298(VillagePieces.Well::new, "ViW");
     C_5169260 f_3448695 = m_3396298(C_6097556.C_5161810::new, "PCP");
     C_5169260 f_6518443 = m_3396298(C_4268960.C_6104376::new, "NVi");
     C_5169260 f_4538593 = m_3396298(FortressPieces.BridgeCrossing::new, "NeBCr");

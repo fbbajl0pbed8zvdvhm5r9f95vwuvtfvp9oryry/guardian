@@ -18,19 +18,8 @@ import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.MinecartCommandBlockScreen;
 import net.minecraft.client.gui.screen.StructureBlockScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
-import net.minecraft.client.gui.screen.inventory.menu.AnvilScreen;
-import net.minecraft.client.gui.screen.inventory.menu.BeaconScreen;
-import net.minecraft.client.gui.screen.inventory.menu.BrewingStandScreen;
-import net.minecraft.client.gui.screen.inventory.menu.ChestScreen;
-import net.minecraft.client.gui.screen.inventory.menu.CraftingTableScreen;
-import net.minecraft.client.gui.screen.inventory.menu.DispenserScreen;
-import net.minecraft.client.gui.screen.inventory.menu.EnchantingTableScreen;
-import net.minecraft.client.gui.screen.inventory.menu.HopperScreen;
-import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
 import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
-import net.minecraft.client.gui.screen.inventory.menu.ShulkerInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
-import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.AmbientSoundHandler;
 import net.minecraft.client.sound.AmbientSoundLoops;
@@ -49,12 +38,9 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
-import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.item.ElytraItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -79,11 +65,6 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_2749474;
-import net.minecraft.unmapped.C_5924012;
-import net.minecraft.unmapped.C_6412111;
-import net.minecraft.unmapped.C_7032605;
-import net.minecraft.unmapped.C_9349631;
-import net.minecraft.unmapped.C_9897435;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -93,7 +74,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
-import net.minecraft.world.village.trade.Trader;
 
 @Environment(EnvType.CLIENT)
 public class LocalClientPlayerEntity extends ClientPlayerEntity {
@@ -114,7 +94,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private boolean healthInitialized;
     private String serverBrand;
     public Input input;
-    protected Minecraft minecraft;
+    protected final Minecraft minecraft;
     protected int doubleTapSprintTime;
     public int sprintTimer;
     public float easedYaw;
@@ -329,12 +309,12 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             if (g <= 0.0F) {
                 this.setHealth(f);
                 if (g < 0.0F) {
-                    this.invulnerableTimer = this.invulnerableTicks / 2;
+                    this.invulnerableTimer = 10;
                 }
             } else {
                 this.lastDamageTaken = g;
                 this.setHealth(this.getHealth());
-                this.invulnerableTimer = this.invulnerableTicks;
+                this.invulnerableTimer = 20;
                 this.applyDamage(DamageSource.GENERIC, g);
                 this.damagedTime = 10;
                 this.damagedTimer = this.damagedTime;
@@ -498,6 +478,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
+    public void m_5925698(SoundEvent soundEvent, SoundCategory soundCategory, float f, float g) {
+        this.world.playSound(this.x, this.y, this.z, soundEvent, soundCategory, f, g, false);
+    }
+
+    @Override
     public boolean isLocallyControlled() {
         return true;
     }
@@ -586,58 +571,6 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         if (item == Items.WRITABLE_BOOK) {
             this.minecraft.openScreen(new BookEditScreen(this, itemStack, interactionHand));
         }
-    }
-
-    @Override
-    public void openChestMenu(Inventory inventory) {
-        String string = inventory instanceof MenuProvider ? ((MenuProvider)inventory).getMenuType() : "minecraft:container";
-        if ("minecraft:chest".equals(string)) {
-            this.minecraft.openScreen(new ChestScreen(this.inventory, inventory));
-        } else if ("minecraft:hopper".equals(string)) {
-            this.minecraft.openScreen(new HopperScreen(this.inventory, inventory));
-        } else if ("minecraft:furnace".equals(string)) {
-            this.minecraft.openScreen(new C_5924012(this.inventory, inventory));
-        } else if ("minecraft:brewing_stand".equals(string)) {
-            this.minecraft.openScreen(new BrewingStandScreen(this.inventory, inventory));
-        } else if ("minecraft:beacon".equals(string)) {
-            this.minecraft.openScreen(new BeaconScreen(this.inventory, inventory));
-        } else if ("minecraft:dispenser".equals(string) || "minecraft:dropper".equals(string)) {
-            this.minecraft.openScreen(new DispenserScreen(this.inventory, inventory));
-        } else if ("minecraft:shulker_box".equals(string)) {
-            this.minecraft.openScreen(new ShulkerInventoryScreen(this.inventory, inventory));
-        } else if ("minecraft:blast_furnace".equals(string)) {
-            this.minecraft.openScreen(new C_9897435(this.inventory, inventory));
-        } else if ("minecraft:smoker".equals(string)) {
-            this.minecraft.openScreen(new C_9349631(this.inventory, inventory));
-        } else {
-            this.minecraft.openScreen(new ChestScreen(this.inventory, inventory));
-        }
-    }
-
-    @Override
-    public void openHorseMenu(HorseBaseEntity horseBaseEntity, Inventory inventory) {
-        this.minecraft.openScreen(new HorseScreen(this.inventory, inventory, horseBaseEntity));
-    }
-
-    @Override
-    public void openMenu(MenuProvider menuProvider) {
-        String string = menuProvider.getMenuType();
-        if ("minecraft:crafting_table".equals(string)) {
-            this.minecraft.openScreen(new CraftingTableScreen(this.inventory, this.world));
-        } else if ("minecraft:enchanting_table".equals(string)) {
-            this.minecraft.openScreen(new EnchantingTableScreen(this.inventory, this.world, menuProvider));
-        } else if ("minecraft:anvil".equals(string)) {
-            this.minecraft.openScreen(new AnvilScreen(this.inventory, this.world));
-        } else if ("minecraft:loom".equals(string)) {
-            this.minecraft.openScreen(new C_7032605(this.inventory));
-        } else if ("minecraft:grindstone".equals(string)) {
-            this.minecraft.openScreen(new C_6412111(this.inventory, this.world));
-        }
-    }
-
-    @Override
-    public void openTraderMenu(Trader trader) {
-        this.minecraft.openScreen(new VillagerScreen(this.inventory, trader, this.world));
     }
 
     @Override

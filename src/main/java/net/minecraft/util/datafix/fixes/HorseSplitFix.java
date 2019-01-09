@@ -19,7 +19,7 @@ public class HorseSplitFix extends C_1743393 {
     protected Pair<String, Typed<?>> m_7154868(String string, Typed<?> typed) {
         Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
         if (Objects.equals("EntityHorse", string)) {
-            int i = dynamic.getInt("Type");
+            int i = dynamic.get("Type").asInt(0);
             String string2;
             switch (i) {
                 case 0:

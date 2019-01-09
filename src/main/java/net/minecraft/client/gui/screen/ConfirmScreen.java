@@ -10,13 +10,13 @@ import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmScreen extends Screen {
-    protected ConfirmationListener listener;
-    protected String title;
+    protected final ConfirmationListener listener;
+    protected final String title;
     private final String description;
     private final List<String> descriptionLines = Lists.newArrayList();
     protected String confirmText;
     protected String abortText;
-    protected int id;
+    protected final int id;
     private int buttonEnableTimer;
 
     public ConfirmScreen(ConfirmationListener confirmationListener, String string, String string2, int i) {
@@ -64,7 +64,7 @@ public class ConfirmScreen extends Screen {
 
         for (String string : this.descriptionLines) {
             this.drawCenteredString(this.textRenderer, string, this.width / 2, k, 16777215);
-            k += this.textRenderer.fontHeight;
+            k += 9;
         }
 
         super.render(i, j, f);

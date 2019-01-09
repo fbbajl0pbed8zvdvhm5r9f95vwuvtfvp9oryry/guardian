@@ -5,8 +5,8 @@ import net.minecraft.world.biome.layer.traits.C0Transformer;
 import net.minecraft.world.biome.layer.traits.CastleTransformer;
 
 public class AddEdgeLayer {
-    public enum CoolWarm implements CastleTransformer {
-        INSTANCE;
+    public enum C_3320281 implements CastleTransformer {
+        f_6754605;
 
         @Override
         public int apply(Context context, int i, int j, int k, int l, int m) {
@@ -14,8 +14,8 @@ public class AddEdgeLayer {
         }
     }
 
-    public enum HeatIce implements CastleTransformer {
-        INSTANCE;
+    public enum C_4060248 implements CastleTransformer {
+        f_7398733;
 
         @Override
         public int apply(Context context, int i, int j, int k, int l, int m) {

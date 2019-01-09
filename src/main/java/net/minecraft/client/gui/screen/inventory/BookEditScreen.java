@@ -1,25 +1,29 @@
 package net.minecraft.client.gui.screen.inventory;
 
+import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
+import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.packet.c2s.play.EditBookC2SPacket;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
 import net.minecraft.unmapped.C_0729582;
 import net.minecraft.unmapped.C_7331599;
@@ -35,10 +39,10 @@ public class BookEditScreen extends Screen {
     private boolean signing;
     private int tickCounter;
     private int currentPage;
-    private final List<String> f_4376533 = new ArrayList<>();
+    private final List<String> f_4376533 = Lists.newArrayList();
     private String title = "";
-    private int f_7933263 = 0;
-    private int f_1715666 = 0;
+    private int f_7933263;
+    private int f_1715666;
     private long f_0134937;
     private int f_1244710 = -1;
     private C_7331599 nextPageButton;
@@ -120,14 +124,28 @@ public class BookEditScreen extends Screen {
             public void click(double d, double e) {
                 BookEditScreen.this.m_8012153();
             }
+
+            @Override
+            public void playClickSound(SoundManager soundManager) {
+                BookEditScreen.this.m_3967774();
+            }
         });
         this.previousPageButton = this.addButton(new C_7331599(2, i + 43, 159, false) {
             @Override
             public void click(double d, double e) {
                 BookEditScreen.this.m_9982317();
             }
+
+            @Override
+            public void playClickSound(SoundManager soundManager) {
+                BookEditScreen.this.m_3967774();
+            }
         });
         this.updateButtons();
+    }
+
+    protected void m_3967774() {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.of(SoundEvents.f_7289514, 1.0F));
     }
 
     private String m_1085654(String string) {
@@ -374,10 +392,7 @@ public class BookEditScreen extends Screen {
                 }
             } else {
                 int i = this.m_0559361(
-                    string,
-                    new BookEditScreen.C_8940795(
-                        c_8940795.f_3562750 + this.m_5859138(string, this.f_7933263) / 3, c_8940795.f_8043674 - this.textRenderer.fontHeight
-                    )
+                    string, new BookEditScreen.C_8940795(c_8940795.f_3562750 + this.m_5859138(string, this.f_7933263) / 3, c_8940795.f_8043674 - 9)
                 );
                 if (i >= 0) {
                     this.f_7933263 = i;
@@ -393,17 +408,14 @@ public class BookEditScreen extends Screen {
         if (!string.isEmpty()) {
             BookEditScreen.C_8940795 c_8940795 = this.m_9988241(string, this.f_7933263);
             int i = this.textRenderer.splitAndGetHeight(string + "" + Formatting.BLACK + "_", 114);
-            if (c_8940795.f_8043674 + this.textRenderer.fontHeight == i) {
+            if (c_8940795.f_8043674 + 9 == i) {
                 this.f_7933263 = string.length();
                 if (!Screen.isShiftDown()) {
                     this.f_1715666 = this.f_7933263;
                 }
             } else {
                 int j = this.m_0559361(
-                    string,
-                    new BookEditScreen.C_8940795(
-                        c_8940795.f_3562750 + this.m_5859138(string, this.f_7933263) / 3, c_8940795.f_8043674 + this.textRenderer.fontHeight
-                    )
+                    string, new BookEditScreen.C_8940795(c_8940795.f_3562750 + this.m_5859138(string, this.f_7933263) / 3, c_8940795.f_8043674 + 9)
                 );
                 if (j >= 0) {
                     this.f_7933263 = j;
@@ -529,14 +541,12 @@ public class BookEditScreen extends Screen {
                 BookEditScreen.C_8940795 c_8940795 = this.m_9988241(string6, this.f_7933263);
                 if (this.textRenderer.isBidirectional()) {
                     this.m_9963165(c_8940795);
-                    c_8940795.f_3562750 -= 4;
+                    c_8940795.f_3562750 = c_8940795.f_3562750 - 4;
                 }
 
                 this.m_1071094(c_8940795);
                 if (this.f_7933263 < string6.length()) {
-                    GuiElement.fill(
-                        c_8940795.f_3562750, c_8940795.f_8043674 - 1, c_8940795.f_3562750 + 1, c_8940795.f_8043674 + this.textRenderer.fontHeight, -16777216
-                    );
+                    GuiElement.fill(c_8940795.f_3562750, c_8940795.f_8043674 - 1, c_8940795.f_3562750 + 1, c_8940795.f_8043674 + 9, -16777216);
                 } else {
                     this.textRenderer.draw("_", c_8940795.f_3562750, c_8940795.f_8043674, 0);
                 }
@@ -569,11 +579,9 @@ public class BookEditScreen extends Screen {
             int k = this.textRenderer.m_8461406(string, 1, j, true);
             String string3 = string.substring(i, k);
             BookEditScreen.C_8940795 c_8940795 = this.m_9988241(string, i);
+            BookEditScreen.C_8940795 c_89407952 = new BookEditScreen.C_8940795(c_8940795.f_3562750, c_8940795.f_8043674 + 9);
 
-            for (BookEditScreen.C_8940795 c_89407952 = new BookEditScreen.C_8940795(c_8940795.f_3562750, c_8940795.f_8043674 + this.textRenderer.fontHeight);
-                !string2.isEmpty();
-                c_89407952.f_8043674 = c_89407952.f_8043674 + this.textRenderer.fontHeight
-            ) {
+            while (!string2.isEmpty()) {
                 int l = this.m_5211226(string3, 114 - c_8940795.f_3562750);
                 if (string2.length() <= l) {
                     c_89407952.f_3562750 = c_8940795.f_3562750 + this.m_6141797(string2);
@@ -590,7 +598,8 @@ public class BookEditScreen extends Screen {
                 c_89407952.f_3562750 = c_8940795.f_3562750 + this.m_6141797(string4 + " ");
                 this.m_8356062(c_8940795, c_89407952);
                 c_8940795.f_3562750 = 0;
-                c_8940795.f_8043674 = c_8940795.f_8043674 + this.textRenderer.fontHeight;
+                c_8940795.f_8043674 = c_8940795.f_8043674 + 9;
+                c_89407952.f_8043674 = c_89407952.f_8043674 + 9;
             }
         }
     }
@@ -648,7 +657,7 @@ public class BookEditScreen extends Screen {
                 break;
             }
 
-            c_8940795.f_8043674 = c_8940795.f_8043674 + this.textRenderer.fontHeight;
+            c_8940795.f_8043674 = c_8940795.f_8043674 + 9;
         }
 
         return c_8940795;
@@ -662,12 +671,12 @@ public class BookEditScreen extends Screen {
 
     private void m_0220640(BookEditScreen.C_8940795 c_8940795) {
         c_8940795.f_3562750 = c_8940795.f_3562750 - (this.width - 192) / 2 - 36;
-        c_8940795.f_8043674 -= 32;
+        c_8940795.f_8043674 = c_8940795.f_8043674 - 32;
     }
 
     private void m_1071094(BookEditScreen.C_8940795 c_8940795) {
         c_8940795.f_3562750 = c_8940795.f_3562750 + (this.width - 192) / 2 + 36;
-        c_8940795.f_8043674 += 32;
+        c_8940795.f_8043674 = c_8940795.f_8043674 + 32;
     }
 
     private int m_8079394(String string, int i) {
@@ -708,16 +717,16 @@ public class BookEditScreen extends Screen {
     }
 
     private int m_0559361(String string, BookEditScreen.C_8940795 c_8940795) {
-        int i = 16 * this.textRenderer.fontHeight;
+        int i = 16 * 9;
         if (c_8940795.f_8043674 > i) {
             return -1;
         }
 
         int j = Integer.MIN_VALUE;
-        int k = this.textRenderer.fontHeight;
+        int k = 9;
         int l = 0;
 
-        for (String string2 = string; !string2.isEmpty() && j < i; k += this.textRenderer.fontHeight) {
+        for (String string2 = string; !string2.isEmpty() && j < i; k += 9) {
             int m = this.m_5211226(string2, 114);
             if (m < string2.length()) {
                 String string3 = string2.substring(0, m);
@@ -793,8 +802,8 @@ public class BookEditScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     class C_8940795 {
-        int f_3562750;
-        int f_8043674;
+        private int f_3562750;
+        private int f_8043674;
 
         C_8940795() {
         }

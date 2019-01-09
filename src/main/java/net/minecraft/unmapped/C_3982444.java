@@ -315,8 +315,8 @@ public class C_3982444 {
     }
 
     static class C_1075720 implements C_3982444.C_6431897 {
-        public ItemStack f_7075806;
-        public C_3982444.C_5184786 f_6592194;
+        public final ItemStack f_7075806;
+        public final C_3982444.C_5184786 f_6592194;
 
         public C_1075720(Block block, C_3982444.C_5184786 c_5184786) {
             this(new ItemStack(block), c_5184786);
@@ -353,10 +353,10 @@ public class C_3982444 {
     }
 
     static class C_1664881 implements C_3982444.C_6431897 {
-        public ItemStack f_4761245;
-        public C_3982444.C_5184786 f_2998444;
-        public ItemStack f_6514228;
-        public C_3982444.C_5184786 f_3185910;
+        public final ItemStack f_4761245;
+        public final C_3982444.C_5184786 f_2998444;
+        public final ItemStack f_6514228;
+        public final C_3982444.C_5184786 f_3185910;
 
         public C_1664881(ItemLike itemLike, C_3982444.C_5184786 c_5184786, Item item, C_3982444.C_5184786 c_51847862) {
             this.f_4761245 = new ItemStack(itemLike);
@@ -397,8 +397,8 @@ public class C_3982444 {
     }
 
     static class C_5184786 {
-        final int f_3984169;
-        final int f_1575262;
+        private final int f_3984169;
+        private final int f_1575262;
 
         public C_5184786(int i, int j) {
             this.f_3984169 = i;
@@ -414,8 +414,8 @@ public class C_3982444 {
     }
 
     static class C_5936683 implements C_3982444.C_6431897 {
-        public ItemStack f_5152542;
-        public C_3982444.C_5184786 f_7635835;
+        public final ItemStack f_5152542;
+        public final C_3982444.C_5184786 f_7635835;
 
         public C_5936683(Item item, C_3982444.C_5184786 c_5184786) {
             this.f_5152542 = new ItemStack(item);
@@ -441,9 +441,9 @@ public class C_3982444 {
     }
 
     static class C_6453942 implements C_3982444.C_6431897 {
-        public C_3982444.C_5184786 f_1853426;
-        public String f_4401790;
-        public MapDecoration.Type f_7961921;
+        public final C_3982444.C_5184786 f_1853426;
+        public final String f_4401790;
+        public final MapDecoration.Type f_7961921;
 
         public C_6453942(C_3982444.C_5184786 c_5184786, String string, MapDecoration.Type type) {
             this.f_1853426 = c_5184786;
@@ -470,8 +470,8 @@ public class C_3982444 {
     }
 
     static class C_7306513 implements C_3982444.C_6431897 {
-        public Item f_1449511;
-        public C_3982444.C_5184786 f_0186647;
+        public final Item f_1449511;
+        public final C_3982444.C_5184786 f_0186647;
 
         public C_7306513(ItemLike itemLike, C_3982444.C_5184786 c_5184786) {
             this.f_1449511 = itemLike.asItem();

@@ -321,7 +321,7 @@ public class C_1585647 extends Schema {
         return dynamic.update(
                 "tag",
                 dynamic2 -> dynamic2.update("BlockEntityTag", dynamic2x -> {
-                        String stringxx = dynamic.getString("id");
+                        String stringxx = dynamic.get("id").asString("");
                         String string2 = map.get(NamespacedSchema.ensureNamespaced(stringxx));
                         if (string2 == null) {
                             f_3108957.warn("Unable to resolve BlockEntity for ItemStack: {}", stringxx);
@@ -333,7 +333,7 @@ public class C_1585647 extends Schema {
                     .update(
                         "EntityTag",
                         dynamic2x -> {
-                            String string2 = dynamic.getString("id");
+                            String string2 = dynamic.get("id").asString("");
                             return Objects.equals(NamespacedSchema.ensureNamespaced(string2), "minecraft:armor_stand")
                                 ? dynamic2x.set("id", dynamic.createString(string))
                                 : dynamic2x;

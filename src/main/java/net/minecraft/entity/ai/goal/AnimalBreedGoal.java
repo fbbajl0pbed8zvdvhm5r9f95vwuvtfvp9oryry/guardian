@@ -15,7 +15,7 @@ import net.minecraft.world.World;
 public class AnimalBreedGoal extends Goal {
     protected final AnimalEntity animal;
     private final Class<? extends AnimalEntity> animalClass;
-    protected World world;
+    protected final World world;
     protected AnimalEntity mate;
     private int breedTimer;
     private final double speedModifier;

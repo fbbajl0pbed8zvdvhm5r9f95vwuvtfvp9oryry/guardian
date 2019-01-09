@@ -13,30 +13,22 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.SelectTradeC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
-import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
-import net.minecraft.world.village.trade.Trader;
 
 @Environment(EnvType.CLIENT)
-public class VillagerScreen extends InventoryMenuScreen {
+public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/villager.png");
-    private final Trader trader;
     private VillagerScreen.PaginationButton buttonForward;
     private VillagerScreen.PaginationButton buttonBack;
     private int currentPage;
-    private final Text name;
-    private final PlayerInventory f_5877378;
 
-    public VillagerScreen(PlayerInventory playerInventory, Trader trader, World world) {
-        super(new TraderMenu(playerInventory, trader, world));
-        this.trader = trader;
-        this.name = trader.getDisplayName();
-        this.f_5877378 = playerInventory;
+    public VillagerScreen(TraderMenu traderMenu, PlayerInventory playerInventory, Text text) {
+        super(traderMenu, playerInventory, text);
     }
 
     private void m_8591688() {
-        ((TraderMenu)this.menu).setRecipeIndex(this.currentPage);
+        this.menu.setRecipeIndex(this.currentPage);
         this.minecraft.getNetworkHandler().sendPacket(new SelectTradeC2SPacket(this.currentPage));
     }
 
@@ -49,7 +41,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             @Override
             public void click(double d, double e) {
                 VillagerScreen.this.currentPage++;
-                TradeOffers tradeOffers = VillagerScreen.this.trader.getOffers();
+                TradeOffers tradeOffers = VillagerScreen.this.menu.m_5281913();
                 if (tradeOffers != null && VillagerScreen.this.currentPage >= tradeOffers.size()) {
                     VillagerScreen.this.currentPage = tradeOffers.size() - 1;
                 }
@@ -74,15 +66,15 @@ public class VillagerScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int i, int j) {
-        String string = this.name.getFormattedString();
+        String string = this.f_5314249.getFormattedString();
         this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6.0F, 4210752);
-        this.textRenderer.draw(this.f_5877378.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
     public void tick() {
         super.tick();
-        TradeOffers tradeOffers = this.trader.getOffers();
+        TradeOffers tradeOffers = this.menu.m_5281913();
         this.buttonForward.active = this.currentPage < tradeOffers.size() - 1;
         this.buttonBack.active = this.currentPage > 0;
     }
@@ -94,7 +86,7 @@ public class VillagerScreen extends InventoryMenuScreen {
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        TradeOffers tradeOffers = this.trader.getOffers();
+        TradeOffers tradeOffers = this.menu.m_5281913();
         if (!tradeOffers.isEmpty()) {
             int m = this.currentPage;
             if (m < 0 || m >= tradeOffers.size()) {
@@ -116,7 +108,7 @@ public class VillagerScreen extends InventoryMenuScreen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         super.render(i, j, f);
-        TradeOffers tradeOffers = this.trader.getOffers();
+        TradeOffers tradeOffers = this.menu.m_5281913();
         if (!tradeOffers.isEmpty()) {
             int k = (this.width - this.backgroundWidth) / 2;
             int l = (this.height - this.backgroundHeight) / 2;
@@ -160,10 +152,6 @@ public class VillagerScreen extends InventoryMenuScreen {
         }
 
         this.renderTooltip(i, j);
-    }
-
-    public Trader getTrader() {
-        return this.trader;
     }
 
     @Environment(EnvType.CLIENT)

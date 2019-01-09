@@ -37,10 +37,10 @@ public class CountRangeDecoratorConfiguration implements DecoratorConfiguration 
     }
 
     public static CountRangeDecoratorConfiguration m_8141887(Dynamic<?> dynamic) {
-        int i = dynamic.getInt("count", 0);
-        int j = dynamic.getInt("bottom_offset", 0);
-        int k = dynamic.getInt("top_offset", 0);
-        int l = dynamic.getInt("maximum", 0);
+        int i = dynamic.get("count").asInt(0);
+        int j = dynamic.get("bottom_offset").asInt(0);
+        int k = dynamic.get("top_offset").asInt(0);
+        int l = dynamic.get("maximum").asInt(0);
         return new CountRangeDecoratorConfiguration(i, j, k, l);
     }
 }

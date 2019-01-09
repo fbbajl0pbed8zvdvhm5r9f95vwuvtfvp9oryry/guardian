@@ -32,7 +32,7 @@ public class C_6121871 extends DataFix {
                     dynamic -> dynamic.update(
                         "display",
                         dynamicx -> dynamicx.update(
-                            "Lore", dynamicxx -> DataFixUtils.orElse(dynamicxx.getStream().map(C_6121871::m_4158745).map(dynamicxx::createList), dynamicxx)
+                            "Lore", dynamicxx -> DataFixUtils.orElse(dynamicxx.asStreamOpt().map(C_6121871::m_4158745).map(dynamicxx::createList), dynamicxx)
                         )
                     )
                 )
@@ -41,7 +41,7 @@ public class C_6121871 extends DataFix {
     }
 
     private static <T> Stream<Dynamic<T>> m_4158745(Stream<Dynamic<T>> stream) {
-        return stream.map(dynamic -> DataFixUtils.orElse(dynamic.getStringValue().map(C_6121871::m_0812004).map(dynamic::createString), dynamic));
+        return stream.map(dynamic -> DataFixUtils.orElse(dynamic.asString().map(C_6121871::m_0812004).map(dynamic::createString), dynamic));
     }
 
     private static String m_0812004(String string) {

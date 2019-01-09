@@ -486,7 +486,7 @@ public class Village {
     }
 
     class Attacker {
-        public LivingEntity attacker;
+        public final LivingEntity attacker;
         public int lastUpdateTick;
 
         Attacker(LivingEntity livingEntity, int i) {

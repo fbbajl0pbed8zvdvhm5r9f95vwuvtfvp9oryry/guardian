@@ -15,7 +15,7 @@ public class ZombieSplitFix extends C_5079365 {
     protected Pair<String, Dynamic<?>> m_1505701(String string, Dynamic<?> dynamic) {
         if (Objects.equals("Zombie", string)) {
             String string2 = "Zombie";
-            int i = dynamic.getInt("ZombieType");
+            int i = dynamic.get("ZombieType").asInt(0);
             switch (i) {
                 case 0:
                 default:

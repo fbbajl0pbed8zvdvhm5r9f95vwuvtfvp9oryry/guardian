@@ -17,27 +17,62 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.unmapped.C_1533903;
+import net.minecraft.unmapped.C_3324779;
+import net.minecraft.unmapped.C_3432227;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public abstract class InventoryMenu {
-    public DefaultedList<ItemStack> items = DefaultedList.ofNull();
-    public List<InventorySlot> slots = Lists.newArrayList();
-    public int networkId;
+    private final DefaultedList<ItemStack> items = DefaultedList.ofNull();
+    public final List<InventorySlot> slots = Lists.newArrayList();
+    private final List<C_3324779> f_7240967 = Lists.newArrayList();
+    public final int networkId;
     @Environment(EnvType.CLIENT)
     private short nextInteractionId;
     private int clickDragMode = -1;
     private int clickDragStage;
     private final Set<InventorySlot> clickDragSlots = Sets.newHashSet();
-    protected List<InventoryMenuListener> listeners = Lists.newArrayList();
+    private final List<InventoryMenuListener> listeners = Lists.newArrayList();
     private final Set<PlayerEntity> restrictedPlayers = Sets.newHashSet();
+
+    public InventoryMenu(int i) {
+        this.networkId = i;
+    }
+
+    public abstract C_1533903<?> m_1934261();
+
+    protected static void m_0878875(Inventory inventory, int i) {
+        int j = inventory.getSize();
+        if (j < i) {
+            throw new IllegalArgumentException("Container size " + j + " is smaller than expected " + i);
+        }
+    }
+
+    protected static void m_3168897(C_3432227 c_3432227, int i) {
+        int j = c_3432227.m_7275924();
+        if (j < i) {
+            throw new IllegalArgumentException("Container data count " + j + " is smaller than expected " + i);
+        }
+    }
 
     protected InventorySlot addSlot(InventorySlot inventorySlot) {
         inventorySlot.index = this.slots.size();
         this.slots.add(inventorySlot);
         this.items.add(ItemStack.EMPTY);
         return inventorySlot;
+    }
+
+    protected C_3324779 m_8033608(C_3324779 c_3324779) {
+        this.f_7240967.add(c_3324779);
+        return c_3324779;
+    }
+
+    protected void m_0778704(C_3432227 c_3432227) {
+        for (int i = 0; i < c_3432227.m_7275924(); i++) {
+            this.m_8033608(C_3324779.m_9581220(c_3432227, i));
+        }
     }
 
     public void addListener(InventoryMenuListener inventoryMenuListener) {
@@ -73,8 +108,17 @@ public abstract class InventoryMenu {
                 itemStack2 = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
                 this.items.set(i, itemStack2);
 
-                for (int j = 0; j < this.listeners.size(); j++) {
-                    this.listeners.get(j).onSlotChanged(this, i, itemStack2);
+                for (InventoryMenuListener inventoryMenuListener : this.listeners) {
+                    inventoryMenuListener.onSlotChanged(this, i, itemStack2);
+                }
+            }
+        }
+
+        for (int j = 0; j < this.f_7240967.size(); j++) {
+            C_3324779 c_3324779 = this.f_7240967.get(j);
+            if (c_3324779.m_8223575()) {
+                for (InventoryMenuListener inventoryMenuListener2 : this.listeners) {
+                    inventoryMenuListener2.onDataChanged(this, j, c_3324779.m_9095741());
                 }
             }
         }
@@ -385,6 +429,7 @@ public abstract class InventoryMenu {
     }
 
     public void setData(int i, int j) {
+        this.f_7240967.get(i).m_0562644(j);
     }
 
     public boolean isSynced(PlayerEntity playerEntity) {

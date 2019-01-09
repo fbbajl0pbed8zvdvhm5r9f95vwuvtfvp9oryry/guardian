@@ -63,11 +63,11 @@ public class C_5121313 {
     }
 
     public static <T> C_5121313 m_5614208(Dynamic<T> dynamic) {
-        Dynamic<T> dynamic2 = dynamic.get("input_predicate").orElse(dynamic.emptyMap());
-        Dynamic<T> dynamic3 = dynamic.get("location_predicate").orElse(dynamic.emptyMap());
+        Dynamic<T> dynamic2 = dynamic.get("input_predicate").orElseEmptyMap();
+        Dynamic<T> dynamic3 = dynamic.get("location_predicate").orElseEmptyMap();
         C_9760061 c_9760061 = C_6023402.m_4300857(dynamic2, Registry.f_9533145, "predicate_type", C_3214853.f_0104300);
         C_9760061 c_97600612 = C_6023402.m_4300857(dynamic3, Registry.f_9533145, "predicate_type", C_3214853.f_0104300);
-        BlockState blockState = BlockState.m_3594061(dynamic.get("output_state").orElse(dynamic.emptyMap()));
+        BlockState blockState = BlockState.m_3594061(dynamic.get("output_state").orElseEmptyMap());
         NbtCompound nbtCompound = (NbtCompound)dynamic.get("output_nbt").map(dynamicx -> dynamicx.convert(NbtOps.INSTANCE).getValue()).orElse(null);
         return new C_5121313(c_9760061, c_97600612, blockState, nbtCompound);
     }

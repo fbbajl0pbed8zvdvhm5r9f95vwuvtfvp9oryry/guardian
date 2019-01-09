@@ -15,7 +15,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class SelectWorldScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
-    protected Screen parent;
+    protected final Screen parent;
     protected String title = "Select world";
     private String tooltip;
     private ButtonWidget deleteWorldButton;

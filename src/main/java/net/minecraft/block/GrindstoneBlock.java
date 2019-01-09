@@ -6,13 +6,12 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.AttachFace;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.inventory.menu.MenuProvider;
+import net.minecraft.inventory.menu.EmptyMenuProvider;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.state.StateDefinition;
-import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_2273071;
+import net.minecraft.unmapped.C_3672670;
 import net.minecraft.unmapped.C_5741807;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -86,6 +85,7 @@ public class GrindstoneBlock extends FaceAttachedHorizontalFacingBlock {
     public static final VoxelShape f_2125051 = VoxelShapes.or(f_8198411, f_1585934);
     public static final VoxelShape f_8796495 = VoxelShapes.or(f_0009267, f_2125051);
     public static final VoxelShape f_9572016 = VoxelShapes.or(f_8796495, Block.block(2.0, 0.0, 4.0, 14.0, 12.0, 12.0));
+    private static final TranslatableText f_0459927 = new TranslatableText("container.grindstone_title");
 
     protected GrindstoneBlock(Block.Properties properties) {
         super(properties);
@@ -156,11 +156,13 @@ public class GrindstoneBlock extends FaceAttachedHorizontalFacingBlock {
         float g,
         float h
     ) {
-        if (!world.isClient) {
-            playerEntity.openMenu(new GrindstoneBlock.C_2868073(world, blockPos));
-        }
-
+        playerEntity.m_4386806(blockState.m_6834596(world, blockPos));
         return true;
+    }
+
+    @Override
+    public NamedMenuProvider m_3798062(BlockState blockState, World world, BlockPos blockPos) {
+        return new EmptyMenuProvider((i, playerInventory, playerEntity) -> new C_5741807(i, playerInventory, C_3672670.m_4648850(world, blockPos)), f_0459927);
     }
 
     @Override
@@ -176,31 +178,6 @@ public class GrindstoneBlock extends FaceAttachedHorizontalFacingBlock {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, FACE);
-    }
-
-    public static class C_2868073 implements MenuProvider {
-        private final World f_4477608;
-        private final BlockPos f_6779449;
-
-        public C_2868073(World world, BlockPos blockPos) {
-            this.f_4477608 = world;
-            this.f_6779449 = blockPos;
-        }
-
-        @Override
-        public Text getName() {
-            return new TranslatableText(Blocks.GRINDSTONE.getTranslationKey());
-        }
-
-        @Override
-        public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-            return new C_5741807(playerInventory, this.f_4477608, this.f_6779449);
-        }
-
-        @Override
-        public String getMenuType() {
-            return "minecraft:grindstone";
-        }
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -12,11 +13,17 @@ import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.inventory.menu.EmptyMenuProvider;
+import net.minecraft.inventory.menu.EnchantingTableMenu;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_3672670;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
 
 public class EnchantingTableBlock extends BlockWithBlockEntity {
@@ -97,12 +104,22 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
             return true;
         }
 
+        playerEntity.m_4386806(blockState.m_6834596(world, blockPos));
+        return true;
+    }
+
+    @Nullable
+    @Override
+    public NamedMenuProvider m_3798062(BlockState blockState, World world, BlockPos blockPos) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof EnchantingTableBlockEntity) {
-            playerEntity.openMenu((EnchantingTableBlockEntity)blockEntity);
+            Text text = ((Nameable)blockEntity).getDisplayName();
+            return new EmptyMenuProvider(
+                (i, playerInventory, playerEntity) -> new EnchantingTableMenu(i, playerInventory, C_3672670.m_4648850(world, blockPos)), text
+            );
+        } else {
+            return null;
         }
-
-        return true;
     }
 
     @Override

@@ -10,7 +10,7 @@ import net.minecraft.entity.living.mob.IronGolemEntity;
 public class IronGolemModel<T extends IronGolemEntity> extends Model<T> {
     private final ModelPart head;
     private final ModelPart body;
-    public ModelPart rightArm;
+    public final ModelPart rightArm;
     private final ModelPart leftArm;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;

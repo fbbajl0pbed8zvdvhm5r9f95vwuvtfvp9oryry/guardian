@@ -13,7 +13,7 @@ public abstract class GiantTreeFeature<T extends Configuration> extends Abstract
     protected final int baseHeight;
     protected final BlockState log;
     protected final BlockState leaves;
-    protected int bonusHeight;
+    protected final int bonusHeight;
 
     public GiantTreeFeature(Function<Dynamic<?>, ? extends T> function, boolean bl, int i, int j, BlockState blockState, BlockState blockState2) {
         super(function, bl);

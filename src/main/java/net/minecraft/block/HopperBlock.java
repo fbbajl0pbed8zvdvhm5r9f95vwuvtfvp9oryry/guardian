@@ -102,7 +102,7 @@ public class HopperBlock extends BlockWithBlockEntity {
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof HopperBlockEntity) {
-                ((HopperBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
+                ((HopperBlockEntity)blockEntity).m_9439416(itemStack.getHoverName());
             }
         }
     }
@@ -137,7 +137,7 @@ public class HopperBlock extends BlockWithBlockEntity {
 
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof HopperBlockEntity) {
-            playerEntity.openChestMenu((HopperBlockEntity)blockEntity);
+            playerEntity.m_4386806((HopperBlockEntity)blockEntity);
             playerEntity.incrementStat(Stats.HOPPERS_INSPECTED);
         }
 

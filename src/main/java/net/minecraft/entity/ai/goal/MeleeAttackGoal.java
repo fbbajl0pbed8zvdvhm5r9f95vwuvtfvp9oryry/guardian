@@ -8,7 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 
 public class MeleeAttackGoal extends Goal {
-    protected PathFinderMobEntity entity;
+    protected final PathFinderMobEntity entity;
     protected int attackCooldown;
     private final double speed;
     private final boolean pauseWhenMobIdle;

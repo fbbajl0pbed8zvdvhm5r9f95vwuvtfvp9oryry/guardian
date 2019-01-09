@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -20,11 +21,12 @@ public class InventoryUtils {
 
     private static void dropItems(World world, double d, double e, double f, Inventory inventory) {
         for (int i = 0; i < inventory.getSize(); i++) {
-            ItemStack itemStack = inventory.getItem(i);
-            if (!itemStack.isEmpty()) {
-                dropItem(world, d, e, f, itemStack);
-            }
+            dropItem(world, d, e, f, inventory.getItem(i));
         }
+    }
+
+    public static void m_0306494(World world, BlockPos blockPos, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.forEach(itemStack -> dropItem(world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack));
     }
 
     public static void dropItem(World world, double d, double e, double f, ItemStack itemStack) {

@@ -363,12 +363,16 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     && pathBlockingType2 != PathBlockingType.LAVA
                 ? PathBlockingType.WALKABLE
                 : PathBlockingType.OPEN;
-            if (pathBlockingType2 == PathBlockingType.DAMAGE_FIRE || block == Blocks.MAGMA) {
+            if (pathBlockingType2 == PathBlockingType.DAMAGE_FIRE || block == Blocks.MAGMA || block == Blocks.CAMPFIRE) {
                 pathBlockingType = PathBlockingType.DAMAGE_FIRE;
             }
 
             if (pathBlockingType2 == PathBlockingType.DAMAGE_CACTUS) {
                 pathBlockingType = PathBlockingType.DAMAGE_CACTUS;
+            }
+
+            if (pathBlockingType2 == PathBlockingType.DAMAGE_OTHER) {
+                pathBlockingType = PathBlockingType.DAMAGE_OTHER;
             }
         }
 

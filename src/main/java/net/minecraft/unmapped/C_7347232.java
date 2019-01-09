@@ -27,12 +27,12 @@ public class C_7347232 extends DataFix {
     }
 
     private static <T> Dynamic<T> m_9006166(Dynamic<T> dynamic) {
-        return dynamic.getStream().map(C_7347232::m_4445110).map(dynamic::createList).orElse(dynamic);
+        return dynamic.asStreamOpt().map(C_7347232::m_4445110).map(dynamic::createList).orElse(dynamic);
     }
 
     private static Stream<? extends Dynamic<?>> m_4445110(Stream<? extends Dynamic<?>> stream) {
         return stream.map(dynamic -> {
-            String string = dynamic.getString("id");
+            String string = dynamic.get("id").asString("");
             if ("ViF".equals(string)) {
                 return m_4421839((Dynamic<?>)dynamic);
             } else {
@@ -54,9 +54,7 @@ public class C_7347232 extends DataFix {
     }
 
     private static <T> Dynamic<T> m_8868969(Dynamic<T> dynamic, String string) {
-        return dynamic.get(string).flatMap(Dynamic::getNumberValue).isPresent()
-            ? dynamic.set(string, C_2770879.m_4384087(dynamic.getInt(string) << 4))
-            : dynamic;
+        return dynamic.get(string).asNumber().isPresent() ? dynamic.set(string, C_2770879.m_4384087(dynamic.get(string).asInt(0) << 4)) : dynamic;
     }
 }
 

@@ -12,7 +12,7 @@ import net.minecraft.client.render.TextRenderer;
 public class LabelWidget extends GuiElement implements GuiEventListener {
     protected int width;
     protected int height;
-    public int x;
+    public final int x;
     public int y;
     private final List<String> text;
     private boolean centered;

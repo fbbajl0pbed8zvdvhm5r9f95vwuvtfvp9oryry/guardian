@@ -6,9 +6,9 @@ import net.minecraft.world.gen.noise.SimplexNoise;
 
 public final class C_5077341 {
     private final byte[] f_6566948;
-    public double f_7426879;
-    public double f_6671886;
-    public double f_3925128;
+    public final double f_7426879;
+    public final double f_6671886;
+    public final double f_3925128;
 
     public C_5077341(Random random) {
         this.f_7426879 = random.nextDouble() * 256.0;

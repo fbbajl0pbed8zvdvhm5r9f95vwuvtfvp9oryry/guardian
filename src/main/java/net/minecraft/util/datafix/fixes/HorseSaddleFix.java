@@ -23,7 +23,7 @@ public class HorseSaddleFix extends C_6128795 {
         OpticFinder<?> opticFinder2 = DSL.fieldFinder("SaddleItem", type);
         Optional<? extends Typed<?>> optional = typed.getOptionalTyped(opticFinder2);
         Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-        if (!optional.isPresent() && dynamic.getBoolean("Saddle")) {
+        if (!optional.isPresent() && dynamic.get("Saddle").asBoolean(false)) {
             Typed<?> typed2 = type.pointTyped(typed.getOps()).orElseThrow(IllegalStateException::new);
             typed2 = typed2.set(opticFinder, Pair.of(TypeReferences.ITEM_NAME.typeName(), "minecraft:saddle"));
             Dynamic<?> dynamic2 = dynamic.emptyMap();

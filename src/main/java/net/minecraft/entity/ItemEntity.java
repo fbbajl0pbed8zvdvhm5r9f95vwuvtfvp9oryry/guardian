@@ -31,7 +31,7 @@ public class ItemEntity extends Entity {
     private int health = 5;
     private UUID thrower;
     private UUID owner;
-    public float bobOffset = (float)(Math.random() * Math.PI * 2.0);
+    public final float bobOffset = (float)(Math.random() * Math.PI * 2.0);
 
     public ItemEntity(World world) {
         super(EntityType.ITEM, world);

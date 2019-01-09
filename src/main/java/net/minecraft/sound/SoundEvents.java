@@ -60,6 +60,8 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_BLAZE_SHOOT = m_5166394("entity.blaze.shoot");
     public static final SoundEvent ENTITY_BOAT_PADDLE_LAND = m_5166394("entity.boat.paddle_land");
     public static final SoundEvent ENTITY_BOAT_PADDLE_WATER = m_5166394("entity.boat.paddle_water");
+    public static final SoundEvent f_7289514 = m_5166394("item.book.page_turn");
+    public static final SoundEvent f_8664451 = m_5166394("item.book.put");
     public static final SoundEvent ENTITY_BOBBER_RETRIEVE = m_5166394("entity.fishing_bobber.retrieve");
     public static final SoundEvent ENTITY_BOBBER_SPLASH = m_5166394("entity.fishing_bobber.splash");
     public static final SoundEvent ENTITY_BOBBER_THROW = m_5166394("entity.fishing_bobber.throw");
@@ -78,6 +80,7 @@ public class SoundEvents {
     public static final SoundEvent ITEM_BUCKET_FILL = m_5166394("item.bucket.fill");
     public static final SoundEvent ITEM_BUCKET_FILL_FISH = m_5166394("item.bucket.fill_fish");
     public static final SoundEvent ITEM_BUCKET_FILL_LAVA = m_5166394("item.bucket.fill_lava");
+    public static final SoundEvent f_4302818 = m_5166394("block.campfire.crackle");
     public static final SoundEvent ENTITY_CAT_AMBIENT = m_5166394("entity.cat.ambient");
     public static final SoundEvent f_2363783 = m_5166394("entity.cat.stray_ambient");
     public static final SoundEvent ENTITY_CAT_DEATH = m_5166394("entity.cat.death");
@@ -639,6 +642,7 @@ public class SoundEvents {
     public static final SoundEvent UI_BUTTON_CLICK = m_5166394("ui.button.click");
     public static final SoundEvent f_6290860 = m_5166394("ui.loom.select_pattern");
     public static final SoundEvent f_8177619 = m_5166394("ui.loom.take_result");
+    public static final SoundEvent f_3013288 = m_5166394("ui.cartography_table.take_result");
     public static final SoundEvent UI_TOAST_CHALLENGE_COMPLETE = m_5166394("ui.toast.challenge_complete");
     public static final SoundEvent UI_TOAST_IN = m_5166394("ui.toast.in");
     public static final SoundEvent UI_TOAST_OUT = m_5166394("ui.toast.out");

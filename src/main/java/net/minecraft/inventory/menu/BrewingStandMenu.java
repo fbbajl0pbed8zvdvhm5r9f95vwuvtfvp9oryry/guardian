@@ -1,9 +1,12 @@
 package net.minecraft.inventory.menu;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -12,60 +15,46 @@ import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.unmapped.C_1533903;
+import net.minecraft.unmapped.C_3432227;
+import net.minecraft.unmapped.C_9609488;
 
 public class BrewingStandMenu extends InventoryMenu {
     private final Inventory inventory;
+    private final C_3432227 f_6331778;
     private final InventorySlot ingredientSlot;
-    private int timer;
-    private int fuel;
 
-    public BrewingStandMenu(PlayerInventory playerInventory, Inventory inventory) {
+    public BrewingStandMenu(int i, PlayerInventory playerInventory) {
+        this(i, playerInventory, new SimpleInventory(5), new C_9609488(2));
+    }
+
+    public BrewingStandMenu(int i, PlayerInventory playerInventory, Inventory inventory, C_3432227 c_3432227) {
+        super(i);
+        m_0878875(inventory, 5);
+        m_3168897(c_3432227, 2);
         this.inventory = inventory;
+        this.f_6331778 = c_3432227;
         this.addSlot(new BrewingStandMenu.PotionSlot(inventory, 0, 56, 51));
         this.addSlot(new BrewingStandMenu.PotionSlot(inventory, 1, 79, 58));
         this.addSlot(new BrewingStandMenu.PotionSlot(inventory, 2, 102, 51));
         this.ingredientSlot = this.addSlot(new BrewingStandMenu.IngredientSlot(inventory, 3, 79, 17));
         this.addSlot(new BrewingStandMenu.FuelSlot(inventory, 4, 17, 17));
+        this.m_0778704(c_3432227);
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new InventorySlot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new InventorySlot(playerInventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new InventorySlot(playerInventory, k, 8 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new InventorySlot(playerInventory, l, 8 + l * 18, 142));
         }
     }
 
     @Override
-    public void addListener(InventoryMenuListener inventoryMenuListener) {
-        super.addListener(inventoryMenuListener);
-        inventoryMenuListener.updateData(this, this.inventory);
-    }
-
-    @Override
-    public void updateListeners() {
-        super.updateListeners();
-
-        for (int i = 0; i < this.listeners.size(); i++) {
-            InventoryMenuListener inventoryMenuListener = this.listeners.get(i);
-            if (this.timer != this.inventory.getData(0)) {
-                inventoryMenuListener.onDataChanged(this, 0, this.inventory.getData(0));
-            }
-
-            if (this.fuel != this.inventory.getData(1)) {
-                inventoryMenuListener.onDataChanged(this, 1, this.inventory.getData(1));
-            }
-        }
-
-        this.timer = this.inventory.getData(0);
-        this.fuel = this.inventory.getData(1);
-    }
-
-    @Override
-    public void setData(int i, int j) {
-        this.inventory.setData(i, j);
+    public C_1533903<BrewingStandMenu> m_1934261() {
+        return C_1533903.f_2404931;
     }
 
     @Override
@@ -126,6 +115,16 @@ public class BrewingStandMenu extends InventoryMenu {
         }
 
         return itemStack;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_4190824() {
+        return this.f_6331778.m_9543627(1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_9072201() {
+        return this.f_6331778.m_9543627(0);
     }
 
     static class FuelSlot extends InventorySlot {

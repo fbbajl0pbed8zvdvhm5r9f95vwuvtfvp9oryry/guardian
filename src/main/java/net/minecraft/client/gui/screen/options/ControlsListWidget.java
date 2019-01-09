@@ -69,12 +69,7 @@ public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_625
         public void render(int i, int j, int k, int l, boolean bl, float f) {
             ControlsListWidget.this.minecraft
                 .textRenderer
-                .draw(
-                    this.name,
-                    ControlsListWidget.this.minecraft.screen.width / 2 - this.nameWidth / 2,
-                    this.getY() + j - ControlsListWidget.this.minecraft.textRenderer.fontHeight - 1,
-                    16777215
-                );
+                .draw(this.name, ControlsListWidget.this.minecraft.screen.width / 2 - this.nameWidth / 2, this.getY() + j - 9 - 1, 16777215);
         }
     }
 
@@ -108,14 +103,7 @@ public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_625
             int m = this.getY();
             int n = this.getX();
             boolean bl2 = ControlsListWidget.this.parent.selectedKeyBinding == this.keyBinding;
-            ControlsListWidget.this.minecraft
-                .textRenderer
-                .draw(
-                    this.name,
-                    n + 90 - ControlsListWidget.this.maxKeyNameLength,
-                    m + j / 2 - ControlsListWidget.this.minecraft.textRenderer.fontHeight / 2,
-                    16777215
-                );
+            ControlsListWidget.this.minecraft.textRenderer.draw(this.name, n + 90 - ControlsListWidget.this.maxKeyNameLength, m + j / 2 - 9 / 2, 16777215);
             this.resetButton.x = n + 190;
             this.resetButton.y = m;
             this.resetButton.active = !this.keyBinding.isDefault();

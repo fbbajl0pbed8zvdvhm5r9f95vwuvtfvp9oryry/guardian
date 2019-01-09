@@ -1,7 +1,6 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Queues;
-import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
 import java.util.List;
 import java.util.Queue;
@@ -17,29 +16,47 @@ public interface C_3004225<T, F> {
 
     boolean m_1640009();
 
-    final class C_1872888<T> implements C_3004225<Pair<Integer, T>, T> {
-        private final List<Queue<T>> f_9794665;
+    final class C_0574021 implements Runnable {
+        private final int f_7328567;
+        private final Runnable f_3108506;
+
+        public C_0574021(int i, Runnable runnable) {
+            this.f_7328567 = i;
+            this.f_3108506 = runnable;
+        }
+
+        @Override
+        public void run() {
+            this.f_3108506.run();
+        }
+
+        public int m_3332106() {
+            return this.f_7328567;
+        }
+    }
+
+    final class C_1872888 implements C_3004225<C_3004225.C_0574021, Runnable> {
+        private final List<Queue<Runnable>> f_9794665;
 
         public C_1872888(int i) {
             this.f_9794665 = IntStream.range(0, i).mapToObj(ix -> Queues.newConcurrentLinkedQueue()).collect(Collectors.toList());
         }
 
         @Nullable
-        @Override
-        public T m_8647495() {
-            for (Queue<T> queue : this.f_9794665) {
-                T object = queue.poll();
-                if (object != null) {
-                    return object;
+        public Runnable m_8647495() {
+            for (Queue<Runnable> queue : this.f_9794665) {
+                Runnable runnable = queue.poll();
+                if (runnable != null) {
+                    return runnable;
                 }
             }
 
             return null;
         }
 
-        public boolean m_0658499(Pair<Integer, T> pair) {
-            int i = pair.getFirst();
-            this.f_9794665.get(i).add(pair.getSecond());
+        public boolean m_0658499(C_3004225.C_0574021 c_0574021) {
+            int i = c_0574021.m_3332106();
+            this.f_9794665.get(i).add(c_0574021);
             return true;
         }
 

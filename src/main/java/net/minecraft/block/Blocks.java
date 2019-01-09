@@ -1907,7 +1907,7 @@ public class Blocks {
         "fletching_table", new FletchingTableBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD))
     );
     public static final Block GRINDSTONE = register(
-        "grindstone", new GrindstoneBlock(Block.Properties.of(Material.ANVIL, MapColor.IRON).strength(5.0F, 1200.0F).sounds(BlockSounds.STONE))
+        "grindstone", new GrindstoneBlock(Block.Properties.of(Material.ANVIL, MapColor.IRON).strength(2.0F, 6.0F).sounds(BlockSounds.STONE))
     );
     public static final Block LECTERN = register("lectern", new LecternBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD)));
     public static final Block SMITHING_TABLE = register(
@@ -1920,6 +1920,10 @@ public class Blocks {
     );
     public static final Block SWEET_BERRY_BUSH = register(
         "sweet_berry_bush", new BerryBushBlock(Block.Properties.of(Material.PLANT).ticksRandomly().noCollision())
+    );
+    public static final Block CAMPFIRE = register(
+        "campfire",
+        new CampfireBlock(Block.Properties.of(Material.WOOD, MapColor.SPRUCE).strength(2.0F).sounds(BlockSounds.WOOD).lightLevel(9).ticksRandomly())
     );
     public static final Block STRUCTURE_BLOCK = register(
         "structure_block", new StructureBlock(Block.Properties.of(Material.IRON, MapColor.LIGHT_GRAY).strength(-1.0F, 3600000.0F).m_3557228())

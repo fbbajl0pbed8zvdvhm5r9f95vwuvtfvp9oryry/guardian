@@ -18,7 +18,7 @@ public class C_0093569 extends C_9760061 {
     }
 
     public <T> C_0093569(Dynamic<T> dynamic) {
-        this(BlockTags.getAll().get(new Identifier(dynamic.getString("tag"))));
+        this(BlockTags.getAll().get(new Identifier(dynamic.get("tag").asString(""))));
     }
 
     @Override

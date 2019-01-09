@@ -17,7 +17,7 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T> {
     private static final Identifier MINECART_LOCATION = new Identifier("textures/entity/minecart.png");
-    protected Model<T> model = new MinecartModel<>();
+    protected final Model<T> model = new MinecartModel<>();
 
     public MinecartRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);

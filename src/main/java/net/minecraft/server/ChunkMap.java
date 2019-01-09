@@ -5,12 +5,11 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import java.util.function.IntSupplier;
-import net.minecraft.unmapped.C_2369076;
 import net.minecraft.unmapped.C_4983465;
 import net.minecraft.unmapped.C_5079592;
 import net.minecraft.unmapped.C_5409725;
+import net.minecraft.unmapped.C_6600273;
 import net.minecraft.unmapped.C_6792903;
 import net.minecraft.unmapped.C_7154685;
 import net.minecraft.util.math.BlockPos;
@@ -28,21 +27,18 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
     private final C_7154685<Runnable> f_9636326;
     private final ObjectList<Pair<ChunkMap.C_3698642, Runnable>> f_0529670 = new ObjectArrayList<>();
     private final C_6792903 f_7211200;
-    private final C_5409725 f_3876234;
-    private final C_7154685<Runnable> f_6834561;
+    private final C_6600273<C_5409725.C_6769437<Runnable>> f_6834561;
     private volatile int f_2235607 = 5;
 
-    public ChunkMap(C_4983465 c_4983465, C_6792903 c_6792903, boolean bl, Executor executor, C_5409725 c_5409725, C_7154685<Runnable> c_7154685) {
+    public ChunkMap(C_4983465 c_4983465, C_6792903 c_6792903, boolean bl, C_7154685<Runnable> c_7154685, C_6600273<C_5409725.C_6769437<Runnable>> c_6600273) {
         super(c_4983465, true, bl);
         this.f_7211200 = c_6792903;
-        this.f_3876234 = c_5409725;
-        this.f_6834561 = c_7154685;
-        this.f_9636326 = C_7154685.m_6029101(executor, "lightWork");
+        this.f_6834561 = c_6600273;
+        this.f_9636326 = c_7154685;
     }
 
     @Override
     public void close() {
-        this.f_9636326.close();
     }
 
     @Override
@@ -76,16 +72,16 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
     }
 
     private void m_1924295(int i, int j, ChunkMap.C_3698642 c_3698642, Runnable runnable) {
-        this.m_7301876(i, j, () -> Math.min(this.f_7211200.m_7572405(ChunkPos.toLong(i, j)), C_2369076.f_9708739 - 1), c_3698642, runnable);
+        this.m_7301876(i, j, this.f_7211200.m_6736554(ChunkPos.toLong(i, j)), c_3698642, runnable);
     }
 
     private void m_7301876(int i, int j, IntSupplier intSupplier, ChunkMap.C_3698642 c_3698642, Runnable runnable) {
-        this.f_3876234.m_1783500(this.f_6834561, () -> this.f_9636326.m_6685206(() -> {
+        this.f_6834561.tell(C_5409725.m_8601513(() -> {
             this.f_0529670.add(Pair.of(c_3698642, runnable));
             if (this.f_0529670.size() >= this.f_2235607) {
                 this.m_9888070();
             }
-        }), new ChunkPos(i, j), intSupplier);
+        }, ChunkPos.toLong(i, j), intSupplier));
     }
 
     public CompletableFuture<ChunkAccess> m_9701677(ChunkAccess chunkAccess, int i, int j, boolean bl) {
@@ -107,12 +103,14 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
             if (!bl) {
                 chunkAccess.getLights().forEach(blockPos -> super.m_6088664(blockPos, chunkAccess.getBlockLight(blockPos)));
             }
+
+            chunkAccess.setUpdateHeightMaps(true);
         });
         return CompletableFuture.supplyAsync(() -> chunkAccess, runnable -> this.m_1924295(i, j, ChunkMap.C_3698642.f_2625626, runnable));
     }
 
     public void m_8792114() {
-        this.f_9636326.m_6685206(this::m_9888070);
+        this.f_9636326.tell(this::m_9888070);
     }
 
     private void m_9888070() {

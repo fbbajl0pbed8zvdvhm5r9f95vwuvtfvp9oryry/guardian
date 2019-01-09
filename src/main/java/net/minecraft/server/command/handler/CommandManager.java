@@ -89,6 +89,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_3122043;
+import net.minecraft.unmapped.C_4308054;
 import net.minecraft.unmapped.C_6818696;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -143,6 +144,7 @@ public class CommandManager {
         SummonCommand.register(this.dispatcher);
         TagCommand.register(this.dispatcher);
         TeamCommand.register(this.dispatcher);
+        C_4308054.m_6549951(this.dispatcher);
         TeleportCommand.register(this.dispatcher);
         TellRawCommand.register(this.dispatcher);
         TimeCommand.register(this.dispatcher);

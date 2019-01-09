@@ -44,11 +44,11 @@ public class C_6425454 {
 
     public static <T> C_6425454 m_1664420(Dynamic<T> dynamic) {
         return new C_6425454(
-            dynamic.getInt("source_x"),
-            dynamic.getInt("source_ground_y"),
-            dynamic.getInt("source_z"),
-            dynamic.getInt("delta_y"),
-            C_6553606.C_2272876.m_3308986(dynamic.getString("dest_proj"))
+            dynamic.get("source_x").asInt(0),
+            dynamic.get("source_ground_y").asInt(0),
+            dynamic.get("source_z").asInt(0),
+            dynamic.get("delta_y").asInt(0),
+            C_6553606.C_2272876.m_3308986(dynamic.get("dest_proj").asString(""))
         );
     }
 

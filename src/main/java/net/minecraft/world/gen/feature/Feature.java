@@ -18,7 +18,6 @@ import net.minecraft.unmapped.C_2799107;
 import net.minecraft.unmapped.C_2961955;
 import net.minecraft.unmapped.C_3146632;
 import net.minecraft.unmapped.C_4064999;
-import net.minecraft.unmapped.C_4541275;
 import net.minecraft.unmapped.C_5558078;
 import net.minecraft.unmapped.C_5683519;
 import net.minecraft.unmapped.C_7751682;
@@ -54,12 +53,10 @@ import net.minecraft.world.gen.structure.ShipwreckConfiguration;
 import net.minecraft.world.gen.structure.ShipwreckStructure;
 import net.minecraft.world.gen.structure.StrongholdStructure;
 import net.minecraft.world.gen.structure.StructureFeature;
-import net.minecraft.world.gen.structure.VillageConfiguration;
 import net.minecraft.world.gen.structure.VillageStructure;
 import net.minecraft.world.gen.structure.WithHutStructure;
 
 public abstract class Feature<FC extends Configuration> {
-    public static final StructureFeature<VillageConfiguration> VILLAGE = m_3423227("village", new VillageStructure(VillageConfiguration::m_9197552));
     public static final StructureFeature<C_8814697> f_1389645 = m_3423227("pillager_outpost", new C_9211513(C_8814697::m_7298334));
     public static final StructureFeature<MineshaftConfiguration> MINESHAFT = m_3423227("mineshaft", new MineshaftStructure(MineshaftConfiguration::m_4212176));
     public static final StructureFeature<FlowerConfiguration> MANSION = m_3423227("woodland_mansion", new MansionStructure(FlowerConfiguration::m_4910389));
@@ -82,7 +79,7 @@ public abstract class Feature<FC extends Configuration> {
     public static final StructureFeature<BuriedTreasureConfiguration> BURIED_TREASURE = m_3423227(
         "buried_treasure", new BuriedTreasureStructure(BuriedTreasureConfiguration::m_2041228)
     );
-    public static final StructureFeature<C_3146632> f_3430537 = m_3423227("new_village", new C_4541275(C_3146632::m_3483410));
+    public static final StructureFeature<C_3146632> VILLAGE = m_3423227("village", new VillageStructure(C_3146632::m_3483410));
     public static final Feature<FlowerConfiguration> LARGE_OAK_TREE = m_3423227("fancy_tree", new LargeOakTreeFeature(FlowerConfiguration::m_4910389, false));
     public static final Feature<FlowerConfiguration> BIRCH_TREE = m_3423227("birch_tree", new BirchTreeFeature(FlowerConfiguration::m_4910389, false, false));
     public static final Feature<FlowerConfiguration> SUPER_BIRCH_TREE = m_3423227(
@@ -198,7 +195,6 @@ public abstract class Feature<FC extends Configuration> {
     );
     public static final BonusChestFeature f_9129678 = m_3423227("bonus_chest", new BonusChestFeature(FlowerConfiguration::m_4910389));
     public static final BiMap<String, StructureFeature<?>> DEFAULT_SPAWN_ENTRIES = Utils.make(HashBiMap.create(), hashBiMap -> {
-        hashBiMap.put("Village".toLowerCase(Locale.ROOT), VILLAGE);
         hashBiMap.put("Pillager_Outpost".toLowerCase(Locale.ROOT), f_1389645);
         hashBiMap.put("Mineshaft".toLowerCase(Locale.ROOT), MINESHAFT);
         hashBiMap.put("Mansion".toLowerCase(Locale.ROOT), MANSION);
@@ -213,9 +209,9 @@ public abstract class Feature<FC extends Configuration> {
         hashBiMap.put("Fortress".toLowerCase(Locale.ROOT), FORTRESS);
         hashBiMap.put("EndCity".toLowerCase(Locale.ROOT), END_CITY);
         hashBiMap.put("Buried_Treasure".toLowerCase(Locale.ROOT), BURIED_TREASURE);
-        hashBiMap.put("New_Village".toLowerCase(Locale.ROOT), f_3430537);
+        hashBiMap.put("Village".toLowerCase(Locale.ROOT), VILLAGE);
     });
-    public static final List<StructureFeature<?>> f_8194079 = ImmutableList.of(f_1389645, f_3430537);
+    public static final List<StructureFeature<?>> f_8194079 = ImmutableList.of(f_1389645, VILLAGE);
     private final Function<Dynamic<?>, ? extends FC> f_7183920;
     protected final boolean notifyNeighbors;
 

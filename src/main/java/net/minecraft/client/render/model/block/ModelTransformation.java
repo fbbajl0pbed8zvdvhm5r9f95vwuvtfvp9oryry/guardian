@@ -49,10 +49,13 @@ public class ModelTransformation {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Serializer implements JsonDeserializer<ModelTransformation> {
+    public static class Serializer implements JsonDeserializer<ModelTransformation> {
         private static final Vector3f DEFAULT_ROTATION = new Vector3f(0.0F, 0.0F, 0.0F);
         private static final Vector3f DEFAULT_TRANSLATION = new Vector3f(0.0F, 0.0F, 0.0F);
         private static final Vector3f DEFAULT_SCALE = new Vector3f(1.0F, 1.0F, 1.0F);
+
+        protected Serializer() {
+        }
 
         public ModelTransformation deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();

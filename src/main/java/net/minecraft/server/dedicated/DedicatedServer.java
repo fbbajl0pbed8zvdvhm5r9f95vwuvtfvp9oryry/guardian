@@ -37,6 +37,7 @@ import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
+import net.minecraft.unmapped.C_4487387;
 import net.minecraft.unmapped.C_5804195;
 import net.minecraft.unmapped.C_7217989;
 import net.minecraft.util.DefaultedList;
@@ -61,7 +62,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     private QueryResponseHandler queryResponseHandler;
     private final Console console;
     private RconServer rconServer;
-    private C_5804195 f_4697789;
+    private final C_5804195 f_4697789;
     private GameMode defaultGameMode;
     @Nullable
     private DedicatedServerGui f_2982344;
@@ -73,7 +74,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         YggdrasilAuthenticationService yggdrasilAuthenticationService,
         MinecraftSessionService minecraftSessionService,
         GameProfileRepository gameProfileRepository,
-        GameProfileCache gameProfileCache
+        GameProfileCache gameProfileCache,
+        C_4487387 c_4487387
     ) {
         super(
             file,
@@ -83,7 +85,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             yggdrasilAuthenticationService,
             minecraftSessionService,
             gameProfileRepository,
-            gameProfileCache
+            gameProfileCache,
+            c_4487387
         );
         this.f_4697789 = c_5804195;
         this.console = new Console(this);

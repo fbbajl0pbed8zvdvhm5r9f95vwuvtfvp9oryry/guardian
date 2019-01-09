@@ -6,9 +6,9 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class Vertex {
-    public Vec3d pos;
-    public float u;
-    public float v;
+    public final Vec3d pos;
+    public final float u;
+    public final float v;
 
     public Vertex(float f, float g, float h, float i, float j) {
         this(new Vec3d(f, g, h), i, j);

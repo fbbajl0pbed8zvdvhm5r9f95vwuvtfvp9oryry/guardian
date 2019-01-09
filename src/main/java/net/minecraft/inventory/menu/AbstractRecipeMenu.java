@@ -5,7 +5,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.item.StackedContents;
 
-public abstract class AbstractRecipeMenu extends InventoryMenu {
+public abstract class AbstractRecipeMenu<T extends AbstractRecipeMenu<T>> extends InventoryMenu {
+    public AbstractRecipeMenu(int i) {
+        super(i);
+    }
+
     public abstract void populateRecipeFinder(StackedContents stackedContents);
 
     public abstract void clearCraftingSlots();

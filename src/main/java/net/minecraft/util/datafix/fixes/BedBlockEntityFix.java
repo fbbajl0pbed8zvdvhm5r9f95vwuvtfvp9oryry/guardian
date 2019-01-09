@@ -13,7 +13,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.List.ListType;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.datafixer.TypeReferences;
 
@@ -53,18 +53,15 @@ public class BedBlockEntityFix extends DataFix {
                 typed -> {
                     Typed<?> typed2 = typed.getTyped(opticFinder);
                     Dynamic<?> dynamic = typed2.get(DSL.remainderFinder());
-                    int ix = dynamic.getInt("xPos");
-                    int j = dynamic.getInt("zPos");
+                    int ix = dynamic.get("xPos").asInt(0);
+                    int j = dynamic.get("zPos").asInt(0);
                     List<TE> list = Lists.newArrayList(typed2.getOrCreate(opticFinder2));
-                    List<? extends Dynamic<?>> list2 = dynamic.get("Sections").flatMap(Dynamic::getStream).orElse(Stream.empty()).collect(Collectors.toList());
+                    List<? extends Dynamic<?>> list2 = dynamic.get("Sections").asList(Function.identity());
 
                     for (int k = 0; k < list2.size(); k++) {
                         Dynamic<?> dynamic2 = (Dynamic<?>)list2.get(k);
-                        int l = dynamic2.get("Y").flatMap(Dynamic::getNumberValue).orElse(0).intValue();
-                        Stream<Integer> stream = dynamic2.get("Blocks")
-                            .flatMap(Dynamic::getStream)
-                            .orElse(Stream.empty())
-                            .map(dynamicx -> dynamicx.getNumberValue().orElse(0).intValue());
+                        int l = dynamic2.get("Y").asInt(0);
+                        Stream<Integer> stream = dynamic2.get("Blocks").asStream().map(dynamicx -> dynamicx.asInt(0));
                         int m = 0;
 
                         for (int n : stream::iterator) {

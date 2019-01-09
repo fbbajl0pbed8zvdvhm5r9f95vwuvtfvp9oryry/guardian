@@ -141,7 +141,7 @@ public class EntityRenderDispatcher {
     private double offsetX;
     private double offsetY;
     private double offsetZ;
-    public TextureManager textureManager;
+    public final TextureManager textureManager;
     public World world;
     public Entity camera;
     public Entity targetEntity;

@@ -77,7 +77,7 @@ public class C_6752174 extends DataFix {
             "AdvancementsFix",
             this.getInputSchema().getType(TypeReferences.ADVANCEMENTS),
             typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.updateMapValues(pair -> {
-                String string = pair.getFirst().getStringValue().orElse("");
+                String string = pair.getFirst().asString("");
                 return pair.mapFirst(dynamic2 -> dynamic.createString(f_5693436.getOrDefault(string, string)));
             }))
         );

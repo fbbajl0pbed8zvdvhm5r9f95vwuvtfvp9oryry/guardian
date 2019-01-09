@@ -5,7 +5,6 @@ import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
 import com.mojang.datafixers.util.Pair;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Random;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
@@ -144,17 +143,15 @@ public interface FluidState extends State<FluidState> {
     static <T> FluidState m_5067797(Dynamic<T> dynamic) {
         Fluid fluid = Registry.FLUID
             .getOrDefault(new Identifier(dynamic.getElement("Name").flatMap(dynamic.getOps()::getStringValue).orElse("minecraft:empty")));
-        Optional<Map<Dynamic<T>, Dynamic<T>>> optional = dynamic.get("Properties").flatMap(Dynamic::getMapValues);
+        Map<String, String> map = dynamic.get("Properties").asMap(dynamicx -> dynamicx.asString(""), dynamicx -> dynamicx.asString(""));
         FluidState fluidState = fluid.defaultState();
-        if (optional.isPresent()) {
-            StateDefinition<Fluid, FluidState> stateDefinition = fluid.stateDefinition();
+        StateDefinition<Fluid, FluidState> stateDefinition = fluid.stateDefinition();
 
-            for (Entry<Dynamic<T>, Dynamic<T>> entry : optional.get().entrySet()) {
-                String string = entry.getKey().getStringValue().orElse("");
-                Property<?> property = stateDefinition.getProperty(string);
-                if (property != null) {
-                    fluidState = State.m_8419292(fluidState, property, string, dynamic.toString(), entry.getValue().getStringValue().orElse(""));
-                }
+        for (Entry<String, String> entry : map.entrySet()) {
+            String string = entry.getKey();
+            Property<?> property = stateDefinition.getProperty(string);
+            if (property != null) {
+                fluidState = State.m_8419292(fluidState, property, string, dynamic.toString(), entry.getValue());
             }
         }
 

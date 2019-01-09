@@ -6,15 +6,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FurnaceBlock;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RecipeInputProvider;
 import net.minecraft.crafting.recipe.RecipeUnlocker;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.Item;
@@ -27,7 +24,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
-import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_3432227;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Direction;
@@ -43,7 +40,45 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
     private int totalFuelTime;
     private int cookTime;
     private int totalCookTime;
-    protected Text customName;
+    protected final C_3432227 f_0458208 = new C_3432227() {
+        @Override
+        public int m_9543627(int i) {
+            switch (i) {
+                case 0:
+                    return FurnaceBlockEntity.this.fuelTime;
+                case 1:
+                    return FurnaceBlockEntity.this.totalFuelTime;
+                case 2:
+                    return FurnaceBlockEntity.this.cookTime;
+                case 3:
+                    return FurnaceBlockEntity.this.totalCookTime;
+                default:
+                    return 0;
+            }
+        }
+
+        @Override
+        public void m_4029398(int i, int j) {
+            switch (i) {
+                case 0:
+                    FurnaceBlockEntity.this.fuelTime = j;
+                    break;
+                case 1:
+                    FurnaceBlockEntity.this.totalFuelTime = j;
+                    break;
+                case 2:
+                    FurnaceBlockEntity.this.cookTime = j;
+                    break;
+                case 3:
+                    FurnaceBlockEntity.this.totalCookTime = j;
+            }
+        }
+
+        @Override
+        public int m_7275924() {
+            return 4;
+        }
+    };
     private final Map<Identifier, Integer> usedRecipes = Maps.newHashMap();
 
     protected FurnaceBlockEntity(BlockEntityType<?> blockEntityType) {
@@ -77,6 +112,7 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
         setFuelTime(map, Blocks.ACACIA_FENCE_GATE, 300);
         setFuelTime(map, Blocks.NOTE_BLOCK, 300);
         setFuelTime(map, Blocks.BOOKSHELF, 300);
+        setFuelTime(map, Blocks.LECTERN, 300);
         setFuelTime(map, Blocks.JUKEBOX, 300);
         setFuelTime(map, Blocks.CHEST, 300);
         setFuelTime(map, Blocks.TRAPPED_CHEST, 300);
@@ -105,6 +141,11 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
         setFuelTime(map, Blocks.BAMBOO, 50);
         setFuelTime(map, Blocks.DEADBUSH, 100);
         setFuelTime(map, Blocks.SCAFFOLDING, 50);
+        setFuelTime(map, Blocks.LOOM, 300);
+        setFuelTime(map, Blocks.BARREL, 300);
+        setFuelTime(map, Blocks.CARTOGRAPHY_TABLE, 300);
+        setFuelTime(map, Blocks.FLETCHING_TABLE, 300);
+        setFuelTime(map, Blocks.SMITHING_TABLE, 300);
         return map;
     }
 
@@ -120,11 +161,6 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
 
     private boolean hasFuel() {
         return this.fuelTime > 0;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static boolean isLit(Inventory inventory) {
-        return inventory.getData(0) > 0;
     }
 
     @Override
@@ -143,10 +179,6 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
             int k = nbtCompound.getInt("RecipeAmount" + j);
             this.usedRecipes.put(identifier, k);
         }
-
-        if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
-        }
     }
 
     @Override
@@ -163,10 +195,6 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
             nbtCompound.putString("RecipeLocation" + i, entry.getKey().toString());
             nbtCompound.putInt("RecipeAmount" + i, entry.getValue());
             i++;
-        }
-
-        if (this.customName != null) {
-            nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
         }
 
         return nbtCompound;
@@ -381,63 +409,8 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
     }
 
     @Override
-    public int getData(int i) {
-        switch (i) {
-            case 0:
-                return this.fuelTime;
-            case 1:
-                return this.totalFuelTime;
-            case 2:
-                return this.cookTime;
-            case 3:
-                return this.totalCookTime;
-            default:
-                return 0;
-        }
-    }
-
-    @Override
-    public void setData(int i, int j) {
-        switch (i) {
-            case 0:
-                this.fuelTime = j;
-                break;
-            case 1:
-                this.totalFuelTime = j;
-                break;
-            case 2:
-                this.cookTime = j;
-                break;
-            case 3:
-                this.totalCookTime = j;
-        }
-    }
-
-    @Override
-    public int getDataSize() {
-        return 4;
-    }
-
-    @Override
     public void clear() {
         this.inventory.clear();
-    }
-
-    @Override
-    public Text getName() {
-        return this.customName != null ? this.customName : this.m_2185983();
-    }
-
-    protected abstract Text m_2185983();
-
-    @Nullable
-    @Override
-    public Text getCustomName() {
-        return this.customName;
-    }
-
-    public void setCustomName(@Nullable Text text) {
-        this.customName = text;
     }
 
     @Override

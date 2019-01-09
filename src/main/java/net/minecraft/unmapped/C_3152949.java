@@ -48,8 +48,8 @@ public class C_3152949<FC extends Configuration> {
 
     public static <T> C_3152949<?> m_3680612(Dynamic<T> dynamic) {
         Feature<? extends Configuration> feature = (Feature<? extends Configuration>)Registry.f_3193097
-            .getOrDefault(new Identifier(dynamic.getString("name", "")));
-        return new C_3152949<>(feature, dynamic.get("config").orElseGet(dynamic::emptyMap));
+            .getOrDefault(new Identifier(dynamic.get("name").asString("")));
+        return new C_3152949<>(feature, dynamic.get("config").orElseEmptyMap());
     }
 }
 

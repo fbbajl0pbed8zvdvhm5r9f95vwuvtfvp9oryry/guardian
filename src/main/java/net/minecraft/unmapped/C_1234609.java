@@ -24,7 +24,7 @@ public class C_1234609 extends C_6128795 {
     }
 
     public Dynamic<?> m_9764192(Dynamic<?> dynamic) {
-        Optional<String> optional = dynamic.get("Motive").flatMap(Dynamic::getStringValue);
+        Optional<String> optional = dynamic.get("Motive").asString();
         if (optional.isPresent()) {
             String string = optional.get().toLowerCase(Locale.ROOT);
             return dynamic.set("Motive", dynamic.createString(new Identifier(f_2580903.getOrDefault(string, string)).toString()));

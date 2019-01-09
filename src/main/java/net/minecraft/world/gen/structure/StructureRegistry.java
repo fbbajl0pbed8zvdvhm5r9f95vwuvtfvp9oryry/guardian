@@ -19,7 +19,6 @@ import org.apache.logging.log4j.Logger;
 public class StructureRegistry {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final StructureFeature<?> f_7713891 = registerStart("Mineshaft", Feature.MINESHAFT);
-    public static final StructureFeature<?> f_5749948 = registerStart("Village", Feature.VILLAGE);
     public static final StructureFeature<?> f_7140916 = registerStart("Pillager_Outpost", Feature.f_1389645);
     public static final StructureFeature<?> f_5819595 = registerStart("Fortress", Feature.FORTRESS);
     public static final StructureFeature<?> f_2081823 = registerStart("Stronghold", Feature.STRONGHOLD);
@@ -33,7 +32,7 @@ public class StructureRegistry {
     public static final StructureFeature<?> f_9561822 = registerStart("Mansion", Feature.MANSION);
     public static final StructureFeature<?> f_2803863 = registerStart("Buried_Treasure", Feature.BURIED_TREASURE);
     public static final StructureFeature<?> f_0631728 = registerStart("Shipwreck", Feature.SHIPWRECK);
-    public static final StructureFeature<?> f_3070541 = registerStart("New_Village", Feature.f_3430537);
+    public static final StructureFeature<?> f_5749948 = registerStart("Village", Feature.VILLAGE);
 
     private static StructureFeature<?> registerStart(String string, StructureFeature<?> structureFeature) {
         return Registry.register(Registry.f_5714330, string.toLowerCase(Locale.ROOT), structureFeature);

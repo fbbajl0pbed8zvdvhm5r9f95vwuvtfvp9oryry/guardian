@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
-import java.util.stream.Stream;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -21,18 +21,12 @@ public class C_5922123 extends StructureProcessor {
     public static final C_5922123 f_6656145 = new C_5922123(ImmutableList.of(Blocks.AIR, Blocks.STRUCTURE_BLOCK));
     private final ImmutableList<Block> f_3395761;
 
-    public C_5922123(ImmutableList<Block> immutableList) {
-        this.f_3395761 = immutableList;
+    public C_5922123(List<Block> list) {
+        this.f_3395761 = ImmutableList.copyOf(list);
     }
 
     public C_5922123(Dynamic<?> dynamic) {
-        this(
-            dynamic.get("blocks")
-                .flatMap(Dynamic::getStream)
-                .orElse(Stream.empty())
-                .<Block>map(dynamicx -> BlockState.m_3594061(dynamicx).getBlock())
-                .collect(ImmutableList.toImmutableList())
-        );
+        this(dynamic.get("blocks").asList(dynamicx -> BlockState.m_3594061(dynamicx).getBlock()));
     }
 
     @Nullable

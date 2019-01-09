@@ -129,7 +129,10 @@ public class ModelTransformations {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Serializer implements JsonDeserializer<ModelTransformations> {
+    public static class Serializer implements JsonDeserializer<ModelTransformations> {
+        protected Serializer() {
+        }
+
         public ModelTransformations deserialize(JsonElement jsonElement, java.lang.reflect.Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             ModelTransformation modelTransformation = this.deserializeItemTransform(jsonDeserializationContext, jsonObject, "thirdperson_righthand");

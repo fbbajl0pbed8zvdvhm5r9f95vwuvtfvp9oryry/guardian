@@ -26,7 +26,7 @@ public final class PlainsBiome extends Biome {
                 .setWaterFogColor(329011)
                 .setParent(null)
         );
-        this.addStructure(Feature.f_3430537, new C_3146632("village/plains/town_centers", 6));
+        this.addStructure(Feature.VILLAGE, new C_3146632("village/plains/town_centers", 6));
         this.addStructure(Feature.f_1389645, new C_8814697(0.004));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, Configuration.NONE);

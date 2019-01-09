@@ -64,24 +64,24 @@ public class EquipmentToArmorAndHandFix extends DataFix {
                 }
 
                 Dynamic<?> dynamic2 = dynamic;
-                Optional<? extends Stream<? extends Dynamic<?>>> optional2 = dynamic.get("DropChances").flatMap(Dynamic::getStream);
+                Optional<? extends Stream<? extends Dynamic<?>>> optional2 = dynamic.get("DropChances").asStreamOpt();
                 if (optional2.isPresent()) {
                     Iterator<? extends Dynamic<?>> iterator = Stream.concat(
                             (Stream<? extends Dynamic<?>>)optional2.get(), Stream.generate(() -> dynamic2.createInt(0))
                         )
                         .iterator();
-                    float f = iterator.next().getNumberValue(0).floatValue();
-                    if (!dynamic.get("HandDropChances").isPresent()) {
+                    float f = iterator.next().asFloat(0.0F);
+                    if (!dynamic.get("HandDropChances").get().isPresent()) {
                         Dynamic<?> dynamic3 = dynamic.emptyMap().merge(dynamic.createFloat(f)).merge(dynamic.createFloat(0.0F));
                         dynamic = dynamic.set("HandDropChances", dynamic3);
                     }
 
-                    if (!dynamic.get("ArmorDropChances").isPresent()) {
+                    if (!dynamic.get("ArmorDropChances").get().isPresent()) {
                         Dynamic<?> dynamic4 = dynamic.emptyMap()
-                            .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()))
-                            .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()))
-                            .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()))
-                            .merge(dynamic.createFloat(iterator.next().getNumberValue(0).floatValue()));
+                            .merge(dynamic.createFloat(iterator.next().asFloat(0.0F)))
+                            .merge(dynamic.createFloat(iterator.next().asFloat(0.0F)))
+                            .merge(dynamic.createFloat(iterator.next().asFloat(0.0F)))
+                            .merge(dynamic.createFloat(iterator.next().asFloat(0.0F)));
                         dynamic = dynamic.set("ArmorDropChances", dynamic4);
                     }
 

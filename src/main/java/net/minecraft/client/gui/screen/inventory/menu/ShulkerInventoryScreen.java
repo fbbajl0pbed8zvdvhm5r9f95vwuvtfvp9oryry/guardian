@@ -3,22 +3,17 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.ShulkerBoxMenu;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public class ShulkerInventoryScreen extends InventoryMenuScreen {
+public class ShulkerInventoryScreen extends InventoryMenuScreen<ShulkerBoxMenu> {
     private static final Identifier SHULKER_GUI_LOCATION = new Identifier("textures/gui/container/shulker_box.png");
-    private final Inventory inventory;
-    private final PlayerInventory playerInventory;
 
-    public ShulkerInventoryScreen(PlayerInventory playerInventory, Inventory inventory) {
-        super(new ShulkerBoxMenu(playerInventory, inventory, Minecraft.getInstance().player));
-        this.playerInventory = playerInventory;
-        this.inventory = inventory;
+    public ShulkerInventoryScreen(ShulkerBoxMenu shulkerBoxMenu, PlayerInventory playerInventory, Text text) {
+        super(shulkerBoxMenu, playerInventory, text);
         this.backgroundHeight++;
     }
 
@@ -31,8 +26,8 @@ public class ShulkerInventoryScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.inventory.getDisplayName().getFormattedString(), 8.0F, 6.0F, 4210752);
-        this.textRenderer.draw(this.playerInventory.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_5314249.getFormattedString(), 8.0F, 6.0F, 4210752);
+        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

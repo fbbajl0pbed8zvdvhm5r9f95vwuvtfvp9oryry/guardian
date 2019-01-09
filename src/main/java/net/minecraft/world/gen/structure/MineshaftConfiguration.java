@@ -30,8 +30,8 @@ public class MineshaftConfiguration implements Configuration {
     }
 
     public static <T> MineshaftConfiguration m_4212176(Dynamic<T> dynamic) {
-        float f = dynamic.getFloat("probability", 0.0F);
-        MineshaftStructure.Variant variant = MineshaftStructure.Variant.m_9564096(dynamic.getString("type", ""));
+        float f = dynamic.get("probability").asFloat(0.0F);
+        MineshaftStructure.Variant variant = MineshaftStructure.Variant.m_9564096(dynamic.get("type").asString(""));
         return new MineshaftConfiguration(f, variant);
     }
 }

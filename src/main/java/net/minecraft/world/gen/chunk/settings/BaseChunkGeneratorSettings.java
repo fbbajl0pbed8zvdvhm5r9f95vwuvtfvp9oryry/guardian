@@ -5,22 +5,22 @@ import net.minecraft.block.state.BlockState;
 
 public class BaseChunkGeneratorSettings {
     protected int villagesSpacing = 32;
-    protected int villagesSeparation = 8;
+    protected final int villagesSeparation = 8;
     protected int monumentsSpacing = 32;
     protected int monumentsSeparation = 5;
     protected int strongholdsDistance = 32;
     protected int strongholdsCount = 128;
     protected int strongholdsSpread = 3;
     protected int templesSpacing = 32;
-    protected int templesSeparation = 8;
-    protected int oceanRuinSpacing = 16;
-    protected int oceanRuinSeparation = 8;
+    protected final int templesSeparation = 8;
+    protected final int oceanRuinSpacing = 16;
+    protected final int oceanRuinSeparation = 8;
     protected int endCitySpacing = 20;
-    protected int endCitySeparation = 11;
-    protected int shipwreckSpacing = 16;
-    protected int shipwreckSeparation = 8;
+    protected final int endCitySeparation = 11;
+    protected final int shipwreckSpacing = 16;
+    protected final int shipwreckSeparation = 8;
     protected int woodlandMansionSpacing = 80;
-    protected int woodlandMansionSeparation = 20;
+    protected final int woodlandMansionSeparation = 20;
     protected BlockState defaultBlock = Blocks.STONE.defaultState();
     protected BlockState defaultFluid = Blocks.WATER.defaultState();
 
@@ -29,7 +29,7 @@ public class BaseChunkGeneratorSettings {
     }
 
     public int m_3890953() {
-        return this.villagesSeparation;
+        return 8;
     }
 
     public int m_9519581() {
@@ -57,23 +57,23 @@ public class BaseChunkGeneratorSettings {
     }
 
     public int m_5008134() {
-        return this.templesSeparation;
+        return 8;
     }
 
     public int m_0757597() {
-        return this.shipwreckSpacing;
+        return 16;
     }
 
     public int m_6896854() {
-        return this.shipwreckSeparation;
+        return 8;
     }
 
     public int m_5520565() {
-        return this.oceanRuinSpacing;
+        return 16;
     }
 
     public int m_6233763() {
-        return this.oceanRuinSeparation;
+        return 8;
     }
 
     public int m_1322143() {
@@ -81,7 +81,7 @@ public class BaseChunkGeneratorSettings {
     }
 
     public int m_6470926() {
-        return this.endCitySeparation;
+        return 11;
     }
 
     public int m_5644682() {
@@ -89,7 +89,7 @@ public class BaseChunkGeneratorSettings {
     }
 
     public int m_9305832() {
-        return this.woodlandMansionSeparation;
+        return 20;
     }
 
     public BlockState getDefaultBlock() {

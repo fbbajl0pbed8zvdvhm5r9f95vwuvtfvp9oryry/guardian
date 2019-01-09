@@ -5,7 +5,7 @@ import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class LlamaFollowCaravanGoal extends Goal {
-    public LlamaEntity llama;
+    public final LlamaEntity llama;
     private double speed;
     private int distanceChecks;
 

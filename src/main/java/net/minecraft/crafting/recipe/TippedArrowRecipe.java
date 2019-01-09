@@ -2,6 +2,7 @@ package net.minecraft.crafting.recipe;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -17,10 +18,15 @@ public class TippedArrowRecipe extends CustomRecipe {
 
     @Override
     public boolean matches(Inventory inventory, World world) {
-        if (inventory.getWidth() == 3 && inventory.getHeight() == 3) {
-            for (int i = 0; i < inventory.getWidth(); i++) {
-                for (int j = 0; j < inventory.getHeight(); j++) {
-                    ItemStack itemStack = inventory.getItem(i + j * inventory.getWidth());
+        if (!(inventory instanceof CraftingInventory)) {
+            return false;
+        }
+
+        CraftingInventory craftingInventory = (CraftingInventory)inventory;
+        if (craftingInventory.m_9952933() == 3 && craftingInventory.m_9319375() == 3) {
+            for (int i = 0; i < craftingInventory.m_9952933(); i++) {
+                for (int j = 0; j < craftingInventory.m_9319375(); j++) {
+                    ItemStack itemStack = inventory.getItem(i + j * craftingInventory.m_9952933());
                     if (itemStack.isEmpty()) {
                         return false;
                     }
@@ -44,7 +50,12 @@ public class TippedArrowRecipe extends CustomRecipe {
 
     @Override
     public ItemStack getResult(Inventory inventory) {
-        ItemStack itemStack = inventory.getItem(1 + inventory.getWidth());
+        if (!(inventory instanceof CraftingInventory)) {
+            return ItemStack.EMPTY;
+        }
+
+        CraftingInventory craftingInventory = (CraftingInventory)inventory;
+        ItemStack itemStack = inventory.getItem(1 + craftingInventory.m_9952933());
         if (itemStack.getItem() != Items.LINGERING_POTION) {
             return ItemStack.EMPTY;
         }

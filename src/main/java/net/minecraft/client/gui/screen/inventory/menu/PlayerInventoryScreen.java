@@ -9,14 +9,16 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffectUtils;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
+public abstract class PlayerInventoryScreen<T extends InventoryMenu> extends InventoryMenuScreen<T> {
     protected boolean hasStatusEffect;
 
-    public PlayerInventoryScreen(InventoryMenu inventoryMenu) {
-        super(inventoryMenu);
+    public PlayerInventoryScreen(T inventoryMenu, PlayerInventory playerInventory, Text text) {
+        super(inventoryMenu, playerInventory, text);
     }
 
     @Override

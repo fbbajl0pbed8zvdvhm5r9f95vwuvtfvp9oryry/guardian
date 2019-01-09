@@ -28,7 +28,7 @@ public abstract class C_3095931 extends C_4118253 {
     protected C_1227692 f_6951718;
     private int f_8435476;
     private boolean f_7090552;
-    private int f_1207775 = 0;
+    private int f_1207775;
 
     protected C_3095931(EntityType<?> entityType, World world) {
         super(entityType, world);

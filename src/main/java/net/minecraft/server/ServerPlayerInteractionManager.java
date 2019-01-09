@@ -1,17 +1,14 @@
 package net.minecraft.server;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.ChestBlock;
 import net.minecraft.block.CommandBlock;
 import net.minecraft.block.JigsawBlock;
 import net.minecraft.block.StructureBlock;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.menu.LockableMenuProvider;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUseContext;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
@@ -289,24 +286,13 @@ public class ServerPlayerInteractionManager {
     ) {
         BlockState blockState = world.getBlockState(blockPos);
         if (this.gameMode == GameMode.SPECTATOR) {
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
-            if (blockEntity instanceof LockableMenuProvider) {
-                Block block = blockState.getBlock();
-                LockableMenuProvider lockableMenuProvider = (LockableMenuProvider)blockEntity;
-                if (lockableMenuProvider instanceof ChestBlockEntity && block instanceof ChestBlock) {
-                    lockableMenuProvider = ((ChestBlock)block).getCombinedMenuProvider(blockState, world, blockPos, false);
-                }
-
-                if (lockableMenuProvider != null) {
-                    playerEntity.openChestMenu(lockableMenuProvider);
-                    return InteractionResult.SUCCESS;
-                }
-            } else if (blockEntity instanceof Inventory) {
-                playerEntity.openChestMenu((Inventory)blockEntity);
+            NamedMenuProvider namedMenuProvider = blockState.m_6834596(world, blockPos);
+            if (namedMenuProvider != null) {
+                playerEntity.m_4386806(namedMenuProvider);
                 return InteractionResult.SUCCESS;
+            } else {
+                return InteractionResult.PASS;
             }
-
-            return InteractionResult.PASS;
         } else {
             boolean bl = !playerEntity.getItemInMainHand().isEmpty() || !playerEntity.getItemInOffHand().isEmpty();
             boolean bl2 = playerEntity.isSneaking() && bl;

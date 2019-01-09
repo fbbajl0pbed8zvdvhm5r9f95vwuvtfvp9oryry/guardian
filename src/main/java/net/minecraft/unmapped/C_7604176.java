@@ -39,10 +39,10 @@ public class C_7604176 implements DecoratorConfiguration {
     }
 
     public static C_7604176 m_6226255(Dynamic<?> dynamic) {
-        int i = dynamic.getInt("noise_to_count_ratio", 10);
-        double d = dynamic.getDouble("noise_factor", 80.0);
-        double e = dynamic.getDouble("noise_offset", 0.0);
-        HeightMap.Type type = HeightMap.Type.byId(dynamic.getString("heightmap", "OCEAN_FLOOR_WG"));
+        int i = dynamic.get("noise_to_count_ratio").asInt(10);
+        double d = dynamic.get("noise_factor").asDouble(80.0);
+        double e = dynamic.get("noise_offset").asDouble(0.0);
+        HeightMap.Type type = HeightMap.Type.byId(dynamic.get("heightmap").asString("OCEAN_FLOOR_WG"));
         return new C_7604176(i, d, e, type);
     }
 }

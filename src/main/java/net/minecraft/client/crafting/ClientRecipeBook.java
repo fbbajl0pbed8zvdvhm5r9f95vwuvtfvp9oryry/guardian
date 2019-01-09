@@ -16,8 +16,8 @@ import net.minecraft.crafting.recipe.BlastFurnaceRecipe;
 import net.minecraft.crafting.recipe.FurnaceRecipe;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.SmokerRecipe;
+import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.menu.CraftingTableMenu;
-import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.CreativeModeTab;
@@ -105,19 +105,19 @@ public class ClientRecipeBook extends RecipeBook {
         }
     }
 
-    public static List<RecipeBookGroup> getTabs(InventoryMenu inventoryMenu) {
-        if (inventoryMenu instanceof CraftingTableMenu || inventoryMenu instanceof PlayerMenu) {
+    public static List<RecipeBookGroup> getTabs(AbstractRecipeMenu<?> abstractRecipeMenu) {
+        if (abstractRecipeMenu instanceof CraftingTableMenu || abstractRecipeMenu instanceof PlayerMenu) {
             return Lists.newArrayList(
                 RecipeBookGroup.SEARCH, RecipeBookGroup.EQUIPMENT, RecipeBookGroup.BUILDING_BLOCKS, RecipeBookGroup.MISC, RecipeBookGroup.REDSTONE
             );
-        } else if (inventoryMenu instanceof C_9208451) {
+        } else if (abstractRecipeMenu instanceof C_9208451) {
             return Lists.newArrayList(
                 RecipeBookGroup.FURNACE_SEARCH, RecipeBookGroup.FURNACE_FOOD, RecipeBookGroup.FURNACE_BLOCKS, RecipeBookGroup.FURNACE_MISC
             );
-        } else if (inventoryMenu instanceof C_8710623) {
+        } else if (abstractRecipeMenu instanceof C_8710623) {
             return Lists.newArrayList(RecipeBookGroup.f_3855748, RecipeBookGroup.f_1399794, RecipeBookGroup.f_8326630);
         } else {
-            return inventoryMenu instanceof C_3882954 ? Lists.newArrayList(RecipeBookGroup.f_3179933, RecipeBookGroup.f_7171159) : Lists.newArrayList();
+            return abstractRecipeMenu instanceof C_3882954 ? Lists.newArrayList(RecipeBookGroup.f_3179933, RecipeBookGroup.f_7171159) : Lists.newArrayList();
         }
     }
 

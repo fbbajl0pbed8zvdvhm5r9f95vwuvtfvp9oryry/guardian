@@ -11,11 +11,11 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
 
 public class WorldRegion implements BlockBiomeView {
-    protected int chunkX;
-    protected int chunkZ;
-    protected WorldChunk[][] chunks;
+    protected final int chunkX;
+    protected final int chunkZ;
+    protected final WorldChunk[][] chunks;
     protected boolean empty;
-    protected World world;
+    protected final World world;
 
     public WorldRegion(World world, BlockPos blockPos, BlockPos blockPos2, int i) {
         this.world = world;

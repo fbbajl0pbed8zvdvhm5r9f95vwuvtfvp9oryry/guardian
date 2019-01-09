@@ -9,6 +9,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -31,7 +32,7 @@ public class C_8434466 extends FurnaceBlock {
     protected void m_4723938(World world, BlockPos blockPos, PlayerEntity playerEntity) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof C_8546108) {
-            playerEntity.openChestMenu((C_8546108)blockEntity);
+            playerEntity.m_4386806((NamedMenuProvider)blockEntity);
             playerEntity.incrementStat(Stats.FURNACE_INTERACTIONS);
         }
     }

@@ -1,41 +1,49 @@
 package net.minecraft.inventory.menu;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.world.villager.trade.ClientTrader;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.inventory.slot.TradeResultSlot;
 import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
+import net.minecraft.unmapped.C_1533903;
+import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 import net.minecraft.world.village.trade.TraderInventory;
 
 public class TraderMenu extends InventoryMenu {
     private final Trader trader;
     private final TraderInventory inventory;
-    private final World world;
 
-    public TraderMenu(PlayerInventory playerInventory, Trader trader, World world) {
+    public TraderMenu(int i, PlayerInventory playerInventory) {
+        this(i, playerInventory, new ClientTrader(playerInventory.player));
+    }
+
+    public TraderMenu(int i, PlayerInventory playerInventory, Trader trader) {
+        super(i);
         this.trader = trader;
-        this.world = world;
         this.inventory = new TraderInventory(trader);
         this.addSlot(new InventorySlot(this.inventory, 0, 36, 53));
         this.addSlot(new InventorySlot(this.inventory, 1, 62, 53));
         this.addSlot(new TradeResultSlot(playerInventory.player, trader, this.inventory, 2, 120, 53));
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new InventorySlot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new InventorySlot(playerInventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new InventorySlot(playerInventory, k, 8 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new InventorySlot(playerInventory, l, 8 + l * 18, 142));
         }
     }
 
-    public TraderInventory getTraderInventory() {
-        return this.inventory;
+    @Override
+    public C_1533903<TraderMenu> m_1934261() {
+        return C_1533903.f_5196998;
     }
 
     @Override
@@ -98,8 +106,7 @@ public class TraderMenu extends InventoryMenu {
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
         this.trader.setCustomer(null);
-        super.close(playerEntity);
-        if (!this.world.isClient) {
+        if (!this.trader.getTradeWorld().isClient) {
             ItemStack itemStack = this.inventory.removeItemQuietly(0);
             if (!itemStack.isEmpty()) {
                 playerEntity.dropItem(itemStack, false);
@@ -110,6 +117,16 @@ public class TraderMenu extends InventoryMenu {
                 playerEntity.dropItem(itemStack, false);
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_7909099(TradeOffers tradeOffers) {
+        this.trader.setOffers(tradeOffers);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public TradeOffers m_5281913() {
+        return this.trader.getOffers();
     }
 }
 

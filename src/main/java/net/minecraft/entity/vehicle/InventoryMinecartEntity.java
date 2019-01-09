@@ -5,11 +5,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
-import net.minecraft.inventory.InventoryLock;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.inventory.menu.LockableMenuProvider;
+import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -18,16 +19,16 @@ import net.minecraft.unmapped.C_8477337;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.Lootable;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootContextParameters;
 import net.minecraft.world.gen.loot.LootTable;
 
-public abstract class InventoryMinecartEntity extends MinecartEntity implements LockableMenuProvider, Lootable {
+public abstract class InventoryMinecartEntity extends MinecartEntity implements Inventory, NamedMenuProvider {
     private DefaultedList<ItemStack> items = DefaultedList.of(36, ItemStack.EMPTY);
     private boolean dropContents = true;
+    @Nullable
     private Identifier lootTableId;
     private long lootSeed;
 
@@ -158,10 +159,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
 
     @Override
     public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
-        if (!this.world.isClient) {
-            playerEntity.openChestMenu(this);
-        }
-
+        playerEntity.m_4386806(this);
         return true;
     }
 
@@ -176,20 +174,6 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
         this.velocityX *= f;
         this.velocityY *= 0.0;
         this.velocityZ *= f;
-    }
-
-    @Override
-    public boolean isLocked() {
-        return false;
-    }
-
-    @Override
-    public void setLock(InventoryLock inventoryLock) {
-    }
-
-    @Override
-    public InventoryLock getLock() {
-        return InventoryLock.NONE;
     }
 
     public void generateInventoryLoot(@Nullable PlayerEntity playerEntity) {
@@ -218,9 +202,17 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
         this.lootSeed = l;
     }
 
+    @Nullable
     @Override
-    public Identifier getLootTableId() {
-        return this.lootTableId;
+    public InventoryMenu createMenu(int i, PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        if (this.lootTableId != null && playerEntity.isSpectator()) {
+            return null;
+        }
+
+        this.generateInventoryLoot(playerInventory.player);
+        return this.m_6561258(i, playerInventory);
     }
+
+    protected abstract InventoryMenu m_6561258(int i, PlayerInventory playerInventory);
 }
 

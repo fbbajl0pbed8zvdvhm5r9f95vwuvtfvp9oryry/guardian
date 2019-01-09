@@ -12,13 +12,13 @@ import net.minecraft.client.resource.language.I18n;
 @Environment(EnvType.CLIENT)
 public class C_8714735 extends Screen {
     private final Screen f_3124449;
-    protected C_8714735.C_9488014 f_0697107;
-    protected String f_9079110;
+    protected final C_8714735.C_9488014 f_0697107;
+    protected final String f_9079110;
     private final String f_9497534;
     private final List<String> f_3612793 = Lists.newArrayList();
-    protected String f_6349446;
-    protected String f_5611906;
-    protected String f_6598797;
+    protected final String f_6349446;
+    protected final String f_5611906;
+    protected final String f_6598797;
 
     public C_8714735(Screen screen, C_8714735.C_9488014 c_9488014, String string, String string2) {
         this.f_3124449 = screen;
@@ -35,28 +35,24 @@ public class C_8714735 extends Screen {
         super.init();
         this.f_3612793.clear();
         this.f_3612793.addAll(this.textRenderer.split(this.f_9497534, this.width - 50));
-        this.addButton(new OptionButtonWidget(0, this.width / 2 - 155, 100 + (this.f_3612793.size() + 1) * this.textRenderer.fontHeight, this.f_6349446) {
+        this.addButton(new OptionButtonWidget(0, this.width / 2 - 155, 100 + (this.f_3612793.size() + 1) * 9, this.f_6349446) {
             @Override
             public void click(double d, double e) {
                 C_8714735.this.f_0697107.proceed(true);
             }
         });
-        this.addButton(
-            new OptionButtonWidget(1, this.width / 2 - 155 + 160, 100 + (this.f_3612793.size() + 1) * this.textRenderer.fontHeight, this.f_5611906) {
-                @Override
-                public void click(double d, double e) {
-                    C_8714735.this.f_0697107.proceed(false);
-                }
+        this.addButton(new OptionButtonWidget(1, this.width / 2 - 155 + 160, 100 + (this.f_3612793.size() + 1) * 9, this.f_5611906) {
+            @Override
+            public void click(double d, double e) {
+                C_8714735.this.f_0697107.proceed(false);
             }
-        );
-        this.addButton(
-            new ButtonWidget(1, this.width / 2 - 155 + 80, 124 + (this.f_3612793.size() + 1) * this.textRenderer.fontHeight, 150, 20, this.f_6598797) {
-                @Override
-                public void click(double d, double e) {
-                    C_8714735.this.minecraft.openScreen(C_8714735.this.f_3124449);
-                }
+        });
+        this.addButton(new ButtonWidget(1, this.width / 2 - 155 + 80, 124 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_6598797) {
+            @Override
+            public void click(double d, double e) {
+                C_8714735.this.minecraft.openScreen(C_8714735.this.f_3124449);
             }
-        );
+        });
     }
 
     @Override
@@ -67,7 +63,7 @@ public class C_8714735 extends Screen {
 
         for (String string : this.f_3612793) {
             this.drawCenteredString(this.textRenderer, string, this.width / 2, k, 16777215);
-            k += this.textRenderer.fontHeight;
+            k += 9;
         }
 
         super.render(i, j, f);

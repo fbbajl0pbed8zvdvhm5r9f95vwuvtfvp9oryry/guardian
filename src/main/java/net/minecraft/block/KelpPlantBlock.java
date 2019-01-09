@@ -15,7 +15,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class KelpPlantBlock extends Block implements LiquidBlockContainer {
-    final KelpBlock top;
+    private final KelpBlock top;
 
     protected KelpPlantBlock(KelpBlock kelpBlock, Block.Properties properties) {
         super(properties);

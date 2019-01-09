@@ -210,19 +210,8 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        return new ShulkerBoxMenu(playerInventory, this, playerEntity);
-    }
-
-    @Override
-    public String getMenuType() {
-        return "minecraft:shulker_box";
-    }
-
-    @Override
-    public Text getName() {
-        Text text = this.getCustomName();
-        return text != null ? text : new TranslatableText("container.shulkerBox");
+    protected Text m_2185983() {
+        return new TranslatableText("container.shulkerBox");
     }
 
     @Override
@@ -242,24 +231,11 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
         if (!this.readLootTable(nbtCompound) && nbtCompound.contains("Items", 9)) {
             InventoryHelper.fromNbt(nbtCompound, this.inventory);
         }
-
-        if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
-        }
     }
 
     public NbtCompound saveNbt(NbtCompound nbtCompound) {
         if (!this.writeLootTable(nbtCompound)) {
             InventoryHelper.toNbt(nbtCompound, this.inventory, false);
-        }
-
-        Text text = this.getCustomName();
-        if (text != null) {
-            nbtCompound.putString("CustomName", Text.Serializer.toJson(text));
-        }
-
-        if (!nbtCompound.contains("Lock") && this.isLocked()) {
-            this.getLock().writeNbt(nbtCompound);
         }
 
         return nbtCompound;
@@ -313,6 +289,11 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
         }
 
         return this.color;
+    }
+
+    @Override
+    protected InventoryMenu m_8820840(int i, PlayerInventory playerInventory) {
+        return new ShulkerBoxMenu(i, playerInventory, this);
     }
 
     public enum AnimationStage {

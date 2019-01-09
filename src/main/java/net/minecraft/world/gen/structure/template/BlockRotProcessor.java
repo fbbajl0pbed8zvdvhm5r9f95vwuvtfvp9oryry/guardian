@@ -11,14 +11,14 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
 public class BlockRotProcessor extends StructureProcessor {
-    final float integrity;
+    private final float integrity;
 
     public BlockRotProcessor(float f) {
         this.integrity = f;
     }
 
     public BlockRotProcessor(Dynamic<?> dynamic) {
-        this(dynamic.getFloat("integrity", 1.0F));
+        this(dynamic.get("integrity").asFloat(1.0F));
     }
 
     @Nullable

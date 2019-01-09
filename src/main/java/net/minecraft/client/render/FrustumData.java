@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class FrustumData {
-    public float[][] frustum = new float[6][4];
-    public float[] projectionMatrix = new float[16];
-    public float[] modelMatrix = new float[16];
-    public float[] clipMatrix = new float[16];
+    public final float[][] frustum = new float[6][4];
+    public final float[] projectionMatrix = new float[16];
+    public final float[] modelMatrix = new float[16];
+    public final float[] clipMatrix = new float[16];
 
     private double discriminant(float[] fs, double d, double e, double f) {
         return fs[0] * d + fs[1] * e + fs[2] * f + fs[3];

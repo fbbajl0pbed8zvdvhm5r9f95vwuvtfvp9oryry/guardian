@@ -19,9 +19,9 @@ public class C_6106848 extends C_6128795 {
         Type<?> type2 = type.findFieldType("blockState");
         OpticFinder<?> opticFinder = DSL.fieldFinder("blockState", type2);
         Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-        int i = dynamic.getInt("blockId");
+        int i = dynamic.get("blockId").asInt(0);
         dynamic = dynamic.remove("blockId");
-        int j = dynamic.getInt("blockData") & 15;
+        int j = dynamic.get("blockData").asInt(0) & 15;
         dynamic = dynamic.remove("blockData");
         Dynamic<?> dynamic2 = C_2770879.m_4384087(i << 4 | j);
         Typed<?> typed2 = type.pointTyped(typed.getOps()).orElseThrow(() -> new IllegalStateException("Could not create new piston block entity."));

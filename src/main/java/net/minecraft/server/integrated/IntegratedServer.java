@@ -22,6 +22,8 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.snooper.Snooper;
+import net.minecraft.unmapped.C_4487387;
+import net.minecraft.unmapped.C_9126287;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -52,7 +54,8 @@ public class IntegratedServer extends MinecraftServer {
         YggdrasilAuthenticationService yggdrasilAuthenticationService,
         MinecraftSessionService minecraftSessionService,
         GameProfileRepository gameProfileRepository,
-        GameProfileCache gameProfileCache
+        GameProfileCache gameProfileCache,
+        C_4487387 c_4487387
     ) {
         super(
             new File(minecraft.gameDir, "saves"),
@@ -62,7 +65,8 @@ public class IntegratedServer extends MinecraftServer {
             yggdrasilAuthenticationService,
             minecraftSessionService,
             gameProfileRepository,
-            gameProfileCache
+            gameProfileCache,
+            c_4487387
         );
         this.setUsername(minecraft.getSession().getUsername());
         this.setWorldSaveName(string);
@@ -89,12 +93,13 @@ public class IntegratedServer extends MinecraftServer {
 
         this.loadDataPacks(worldStorage.getDirectory(), worldData);
         DimensionDataStorage dimensionDataStorage = new DimensionDataStorage(worldStorage);
-        this.initWorlds(worldStorage, dimensionDataStorage, worldData, this.settings);
+        C_9126287 c_9126287 = this.f_3511471.create(11);
+        this.initWorlds(worldStorage, dimensionDataStorage, worldData, this.settings, c_9126287);
         if (this.getWorld(DimensionType.OVERWORLD).getData().getDifficulty() == null) {
             this.setDifficulty(this.minecraft.options.difficulty);
         }
 
-        this.prepareWorlds(dimensionDataStorage);
+        this.prepareWorlds(dimensionDataStorage, c_9126287);
     }
 
     @Override

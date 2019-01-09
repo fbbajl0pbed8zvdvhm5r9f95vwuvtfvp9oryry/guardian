@@ -12,7 +12,9 @@ public class C_9250564 extends C_6128795 {
 
     @Override
     protected Typed<?> m_1233574(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), dynamic -> dynamic.getByte("Color") == 10 ? dynamic.set("Color", dynamic.createByte((byte)16)) : dynamic);
+        return typed.update(
+            DSL.remainderFinder(), dynamic -> dynamic.get("Color").asInt(0) == 10 ? dynamic.set("Color", dynamic.createByte((byte)16)) : dynamic
+        );
     }
 }
 

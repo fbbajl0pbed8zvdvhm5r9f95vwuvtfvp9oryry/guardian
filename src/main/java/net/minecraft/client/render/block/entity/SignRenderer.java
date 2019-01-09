@@ -84,7 +84,7 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
                         int p = l * 10 - signBlockEntity.lines.length * 5;
                         if (signBlockEntity.m_1572083()) {
                             if (signBlockEntity.m_2221635() < string.length()) {
-                                GuiElement.fill(o, p - 1, o + 1, p + textRenderer.fontHeight, 0xFF000000 | k);
+                                GuiElement.fill(o, p - 1, o + 1, p + 9, 0xFF000000 | k);
                             } else {
                                 textRenderer.draw("_", o, p, k);
                             }
@@ -95,7 +95,7 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
                             int r = Math.max(signBlockEntity.m_2221635(), signBlockEntity.m_2864102());
                             int s = (textRenderer.getWidth(string.substring(0, q)) - textRenderer.getWidth(string) / 2) * n;
                             int t = (textRenderer.getWidth(string.substring(0, r)) - textRenderer.getWidth(string) / 2) * n;
-                            this.m_6441722(Math.min(s, t), p, Math.max(s, t), p + textRenderer.fontHeight);
+                            this.m_6441722(Math.min(s, t), p, Math.max(s, t), p + 9);
                         }
                     }
                 }

@@ -1,6 +1,6 @@
 package net.minecraft.block.banner;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -99,7 +99,7 @@ public enum BannerPattern {
     }
 
     public static class C_9891595 {
-        private final List<Pair<BannerPattern, DyeColor>> f_8450649 = new ArrayList<>();
+        private final List<Pair<BannerPattern, DyeColor>> f_8450649 = Lists.newArrayList();
 
         public BannerPattern.C_9891595 m_7154110(BannerPattern bannerPattern, DyeColor dyeColor) {
             this.f_8450649.add(Pair.of(bannerPattern, dyeColor));

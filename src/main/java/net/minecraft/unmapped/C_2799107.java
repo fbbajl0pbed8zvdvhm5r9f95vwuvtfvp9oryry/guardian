@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -46,24 +45,16 @@ public class C_2799107 implements Configuration {
     }
 
     public static <T> C_2799107 m_4538967(Dynamic<T> dynamic) {
-        List<EndIslandDecorator.C_2547748> list = dynamic.get("spikes")
-            .flatMap(Dynamic::getStream)
-            .orElse(Stream.empty())
-            .map(EndIslandDecorator.C_2547748::m_5009190)
-            .collect(Collectors.toList());
-        List<Number> list2 = dynamic.get("crystalBeamTarget")
-            .flatMap(Dynamic::getStream)
-            .map(stream -> stream.map(dynamicx -> dynamicx.getNumberValue(0)))
-            .orElseGet(Stream::empty)
-            .collect(Collectors.toList());
+        List<EndIslandDecorator.C_2547748> list = dynamic.get("spikes").asList(EndIslandDecorator.C_2547748::m_5009190);
+        List<Integer> list2 = dynamic.get("crystalBeamTarget").asList(dynamicx -> dynamicx.asInt(0));
         BlockPos blockPos;
         if (list2.size() == 3) {
-            blockPos = new BlockPos(list2.get(0).intValue(), list2.get(1).intValue(), list2.get(2).intValue());
+            blockPos = new BlockPos(list2.get(0), list2.get(1), list2.get(2));
         } else {
             blockPos = null;
         }
 
-        return new C_2799107(dynamic.getBoolean("crystalInvulnerable"), list, blockPos);
+        return new C_2799107(dynamic.get("crystalInvulnerable").asBoolean(false), list, blockPos);
     }
 
     public boolean m_8504640() {

@@ -45,7 +45,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     private final List<RecipeBookTabButton> tabButtons = Lists.newArrayList();
     private RecipeBookTabButton selectedTabButton;
     protected ToggleButton filterButton;
-    protected AbstractRecipeMenu menu;
+    protected AbstractRecipeMenu<?> menu;
     protected Minecraft minecraft;
     private TextFieldWidget searchField;
     private String prevSearch = "";
@@ -55,7 +55,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     private int inventoryChangedCount;
     private boolean f_8548267;
 
-    public void init(int i, int j, Minecraft minecraft, boolean bl, AbstractRecipeMenu abstractRecipeMenu) {
+    public void init(int i, int j, Minecraft minecraft, boolean bl, AbstractRecipeMenu<?> abstractRecipeMenu) {
         this.minecraft = minecraft;
         this.width = i;
         this.height = j;
@@ -78,7 +78,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.minecraft.player.inventory.fill(this.contents);
         this.menu.populateRecipeFinder(this.contents);
         String string = this.searchField != null ? this.searchField.getText() : "";
-        this.searchField = new TextFieldWidget(0, this.minecraft.textRenderer, i + 25, j + 14, 80, this.minecraft.textRenderer.fontHeight + 5);
+        this.searchField = new TextFieldWidget(0, this.minecraft.textRenderer, i + 25, j + 14, 80, 9 + 5);
         this.searchField.setMaxLength(50);
         this.searchField.setHasBorder(false);
         this.searchField.setVisible(true);

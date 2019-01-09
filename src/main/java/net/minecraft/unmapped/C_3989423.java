@@ -388,11 +388,11 @@ public class C_3989423 extends DataFix {
     }
 
     public static String m_6852290(Dynamic<?> dynamic) {
-        return dynamic.getString("Name");
+        return dynamic.get("Name").asString("");
     }
 
     public static String m_7752132(Dynamic<?> dynamic, String string) {
-        return dynamic.get("Properties").map(dynamicx -> dynamicx.getString(string)).orElse("");
+        return dynamic.get("Properties").get(string).asString("");
     }
 
     public static int m_7278783(CrudeIncrementalIntIdentityHashMap<Dynamic<?>> crudeIncrementalIntIdentityHashMap, Dynamic<?> dynamic) {
@@ -405,8 +405,8 @@ public class C_3989423 extends DataFix {
     }
 
     private Dynamic<?> m_1359346(Dynamic<?> dynamic) {
-        Optional<? extends Dynamic<?>> optional = dynamic.get("Level");
-        return optional.isPresent() && optional.get().get("Sections").flatMap(Dynamic::getStream).isPresent()
+        Optional<? extends Dynamic<?>> optional = dynamic.get("Level").get();
+        return optional.isPresent() && optional.get().get("Sections").asStreamOpt().isPresent()
             ? dynamic.set("Level", new C_3989423.C_1529436((Dynamic<?>)optional.get()).m_7377858())
             : dynamic;
     }
@@ -515,15 +515,15 @@ public class C_3989423 extends DataFix {
         private final boolean f_6215690;
         private final Int2ObjectMap<IntList> f_8027274 = new Int2ObjectLinkedOpenHashMap<>();
         private final IntList f_4370477 = new IntArrayList();
-        public int f_5633266;
+        public final int f_5633266;
         private final Set<Dynamic<?>> f_3260057 = Sets.newIdentityHashSet();
         private final int[] f_0694391 = new int[4096];
 
         public C_0726147(Dynamic<?> dynamic) {
             this.f_6914212 = dynamic.emptyList();
             this.f_6460588 = dynamic;
-            this.f_5633266 = dynamic.getInt("Y");
-            this.f_6215690 = dynamic.get("Blocks").isPresent();
+            this.f_5633266 = dynamic.get("Y").asInt(0);
+            this.f_6215690 = dynamic.get("Blocks").get().isPresent();
         }
 
         public Dynamic<?> m_7305248(int i) {
@@ -548,15 +548,15 @@ public class C_3989423 extends DataFix {
                 return i;
             }
 
-            ByteBuffer byteBuffer = this.f_6460588.get("Blocks").flatMap(Dynamic::getByteBuffer).get();
+            ByteBuffer byteBuffer = this.f_6460588.get("Blocks").asByteBufferOpt().get();
             C_3989423.C_9521167 c_9521167 = this.f_6460588
                 .get("Data")
-                .flatMap(Dynamic::getByteBuffer)
+                .asByteBufferOpt()
                 .map(byteBufferx -> new C_3989423.C_9521167(DataFixUtils.toArray(byteBufferx)))
                 .orElseGet(C_3989423.C_9521167::new);
             C_3989423.C_9521167 c_95211672 = this.f_6460588
                 .get("Add")
-                .flatMap(Dynamic::getByteBuffer)
+                .asByteBufferOpt()
                 .map(byteBufferx -> new C_3989423.C_9521167(DataFixUtils.toArray(byteBufferx)))
                 .orElseGet(C_3989423.C_9521167::new);
             this.f_3260057.add(C_3989423.f_0802177);
@@ -628,16 +628,16 @@ public class C_3989423 extends DataFix {
 
         public C_1529436(Dynamic<?> dynamic) {
             this.f_7911123 = dynamic;
-            this.f_7801225 = dynamic.getInt("xPos") << 4;
-            this.f_7835462 = dynamic.getInt("zPos") << 4;
+            this.f_7801225 = dynamic.get("xPos").asInt(0) << 4;
+            this.f_7835462 = dynamic.get("zPos").asInt(0) << 4;
             dynamic.get("TileEntities")
-                .flatMap(Dynamic::getStream)
+                .asStreamOpt()
                 .ifPresent(
                     stream -> stream.forEach(
                         dynamicx -> {
-                            int ix = dynamicx.getInt("x") - this.f_7801225 & 15;
-                            int j = dynamicx.getInt("y");
-                            int k = dynamicx.getInt("z") - this.f_7835462 & 15;
+                            int ix = dynamicx.get("x").asInt(0) - this.f_7801225 & 15;
+                            int j = dynamicx.get("y").asInt(0);
+                            int k = dynamicx.get("z").asInt(0) - this.f_7835462 & 15;
                             int l = j << 8 | k << 4 | ix;
                             if (this.f_5141648.put(l, dynamicx) != null) {
                                 C_3989423.f_3652835
@@ -646,8 +646,8 @@ public class C_3989423 extends DataFix {
                         }
                     )
                 );
-            boolean bl = dynamic.getBoolean("convertedFromAlphaFormat");
-            dynamic.get("Sections").flatMap(Dynamic::getStream).ifPresent(stream -> stream.forEach(dynamicx -> {
+            boolean bl = dynamic.get("convertedFromAlphaFormat").asBoolean(false);
+            dynamic.get("Sections").asStreamOpt().ifPresent(stream -> stream.forEach(dynamicx -> {
                 C_3989423.C_0726147 c_0726147x = new C_3989423.C_0726147(dynamicx);
                 this.f_4789041 = c_0726147x.m_5191919(this.f_4789041);
                 this.f_3609757[c_0726147x.f_5633266] = c_0726147x;
@@ -687,8 +687,8 @@ public class C_3989423 extends DataFix {
                                     m |= i;
                                     Dynamic<?> dynamic5 = this.m_6183420(m);
                                     if (dynamic5 != null) {
-                                        String string4 = Boolean.toString(dynamic5.getBoolean("powered"))
-                                            + (byte)Math.min(Math.max(dynamic5.getByte("note"), 0), 24);
+                                        String string4 = Boolean.toString(dynamic5.get("powered").asBoolean(false))
+                                            + (byte)Math.min(Math.max(dynamic5.get("note").asInt(0), 0), 24);
                                         this.m_1619430(m, C_3989423.f_1375337.getOrDefault(string4, C_3989423.f_1375337.get("false0")));
                                     }
                                 }
@@ -699,7 +699,7 @@ public class C_3989423 extends DataFix {
                                     Dynamic<?> dynamic6 = this.m_0083934(n);
                                     Dynamic<?> dynamic7 = this.m_2430017(n);
                                     if (dynamic6 != null) {
-                                        int o = dynamic6.getInt("color");
+                                        int o = dynamic6.get("color").asInt(0);
                                         if (o != 14 && o >= 0 && o < 16) {
                                             String string5 = C_3989423.m_7752132(dynamic7, "facing")
                                                 + C_3989423.m_7752132(dynamic7, "occupied")
@@ -769,7 +769,7 @@ public class C_3989423 extends DataFix {
                                     s |= i;
                                     Dynamic<?> dynamic11 = this.m_6183420(s);
                                     if (dynamic11 != null) {
-                                        String string8 = dynamic11.getString("Item") + dynamic11.getInt("Data");
+                                        String string8 = dynamic11.get("Item").asString("") + dynamic11.get("Data").asInt(0);
                                         this.m_1619430(s, C_3989423.f_0775068.getOrDefault(string8, C_3989423.f_0775068.get("minecraft:air0")));
                                     }
                                 }
@@ -779,13 +779,13 @@ public class C_3989423 extends DataFix {
                                     t |= i;
                                     Dynamic<?> dynamic12 = this.m_0083934(t);
                                     if (dynamic12 != null) {
-                                        String string9 = String.valueOf(dynamic12.getByte("SkullType"));
+                                        String string9 = String.valueOf(dynamic12.get("SkullType").asInt(0));
                                         String string10 = C_3989423.m_7752132(this.m_2430017(t), "facing");
                                         String string12;
                                         if (!"up".equals(string10) && !"down".equals(string10)) {
                                             string12 = string9 + string10;
                                         } else {
-                                            string12 = string9 + String.valueOf(dynamic12.getInt("Rot"));
+                                            string12 = string9 + String.valueOf(dynamic12.get("Rot").asInt(0));
                                         }
 
                                         dynamic12.remove("SkullType");
@@ -825,7 +825,7 @@ public class C_3989423 extends DataFix {
                                     Dynamic<?> dynamic8 = this.m_0083934(p);
                                     Dynamic<?> dynamic9 = this.m_2430017(p);
                                     if (dynamic8 != null) {
-                                        int q = dynamic8.getInt("Base");
+                                        int q = dynamic8.get("Base").asInt(0);
                                         if (q != 15 && q >= 0 && q < 16) {
                                             String string6 = C_3989423.m_7752132(dynamic9, entry.getKey() == 176 ? "rotation" : "facing") + "_" + q;
                                             if (C_3989423.f_6613650.containsKey(string6)) {

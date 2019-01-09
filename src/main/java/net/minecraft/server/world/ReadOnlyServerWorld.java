@@ -3,6 +3,7 @@ package net.minecraft.server.world;
 import java.util.concurrent.Executor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.unmapped.C_5142493;
+import net.minecraft.unmapped.C_9126287;
 import net.minecraft.unmapped.C_9200083;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
@@ -17,7 +18,8 @@ public class ReadOnlyServerWorld extends ServerWorld {
         WorldStorage worldStorage,
         DimensionType dimensionType,
         ServerWorld serverWorld,
-        C_5142493 c_5142493
+        C_5142493 c_5142493,
+        C_9126287 c_9126287
     ) {
         super(
             minecraftServer,
@@ -26,7 +28,8 @@ public class ReadOnlyServerWorld extends ServerWorld {
             serverWorld.getDimensionDataStorage(),
             new ReadOnlyWorldData(serverWorld.getData()),
             dimensionType,
-            c_5142493
+            c_5142493,
+            c_9126287
         );
         serverWorld.getWorldBorder().addListener(new WorldBorderListener() {
             @Override

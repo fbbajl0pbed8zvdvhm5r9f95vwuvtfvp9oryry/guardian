@@ -31,13 +31,8 @@ public class C_8546108 extends FurnaceBlockEntity {
     }
 
     @Override
-    public String getMenuType() {
-        return "minecraft:furnace";
-    }
-
-    @Override
-    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        return new C_9208451(playerInventory, this);
+    protected InventoryMenu m_8820840(int i, PlayerInventory playerInventory) {
+        return new C_9208451(i, playerInventory, this, this.f_0458208);
     }
 }
 

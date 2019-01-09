@@ -172,7 +172,11 @@ public class EndIslandDecorator extends Feature<C_2799107> {
 
         public static <T> EndIslandDecorator.C_2547748 m_5009190(Dynamic<T> dynamic) {
             return new EndIslandDecorator.C_2547748(
-                dynamic.getInt("centerX"), dynamic.getInt("centerZ"), dynamic.getInt("radius"), dynamic.getInt("height"), dynamic.getBoolean("guarded")
+                dynamic.get("centerX").asInt(0),
+                dynamic.get("centerZ").asInt(0),
+                dynamic.get("radius").asInt(0),
+                dynamic.get("height").asInt(0),
+                dynamic.get("guarded").asBoolean(false)
             );
         }
     }

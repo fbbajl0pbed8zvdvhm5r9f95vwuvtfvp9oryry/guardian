@@ -2,8 +2,6 @@ package net.minecraft.world.village.trade;
 
 import java.util.ArrayList;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -57,7 +55,6 @@ public class TradeOffers extends ArrayList<TradeOffer> {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static TradeOffers deserialize(PacketByteBuf packetByteBuf) {
         TradeOffers tradeOffers = new TradeOffers();
         int i = packetByteBuf.readByte() & 255;

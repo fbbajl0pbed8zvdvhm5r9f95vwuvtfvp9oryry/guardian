@@ -18,7 +18,7 @@ public class ShipwreckConfiguration implements Configuration {
     }
 
     public static <T> ShipwreckConfiguration m_3086730(Dynamic<T> dynamic) {
-        boolean bl = dynamic.getBoolean("is_beached", false);
+        boolean bl = dynamic.get("is_beached").asBoolean(false);
         return new ShipwreckConfiguration(bl);
     }
 }

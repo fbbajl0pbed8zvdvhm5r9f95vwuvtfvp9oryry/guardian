@@ -11,15 +11,15 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class VillagerModel<T extends Entity> extends Model<T> implements C_3377290, C_3704859 {
-    protected ModelPart head;
+    protected final ModelPart head;
     protected ModelPart f_5275763;
-    protected ModelPart f_4755385;
-    protected ModelPart body;
-    protected ModelPart f_2831201;
-    protected ModelPart arms;
-    protected ModelPart rightLeg;
-    protected ModelPart leftLeg;
-    protected ModelPart nose;
+    protected final ModelPart f_4755385;
+    protected final ModelPart body;
+    protected final ModelPart f_2831201;
+    protected final ModelPart arms;
+    protected final ModelPart rightLeg;
+    protected final ModelPart leftLeg;
+    protected final ModelPart nose;
 
     public VillagerModel(float f) {
         this(f, 64, 64);

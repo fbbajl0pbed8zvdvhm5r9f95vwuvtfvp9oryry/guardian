@@ -62,9 +62,5 @@ final class C_1583565<T> implements Comparable<C_1583565<?>> {
     public long m_3622139() {
         return this.f_4779798;
     }
-
-    public C_1583565<T> m_4202420(int i) {
-        return new C_1583565<>(this.f_2101017, i, this.f_9660858, this.f_4779798);
-    }
 }
 

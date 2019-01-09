@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.BlockRotation;
@@ -33,7 +32,7 @@ public class C_2999487 extends C_3694724 {
     }
 
     public <T> C_2999487(Dynamic<T> dynamic) {
-        this(C_3152949.m_3680612(dynamic.get("feature").orElseGet(dynamic::emptyMap)));
+        this(C_3152949.m_3680612(dynamic.get("feature").orElseEmptyMap()));
     }
 
     public BlockPos m_0153161(StructureManager structureManager, BlockRotation blockRotation) {
@@ -42,9 +41,9 @@ public class C_2999487 extends C_3694724 {
 
     @Override
     public List<StructureTemplate.StructureBlock> m_3037341(StructureManager structureManager, BlockPos blockPos, BlockRotation blockRotation, Random random) {
-        ArrayList<StructureTemplate.StructureBlock> arrayList = Lists.newArrayList();
-        arrayList.add(new StructureTemplate.StructureBlock(blockPos, Blocks.JIGSAW.defaultState().set(JigsawBlock.FACING, Direction.DOWN), this.f_4669078));
-        return arrayList;
+        List<StructureTemplate.StructureBlock> list = Lists.newArrayList();
+        list.add(new StructureTemplate.StructureBlock(blockPos, Blocks.JIGSAW.defaultState().set(JigsawBlock.FACING, Direction.DOWN), this.f_4669078));
+        return list;
     }
 
     @Override

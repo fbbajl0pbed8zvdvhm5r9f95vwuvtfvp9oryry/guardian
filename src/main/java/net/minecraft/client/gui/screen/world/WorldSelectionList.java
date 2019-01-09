@@ -23,7 +23,7 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
     private final SelectWorldScreen screen;
     private int selected = -1;
     @Nullable
-    private List<WorldSaveInfo> f_8436787 = null;
+    private List<WorldSaveInfo> f_8436787;
 
     public WorldSelectionList(
         SelectWorldScreen selectWorldScreen,

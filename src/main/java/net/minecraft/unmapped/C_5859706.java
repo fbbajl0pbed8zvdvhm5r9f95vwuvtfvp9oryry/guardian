@@ -10,7 +10,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
@@ -99,7 +98,7 @@ public class C_5859706 extends LootItemFunction {
         }
 
         public C_5859706 m_2226714(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootEntityProperty[] lootEntityPropertys) {
-            Map<StatusEffect, RandomNumberBounds> map = new HashMap<>();
+            Map<StatusEffect, RandomNumberBounds> map = Maps.newHashMap();
             if (jsonObject.has("effects")) {
                 for (JsonElement jsonElement : JsonUtils.getJsonArray(jsonObject, "effects")) {
                     String string = JsonUtils.getString(jsonElement.getAsJsonObject(), "type");

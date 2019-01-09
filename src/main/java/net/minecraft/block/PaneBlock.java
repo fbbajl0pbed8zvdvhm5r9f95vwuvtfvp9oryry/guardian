@@ -75,7 +75,7 @@ public class PaneBlock extends Block implements C_1435238 {
 
     @Override
     public boolean propagatesSkyLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return false;
+        return !blockState.get(WATERLOGGED);
     }
 
     @Override

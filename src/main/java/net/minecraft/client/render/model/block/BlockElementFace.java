@@ -27,7 +27,10 @@ public class BlockElementFace {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Serializer implements JsonDeserializer<BlockElementFace> {
+    public static class Serializer implements JsonDeserializer<BlockElementFace> {
+        protected Serializer() {
+        }
+
         public BlockElementFace deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             Direction direction = this.deserializeCullFace(jsonObject);

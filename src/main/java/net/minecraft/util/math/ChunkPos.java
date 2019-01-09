@@ -1,6 +1,7 @@
 package net.minecraft.util.math;
 
 public class ChunkPos {
+    public static final long INVALID = toLong(1875016, 1875016);
     public final int x;
     public final int z;
 

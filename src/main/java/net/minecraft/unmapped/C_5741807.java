@@ -3,8 +3,6 @@ package net.minecraft.unmapped;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -19,30 +17,26 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.text.LiteralText;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class C_5741807 extends InventoryMenu {
     private final Inventory f_6771642 = new ResultInventory();
-    private final Inventory f_0600436 = new SimpleInventory(new LiteralText("Repair"), 2) {
+    private final Inventory f_0600436 = new SimpleInventory(2) {
         @Override
         public void markDirty() {
             super.markDirty();
             C_5741807.this.onContentsChanged(this);
         }
     };
-    private final BlockPos f_3970881;
-    private final World f_8144096;
+    private final C_3672670 f_8144096;
 
-    @Environment(EnvType.CLIENT)
-    public C_5741807(PlayerInventory playerInventory, World world) {
-        this(playerInventory, world, BlockPos.ORIGIN);
+    public C_5741807(int i, PlayerInventory playerInventory) {
+        this(i, playerInventory, C_3672670.f_4435038);
     }
 
-    public C_5741807(PlayerInventory playerInventory, final World world, final BlockPos blockPos) {
-        this.f_8144096 = world;
-        this.f_3970881 = blockPos;
+    public C_5741807(int i, PlayerInventory playerInventory, final C_3672670 c_3672670) {
+        super(i);
+        this.f_8144096 = c_3672670;
         this.addSlot(new InventorySlot(this.f_0600436, 0, 49, 19) {
             @Override
             public boolean isItemAllowed(ItemStack itemStack) {
@@ -63,28 +57,28 @@ public class C_5741807 extends InventoryMenu {
 
             @Override
             public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
-                if (!world.isClient) {
-                    int i = this.m_8569920();
+                c_3672670.m_1622027((world, blockPos) -> {
+                    int ix = this.m_6473428(world);
 
-                    while (i > 0) {
-                        int j = ExperienceOrbEntity.roundSize(i);
-                        i -= j;
+                    while (ix > 0) {
+                        int j = ExperienceOrbEntity.roundSize(ix);
+                        ix -= j;
                         world.addEntity(new ExperienceOrbEntity(world, blockPos.getX(), blockPos.getY() + 0.5, blockPos.getZ() + 0.5, j));
                     }
-                }
 
+                    world.doEvent(1042, blockPos, 0);
+                });
                 C_5741807.this.f_0600436.setItem(0, ItemStack.EMPTY);
                 C_5741807.this.f_0600436.setItem(1, ItemStack.EMPTY);
-                world.doEvent(1042, blockPos, 0);
                 return itemStack;
             }
 
-            private int m_8569920() {
-                int i = 0;
-                i += this.m_6071216(C_5741807.this.f_0600436.getItem(0));
-                i += this.m_6071216(C_5741807.this.f_0600436.getItem(1));
-                if (i > 0) {
-                    int j = (int)Math.ceil(i / 2.0);
+            private int m_6473428(World world) {
+                int ix = 0;
+                ix += this.m_6071216(C_5741807.this.f_0600436.getItem(0));
+                ix += this.m_6071216(C_5741807.this.f_0600436.getItem(1));
+                if (ix > 0) {
+                    int j = (int)Math.ceil(ix / 2.0);
                     return j + world.random.nextInt(j);
                 } else {
                     return 0;
@@ -92,30 +86,35 @@ public class C_5741807 extends InventoryMenu {
             }
 
             private int m_6071216(ItemStack itemStack) {
-                int i = 0;
+                int ix = 0;
                 Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
 
                 for (Entry<Enchantment, Integer> entry : map.entrySet()) {
                     Enchantment enchantment = entry.getKey();
                     Integer integer = entry.getValue();
                     if (!enchantment.isCurse()) {
-                        i += enchantment.getMinXpRequirement(integer);
+                        ix += enchantment.getMinXpRequirement(integer);
                     }
                 }
 
-                return i;
+                return ix;
             }
         });
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new InventorySlot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+        for (int j = 0; j < 3; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new InventorySlot(playerInventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
             }
         }
 
-        for (int k = 0; k < 9; k++) {
-            this.addSlot(new InventorySlot(playerInventory, k, 8 + k * 18, 142));
+        for (int l = 0; l < 9; l++) {
+            this.addSlot(new InventorySlot(playerInventory, l, 8 + l * 18, 142));
         }
+    }
+
+    @Override
+    public C_1533903<C_5741807> m_1934261() {
+        return C_1533903.f_3555545;
     }
 
     @Override
@@ -199,16 +198,18 @@ public class C_5741807 extends InventoryMenu {
     @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
-        if (!this.f_8144096.isClient) {
-            this.dropAll(playerEntity, this.f_8144096, this.f_0600436);
-        }
+        this.f_8144096.m_1622027((world, blockPos) -> this.dropAll(playerEntity, world, this.f_0600436));
     }
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return this.f_8144096.getBlockState(this.f_3970881).getBlock() != Blocks.GRINDSTONE
-            ? false
-            : playerEntity.squaredDistanceTo(this.f_3970881.getX() + 0.5, this.f_3970881.getY() + 0.5, this.f_3970881.getZ() + 0.5) <= 64.0;
+        return this.f_8144096
+            .m_5677294(
+                (world, blockPos) -> world.getBlockState(blockPos).getBlock() != Blocks.GRINDSTONE
+                    ? false
+                    : playerEntity.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
+                true
+            );
     }
 
     @Override

@@ -203,7 +203,7 @@ public class FireBlock extends Block {
 
             Block block = blockState.getBlock();
             if (block instanceof TntBlock) {
-                ((TntBlock)block).ignite(world, blockPos);
+                TntBlock.ignite(world, blockPos);
             }
         }
     }
@@ -467,6 +467,7 @@ public class FireBlock extends Block {
         fireBlock.setFlammable(Blocks.DRIED_KELP_BLOCK, 30, 60);
         fireBlock.setFlammable(Blocks.BAMBOO, 60, 60);
         fireBlock.setFlammable(Blocks.SCAFFOLDING, 60, 60);
+        fireBlock.setFlammable(Blocks.LECTERN, 30, 20);
     }
 }
 

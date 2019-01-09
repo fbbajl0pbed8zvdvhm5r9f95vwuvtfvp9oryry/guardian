@@ -8,38 +8,29 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.inventory.menu.CraftingTableMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUpdateListener {
+public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> implements RecipeUpdateListener {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/crafting_table.png");
     private static final Identifier f_1665553 = new Identifier("textures/gui/recipe_button.png");
     private final RecipeBookGui recipeBook = new RecipeBookGui();
     private boolean f_2813468;
-    private final PlayerInventory f_0267460;
 
-    public CraftingTableScreen(PlayerInventory playerInventory, World world) {
-        this(playerInventory, world, BlockPos.ORIGIN);
-    }
-
-    public CraftingTableScreen(PlayerInventory playerInventory, World world, BlockPos blockPos) {
-        super(new CraftingTableMenu(playerInventory, world, blockPos));
-        this.f_0267460 = playerInventory;
+    public CraftingTableScreen(CraftingTableMenu craftingTableMenu, PlayerInventory playerInventory, Text text) {
+        super(craftingTableMenu, playerInventory, text);
     }
 
     @Override
     protected void init() {
         super.init();
         this.f_2813468 = this.width < 379;
-        this.recipeBook.init(this.width, this.height, this.minecraft, this.f_2813468, (AbstractRecipeMenu)this.menu);
+        this.recipeBook.init(this.width, this.height, this.minecraft, this.f_2813468, this.menu);
         this.x = this.recipeBook.updatePosition(this.f_2813468, this.width, this.backgroundWidth);
         this.children.add(this.recipeBook);
         this.addButton(
@@ -86,8 +77,8 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(I18n.translate("container.crafting"), 28.0F, 6.0F, 4210752);
-        this.textRenderer.draw(this.f_0267460.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.f_5314249.getFormattedString(), 28.0F, 6.0F, 4210752);
+        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

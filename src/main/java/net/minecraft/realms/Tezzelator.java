@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class Tezzelator {
-    public static Tessellator tesselator = Tessellator.getInstance();
+    public static final Tessellator tesselator = Tessellator.getInstance();
     public static final Tezzelator instance = new Tezzelator();
 
     public void end() {

@@ -20,16 +20,16 @@ public class C_7377706 extends DataFix {
     }
 
     private static <T> Dynamic<T> m_2925769(Dynamic<T> dynamic) {
-        boolean bl = dynamic.get("Children").flatMap(Dynamic::getStream).map(stream -> stream.allMatch(C_7377706::m_1996650)).orElse(false);
+        boolean bl = dynamic.get("Children").asStreamOpt().map(stream -> stream.allMatch(C_7377706::m_1996650)).orElse(false);
         return bl ? dynamic.set("id", dynamic.createString("Igloo")).remove("Children") : dynamic.update("Children", C_7377706::m_3899685);
     }
 
     private static <T> Dynamic<T> m_3899685(Dynamic<T> dynamic) {
-        return dynamic.getStream().map(stream -> stream.filter(dynamicx -> !m_1996650(dynamicx))).map(dynamic::createList).orElse(dynamic);
+        return dynamic.asStreamOpt().map(stream -> stream.filter(dynamicx -> !m_1996650(dynamicx))).map(dynamic::createList).orElse(dynamic);
     }
 
     private static boolean m_1996650(Dynamic<?> dynamic) {
-        return dynamic.getString("id").equals("Iglu");
+        return dynamic.get("id").asString("").equals("Iglu");
     }
 }
 

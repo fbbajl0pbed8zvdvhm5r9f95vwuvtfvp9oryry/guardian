@@ -1,8 +1,6 @@
 package net.minecraft.unmapped;
 
 import java.util.Comparator;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.ChunkPos;
 
 public class C_0971125<T> {
@@ -10,7 +8,7 @@ public class C_0971125<T> {
     private final Comparator<T> f_5453903;
     public static final C_0971125<C_8987975> f_6381679 = m_4257002("start", (c_8987975, c_89879752) -> 0);
     public static final C_0971125<C_8987975> f_1755838 = m_4257002("dragon", (c_8987975, c_89879752) -> 0);
-    public static final C_0971125<PlayerEntity> f_3058799 = m_4257002("player", Comparator.comparingInt(Entity::getNetworkId));
+    public static final C_0971125<ChunkPos> f_3058799 = m_4257002("player", Comparator.comparingLong(ChunkPos::toLong));
     public static final C_0971125<ChunkPos> f_8735958 = m_4257002("forced", Comparator.comparingLong(ChunkPos::toLong));
     public static final C_0971125<ChunkPos> f_4243322 = m_4257002("unknown", Comparator.comparingLong(ChunkPos::toLong));
 

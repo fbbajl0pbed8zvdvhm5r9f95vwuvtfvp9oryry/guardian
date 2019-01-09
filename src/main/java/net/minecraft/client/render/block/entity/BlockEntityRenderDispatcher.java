@@ -13,12 +13,14 @@ import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.BellBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.CampfireBlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
+import net.minecraft.block.entity.LecternBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.entity.ShulkerBoxBlockEntity;
@@ -29,6 +31,8 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.entity.ShulkerModel;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_2423068;
+import net.minecraft.unmapped.C_5032457;
 import net.minecraft.unmapped.C_8955144;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -41,7 +45,7 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher {
     private final Map<Class<? extends BlockEntity>, BlockEntityRenderer<? extends BlockEntity>> renderers = Maps.newHashMap();
-    public static BlockEntityRenderDispatcher INSTANCE = new BlockEntityRenderDispatcher();
+    public static final BlockEntityRenderDispatcher INSTANCE = new BlockEntityRenderDispatcher();
     private TextRenderer textRenderer;
     public static double offsetX;
     public static double offsetY;
@@ -63,6 +67,7 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(ChestBlockEntity.class, new ChestRenderer());
         this.renderers.put(EnderChestBlockEntity.class, new ChestRenderer());
         this.renderers.put(EnchantingTableBlockEntity.class, new EnchantingTableRenderer());
+        this.renderers.put(LecternBlockEntity.class, new C_2423068());
         this.renderers.put(EndPortalBlockEntity.class, new EndPortalRenderer());
         this.renderers.put(EndGatewayBlockEntity.class, new EndGatewayRenderer());
         this.renderers.put(BeaconBlockEntity.class, new BeaconRenderer());
@@ -73,6 +78,7 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(BedBlockEntity.class, new BedRenderer());
         this.renderers.put(ConduitBlockEntity.class, new ConduitRenderer());
         this.renderers.put(BellBlockEntity.class, new C_8955144());
+        this.renderers.put(CampfireBlockEntity.class, new C_5032457());
 
         for (BlockEntityRenderer<?> blockEntityRenderer : this.renderers.values()) {
             blockEntityRenderer.init(this);

@@ -18,7 +18,7 @@ public class IcePatchConfiguration implements Configuration {
     }
 
     public static <T> IcePatchConfiguration m_6873574(Dynamic<T> dynamic) {
-        int i = dynamic.getInt("radius", 0);
+        int i = dynamic.get("radius").asInt(0);
         return new IcePatchConfiguration(i);
     }
 }

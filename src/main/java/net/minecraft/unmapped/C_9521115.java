@@ -72,14 +72,14 @@ public class C_9521115 extends DataFix {
                 }
 
                 Dynamic<?> dynamic = typedx.get(DSL.remainderFinder());
-                int k = dynamic.getInt("xPos");
-                int l = dynamic.getInt("zPos");
+                int k = dynamic.get("xPos").asInt(0);
+                int l = dynamic.get("zPos").asInt(0);
                 TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(TypeReferences.BLOCK_ENTITY);
                 return typedx.updateTyped(opticFinder, typedxx -> typedxx.updateTyped(taggedChoiceType.finder(), typedxxx -> {
                     Dynamic<?> dynamicx = typedxxx.getOrCreate(DSL.remainderFinder());
-                    int kx = dynamicx.getInt("x") - (k << 4);
-                    int lx = dynamicx.getInt("y");
-                    int m = dynamicx.getInt("z") - (l << 4);
+                    int kx = dynamicx.get("x").asInt(0) - (k << 4);
+                    int lx = dynamicx.get("y").asInt(0);
+                    int m = dynamicx.get("z").asInt(0) - (l << 4);
                     return intSet.contains(C_0841880.m_2369680(kx, lx, m)) ? typedxxx.update(taggedChoiceType.finder(), pair -> pair.mapFirst(string -> {
                         if (!Objects.equals(string, "minecraft:chest")) {
                             f_0872248.warn("Block Entity was expected to be a chest");
@@ -106,7 +106,7 @@ public class C_9521115 extends DataFix {
 
             for (int i = 0; i < this.f_7668342.size(); i++) {
                 Dynamic<?> dynamic = this.f_7668342.get(i);
-                String string = dynamic.getString("Name");
+                String string = dynamic.get("Name").asString("");
                 if (Objects.equals(string, "minecraft:trapped_chest")) {
                     this.f_6773672.add(i);
                 }

@@ -35,11 +35,11 @@ public class C_7124129 {
     private final DimensionDataStorage f_7512123;
     private final Thread f_6506523;
     private volatile boolean f_3962746 = true;
-    private volatile boolean f_7992842 = false;
+    private volatile boolean f_7992842;
     private volatile float f_4395930;
     private volatile int f_5698298;
-    private volatile int f_6480378 = 0;
-    private volatile int f_8960301 = 0;
+    private volatile int f_6480378;
+    private volatile int f_8960301;
     private final Object2FloatMap<DimensionType> f_6384815 = Object2FloatMaps.synchronize(new Object2FloatOpenCustomHashMap<>(Utils.identityStrategy()));
     private volatile Text f_8055701 = new TranslatableText("optimizeWorld.stage.counting");
 

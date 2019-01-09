@@ -13,16 +13,12 @@ public class C_9441909 extends C_6128795 {
     }
 
     public Dynamic<?> m_9888902(Dynamic<?> dynamic) {
-        dynamic = dynamic.update("Base", dynamicx -> dynamicx.createInt(15 - dynamicx.getNumberValue(0).intValue()));
+        dynamic = dynamic.update("Base", dynamicx -> dynamicx.createInt(15 - dynamicx.asInt(0)));
         return dynamic.update(
             "Patterns",
             dynamicx -> DataFixUtils.orElse(
-                dynamicx.getStream()
-                    .map(
-                        stream -> stream.map(
-                            dynamicxx -> dynamicxx.update("Color", dynamicxxx -> dynamicxxx.createInt(15 - dynamicxxx.getNumberValue(0).intValue()))
-                        )
-                    )
+                dynamicx.asStreamOpt()
+                    .map(stream -> stream.map(dynamicxx -> dynamicxx.update("Color", dynamicxxx -> dynamicxxx.createInt(15 - dynamicxxx.asInt(0)))))
                     .map(dynamicx::createList),
                 dynamicx
             )

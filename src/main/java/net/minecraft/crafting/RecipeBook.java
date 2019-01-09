@@ -85,7 +85,7 @@ public class RecipeBook {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isFilteringCraftable(AbstractRecipeMenu abstractRecipeMenu) {
+    public boolean isFilteringCraftable(AbstractRecipeMenu<?> abstractRecipeMenu) {
         if (abstractRecipeMenu instanceof C_9208451) {
             return this.furnaceFilteringCraftable;
         } else {

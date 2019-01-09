@@ -29,7 +29,7 @@ public class StructurePlaceSettings {
     @Nullable
     private Integer preferredPalette;
     private int palette;
-    private List<StructureProcessor> f_0115447 = Lists.newArrayList();
+    private final List<StructureProcessor> f_0115447 = Lists.newArrayList();
     private boolean f_3471029;
 
     public StructurePlaceSettings copy() {

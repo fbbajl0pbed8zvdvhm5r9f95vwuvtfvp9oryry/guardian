@@ -40,9 +40,9 @@ public class BannerColorFix extends DataFix {
                             Typed<?> typed3 = (Typed<?>)optional3.get();
                             Dynamic<?> dynamic2 = typed2.get(DSL.remainderFinder());
                             Dynamic<?> dynamic3 = typed3.getOrCreate(DSL.remainderFinder());
-                            if (dynamic3.get("Base").flatMap(Dynamic::getNumberValue).isPresent()) {
-                                dynamic = dynamic.set("Damage", dynamic.createShort((short)(dynamic3.getShort("Base") & 15)));
-                                Optional<? extends Dynamic<?>> optional4 = dynamic2.get("display");
+                            if (dynamic3.get("Base").asNumber().isPresent()) {
+                                dynamic = dynamic.set("Damage", dynamic.createShort((short)(dynamic3.get("Base").asInt(0) & 15)));
+                                Optional<? extends Dynamic<?>> optional4 = dynamic2.get("display").get();
                                 if (optional4.isPresent()) {
                                     Dynamic<?> dynamic4 = (Dynamic<?>)optional4.get();
                                     if (Objects.equals(

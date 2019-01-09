@@ -1,6 +1,5 @@
 package net.minecraft.client.render.model.block;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -89,8 +88,7 @@ public class BlockModelDefinition {
 
     @Environment(EnvType.CLIENT)
     public static final class Context {
-        @VisibleForTesting
-        final Gson gson = new GsonBuilder()
+        protected final Gson gson = new GsonBuilder()
             .registerTypeAdapter(BlockModelDefinition.class, new BlockModelDefinition.Serializer())
             .registerTypeAdapter(Variant.class, new Variant.Serializer())
             .registerTypeAdapter(MultiVariant.class, new MultiVariant.Serializer())

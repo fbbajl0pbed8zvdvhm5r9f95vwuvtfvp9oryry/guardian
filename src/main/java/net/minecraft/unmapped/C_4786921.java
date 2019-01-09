@@ -5,7 +5,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.ImmutableMap.Builder;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -31,16 +30,16 @@ public class C_4786921 {
     }
 
     private List<ChunkPos> m_8249351(DimensionType dimensionType) {
-        ArrayList<ChunkPos> arrayList = Lists.newArrayList();
+        List<ChunkPos> list = Lists.newArrayList();
         File file = dimensionType.getDir(this.f_6997575);
-        List<File> list = this.m_4289579(file);
+        List<File> list2 = this.m_4289579(file);
 
-        for (File file2 : list) {
-            arrayList.addAll(this.m_5377782(file2));
+        for (File file2 : list2) {
+            list.addAll(this.m_5377782(file2));
         }
 
-        list.sort(File::compareTo);
-        return arrayList;
+        list2.sort(File::compareTo);
+        return list;
     }
 
     private List<ChunkPos> m_5377782(File file) {

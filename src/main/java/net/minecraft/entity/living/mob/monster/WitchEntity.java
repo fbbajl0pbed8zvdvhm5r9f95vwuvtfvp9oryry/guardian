@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
@@ -34,6 +33,7 @@ import net.minecraft.potion.Potions;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_0920805;
 import net.minecraft.unmapped.C_3095931;
 import net.minecraft.unmapped.C_4147749;
 import net.minecraft.util.math.MathHelper;
@@ -47,6 +47,8 @@ public class WitchEntity extends C_3095931 implements RangedAttackMob {
         .setSerialized(false);
     private static final DataAttribute<Boolean> DRINKING = SyncedData.registerSerializer(WitchEntity.class, DataSerializers.BOOLEAN);
     private int drinkTimeLeft;
+    private C_0920805<C_3095931> f_2913377;
+    private C_4147749<PlayerEntity> f_0996659;
 
     public WitchEntity(World world) {
         super(EntityType.WITCH, world);
@@ -56,15 +58,16 @@ public class WitchEntity extends C_3095931 implements RangedAttackMob {
     @Override
     protected void initGoals() {
         super.initGoals();
+        this.f_2913377 = new C_0920805<>(this, C_3095931.class, true, c_3095931 -> c_3095931 != null && this.m_7319228());
+        this.f_0996659 = new C_4147749<>(this, PlayerEntity.class, 10, true, false, null);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
         this.goalSelector.addGoal(2, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(3, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, C_3095931.class));
-        this.targetSelector
-            .addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, playerEntity -> playerEntity != null && this.m_7319228()));
-        this.targetSelector.addGoal(2, new C_4147749<>(this, C_3095931.class, true));
+        this.targetSelector.addGoal(2, this.f_2913377);
+        this.targetSelector.addGoal(3, this.f_0996659);
     }
 
     @Override
@@ -106,6 +109,13 @@ public class WitchEntity extends C_3095931 implements RangedAttackMob {
     @Override
     public void mobTick() {
         if (!this.world.isClient) {
+            this.f_2913377.m_3256150();
+            if (this.f_2913377.m_3693028() <= 0) {
+                this.f_0996659.m_1797359(true);
+            } else {
+                this.f_0996659.m_1797359(false);
+            }
+
             if (this.isAgressive()) {
                 if (this.drinkTimeLeft-- <= 0) {
                     this.setAgressive(false);
@@ -205,7 +215,15 @@ public class WitchEntity extends C_3095931 implements RangedAttackMob {
             double h = livingEntity.z + livingEntity.velocityZ - this.z;
             float i = MathHelper.sqrt(e * e + h * h);
             Potion potion = Potions.HARMING;
-            if (i >= 8.0F && !livingEntity.hasStatusEffect(StatusEffects.SLOWNESS)) {
+            if (livingEntity instanceof C_3095931) {
+                if (livingEntity.getHealth() <= 4.0F) {
+                    potion = Potions.HEALING;
+                } else {
+                    potion = Potions.REGENERATION;
+                }
+
+                this.setAttackTarget(null);
+            } else if (i >= 8.0F && !livingEntity.hasStatusEffect(StatusEffects.SLOWNESS)) {
                 potion = Potions.SLOWNESS;
             } else if (livingEntity.getHealth() >= 8.0F && !livingEntity.hasStatusEffect(StatusEffects.POISON)) {
                 potion = Potions.POISON;

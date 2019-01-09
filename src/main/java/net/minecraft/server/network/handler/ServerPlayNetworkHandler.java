@@ -35,12 +35,10 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.TraderMenu;
-import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.BookAndQuillItem;
 import net.minecraft.item.ElytraItem;
 import net.minecraft.item.ItemStack;
@@ -561,15 +559,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void handleBeacon(BeaconC2SPacket beaconC2SPacket) {
         PacketUtils.m_8824082(beaconC2SPacket, this, this.player.getServerWorld());
         if (this.player.menu instanceof BeaconMenu) {
-            BeaconMenu beaconMenu = (BeaconMenu)this.player.menu;
-            InventorySlot inventorySlot = beaconMenu.getSlot(0);
-            if (inventorySlot.hasItem()) {
-                inventorySlot.removeItem(1);
-                Inventory inventory = beaconMenu.getBeacon();
-                inventory.setData(1, beaconC2SPacket.getPrimaryEffect());
-                inventory.setData(2, beaconC2SPacket.getSecondaryEffect());
-                inventory.markDirty();
-            }
+            ((BeaconMenu)this.player.menu).m_4478406(beaconC2SPacket.getPrimaryEffect(), beaconC2SPacket.getSecondaryEffect());
         }
     }
 
@@ -833,14 +823,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                                 }
                             }
 
-                            this.floating = t >= -0.03125;
-                            this.floating = this.floating & (!this.server.isFlightEnabled() && !this.player.abilities.canFly);
-                            this.floating = this.floating
-                                & (
-                                    !this.player.hasStatusEffect(StatusEffects.LEVITATION)
-                                        && !this.player.isFallFlying()
-                                        && !serverWorld.containsNonAir(this.player.getShape().expand(0.0625).expanded(0.0, -0.55, 0.0))
-                                );
+                            this.floating = t >= -0.03125
+                                && this.player.interactionManager.getGameMode() != GameMode.SPECTATOR
+                                && !this.server.isFlightEnabled()
+                                && !this.player.abilities.canFly
+                                && !this.player.hasStatusEffect(StatusEffects.LEVITATION)
+                                && !this.player.isFallFlying()
+                                && !serverWorld.containsNonAir(this.player.getShape().expand(0.0625).expanded(0.0, -0.55, 0.0));
                             this.player.onGround = playerMoveC2SPacket.getOnGround();
                             this.server.getPlayerManager().move(this.player);
                             this.player.handleFall(this.player.y - g, playerMoveC2SPacket.getOnGround());

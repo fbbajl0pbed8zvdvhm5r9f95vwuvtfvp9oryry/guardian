@@ -17,20 +17,20 @@ public class PaintingItemFrameDirectionFix extends DataFix {
     }
 
     private Dynamic<?> m_8449944(Dynamic<?> dynamic, boolean bl, boolean bl2) {
-        if ((bl || bl2) && !dynamic.get("Facing").flatMap(Dynamic::getNumberValue).isPresent()) {
+        if ((bl || bl2) && !dynamic.get("Facing").asNumber().isPresent()) {
             int i;
-            if (dynamic.get("Direction").flatMap(Dynamic::getNumberValue).isPresent()) {
-                i = dynamic.getByte("Direction") % f_5563124.length;
+            if (dynamic.get("Direction").asNumber().isPresent()) {
+                i = dynamic.get("Direction").asByte((byte)0) % f_5563124.length;
                 int[] is = f_5563124[i];
-                dynamic = dynamic.set("TileX", dynamic.createInt(dynamic.getInt("TileX") + is[0]));
-                dynamic = dynamic.set("TileY", dynamic.createInt(dynamic.getInt("TileY") + is[1]));
-                dynamic = dynamic.set("TileZ", dynamic.createInt(dynamic.getInt("TileZ") + is[2]));
+                dynamic = dynamic.set("TileX", dynamic.createInt(dynamic.get("TileX").asInt(0) + is[0]));
+                dynamic = dynamic.set("TileY", dynamic.createInt(dynamic.get("TileY").asInt(0) + is[1]));
+                dynamic = dynamic.set("TileZ", dynamic.createInt(dynamic.get("TileZ").asInt(0) + is[2]));
                 dynamic = dynamic.remove("Direction");
-                if (bl2 && dynamic.get("ItemRotation").flatMap(Dynamic::getNumberValue).isPresent()) {
-                    dynamic = dynamic.set("ItemRotation", dynamic.createByte((byte)(dynamic.getByte("ItemRotation") * 2)));
+                if (bl2 && dynamic.get("ItemRotation").asNumber().isPresent()) {
+                    dynamic = dynamic.set("ItemRotation", dynamic.createByte((byte)(dynamic.get("ItemRotation").asByte((byte)0) * 2)));
                 }
             } else {
-                i = dynamic.getByte("Dir") % f_5563124.length;
+                i = dynamic.get("Dir").asByte((byte)0) % f_5563124.length;
                 dynamic = dynamic.remove("Dir");
             }
 

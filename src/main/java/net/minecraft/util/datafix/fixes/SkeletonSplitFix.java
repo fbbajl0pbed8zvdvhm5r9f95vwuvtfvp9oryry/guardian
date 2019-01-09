@@ -14,7 +14,7 @@ public class SkeletonSplitFix extends C_5079365 {
     @Override
     protected Pair<String, Dynamic<?>> m_1505701(String string, Dynamic<?> dynamic) {
         if (Objects.equals(string, "Skeleton")) {
-            int i = dynamic.getInt("SkeletonType");
+            int i = dynamic.get("SkeletonType").asInt(0);
             if (i == 1) {
                 string = "WitherSkeleton";
             } else if (i == 2) {

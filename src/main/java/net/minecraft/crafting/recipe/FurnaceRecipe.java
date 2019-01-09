@@ -1,6 +1,9 @@
 package net.minecraft.crafting.recipe;
 
 import com.google.gson.JsonObject;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -19,6 +22,12 @@ public class FurnaceRecipe extends SmeltingRecipe {
     @Override
     public boolean matches(Inventory inventory, World world) {
         return inventory instanceof C_8546108 && this.ingredient.test(inventory.getItem(0));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack getRecipeBlock() {
+        return new ItemStack(Blocks.FURNACE);
     }
 
     @Override

@@ -115,12 +115,12 @@ public class PlayerTabOverlay extends GuiElement {
         }
 
         if (list2 != null) {
-            fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * this.minecraft.textRenderer.fontHeight, Integer.MIN_VALUE);
+            fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
 
             for (String string3 : list2) {
                 int w = this.minecraft.textRenderer.getWidth(string3);
                 this.minecraft.textRenderer.drawWithShadow(string3, i / 2 - w / 2, u, -1);
-                u += this.minecraft.textRenderer.fontHeight;
+                u += 9;
             }
 
             u++;
@@ -180,12 +180,12 @@ public class PlayerTabOverlay extends GuiElement {
 
         if (list3 != null) {
             u += n * 9 + 1;
-            fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * this.minecraft.textRenderer.fontHeight, Integer.MIN_VALUE);
+            fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
 
             for (String string5 : list3) {
                 int ib = this.minecraft.textRenderer.getWidth(string5);
                 this.minecraft.textRenderer.drawWithShadow(string5, i / 2 - ib / 2, u, -1);
-                u += this.minecraft.textRenderer.fontHeight;
+                u += 9;
             }
         }
     }

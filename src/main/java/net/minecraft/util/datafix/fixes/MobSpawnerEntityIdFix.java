@@ -19,19 +19,19 @@ public class MobSpawnerEntityIdFix extends DataFix {
     }
 
     private Dynamic<?> m_7571232(Dynamic<?> dynamic) {
-        if (!"MobSpawner".equals(dynamic.getString("id"))) {
+        if (!"MobSpawner".equals(dynamic.get("id").asString(""))) {
             return dynamic;
         }
 
-        Optional<String> optional = dynamic.get("EntityId").flatMap(Dynamic::getStringValue);
+        Optional<String> optional = dynamic.get("EntityId").asString();
         if (optional.isPresent()) {
-            Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamic.get("SpawnData"), dynamic.emptyMap());
+            Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamic.get("SpawnData").get(), dynamic.emptyMap());
             dynamic2 = dynamic2.set("id", dynamic2.createString(optional.get().isEmpty() ? "Pig" : optional.get()));
             dynamic = dynamic.set("SpawnData", dynamic2);
             dynamic = dynamic.remove("EntityId");
         }
 
-        Optional<? extends Stream<? extends Dynamic<?>>> optional2 = dynamic.get("SpawnPotentials").flatMap(Dynamic::getStream);
+        Optional<? extends Stream<? extends Dynamic<?>>> optional2 = dynamic.get("SpawnPotentials").asStreamOpt();
         if (optional2.isPresent()) {
             dynamic = dynamic.set(
                 "SpawnPotentials",
@@ -39,9 +39,9 @@ public class MobSpawnerEntityIdFix extends DataFix {
                     optional2.get()
                         .map(
                             dynamicx -> {
-                                Optional<String> optionalx = dynamicx.get("Type").flatMap(Dynamic::getStringValue);
+                                Optional<String> optionalx = dynamicx.get("Type").asString();
                                 if (optionalx.isPresent()) {
-                                    Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamicx.get("Properties"), dynamicx.emptyMap())
+                                    Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamicx.get("Properties").get(), dynamicx.emptyMap())
                                         .set("id", dynamicx.createString(optionalx.get()));
                                     return dynamicx.set("Entity", dynamic2).remove("Type").remove("Properties");
                                 } else {

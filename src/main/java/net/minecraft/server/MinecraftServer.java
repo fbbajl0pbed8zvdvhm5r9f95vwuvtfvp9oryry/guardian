@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.MoreExecutors;
@@ -83,10 +82,13 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0971125;
 import net.minecraft.unmapped.C_1862863;
+import net.minecraft.unmapped.C_4487387;
 import net.minecraft.unmapped.C_5804195;
 import net.minecraft.unmapped.C_7124129;
+import net.minecraft.unmapped.C_7192094;
 import net.minecraft.unmapped.C_8039257;
 import net.minecraft.unmapped.C_8987975;
+import net.minecraft.unmapped.C_9126287;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Tickable;
@@ -133,6 +135,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     private final C_8039257 profiler = new C_8039257(this::getTicks);
     @Nullable
     private final ConnectionListener connection;
+    protected final C_4487387 f_3511471;
     private final ServerStatus status = new ServerStatus();
     private final Random random = new Random();
     private final DataFixer dfu;
@@ -144,8 +147,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     private boolean stopped;
     private int ticks;
     protected final Proxy proxy;
-    @Nullable
-    private Text progressType;
     private boolean onlineMode;
     private boolean preventProxyConnections;
     private boolean spawnAnimals;
@@ -216,7 +217,8 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         YggdrasilAuthenticationService yggdrasilAuthenticationService,
         MinecraftSessionService minecraftSessionService,
         GameProfileRepository gameProfileRepository,
-        GameProfileCache gameProfileCache
+        GameProfileCache gameProfileCache,
+        C_4487387 c_4487387
     ) {
         this.proxy = proxy;
         this.commandHandler = commandManager;
@@ -226,6 +228,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.gameProfileCache = gameProfileCache;
         this.gameDirectory = file;
         this.connection = file == null ? null : new ConnectionListener(this);
+        this.f_3511471 = c_4487387;
         this.worldStorageSource = file == null ? null : new AnvilWorldStorageSource(file.toPath(), file.toPath().resolve("../backups"), dataFixer);
         this.dfu = dataFixer;
         this.resourceManager.addListener(this.tags);
@@ -325,12 +328,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.loadingStage = text;
     }
 
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public synchronized Text getLoadingStage() {
-        return this.loadingStage;
-    }
-
     protected void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, JsonElement jsonElement) {
         this.convertWorld(string);
         this.setLoadingStage(new TranslatableText("menu.loadingLevel"));
@@ -357,35 +354,41 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
 
         this.loadDataPacks(worldStorage.getDirectory(), worldData);
         DimensionDataStorage dimensionDataStorage = new DimensionDataStorage(worldStorage);
-        this.initWorlds(worldStorage, dimensionDataStorage, worldData, worldSettings);
+        C_9126287 c_9126287 = this.f_3511471.create(11);
+        this.initWorlds(worldStorage, dimensionDataStorage, worldData, worldSettings, c_9126287);
         this.setDifficulty(this.getDefaultDifficulty());
-        this.prepareWorlds(dimensionDataStorage);
+        this.prepareWorlds(dimensionDataStorage, c_9126287);
     }
 
-    protected void initWorlds(WorldStorage worldStorage, DimensionDataStorage dimensionDataStorage, WorldData worldData, WorldSettings worldSettings) {
+    protected void initWorlds(
+        WorldStorage worldStorage, DimensionDataStorage dimensionDataStorage, WorldData worldData, WorldSettings worldSettings, C_9126287 c_9126287
+    ) {
         if (this.isDemo()) {
             this.worlds
                 .put(
                     DimensionType.OVERWORLD,
-                    new DemoServerWorld(this, this.f_7353364, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler).init()
+                    new DemoServerWorld(this, this.f_7353364, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler, c_9126287)
+                        .init()
                 );
         } else {
             this.worlds
                 .put(
                     DimensionType.OVERWORLD,
-                    new ServerWorld(this, this.f_7353364, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler).init()
+                    new ServerWorld(this, this.f_7353364, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler, c_9126287)
+                        .init()
                 );
         }
 
         ServerWorld serverWorld = this.getWorld(DimensionType.OVERWORLD);
-        serverWorld.getChunkSource().m_9706814(441);
         serverWorld.init(worldSettings);
         serverWorld.addEventListener(new ServerWorldEventListener(this, serverWorld));
         if (!this.isSingleplayer()) {
             serverWorld.getData().setDefaultGameMode(this.getDefaultGameMode());
         }
 
-        ReadOnlyServerWorld readOnlyServerWorld = new ReadOnlyServerWorld(this, this.f_7353364, worldStorage, DimensionType.NETHER, serverWorld, this.profiler)
+        ReadOnlyServerWorld readOnlyServerWorld = new ReadOnlyServerWorld(
+                this, this.f_7353364, worldStorage, DimensionType.NETHER, serverWorld, this.profiler, c_9126287
+            )
             .init();
         this.worlds.put(DimensionType.NETHER, readOnlyServerWorld);
         readOnlyServerWorld.addEventListener(new ServerWorldEventListener(this, readOnlyServerWorld));
@@ -394,7 +397,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         }
 
         ReadOnlyServerWorld readOnlyServerWorld2 = new ReadOnlyServerWorld(
-                this, this.f_7353364, worldStorage, DimensionType.THE_END, serverWorld, this.profiler
+                this, this.f_7353364, worldStorage, DimensionType.THE_END, serverWorld, this.profiler, c_9126287
             )
             .init();
         this.worlds.put(DimensionType.THE_END, readOnlyServerWorld2);
@@ -429,42 +432,34 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.reloadDataPacks(worldData);
     }
 
-    protected void prepareWorlds(DimensionDataStorage dimensionDataStorage) {
+    protected void prepareWorlds(DimensionDataStorage dimensionDataStorage, C_9126287 c_9126287) {
         this.setLoadingStage(new TranslatableText("menu.generatingTerrain"));
         ServerWorld serverWorld = this.getWorld(DimensionType.OVERWORLD);
         LOGGER.info("Preparing start region for dimension " + DimensionType.getKey(serverWorld.dimension.getType()));
         BlockPos blockPos = serverWorld.getSpawnPoint();
-        Stopwatch stopwatch = Stopwatch.createStarted();
+        c_9126287.m_8219927(new ChunkPos(blockPos));
         ServerChunkCache serverChunkCache = serverWorld.getChunkSource();
         serverChunkCache.m_4366730().m_7166481(500);
         this.nextTickTime = Utils.getTimeMillis();
-        int i = 0;
         serverChunkCache.m_2807050(C_0971125.f_6381679, new ChunkPos(blockPos), 11, C_8987975.f_8720562);
 
         while (serverChunkCache.m_6205293() != 441) {
             this.nextTickTime += 100L;
             serverChunkCache.m_4366730().m_8792114();
             this.m_4603922();
-            if (++i % 5 == 0) {
-                this.logProgress(new TranslatableText("menu.preparingSpawn"), serverChunkCache.m_3499926());
-            }
         }
 
         this.nextTickTime += 100L;
         serverChunkCache.m_4366730().m_8792114();
         this.m_4603922();
-        this.logProgress(new TranslatableText("menu.preparingSpawn"), serverChunkCache.m_3499926());
 
         for (DimensionType dimensionType : DimensionType.getAll()) {
             SavedForcedChunkData savedForcedChunkData = dimensionDataStorage.load(dimensionType, SavedForcedChunkData::new, "chunks");
             if (savedForcedChunkData != null) {
                 ServerWorld serverWorld2 = this.getWorld(dimensionType);
-                int j = savedForcedChunkData.getForcedChunks().size();
-                int k = 0;
                 LongIterator longIterator = savedForcedChunkData.getForcedChunks().iterator();
 
                 while (longIterator.hasNext()) {
-                    this.logProgress(new TranslatableText("menu.loadingForcedChunks", dimensionType), Integer.toString(k++ * 100 / j));
                     long l = longIterator.nextLong();
                     ChunkPos chunkPos = new ChunkPos(l);
                     serverWorld2.getChunkSource().m_5359146(chunkPos, true);
@@ -475,8 +470,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.nextTickTime += 100L;
         serverChunkCache.m_4366730().m_8792114();
         this.m_4603922();
-        LOGGER.info("Time elapsed: {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
-        this.clearProgress();
+        c_9126287.m_1844557();
         serverChunkCache.m_4366730().m_7166481(5);
     }
 
@@ -502,15 +496,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     public abstract int getOpPermissionLevel();
 
     public abstract boolean broadcastRconToOps();
-
-    protected void logProgress(Text text, String string) {
-        this.progressType = text.append(": " + string);
-        LOGGER.info(this.progressType.getString());
-    }
-
-    protected void clearProgress() {
-        this.progressType = null;
-    }
 
     protected void saveWorlds(boolean bl, boolean bl2) {
         for (ServerWorld serverWorld : this.getWorlds()) {
@@ -906,6 +891,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
             }
 
             Bootstrap.init();
+            Bootstrap.m_5953626();
             String string = optionSet.valueOf(optionSpec8);
             YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(Proxy.NO_PROXY, UUID.randomUUID().toString());
             MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
@@ -918,7 +904,8 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
                 yggdrasilAuthenticationService,
                 minecraftSessionService,
                 gameProfileRepository,
-                gameProfileCache
+                gameProfileCache,
+                C_7192094::new
             );
             dedicatedServer.setUsername(optionSet.valueOf(optionSpec7));
             dedicatedServer.setWorldSaveName(optionSet.valueOf(optionSpec9));
@@ -1434,12 +1421,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
 
     public PackRepository<UnopenedPack> getDataPackManager() {
         return this.packRepository;
-    }
-
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public Text getProgressType() {
-        return this.progressType;
     }
 
     public CommandManager getCommandHandler() {

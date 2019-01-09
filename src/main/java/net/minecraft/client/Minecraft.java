@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.google.common.collect.Queues;
 import com.mojang.authlib.AuthenticationService;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
@@ -29,8 +30,10 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -150,16 +153,18 @@ import net.minecraft.stat.PlayerStats;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.KeyBindingText;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0391467;
 import net.minecraft.unmapped.C_0774272;
+import net.minecraft.unmapped.C_1106722;
 import net.minecraft.unmapped.C_2448930;
 import net.minecraft.unmapped.C_4933903;
 import net.minecraft.unmapped.C_5142493;
 import net.minecraft.unmapped.C_5385410;
+import net.minecraft.unmapped.C_6301657;
+import net.minecraft.unmapped.C_6545930;
 import net.minecraft.unmapped.C_8039257;
+import net.minecraft.unmapped.C_8192513;
 import net.minecraft.unmapped.C_8440064;
 import net.minecraft.unmapped.C_9202718;
 import net.minecraft.unmapped.C_9693979;
@@ -234,9 +239,10 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     public Screen screen;
     public GameRenderer gameRenderer;
     public DebugRenderer debugRenderer;
-    int attackCooldown;
+    protected int attackCooldown;
     @Nullable
     private IntegratedServer server;
+    private final AtomicReference<C_8192513> f_6265190 = new AtomicReference<>();
     public GameGui gui;
     public boolean skipGameRender;
     public HitResult crosshairTarget;
@@ -288,6 +294,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     private int fpsCounter;
     private final Tutorial tutorial;
     private boolean focussed;
+    private final Queue<Runnable> f_3028072 = Queues.newConcurrentLinkedQueue();
     private String openProfilerSection = "root";
 
     public Minecraft(RunArgs runArgs) {
@@ -326,6 +333,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
 
         Bootstrap.init();
+        Bootstrap.m_5953626();
         KeyBindingText.KEY_RESOLVER = KeyBinding::createNameSupplier;
         this.dfu = DataFixes.getDataFixer();
         this.toasts = new ToastGui(this);
@@ -677,6 +685,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             }
         }
 
+        bl |= C_1106722.m_6597348();
         if (bl) {
             throw new IllegalStateException("Your game data is foobar, fix the errors above!");
         }
@@ -778,6 +787,11 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.profiler.start();
         if (GLX.shouldClose(this.window)) {
             this.stop();
+        }
+
+        Runnable runnable;
+        while ((runnable = this.f_3028072.poll()) != null) {
+            runnable.run();
         }
 
         if (bl) {
@@ -1430,6 +1444,8 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             worldSettings = new WorldSettings(worldData);
         }
 
+        this.f_6265190.set(null);
+
         try {
             YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString());
             MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
@@ -1439,7 +1455,12 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             SkullBlockEntity.setSessionService(minecraftSessionService);
             GameProfileCache.setOnlineMode(false);
             this.server = new IntegratedServer(
-                this, string, string2, worldSettings, yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache
+                this, string, string2, worldSettings, yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache, i -> {
+                    C_8192513 c_8192513 = new C_8192513(i + 0);
+                    c_8192513.m_5300077();
+                    this.f_6265190.set(c_8192513);
+                    return new C_6301657(c_8192513, this.f_3028072::add);
+                }
             );
             this.server.start();
             this.isIntegratedServerRunning = true;
@@ -1451,27 +1472,19 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             throw new CrashException(crashReport);
         }
 
-        ProgressScreen progressScreen = new ProgressScreen();
-        this.openScreen(progressScreen);
-        progressScreen.progressStartNoAbort(new TranslatableText("menu.loadingLevel"));
+        while (this.f_6265190.get() == null) {
+            Thread.yield();
+        }
+
+        C_6545930 c_6545930 = new C_6545930(this.f_6265190.get());
+        this.openScreen(c_6545930);
 
         while (!this.server.isLoading()) {
-            Text text = this.server.getLoadingStage();
-            if (text != null) {
-                Text text2 = this.server.getProgressType();
-                if (text2 != null) {
-                    progressScreen.progressStage(text2);
-                } else {
-                    progressScreen.progressStage(text);
-                }
-            } else {
-                progressScreen.progressStage(new LiteralText(""));
-            }
-
+            c_6545930.tick();
             this.m_0520165(false);
 
             try {
-                Thread.sleep(200L);
+                Thread.sleep(16L);
             } catch (InterruptedException var10) {
             }
 

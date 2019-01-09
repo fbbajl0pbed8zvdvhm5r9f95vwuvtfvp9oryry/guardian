@@ -9,9 +9,9 @@ import com.mojang.datafixers.types.DynamicOps;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import java.nio.ByteBuffer;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -254,18 +254,18 @@ public class NbtOps implements DynamicOps<NbtElement> {
 
         NbtElement nbtElement = peekingIterator.peek();
         if (nbtElement instanceof NbtByte) {
-            ArrayList<Byte> arrayList = Lists.newArrayList(Iterators.transform(peekingIterator, nbtElementx -> ((NbtByte)nbtElementx).getByte()));
-            return new NbtByteArray(arrayList);
+            List<Byte> list = Lists.newArrayList(Iterators.transform(peekingIterator, nbtElementx -> ((NbtByte)nbtElementx).getByte()));
+            return new NbtByteArray(list);
         }
 
         if (nbtElement instanceof NbtInt) {
-            ArrayList<Integer> arrayList2 = Lists.newArrayList(Iterators.transform(peekingIterator, nbtElementx -> ((NbtInt)nbtElementx).getInt()));
-            return new NbtIntArray(arrayList2);
+            List<Integer> list2 = Lists.newArrayList(Iterators.transform(peekingIterator, nbtElementx -> ((NbtInt)nbtElementx).getInt()));
+            return new NbtIntArray(list2);
         }
 
         if (nbtElement instanceof NbtLong) {
-            ArrayList<Long> arrayList3 = Lists.newArrayList(Iterators.transform(peekingIterator, nbtElementx -> ((NbtLong)nbtElementx).getLong()));
-            return new NbtLongArray(arrayList3);
+            List<Long> list3 = Lists.newArrayList(Iterators.transform(peekingIterator, nbtElementx -> ((NbtLong)nbtElementx).getLong()));
+            return new NbtLongArray(list3);
         }
 
         NbtList nbtList = new NbtList();

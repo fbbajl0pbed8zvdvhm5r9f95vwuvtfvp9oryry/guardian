@@ -1,6 +1,6 @@
 package net.minecraft.unmapped;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -19,8 +19,8 @@ import net.minecraft.world.saveddata.SavedData;
 import net.minecraft.world.village.Village;
 
 public class C_9200083 extends SavedData {
-    private Map<Integer, C_1227692> f_7932687 = new HashMap<>();
-    private Map<PlayerEntity, Integer> f_9504888 = new HashMap<>();
+    private final Map<Integer, C_1227692> f_7932687 = Maps.newHashMap();
+    private final Map<PlayerEntity, Integer> f_9504888 = Maps.newHashMap();
     private World f_0533156;
     private int f_6859866;
     private int f_6787571;
@@ -92,10 +92,11 @@ public class C_9200083 extends SavedData {
     }
 
     public static boolean m_9047128(C_3095931 c_3095931, C_1227692 c_1227692) {
-        return c_3095931.isAlive()
-            && !c_3095931.removed
-            && c_3095931.getDespawnTimer() <= 2400
-            && c_3095931.world.getDimension().getType() == c_1227692.m_4278414().getDimension().getType();
+        return c_3095931 != null && c_1227692 != null && c_1227692.m_4278414() != null
+            ? c_3095931.isAlive()
+                && c_3095931.getDespawnTimer() <= 2400
+                && c_3095931.world.getDimension().getType() == c_1227692.m_4278414().getDimension().getType()
+            : false;
     }
 
     private boolean m_2726405() {

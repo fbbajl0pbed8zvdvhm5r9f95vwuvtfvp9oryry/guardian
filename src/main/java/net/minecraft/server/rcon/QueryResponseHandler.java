@@ -21,7 +21,7 @@ import net.minecraft.util.Utils;
 
 public class QueryResponseHandler extends RconBase {
     private long lastQueryTime;
-    private int queryPort;
+    private final int queryPort;
     private final int port;
     private final int maxPlayerCount;
     private final String motd;

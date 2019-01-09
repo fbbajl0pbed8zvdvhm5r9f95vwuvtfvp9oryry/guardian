@@ -47,9 +47,9 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
             this.cageModel.m_0902526(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
             GlStateManager.popMatrix();
             int m = 3;
-            int n = conduitBlockEntity.age / 3 % ConduitRenderer.WindModel.partCount;
+            int n = conduitBlockEntity.age / 3 % 22;
             this.windModel.setCurrentPart(n);
-            int o = conduitBlockEntity.age / (3 * ConduitRenderer.WindModel.partCount) % 3;
+            int o = conduitBlockEntity.age / 66 % 3;
             switch (o) {
                 case 0:
                     this.bindTexture(WIND_LOCATION);
@@ -171,15 +171,14 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
 
     @Environment(EnvType.CLIENT)
     static class WindModel extends C_8442284 {
-        public static int partCount = 22;
-        private final ModelPart[] parts = new ModelPart[partCount];
+        private final ModelPart[] parts = new ModelPart[22];
         private int currentPart;
 
         public WindModel() {
             this.f_9972380 = 64;
             this.f_9233444 = 1024;
 
-            for (int i = 0; i < partCount; i++) {
+            for (int i = 0; i < 22; i++) {
                 this.parts[i] = new ModelPart(this, 0, 32 * i);
                 this.parts[i].addBox(-8.0F, -8.0F, -8.0F, 16, 16, 16);
             }

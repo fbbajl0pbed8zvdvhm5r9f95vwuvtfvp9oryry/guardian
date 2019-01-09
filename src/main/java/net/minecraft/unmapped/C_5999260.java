@@ -826,7 +826,7 @@ public class C_5999260 extends AnimalEntity {
     }
 
     static class C_1838968 extends RevengeGoal {
-        final C_5999260 f_7660236;
+        private final C_5999260 f_7660236;
 
         public C_1838968(C_5999260 c_5999260, Class<?>... classs) {
             super(c_5999260, classs);
